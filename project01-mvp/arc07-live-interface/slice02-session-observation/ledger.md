@@ -2,15 +2,15 @@
 
 Opened2026-10-15 before implementation. All five rows open; CC reports proposed
 results and CRC independently verifies. Authority: slice-plan.md, cc-prompt.md and
-CDC directive14 D1–D3. Three contributors / Expedited Mode; initial correction0/5.
+CDC directive14 D1–D3. Three contributors / Expedited Mode; current correction01 issued,0 executed /5.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SO-01 | Actual producer chronology reaches an owned public journal without breaking typed messages or graph consumers | Real21-record interleaved load vector; direct/command delta/source order, no duplicates; independent typed readers/default graph and core without staging | correctness-grade | Directive14 D1/common-order residual | open | — | Sorted parameter notifications; Rack Tags before Notes; no snapshot reconstruction |
-| SO-02 | Lifetime transitions, failed candidates and cable identity are truthful across replacement/removal | Same-name replace/restart/unload twice; actual retirement/sample/origin and failed-private-candidate preservation; incident removal and surviving parallel ID | correctness-grade | Directive14 D1/D2; PatchUnloaded residual | open | — | Failed candidate consumes no global position; no old Entity payload |
-| SO-03 | Independent cursors and bounded retention expose exact gaps and checked exhaustion | Now/Oldest/clone/foreign cursor, page split,1025 changes and1101-emission candidate; typed exhaustion without mutation rollback | correctness-grade | Directive14 D1 retention/readers | open | — | Default1024 record bound, not arbitrary string byte budget |
-| SO-04 | Usable session commands/watch preserve one MIDI owner, Scope boundaries and command/sample fairness | Real owner/fake sender cleanup, explicit fallback/unloaded recovery,32-record watch bound, actual default/no-graph stdin-open session and native gates | correctness-grade | Directive14 D3; accepted01 integration | open | — | Cleanup before new Scope; no endpoint audition; no completion/editor dependency |
-| SO-05 | Current metadata/tag queries and watch/save compose with unchanged music and legacy persistence | Exact Any/All across rack/modules/parallel cables, malformed-input preservation; live direct control and nonempty fresh replay; pinned musical hashes | correctness-grade | Directive14 D3; metadata/query residual | open | — | Existing full-list notes only; note IDs/history05, completion06 |
+| SO-01 | Actual producer chronology reaches an owned public journal without breaking typed messages or graph consumers | Real21-record interleaved load vector; direct/command delta/source order, no duplicates; independent typed readers/default graph and core without staging | correctness-grade | Directive14 D1/common-order residual | open | reproduced partial/failures: Native chronology/aliases reproduce; typed compatibility/full-owned-value proof remains; see CRC row walk. | Sorted parameter notifications; Rack Tags before Notes; no snapshot reconstruction CRC: Complete remaining proof; changed publication requires recheck. |
+| SO-02 | Lifetime transitions, failed candidates and cable identity are truthful across replacement/removal | Same-name replace/restart/unload twice; actual retirement/sample/origin and failed-private-candidate preservation; incident removal and surviving parallel ID | correctness-grade | Directive14 D1/D2; PatchUnloaded residual | open | reproduced partial/failures: CRC reproduced F-01/F-04/F-05; review and artifacts/crc-initial-regressions.patch. | Failed candidate consumes no global position; no old Entity payload CRC: Correction01; failed retirement/identity/origin boundaries, no acceptance. |
+| SO-03 | Independent cursors and bounded retention expose exact gaps and checked exhaustion | Now/Oldest/clone/foreign cursor, page split,1025 changes and1101-emission candidate; typed exhaustion without mutation rollback | correctness-grade | Directive14 D1 retention/readers | open | reproduced partial/failures: CRC reproduced F-04/F-05; large live removal has no promised gap, foreign read wrong error. | Default1024 record bound, not arbitrary string byte budget CRC: Correction01; candidate/ordinary-retention passes retained only as baseline. |
+| SO-04 | Usable session commands/watch preserve one MIDI owner, Scope boundaries and command/sample fairness | Real owner/fake sender cleanup, explicit fallback/unloaded recovery,32-record watch bound, actual default/no-graph stdin-open session and native gates | correctness-grade | Directive14 D3; accepted01 integration | open | reproduced partial/failures: CRC reproduced F-02/F-03; documented RON selector exits1, Scope preferences/display lost. | Cleanup before new Scope; no endpoint audition; no completion/editor dependency CRC: Correction01; ordinary EOF/SIGINT cleanup passes; combined proof remains. |
+| SO-05 | Current metadata/tag queries and watch/save compose with unchanged music and legacy persistence | Exact Any/All across rack/modules/parallel cables, malformed-input preservation; live direct control and nonempty fresh replay; pinned musical hashes | correctness-grade | Directive14 D3; metadata/query residual | open | reproduced partial/failures: CRC reproduced F-02; E-01 live/fresh musical control omitted. | Existing full-list notes only; note IDs/history05, completion06 CRC: Correction01; static13/70-row hashes pass, not current-session acceptance. |
 
 ## Execution notes
 
@@ -148,3 +148,17 @@ return; it does not independently confirm them or issue new CC work. Existing
 row criteria and issued prompt remain unchanged. Use real existing checks without
 duplicate tooling, preserve unmet proof/intake limitations, and distinguish an
 accepted candidate from its later integration into main.
+
+## CRC initial review / correction01 —2026-10-15
+
+[CRC review](crc-verification.md) covers all five open rows; no done/deferred/no-op
+is claimed. Source10270f9/planning f87067d reviewed against framework2.7.2 current
+plans, unchanged initial assignment and directive14. Five compiled failing boundary
+tests plus actual CLI commands establish F-01–F-05. E-01 remains missing proof;
+E-02 initial reading coverage stays partially attested, not retrospectively repaired.
+[Iteration01](cc-prompt-iteration01.md) is the current CC assignment: fixes plus
+complete forward intake and original real integration checks,0 corrections executed.
+Native gates/host retry/static hashes/ordinary EOF-SIGINT successes are baseline
+receipts at10270f9; no newly accepted row is eligible for retention as a whole.
+Artifacts: crc-initial-regressions.patch, crc-initial-observations.txt and
+crc-validation-results.tsv in this slice's artifacts/. Row criteria remain unchanged.

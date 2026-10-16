@@ -3,14 +3,14 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc07 Slice02 CC return at 10270f9 awaits CRC review; five SO rows open; Arc09–12 accepted; P-07 done; P-01–P-06 open |
+| status | active — Arc07 Slice02 CRC changes required at 10270f9; correction 01 issued; five SO rows open; Arc09–12 accepted; P-07 done; P-01–P-06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
 | source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `10270f9595c960702ab90c578e0cbce1e2f826d3` follows accepted live controls `e582aed`; candidate is not accepted or integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current direction — v3.51, 2026-10-15
+## Current direction — v3.52, 2026-10-15
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -21,13 +21,17 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/Slice01 is CRC-accepted at e582aed. CC has returned
-[Slice02 session observation](arc07-live-interface/slice02-session-observation/slice-plan.md)
-at source 10270f9, planning d7cad8f/f87067d; its five SO rows await CRC review.
-The next action is that review against the issued prompt, followed only by repairs
-or missing checks it actually establishes. No new CC assignment is issued here.
-The [current slice plan](arc07-live-interface/slice02-session-observation/slice-plan.md#remaining-work--delivery-review)
-identifies the remaining work and distinguishes CC-reported gaps from CRC findings.
+**Current work:** Arc07/Slice01 remains CRC-accepted at e582aed. CRC reviewed
+[Slice02's CC return](arc07-live-interface/slice02-session-observation/crc-verification.md)
+at 10270f9/f87067d: native/host/static music and ordinary shutdown checks pass,
+but real CLI/retirement/retention/state-boundary tests reproduce defects. Five SO
+rows remain open. [Correction 01](arc07-live-interface/slice02-session-observation/cc-prompt-iteration01.md)
+is issued for existing behavior repairs and missing live/fresh musical proof;
+0 corrections executed. Duncan relays to CC, then CRC independently reviews.
+The [current slice plan](arc07-live-interface/slice02-session-observation/slice-plan.md)
+records all five defect groups, honest initial-intake limitation and bounded recipe.
+No new scope, source repair by CRC or acceptance. The 2.7.2 practical roadmap below
+is unchanged; note history 05 remains held behind 02 and its own entry gates.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -35,7 +39,7 @@ identifies the remaining work and distinguishes CC-reported gaps from CRC findin
 | --- | --- | --- |
 | Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
 | Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
-| Current — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | Review 10270f9 against directive14 D1–D3 and five SO rows; preserve typed readers, music and one MIDI owner |
+| Current — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | Correction 01 repairs CRC F-01–F-05 and completes original proof; directive14 D1–D3/five SO rows unchanged |
 | Next — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | Accepted 02 APIs; directive14 codec/terminal decisions and pre-authoring checks, with investigation agreement below; keep each increment runnable |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
@@ -99,6 +103,10 @@ refresh. Arc07/02's actual CC return exposed stale issuance status and uncomplet
 checks; earlier musical/live increments establish useful reusable foundations.
 Clarified runnable outcomes, specific prerequisites, candidate/integration ownership,
 positive preservation and bounded inquiry; retained all scope, rows and release gates.
+
+Version History: **v3.52 — 2026-10-15**, Arc07/02 independent review reproduces
+in-scope defects despite green gates. Issue correction 01 with concrete repairs and
+missing interaction proof, retaining original scope/quality/roadmap and all failures.
 
 ## Historical direction — v3.50, 2026-10-15
 

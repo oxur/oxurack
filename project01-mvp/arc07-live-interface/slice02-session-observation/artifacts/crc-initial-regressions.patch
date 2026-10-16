@@ -1,0 +1,74 @@
+--- a/crates/oxurack/tests/observations.rs
++++ b/crates/oxurack/tests/observations.rs
+@@ -506,3 +506,35 @@
+     assert!(page.records.last().unwrap().last_in_batch);
+     std::fs::remove_file(path).unwrap();
+ }
++
++#[test]
++fn crc_retirement_uses_retired_sample_and_lifetime() {
++ let mut rack=rack(); rack.load_patch(&fixture()).unwrap();
++ rack.set_driver_mode(oxurack::SimulationDriver::Manual).start();
++ assert_eq!(rack.advance_samples(300).unwrap(),300); rack.stop();rack.drain_midi().for_each(drop);
++ let mut cursor=rack.observe(ObservationStart::Now).unwrap();rack.load_patch(&fixture()).unwrap();
++ let page=rack.read_observations(&mut cursor,NonZeroUsize::new(64).unwrap()).unwrap();
++ assert!(matches!(page.records[0].change,ObservationChange::PatchUnloaded{..}));
++ assert_eq!((page.records[0].sample,page.records[0].lifetime.get()),(300,1));
++}
++#[test]
++fn crc_initial_empty_lifetime_is_zero() {
++ let mut rack=rack();let mut cursor=rack.observe(ObservationStart::Now).unwrap();rack.reset().unwrap();
++ let page=rack.read_observations(&mut cursor,NonZeroUsize::new(1).unwrap()).unwrap();
++ assert_eq!(page.records[0].lifetime.get(),0);
++}
++#[test]
++fn crc_large_live_remove_preserves_evicted_sequence_positions() {
++ let mut rack=rack();let original=Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
++ let mut patch=oxurack_core::load_patch_from_file(&original).unwrap();let cable=patch.cables[1].clone();
++ patch.cables.extend(std::iter::repeat_n(cable,1099));
++ let path=std::env::temp_dir().join(format!("oxurack-crc-large-remove-{}.ron",std::process::id()));
++ oxurack_core::save_patch_to_file(&patch,&path).unwrap();rack.load_patch(&path).unwrap();
++ let mut cursor=rack.observe(ObservationStart::Now).unwrap();
++ let mut old=rack.observe(ObservationStart::OldestRetained).unwrap();
++ let end=rack.read_observations(&mut old,NonZeroUsize::new(1024).unwrap()).unwrap().records.last().unwrap().sequence.get()+1;
++ rack.remove_module("lfo_main").unwrap();let page=rack.read_observations(&mut cursor,NonZeroUsize::new(1024).unwrap()).unwrap();
++ assert_eq!(page.records.len(),1024);
++ assert_eq!(page.gap.as_ref().map(|gap|(gap.from.get(),gap.to.get())),Some((end,end+77)));
++ assert_eq!(page.records.last().unwrap().sequence.get(),end+1100);std::fs::remove_file(path).unwrap();
++}
+--- a/crates/oxurack/src/observation.rs
++++ b/crates/oxurack/src/observation.rs
+@@ -645,3 +645,13 @@
+         );
+     }
+ }
++
++#[cfg(test)] mod crc_review {
++ use super::*;
++ #[test]fn crc_foreign_cursor_wins_over_exhaustion_and_preserves_position(){
++ let owner=Journal::default();let mut cursor=owner.cursor(ObservationStart::Now);
++ let mut target=Journal::default();target.mark_unavailable(ObservationCounter::Sequence);let before=cursor.next;
++ assert_eq!(target.read(&mut cursor,NonZeroUsize::new(1).unwrap()),Err(ObservationError::WrongFacade));
++ assert_eq!(cursor.next,before);
++ }
++}
+--- a/crates/oxurack/src/lib.rs
++++ b/crates/oxurack/src/lib.rs
+@@ -3216,3 +3216,17 @@
+         assert_eq!(modules.len(), 2);
+     }
+ }
++
++#[cfg(test)] mod crc_observation_availability {
++ use super::*;
++ #[test] fn crc_exhausted_observation_does_not_change_restart_origin(){
++ let mut rack=Oxurack::new();rack.try_install::<oxurack_mod_clock::ClockModule>().unwrap();rack.try_install::<oxurack_mod_lfo::LfoModule>().unwrap();
++ let first=Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/session-observation.ron");
++ let second=std::env::temp_dir().join(format!("oxurack-crc-origin-{}.ron",std::process::id()));std::fs::copy(&first,&second).unwrap();
++ rack.load_patch(&first).unwrap();rack.observation.mark_unavailable(crate::ObservationCounter::Sequence);rack.load_patch(&second).unwrap();assert!(rack.has_patch());
++ let expected=rack.loaded_identity.as_ref().unwrap().observation_info(rack.observation.lifetime).origin;
++ assert_eq!(expected,crate::PatchOrigin::File(second.clone()));rack.restart().unwrap();
++ let actual=rack.loaded_identity.as_ref().unwrap().observation_info(rack.observation.lifetime).origin;
++ assert_eq!(actual,expected);std::fs::remove_file(second).unwrap();
++ }
++}

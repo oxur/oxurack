@@ -1,0 +1,264 @@
+CRC initial review at source10270f9,2026-10-15.
+Test-only additions applied to a git archive of the exact source commit.
+No production changes; no source-worktree edits. Command exits101 below are expected regression failures, not passing gates.
+
+
+===== independent-probes.log =====
+   Compiling oxurack-midi v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-midi)
+   Compiling oxurack-core v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-core)
+   Compiling oxurack-mod-midiout v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-mod-midiout)
+   Compiling oxurack-graph v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-graph)
+   Compiling oxurack-mod-lfo v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-mod-lfo)
+   Compiling oxurack-mod-turingmachine v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-mod-turingmachine)
+   Compiling oxurack-mod-clock v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack-mod-clock)
+   Compiling oxurack v0.1.0 (/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.85s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (.worktrees/codex-oxurack-module-behavior-installation/target/debug/deps/oxurack-cc60f1741b6f1e3b)
+
+running 2 tests
+
+thread 'observation::crc_review::crc_foreign_cursor_wins_over_exhaustion_and_preserves_position' (56382909) panicked at crates/oxurack/src/observation.rs:654:2:
+assertion `left == right` failed
+  left: Err(CounterExhausted { counter: Sequence })
+ right: Err(WrongFacade)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test observation::crc_review::crc_foreign_cursor_wins_over_exhaustion_and_preserves_position ... FAILED
+
+thread 'crc_observation_availability::crc_exhausted_observation_does_not_change_restart_origin' (56382908) panicked at crates/oxurack/src/lib.rs:3230:2:
+assertion `left == right` failed
+  left: File("/tmp/oxurack-crc-arc07-slice02/witness/crates/oxurack/tests/fixtures/session-observation.ron")
+ right: File("/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-crc-origin-38770.ron")
+test crc_observation_availability::crc_exhausted_observation_does_not_change_restart_origin ... FAILED
+
+failures:
+
+failures:
+    crc_observation_availability::crc_exhausted_observation_does_not_change_restart_origin
+    observation::crc_review::crc_foreign_cursor_wins_over_exhaustion_and_preserves_position
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p oxurack --lib`
+
+===== public-probes.log =====
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/observations.rs (.worktrees/codex-oxurack-module-behavior-installation/target/debug/deps/observations-f1613b2bcb354c80)
+
+running 3 tests
+
+thread 'crc_initial_empty_lifetime_is_zero' (56383206) panicked at crates/oxurack/tests/observations.rs:524:2:
+assertion `left == right` failed
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test crc_initial_empty_lifetime_is_zero ... FAILED
+
+thread 'crc_retirement_uses_retired_sample_and_lifetime' (56383208) panicked at crates/oxurack/tests/observations.rs:518:2:
+assertion `left == right` failed
+  left: (0, 2)
+ right: (300, 1)
+test crc_retirement_uses_retired_sample_and_lifetime ... FAILED
+
+thread 'crc_large_live_remove_preserves_evicted_sequence_positions' (56383207) panicked at crates/oxurack/tests/observations.rs:538:2:
+assertion `left == right` failed
+  left: None
+ right: Some((1130, 1207))
+test crc_large_live_remove_preserves_evicted_sequence_positions ... FAILED
+
+failures:
+
+failures:
+    crc_initial_empty_lifetime_is_zero
+    crc_large_live_remove_preserves_evicted_sequence_positions
+    crc_retirement_uses_retired_sample_and_lifetime
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.38s
+
+error: test failed, to rerun pass `-p oxurack --test observations`
+
+===== grammar.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: label updated
+Some(Text("\"hello world\""))
+rack-live: label updated
+Some(Notes(["[\"alpha\", \"beta\"]"]))
+rack-live: label updated
+Rack
+rack-live: usage: patch SOURCE_MODULE SOURCE_PORT TARGET_MODULE TARGET_PORT [none|invert|affine:FACTOR:OFFSET]
+seq=31 batch=2 last=true lifetime=1 sample=0 source=Command change=Core(LabelChanged { target: Rack, kind: Description, previous: Some(Text("")), new: Text("\"hello world\""), source: Command })
+seq=32 batch=3 last=true lifetime=1 sample=0 source=Command change=Core(LabelChanged { target: Rack, kind: Notes, previous: Some(Notes([])), new: Notes(["[\"alpha\", \"beta\"]"]), source: Command })
+seq=33 batch=4 last=true lifetime=1 sample=0 source=Command change=Core(LabelChanged { target: Rack, kind: Tags, previous: Some(Tags({})), new: Tags({Tag("[\"demo\"]")}), source: Command })
+sample=0 running=false global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=120
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  write_probability=0.5
+seq=34 batch=5 last=true lifetime=1 sample=0 source=DirectApi change=Reset { source: DirectApi }
+
+===== scope-ron.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: owner turn: Scope port must be MODULE.PORT
+
+===== scope-lifetime.stderr =====
+rack-live: paused at sample 0; enter help for commands
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: unloaded
+rack-live: status failed: no patch loaded
+rack-live: loaded crates/oxurack/examples/patches/turing-machine-lfo.ron
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=100000 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+(none selected)
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: loaded crates/oxurack/tests/fixtures/session-observation.ron
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=100000 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+(none selected)
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+
+===== scope-running.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: playing from sample 0
+rack-live: Scope selection failed: Scope must be configured while the rack is stopped
+sample=30 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=120
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  write_probability=0.5
+rack-live: paused at sample 44
+
+===== default-eof.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+seq=31 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+seq=32 batch=3 last=true lifetime=1 sample=131 source=- change=RunningChanged { previous: true, running: false }
+seq=33 batch=4 last=true lifetime=1 sample=131 source=DirectApi change=Reset { source: DirectApi }
+
+SETUP LIMITATIONS: first archive extraction failed because this host Python lacks extractall(filter=...). Retried extraction of git-produced archive without that keyword; compilation succeeded. First0.6s default EOF smoke had0 MIDI rows at131 samples (see retained default-eof.stderr); it is not a musical pass. Retries waited for actual output, then exercised EOF/SIGINT; four rows each in both feature modes.
+
+===== default-eof-nonempty.stdout =====
+251|90 3E 15
+263|80 3E 00
+263|B0 7B 00
+263|B0 78 00
+
+===== default-eof-nonempty.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+seq=31 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+seq=32 batch=3 last=true lifetime=1 sample=263 source=- change=RunningChanged { previous: true, running: false }
+seq=33 batch=4 last=true lifetime=1 sample=263 source=DirectApi change=Reset { source: DirectApi }
+
+===== default-sigint-nonempty.stdout =====
+251|90 3E 15
+260|80 3E 00
+260|B0 7B 00
+260|B0 78 00
+
+===== default-sigint-nonempty.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+seq=31 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+seq=32 batch=3 last=true lifetime=1 sample=260 source=- change=RunningChanged { previous: true, running: false }
+seq=33 batch=4 last=true lifetime=1 sample=260 source=DirectApi change=Reset { source: DirectApi }
+
+===== no-default-eof-nonempty.stdout =====
+251|90 3E 15
+262|80 3E 00
+262|B0 7B 00
+262|B0 78 00
+
+===== no-default-eof-nonempty.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+seq=31 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+seq=32 batch=3 last=true lifetime=1 sample=262 source=- change=RunningChanged { previous: true, running: false }
+seq=33 batch=4 last=true lifetime=1 sample=262 source=DirectApi change=Reset { source: DirectApi }
+
+===== no-default-sigint-nonempty.stdout =====
+251|90 3E 15
+253|80 3E 00
+253|B0 7B 00
+253|B0 78 00
+
+===== no-default-sigint-nonempty.stderr =====
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+seq=31 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+seq=32 batch=3 last=true lifetime=1 sample=253 source=- change=RunningChanged { previous: true, running: false }
+seq=33 batch=4 last=true lifetime=1 sample=253 source=DirectApi change=Reset { source: DirectApi }

@@ -4,23 +4,25 @@
 > Arc07/Slice01 is CRC-accepted at e582aed. CC returned
 > [Slice02 session observation](../project01-mvp/arc07-live-interface/slice02-session-observation/slice-plan.md)
 > at source 10270f9595c960702ab90c578e0cbce1e2f826d3, planning d7cad8f/f87067d.
-> All five SO rows await CRC review; no correction is issued by this refresh.
-> The current slice plan names concrete remaining proof/CLI/intake checks from
-> CC's report; missing evidence is not yet a CRC-reproduced product defect.
-> Duncan requested delivery-focused planning: [project v3.51](../project01-mvp/project-plan.md),
-> [Arc07 v2.5](../project01-mvp/arc07-live-interface/arc-plan.md) and
+> CRC reviewed the return: ordinary/native/host gates and static music pass;
+> five defect groups in retirement, grammar, Scope memory, live overflow and
+> exhaustion require repairs. [Review](../project01-mvp/arc07-live-interface/slice02-session-observation/crc-verification.md).
+> Five SO rows remain open; [correction 01](../project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt-iteration01.md)
+> is current CC work, 0 corrections executed. Duncan relays it; CRC reviews next.
+> Duncan requested delivery-focused planning: [project v3.52](../project01-mvp/project-plan.md),
+> [Arc07 v2.6](../project01-mvp/arc07-live-interface/arc-plan.md) and
 > [Arc08 v2.3](../project01-mvp/arc08-validation-and-release/arc-plan.md)
 > now emphasize runnable increments, exact prerequisites and proportionate proof.
 > Approved 02 → 05 notes → 06 completion → 03 controller/config → 04 external transport
 > remains intact. Arc13's seven remaining baseline modules and vocabulary/checkpoint
 > re-entry remain a roadmap destination; no future arc/slice directory is created.
-> Ordinary docs/tests accompany each feature. Full coverage 95%,  physical P99 < 500us,
+> Ordinary docs/tests accompany each feature. Full coverage 95%, physical P99 < 500us,
 > 10/50/100-module resources, 24 h soak and final musical/controller acceptance remain
 > Arc08/project obligations. P-01–P-06 and both Arc07/Arc08 rows remain open.
 > Main is clean at cd3119c with accepted 09–12 plus user docs; live01 and candidate02
 > remain on the implementation branch. Duncan or explicit delegate integrates
-> accepted work after drift checks. This refresh is planning only: no review verdict,
-> source edits, merge, release, endpoint operation or new investigation.
+> accepted work after drift checks. CRC changes-required is a slice-review verdict;
+> no implementation acceptance, source edits, merge, release or endpoint operation.
 > Three contributors/Expedited Mode remain selected. Future investigations require
 > agreed usefulness/applicability/concrete budget and stop/re-entry. CDC closing
 > retrospectives apply going forward; historical evidence is preserved below.

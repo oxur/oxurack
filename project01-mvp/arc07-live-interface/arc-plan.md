@@ -1,7 +1,7 @@
 # Live interface
 
-Status: active — v2.5, 2026-10-15. Slice01 CRC-accepted at e582aed;
-Slice02 CC return 10270f9 awaits CRC review. Five SO rows and both arc rows
+Status: active — v2.6, 2026-10-15. Slice01 CRC-accepted at e582aed;
+Slice02 CRC review at 10270f9 requires correction 01. Five SO rows and both arc rows
 remain open. The current executable plan below governs; reconstructed outlines
 and dated handoffs remain history.
 
@@ -58,7 +58,7 @@ bounded queued load/save and synchronous command results, so that feature is not
 deferred here. Original Arc05 rows remain deferred until their full successor
 walk is supported. This routing is design, not acceptance of transport behavior.
 
-## Current executable plan — v2.5, 2026-10-15
+## Current executable plan — v2.6, 2026-10-15
 
 **Active.** Was: directive13's four-increment outline combined observation,
 persistent note history and terminal completion in 02. Now: accepted 01 and
@@ -77,14 +77,14 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | Execution order / slice | Product increment / inherited responsibilities | Dependency/state |
 | --- | --- | --- |
 | 1 — slice01-live-controls | Play/pause/reset, scalar live edits, Scope/save | CRC accepted e582aed; five LC rows done |
-| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [CC return](slice02-session-observation/closing-report.md) at 10270f9; five SO rows open for CRC |
+| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [Correction 01 issued](slice02-session-observation/cc-prompt-iteration01.md) after CRC review 10270f9; five SO rows open |
 | 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | After02, before rich-note claims/arc close; model in directive14, actual codec probes before prompt |
 | 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | After02/05, before completed REPL claims/arc close; real PTY/stream integration probe before prompt |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
-IDs 03/04 are retained; execution order is explicit. 02 has been implemented by
-CC and awaits CRC review; its issued prompt remains the acceptance contract.
+IDs03/04 are retained; execution order is explicit.02 initial return was reviewed;
+correction 01 implements existing contracts without changing the acceptance scope.
 Do not create future placeholder directories.
 These increments deliver runnable capabilities, not separate planning/proof-only
 slices. No generic event service or asynchronous output owner is a prerequisite.
@@ -118,13 +118,12 @@ and before Arc07 closure. Nothing is called delivered by naming its successor.
 
 ### Workflow and handoff
 
-CDC resolves architecture; CRC reviews the actual 02 return at
-10270f9595c960702ab90c578e0cbce1e2f826d3/planning f87067d. Initial assignment
-`slice02-session-observation/cc-prompt.md` is returned for review; no correction
-is issued by this planning refresh. Slice01 remains accepted at e582aed. The
-[current slice plan](slice02-session-observation/slice-plan.md#remaining-work--delivery-review)
-records the specific remaining review/proof tasks. No source acceptance or arc
-closure follows from this status correction.
+CDC resolves architecture. CRC reviewed source10270f9/planning f87067d and
+[requires changes](slice02-session-observation/crc-verification.md).
+Current CC assignment: `slice02-session-observation/cc-prompt-iteration01.md`;
+correction01 issued,0 executed. All five SO rows and both arc rows remain open.
+Duncan relays to CC; CRC then reviews repaired source/evidence. Accepted01 at
+e582aed and the practical roadmap/order remain unchanged. No advancement to05.
 
 ### Practical delivery constraints — framework 2.7.2
 
@@ -259,3 +258,9 @@ Slice02 CC return corrected stale authoring/issuance status. Added concrete
 remaining user tasks, narrow input/dependency boundaries, positive preservation
 and integration/inquiry ownership. Retained all six slice IDs/order, both arc
 rows and directive14 design; no new CC assignment or implementation acceptance.
+
+
+Version history: **v2.6 —2026-10-15**, Slice02 source/native/actual-command review
+finds F-01–F-05 and incomplete original interaction evidence. Correction01 repairs
+these within directive14 and the existing slice; all rows remain open, earlier
+acceptance and practical delivery policy retained. No architecture amendment.

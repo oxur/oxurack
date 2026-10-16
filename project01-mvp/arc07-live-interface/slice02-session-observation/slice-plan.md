@@ -1,14 +1,58 @@
 # Arc07 Slice02 — session observation
 
-Version 1.1, 2026-10-15. Status: open; initial CC assignment returned for CRC review, correction 0/5.
+Version 1.2, 2026-10-15. Status: open; CRC initial review requires changes.
+Correction 01 issued, 0 corrections executed / budget 5.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
 CDC owns architecture under [directive14](../../cdc-directive14.md).
-Current assignment: [cc-prompt.md](cc-prompt.md), returned, not a new instruction to CC. Source base
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), CC implementation correction.
+Initial source base
 `e582aed6e87c234799921cc66a5dd55214f76afd` in the existing implementation worktree;
 planning intake42b00f5c6adf2317a94fbbf18e0ef56919fc06a5. Slice01's five LC rows remain
 accepted at that source. All five SO rows below open; no implementation acceptance.
 
+## Current review and correction — 2026-10-15
+
+CRC reviewed10270f9 against the actual source, native gates, five compiled failing
+regressions and real CLI commands. [Review](crc-verification.md): F-01 retirement/
+empty identity; F-02 structured command decoding; F-03 missing persistent session
+view; F-04 live overflow sequence loss; F-05 observation-unavailability boundaries.
+All five SO rows remain open. Ordinary gates/static hashes/EOF/SIGINT work, but do
+not establish these promises or the omitted musical interaction proof E-01.
+
+[Iteration01](cc-prompt-iteration01.md) repairs those exact contracts and completes
+required real tests, using 10 allowed source paths (lib.rs tests-only, one optional
+private helper). No architecture/scope amendment or new investigation. Initial
+intake incompleteness remains disclosed; CC records complete forward reading and
+source-cited readback before correction edits, without backdating receipts.
+Source remains10270f9; main cd3119c untouched. Duncan relays correction 01; CC
+returns committed evidence to CRC. Note history 05 remains held.
+
+Author readiness, framework 2.7.2 / Rust 2.0.0:
+1. Source-grounded: inspected producer/packet/lifecycle/CLI/Scope/Session/test APIs;
+   five appended tests in pinned archive fail with exact expected/actual values.
+2. Design-complete: existing directive14 resolves behavior; correction specifies
+   local packet totals, per-record old/new envelopes, authoritative origin, typed
+   failure mapping, RON tails and persistent view. No unresolved policy to CC.
+3. Guideline-applied: actually loaded API-02/03,TD-02/03,EH-01,CA-01/02/07,CLI-27;
+   choices and strengths are mapped in the prompt, not just a reading instruction.
+4. Executable:10-file recipe, concrete private shapes/parser sketch, real fixture
+   commands and existing test helpers; code sketches marked uncompiled. Feasible
+   inline counter tests avoid a test-control public API or invalid ownership reuse.
+5. Falsifiable:300/1 retirement versus0/2, empty0 versus1, live1130→gap1207/final2230,
+   foreign-reader precedence, A/B restart origin and actual malformed/decoded RON.
+   Nonempty live/fresh musical control and writer-cleanup cases finish original proof.
+6. Coherent/portable: bounded production/named-test manifest and complete forward
+   intake; no historical traversal/new proof tool. Estimate 65–90k tokens including
+   at least 20k recovery headroom; if actual input cannot fit, return to author.
+
+These are author self-checks, not acceptance. Preserved test-only patch/raw failures/
+validation matrix under artifacts/serve reproducible defect evidence; other scratch
+logs remain under /tmp/oxurack-crc-arc07-slice02. No source repair by CRC.
+
 ## Remaining work — delivery review
+
+Historical assessment before the initial review; the current correction section
+above and numbered assignment supersede its next-action statements.
 
 Duncan requested a framework 2.7.2 refresh focused on practical attainment.
 CC returned source `10270f9595c960702ab90c578e0cbce1e2f826d3` and planning
@@ -16,7 +60,7 @@ d7cad8f/f87067d after initial issuance fd3129f. This is a reviewable candidate,
 not an accepted slice or main integration. The issued prompt and five SO criteria
 are unchanged; no correction or additional implementation is issued by this update.
 
-**Next owner: CRC.** Inspect the actual diff/tests/docs and reproduce each proposed
+**Historical next owner: CRC.** Inspect the actual diff/tests/docs and reproduce each proposed
 claim using the issued real checks or a stronger equivalent. The table identifies
 CC-disclosed residuals and review targets, not independently established defects.
 Complete the review first, then give CC one concrete, scoped correction if needed.
@@ -142,7 +186,8 @@ adapt private mechanics; mismatched public contracts/source scope return to CRC.
 
 | Date | Assignment | Predecessor / authority | Status / next owner |
 | --- | --- | --- | --- |
-| 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; escalation14 resolved by directive14 at planning42b00f5; Duncan authorizes detail | Issued at fd3129f; returned source10270f9/planning d7cad8f/f87067d; current CRC review pending, initial pass0/5 |
+| 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; directive14 | Issued fd3129f, returned10270f9/f87067d; CRC changes required, preserved |
+| 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Current CC implementation assignment; correction01 issued,0 executed |
 
 ## Exit and bubble-up
 
@@ -170,3 +215,9 @@ Version history: **v1.1 — 2026-10-15**, Duncan's 2.7.2 refresh and CC's initia
 return establish review as the next task. Named remaining proof/use-case checks,
 positive preservation and honest intake disposition without changing the issued
 prompt, SO criteria, source scope or acceptance. No corrective prompt issued.
+
+
+Version history: **v1.2 —2026-10-15**, CRC's source/native/real-command review
+reproduces five defect groups and missing current-integration proof. Issue bounded
+iteration01 without changing five SO criteria or directive14; preserve intake gap,
+initial prompt, successful baseline evidence and all failed attempts.
