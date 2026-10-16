@@ -142,3 +142,75 @@ Artifact inventory: named source fixture/tests and product documentation only;
 no new durable support files under `artifacts/`. Planning commit is recorded in
 the accompanying commit and reported with its hash at handoff. CRC is the next
 owner for source/diff and row-by-row independent review.
+
+## CC correction 02 return — 2026-10-15
+
+Assignment: [cc-prompt-iteration02.md](cc-prompt-iteration02.md), SHA-256
+`77a6f9e9e7ee3c5e5ddb3ad1975118a79b997928a435ee49294db1123b7ffa7e`.
+Source candidate is committed at
+`095494e54f6bb7b62e40563c8abb681f6515bce7` on
+`codex/oxurack-module-behavior-installation`, based on the reviewed
+`4e450c06fe8af9813884ce05f74beb334ab6b310`. The source diff changes exactly
+`crates/oxurack/src/observation.rs` and
+`crates/oxurack/examples/rack_live/control.rs`. The prompt hash and iteration01
+hash remain unchanged. Main was not modified.
+
+### Candidate changes and row walk
+
+The journal now preserves its first terminal counter cause across later staging
+or direct failure reports. The four assigned public facade enums carry
+`#[non_exhaustive]`; SessionView renders a future unknown origin explicitly.
+The production watch gap diagnostic now explains that missing history cannot be
+reconstructed and points to current `status`, `cables`, and `label get` inspection.
+The actual watcher regression drives1,025 alternating BPM writes and asserts the
+exact gap, first retained record,32-record bound, and unchanged sample/running
+state. The existing continuing/save/replay musical comparison adds TM
+`write_probability=0.25` to the subject, direct control, and independent original-
+patch source, with live, saved and fresh getter checks.
+
+SO-01/SO-02 remain accepted only at `4e450c0` / 2026-10-15; their producer and
+lifecycle evidence is retained because the final two-file delta does not alter
+those behaviors. SO-03/SO-04/SO-05 remain open with the above new results proposed
+for CRC. The source return does not claim independent row acceptance, Slice02 or
+Arc07 closure, main integration, hardware MIDI or release. Slice05 remains held.
+
+### Final validation and preserved attempts
+
+The final-state core all-features test passed (452 unit, 5 integration, 9 seeded
+context, 2 doctests); graph passed (68 unit, 1 integration); `oxurack --all-targets`
+passed including all 50 rack-live tests and the updated musical comparison. The
+no-default all-target run passed with the existing `cables.rs:255` unused-mut
+warning. Both locked example builds, `make lint`, strict all-target/all-feature
+Clippy, warning-denying rustdoc, and `git diff --check` passed. `make lint` first
+reported one rustfmt-only layout difference in the new independent getter check;
+it was corrected and lint/format passed afterward.
+
+Restricted `make test` reproduced RT146 passed,4 CoreMIDI initialization failures,
+3 ignored. The unchanged prompt-authorized host-access retry passed RT150/0/3 and
+the complete workspace tests/doctests. The failed restricted attempt remains
+visible; no MIDI endpoint was opened. Existing `block v0.1.6` future-incompatibility
+and no-default unused-mut diagnostics were not suppressed.
+
+Correction01's independent finite traces remain retained at their original
+revision/date: MIDI2000,13 rows, SHA-256
+`98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b`; LFO10000,
+70 rows, SHA-256
+`988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c`. The current
+source does not change those fixture/engine/playback paths; these are retained
+receipts, not claimed reruns.
+
+### Intake, artifacts and next owner
+
+The ledger records the correction02 manifest extents, source pins and contract
+readback before source edits. One output returned the CRC section alongside the
+start of its patch specimen; the patch was then read alone in bounded contiguous
+chunks. No required content was clipped. The correction01 post-edit recovery/order
+deviation remains historical and is not retroactively repaired by this intake.
+
+Artifacts are the two named source files and these existing planning records:
+`ledger.md`, `slice-plan.md`, and this report. No new durable artifact or reporting
+layer was added. The assignment delivered its current narrow correction, found no
+new architecture need, and left all five row criteria unchanged. CRC is next for
+independent diff, result and SO-03–SO-05 disposition. CDC retrospective
+follow-through for the repeated intake history remains pending; it is not promoted
+to a new implementation gate.

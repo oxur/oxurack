@@ -1,7 +1,7 @@
 # Arc07 Slice02 — session observation
 
-Version 1.3, 2026-10-15. Status: open; SO-01/SO-02 CRC-accepted at4e450c0;
-SO-03–SO-05 open. Correction01 reviewed; correction02 issued/not executed;1/5 executed.
+Version 1.4, 2026-10-15. Status: open; SO-01/SO-02 CRC-accepted at4e450c0;
+SO-03–SO-05 open. Correction02 implemented/committed for CRC review;2/5 executed.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
 CDC owns architecture under [directive14](../../cdc-directive14.md).
 Current assignment: [cc-prompt-iteration02.md](cc-prompt-iteration02.md); Duncan relays to CC.
@@ -23,11 +23,15 @@ and TM.25 in the existing continuing/save/replay musical comparison.
 preserves actual failures, one corrected CRC oracle error and scoped successes.
 
 [Correction02](cc-prompt-iteration02.md) changes only facade observation.rs and
-rack_live/control.rs. It is issued, not executed; one correction executed of five.
+rack_live/control.rs. CC returned source095494e; it is committed and awaiting CRC;
+two corrections executed of five. The issued prompt and prior records remain
+immutable.
 Retain accepted evidence at4e450c0/2026-10-15 after next-diff applicability check.
 The disclosed reading recovery after edits began stays a process violation;
-forward single-file bounded reads prevent clipping from silently passing intake.
-No intake-only ceremony or new design/inquiry. Note history05 stays held.
+the correction02 extents/readback are recorded before source edits. One response
+included the CRC section and the start of its specimen together; the specimen was
+then read alone, and no required content was clipped. No intake-only ceremony or
+new design/inquiry. Note history05 stays held.
 
 Author readiness, framework2.7.2/Rust2.0.0:
 1. Source-grounded: inspected all nine correction01 paths and both exact targets;
@@ -231,7 +235,7 @@ adapt private mechanics; mismatched public contracts/source scope return to CRC.
 | --- | --- | --- | --- |
 | 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; directive14 | Issued fd3129f, returned10270f9/f87067d; CRC changes required, preserved |
 | 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Executed4e450c0/4209ecb; CRC accepts SO-01/02, three rows open; preserved |
-| 2026-10-15 | cc-prompt-iteration02.md | CRC review4e450c0/4209ecb; remaining existing requirements, two source files | Issued, not executed; CC next,1/5 corrections executed |
+| 2026-10-15 | cc-prompt-iteration02.md | CRC review4e450c0/4209ecb; remaining existing requirements, two source files | Executed095494e; CRC next,2/5 corrections executed; three SO rows open |
 
 ## CC correction01 execution note — 2026-10-15
 
@@ -279,3 +283,18 @@ Version history: **v1.3 —2026-10-15**, CRC accepts SO-01/SO-02 at4e450c0 after
 fresh real proof; three rows remain open for two-file correction02. Preserve all
 prior failures/intake limitations and independently verified evidence; unchanged
 scope, roadmap and Slice05 hold. One correction executed, second issued.
+
+## CC correction02 execution note — 2026-10-15
+
+CC implemented the issued two-file repair and committed source
+`095494e54f6bb7b62e40563c8abb681f6515bce7`. The actual pre-edit required reads
+and source-cited readback, final-state command results, preserved restricted and
+formatting failures, row-specific proposed evidence, evidence-retention rationale,
+artifact inventory and bubble-up are in [ledger.md](ledger.md) and
+[closing-report.md](closing-report.md). SO-01/SO-02 retain CRC's acceptance only
+at4e450c0/2026-10-15; SO-03–SO-05 remain open. No slice/arc acceptance or main
+integration is claimed; CRC is next.
+
+Version history: **v1.4 — 2026-10-15**, correction02 source candidate returned
+for CRC review with its exact two-file scope and all prior evidence/process
+history preserved; no criterion, roadmap, or acceptance status changed.

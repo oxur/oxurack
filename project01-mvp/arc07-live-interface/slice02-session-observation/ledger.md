@@ -434,3 +434,202 @@ One correction executed of five; correction02 issued/not executed. SO-01/02 reta
 their actual revision/date subject to next-diff applicability. Slice02/Arc07 open;
 Slice05 held, original criteria and practical roadmap unchanged. CC records its next
 actual intake/readback/commands/results below; no completion is prefilled here.
+
+## CC correction02 pre-edit intake and contract readback — 2026-10-15
+
+Assignment identity: `cc-prompt-iteration02.md`, SHA-256
+`77a6f9e9e7ee3c5e5ddb3ad1975118a79b997928a435ee49294db1123b7ffa7e`.
+Before dependent source edits, S was rechecked clean at
+`4e450c06fe8af9813884ce05f74beb334ab6b310` on
+`codex/oxurack-module-behavior-installation`; W was clean at
+`798b88fa858b222d4c6022a32d3f168bf1bc93dc` on `planning`; protected main is
+`cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. No required-data queries are assigned.
+The earlier correction01 reading-order violation remains historical; no receipt
+below backdates or repairs it.
+
+### Required text and source extents actually loaded
+
+- Planning authority/current assignment: W `AGENTS.md` lines1–87; correction02
+  full lines1–209; this slice plan lines1–281; ledger lines1–436 as it stood
+  before this entry. Required current CRC review: `crc-verification.md`
+  correction01 section lines154–278. Regression specimen
+  `artifacts/crc-correction01-regressions.patch` lines1–131; after an initial
+  combined read also displayed part of the patch, the artifact was re-read alone
+  in contiguous bounded ranges1–120 and121–131. The appended
+  `crc_correction_review` first-cause test is at patch lines38–58; it fails
+  Sequence→CableId preservation on the pinned source.
+- Governing design/recipes: `cdc-directive14.md` D1 lines43–130 and D3 lines170–249;
+  initial `cc-prompt.md` Recommended public/internal shapes lines77–172;
+  immutable iteration01 section2 lines21–54 and its full musical recipe paragraph
+  lines225–239. D1/D3 retain bounded independent cursors, non-destructive
+  observation failure, explicit current-state guidance after gaps, diagnostic
+  stream separation and one owner. No D2/D4, later-slice design, or extra query
+  was loaded as a new requirement.
+- Current plans: `project-plan.md` current direction through Version History,
+  lines13–118; Arc07 `arc-plan.md` current executable plan through practical
+  delivery constraints, lines61–173. Correction02 remains the active two-file
+  candidate; SO-01/02 accepted at4e450c0, SO-03/04/05 open, Slice05 held.
+- Required skills: collaboration-framework `SKILL.md` lines1–553;
+  project-management `guides/README.md` lines1–184; engineering-methods
+  `guides/07-implementation-prompt-authoring.md` lines1–524; Rust-guidelines
+  `SKILL.md` lines1–611. Named domain patterns were received with complete
+  examples/rationale: EH-01 lines1–50, TD-07 lines258–300, CLI-27
+  `14-cli-tools/04-output-and-ux.md` lines632–738. Applied strengths remain
+  EH-01 MUST (typed recoverable terminal errors), TD-07 SHOULD (the already
+  prescribed public-enum policy), and CLI-27 MUST (diagnostics on stderr).
+- Pinned source at4e450c0: facade `crates/oxurack/src/observation.rs` full
+  lines1–734 including all facade public enums, `Journal::mark_unavailable`,
+  `publish_staged`, callers and inline tests. In
+  `examples/rack_live/control.rs`, loaded imports lines1–18, complete
+  `SessionView` and impl lines185–234, `flush_watch` lines822–866, test imports
+  and helpers (`patch_path`, `build_rack`, `command`,
+  `direct_sample_with_scope`) lines1227–1348, watcher test
+  `watch_cursor_starts_now_and_off_releases_it` lines3109–3159, and the complete
+  musical test `scope_and_save_leave_live_control_continuous_and_replay_matches_for_2000_samples`
+  lines2533–2775. Both real fixtures were loaded fully:
+  `turing-machine-lfo.ron` lines1–62 and `turing-machine-midi.ron` lines1–48.
+  Additional required definitions: core `StagingFailure` in
+  `crates/oxurack-core/src/observation.rs` lines90–135 and facade
+  `Oxurack::parameter` in `crates/oxurack/src/persistence.rs` lines45–82.
+
+### Source-cited contract readback before implementation
+
+`Journal::mark_unavailable` is the single terminal-state writer
+(`observation.rs:260`); `publish`, `publish_staged`, and checked lifetime/batch/
+sequence paths all route failures through it. It must preserve the first counter
+with a shared first-write operation, so later CableId or StagePosition failures
+cannot rewrite an earlier Sequence exhaustion. The real inline regression must
+publish at `u64::MAX`, then stage CableId failure and directly mark StagePosition;
+Sequence remains the exact error throughout. Observation failure is terminal for
+the journal only: `Oxurack::has_patch` and `LoadedIdentity` remain authoritative,
+and successful rack mutation/music is not rolled back or terminated.
+
+The four facade data enums `PatchOrigin`, `ObservationStart`,
+`ObservationCounter`, and `TagMatch` receive only the prescribed
+`#[non_exhaustive]` attribute; names, variants and fields do not change. The two
+external `PatchOrigin` matches in `SessionView::refresh` and `display_path` must
+add an explicit `<unknown-origin>` fallback while retaining File/InMemory/None
+rendering.
+
+On the real `flush_watch` path, a retention gap remains the exact half-open
+`[FROM,TO)` interval and now says history cannot be reconstructed, offers
+`status`, `cables`, and `label get <target> <kind>` for current-state inspection,
+and retains watch off/on as the resume-at-now operation. The assigned fixture test
+uses a Now cursor and 1,025 accepted alternating Clock BPM writes; it checks the
+exact `[base,base+1)` gap, first retained sequence `base+1`, exactly32 records,
+and unchanged sample/running state. It uses actual facade writes and `flush_watch`,
+so diagnostic text is not detached from real cursor behavior. D1's sequence,
+retention and ownership semantics remain unchanged.
+
+The existing long musical test already compares live subject to uninterrupted
+direct control after200 and through another1000 samples, then compares fresh saved
+replay against a separately edited original-patch reference over2000 samples,
+with nonempty full MIDI/Scope traces and an untouched negative control. Iteration01
+specifically requires TM `write_probability=0.25`; correction02 adds that write at
+sample200 to subject CLI, direct control, and independent Patch construction,
+then asserts live getters, saved value, and fresh getters before playback. Preserve
+Clock90/LFO1/metadata/cable edits and all full-trace assertions. No fixture or TM
+engine change is in scope.
+
+Positive preservation: accepted SO-01/SO-02 evidence is retained at its actual
+4e450c0/2026-10-15 revision after the two-file final diff applicability check;
+it is not described as rerun. Producer chronology, lifetime transitions, exact
+cursor/gap policy, and successful mutation after observation exhaustion remain
+unchanged. SO-03–SO-05 stay open pending CRC; no acceptance, main integration,
+endpoint operation, or Slice05 advancement is authorized by this candidate.
+
+## CC correction02 return — proposed evidence, 2026-10-15
+
+Assignment `cc-prompt-iteration02.md` remains unchanged at SHA-256
+`77a6f9e9e7ee3c5e5ddb3ad1975118a79b997928a435ee49294db1123b7ffa7e`.
+Source began at `4e450c06fe8af9813884ce05f74beb334ab6b310` and is committed as
+`095494e54f6bb7b62e40563c8abb681f6515bce7`; its final worktree is clean.
+Planning began at `798b88fa858b222d4c6022a32d3f168bf1bc93dc`; its records are
+committed separately. Main remains `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`.
+No acceptance, merge, endpoint operation or release is claimed.
+
+### Proposed evidence by row
+
+- **SO-01 — accepted at4e450c0/2026-10-15; retained, not rerun by this delta.**
+  Final source changes are confined to facade terminal-error stability and a
+  frontend test/diagnostic; they do not alter core producer chronology, typed
+  readers or the accepted 21-record payload. The fresh core/graph/facade/workspace
+  gates also pass on the candidate.
+- **SO-02 — accepted at4e450c0/2026-10-15; retained, not rerun by this delta.**
+  The change does not touch lifecycle identity, candidate commit/rollback,
+  retirement envelopes, cable staging, or MIDI cleanup. Existing accepted
+  transition proof remains applicable at its recorded revision/date.
+- **SO-03 — open.** `first_terminal_failure_is_preserved_across_later_failures`
+  drives sequence exhaustion through `publish`, then invokes actual staged
+  CableId failure and `mark_unavailable(StagePosition)`; the exact error remains
+  `CounterExhausted { Sequence }`. The four assigned enums have
+  `#[non_exhaustive]`; native downstream/example builds pass. Existing cursor,
+  counter, retention and mutation-continuity evidence remains at its earlier
+  source revision. CRC still owns complete row disposition.
+- **SO-04 — open.** The actual fixture-backed `flush_watch` test starts a Now
+  cursor, performs1,025 accepted alternating Clock BPM writes, and observes exact
+  gap `[base,base+1)`, first retained sequence `base+1`, exactly32 record lines,
+  the non-reconstructible-history diagnostic and `status`/`cables`/`label get`
+  recovery commands. Sample position and running state remain unchanged. Watch
+  off/on retention/resume text remains. The test is in the existing rack-live
+  test module, uses public writes and the production watcher, and passes in both
+  final all-target runs.
+- **SO-05 — open.** The existing long musical comparison now edits TM
+  `write_probability` to0.25 at sample200 in the CLI subject, direct control and
+  independently modified original-Patch reference. Subject/control getters,
+  saved RON value, and fresh replay/reference getters assert0.25 before their
+  continuations. Its complete nonempty MIDI/Scope comparisons, 200+1000-sample
+  continuity, 2000-sample fresh replay and untouched negative control all remain
+  and pass. No engine or fixture change was made.
+
+### Final-state commands and preserved attempts
+
+- `cargo test --locked -p oxurack-core --all-features`: pass,452 unit +5
+  integration +9 seeded-context +2 doctests.
+- `cargo test --locked -p oxurack-graph`: pass,68 unit +1 integration.
+- `cargo test --locked -p oxurack --all-targets`: pass on final formatted source;
+  includes the new watcher test and the corrected 50-test rack-live example suite.
+- `cargo test --locked -p oxurack --all-targets --no-default-features`: pass;
+  the existing `crates/oxurack/src/cables.rs:255` unused-mut warning remains.
+- `cargo build --locked -p oxurack --examples` and the same with
+  `--no-default-features`: both pass.
+- `make lint`: first attempt failed only on rustfmt layout in the new independent
+  getter assertion; formatting was corrected. Final attempt passes Clippy and
+  format checks.
+- Strict `cargo clippy --locked -p oxurack-core -p oxurack-graph -p oxurack
+  --all-features --all-targets -- -D warnings`: pass.
+- `RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-core -p
+  oxurack-graph -p oxurack --all-features --no-deps`: pass.
+- Restricted `make test`: exit2 with RT146 passed,4 known CoreMIDI initialization
+  failures,3 ignored (both port listings and both nonexistent-port checks).
+  The prompt-authorized unchanged host-access retry passes: RT150 passed,0
+  failed,3 ignored; Make reports all workspace tests and doctests passed.
+- `git diff --check`: pass before commit. Both issued correction prompts and the
+  initial prompt retain their hashes; no prompt was modified.
+
+The correction01 CRC finite trace evidence is retained at its actual source and
+date: MIDI2000,13 rows, SHA-256
+`98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b`; LFO10000,
+70 rows, SHA-256
+`988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c`. The final
+diff has no module, fixture, core producer, sample, Scope or playback behavior
+change; the musical variant is added to the prescribed real comparison. These
+hashes are retained, not presented as reruns.
+
+### Scope, artifact inventory and bubble-up
+
+The source diff contains exactly `crates/oxurack/src/observation.rs` and
+`crates/oxurack/examples/rack_live/control.rs`. No fixture, manifest, lockfile,
+docs, core staging, lifecycle, persistence, playback, Scope, graph, MIDI endpoint
+or later-slice path changed. Durable artifacts are the two named source files,
+this existing ledger, existing slice plan and existing closing report; no new
+artifact or reporting hierarchy was created. The initial lint formatting failure
+and restricted CoreMIDI failure remain visible above.
+
+Against the Arc07 plan, this candidate completes the exact current correction and
+keeps the live session usable; it discovered no new design need. SO-01/SO-02 stay
+accepted only at their recorded revision/date; SO-03–SO-05 remain open for CRC.
+The correction01 clipped-reading/order issue remains a historical process
+deviation despite the complete forward intake/readback recorded above. Slice02
+and Arc07 stay open, Slice05 stays held, and no scope/sequence/release gate
+changed. CRC is the next owner for independent diff, test and row review.
