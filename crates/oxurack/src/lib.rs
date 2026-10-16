@@ -77,6 +77,56 @@ pub enum SimulationDriver {
     Manual,
 }
 
+#[cfg(test)]
+mod corrective_observation_availability_tests {
+    use super::*;
+
+    #[test]
+    fn exhausted_observation_keeps_new_authoritative_origin_through_restart() {
+        let first =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/session-observation.ron");
+        let second = std::env::temp_dir().join(format!(
+            "oxurack-corrective-origin-{}.ron",
+            std::process::id()
+        ));
+        std::fs::copy(&first, &second).unwrap();
+        let mut rack = Oxurack::new();
+        rack.try_install::<oxurack_mod_clock::ClockModule>()
+            .unwrap();
+        rack.try_install::<oxurack_mod_lfo::LfoModule>().unwrap();
+        rack.try_install::<oxurack_mod_turingmachine::TuringMachineModule>()
+            .unwrap();
+        rack.try_install::<oxurack_mod_midiout::MidiOutModule>()
+            .unwrap();
+        rack.load_patch(&first).unwrap();
+        rack.observation
+            .mark_unavailable(ObservationCounter::Sequence);
+
+        rack.load_patch(&second).unwrap();
+        assert!(rack.has_patch());
+        assert!(matches!(
+            rack.patch_info(),
+            Err(ObservationError::CounterExhausted {
+                counter: ObservationCounter::Sequence
+            })
+        ));
+        assert_eq!(rack.snapshot_patch().unwrap().modules.len(), 2);
+        rack.restart().unwrap();
+        let identity = rack.loaded_identity.as_ref().unwrap();
+        assert_eq!(identity.origin(), &PatchOrigin::File(second.clone()));
+        assert_eq!(rack.snapshot_patch().unwrap().modules.len(), 2);
+        rack.set_driver_mode(SimulationDriver::Manual);
+        rack.set_bpm(123.0).unwrap();
+        rack.start();
+        assert!(rack.is_running());
+        assert_eq!(rack.advance_samples(1).unwrap(), 1);
+        rack.drain_midi().for_each(drop);
+        assert_eq!(rack.sample_time().completed_samples(), 1);
+        rack.stop();
+        std::fs::remove_file(second).unwrap();
+    }
+}
+
 /// The rack. Install modules, load patches, power on, play.
 ///
 /// Internally wraps a Bevy [`App`] with fixed-timestep simulation

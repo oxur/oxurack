@@ -106,10 +106,9 @@ impl Oxurack {
         self.require_stopped_and_drained()?;
         let patch = self.snapshot_patch()?;
         let origin = self
-            .observation
-            .current
+            .loaded_identity
             .as_ref()
-            .map(|info| info.origin.clone())
+            .map(|identity| identity.origin().clone())
             .unwrap_or(crate::PatchOrigin::InMemory);
         self.replace_configuration(
             &patch,
@@ -194,23 +193,34 @@ impl Oxurack {
         identity: Option<super::persistence::LoadedIdentity>,
         old_reason: Option<crate::UnloadReason>,
     ) {
-        let old_info = self.observation.current.clone();
+        let old_sample = self.sample_time().completed_samples();
+        let old_info = self
+            .loaded_identity
+            .as_ref()
+            .map(|identity| identity.observation_info(self.observation.lifetime));
         if let Some(lifetime) = self.observation.next_lifetime() {
-            let (emitted, staged, unavailable) = next
-                .world_mut()
-                .resource_mut::<oxurack_core::ObservationStaging>()
-                .take_packet();
+            let (emitted, staged, failure) = {
+                let mut staging = next
+                    .world_mut()
+                    .resource_mut::<oxurack_core::ObservationStaging>();
+                let (emitted, staged, _) = staging.take_packet();
+                (emitted, staged, staging.failure())
+            };
             let prefix = if let (Some(old), Some(reason)) = (old_info, old_reason) {
-                Some(crate::ObservationChange::PatchUnloaded {
-                    old,
-                    successor: lifetime,
-                    reason,
-                })
+                Some((
+                    old.lifetime,
+                    old_sample,
+                    crate::ObservationChange::PatchUnloaded {
+                        old,
+                        successor: lifetime,
+                        reason,
+                    },
+                ))
             } else {
                 None
             };
             self.observation
-                .publish_staged(lifetime, 0, prefix, staged, emitted, unavailable);
+                .publish_staged(lifetime, 0, prefix, staged, emitted, failure);
             self.observation.current = identity
                 .as_ref()
                 .map(|loaded| loaded.observation_info(lifetime));

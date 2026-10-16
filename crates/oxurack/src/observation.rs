@@ -169,7 +169,10 @@ impl std::fmt::Display for ObservationError {
 }
 impl std::error::Error for ObservationError {}
 
-/// Independent reader position; clones share identity but copy position.
+/// Independent reader position owned by one rack facade.
+///
+/// Cloning shares the private facade identity but copies the current position,
+/// so each clone advances independently. Failed reads never change that position.
 #[derive(Debug, Clone)]
 pub struct ObservationCursor {
     facade: Arc<()>,
@@ -246,7 +249,7 @@ impl Default for Journal {
             next_sequence: 1,
             next_batch: 1,
             next_lifetime: 1,
-            lifetime: LifetimeId(1),
+            lifetime: LifetimeId(0),
             current: None,
             identity: Arc::new(()),
             unavailable_counter: None,
@@ -279,11 +282,11 @@ impl Journal {
         cursor: &mut ObservationCursor,
         limit: NonZeroUsize,
     ) -> Result<ObservationPage, ObservationError> {
-        if let Some(counter) = self.unavailable_counter {
-            return Err(ObservationError::CounterExhausted { counter });
-        }
         if !Arc::ptr_eq(&self.identity, &cursor.facade) {
             return Err(ObservationError::WrongFacade);
+        }
+        if let Some(counter) = self.unavailable_counter {
+            return Err(ObservationError::CounterExhausted { counter });
         }
         let oldest = self
             .records
@@ -355,7 +358,7 @@ impl Journal {
         sample: u64,
         changes: Vec<ObservationChange>,
     ) {
-        if self.unavailable_counter.is_some() {
+        if changes.is_empty() || self.unavailable_counter.is_some() {
             return;
         }
         let batch = ObservationBatchId(self.next_batch);
@@ -373,16 +376,21 @@ impl Journal {
         &mut self,
         lifetime: LifetimeId,
         sample: u64,
-        prefix: Option<ObservationChange>,
+        prefix: Option<(LifetimeId, u64, ObservationChange)>,
         staged: Vec<oxurack_core::StagedChange>,
         emitted: u64,
-        unavailable: bool,
+        failure: Option<oxurack_core::observation::StagingFailure>,
     ) {
-        if unavailable {
-            self.mark_unavailable(ObservationCounter::StagePosition);
+        if let Some(failure) = failure {
+            self.mark_unavailable(match failure {
+                oxurack_core::observation::StagingFailure::CableId => ObservationCounter::CableId,
+                oxurack_core::observation::StagingFailure::Position => {
+                    ObservationCounter::StagePosition
+                }
+            });
             return;
         }
-        if self.unavailable_counter.is_some() {
+        if self.unavailable_counter.is_some() || (emitted == 0 && prefix.is_none()) {
             return;
         }
         let batch = ObservationBatchId(self.next_batch);
@@ -401,22 +409,24 @@ impl Journal {
         };
         let base = self.next_sequence;
         let mut pending = Vec::with_capacity(staged.len() + usize::from(prefix.is_some()));
-        if let Some(change) = prefix {
-            pending.push((base, change));
+        if let Some((old_lifetime, old_sample, change)) = prefix {
+            pending.push((base, old_lifetime, old_sample, change));
         }
         pending.extend(staged.into_iter().map(|item| {
             (
                 base + prefix_count + item.position - 1,
+                lifetime,
+                sample,
                 ObservationChange::Core(item.change),
             )
         }));
-        for (sequence, change) in pending {
+        for (sequence, record_lifetime, record_sample, change) in pending {
             self.records.push_back(Observation {
                 sequence: ObservationSequence(sequence),
                 batch,
                 last_in_batch: sequence + 1 == end,
-                lifetime,
-                sample,
+                lifetime: record_lifetime,
+                sample: record_sample,
                 change,
             });
             if self.records.len() > 1024 {
@@ -430,7 +440,7 @@ impl Journal {
 
 impl super::Oxurack {
     pub(super) fn flush_staging(&mut self) {
-        let (changes, unavailable) = {
+        let (emitted, records, failure) = {
             let Some(mut staging) = self
                 .app
                 .world_mut()
@@ -438,27 +448,28 @@ impl super::Oxurack {
             else {
                 return;
             };
-            let (_, records, unavailable) = staging.take_packet();
-            (
-                records
-                    .into_iter()
-                    .map(|record| ObservationChange::Core(record.change))
-                    .collect::<Vec<_>>(),
-                unavailable,
-            )
+            let (emitted, records, _) = staging.take_packet();
+            (emitted, records, staging.failure())
         };
-        if !unavailable && !changes.is_empty() {
-            self.observation.publish(
-                self.observation.lifetime,
-                self.sample_time().completed_samples(),
-                changes,
-            );
-        } else if unavailable {
-            self.observation
-                .mark_unavailable(ObservationCounter::StagePosition);
-        }
+        self.observation.publish_staged(
+            self.observation.lifetime,
+            self.sample_time().completed_samples(),
+            None,
+            records,
+            emitted,
+            failure,
+        );
     }
     /// Creates an independent observation reader at the requested position.
+    ///
+    /// `Now` starts after the latest allocated sequence. `OldestRetained` starts
+    /// at the oldest retained sequence, or at `Now` when the journal is empty.
+    /// Neither start mode claims access to records already evicted.
+    ///
+    /// # Errors
+    ///
+    /// Returns `CounterExhausted` when this facade's observation stream is
+    /// unavailable. This does not change rack membership or playback.
     pub fn observe(&self, start: ObservationStart) -> Result<ObservationCursor, ObservationError> {
         if let Some(error) = self.observation.unavailable_error() {
             return Err(error);
@@ -466,6 +477,14 @@ impl super::Oxurack {
         Ok(self.observation.cursor(start))
     }
     /// Reads at most `limit` retained records and advances only this cursor.
+    ///
+    /// An eviction gap is reported as a half-open sequence interval before the
+    /// retained suffix. A page may split an operation batch.
+    ///
+    /// # Errors
+    ///
+    /// Checks cursor ownership before stream availability. `WrongFacade` and
+    /// `CounterExhausted` leave the cursor unchanged.
     pub fn read_observations(
         &self,
         cursor: &mut ObservationCursor,
@@ -473,7 +492,15 @@ impl super::Oxurack {
     ) -> Result<ObservationPage, ObservationError> {
         self.observation.read(cursor, limit)
     }
-    /// Returns current patch identity, if a patch is loaded.
+    /// Returns current patch identity, if a patch is loaded and observable.
+    ///
+    /// The authoritative loaded state and origin remain available to lifecycle
+    /// and playback operations even if the observation counters are exhausted.
+    ///
+    /// # Errors
+    ///
+    /// Returns `CounterExhausted` after a monotone observation identity can no
+    /// longer be represented.
     pub fn patch_info(&self) -> Result<Option<PatchInfo>, ObservationError> {
         if let Some(error) = self.observation.unavailable_error() {
             return Err(error);
@@ -487,6 +514,13 @@ impl super::Oxurack {
     }
 
     /// Lists live cables in patch-vector order with their stable IDs.
+    ///
+    /// This reads current rack state and does not allocate cable identities.
+    ///
+    /// # Errors
+    ///
+    /// Returns the journal's terminal `CounterExhausted` error if observation
+    /// identifiers are unavailable; cable state itself is not modified.
     pub fn cables(&mut self) -> Result<Vec<CableInfo>, ObservationError> {
         if let Some(error) = self.observation.unavailable_error() {
             return Err(error);
@@ -513,6 +547,14 @@ impl super::Oxurack {
     }
 
     /// Finds rack, module, and cable labels using exact validated tag strings.
+    ///
+    /// Inputs are borrowed; results own their logical targets and identify the
+    /// lifetime in which each target was observed. Matching is case-sensitive.
+    ///
+    /// # Errors
+    ///
+    /// Returns `EmptyQuery`, `InvalidTag`, `Core(NoPatchLoaded)`, or
+    /// `Observation(CounterExhausted)` without changing rack state.
     pub fn find_tags(
         &mut self,
         mode: TagMatch,
@@ -643,5 +685,50 @@ mod tests {
                 counter: ObservationCounter::Lifetime
             })
         );
+    }
+
+    #[test]
+    fn foreign_cursor_precedes_exhaustion_and_failed_reads_keep_position() {
+        let owner = Journal::default();
+        let mut cursor = owner.cursor(ObservationStart::Now);
+        let before = cursor.next;
+        let mut foreign = Journal::default();
+        foreign.mark_unavailable(ObservationCounter::Sequence);
+        assert_eq!(
+            foreign.read(&mut cursor, NonZeroUsize::new(1).unwrap()),
+            Err(ObservationError::WrongFacade)
+        );
+        assert_eq!(cursor.next, before);
+
+        let mut owned = owner;
+        owned.mark_unavailable(ObservationCounter::Batch);
+        assert_eq!(
+            owned.read(&mut cursor, NonZeroUsize::new(1).unwrap()),
+            Err(ObservationError::CounterExhausted {
+                counter: ObservationCounter::Batch
+            })
+        );
+        assert_eq!(cursor.next, before);
+    }
+
+    #[test]
+    fn staging_failures_keep_their_typed_counter_mapping() {
+        for (failure, counter) in [
+            (
+                oxurack_core::observation::StagingFailure::CableId,
+                ObservationCounter::CableId,
+            ),
+            (
+                oxurack_core::observation::StagingFailure::Position,
+                ObservationCounter::StagePosition,
+            ),
+        ] {
+            let mut journal = Journal::default();
+            journal.publish_staged(LifetimeId(0), 0, None, Vec::new(), 0, Some(failure));
+            assert_eq!(
+                journal.unavailable_error(),
+                Some(ObservationError::CounterExhausted { counter })
+            );
+        }
     }
 }

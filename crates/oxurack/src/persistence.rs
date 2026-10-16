@@ -40,6 +40,9 @@ impl LoadedIdentity {
     pub(super) fn bpm(&self) -> f32 {
         self.bpm
     }
+    pub(super) fn origin(&self) -> &crate::PatchOrigin {
+        &self.origin
+    }
     pub(super) fn set_bpm(&mut self, bpm: f32) {
         self.bpm = bpm;
     }

@@ -176,15 +176,38 @@ quit
 
 The live rack also supports `load PATH`, `unload`, `restart`, and `remove MODULE`
 while keeping its MIDI sender session open. `cables` lists stable cable IDs and
-current parallel-cable occurrences; `find any|all TAG...` searches current rack,
-module, and cable tags exactly. `patch` and `unpatch` edit endpoints with explicit
-occurrences; `label get|set|clear` edits rack, module, cable, and rack-note values.
-`scope-select MODULE.PORT...` reconfigures capture; `scope-select none` selects
-MIDI-only capture. `watch on` starts an independent reader at the
-current end of the bounded 1024-record journal; `watch off` releases it. Each
-owner turn prints at most 32 records, including batch/lifetime/sample boundaries
-and any exact retention gap. Watch rows and command replies go to stderr; stdout
-remains the MIDI trace. See
+current parallel-cable occurrences; `find any ["tag", ...]` and
+`find all ["tag", ...]` search current rack, module, and cable tags exactly.
+`patch` accepts an optional RON `Option<CableTransform>`, such as
+`Some(Affine(factor: 0.25, offset: 0.0))`; `unpatch` names an exact occurrence.
+Label text uses a RON string, while tags and rack notes use RON string lists:
+
+```text
+label set rack description "hello world\nsecond line"
+label set rack notes ["alpha", "beta"]
+label set rack tags ["demo", "session"]
+find all ["demo", "session", "demo"]
+label get rack notes
+scope-select [("lfo_main", "bipolar_out")]
+scope-select []
+```
+
+Targets are `rack`, `module NAME`, or `cable SRC_MODULE SRC_PORT DST_MODULE
+DST_PORT OCCURRENCE`, so dots inside names remain intact. A malformed RON value
+or unsupported target is reported as a recoverable command reply; it leaves the
+owner running. `scope-select` uses a full RON list of `(module, port)` pairs and
+commits remembered preferences only after configuration succeeds.
+
+One session view retains Scope selection/capacity through unload and reload.
+After a successful replacement or restart, an invalid remembered selector is
+reported and capture falls back to MIDI-only at the same capacity. Other capture
+failures are reported as unavailable while the committed rack remains loaded.
+`status` shows the current origin and displays `<unloaded>` when empty. `restart`
+retains the current file origin. Watch uses an independent reader at the current
+end of the bounded 1024-record journal; `watch off` releases it. Each owner turn
+prints at most 32 records, including batch/lifetime/sample boundaries and any
+exact retention gap. Watch rows and command replies go to stderr; stdout remains
+the MIDI trace. See
 [`docs/user-testing-rack-session.md`](docs/user-testing-rack-session.md) for a
 copy/paste interaction check and report-back template.
 

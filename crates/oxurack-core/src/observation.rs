@@ -101,6 +101,15 @@ pub struct StagedChange {
     pub change: OwnedChange,
 }
 
+/// The monotone counter that made optional staging unavailable.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StagingFailure {
+    /// Stable cable identity allocation failed.
+    CableId,
+    /// Per-operation emission position allocation failed.
+    Position,
+}
+
 /// Optional bounded core-side producer staging installed by the facade.
 #[derive(Resource, Debug)]
 pub struct ObservationStaging {
@@ -108,7 +117,7 @@ pub struct ObservationStaging {
     emitted: u64,
     next_cable_id: u64,
     active_cables: HashMap<Entity, ObservationCableId>,
-    unavailable: bool,
+    failure: Option<StagingFailure>,
 }
 
 impl Default for ObservationStaging {
@@ -118,7 +127,7 @@ impl Default for ObservationStaging {
             emitted: 0,
             next_cable_id: 1,
             active_cables: HashMap::new(),
-            unavailable: false,
+            failure: None,
         }
     }
 }
@@ -126,12 +135,12 @@ impl Default for ObservationStaging {
 impl ObservationStaging {
     /// Reserves the next stable cable identity, if observation remains available.
     pub fn allocate_cable(&mut self, entity: Entity) -> Option<ObservationCableId> {
-        if self.unavailable {
+        if self.failure.is_some() {
             return None;
         }
         let id = ObservationCableId(self.next_cable_id);
         let Some(next) = self.next_cable_id.checked_add(1) else {
-            self.unavailable = true;
+            self.failure = Some(StagingFailure::CableId);
             return None;
         };
         self.next_cable_id = next;
@@ -151,11 +160,11 @@ impl ObservationStaging {
 
     /// Adds an emitted event without making the caller's mutation fallible.
     pub fn record(&mut self, change: OwnedChange) {
-        if self.unavailable {
+        if self.failure.is_some() {
             return;
         }
         let Some(position) = self.emitted.checked_add(1) else {
-            self.unavailable = true;
+            self.failure = Some(StagingFailure::Position);
             return;
         };
         self.emitted = position;
@@ -169,7 +178,13 @@ impl ObservationStaging {
     pub fn take_packet(&mut self) -> (u64, Vec<StagedChange>, bool) {
         let emitted = self.emitted;
         let records = self.records.drain(..).collect();
-        (emitted, records, self.unavailable)
+        self.emitted = 0;
+        (emitted, records, self.failure.is_some())
+    }
+
+    /// Returns the stable reason optional observation staging became unavailable.
+    pub fn failure(&self) -> Option<StagingFailure> {
+        self.failure
     }
 }
 
@@ -253,6 +268,7 @@ mod tests {
         assert_eq!(staging.allocate_cable(Entity::PLACEHOLDER), None);
         assert_eq!(staging.next_cable_id, u64::MAX);
         assert!(staging.take_packet().2);
+        assert_eq!(staging.failure(), Some(StagingFailure::CableId));
 
         let mut staging = ObservationStaging {
             emitted: u64::MAX,
@@ -264,5 +280,36 @@ mod tests {
         });
         assert_eq!(staging.emitted, u64::MAX);
         assert!(staging.take_packet().2);
+        assert_eq!(staging.failure(), Some(StagingFailure::Position));
+    }
+
+    #[test]
+    fn packet_positions_restart_without_reusing_cable_ids_or_clearing_failure() {
+        let mut staging = ObservationStaging::default();
+        staging.record(OwnedChange::ModuleAdded {
+            module: "first".to_owned(),
+            kind: "test".into(),
+        });
+        let first = staging.take_packet();
+        assert_eq!(first.0, 1);
+        assert_eq!(first.1[0].position, 1);
+        assert!(!first.2);
+        staging.record(OwnedChange::ModuleAdded {
+            module: "second".to_owned(),
+            kind: "test".into(),
+        });
+        let second = staging.take_packet();
+        assert_eq!(second.0, 1);
+        assert_eq!(second.1[0].position, 1);
+
+        let mut exhausted = ObservationStaging {
+            next_cable_id: u64::MAX,
+            ..ObservationStaging::default()
+        };
+        assert_eq!(exhausted.allocate_cable(Entity::PLACEHOLDER), None);
+        assert!(exhausted.take_packet().2);
+        assert_eq!(exhausted.failure(), Some(StagingFailure::CableId));
+        assert!(exhausted.take_packet().2);
+        assert_eq!(exhausted.failure(), Some(StagingFailure::CableId));
     }
 }

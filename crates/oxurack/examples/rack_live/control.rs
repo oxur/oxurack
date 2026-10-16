@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError};
 use std::time::{Duration, Instant};
 
-use oxurack::{CoreCommand, MidiDelivery, MidiOutputEvent, Oxurack, ParameterValue};
+use oxurack::{CoreCommand, MidiDelivery, MidiOutputEvent, Oxurack, ParameterValue, PatchOrigin};
 
 use super::input::Input;
 use super::{playback, workbench};
@@ -37,7 +37,7 @@ where
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut pending = None;
     let mut failure = LiveFailure::default();
-    let mut watch = WatchState::default();
+    let mut view = SessionView::from_rack(rack, patch);
 
     loop {
         let mut clock = Instant::now;
@@ -50,7 +50,7 @@ where
             receiver,
             cancellation,
             &mut pending,
-            &mut watch,
+            &mut view,
             &mut deadline,
             &mut clock,
         ) {
@@ -91,7 +91,7 @@ where
         }
     }
     for _ in 0..32 {
-        if let Err(error) = flush_watch(rack, &mut watch, diagnostics) {
+        if let Err(error) = flush_watch(rack, &mut view, diagnostics) {
             failure.push("observation shutdown flush", error);
             break;
         }
@@ -182,8 +182,61 @@ struct CommandBatch {
 }
 
 #[derive(Default)]
-struct WatchState {
+struct SessionView {
     cursor: Option<oxurack::ObservationCursor>,
+    origin: Option<PatchOrigin>,
+    display_name: Option<String>,
+    selectors: Vec<oxurack::ScopeSelector>,
+    capacity: usize,
+    last_save: Option<PathBuf>,
+}
+
+impl SessionView {
+    fn from_rack(rack: &mut Oxurack, startup_path: &Path) -> Self {
+        let mut view = Self {
+            capacity: rack.scope().map_or(100_000, |capture| capture.capacity()),
+            selectors: rack
+                .scope()
+                .map_or_else(Vec::new, |capture| capture.selectors().to_vec()),
+            ..Self::default()
+        };
+        view.refresh(rack, Some(startup_path.to_path_buf()));
+        view
+    }
+
+    fn refresh(&mut self, rack: &mut Oxurack, path_fallback: Option<PathBuf>) {
+        let observed_origin = rack.patch_info().ok().flatten().map(|info| info.origin);
+        if rack.has_patch() {
+            self.origin = observed_origin
+                .or_else(|| path_fallback.clone().map(PatchOrigin::File))
+                .or_else(|| self.origin.clone())
+                .or(Some(PatchOrigin::InMemory));
+        } else {
+            self.origin = None;
+        }
+        let rack_name = rack
+            .snapshot_patch()
+            .ok()
+            .and_then(|patch| patch.rack.map(|rack| rack.display_name))
+            .filter(|name| !name.is_empty());
+        self.display_name = rack_name.or_else(|| {
+            path_fallback
+                .map(|path| path.display().to_string())
+                .or_else(|| match &self.origin {
+                    Some(PatchOrigin::File(path)) => Some(path.display().to_string()),
+                    Some(PatchOrigin::InMemory) => Some("<in-memory>".to_owned()),
+                    None => None,
+                })
+        });
+    }
+
+    fn display_path(&self) -> PathBuf {
+        match &self.origin {
+            Some(PatchOrigin::File(path)) => path.clone(),
+            Some(PatchOrigin::InMemory) => PathBuf::from("<in-memory>"),
+            None => PathBuf::from("<unloaded>"),
+        }
+    }
 }
 
 fn process_ready_commands(
@@ -260,7 +313,7 @@ where
         receiver,
         cancellation,
         pending,
-        &mut WatchState::default(),
+        &mut SessionView::default(),
         deadline,
         now,
     )
@@ -276,7 +329,7 @@ fn owner_turn_with_watch<S, W, E, C>(
     receiver: &Receiver<Input>,
     cancellation: &AtomicBool,
     pending: &mut Option<Input>,
-    watch: &mut WatchState,
+    view: &mut SessionView,
     deadline: &mut Instant,
     now: &mut C,
 ) -> Result<OwnerTurn, Box<dyn Error>>
@@ -303,7 +356,7 @@ where
     let batch = process_ready_commands(first, receiver, |input| {
         let was_running = rack.is_running();
         let action =
-            handle_input_with_watch(rack, patch, input, session, trace, diagnostics, watch)?;
+            handle_input_with_watch(rack, patch, input, session, trace, diagnostics, view)?;
         if !was_running && rack.is_running() && matches!(action, InputAction::Started) {
             *deadline = now() + SAMPLE_PERIOD;
         }
@@ -319,11 +372,11 @@ where
     if rack.is_running() && now() >= *deadline {
         tick_once(rack, session, trace)?;
         *deadline = now() + SAMPLE_PERIOD;
-        flush_watch(rack, watch, diagnostics)?;
+        flush_watch(rack, view, diagnostics)?;
         return Ok(OwnerTurn::Continue);
     }
 
-    flush_watch(rack, watch, diagnostics)?;
+    flush_watch(rack, view, diagnostics)?;
 
     let wait = if rack.is_running() {
         deadline.saturating_duration_since(now())
@@ -354,18 +407,18 @@ where
         session,
         trace,
         diagnostics,
-        &mut WatchState::default(),
+        &mut SessionView::default(),
     )
 }
 
 fn handle_input_with_watch<S, W, E>(
     rack: &mut Oxurack,
-    patch: &Path,
+    _patch: &Path,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
-    watch: &mut WatchState,
+    view: &mut SessionView,
 ) -> Result<InputAction, Box<dyn Error>>
 where
     S: playback::MidiSender,
@@ -396,7 +449,7 @@ where
         "help" if rest.is_empty() => {
             writeln!(
                 diagnostics,
-                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [VALUE] | find any|all TAG... | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | save PATH | scope-save PATH | quit\n\
+                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; save /tmp/live-patch.ron\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state"
             )?;
@@ -472,11 +525,17 @@ where
             }
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
         },
+        "status" if rest.is_empty() && !rack.has_patch() => {
+            writeln!(diagnostics, "patch=<unloaded> sample=0 running=false")?;
+        }
         "status" if rest.is_empty() => match rack.snapshot_patch() {
             Ok(snapshot) => {
                 writeln!(
                     diagnostics,
-                    "sample={} running={} global_bpm={}",
+                    "patch={} origin={:?} last_save={:?} sample={} running={} global_bpm={}",
+                    view.display_name.as_deref().unwrap_or("<unloaded>"),
+                    view.origin,
+                    view.last_save,
                     rack.sample_time().completed_samples(),
                     rack.is_running(),
                     snapshot.bpm
@@ -504,25 +563,25 @@ where
         },
         "scope" if rest.is_empty() => match rack.scope() {
             Some(capture) => {
-                workbench::write_view(diagnostics, patch, rack.sample_time(), capture, 12)?
+                let current_path = view.display_path();
+                workbench::write_view(diagnostics, &current_path, rack.sample_time(), capture, 12)?
             }
             None => writeln!(diagnostics, "rack-live: Scope capture is unavailable")?,
         },
         "scope-select" => {
-            let capacity = rack.scope().map_or(100_000, |capture| capture.capacity());
-            let selectors = if rest == "none" || rest.is_empty() {
-                Vec::new()
-            } else {
-                let mut parsed = Vec::new();
-                for raw in rest.split_whitespace() {
-                    let selector = super::scope_selector(raw).map_err(boxed)?;
-                    parsed.push(selector);
-                }
-                parsed
-            };
-            match rack.configure_scope(&selectors, capacity) {
-                Ok(_) => writeln!(diagnostics, "rack-live: Scope selectors updated")?,
-                Err(error) => writeln!(diagnostics, "rack-live: Scope selection failed: {error}")?,
+            let capacity = view.capacity.max(1);
+            match parse_scope_select(rest) {
+                Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
+                Ok(selectors) => match rack.configure_scope(&selectors, capacity) {
+                    Ok(_) => {
+                        view.selectors = selectors;
+                        view.capacity = capacity;
+                        writeln!(diagnostics, "rack-live: Scope selectors updated")?
+                    }
+                    Err(error) => {
+                        writeln!(diagnostics, "rack-live: Scope selection failed: {error}")?
+                    }
+                },
             }
         }
         "save" => match one_path(rest) {
@@ -531,7 +590,11 @@ where
                     diagnostics,
                     "rack-live: saved live configuration to {}",
                     path.display()
-                )?,
+                )
+                .and_then(|()| {
+                    view.last_save = Some(path);
+                    Ok(())
+                })?,
                 Err(error) => writeln!(diagnostics, "rack-live: save failed: {error}")?,
             },
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
@@ -549,48 +612,45 @@ where
         },
         "watch" => match rest {
             "on" => {
-                if watch.cursor.is_none() {
-                    watch.cursor = Some(
-                        rack.observe(oxurack::ObservationStart::Now)
-                            .map_err(|error| boxed(error.to_string()))?,
-                    );
+                if view.cursor.is_none() {
+                    match rack.observe(oxurack::ObservationStart::Now) {
+                        Ok(cursor) => view.cursor = Some(cursor),
+                        Err(error) => {
+                            writeln!(
+                                diagnostics,
+                                "rack-live: observation watch unavailable: {error}"
+                            )?;
+                            diagnostics.flush()?;
+                            return Ok(InputAction::Continue);
+                        }
+                    }
                 }
                 writeln!(diagnostics, "rack-live: observation watch on")?;
             }
             "off" => {
-                watch.cursor = None;
+                view.cursor = None;
                 writeln!(diagnostics, "rack-live: observation watch off")?;
             }
             _ => writeln!(diagnostics, "rack-live: usage: watch on|off")?,
         },
         "load" => match one_path(rest) {
-            Ok(path) => {
-                let selectors = rack
-                    .scope()
-                    .map(|capture| capture.selectors().to_vec())
-                    .unwrap_or_default();
-                let capacity = rack.scope().map_or(100_000, |capture| capture.capacity());
-                match rack.execute_command(&CoreCommand::LoadPatch(path.clone())) {
-                    Err(error) => writeln!(diagnostics, "rack-live: load failed: {error}")?,
-                    Ok(()) => {
-                        deliver_drained(rack, session, trace)?;
-                        reconfigure_scope(rack, &selectors, capacity, diagnostics)?;
-                        writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
-                    }
+            Ok(path) => match rack.execute_command(&CoreCommand::LoadPatch(path.clone())) {
+                Err(error) => writeln!(diagnostics, "rack-live: load failed: {error}")?,
+                Ok(()) => {
+                    view.refresh(rack, Some(path.clone()));
+                    deliver_drained(rack, session, trace)?;
+                    reconfigure_scope(rack, view, diagnostics)?;
+                    writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
                 }
-            }
+            },
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
         },
         "restart" if rest.is_empty() => {
-            let selectors = rack
-                .scope()
-                .map(|capture| capture.selectors().to_vec())
-                .unwrap_or_default();
-            let capacity = rack.scope().map_or(100_000, |capture| capture.capacity());
             match rack.restart().map_err(|error| boxed(error.to_string())) {
                 Ok(()) => {
+                    view.refresh(rack, None);
                     deliver_drained(rack, session, trace)?;
-                    reconfigure_scope(rack, &selectors, capacity, diagnostics)?;
+                    reconfigure_scope(rack, view, diagnostics)?;
                     writeln!(diagnostics, "rack-live: restarted at sample 0")?;
                 }
                 Err(error) => writeln!(diagnostics, "rack-live: restart failed: {error}")?,
@@ -602,6 +662,9 @@ where
                 .map_err(|error| boxed(error.to_string()))
             {
                 Ok(()) => {
+                    view.origin = None;
+                    view.display_name = None;
+                    rack.disable_scope();
                     deliver_drained(rack, session, trace)?;
                     writeln!(diagnostics, "rack-live: unloaded")?
                 }
@@ -610,23 +673,24 @@ where
         }
         "remove" => match one_word(rest) {
             Some(module) => {
-                let selectors = rack
-                    .scope()
-                    .map(|capture| capture.selectors().to_vec())
-                    .unwrap_or_default();
-                let capacity = rack.scope().map_or(100_000, |capture| capture.capacity());
                 match rack
                     .remove_module(module)
                     .map_err(|error| boxed(error.to_string()))
                 {
                     Ok(()) => {
                         deliver_drained(rack, session, trace)?;
-                        if selectors.iter().any(|selector| selector.module == module) {
-                            let remaining: Vec<_> = selectors
-                                .into_iter()
+                        if view
+                            .selectors
+                            .iter()
+                            .any(|selector| selector.module == module)
+                        {
+                            view.selectors = view
+                                .selectors
+                                .iter()
                                 .filter(|selector| selector.module != module)
+                                .cloned()
                                 .collect();
-                            reconfigure_scope(rack, &remaining, capacity, diagnostics)?;
+                            reconfigure_scope(rack, view, diagnostics)?;
                         }
                         writeln!(diagnostics, "rack-live: removed {module}")?;
                     }
@@ -672,7 +736,7 @@ where
                 route.0,
                 route.1,
                 occurrence,
-                oxurack::ChangeSource::Command,
+                oxurack::ChangeSource::DirectApi,
             ) {
                 Ok(()) => writeln!(
                     diagnostics,
@@ -683,18 +747,29 @@ where
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
         },
         "find" => match parse_find(rest) {
-            Ok((mode, tags)) => match rack.find_tags(mode, &tags) {
-                Ok(targets) => {
-                    for target in targets {
-                        writeln!(diagnostics, "{:?}", target.target)?;
+            Ok((mode, tags)) => {
+                let tag_refs: Vec<_> = tags.iter().map(String::as_str).collect();
+                match rack.find_tags(mode, &tag_refs) {
+                    Ok(targets) => {
+                        for target in targets {
+                            writeln!(
+                                diagnostics,
+                                "lifetime={} {:?}",
+                                target.lifetime.get(),
+                                target.target
+                            )?;
+                        }
                     }
+                    Err(error) => writeln!(diagnostics, "rack-live: find failed: {error:?}")?,
                 }
-                Err(error) => writeln!(diagnostics, "rack-live: find failed: {error:?}")?,
-            },
+            }
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
         },
         "label" => match handle_label(rack, rest) {
-            Ok(reply) => writeln!(diagnostics, "{reply}")?,
+            Ok(reply) => {
+                view.refresh(rack, None);
+                writeln!(diagnostics, "{reply}")?
+            }
             Err(error) => writeln!(diagnostics, "rack-live: label failed: {error}")?,
         },
         "quit" if rest.is_empty() => return Ok(InputAction::Exit),
@@ -746,7 +821,7 @@ where
 
 fn flush_watch<E: Write>(
     rack: &Oxurack,
-    watch: &mut WatchState,
+    watch: &mut SessionView,
     diagnostics: &mut E,
 ) -> Result<(), Box<dyn Error>> {
     let Some(cursor) = watch.cursor.as_mut() else {
@@ -865,74 +940,40 @@ fn parse_set(raw: &str) -> Result<(&str, &str, &str), &'static str> {
 
 type CableRoute<'a> = ((&'a str, &'a str), (&'a str, &'a str));
 
-fn parse_patch(
-    raw: &str,
-) -> Result<(CableRoute<'_>, Option<oxurack::CableTransform>), &'static str> {
-    let parts: Vec<_> = raw.split_whitespace().collect();
-    if !(4..=5).contains(&parts.len()) {
-        return Err(
-            "usage: patch SOURCE_MODULE SOURCE_PORT TARGET_MODULE TARGET_PORT [none|invert|affine:FACTOR:OFFSET]",
-        );
+fn word(input: &str) -> Option<(&str, &str)> {
+    let input = input.trim_start();
+    if input.is_empty() {
+        return None;
     }
-    let transform = match parts.get(4).copied() {
-        None | Some("none") => None,
-        Some("invert") => Some(oxurack::CableTransform::Invert),
-        Some("unipolar") => Some(oxurack::CableTransform::Unipolar),
-        Some("bipolarize") => Some(oxurack::CableTransform::Bipolarize),
-        Some("gate-to-float") => Some(oxurack::CableTransform::GateToFloat),
-        Some(value) if value.starts_with("affine:") => {
-            let mut values = value.split(':').skip(1);
-            let factor = values
-                .next()
-                .ok_or("invalid affine transform")?
-                .parse::<f32>()
-                .map_err(|_| "invalid affine factor")?;
-            let offset = values
-                .next()
-                .ok_or("invalid affine transform")?
-                .parse::<f32>()
-                .map_err(|_| "invalid affine offset")?;
-            if values.next().is_some() || !factor.is_finite() || !offset.is_finite() {
-                return Err("invalid affine transform; expected finite FACTOR and OFFSET");
-            }
-            Some(oxurack::CableTransform::Affine { factor, offset })
-        }
-        Some(value) if value.starts_with("threshold:") => {
-            let threshold = value[10..]
-                .parse::<f32>()
-                .map_err(|_| "invalid threshold")?;
-            if !threshold.is_finite() {
-                return Err("threshold must be finite");
-            }
-            Some(oxurack::CableTransform::Threshold { threshold })
-        }
-        Some(value) if value.starts_with("clamp:") => {
-            let mut values = value.split(':').skip(1);
-            let min = values
-                .next()
-                .ok_or("invalid clamp transform")?
-                .parse::<f32>()
-                .map_err(|_| "invalid clamp minimum")?;
-            let max = values
-                .next()
-                .ok_or("invalid clamp transform")?
-                .parse::<f32>()
-                .map_err(|_| "invalid clamp maximum")?;
-            if values.next().is_some() || !min.is_finite() || !max.is_finite() || min > max {
-                return Err("clamp requires finite MIN <= MAX");
-            }
-            Some(oxurack::CableTransform::Clamp { min, max })
-        }
-        Some(_) => {
-            return Err("unsupported transform; expected none, invert, or affine:FACTOR:OFFSET");
-        }
+    let end = input.find(char::is_whitespace).unwrap_or(input.len());
+    Some((&input[..end], input[end..].trim_start()))
+}
+
+fn take_words(input: &str, count: usize) -> Result<(Vec<&str>, &str), &'static str> {
+    let mut rest = input;
+    let mut words = Vec::with_capacity(count);
+    for _ in 0..count {
+        let (part, tail) = word(rest).ok_or("not enough command arguments")?;
+        words.push(part);
+        rest = tail;
+    }
+    Ok((words, rest))
+}
+
+fn parse_patch(raw: &str) -> Result<(CableRoute<'_>, Option<oxurack::CableTransform>), String> {
+    let (parts, tail) = take_words(raw, 4).map_err(str::to_owned)?;
+    let transform = if tail.is_empty() {
+        None
+    } else {
+        ron::from_str::<Option<oxurack::CableTransform>>(tail)
+            .map_err(|error| format!("invalid RON cable transform: {error}"))?
     };
     Ok((((parts[0], parts[1]), (parts[2], parts[3])), transform))
 }
 
 fn parse_unpatch(raw: &str) -> Result<(CableRoute<'_>, usize), &'static str> {
-    let parts: Vec<_> = raw.split_whitespace().collect();
-    if parts.len() != 5 {
+    let (parts, tail) = take_words(raw, 5)?;
+    if !tail.is_empty() {
         return Err(
             "usage: unpatch SOURCE_MODULE SOURCE_PORT TARGET_MODULE TARGET_PORT OCCURRENCE",
         );
@@ -944,38 +985,43 @@ fn parse_unpatch(raw: &str) -> Result<(CableRoute<'_>, usize), &'static str> {
 }
 
 fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> {
-    let words: Vec<_> = raw.split_whitespace().collect();
-    let operation = *words
-        .first()
-        .ok_or("usage: label get|set|clear TARGET FIELD [VALUE]")?;
-    let (target, field_index, prefix_words) = match words.get(1).copied() {
-        Some("rack") => (oxurack::LabelTarget::Rack, 2, 2),
-        Some("module") if words.len() >= 4 => {
-            (oxurack::LabelTarget::Module(words[2].to_owned()), 3, 3)
+    let (operation, mut tail) =
+        word(raw).ok_or("usage: label get|set|clear TARGET FIELD [VALUE]")?;
+    let (target_kind, next) = word(tail).ok_or("label target is required")?;
+    tail = next;
+    let (target, target_words) = match target_kind {
+        "rack" => (oxurack::LabelTarget::Rack, 0),
+        "module" => {
+            let (name, next) = word(tail).ok_or("module target requires a name")?;
+            tail = next;
+            (oxurack::LabelTarget::Module(name.to_owned()), 1)
         }
-        Some("cable") if words.len() >= 8 => {
-            let occurrence = words[6].parse::<usize>()?;
+        "cable" => {
+            let (parts, next) = take_words(tail, 5).map_err(boxed)?;
+            tail = next;
+            let occurrence = parts[4].parse::<usize>()?;
             (
                 oxurack::LabelTarget::Cable {
-                    source: (words[2].to_owned(), words[3].to_owned()),
-                    target: (words[4].to_owned(), words[5].to_owned()),
+                    source: (parts[0].to_owned(), parts[1].to_owned()),
+                    target: (parts[2].to_owned(), parts[3].to_owned()),
                     occurrence,
                 },
-                7,
-                7,
+                5,
             )
         }
         _ => {
             return Err(boxed(
-                "usage: label get|set|clear rack|module NAME|cable SM SP TM TP OCC FIELD [VALUE]",
+                "target must be rack, module NAME, or cable SRC_MODULE SRC_PORT DST_MODULE DST_PORT OCCURRENCE",
             ));
         }
     };
-    let kind = match words.get(field_index).copied() {
-        Some("display_name") => oxurack::LabelKind::DisplayName,
-        Some("description") => oxurack::LabelKind::Description,
-        Some("tags") => oxurack::LabelKind::Tags,
-        Some("notes") => oxurack::LabelKind::Notes,
+    let _ = target_words;
+    let (field, value_tail) = word(tail).ok_or("label field is required")?;
+    let kind = match field {
+        "display_name" => oxurack::LabelKind::DisplayName,
+        "description" => oxurack::LabelKind::Description,
+        "tags" => oxurack::LabelKind::Tags,
+        "notes" => oxurack::LabelKind::Notes,
         _ => {
             return Err(boxed(
                 "label field must be display_name, description, tags, or notes",
@@ -983,8 +1029,8 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
         }
     };
     match operation {
-        "get" if words.len() == prefix_words + 1 => Ok(format!("{:?}", rack.label(&target, kind)?)),
-        "clear" if words.len() == prefix_words + 1 => {
+        "get" if value_tail.is_empty() => Ok(format!("{:?}", rack.label(&target, kind)?)),
+        "clear" if value_tail.is_empty() => {
             let value = match kind {
                 oxurack::LabelKind::Tags => oxurack::LabelValue::Tags(Default::default()),
                 oxurack::LabelKind::Notes => oxurack::LabelValue::Notes(Vec::new()),
@@ -997,25 +1043,20 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
             })?;
             Ok("rack-live: label cleared".to_owned())
         }
-        "set" => {
-            let start = word_end(raw, prefix_words + 1).ok_or("label value is required")?;
-            let value_text = raw[start..].trim_start();
-            if value_text.is_empty() {
-                return Err(boxed("label value is required"));
-            }
+        "set" if !value_tail.is_empty() => {
             let value = match kind {
                 oxurack::LabelKind::DisplayName | oxurack::LabelKind::Description => {
-                    oxurack::LabelValue::Text(value_text.to_owned())
+                    oxurack::LabelValue::Text(ron::from_str::<String>(value_tail)?)
                 }
                 oxurack::LabelKind::Tags => {
                     let mut tags = std::collections::BTreeSet::new();
-                    for tag in value_text.split(',') {
-                        tags.insert(oxurack::Tag::new(tag.to_owned())?);
+                    for tag in ron::from_str::<Vec<String>>(value_tail)? {
+                        tags.insert(oxurack::Tag::new(tag)?);
                     }
                     oxurack::LabelValue::Tags(tags)
                 }
                 oxurack::LabelKind::Notes => {
-                    oxurack::LabelValue::Notes(value_text.split(';').map(str::to_owned).collect())
+                    oxurack::LabelValue::Notes(ron::from_str::<Vec<String>>(value_tail)?)
                 }
                 _ => return Err(boxed("unsupported label field")),
             };
@@ -1026,16 +1067,8 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
             })?;
             Ok("rack-live: label updated".to_owned())
         }
-        _ => Err(boxed("usage: label get|set|clear TARGET FIELD [VALUE]")),
+        _ => Err(boxed("usage: label get|set|clear TARGET FIELD [RON_VALUE]")),
     }
-}
-
-fn word_end(input: &str, count: usize) -> Option<usize> {
-    input
-        .match_indices(char::is_whitespace)
-        .filter(|(index, _)| *index > 0)
-        .nth(count.saturating_sub(1))
-        .map(|(index, ch)| index + ch.len())
 }
 
 fn set_live_parameter(
@@ -1105,42 +1138,73 @@ fn one_word(raw: &str) -> Option<&str> {
     words.next().is_none().then_some(word)
 }
 
-fn parse_find(raw: &str) -> Result<(oxurack::TagMatch, Vec<&str>), &'static str> {
-    let mut words = raw.split_whitespace();
-    let mode = match words.next() {
-        Some("any") => oxurack::TagMatch::Any,
-        Some("all") => oxurack::TagMatch::All,
-        _ => return Err("usage: find any|all TAG..."),
+fn parse_find(raw: &str) -> Result<(oxurack::TagMatch, Vec<String>), &'static str> {
+    let (mode, values) = word(raw).ok_or("usage: find any|all [RON_TAGS]")?;
+    let mode = match mode {
+        "any" => oxurack::TagMatch::Any,
+        "all" => oxurack::TagMatch::All,
+        _ => return Err("usage: find any|all [RON_TAGS]"),
     };
-    let tags: Vec<_> = words.collect();
+    let tags: Vec<String> =
+        ron::from_str(values).map_err(|_| "find tags must be a RON string list")?;
     if tags.is_empty() {
-        return Err("usage: find any|all TAG...");
+        return Err("find requires a nonempty RON string list");
     }
     Ok((mode, tags))
 }
 
+fn parse_scope_select(raw: &str) -> Result<Vec<oxurack::ScopeSelector>, String> {
+    let selectors: Vec<(String, String)> = ron::from_str(raw).map_err(|error| {
+        format!("Scope selection must be a RON list of (module, port) pairs: {error}")
+    })?;
+    Ok(selectors
+        .into_iter()
+        .map(|(module, port)| oxurack::ScopeSelector::new(module, port))
+        .collect())
+}
+
 fn reconfigure_scope<E: Write>(
     rack: &mut Oxurack,
-    selectors: &[oxurack::ScopeSelector],
-    capacity: usize,
+    view: &mut SessionView,
     diagnostics: &mut E,
 ) -> io::Result<()> {
-    match rack.configure_scope(selectors, capacity) {
+    let capacity = view.capacity.max(1);
+    match rack.configure_scope(&view.selectors, capacity) {
         Ok(_) => Ok(()),
         Err(error) => {
-            writeln!(
-                diagnostics,
-                "rack-live: load succeeded; Scope unavailable for prior selectors: {error}"
-            )?;
-            if let Err(fallback) = rack.configure_scope(&[], capacity) {
+            if invalid_selector(&error) {
                 writeln!(
                     diagnostics,
-                    "rack-live: load succeeded; MIDI-only Scope capture unavailable: {fallback}"
+                    "rack-live: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: {error}"
+                )?;
+                view.selectors.clear();
+                if let Err(fallback) = rack.configure_scope(&[], capacity) {
+                    rack.disable_scope();
+                    writeln!(
+                        diagnostics,
+                        "rack-live: load succeeded; capture unavailable: {fallback}"
+                    )?;
+                }
+            } else {
+                rack.disable_scope();
+                writeln!(
+                    diagnostics,
+                    "rack-live: load succeeded; capture unavailable: {error}"
                 )?;
             }
             Ok(())
         }
     }
+}
+
+fn invalid_selector(error: &oxurack::ScopeError) -> bool {
+    matches!(
+        error,
+        oxurack::ScopeError::UnknownModule { .. }
+            | oxurack::ScopeError::UnknownPort { .. }
+            | oxurack::ScopeError::DuplicateSelector { .. }
+            | oxurack::ScopeError::UnsupportedKind { .. }
+    )
 }
 
 fn save_scope(rack: &Oxurack, path: &Path) -> io::Result<()> {
@@ -1320,6 +1384,42 @@ mod tests {
         later_bytes: Vec<u8>,
     }
 
+    struct TraceSignalWriter {
+        bytes: Vec<u8>,
+        seen: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    impl Write for TraceSignalWriter {
+        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+            self.bytes.extend_from_slice(buffer);
+            self.seen.store(true, Ordering::SeqCst);
+            Ok(buffer.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    struct FailWatchAfterTrace {
+        trace_seen: Arc<std::sync::atomic::AtomicBool>,
+        bytes: Vec<u8>,
+    }
+
+    impl Write for FailWatchAfterTrace {
+        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+            if self.trace_seen.load(Ordering::SeqCst) && buffer.starts_with(b"seq=") {
+                return Err(io::Error::other("injected watch writer failure"));
+            }
+            self.bytes.extend_from_slice(buffer);
+            Ok(buffer.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
     impl Write for FailOnceWriter {
         fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
             if !self.failed {
@@ -1437,6 +1537,159 @@ mod tests {
             ("lfo_main", "label", "saw wave")
         );
         assert!(parse_set("lfo_main waveform").is_err());
+    }
+
+    #[test]
+    fn structured_command_tails_use_complete_ron_values() {
+        let (_, transform) = parse_patch(
+            "lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))",
+        )
+        .unwrap();
+        assert_eq!(
+            transform,
+            Some(oxurack::CableTransform::Affine {
+                factor: 0.25,
+                offset: 0.0
+            })
+        );
+        assert!(parse_patch(
+            "lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0)) extra"
+        )
+        .is_err());
+        assert_eq!(
+            parse_find("all [\"demo\", \"session\", \"demo\"]").unwrap(),
+            (
+                oxurack::TagMatch::All,
+                vec!["demo".to_owned(), "session".to_owned(), "demo".to_owned()]
+            )
+        );
+        let selectors = parse_scope_select("[(\"lfo_main\", \"bipolar_out\")]").unwrap();
+        assert_eq!(selectors[0].module, "lfo_main");
+        assert_eq!(selectors[0].port, "bipolar_out");
+        assert!(parse_scope_select("[(\"lfo_main\", \"bipolar_out\")] junk").is_err());
+    }
+
+    #[test]
+    fn malformed_ron_is_recoverable_and_leaves_live_metadata_unchanged() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let before = rack.snapshot_patch().unwrap();
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut diagnostics = Vec::new();
+        let mut trace = Vec::new();
+        let bad = handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line("label set rack description \"unterminated".into()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        let next = handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line("status".into()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        assert!(matches!(bad, InputAction::Continue));
+        assert!(matches!(next, InputAction::Continue));
+        assert_eq!(rack.snapshot_patch().unwrap(), before);
+        assert!(
+            String::from_utf8(diagnostics)
+                .unwrap()
+                .contains("label failed")
+        );
+    }
+
+    #[test]
+    fn session_view_keeps_scope_capacity_and_selection_across_unload_reload() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let other =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/session-observation.ron");
+        let mut rack = build_rack(&fixture, true);
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut trace = Vec::new();
+        let mut diagnostics = Vec::new();
+        let load_other = format!("load {}", other.display());
+        for line in ["unload", load_other.as_str()] {
+            handle_input_with_watch(
+                &mut rack,
+                &fixture,
+                Input::Line(line.to_owned()),
+                &mut session,
+                &mut trace,
+                &mut diagnostics,
+                &mut view,
+            )
+            .unwrap();
+        }
+        assert_eq!(rack.scope().unwrap().capacity(), 4096);
+        assert!(rack.scope().unwrap().selectors().is_empty());
+        assert!(
+            String::from_utf8(diagnostics.clone())
+                .unwrap()
+                .contains("falling back to MIDI-only")
+        );
+        assert_eq!(view.origin, Some(PatchOrigin::File(other.clone())));
+
+        handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line("scope-select [(\"a_lfo\", \"bipolar_out\")]".into()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        let retained_scope = rack.scope().unwrap().records().copied().collect::<Vec<_>>();
+        let retained_selectors = view.selectors.clone();
+        handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line("scope-select [(\"missing\", \"out\")]".into()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(view.selectors, retained_selectors);
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            retained_scope
+        );
+        handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line("unload".into()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        handle_input_with_watch(
+            &mut rack,
+            &fixture,
+            Input::Line(format!("load {}", other.display())),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(rack.scope().unwrap().capacity(), 4096);
+        assert_eq!(rack.scope().unwrap().selectors()[0].module, "a_lfo");
+        assert_eq!(view.origin, Some(PatchOrigin::File(other)));
     }
 
     #[test]
@@ -1609,8 +1862,9 @@ mod tests {
     fn production_turn_bounds_watch_backlog_after_one_due_sample() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, false);
-        let mut watch = WatchState {
+        let mut watch = SessionView {
             cursor: Some(rack.observe(oxurack::ObservationStart::Now).unwrap()),
+            ..SessionView::default()
         };
         for index in 0..40 {
             rack.set_bpm(100.0 + index as f32).unwrap();
@@ -2282,6 +2536,7 @@ mod tests {
         let mut control = build_rack(&fixture, true);
         let mut subject_trace = Vec::new();
         let mut control_trace = Vec::new();
+        let mut view_state = SessionView::from_rack(&mut subject, &fixture);
         subject.start();
         control.start();
         for _ in 0..200 {
@@ -2290,23 +2545,86 @@ mod tests {
         }
 
         let mut diagnostics = Vec::new();
-        command(
-            &mut subject,
-            &fixture,
+        let mut trace = Vec::new();
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        for line in [
+            "watch on",
+            "label set rack description \"hello world\\nsecond line\"",
+            "label set rack notes [\"alpha\", \"beta\"]",
+            "label set rack tags [\"demo\", \"session\"]",
             "set clock_main bpm 90",
-            &mut diagnostics,
-        );
-        command(
-            &mut subject,
-            &fixture,
             "set lfo_main frequency_hz 1",
-            &mut diagnostics,
-        );
+            "unpatch lfo_main bipolar_out tm_main write_modulation 0",
+            "patch lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))",
+            "find all [\"demo\", \"session\", \"demo\"]",
+            "label get rack notes",
+        ] {
+            handle_input_with_watch(
+                &mut subject,
+                &fixture,
+                Input::Line(line.to_owned()),
+                &mut session,
+                &mut trace,
+                &mut diagnostics,
+                &mut view_state,
+            )
+            .unwrap();
+        }
+        flush_watch(&subject, &mut view_state, &mut diagnostics).unwrap();
+        let watch_output = String::from_utf8(diagnostics.clone()).unwrap();
+        assert!(watch_output.contains("LabelChanged"));
+        assert!(watch_output.contains("CableDisconnected"));
+        assert!(watch_output.contains("\\nsecond line"));
         control
             .set_parameter("clock_main", "bpm", ParameterValue::Float(90.0))
             .unwrap();
         control
             .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
+            .unwrap();
+        control
+            .set_label(
+                &oxurack::LabelTarget::Rack,
+                oxurack::LabelKind::Description,
+                oxurack::LabelValue::Text("hello world\nsecond line".to_owned()),
+            )
+            .unwrap();
+        control
+            .set_label(
+                &oxurack::LabelTarget::Rack,
+                oxurack::LabelKind::Notes,
+                oxurack::LabelValue::Notes(vec!["alpha".to_owned(), "beta".to_owned()]),
+            )
+            .unwrap();
+        control
+            .set_label(
+                &oxurack::LabelTarget::Rack,
+                oxurack::LabelKind::Tags,
+                oxurack::LabelValue::Tags(
+                    [
+                        oxurack::Tag::new("demo".to_owned()).unwrap(),
+                        oxurack::Tag::new("session".to_owned()).unwrap(),
+                    ]
+                    .into_iter()
+                    .collect(),
+                ),
+            )
+            .unwrap();
+        control
+            .unpatch(
+                ("lfo_main", "bipolar_out"),
+                ("tm_main", "write_modulation"),
+                0,
+            )
+            .unwrap();
+        control
+            .patch(
+                ("lfo_main", "bipolar_out"),
+                ("tm_main", "write_modulation"),
+                Some(oxurack::CableTransform::Affine {
+                    factor: 0.25,
+                    offset: 0.0,
+                }),
+            )
             .unwrap();
 
         let save = temp_path("continuing-live.ron");
@@ -2375,6 +2693,26 @@ mod tests {
             .unwrap()
             .parameters
             .insert("frequency_hz".into(), ParameterValue::Float(1.0));
+        independent_patch.rack = Some(oxurack_core::RackConfig {
+            description: "hello world\nsecond line".to_owned(),
+            notes: vec!["alpha".to_owned(), "beta".to_owned()],
+            tags: vec!["demo".to_owned(), "session".to_owned()],
+            ..oxurack_core::RackConfig::default()
+        });
+        let modulation_index = independent_patch
+            .cables
+            .iter()
+            .position(|cable| {
+                cable.source == ("lfo_main".to_owned(), "bipolar_out".to_owned())
+                    && cable.target == ("tm_main".to_owned(), "write_modulation".to_owned())
+            })
+            .unwrap();
+        let mut modulation = independent_patch.cables.remove(modulation_index);
+        modulation.transform = Some(oxurack::CableTransform::Affine {
+            factor: 0.25,
+            offset: 0.0,
+        });
+        independent_patch.cables.push(modulation);
         let independent_fixture = temp_path("independent-config.ron");
         save_patch_to_file(&independent_patch, &independent_fixture).unwrap();
         let mut independent = build_rack(&independent_fixture, true);
@@ -2525,6 +2863,62 @@ mod tests {
             assert!(trace.count() >= 10);
             let _ = std::fs::remove_file(fixture);
         }
+    }
+
+    #[test]
+    fn watch_writer_failure_still_cleans_up_dirty_midi_session() {
+        let fixture = fast_midi_fixture();
+        let mut rack = build_rack(&fixture, false);
+        let (sender, receiver) = mpsc::sync_channel(8);
+        let trace_seen = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let producer_seen = Arc::clone(&trace_seen);
+        let producer = thread::spawn(move || {
+            sender.send(Input::Line("watch on".into())).unwrap();
+            sender.send(Input::Line("play".into())).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while !producer_seen.load(Ordering::SeqCst) && Instant::now() < deadline {
+                thread::yield_now();
+            }
+            assert!(
+                producer_seen.load(Ordering::SeqCst),
+                "playback produced no MIDI trace"
+            );
+            sender
+                .send(Input::Line("set clock_main bpm 90".into()))
+                .unwrap();
+        });
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let mut session = playback::Session::new(RecordingSender {
+            sent: Arc::clone(&sent),
+        });
+        let mut trace = TraceSignalWriter {
+            bytes: Vec::new(),
+            seen: trace_seen.clone(),
+        };
+        let mut diagnostics = FailWatchAfterTrace {
+            trace_seen,
+            bytes: Vec::new(),
+        };
+        let error = run(
+            &mut rack,
+            &fixture,
+            Some(&mut session),
+            &mut trace,
+            &mut diagnostics,
+            &receiver,
+            &AtomicBool::new(false),
+        )
+        .unwrap_err();
+        producer.join().unwrap();
+        assert!(error.to_string().contains("injected watch writer failure"));
+        assert!(!rack.is_running());
+        let sent = sent.lock().unwrap();
+        assert!(sent.iter().any(|message| message[0] & 0xf0 == 0x90));
+        assert!(sent.iter().any(|message| message[0] & 0xf0 == 0x80));
+        assert!(sent.contains(&[0xB0, 123, 0]));
+        assert!(sent.contains(&[0xB0, 120, 0]));
+        assert!(!trace.bytes.is_empty());
+        let _ = std::fs::remove_file(fixture);
     }
 
     #[test]
@@ -2715,7 +3109,7 @@ mod tests {
     fn watch_cursor_starts_now_and_off_releases_it() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, false);
-        let mut watch = WatchState::default();
+        let mut watch = SessionView::default();
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut diagnostics = Vec::new();
@@ -2780,7 +3174,7 @@ mod tests {
         let before_sample = rack.sample_time().completed_samples();
         let before_parameter = rack.parameter("clock_main", "bpm").unwrap();
         let mut cursor = rack.observe(oxurack::ObservationStart::Now).unwrap();
-        let mut watch = WatchState::default();
+        let mut watch = SessionView::default();
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut diagnostics = Vec::new();
@@ -2826,7 +3220,7 @@ mod tests {
         let mut session_option = Some(&mut session);
         let mut trace = Vec::new();
         let mut diagnostics = Vec::new();
-        let mut watch = WatchState::default();
+        let mut watch = SessionView::default();
 
         rack.start();
         for _ in 0..252 {

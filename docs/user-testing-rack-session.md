@@ -1,75 +1,97 @@
 # User test: edit and observe a live rack session
 
-This run checks live session commands, bounded ordered observation, and MIDI
-trace ownership without opening a MIDI device. Use a terminal in the repository
-root. The fixture is deterministic; musical listening and external MIDI routing
-are separate operator checks.
+This checks live commands, bounded ordered observation, Scope preference
+retention, and MIDI trace ownership without opening a MIDI device. Use a terminal
+in the repository root. Replies and Scope/watch output remain visible on stderr;
+only the MIDI trace is redirected.
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
   --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
-  --scope-port lfo_main.bipolar_out \
-  > /tmp/oxurack-session-midi.txt 2> /tmp/oxurack-session-status.txt
+  --scope-port lfo_main.bipolar_out --scope-capacity 64 \
+  > /tmp/oxurack-session-midi.txt
 ```
 
-At the prompt, enter these lines one at a time:
+At the prompt, enter commands one at a time. After `play`, let the rack run until
+MIDI rows appear in `/tmp/oxurack-session-midi.txt`, then enter `pause`.
 
 ```text
 watch on
 play
-set clock_main bpm 90
-label set rack tags ["demo"]
-find any ["demo"]
-cables
 pause
-load crates/oxurack/tests/fixtures/session-observation.ron
+label set rack description "hello world\nsecond line"
+label set rack description "unterminated
 status
-scope-select a_lfo.bipolar_out
-label get rack display_name
-label set rack notes ["added", "second note"]
-unpatch z_clock pulse a_lfo sync_in 0
-patch z_clock pulse a_lfo sync_in
-watch off
-watch on
+label set rack notes ["alpha", "beta"]
+label set rack tags ["demo", "session"]
+find all ["demo", "session", "demo"]
+label get rack notes
+scope-select [("lfo_main", "bipolar_out")]
+scope-select [("missing", "out")]
+patch lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))
+cables
+unpatch lfo_main bipolar_out tm_main write_modulation 1
+scope-select []
+scope-select [("lfo_main", "bipolar_out")]
+save /tmp/oxurack-live-edit.ron
+restart
+status
+scope
 unload
 status
 play
 load /definitely/missing/session-observation.ron
 load crates/oxurack/tests/fixtures/session-observation.ron
-load crates/oxurack/examples/patches/turing-machine-lfo.ron
-play
-pause
+status
+scope
+scope-select [("a_lfo", "bipolar_out")]
+unload
+load crates/oxurack/tests/fixtures/session-observation.ron
+scope
+label clear rack notes
 watch off
 quit
 ```
 
 Expected behavior:
 
-- Replies, watch rows, and Scope views appear on stderr. The MIDI trace file on
-  stdout contains only `sample|STATUS DATA1 DATA2` rows and should be nonempty
-  after the first `play` on the musical fixture.
-- Watch starts at `Now`, writes at most 32 retained rows during one owner turn,
-  and reports sequence, batch, final-in-batch marker, lifetime, sample, source,
-  and owned change. `watch off` drops its cursor; another `watch on` starts at
-  the then-current end.
-- `find` uses exact tags; after setting the rack tag it returns the rack for
-  `demo`. `cables` lists stable IDs and current occurrences.
-- `restart` reports a new lifetime at sample zero while retaining the exact
-  loaded file origin. Loading the observation fixture reports a MIDI-only Scope
-  fallback because the remembered `lfo_main` selector is absent; the explicit
-  `scope-select` then captures `a_lfo`. Failed load after unload keeps the rack
-  empty, and the later musical reload starts a fresh lifetime. The same MIDI
-  sender session stays connected through these operations.
-- `quit` performs stop/reset and drains cleanup before returning.
+- Stdout contains only sample-indexed MIDI rows and is nonempty after playback.
+  Command replies, status, Scope, and watch remain visible on stderr.
+- RON strings decode spaces and escaped newlines. Notes/tags decode as lists;
+  duplicate find inputs have set semantics. Malformed RON prints a reply and the
+  next `status` command still works.
+- `patch` accepts the exact RON transform; `unpatch` removes occurrence 1. Cable
+  IDs remain stable while current parallel occurrences can change.
+- Scope retains its 64-record capacity. The first reload uses a fixture without
+  `lfo_main`, so status reports the current file origin and Scope explicitly
+  falls back to MIDI-only. After selecting `a_lfo`, unload/reload retains that
+  selection and the capacity. `restart` retains its loaded file origin.
+- Empty status says `<unloaded>` at sample 0 and `play` is rejected. The failed
+  load leaves the rack empty; the following valid load succeeds. The same MIDI
+  sender session owns cleanup across restart, unload, and load.
+- `watch on` starts at the current journal end; each owner turn writes no more
+  than 32 records. A retention gap is shown as `[from,to)` and does not claim the
+  retained suffix is complete history. `quit` performs MIDI cleanup before its
+  bounded final watch flush.
 
-The prompt and input reader remain ordinary line-oriented stdin. This test does
-not claim Tab completion, persistent note history, history editing, or terminal
-completion behavior; those belong to later Arc07 slices. A short synchronous
-file write may delay the next sample; the owner admits at most one due sample
-after a command and discards accumulated wall-clock lateness.
+To repeat the software-only interaction without the optional graph feature,
+start a second session with:
 
-Report back with the operating system, terminal, commands used, whether the
-expected stdout/stderr split held, any unexpected observation gap or command
-error, whether sample/lifetime counters matched, and whether you separately
-tested physical MIDI routing or listening. Do not include private patch contents
-unless needed to reproduce a problem.
+```bash
+cargo run --locked -p oxurack --no-default-features --example rack-live -- \
+  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+  --scope-port lfo_main.bipolar_out --scope-capacity 64 \
+  > /tmp/oxurack-session-no-graph-midi.txt
+```
+
+The line-oriented input reader does not provide Tab completion or history
+editing; those belong to later Arc07 slices. Watch text can interleave with
+terminal echo until that editor integration exists. Scope output and synchronous
+file writes can delay wall-clock pacing; the owner admits at most one due sample
+per turn and discards accumulated lateness. This is not a physical MIDI routing
+or listening test.
+
+Report the operating system and terminal, whether the stdout/stderr split held,
+any unexpected gap or reply, whether the sample/lifetime behavior matched, and
+whether physical routing or listening was tested separately. Do not include
+private patch contents unless needed to reproduce a problem.

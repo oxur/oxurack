@@ -477,9 +477,8 @@ fn parallel_cable_identity_survives_occurrence_reindexing() {
 }
 
 #[test]
-fn oversized_candidate_keeps_the_exact_staging_offset_gap() {
-    let mut rack = Oxurack::new();
-    rack.try_install::<EmptyModule>().unwrap();
+fn oversized_actual_clock_candidate_keeps_the_exact_staging_offset_gap() {
+    let mut rack = rack();
     let path = std::env::temp_dir().join(format!(
         "oxurack-observation-large-{}.ron",
         std::process::id()
@@ -489,7 +488,7 @@ fn oversized_candidate_keeps_the_exact_staging_offset_gap() {
         if index > 0 {
             source.push(',');
         }
-        source.push_str(&format!("(kind: \"observation_empty\", instance_name: \"m{index}\", parameters: {{}}, display_name: \"\", description: \"\", tags: [])"));
+        source.push_str(&format!("(kind: \"clock\", instance_name: \"m{index}\", parameters: {{}}, display_name: \"\", description: \"\", tags: [])"));
     }
     source.push_str("], cables: [], rack: None)");
     std::fs::write(&path, source).unwrap();
@@ -504,5 +503,99 @@ fn oversized_candidate_keeps_the_exact_staging_offset_gap() {
     assert_eq!(page.records.first().unwrap().sequence.get(), 78);
     assert_eq!(page.records.last().unwrap().sequence.get(), 1101);
     assert!(page.records.last().unwrap().last_in_batch);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn retirement_uses_old_lifetime_and_sample_and_empty_identity_is_zero() {
+    let mut empty = rack();
+    let mut empty_cursor = empty.observe(ObservationStart::Now).unwrap();
+    empty.reset().unwrap();
+    let reset = empty
+        .read_observations(&mut empty_cursor, NonZeroUsize::new(1).unwrap())
+        .unwrap();
+    assert_eq!(reset.records[0].lifetime.get(), 0);
+
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+    let mut rack = rack();
+    rack.load_patch(&path).unwrap();
+    rack.set_driver_mode(oxurack::SimulationDriver::Manual)
+        .start();
+    for _ in 0..300 {
+        assert_eq!(rack.advance_samples(1).unwrap(), 1);
+        rack.drain_midi().for_each(drop);
+    }
+    rack.stop();
+    let mut cursor = rack.observe(ObservationStart::Now).unwrap();
+    rack.load_patch(&path).unwrap();
+
+    let page = rack
+        .read_observations(&mut cursor, NonZeroUsize::new(128).unwrap())
+        .unwrap();
+    let retirement = &page.records[0];
+    assert!(matches!(
+        &retirement.change,
+        ObservationChange::PatchUnloaded {
+            old,
+            successor,
+            reason: oxurack::UnloadReason::Replace,
+        } if old.lifetime.get() == 1
+            && old.origin == PatchOrigin::File(path.clone())
+            && successor.get() == 2
+    ));
+    assert_eq!((retirement.sample, retirement.lifetime.get()), (300, 1));
+    let loaded = page.records.last().unwrap();
+    assert!(loaded.last_in_batch);
+    assert_eq!((loaded.sample, loaded.lifetime.get()), (0, 2));
+    assert!(
+        page.records[..page.records.len() - 1]
+            .iter()
+            .all(|record| !record.last_in_batch)
+    );
+}
+
+#[test]
+fn live_remove_keeps_evicted_stage_positions_and_retained_cable_ids() {
+    let original =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+    let mut patch = oxurack_core::load_patch_from_file(&original).unwrap();
+    let modulation = patch.cables[1].clone();
+    patch.cables.extend(std::iter::repeat_n(modulation, 1099));
+    let path = std::env::temp_dir().join(format!(
+        "oxurack-observation-live-remove-{}.ron",
+        std::process::id()
+    ));
+    oxurack_core::save_patch_to_file(&patch, &path).unwrap();
+
+    let mut rack = rack();
+    rack.load_patch(&path).unwrap();
+    let mut cursor = rack.observe(ObservationStart::Now).unwrap();
+    rack.remove_module("lfo_main").unwrap();
+    let page = rack
+        .read_observations(&mut cursor, NonZeroUsize::new(1024).unwrap())
+        .unwrap();
+
+    assert_eq!(
+        page.gap.map(|gap| (gap.from.get(), gap.to.get())),
+        Some((1130, 1207))
+    );
+    assert_eq!(page.records.len(), 1024);
+    assert_eq!(page.records.last().unwrap().sequence.get(), 2230);
+    assert!(page.records.last().unwrap().last_in_batch);
+    let mut ids = std::collections::BTreeSet::new();
+    for record in &page.records {
+        if let ObservationChange::Core(oxurack_core::OwnedChange::CableDisconnected {
+            cable, ..
+        }) = &record.change
+        {
+            assert!(ids.insert(cable.id.get()));
+        }
+    }
+    assert_eq!(ids.len(), 1023);
+    assert!(matches!(
+        page.records.last().unwrap().change,
+        ObservationChange::Core(oxurack_core::OwnedChange::ModuleRemoved { .. })
+    ));
     std::fs::remove_file(path).unwrap();
 }
