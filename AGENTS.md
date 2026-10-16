@@ -17,12 +17,14 @@ the restart-planning conversation is CDC. CRC and CC are separate contexts
 selected by Duncan (Operator); no context is implicitly created or assigned.
 CDC owns architecture, arc plans and first slices; CRC reviews CC and advances
 approved slices. All handoffs pass through the Operator. Read the project plan
-and `project01-mvp/cdc-directive14.md` for current Arc07 work. Slice01 is
-CRC-accepted at e582aed. CDC resolved 02 session editing/observation; CRC acknowledges
-and authors its detailed prompt next. Persistent notes move to 05 and real terminal
-completion to 06, then controller/config03 and external transport04; entry gates and
-scope are explicit in directive14/Arc07 v2.3. Directive11 getter/order and
-directive12 lifecycle semantics remain implemented contracts. Directive08 retains the playable-first/proportionate-proof policy.
+and `project01-mvp/cdc-directive14.md` for current Arc07 design. Slice01 is
+CRC-accepted at e582aed. Slice02's initial prompt is returned at source 10270f9 /
+planning d7cad8f/f87067d, awaiting CRC review of five open SO rows. Follow the
+current slice plan's remaining-work section; no new CC correction is issued by
+the framework refresh. Persistent notes 05, terminal completion 06, controller/config 03
+and external transport 04 retain directive14's approved order and scope.
+Directive11 getter/order and directive12 lifecycle semantics remain implemented
+contracts. Directive08 retains the playable-first/proportionate-proof policy.
 Arc10, Arc11 and Arc12 are accepted; P-07 is done.
 Use `crc-verification.md` for new slice review, and both CRC and CDC records
 for arc/project closure. Never relabel historical evidence as independent.
@@ -49,9 +51,10 @@ and companion `knowledge/engineering-methods/templates/cc-implementation-prompt.
 The author inspects source and relevant domain chapters, resolves consequential
 decisions, supplies a file/symbol recipe and behavioral test oracles, and records
 the six readiness checks in the slice plan. Asking CC to read skills is insufficient.
-Preserve issued prompts. Framework 2.6.0 and directive08 govern authoring/proof
-from Arc10/Slice03 onward. Earlier directives/prompts are historical unless the
-active assignment names a still-binding section. Read the current section at
+Preserve issued prompts. Framework 2.7.2 governs current planning/authoring alongside
+directive08; 2.6.0 remains the historical authoring baseline from Arc10/Slice03.
+Earlier directives/prompts are historical unless the active assignment names a
+still-binding section. Read the current section at
 the top of project-plan.md; do not treat its appended historical "current" notes
 as simultaneous instructions.
 
@@ -62,3 +65,18 @@ CC may adapt local mechanics within approved behavior. Reuse real execution test
 retain unaffected independent evidence where justified, and justify any new proof
 tooling. Deliver runnable musical behavior in each feature slice. Reports stay in
 the existing records with concise command/results; no new process layer by default.
+
+## Delivery-focused planning — Operator adoption 2026-10-15
+
+Preserve the original modular MIDI/standalone/rack/seeded-patch goals and existing
+acceptance scope. Deliver commands/APIs, examples, docs and affected tests together
+in usable increments. Consume specific accepted APIs/results instead of blocking
+on unrelated whole arcs. Reuse real fixtures/checks; retain unaffected independent
+evidence only with a dependency/revision rationale. Do not add speculative services,
+proof platforms, readiness-only slices or general hardening to a concrete task.
+Agree usefulness, applicability, concrete budget and stop/re-entry with Duncan
+before a new or extended investigation; proposed limits are not approvals.
+Distinguish CC candidate, CRC acceptance, integration to main and release. CRC
+continues slice review; CDC retains architecture/arc gates and closing retrospectives
+going forward. No retrospective backfill of already closed work is required.
+Current roadmap and all P/SO/arc/release criteria remain unchanged by this adoption.

@@ -1,6 +1,53 @@
 # Validation and release
 
-Status: planned outline; reconstructed 2026-09-17.
+Status: remaining validation/release work — v2.3, 2026-10-15. Slice01 restart
+baseline is accepted as historical observation evidence; no release acceptance.
+The delivery plan immediately below supersedes the reconstructed sequencing.
+
+## Current delivery plan — v2.3, 2026-10-15
+
+Deliver a reproducible rack that meets the retained musical, timing and resource
+requirements, with usable instructions and an explicit release decision. This
+arc finishes aggregate acceptance; it does not postpone feature wiring, ordinary
+tests or user docs until the end. Existing checks/fixtures from accepted 09–12 and
+the live-interface work are inputs, with their original revisions and limits.
+No repeated restart-baseline packet is needed merely because time has passed.
+
+| Remaining work / owner | Specific input | Useful exit and destination |
+| --- | --- | --- |
+|02 coverage provenance,Q-02; CRC authors, CC executes after scheduling | Current coverage tool/build/features and the retained profile-mismatch observation; not completion of every feature | Trusted, reproducible denominator and disposition of warnings, so 03 can select actual behavioral gaps. Investigation scope/usefulness/applicability/concrete budget must be agreed with Duncan before starting. |
+|03 coverage hardening,Q-03; CC/CRC | Trusted02 report for the source being hardened | Real behavior tests and any approved fixes in source, with trusted coverage meeting 95%; no padding/exclusions. Earlier meaningful feature tests are retained, not deferred here. |
+|04 hardware timing; CDC/CRC plus Duncan for setup/witness | Implemented external clock/transport path, a named endpoint/DAW and agreed measurement conditions | Reproduced master/slave/transport evidence for P99 < 500 microseconds and explicit ignored-test disposition. Keep unavailable hardware as a named blocker of this claim only. |
+|Resource and soak work; detail when ready | An integrated representative rack and documented 10/50/100-module configurations | Measured benchmarks and 24-hour soak with errors/cleanup accounted for; no inferred result from unit tests or a software endpoint witness. |
+|Musical/composition/documentation acceptance; CRC assembles, CDC independently reviews, Duncan witnesses | Accepted feature increments integrated to the chosen candidate, controller/transport for the full promised task | Reproduce a saved patch across fresh sessions; perform live/controller recording; reconcile module docs/errors and any remaining gaps against P-01–P-06. Release/tagging needs separate explicit Operator authorization. |
+
+02/03/04 retain their reserved IDs, but are not automatically new assignments.
+Coverage provenance blocks authoritative coverage-based claims, not new musical
+features. Hardware timing requires the actual transport behavior it measures,
+not administrative completion of every historical arc. Final whole-project
+composition and release gates still consume the complete promised result.
+Reuse suitable accepted fixtures and checks; rerun affected/current aggregate
+claims instead of re-creating every historical packet. If a run exposes a defect,
+repair the concrete affected behavior under an authorized component scope rather
+than opening a generic audit or modernization campaign.
+
+P-03/P-04/P-05 and both A-08 rows stay open. The eleven-module envelope, 95%,
+P99 < 500 microseconds, 10/50/100-module benchmarks, 24-hour soak and Operator
+recording requirement are unchanged. Main is the intended source destination;
+CRC's evidence packet is not integration, musical acceptance or publication.
+No new directories, tools, investigations or validation executions are assigned
+by this plan refresh. CDC retains design/first-slice decisions; CRC prepares
+subsequent assigned work within those decisions.
+
+Version History: **v2.3 — 2026-10-15**, Duncan's framework 2.7.2 request and
+Arc07/02's delivery review exposed stale all-arcs/baseline sequencing. Narrowed
+dependencies, placed ordinary docs/tests with feature delivery, and retained final
+aggregate validation and all targets. Historical Q assignments below are preserved.
+
+## Historical outline and amendments
+
+The following records explain the migration and earlier assignments; the current
+plan above governs scheduling. No historical evidence is relabeled as fresh.
 
 ## Capability and dependencies
 

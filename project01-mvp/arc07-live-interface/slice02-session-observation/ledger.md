@@ -137,3 +137,14 @@ above; there is no CC acceptance or closure claim.
 Artifact inventory: source fixture and tests at their named paths; user runbook
 `docs/user-testing-rack-session.md`; this ledger and the closing report. No
 durable scratch logs were added; transient run logs remain in `/tmp`.
+
+
+## Planning refresh — 2026-10-15; framework 2.7.2
+
+All five SO rows remain **open**. Source 10270f9/planning d7cad8f/f87067d is CC's
+initial return awaiting CRC. The [remaining-work section](slice-plan.md#remaining-work--delivery-review)
+in the current slice plan identifies concrete review/proof targets from that
+return; it does not independently confirm them or issue new CC work. Existing
+row criteria and issued prompt remain unchanged. Use real existing checks without
+duplicate tooling, preserve unmet proof/intake limitations, and distinguish an
+accepted candidate from its later integration into main.

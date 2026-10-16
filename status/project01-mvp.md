@@ -1,35 +1,29 @@
 # project01-mvp — status
 
-> Current (2026-10-15): Arc10, Arc11 and [Arc12](../project01-mvp/arc12-live-rack-operations/cdc-verification.md)
-> are CDC accepted. Arc12 source 27ca00f delivers live parameters/metadata/topology,
-> current configuration saving, failure-preserving replacement, unload/reset/restart,
-> instance removal/stale-safe handles and explicit bounded command results.
-> Five children/27 rows and four arc rows done. CDC reproduced composed playback
-> preservation and 10000-sample fresh replay in both feature modes (82 MIDI/30082
-> Scope records); host workspace/lint/docs pass; restricted CoreMIDI failures retained.
-> Duncan selected **live controls for the existing workbench**. Arc07/Slice01 is
-> now CRC-accepted at e582aed/CC518897: five LC rows done after one correction.
-> [Independent review](../project01-mvp/arc07-live-interface/slice01-live-controls/crc-verification.md)
-> reproduces typed live edits/status, fair playback, default Scope/export/save,
-> native trace/accounting and shutdown; all three original failing probes now pass.
-> Both feature/native/host gates and actual CLI sessions pass; nonempty saved/fresh
-> replay matches independent configuration and pinned MIDI/LFO hashes are intact.
-> [Directive14](../project01-mvp/cdc-directive14.md) resolves escalation14 after
-> accepted01. CRC acknowledged and issued
-> [Slice02 session editing/ordered watch](../project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt.md):
-> load/unload/restart/remove, cables, current labels/notes and exact tag queries.
-> Five SO rows open; source remains e582aed, no implementation acceptance yet.
-> Persistent note identity/authorship/history moves to named Arc07/05; actual
-> terminal completion to 06, then retained controller/config03 and transport04.
-> No requirement dropped; Duncan relays the02 prompt to CC, then CRC reviews.
-> Both Arc07 rows remain open.
-> Main cd3119c contains accepted Arc09–12 and README/user-testing runbook;
-> source e582aed contains accepted live controls. CDC changed planning only.
-> Catalog/typed/graph extensions and exact checkpoints retain Arc13 ownership.
-> P-07 stays accepted with the original software MIDI witness; P-01–P-06 and
-> hardware timing/coverage/benchmarks/soak/release remain open. Three contributors,
-> Expedited Mode and directive08 playable-first policy apply.
-> Earlier snapshots below are history.
+> Current (2026-10-15, framework 2.7.2): Arcs 09–12 and P-07 remain accepted.
+> Arc07/Slice01 is CRC-accepted at e582aed. CC returned
+> [Slice02 session observation](../project01-mvp/arc07-live-interface/slice02-session-observation/slice-plan.md)
+> at source 10270f9595c960702ab90c578e0cbce1e2f826d3, planning d7cad8f/f87067d.
+> All five SO rows await CRC review; no correction is issued by this refresh.
+> The current slice plan names concrete remaining proof/CLI/intake checks from
+> CC's report; missing evidence is not yet a CRC-reproduced product defect.
+> Duncan requested delivery-focused planning: [project v3.51](../project01-mvp/project-plan.md),
+> [Arc07 v2.5](../project01-mvp/arc07-live-interface/arc-plan.md) and
+> [Arc08 v2.3](../project01-mvp/arc08-validation-and-release/arc-plan.md)
+> now emphasize runnable increments, exact prerequisites and proportionate proof.
+> Approved 02 → 05 notes → 06 completion → 03 controller/config → 04 external transport
+> remains intact. Arc13's seven remaining baseline modules and vocabulary/checkpoint
+> re-entry remain a roadmap destination; no future arc/slice directory is created.
+> Ordinary docs/tests accompany each feature. Full coverage 95%,  physical P99 < 500us,
+> 10/50/100-module resources, 24 h soak and final musical/controller acceptance remain
+> Arc08/project obligations. P-01–P-06 and both Arc07/Arc08 rows remain open.
+> Main is clean at cd3119c with accepted 09–12 plus user docs; live01 and candidate02
+> remain on the implementation branch. Duncan or explicit delegate integrates
+> accepted work after drift checks. This refresh is planning only: no review verdict,
+> source edits, merge, release, endpoint operation or new investigation.
+> Three contributors/Expedited Mode remain selected. Future investigations require
+> agreed usefulness/applicability/concrete budget and stop/re-entry. CDC closing
+> retrospectives apply going forward; historical evidence is preserved below.
 
 **Historical estimate (2026-09-17): approximately 45% of the reconstructed MVP implemented**
 (plausible range **35–55%**; not recomputed for the current candidate). The infrastructure is much further along than the

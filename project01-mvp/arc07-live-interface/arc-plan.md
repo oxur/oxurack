@@ -1,9 +1,9 @@
 # Live interface
 
-Status: active — v2.4, 2026-10-15; Slice01 CRC-accepted at e582aed;
-CRC acknowledged directive14 and issued Slice02 session observation. Five SO rows
-and both arc rows remain open; note history/completion retain named successors. The current
-executable plan below supersedes this historical outline.
+Status: active — v2.5, 2026-10-15. Slice01 CRC-accepted at e582aed;
+Slice02 CC return 10270f9 awaits CRC review. Five SO rows and both arc rows
+remain open. The current executable plan below governs; reconstructed outlines
+and dated handoffs remain history.
 
 ## Capability and dependencies
 
@@ -58,7 +58,7 @@ bounded queued load/save and synchronous command results, so that feature is not
 deferred here. Original Arc05 rows remain deferred until their full successor
 walk is supported. This routing is design, not acceptance of transport behavior.
 
-## Current executable plan — v2.4, 2026-10-15
+## Current executable plan — v2.5, 2026-10-15
 
 **Active.** Was: directive13's four-increment outline combined observation,
 persistent note history and terminal completion in 02. Now: accepted 01 and
@@ -77,14 +77,15 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | Execution order / slice | Product increment / inherited responsibilities | Dependency/state |
 | --- | --- | --- |
 | 1 — slice01-live-controls | Play/pause/reset, scalar live edits, Scope/save | CRC accepted e582aed; five LC rows done |
-| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [Initial CC prompt issued](slice02-session-observation/cc-prompt.md); five SO rows open |
+| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [CC return](slice02-session-observation/closing-report.md) at 10270f9; five SO rows open for CRC |
 | 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | After02, before rich-note claims/arc close; model in directive14, actual codec probes before prompt |
 | 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | After02/05, before completed REPL claims/arc close; real PTY/stream integration probe before prompt |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
-IDs 03/04 are retained; execution order is explicit. Only 02 is ready for CRC's
-implementation-prompt authoring. Do not create future placeholder directories.
+IDs 03/04 are retained; execution order is explicit. 02 has been implemented by
+CC and awaits CRC review; its issued prompt remains the acceptance contract.
+Do not create future placeholder directories.
 These increments deliver runnable capabilities, not separate planning/proof-only
 slices. No generic event service or asynchronous output owner is a prerequisite.
 Catalog-specific enums/convenience forms, port labels, CableKind/knob edges and
@@ -117,14 +118,51 @@ and before Arc07 closure. Nothing is called delivered by naming its successor.
 
 ### Workflow and handoff
 
-CDC resolves architecture; CRC acknowledged directive14 and authored02's complete
-open set under guide07. Current CC assignment:
-`slice02-session-observation/cc-prompt.md`; Duncan relays it to CC, then CRC
-independently reviews the five SO rows.
-Source baseline e582aed; planning return follows b1f2081. Accepted01 evidence
-remains preserved, and Arc07/project acceptance is unchanged. Subsequent prompts
-follow the explicit dependencies and integration gates above. Source implementation
-stays in its existing worktree; this CDC response changes planning only.
+CDC resolves architecture; CRC reviews the actual 02 return at
+10270f9595c960702ab90c578e0cbce1e2f826d3/planning f87067d. Initial assignment
+`slice02-session-observation/cc-prompt.md` is returned for review; no correction
+is issued by this planning refresh. Slice01 remains accepted at e582aed. The
+[current slice plan](slice02-session-observation/slice-plan.md#remaining-work--delivery-review)
+records the specific remaining review/proof tasks. No source acceptance or arc
+closure follows from this status correction.
+
+### Practical delivery constraints — framework 2.7.2
+
+The usable baseline is the existing Clock/LFO/TM/MIDI session with Scope. Extend
+it through the same rack-live entrypoint. Each remaining slice includes its
+public wiring, executable commands, user documentation and behavior tests; no
+separate infrastructure/readiness/evidence arc is needed to use that increment.
+All current criteria and directive14 decisions remain binding.
+
+| Increment | Practical acceptance task / actual input |
+| --- | --- |
+|02 now | Run/edit/watch/save/reload a real session. CRC checks five SO claims and identified gaps at 10270f9; do not restart already implemented design or commission general hardening. |
+|05 next | Create/edit/delete and reload individual notes with IDs/authors/revisions through the actual session. Use accepted 02 label/lifetime/save APIs and directive14 D4; legacy compatibility belongs in this delivery, not a future cleanup phase. |
+|06 | Complete/edit commands while playback/watch continue, with MIDI-only stdout and restored terminal on exit. Reuse 02 grammar/session owner and 05 note commands; directive14 D5 determines the terminal feasibility decision before issue. |
+|03 | Map an actual MIDI control to a current parameter and persist/reload its selected configuration. Expanded tag/formatter obligations remain assigned here; do not require a general mapping language, universal controller database or redesign of the musical engines without a named use case/CDC decision. |
+|04 | Demonstrate distinct power and START/STOP/CONTINUE/clock behavior with the actual RT bridge and current MIDI owner. Preserve accepted facade lifecycle semantics; an unavailable endpoint is an explicit witness gap, not permission to invent success or block unrelated software. |
+
+Approved order stays 02 → 05 → 06 → 03 → 04. Final arc composition exercises the
+assembled session/controller/transport workflow; reuse suitable fixtures and
+unchanged independent receipts while running required composition checks.
+Existing finite runners, standalone APIs, deterministic replay, typed events,
+Scope boundaries and note cleanup are positive preservation requirements.
+Native output remains opt-in; no asynchronous sender or full TUI becomes an
+implicit prerequisite.
+
+The note codec and terminal probes have distinct consumers:05 schema compatibility
+and 06 dependency/stream/shutdown design. Before running an investigation, agree
+usefulness, applicability, concrete budget and stop/re-entry with Duncan; do not
+interpret the word "probe" as open-ended authority. Keep its result in the existing
+slice/design record and stop when the needed decision is possible. No new probe,
+future prompt or dependency is commissioned by this refresh.
+
+Delivery is a reviewable source candidate on the existing implementation branch,
+then independent acceptance and integration to main by Duncan or explicit delegate.
+A runnable candidate is useful now; do not label it available on main before
+integration. Framework 2.7.2 strengthens practical planning without altering scope
+or issued prompt gates. CDC owns closing retrospectives going forward; record
+pending follow-through without blocking unrelated approved slices solely for it.
 
 Version history: v2.0 — 2026-10-14, Arc12's working lifecycle/commands remove the
 previous prerequisite; Operator prioritizes live controls over catalog expansion.
@@ -214,3 +252,10 @@ remain binding; no placeholder successor directories or architecture change by C
 
 Version history: v2.4 — directive14 acknowledged and approved02 detailed/issued;
 all five SO and two arc rows open, earlier acceptance retained.
+
+
+Version history: **v2.5 — 2026-10-15**, Operator's framework 2.7.2 refresh and
+Slice02 CC return corrected stale authoring/issuance status. Added concrete
+remaining user tasks, narrow input/dependency boundaries, positive preservation
+and integration/inquiry ownership. Retained all six slice IDs/order, both arc
+rows and directive14 design; no new CC assignment or implementation acceptance.

@@ -3,14 +3,108 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc10/11/12 CDC accepted; P-07 done; Arc07 Slice01 CRC-accepted; Arc07 Slice02 session-observation issued; five SO rows open; original P-01–P-06/release gates open |
+| status | active — Arc07 Slice02 CC return at 10270f9 awaits CRC review; five SO rows open; Arc09–12 accepted; P-07 done; P-01–P-06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119c` includes accepted Arc09–12 plus usage docs; implementation worktree at CRC-accepted `e582aed`; original migration baseline retained below |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `10270f9595c960702ab90c578e0cbce1e2f826d3` follows accepted live controls `e582aed`; candidate is not accepted or integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current direction — v3.50, 2026-10-15
+## Current direction — v3.51, 2026-10-15
+
+**Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
+save and record. The selected first instrument is Turing Machine in the Bevy
+rack, with Clock/LFO/Scope for experimentation. P-07 is already accepted: this
+is a working instrument to extend, not a foundation to rebuild. Preserve the
+standalone module APIs, typed cables, seeded starting configurations and MIDI-only
+boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
+The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
+requires usability at every phase; its historical week labels are not a schedule.
+
+**Current work:** Arc07/Slice01 is CRC-accepted at e582aed. CC has returned
+[Slice02 session observation](arc07-live-interface/slice02-session-observation/slice-plan.md)
+at source 10270f9, planning d7cad8f/f87067d; its five SO rows await CRC review.
+The next action is that review against the issued prompt, followed only by repairs
+or missing checks it actually establishes. No new CC assignment is issued here.
+The [current slice plan](arc07-live-interface/slice02-session-observation/slice-plan.md#remaining-work--delivery-review)
+identifies the remaining work and distinguishes CC-reported gaps from CRC findings.
+
+### Delivery roadmap and specific prerequisites
+
+| State / owner | Useful result and destination | Required input / next decision |
+| --- | --- | --- |
+| Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
+| Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
+| Current — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | Review 10270f9 against directive14 D1–D3 and five SO rows; preserve typed readers, music and one MIDI owner |
+| Next — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | Accepted 02 APIs; directive14 codec/terminal decisions and pre-authoring checks, with investigation agreement below; keep each increment runnable |
+| Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
+| Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
+| Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
+
+Arc IDs identify ownership, not blanket blockers. The approved Arc07 execution
+order remains 02 → 05 → 06 → 03 → 04; this refresh does not override directive14.
+Within that order, name the exact accepted API/result a slice consumes. Unavailable
+hardware blocks its witness, not unrelated ready software. CDC/Operator must record
+any changed sequencing or scope before affected implementation. Arc13 has no arc-plan
+file yet: retain the roadmap destination without creating speculative slice sets.
+Seven remaining baseline modules are Noise, Sequencer, Euclidean, Quantizer, Range,
+Sample-and-Hold and Arpeggiator; Clock/TM/LFO/MIDI-out already exist. Preserve the
+eleven-module denominator. Rich port/graph/typed vocabulary and exact checkpoints
+retain Arc13 ownership and their specific re-entry triggers; they are not blanket
+prerequisites to every module. Chord/module-state extension remains a candidate,
+not an added MVP requirement; MIDI-in remains post-MVP.
+
+### Working rules for the remaining delivery
+
+- **Deliver the use case together.** Source/API wiring, an executable musical
+  example or command, user instructions and adequate tests land in the same
+  increment. Use existing rack-live, fixtures, Scope and synchronous MIDI ownership.
+  Introduce infrastructure only for a concrete assigned behavior that needs it.
+- **Preserve what works positively.** Keep standalone engines usable, saved seeded
+  configuration replayable, MIDI ordered/cleanly stopped and trace stdout usable.
+  Check affected behavior through real paths; a removal scan or new abstraction
+  is not proof of preserved musical use.
+- **Keep proof proportionate and binding.** Choose the smallest adequate real
+  checks plus all mandatory gates. Retain unaffected independent evidence with
+  its revision/date and rationale; do not promote CC receipts into acceptance.
+  An existing issued oracle remains required unless its authority changes it.
+  Correct actual gaps, not every conceivable future edge or the whole workspace.
+- **Agree inquiries before starting.** A separate or embedded investigation needs
+  Duncan's agreement on usefulness, applicability, concrete budget, consumer and
+  stop/re-entry condition. Directive14's future codec/PTY checks have a named
+  consumer; agree their budget before running them. A proposed bound is not an
+  approval. Routine inspection/tests for agreed implementation remain authorized.
+  Do not create readiness-only slices or repeat an unchanged missing input.
+- **Distinguish candidate, integration and release.** CC commits on the implementation
+  branch; CRC accepts slices; CDC gates arc/project composition. Main is the intended
+  source destination. Duncan integrates accepted commits or explicitly delegates
+  integration; assess any intervening drift and affected checks. This planning-only
+  refresh does not merge, publish or count an unintegrated candidate as shipped.
+- **Keep the release envelope visible.** P-01–P-06, 95% trusted coverage, named
+  P99 < 500 microseconds, 10/50/100-module benchmarks, 24 h soak and the final
+  Operator/controller recording session stay open. They are not new prerequisites
+  for each usable feature. [Arc08](arc08-validation-and-release/arc-plan.md) owns
+  remaining aggregate checks; each slice owns its affected quality/docs now.
+
+Three contributors and Expedited Mode remain selected. Framework **2.7.2** now
+supplies planning/prompt craft, alongside directive08's playable-first policy and
+current binding CDC designs. Issued prompts/directives, ledger criteria, historical
+closures and approval gates are preserved. CDC owns closing retrospectives from
+this adoption forward; do not backfill old closes. A pending retrospective alone
+need not block unrelated approved advancement. Scope/architecture changes still
+return through Duncan to CDC; this refresh makes no such change.
+
+Version History: **v3.51 — 2026-10-15**, Duncan requested a 2.7.2 delivery-focused
+refresh. Arc07/02's actual CC return exposed stale issuance status and uncompleted
+checks; earlier musical/live increments establish useful reusable foundations.
+Clarified runnable outcomes, specific prerequisites, candidate/integration ownership,
+positive preservation and bounded inquiry; retained all scope, rows and release gates.
+
+## Historical direction — v3.50, 2026-10-15
+
+The current direction above supersedes the dated assignments/status below. They
+remain provenance, including older source hashes and pending gates later resolved.
+
 
 **Current:** [CDC accepted Arc12](arc12-live-rack-operations/cdc-verification.md)
 at 27ca00f after fresh composed/default/no-graph/native host checks; five children/
@@ -352,7 +446,7 @@ The original 95% coverage target, 24-hour soak, and 10/50/100-module benchmarks
 remain tracked validation obligations; no result is inferred from old plans.
 Release/tagging is a separate explicit Operator decision, not implied by the MVP name.
 
-## Arc roadmap
+## Historical migration arc roadmap — superseded by current direction
 
 Numeric order is a stable identifier. Dependencies determine execution order;
 the RT and core foundations developed partly in parallel.
@@ -539,7 +633,7 @@ does not create the next implementation slice or accept an arc capability.
 | --- | --- | --- | --- | --- | --- |
 | 2026-09-17 | [crc-escalation03.md](crc-escalation03.md) | cdc-directive02.md and CC `df6ec0a` | sent for Operator relay to CDC | R-01–R-06 done as evidence; 12 S rows deferred; 12 A rows open | CDC independently reviews six arc assemblies and designs TM prerequisite slice(s) |
 
-## Current roadmap — maintained through v3.11, 2026-09-18
+## Historical roadmap — maintained through v3.11, 2026-09-18
 
 CDC reviewed CRC's actual `390d2aa` packet and resolved escalation03 through
 [cdc-directive03.md](cdc-directive03.md). All six historical slices and arcs01–06

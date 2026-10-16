@@ -1,12 +1,58 @@
 # Arc07 Slice02 — session observation
 
-Version1.0, 2026-10-15. Status: open; initial CC assignment issued, correction0/5.
+Version 1.1, 2026-10-15. Status: open; initial CC assignment returned for CRC review, correction 0/5.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
 CDC owns architecture under [directive14](../../cdc-directive14.md).
-Current assignment: [cc-prompt.md](cc-prompt.md). Source base
+Current assignment: [cc-prompt.md](cc-prompt.md), returned, not a new instruction to CC. Source base
 `e582aed6e87c234799921cc66a5dd55214f76afd` in the existing implementation worktree;
 planning intake42b00f5c6adf2317a94fbbf18e0ef56919fc06a5. Slice01's five LC rows remain
 accepted at that source. All five SO rows below open; no implementation acceptance.
+
+## Remaining work — delivery review
+
+Duncan requested a framework 2.7.2 refresh focused on practical attainment.
+CC returned source `10270f9595c960702ab90c578e0cbce1e2f826d3` and planning
+d7cad8f/f87067d after initial issuance fd3129f. This is a reviewable candidate,
+not an accepted slice or main integration. The issued prompt and five SO criteria
+are unchanged; no correction or additional implementation is issued by this update.
+
+**Next owner: CRC.** Inspect the actual diff/tests/docs and reproduce each proposed
+claim using the issued real checks or a stronger equivalent. The table identifies
+CC-disclosed residuals and review targets, not independently established defects.
+Complete the review first, then give CC one concrete, scoped correction if needed.
+
+| Row / remaining task | Adequate result to establish; existing route to reuse |
+| --- | --- |
+| SO-01: producer compatibility | Verify the literal 21-record load batch through the public journal, independent existing typed readers and normal core use without staging. Reuse the actual fixture/integration tests and existing core/graph suites; a passing facade total alone is insufficient. |
+| SO-02: real transitions/removal | Verify old-sample retirement/new-lifetime zero, failed private candidate preservation and incident cable-removal order/stable surviving IDs. Reuse lifecycle/topology/observation paths and fake sender; do not add another lifecycle abstraction. |
+| SO-03: reader bounds | Verify empty/Now/Oldest and independent cursors, exact eviction/staging gaps and successful mutation after observation exhaustion. Reuse observation tests; asserted private counters alone do not establish public continuity. |
+| SO-04: usable owner loop | Verify remove cleanup, Scope transitions/fallback, watch-write failure plus final cleanup, EOF/Ctrl-C with retained backlog and the 32-record fairness bound. Check documented commands against the actual parser, including RON scope-select syntax; then exercise stdin-open default/no-graph sessions through rack-live. Reuse current owner/fake-sender and subprocess tests. |
+| SO-05: music with observation/editing | Complete the issued 200-sample live subject/control edit/query/watch/save comparison, subsequent 1000-sample MIDI/Scope comparison and nonempty 2000-sample saved/fresh replay with a discriminating unchanged control. Current CC report explicitly lacks this proof; ordinary save tests or empty traces cannot replace it. Retain both pinned fixture checks. |
+| Intake honesty | Determine which required content was actually read and which receipts are missing. Inspect the readback/diff against governing sections. Record the limitation; do not invent retroactive pre-edit receipts or require a ceremonial rerun solely to manufacture history. Any needed forward reading/repair belongs to a clearly scoped correction; original intake noncompliance remains disclosed. |
+
+These are current task boundaries, not an invitation to expand the test surface.
+The issued prompt's required gates/feature matrix still apply. A single real test
+may cover multiple obligations where its observations establish them; existing
+suitable tests need not be duplicated. Separate missing proof from a product bug.
+If a criterion is unmet, leave it open with a concrete reason and assign only the
+needed repair/check within current authority. Unknown causes requiring a separate
+investigation go to Duncan for agreed usefulness/applicability/budget before work.
+
+Positive preservation: the same MIDI session owns cleanup across changes; Scope
+begins at the documented lifetime boundary; current labels/full-list notes persist;
+watch/query do not change musical state; scalar command tails and the existing
+finite examples still work. Changes are complete only when the musician can use
+them through the documented commands. Source docs/runbook ship with this candidate;
+no new user-testing or hardening project is needed to finish 02.
+
+On adequate evidence, CRC dispositions all five rows and closes the slice, recording
+source/planning state and any retained earlier independent evidence with its scope.
+No row is closed in this planning pass. Main incorporation remains Duncan's or an
+explicit delegate's action after acceptance/drift checks; no merge is authorized
+here. CDC retrospective follow-through is required going forward, pending until
+CDC performs it; pending analysis alone does not block unrelated approved work.
+Advance only under the existing 05/06 design/entry gates, not an idealized observer,
+additional catalog, new terminal system or release-wide timing campaign.
 
 ## Runnable goal and dependencies
 
@@ -96,7 +142,7 @@ adapt private mechanics; mismatched public contracts/source scope return to CRC.
 
 | Date | Assignment | Predecessor / authority | Status / next owner |
 | --- | --- | --- | --- |
-| 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; escalation14 resolved by directive14 at planning42b00f5; Duncan authorizes detail | Issued, initial pass0/5; Duncan relays to CC, then CRC independently reviews five SO rows |
+| 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; escalation14 resolved by directive14 at planning42b00f5; Duncan authorizes detail | Issued at fd3129f; returned source10270f9/planning d7cad8f/f87067d; current CRC review pending, initial pass0/5 |
 
 ## Exit and bubble-up
 
@@ -118,3 +164,9 @@ and [closing-report.md](closing-report.md). All five SO rows remain open for CRC
 The CC closeout identified incomplete independent documentation of every
 manifest reading extent; CRC should disposition whether a corrective intake pass
 is required. Source and planning commits are separate and use explicit paths.
+
+
+Version history: **v1.1 — 2026-10-15**, Duncan's 2.7.2 refresh and CC's initial
+return establish review as the next task. Named remaining proof/use-case checks,
+positive preservation and honest intake disposition without changing the issued
+prompt, SO criteria, source scope or acceptance. No corrective prompt issued.
