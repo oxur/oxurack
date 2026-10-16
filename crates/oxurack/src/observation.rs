@@ -39,6 +39,7 @@ impl LifetimeId {
 }
 
 /// Origin retained for the current patch lifetime.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PatchOrigin {
     /// Exact supplied path, without canonicalization.
@@ -111,6 +112,7 @@ pub struct Observation {
     pub change: ObservationChange,
 }
 /// Initial position for a reader.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ObservationStart {
     /// Begin after the newest record.
@@ -144,6 +146,7 @@ pub enum ObservationError {
     CounterExhausted { counter: ObservationCounter },
 }
 /// Counter that exhausted its checked identity space.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ObservationCounter {
     /// Record sequence.
@@ -195,6 +198,7 @@ pub struct ObservationTarget {
     pub target: LogicalTarget,
 }
 /// Exact tag-query matching rule.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TagMatch {
     /// At least one requested tag.
@@ -258,7 +262,7 @@ impl Default for Journal {
 }
 impl Journal {
     pub(super) fn mark_unavailable(&mut self, counter: ObservationCounter) {
-        self.unavailable_counter = Some(counter);
+        self.unavailable_counter.get_or_insert(counter);
     }
     fn unavailable_error(&self) -> Option<ObservationError> {
         self.unavailable_counter
@@ -730,5 +734,37 @@ mod tests {
                 Some(ObservationError::CounterExhausted { counter })
             );
         }
+    }
+
+    #[test]
+    fn first_terminal_failure_is_preserved_across_later_failures() {
+        let mut journal = Journal {
+            next_sequence: u64::MAX,
+            ..Journal::default()
+        };
+        journal.publish(
+            LifetimeId(0),
+            0,
+            vec![ObservationChange::Reset {
+                source: ChangeSource::DirectApi,
+            }],
+        );
+        let first = Some(ObservationError::CounterExhausted {
+            counter: ObservationCounter::Sequence,
+        });
+        assert_eq!(journal.unavailable_error(), first);
+
+        journal.publish_staged(
+            LifetimeId(0),
+            0,
+            None,
+            Vec::new(),
+            0,
+            Some(oxurack_core::observation::StagingFailure::CableId),
+        );
+        assert_eq!(journal.unavailable_error(), first);
+
+        journal.mark_unavailable(ObservationCounter::StagePosition);
+        assert_eq!(journal.unavailable_error(), first);
     }
 }

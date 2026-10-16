@@ -225,6 +225,7 @@ impl SessionView {
                 .or_else(|| match &self.origin {
                     Some(PatchOrigin::File(path)) => Some(path.display().to_string()),
                     Some(PatchOrigin::InMemory) => Some("<in-memory>".to_owned()),
+                    Some(_) => Some("<unknown-origin>".to_owned()),
                     None => None,
                 })
         });
@@ -234,6 +235,7 @@ impl SessionView {
         match &self.origin {
             Some(PatchOrigin::File(path)) => path.clone(),
             Some(PatchOrigin::InMemory) => PathBuf::from("<in-memory>"),
+            Some(_) => PathBuf::from("<unknown-origin>"),
             None => PathBuf::from("<unloaded>"),
         }
     }
@@ -838,7 +840,7 @@ fn flush_watch<E: Write>(
     if let Some(gap) = page.gap {
         writeln!(
             diagnostics,
-            "watch gap=[{},{}); use watch off then watch on to resume at now",
+            "watch gap=[{},{}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now",
             gap.from.get(),
             gap.to.get()
         )?;
@@ -2553,6 +2555,7 @@ mod tests {
             "label set rack notes [\"alpha\", \"beta\"]",
             "label set rack tags [\"demo\", \"session\"]",
             "set clock_main bpm 90",
+            "set tm_main write_probability 0.25",
             "set lfo_main frequency_hz 1",
             "unpatch lfo_main bipolar_out tm_main write_modulation 0",
             "patch lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))",
@@ -2579,8 +2582,19 @@ mod tests {
             .set_parameter("clock_main", "bpm", ParameterValue::Float(90.0))
             .unwrap();
         control
+            .set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+            .unwrap();
+        control
             .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
             .unwrap();
+        assert_eq!(
+            subject.parameter("tm_main", "write_probability").unwrap(),
+            ParameterValue::Float(0.25)
+        );
+        assert_eq!(
+            control.parameter("tm_main", "write_probability").unwrap(),
+            ParameterValue::Float(0.25)
+        );
         control
             .set_label(
                 &oxurack::LabelTarget::Rack,
@@ -2677,7 +2691,20 @@ mod tests {
 
         let saved_patch = load_patch_from_file(&save).unwrap();
         assert_eq!(saved_patch.modules.len(), 4);
+        assert_eq!(
+            saved_patch
+                .modules
+                .iter()
+                .find(|module| module.instance_name == "tm_main")
+                .unwrap()
+                .parameters["write_probability"],
+            ParameterValue::Float(0.25)
+        );
         let mut replay = build_rack(&save, true);
+        assert_eq!(
+            replay.parameter("tm_main", "write_probability").unwrap(),
+            ParameterValue::Float(0.25)
+        );
         let mut independent_patch = load_patch_from_file(&fixture).unwrap();
         independent_patch
             .modules
@@ -2693,6 +2720,13 @@ mod tests {
             .unwrap()
             .parameters
             .insert("frequency_hz".into(), ParameterValue::Float(1.0));
+        independent_patch
+            .modules
+            .iter_mut()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap()
+            .parameters
+            .insert("write_probability".into(), ParameterValue::Float(0.25));
         independent_patch.rack = Some(oxurack_core::RackConfig {
             description: "hello world\nsecond line".to_owned(),
             notes: vec!["alpha".to_owned(), "beta".to_owned()],
@@ -2716,6 +2750,12 @@ mod tests {
         let independent_fixture = temp_path("independent-config.ron");
         save_patch_to_file(&independent_patch, &independent_fixture).unwrap();
         let mut independent = build_rack(&independent_fixture, true);
+        assert_eq!(
+            independent
+                .parameter("tm_main", "write_probability")
+                .unwrap(),
+            ParameterValue::Float(0.25)
+        );
         let mut unchanged = build_rack(&fixture, true);
         assert_eq!(saved_patch, independent.snapshot_patch().unwrap());
         assert_eq!(replay.sample_time().completed_samples(), 0);
@@ -3159,6 +3199,43 @@ mod tests {
         let before = diagnostics.len();
         flush_watch(&rack, &mut watch, &mut diagnostics).unwrap();
         assert_eq!(diagnostics.len(), before);
+    }
+
+    #[test]
+    fn watch_gap_reports_current_state_recovery_without_advancing_music() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, false);
+        let mut watch = SessionView {
+            cursor: Some(rack.observe(oxurack::ObservationStart::Now).unwrap()),
+            ..SessionView::default()
+        };
+        let mut oldest = rack
+            .observe(oxurack::ObservationStart::OldestRetained)
+            .unwrap();
+        let initial = rack
+            .read_observations(&mut oldest, NonZeroUsize::new(1024).unwrap())
+            .unwrap();
+        let base = initial.records.last().unwrap().sequence.get() + 1;
+        let sample = rack.sample_time().completed_samples();
+        let running = rack.is_running();
+
+        for index in 0..1025 {
+            let bpm = if index % 2 == 0 { 121.0 } else { 120.0 };
+            rack.set_parameter("clock_main", "bpm", ParameterValue::Float(bpm))
+                .unwrap();
+        }
+
+        let mut diagnostics = Vec::new();
+        flush_watch(&rack, &mut watch, &mut diagnostics).unwrap();
+        let output = String::from_utf8(diagnostics).unwrap();
+        assert!(output.contains(&format!(
+            "watch gap=[{base},{}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now",
+            base + 1
+        )));
+        assert_eq!(output.matches("seq=").count(), 32);
+        assert!(output.contains(&format!("seq={} ", base + 1)));
+        assert_eq!(rack.sample_time().completed_samples(), sample);
+        assert_eq!(rack.is_running(), running);
     }
 
     #[test]
