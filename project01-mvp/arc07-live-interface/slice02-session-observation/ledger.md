@@ -162,3 +162,253 @@ Native gates/host retry/static hashes/ordinary EOF-SIGINT successes are baseline
 receipts at10270f9; no newly accepted row is eligible for retention as a whole.
 Artifacts: crc-initial-regressions.patch, crc-initial-observations.txt and
 crc-validation-results.tsv in this slice's artifacts/. Row criteria remain unchanged.
+
+## CC correction01 forward intake — 2026-10-15
+
+Assignment identity: `cc-prompt-iteration01.md`, SHA-256
+`23ef90ce97d13cf12a7a2573a4efca82bbf29fc5d650079132181d68f013bf41`.
+Before source edits, source worktree was clean at
+`10270f9595c960702ab90c578e0cbce1e2f826d3` on
+`codex/oxurack-module-behavior-installation`; planning worktree was clean at
+`38d12b9204e1804bd3736b2fc6c5604efdbb7b00` on `planning`. Main was not modified.
+The first combined output clipped several long reads; those specific portions
+were recovered in bounded follow-up reads. Historical initial-intake gaps remain
+as recorded above and in the CRC review; no earlier receipt is reconstructed.
+
+### Required text and source extents inspected
+
+- Planning authority and rows: `AGENTS.md` full; this assignment full;
+  `slice-plan.md` lines 1–223; `ledger.md` lines 1–164 before this note;
+  `crc-verification.md` lines 1–147. The active correction and all five open
+  SO rows agree; no acceptance or scope expansion is authorized.
+- Design and predecessor: `cdc-directive14.md` D1 through D3 (lines 1–340,
+  stopping before D4); the initial `cc-prompt.md` full (lines 1–573). Directive
+  D1 requires optional facade-owned staging, bounded independent cursors,
+  non-wrapping IDs and non-destructive observation failure. D2 requires one
+  retirement/new-load batch and candidate privacy. D3 retains one synchronous
+  MIDI owner, decoded structured tails, truthful Scope transitions, bounded
+  watch and cleanup-first shutdown. D4/D5 remain deferred.
+- Current roadmap: `project-plan.md` v3.52 through Version History (lines 13–110);
+  Arc07 `arc-plan.md` current executable plan through practical constraints
+  (lines 61–170). Slice02 remains the current delivery; 05/06 and 03/04 retain
+  their owners and order.
+- Framework and domain intake: collaboration-framework 2.7.2 full (553 lines),
+  project-management guide README full (184 lines), implementation-prompt
+  authoring guide full (524 lines), Rust-guidelines 2.0.0 full (611 lines).
+  Named Rust sections read: API-02/03 (API guide lines 33–94); TD-02/03
+  (type guide lines 43–128); EH-01 (error guide lines 6–42); CA-01/02/07
+  (concurrency guide named sections); CLI-27 (output/UX lines 632–686).
+  Applied choices are owned records and concrete `PathBuf`, semantic ID/error
+  types, recoverable user parse/selector failures, existing thread/channel
+  ownership, and MIDI stdout versus diagnostic stderr.
+- Pinned source (clean at the stated commit): core staging
+  `crates/oxurack-core/src/observation.rs` lines 88–185; facade journal and
+  cursors `crates/oxurack/src/observation.rs` lines 165–476; public facade
+  initialization, app construction, start/stop, Scope, samples and reexports
+  `crates/oxurack/src/lib.rs` lines 1–550; lifecycle production
+  `crates/oxurack/src/lifecycle.rs` lines 1–300; persistence identity and
+  snapshot/save production `crates/oxurack/src/persistence.rs` lines 1–365;
+  command/source aliases `commands.rs` lines 125–300, `labels.rs` lines 1–60,
+  and `cables.rs` lines 1–100. The test seam for CRC private counters is the
+  already private `Journal`; no public test hook is needed.
+- CLI and reused helpers: `rack-live.rs` full (lines 1–308), `input.rs` full
+  (lines 1–205), `control.rs` production and named owner/watch/parser/test
+  regions (lines 1–1166, plus existing relevant tests at 1428–1609,
+  1683–1715, 1968–2010, 2279–2435, 2442–2855); Scope selector/errors/configure
+  (`scope.rs` lines 1–300); playback `Session` and finish/send behavior
+  (`playback.rs` lines 90–160); workbench `write_view` (`workbench.rs`
+  lines 1–180); README live-rack section and user runbook full. These establish
+  where one persistent view can live, how cleanup stays on one Session, and
+  which Scope errors mean invalid selection versus unavailable capture.
+- Test/evidence surfaces: `tests/observations.rs` full (508 lines),
+  `docs/user-testing-rack-session.md` full (75 lines), both pinned musical
+  fixture files full, and the complete small regression patch plus the named
+  failure/transcript sections in `artifacts/crc-initial-observations.txt`
+  (264 lines). Five compiled assertions fail at baseline: retirement is
+  `(0,2)` instead of `(300,1)`, initial lifetime is 1 instead of 0, large live
+  removal loses its gap, foreign-cursor exhaustion precedence is reversed, and
+  restart can recover the wrong file origin after observation exhaustion.
+
+### Source-cited contract readback before correction
+
+`ObservationStaging::take_packet` currently drains records but retains cumulative
+`emitted` (`core observation.rs:169–175`); facade `flush_staging` then discards
+that total/positions (`facade observation.rs:432–458`). The repair must reset only
+the per-operation emitted position, preserve cable identity/failure state, and
+publish original retained offsets while reserving the full emitted range. For
+lifecycle batches, `Journal::default` currently starts lifetime 1 and
+`publish_staged` applies one envelope to every record (`facade observation.rs:
+230–250, 365–405`); capture old `PatchInfo` and completed sample before App drop,
+publish the retirement prefix with its old envelope, and number candidate records
+at new lifetime/sample zero in the same batch. Empty unload creates no publication.
+
+Observation is explicitly non-authoritative: `Oxurack::has_patch` reads
+`loaded_identity`, while `restart` currently consults `observation.current`
+(`lib.rs:493–510`, `lifecycle.rs:105–113`). Therefore origin must come from
+`LoadedIdentity`; a terminal observation counter may make patch_info unavailable
+but cannot alter membership, origin, successful load/restart, or playback. In
+`Journal::read`, owner identity must be checked before unavailable state and
+before moving the cursor (`observation.rs:282–318`). Core staging's boolean
+failure must become a typed CableId/StagePosition reason.
+
+The CLI currently creates only local `WatchState` and reconstructs Scope
+preferences from the disposable capture (`control.rs:44–59, 505–507,
+1122–1144`); `rack-live.rs:154–190` creates the single sender Session outside the
+owner loop. Keep one owner-local SessionView beside that loop, with origin/display,
+selector/capacity preferences, cursor and last successful save path. Reconfigure
+only after successful lifecycle commits and old cleanup delivery. Invalid selector
+errors allow MIDI-only fallback; `ScopeError::Allocation`, `InvalidPortState` and
+other non-selector errors mean committed rack/capture unavailable, not fallback.
+Parsing errors are user-recoverable (`control.rs` command dispatch); use RON for
+complete structured tails while preserving scalar/path tail parsing. Observation
+read/watch failures disable watch with a reply, whereas diagnostic writer failure
+still reaches existing combined cleanup (`control.rs:149–169, 747–788`).
+
+This readback maps CRC F-01/F-04 to packet-local offsets and per-record envelopes;
+F-05 to authoritative lifecycle identity and typed nonterminal observation
+failure; F-02 to exact RON tails; and F-03 to persistent CLI view state. It also
+maps E-01 to real interaction/control comparisons, native fake-sender cleanup,
+stdin-open default/no-graph use, and the unchanged complete gate list. No edits
+were made before this intake entry.
+
+## CC correction01 return — proposed evidence, 2026-10-15
+
+Assignment: `cc-prompt-iteration01.md`, SHA-256
+`23ef90ce97d13cf12a7a2573a4efca82bbf29fc5d650079132181d68f013bf41`.
+Source began clean at `10270f9595c960702ab90c578e0cbce1e2f826d3` on
+`codex/oxurack-module-behavior-installation` and the candidate is committed as
+`4e450c06fe8af9813884ce05f74beb334ab6b310`; planning began at
+`38d12b9204e1804bd3736b2fc6c5604efdbb7b00` on `planning`. The correction is
+implemented and returned for CRC review. All SO-01–SO-05 remain **open**; no
+independent acceptance, main integration, endpoint operation or release is claimed.
+
+### Intake coverage correction
+
+The contract readback above preceded source edits. However, its initial evidence
+statement overstated what the executing context had received: the first combined
+tool output clipped parts of the required collaboration-framework and Rust-guideline
+files, and those full reads were completed only after implementation had begun.
+This is a process deviation from the prompt's before-dependent-edits intake order;
+the later reads do not repair or backdate it. No earlier receipt is reconstructed.
+At return, the previously clipped required texts have now been read in bounded
+complete ranges: collaboration-framework `SKILL.md` lines 1–553; project-management
+guides `README.md` lines 1–184; engineering-methods implementation-prompt guide
+lines 1–524; Rust-guidelines `SKILL.md` lines 1–611. Named Rust sections were
+re-read completely with examples/rationale: API-02/03 (API guide lines 33–84),
+TD-02/03 (type guide lines 43–127), EH-01 (error guide lines 6–42), CA-01/02/07
+(concurrency guide lines 8–34, 38–67, 187–217), and CLI-27 (output/UX lines
+632–752). Project-management iteration filename/handoff and closing-slice
+sections plus work-verification ledger/evidence/row-closure guides were also
+loaded for this return. The active prompt, plan, ledger, CRC review, directive D1–D3,
+source/read ranges and contract readback are retained in the preceding intake entry;
+the initial full-manifest pre-edit coverage remains partial, not complete.
+
+### Proposed evidence by row
+
+- **SO-01 — open:** `cargo test --locked -p oxurack --all-targets` and
+  `cargo test --locked -p oxurack-core --all-features` pass. The actual public
+  observation fixture asserts its literal 21-record ordered load batch and alias
+  provenance. Changed core staging keeps the existing `take_packet()` return
+  shape and adds typed failure inspection. CRC should inspect the named tests and
+  typed-message/default-core compatibility against the complete row, not infer
+  acceptance from aggregate gates.
+- **SO-02 — open:** the 12-test observation integration suite passes. New checks
+  assert retirement `(sample 300,lifetime 1)`, candidate `(0,2)`, initial empty
+  lifetime zero, exact `[1130,1207)` gap/final sequence 2230 on removal of an LFO
+  with 1100 actual incident Clock cables, plus exhausted-observation restart from
+  the newly authoritative origin. Existing failed-file/private-candidate tests
+  remain green. CRC should independently inspect ordering, failure preservation,
+  reset/no-op boundaries and old/new envelopes.
+- **SO-03 — open:** facade tests check foreign-cursor `WrongFacade` precedence,
+  unchanged cursor on read errors, typed CableId/StagePosition exhaustion, and
+  exact retained offsets using 1100 actual registered Clock modules. Existing
+  independent cursor, candidate-gap and 1025-write tests remain green. CRC should
+  check the complete empty/Now/Oldest/exhaustion behavior and mutation continuity.
+- **SO-04 — open:** all 49 rack-live example tests pass, including the persistent
+  SessionView unload/reload/fallback test, recoverable malformed RON, production
+  fairness, same-session fake-sender cleanup, and diagnostic-writer failure with
+  shutdown cleanup. Actual stdin-open default and no-graph runs each emitted six
+  MIDI rows on stdout through samples 639/626; diagnostics/watch stayed on stderr.
+  Both ran the documented labels/tags/find, affine patch/unpatch, watch/Scope,
+  save/restart/unload/rejected play/failed load/reload/quit sequence. A corrected
+  review of the default stderr log confirmed malformed RON reported
+  `Expected end of string` and the following status succeeded. Separate actual
+  no-graph EOF and default SIGINT runs exited 0 and each emitted note-on, note-off,
+  CC123 and CC120 cleanup rows. No endpoint was opened. CRC should inspect the
+  exact transcripts/owner path and final watch bound; the files are temporary
+  `/tmp/oxurack-arc07-correction01-*.{stdout,stderr}` scratch, not durable artifacts.
+- **SO-05 — open:** the rack-live musical interaction test compares subject and
+  uninterrupted direct control after 200 samples and through the next 1000;
+  it compares independent fresh replay and separately prepared edited source over
+  2000 samples, and retains a divergent untouched control. Results are asserted
+  on complete nonempty MIDI/selected Scope traces. The malformed RON owner test
+  asserts invalid values leave live metadata unchanged. CRC should independently
+  inspect the oracle setup and the actual runbook grammar. No physical routing or
+  listening is claimed.
+
+### Commands, exits and preserved attempts
+
+Final-source commands were run from S:
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p oxurack-core --all-features` | pass: 452 unit, 5 integration, 9 seeded-context, 2 doctests |
+| `cargo test --locked -p oxurack-graph` | pass: 68 unit, 1 integration, 0 doctests |
+| `cargo test --locked -p oxurack --all-targets` | pass, including all example tests and 12 observation integration tests |
+| `cargo test --locked -p oxurack --all-targets --no-default-features` | pass; the pre-existing `crates/oxurack/src/cables.rs:255` unused-mut warning remains visible |
+| `cargo build --locked -p oxurack --examples`; same with `--no-default-features` | both pass |
+| `make lint` | pass (Clippy and format) |
+| `cargo clippy --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --all-targets -- -D warnings` | pass on final source |
+| `RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --no-deps` | pass |
+| restricted `make test` | exit 2: 146 passed, 4 CoreMIDI initialization failures, 3 ignored; both port listings and both nonexistent-port checks fail because MIDI support cannot initialize in the restricted run |
+| unchanged prompt-authorized host `make test` retry | pass: 150 passed, 0 failed, 3 ignored in `oxurack-rt`; workspace reports all tests passed |
+| `git diff --check` | pass before commit preparation |
+
+Preserved failed attempts: strict Clippy first reported `needless_lifetimes` in
+the command-tail helper; the explicit lifetime was removed and the final strict
+gate passes. The first default CLI assertion script expected the diagnostic to
+contain the malformed input's word `unterminated`; the parser correctly emitted
+RON's `Expected end of string`, so that harness assertion failed. The full
+default run itself exited 0; checking its stored transcript with the actual parser
+diagnostic then passed every declared behavioral check. Restricted CoreMIDI
+failures were retained and followed by the unchanged authorized host retry.
+Build/doc output retained the existing `block v0.1.6` future-incompatibility
+advisory. No failed attempt was removed from source history.
+
+### Scope, self-review and artifacts
+
+Source changes are limited to the nine modified paths printed by `git diff --name-only`:
+core observation staging; facade observation/lifecycle/persistence; lib.rs tests;
+rack-live control; observation integration tests; README and the user runbook.
+No manifest/lockfile, graph producer, Scope/playback/workbench, fixture, endpoint,
+note schema or later-slice code changed. Final source diff passes whitespace check;
+strict Clippy, warning-denying rustdoc and both all-target feature configurations
+pass. A final allowlist review is made against the committed diff below. No issue
+was deliberately redirected outside scope.
+
+Product artifacts remain the already named session fixture,
+`crates/oxurack/tests/observations.rs`, README live-rack section and
+`docs/user-testing-rack-session.md`. No durable supporting result was added under
+`D/artifacts/`; CLI transcripts remain temporary files under `/tmp`. No new
+verification tool or reporting hierarchy was created.
+
+### Row walk and bubble-up — CC proposed return, not closure
+
+| Row | Current CC disposition | CRC review still needed |
+| --- | --- | --- |
+| SO-01 | open; proposed exact chronology/compatibility evidence above | inspect complete producer vector and ordinary typed-reader/core compatibility |
+| SO-02 | open; proposed retirement/removal/restart/failure checks above | reproduce old-envelope, exact gap and lifecycle preservation claims |
+| SO-03 | open; proposed cursor/counter/retention checks above | reproduce ownership, boundaries, typed failure and mutation continuity |
+| SO-04 | open; proposed CLI/fairness/shutdown evidence above | inspect real command transcripts, same-owner cleanup, Scope fallback and final watch bound |
+| SO-05 | open; proposed controlled musical comparison above | inspect complete nonempty traces, independently prepared source and negative control |
+
+Against the Arc07 executable plan, this candidate proposes to deliver the usable
+session-observation/runtime interface through the existing rack-live entrypoint,
+with editable metadata/cables, persistent Scope preferences, honest lifetime
+boundaries and software MIDI continuity. It is a source candidate, not main
+integration; CRC must confirm the promised task and preserved behavior. This work
+revealed no new architecture need. It did expose an intake-order process deviation
+that must remain visible for CRC disposition. Silent-drop review: all current
+iteration source paths were within its allowlist; user docs/tests are included;
+SO criteria, accepted Slice01 evidence and the future note/editor boundaries were
+not rewritten. All five rows remain open and Slice05 stays held.

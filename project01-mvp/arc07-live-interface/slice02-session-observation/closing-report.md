@@ -62,3 +62,83 @@ corrective intake iteration. This does not close or waive any criterion.
 Scope stayed within the prompt allowlist. No graph implementation, Scope or
 playback source, note schema, terminal editor, external endpoint or future slice
 was changed. CRC owns independent review and row disposition.
+
+## CC correction 01 return — 2026-10-15
+
+Assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), SHA-256
+`23ef90ce97d13cf12a7a2573a4efca82bbf29fc5d650079132181d68f013bf41`.
+This is a dated correction return, not slice closure. The iteration is executed;
+CRC review is next. SO-01–SO-05 remain open and Slice05 remains held.
+
+### Candidate changes
+
+Source candidate is committed at
+`4e450c06fe8af9813884ce05f74beb334ab6b310` on
+`codex/oxurack-module-behavior-installation`, based on the issued pin
+`10270f9595c960702ab90c578e0cbce1e2f826d3`. The nine modified paths are the
+core staging module, facade observation/lifecycle/persistence, lib.rs tests,
+rack-live control, observation integration tests, README and user runbook. The
+change fixes packet-local staging positions while preserving `take_packet()`'s
+public return shape, maps typed staging exhaustion, publishes old and new
+lifecycle envelopes correctly, derives restart origin from authoritative loaded
+identity, accepts exact RON structured tails, and retains Scope/session
+preferences across owner changes. Tests cover the prescribed removal gap,
+retirement sample/lifetime, metadata/cable interactions, malformed input,
+observation exhaustion and independent musical controls.
+
+### Validation and preserved attempts
+
+The full issued gate set passed on the final source state: core all-features
+(452 unit, 5 integration, 9 seeded-context, 2 doctests); graph (68 unit, 1
+integration); facade all-target default and no-default configurations; both
+example builds; `make lint`; strict all-target Clippy; warning-denying rustdoc;
+and host `make test`. Restricted `make test` remains recorded as 146 passed,
+4 CoreMIDI initialization failures and 3 ignored; its unchanged authorized host
+retry passed with 150/0/3 in `oxurack-rt` and `make` reported all tests passed.
+`git diff --check` passed before the source commit. The existing no-default
+unused-mut and `block v0.1.6` future-incompatibility advisory remain visible.
+
+The strict Clippy gate first found a needless explicit lifetime in the new
+command-tail helper; that was fixed and the final strict gate passed. The first
+default CLI harness assertion expected the malformed input's literal word in
+the error; the parser emitted `Expected end of string`. The process itself had
+exited successfully; its stored transcript was then checked against the actual
+RON diagnostic, and every declared check passed. Both stdin-open default and
+no-graph documented command sessions exited 0 with six MIDI rows each and
+stderr-only diagnostics. A no-graph EOF run and default SIGINT run also exited 0;
+each stdout trace contains note-on, note-off, CC123 and CC120 cleanup rows. No
+physical endpoint or listening test was performed. Raw CLI logs remain in
+`/tmp/oxurack-arc07-correction01-*`; no durable supporting artifact was added.
+
+### Intake deviation
+
+The source-cited contract readback was recorded before edits, but parts of the
+required collaboration-framework/Rust-guidelines output were clipped and the
+complete bounded reads were recovered only after implementation had begun.
+This violates the prompt's intake ordering requirement. The ledger records the
+actual completed ranges and preserves the limitation; later reads do not
+retroactively repair pre-edit coverage. CRC should disposition this process
+deviation while reviewing the candidate. No pre-edit receipt was reconstructed.
+
+### Row walk and bubble-up
+
+| Row | CC disposition | CRC review focus |
+| --- | --- | --- |
+| SO-01 | open; proposed public chronology and compatibility evidence | inspect exact 21-record order, aliases and typed-reader/core compatibility |
+| SO-02 | open; proposed lifecycle boundary, private-candidate and removal evidence | reproduce `(300,1)` retirement, `(0,2)` candidate, empty identity and `[1130,1207)` gap |
+| SO-03 | open; proposed independent cursor and typed exhaustion evidence | reproduce exact retained offsets, foreign-cursor precedence and continued mutations |
+| SO-04 | open; proposed RON, persistent view, cleanup and real CLI evidence | inspect actual owner, Scope fallback, writer/shutdown path, EOF/SIGINT and bounded watch flush |
+| SO-05 | open; proposed 200+1000 interaction/control and 2000 replay comparison | inspect nonempty complete traces, independently prepared edited source and unchanged negative control |
+
+The candidate delivers the Arc07 plan's live session interface at the source
+worktree through the existing rack-live entrypoint, subject to CRC confirmation.
+No new architecture or work item was discovered. The intake-order deviation is
+the process finding to bubble up for disposition. The issued scope was delivered
+within the allowlist; no SO criterion, accepted Slice01 evidence, or held
+note/editor boundary was rewritten. There is no slice acceptance or main
+integration claim.
+
+Artifact inventory: named source fixture/tests and product documentation only;
+no new durable support files under `artifacts/`. Planning commit is recorded in
+the accompanying commit and reported with its hash at handoff. CRC is the next
+owner for source/diff and row-by-row independent review.

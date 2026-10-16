@@ -1,10 +1,10 @@
 # Arc07 Slice02 — session observation
 
-Version 1.2, 2026-10-15. Status: open; CRC initial review requires changes.
-Correction 01 issued, 0 corrections executed / budget 5.
+Version 1.2, 2026-10-15. Status: open; correction review by CRC is pending.
+Correction 01 executed and returned to CRC; acceptance pending / budget 5.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
 CDC owns architecture under [directive14](../../cdc-directive14.md).
-Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), CC implementation correction.
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), executed by CC and returned for CRC review.
 Initial source base
 `e582aed6e87c234799921cc66a5dd55214f76afd` in the existing implementation worktree;
 planning intake42b00f5c6adf2317a94fbbf18e0ef56919fc06a5. Slice01's five LC rows remain
@@ -20,12 +20,12 @@ All five SO rows remain open. Ordinary gates/static hashes/EOF/SIGINT work, but 
 not establish these promises or the omitted musical interaction proof E-01.
 
 [Iteration01](cc-prompt-iteration01.md) repairs those exact contracts and completes
-required real tests, using 10 allowed source paths (lib.rs tests-only, one optional
-private helper). No architecture/scope amendment or new investigation. Initial
-intake incompleteness remains disclosed; CC records complete forward reading and
-source-cited readback before correction edits, without backdating receipts.
-Source remains10270f9; main cd3119c untouched. Duncan relays correction 01; CC
-returns committed evidence to CRC. Note history 05 remains held.
+the assigned real checks, using only the named source allowlist (lib.rs tests-only).
+No architecture/scope amendment or new investigation. The contract readback was
+recorded before edits, but the complete manifest text extents were not all recovered
+until implementation was underway. This process deviation remains disclosed; later
+full reads do not backdate pre-edit intake. Source began at10270f9; main cd3119c is
+untouched. CC returns committed evidence to CRC. Note history05 remains held.
 
 Author readiness, framework 2.7.2 / Rust 2.0.0:
 1. Source-grounded: inspected producer/packet/lifecycle/CLI/Scope/Session/test APIs;
@@ -187,7 +187,15 @@ adapt private mechanics; mismatched public contracts/source scope return to CRC.
 | Date | Assignment | Predecessor / authority | Status / next owner |
 | --- | --- | --- | --- |
 | 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; directive14 | Issued fd3129f, returned10270f9/f87067d; CRC changes required, preserved |
-| 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Current CC implementation assignment; correction01 issued,0 executed |
+| 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Executed by CC; returned for CRC review at source candidate; correction01/5 |
+
+## CC correction01 execution note — 2026-10-15
+
+CC completed the issued iteration against the pinned source worktree and returned
+the candidate for CRC review. See [ledger.md](ledger.md) for full intake extents,
+the readback and process deviation, exact command outcomes, preserved failures,
+per-row proposed evidence and artifact inventory. The source and planning commits
+are separate. No row is accepted or closed by this execution note.
 
 ## Exit and bubble-up
 
