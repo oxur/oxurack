@@ -1,0 +1,432 @@
+CRC correction01 observations, 2026-10-15
+Source 4e450c06fe8af9813884ce05f74beb334ab6b310
+Pinned archive, appended tests only. Production source worktree unchanged.
+
+=== private-probes.log ===
+   Compiling oxurack-midi v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-midi)
+   Compiling oxurack-core v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-core)
+   Compiling oxurack-mod-midiout v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-mod-midiout)
+   Compiling oxurack-mod-lfo v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-mod-lfo)
+   Compiling oxurack-graph v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-graph)
+   Compiling oxurack-mod-clock v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-mod-clock)
+   Compiling oxurack-mod-turingmachine v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack-mod-turingmachine)
+   Compiling oxurack v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.68s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (.worktrees/codex-oxurack-module-behavior-installation/target/debug/deps/oxurack-cc60f1741b6f1e3b)
+
+running 3 tests
+test observation::crc_review::crc_foreign_cursor_wins_over_exhaustion_and_preserves_position ... ok
+
+thread 'observation::crc_correction_review::crc_first_exhaustion_cause_remains_stable' (56561086) panicked at crates/oxurack/src/observation.rs:754:3:
+assertion `left == right` failed: an unrelated later staging failure must not rewrite the terminal cause
+  left: Some(CounterExhausted { counter: CableId })
+ right: Some(CounterExhausted { counter: Sequence })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test observation::crc_correction_review::crc_first_exhaustion_cause_remains_stable ... FAILED
+test crc_observation_availability::crc_exhausted_observation_does_not_change_restart_origin ... ok
+
+failures:
+
+failures:
+    observation::crc_correction_review::crc_first_exhaustion_cause_remains_stable
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 68 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p oxurack --lib`
+
+=== public-probes-final.log ===
+   Compiling oxurack v0.1.0 (/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.19s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/observations.rs (target/debug/deps/observations-f1613b2bcb354c80)
+
+running 4 tests
+test crc_initial_empty_lifetime_is_zero ... ok
+test crc_load_values_and_typed_readers_remain_independent ... ok
+test crc_retirement_uses_retired_sample_and_lifetime ... ok
+test crc_large_live_remove_preserves_evicted_sequence_positions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.39s
+
+
+=== typed-readers-attempt1.log ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/observations.rs (.worktrees/codex-oxurack-module-behavior-installation/target/debug/deps/observations-f1613b2bcb354c80)
+
+running 1 test
+
+thread 'crc_load_values_and_typed_readers_remain_independent' (56564539) panicked at crates/oxurack/tests/observations.rs:665:7:
+assertion `left == right` failed
+  left: Core(PatchLoaded { patch_name: "session-observation", source: File("/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack/tests/fixtures/session-observation.ron"), module_count: 2, cable_count: 1, label_count: 13 })
+ right: Core(PatchLoaded { patch_name: "/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack/tests/fixtures/session-observation.ron", source: File("/tmp/oxurack-crc-arc07-slice02-correction01/witness/crates/oxurack/tests/fixtures/session-observation.ron"), module_count: 2, cable_count: 1, label_count: 13 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test crc_load_values_and_typed_readers_remain_independent ... FAILED
+
+failures:
+
+failures:
+    crc_load_values_and_typed_readers_remain_independent
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p oxurack --test observations`
+
+The PatchLoaded path-versus-stem mismatch in typed-readers-attempt1 is a CRC oracle error. Corrected the test-only expected patch_name to session-observation; no source repair. public-probes-final passes all four tests.
+
+=== core.log result excerpts (full log remains in scratch) ===
+test result: ok. 452 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== graph.log result excerpts (full log remains in scratch) ===
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== default.log result excerpts (full log remains in scratch) ===
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+=== no-default.log result excerpts (full log remains in scratch) ===
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+=== make-restricted.log result excerpts (full log remains in scratch) ===
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 452 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 134 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: FAILED. 146 passed; 4 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.05s
+
+=== make-host.log result excerpts (full log remains in scratch) ===
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 452 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 134 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 150 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[1;32m✓ All tests passed[0m
+
+=== default session diagnostics excluding individual watch records ===
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+rack-live: paused at sample 254
+rack-live: label updated
+rack-live: label updated
+rack-live: label updated
+lifetime=1 Rack
+Some(Notes(["alpha", "beta"]))
+rack-live: label failed: 1:1-1:2: Expected end of string
+patch=crates/oxurack/examples/patches/turing-machine-lfo.ron origin=Some(File("crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=254 running=false global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=120
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  write_probability=0.5
+rack-live: Scope selectors updated
+rack-live: connected occurrence 1
+rack-live: disconnected occurrence 1
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=254 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: unloaded
+patch=<unloaded> sample=0 running=false
+rack-live: play rejected; no patch is loaded
+rack-live: load failed: patch error: I/O error: No such file or directory (os error 2)
+rack-live: loaded crates/oxurack/examples/patches/turing-machine-lfo.ron
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: unknown Scope module "lfo_main"
+rack-live: loaded crates/oxurack/tests/fixtures/session-observation.ron
+Scope workbench
+patch="crates/oxurack/tests/fixtures/session-observation.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+(none selected)
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: Scope selectors updated
+rack-live: unloaded
+rack-live: loaded crates/oxurack/tests/fixtures/session-observation.ron
+Scope workbench
+patch="crates/oxurack/tests/fixtures/session-observation.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="a_lfo" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+=== default-session MIDI stdout ===
+251|90 3E 15
+254|80 3E 00
+254|B0 7B 00
+254|B0 78 00
+=== default-eof MIDI stdout ===
+251|90 3E 15
+260|80 3E 00
+260|B0 7B 00
+260|B0 78 00
+=== default-sigint MIDI stdout ===
+251|90 3E 15
+263|80 3E 00
+263|B0 7B 00
+263|B0 78 00
+=== no-default session diagnostics excluding individual watch records ===
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+rack-live: playing from sample 0
+rack-live: paused at sample 271
+rack-live: label updated
+rack-live: label updated
+rack-live: label updated
+lifetime=1 Rack
+Some(Notes(["alpha", "beta"]))
+rack-live: label failed: 1:1-1:2: Expected end of string
+patch=crates/oxurack/examples/patches/turing-machine-lfo.ron origin=Some(File("crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=271 running=false global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=120
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  write_probability=0.5
+rack-live: Scope selectors updated
+rack-live: connected occurrence 1
+rack-live: disconnected occurrence 1
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=271 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: unloaded
+patch=<unloaded> sample=0 running=false
+rack-live: play rejected; no patch is loaded
+rack-live: load failed: patch error: I/O error: No such file or directory (os error 2)
+rack-live: loaded crates/oxurack/examples/patches/turing-machine-lfo.ron
+Scope workbench
+patch="crates/oxurack/examples/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: unknown Scope module "lfo_main"
+rack-live: loaded crates/oxurack/tests/fixtures/session-observation.ron
+Scope workbench
+patch="crates/oxurack/tests/fixtures/session-observation.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+(none selected)
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+rack-live: Scope selectors updated
+rack-live: unloaded
+rack-live: loaded crates/oxurack/tests/fixtures/session-observation.ron
+Scope workbench
+patch="crates/oxurack/tests/fixtures/session-observation.ron"
+completed_samples=0 capacity=64 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="a_lfo" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+=== no-default-session MIDI stdout ===
+251|90 3E 15
+271|80 3E 00
+271|B0 7B 00
+271|B0 78 00
+=== no-default-eof MIDI stdout ===
+251|90 3E 15
+253|80 3E 00
+253|B0 7B 00
+253|B0 78 00
+=== no-default-sigint MIDI stdout ===
+251|90 3E 15
+256|80 3E 00
+256|B0 7B 00
+256|B0 78 00
+
+=== actual shutdown backlog excerpts ===
+Fixture: 1100 real Clock modules, no parameters/labels/cables; stdin watch on, load large-clock.ron, EOF. No MIDI endpoint.
+watch gap=[31,110); use watch off then watch on to resume at now
+1024 records; first/last:
+seq=110 batch=2 last=false lifetime=2 sample=0 source=- change=Core(ModuleAdded { module: "clock_78", kind: ModuleKind("clock") })
+seq=1133 batch=3 last=true lifetime=2 sample=0 source=DirectApi change=Reset { source: DirectApi }
+Exit 0; stdout empty for this paused clock-only backlog case. Recovery diagnostic omits status/cables/label commands.
+midi.trace: rows=13, SHA256=98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b
+lfo.trace: rows=70, SHA256=988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c

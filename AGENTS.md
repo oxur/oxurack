@@ -18,12 +18,14 @@ selected by Duncan (Operator); no context is implicitly created or assigned.
 CDC owns architecture, arc plans and first slices; CRC reviews CC and advances
 approved slices. All handoffs pass through the Operator. Read the project plan
 and `project01-mvp/cdc-directive14.md` for current Arc07 design. Slice01 is
-CRC-accepted at e582aed. Slice02's initial return 10270f9/f87067d received CRC's
-changes-required verdict. Current CC assignment is
-`project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt-iteration01.md`;
-five SO rows open, correction 01 issued and 0 executed. Read its bounded manifest
-and actual CRC review; preserve the initial prompt, reading limitation and failed
-attempts. Repair existing contracts and finish original proof; no new scope.
+CRC-accepted at e582aed. Slice02's correction01 return4e450c0/4209ecb was independently reviewed:
+SO-01/SO-02 accepted, SO-03–SO-05 open. Current CC assignment is
+`project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt-iteration02.md`;
+one correction executed of five, second issued/not executed. Read its bounded
+manifest and current dated CRC review; preserve issued prompts, reading-order
+limitation and failed attempts. Finish four existing omissions in two source files;
+retain accepted evidence at its revision/date after checking next-diff applicability.
+No new scope, slice acceptance or successor advancement.
 Persistent notes 05, terminal completion 06, controller/config 03
 and external transport 04 retain directive14's approved order and scope.
 Directive11 getter/order and directive12 lifecycle semantics remain implemented

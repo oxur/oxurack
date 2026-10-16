@@ -1,18 +1,20 @@
 # project01-mvp — status
 
 > Current (2026-10-15, framework 2.7.2): Arcs 09–12 and P-07 remain accepted.
-> Arc07/Slice01 is CRC-accepted at e582aed. CC returned
-> [Slice02 session observation](../project01-mvp/arc07-live-interface/slice02-session-observation/slice-plan.md)
-> at source 10270f9595c960702ab90c578e0cbce1e2f826d3, planning d7cad8f/f87067d.
-> CRC reviewed the return: ordinary/native/host gates and static music pass;
-> five defect groups in retirement, grammar, Scope memory, live overflow and
-> exhaustion require repairs. [Review](../project01-mvp/arc07-live-interface/slice02-session-observation/crc-verification.md).
-> Five SO rows remain open; [correction 01](../project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt-iteration01.md)
-> is current CC work, 0 corrections executed. Duncan relays it; CRC reviews next.
-> Duncan requested delivery-focused planning: [project v3.52](../project01-mvp/project-plan.md),
-> [Arc07 v2.6](../project01-mvp/arc07-live-interface/arc-plan.md) and
+> Arc07/Slice01 is CRC-accepted at e582aed. CRC reviewed
+> [Slice02 correction01](../project01-mvp/arc07-live-interface/slice02-session-observation/crc-verification.md)
+> at source4e450c06fe8af9813884ce05f74beb334ab6b310/planning4209ecb.
+> SO-01/SO-02 accepted; SO-03–SO-05 open. All five original regressions and native/
+> host/actual CLI checks pass. [Correction02](../project01-mvp/arc07-live-interface/slice02-session-observation/cc-prompt-iteration02.md)
+> finishes four existing omissions in two files: first terminal cause, enum
+> attributes, gap recovery guidance and TM.25 in the existing musical comparison.
+> One correction executed of five; second issued/not executed. Duncan relays to CC;
+> CRC reviews next. The repeated reading-order deviation remains disclosed, with
+> bounded single-file forward reads; no backdating or intake-only rerun.
+> [Project v3.53](../project01-mvp/project-plan.md),
+> [Arc07 v2.7](../project01-mvp/arc07-live-interface/arc-plan.md) and
 > [Arc08 v2.3](../project01-mvp/arc08-validation-and-release/arc-plan.md)
-> now emphasize runnable increments, exact prerequisites and proportionate proof.
+> retain runnable increments, exact prerequisites and proportionate proof.
 > Approved 02 → 05 notes → 06 completion → 03 controller/config → 04 external transport
 > remains intact. Arc13's seven remaining baseline modules and vocabulary/checkpoint
 > re-entry remain a roadmap destination; no future arc/slice directory is created.
@@ -22,7 +24,7 @@
 > Main is clean at cd3119c with accepted 09–12 plus user docs; live01 and candidate02
 > remain on the implementation branch. Duncan or explicit delegate integrates
 > accepted work after drift checks. CRC changes-required is a slice-review verdict;
-> no implementation acceptance, source edits, merge, release or endpoint operation.
+> two row acceptances, no slice/arc acceptance, source edits, merge, release or endpoint operation.
 > Three contributors/Expedited Mode remain selected. Future investigations require
 > agreed usefulness/applicability/concrete budget and stop/re-entry. CDC closing
 > retrospectives apply going forward; historical evidence is preserved below.

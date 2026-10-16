@@ -1,0 +1,24 @@
+check	command_or_method	exit	result	scratch_log_or_source
+core	cargo test --locked -p oxurack-core --all-features	0	468 passed; 4 groups	core.log
+graph	cargo test --locked -p oxurack-graph	0	69 passed; 3 groups	graph.log
+facade-default	cargo test --locked -p oxurack --all-targets	0	236 passed; 21 groups	default.log
+facade-no-default	cargo test --locked -p oxurack --all-targets --no-default-features	0	234 passed; 21 groups	no-default.log
+build	cargo build --locked -p oxurack --examples	0	pass	build.log
+build-no-default	cargo build --locked -p oxurack --examples --no-default-features	0	pass	build-no-default.log
+lint	make lint	0	pass	lint.log
+clippy	cargo clippy --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --all-targets -- -D warnings	0	pass	clippy.log
+docs	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --no-deps	0	pass	docs.log
+make-restricted	make test	2	RT 146 passed; 4 CoreMIDI initialization failures; 3 ignored	make-restricted.log
+make-host	make test (unchanged authorized host retry)	0	workspace 1069 passed; 36 groups; 3 ignored; RT 150/0/3	make-host.log
+private-probes	pinned archive cargo test -p oxurack --lib crc_ -- --nocapture	101	2 passed; first-cause stability failed (CableId replaced Sequence)	private-probes.log
+public-probes-attempt1	pinned archive cargo test -p oxurack --test observations crc_ -- --nocapture	101	3 passed; CRC patch_name oracle wrongly expected full path	public-probes.log
+typed-attempt1	pinned archive typed-reader test	101	same CRC oracle error; preserved before correction	typed-readers-attempt1.log
+public-probes-final	pinned archive cargo test -p oxurack --test observations crc_ -- --nocapture	0	4 passed; corrected stem oracle; production unchanged	public-probes-final.log
+CLI-default	stdin-open session; separate EOF and SIGINT runs	0 each	4 MIDI rows each; cleanup; replies on stderr	default-session.*, default-eof.*, default-sigint.*
+CLI-no-default	stdin-open session; separate EOF and SIGINT runs	0 each	4 MIDI rows each; cleanup; replies on stderr	no-default-session.*, no-default-eof.*, no-default-sigint.*
+shutdown-backlog	watch on; load 1100 real Clocks; EOF	0	1024 records; gap [31,110); recovery guidance missing	shutdown-backlog.stderr
+MIDI2000	finite example; original MIDI fixture; 2000 samples	0	13 rows; accepted hash unchanged	midi.trace
+LFO10000	finite example; LFO fixture; 10000 samples	0	70 rows; accepted hash unchanged	lfo.trace
+diff	git diff --check	0	source clean	source checkout
+enum-policy	source inspection: PatchOrigin/ObservationStart/ObservationCounter/TagMatch	n/a	4 required non_exhaustive attributes missing	crates/oxurack/src/observation.rs
+musical-oracle	inspect existing continuous/save replay test	n/a	Clock90/LFO1/Affine.25 covered; required TM.25 missing in all 3 setups	crates/oxurack/examples/rack_live/control.rs

@@ -1,0 +1,131 @@
+--- a/crates/oxurack/src/lib.rs
++++ b/crates/oxurack/src/lib.rs
+@@ -3266,3 +3266,17 @@
+         assert_eq!(modules.len(), 2);
+     }
+ }
++
++#[cfg(test)] mod crc_observation_availability {
++ use super::*;
++ #[test] fn crc_exhausted_observation_does_not_change_restart_origin(){
++ let mut rack=Oxurack::new();rack.try_install::<oxurack_mod_clock::ClockModule>().unwrap();rack.try_install::<oxurack_mod_lfo::LfoModule>().unwrap();
++ let first=Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/session-observation.ron");
++ let second=std::env::temp_dir().join(format!("oxurack-crc-origin-{}.ron",std::process::id()));std::fs::copy(&first,&second).unwrap();
++ rack.load_patch(&first).unwrap();rack.observation.mark_unavailable(crate::ObservationCounter::Sequence);rack.load_patch(&second).unwrap();assert!(rack.has_patch());
++ let expected=rack.loaded_identity.as_ref().unwrap().observation_info(rack.observation.lifetime).origin;
++ assert_eq!(expected,crate::PatchOrigin::File(second.clone()));rack.restart().unwrap();
++ let actual=rack.loaded_identity.as_ref().unwrap().observation_info(rack.observation.lifetime).origin;
++ assert_eq!(actual,expected);std::fs::remove_file(second).unwrap();
++ }
++}
+--- a/crates/oxurack/src/observation.rs
++++ b/crates/oxurack/src/observation.rs
+@@ -732,3 +732,25 @@
+         }
+     }
+ }
++
++#[cfg(test)] mod crc_review {
++ use super::*;
++ #[test]fn crc_foreign_cursor_wins_over_exhaustion_and_preserves_position(){
++ let owner=Journal::default();let mut cursor=owner.cursor(ObservationStart::Now);
++ let mut target=Journal::default();target.mark_unavailable(ObservationCounter::Sequence);let before=cursor.next;
++ assert_eq!(target.read(&mut cursor,NonZeroUsize::new(1).unwrap()),Err(ObservationError::WrongFacade));
++ assert_eq!(cursor.next,before);
++ }
++}
++
++#[cfg(test)] mod crc_correction_review {
++ use super::*;
++ #[test] fn crc_first_exhaustion_cause_remains_stable() {
++  let mut journal=Journal{next_sequence:u64::MAX,..Journal::default()};
++  journal.publish(LifetimeId(0),0,vec![ObservationChange::Reset{source:ChangeSource::DirectApi}]);
++  let first=journal.unavailable_error();
++  assert_eq!(first,Some(ObservationError::CounterExhausted{counter:ObservationCounter::Sequence}));
++  journal.publish_staged(LifetimeId(0),0,None,vec![],0,Some(oxurack_core::observation::StagingFailure::CableId));
++  assert_eq!(journal.unavailable_error(),first,"an unrelated later staging failure must not rewrite the terminal cause");
++ }
++}
+--- a/crates/oxurack/tests/observations.rs
++++ b/crates/oxurack/tests/observations.rs
+@@ -599,3 +599,80 @@
+     ));
+     std::fs::remove_file(path).unwrap();
+ }
++
++#[test]
++fn crc_retirement_uses_retired_sample_and_lifetime() {
++ let mut rack=rack(); rack.load_patch(&fixture()).unwrap();
++ rack.set_driver_mode(oxurack::SimulationDriver::Manual).start();
++ assert_eq!(rack.advance_samples(300).unwrap(),300); rack.stop();rack.drain_midi().for_each(drop);
++ let mut cursor=rack.observe(ObservationStart::Now).unwrap();rack.load_patch(&fixture()).unwrap();
++ let page=rack.read_observations(&mut cursor,NonZeroUsize::new(64).unwrap()).unwrap();
++ assert!(matches!(page.records[0].change,ObservationChange::PatchUnloaded{..}));
++ assert_eq!((page.records[0].sample,page.records[0].lifetime.get()),(300,1));
++}
++#[test]
++fn crc_initial_empty_lifetime_is_zero() {
++ let mut rack=rack();let mut cursor=rack.observe(ObservationStart::Now).unwrap();rack.reset().unwrap();
++ let page=rack.read_observations(&mut cursor,NonZeroUsize::new(1).unwrap()).unwrap();
++ assert_eq!(page.records[0].lifetime.get(),0);
++}
++#[test]
++fn crc_large_live_remove_preserves_evicted_sequence_positions() {
++ let mut rack=rack();let original=Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
++ let mut patch=oxurack_core::load_patch_from_file(&original).unwrap();let cable=patch.cables[1].clone();
++ patch.cables.extend(std::iter::repeat_n(cable,1099));
++ let path=std::env::temp_dir().join(format!("oxurack-crc-large-remove-{}.ron",std::process::id()));
++ oxurack_core::save_patch_to_file(&patch,&path).unwrap();rack.load_patch(&path).unwrap();
++ let mut cursor=rack.observe(ObservationStart::Now).unwrap();
++ let mut old=rack.observe(ObservationStart::OldestRetained).unwrap();
++ let end=rack.read_observations(&mut old,NonZeroUsize::new(1024).unwrap()).unwrap().records.last().unwrap().sequence.get()+1;
++ rack.remove_module("lfo_main").unwrap();let page=rack.read_observations(&mut cursor,NonZeroUsize::new(1024).unwrap()).unwrap();
++ assert_eq!(page.records.len(),1024);
++ assert_eq!(page.gap.as_ref().map(|gap|(gap.from.get(),gap.to.get())),Some((end,end+77)));
++ assert_eq!(page.records.last().unwrap().sequence.get(),end+1100);std::fs::remove_file(path).unwrap();
++}
++
++#[test]
++fn crc_load_values_and_typed_readers_remain_independent() {
++    use oxurack_core::{OwnedChange as O, LogicalTarget as T, LabelKind as K, LabelValue as V, ChangeSource as S, ParameterValue as P};
++    let path=fixture();let mut rack=rack();let mut cursor=rack.observe(ObservationStart::Now).unwrap();rack.load_patch(&path).unwrap();
++    let page=rack.read_observations(&mut cursor,NonZeroUsize::new(64).unwrap()).unwrap();assert_eq!(page.records.len(),21);
++    let cable=rack.cables().unwrap()[0].cable.clone();assert_eq!(cable.id.get(),1);assert_eq!(cable.occurrence,0);assert_eq!(cable.transform,None);
++    assert_eq!(cable.source,("z_clock".into(),"pulse".into()));assert_eq!(cable.target,("a_lfo".into(),"sync_in".into()));
++    let tags=std::collections::BTreeSet::from([oxurack::Tag::new("workbench").unwrap()]);
++    let label=|target,kind,new|O::LabelChanged{target,kind,previous:None,new,source:S::PatchLoad};
++    let param=|module:&str,name:&str,new|O::ParameterChanged{module:module.into(),param:name.into(),previous:None,new,source:S::PatchLoad};
++    let expected=vec![
++      O::ModuleAdded{module:"z_clock".into(),kind:"clock".into()},
++      label(T::Module("z_clock".into()),K::DisplayName,V::Text("Clock".into())),
++      label(T::Module("z_clock".into()),K::Description,V::Text("tempo".into())),
++      label(T::Module("z_clock".into()),K::Tags,V::Tags(tags.clone())),
++      param("z_clock","bpm",P::Float(90.0)),param("z_clock","ppqn",P::Int(4)),
++      O::ModuleAdded{module:"a_lfo".into(),kind:"lfo".into()},
++      label(T::Module("a_lfo".into()),K::DisplayName,V::Text("LFO".into())),
++      label(T::Module("a_lfo".into()),K::Description,V::Text("modulation".into())),
++      label(T::Module("a_lfo".into()),K::Tags,V::Tags(tags.clone())),
++      param("a_lfo","frequency_hz",P::Float(1.0)),param("a_lfo","waveform",P::String("sine".into())),
++      O::CableConnected{cable:cable.clone(),source:S::PatchLoad},
++      label(T::Cable(cable.clone()),K::DisplayName,V::Text("Sync".into())),
++      label(T::Cable(cable.clone()),K::Description,V::Text("reset".into())),
++      label(T::Cable(cable.clone()),K::Tags,V::Tags(tags.clone())),
++      label(T::Rack,K::DisplayName,V::Text("Rig".into())),label(T::Rack,K::Description,V::Text("session".into())),
++      label(T::Rack,K::Tags,V::Tags(tags)),label(T::Rack,K::Notes,V::Notes(vec!["one".into()])),
++      O::PatchLoaded{patch_name:"session-observation".to_owned(),source:oxurack_core::PatchSource::File(path),module_count:2,cable_count:1,label_count:13},
++    ];
++    for (i,(actual,expected)) in page.records.iter().zip(expected).enumerate(){
++      assert_eq!(actual.change,ObservationChange::Core(expected));assert_eq!(actual.sequence.get(),i as u64+1);
++      assert_eq!((actual.batch.get(),actual.lifetime.get(),actual.sample,actual.last_in_batch),(1,1,0,i==20));
++    }
++    let mut app=rack.into_app();
++    fn readers<M:bevy_ecs::message::Message>(world:&bevy_ecs::world::World,count:usize){
++      let messages=world.resource::<bevy_ecs::message::Messages<M>>();let mut a=messages.get_cursor();let mut b=messages.get_cursor();
++      assert_eq!(a.read(messages).count(),count);assert_eq!(b.read(messages).count(),count);assert_eq!(a.read(messages).count(),0);
++    }
++    readers::<oxurack_core::ModuleAdded>(app.world(),2);readers::<oxurack_core::ParameterChanged>(app.world(),4);
++    readers::<oxurack_core::CableConnected>(app.world(),1);readers::<oxurack_core::LabelChanged>(app.world(),13);readers::<oxurack_core::PatchLoaded>(app.world(),1);
++    app.world_mut().remove_resource::<oxurack_core::ObservationStaging>();
++    oxurack_core::set_module_parameter(app.world_mut(),"z_clock","bpm",&P::Float(90.0),S::DirectApi).unwrap();
++    readers::<oxurack_core::ParameterChanged>(app.world(),5);
++}

@@ -1,9 +1,13 @@
 # CRC review — Arc07 Slice02 session observation
 
 2026-10-15. Sofie/CRC, Three-Contributor Workflow, Expedited Mode.
-**Verdict: changes required. SO-01–SO-05 remain open.** Initial return reviewed;
-correction 01 is issued, none executed. No source repair, slice/arc acceptance,
-merge or MIDI endpoint operation by CRC.
+**Current verdict: changes required at4e450c0; SO-01/SO-02 accepted,
+SO-03/SO-04/SO-05 open.** Correction01 executed/reviewed; correction02 issued,
+not executed (1 of5 corrections executed). See the dated correction01 review below.
+No source repair, slice/arc acceptance, merge or MIDI endpoint operation by CRC.
+
+The initial review below remains historical evidence at10270f9; its all-open
+verdict and next-action statements are superseded by the dated review at the end.
 
 ## Candidate, authority and method
 
@@ -145,3 +149,139 @@ and its own design/entry conditions. CRC issues
 [iteration01](cc-prompt-iteration01.md); Duncan relays, CC repairs, CRC reviews.
 Artifacts are this record, the test-only patch/raw receipts/matrix above, plus the
 preserved CC report/ledger and source runbook/fixture. No new permanent tool.
+
+
+## Correction01 independent review — 2026-10-15
+
+### Candidate and result
+
+Reviewed source `4e450c06fe8af9813884ce05f74beb334ab6b310`, parent10270f9,
+and CC planning `4209ecbbe88fb2513a3601ca90847a4ec3802868`. Issued iteration01
+SHA256 `23ef90ce97d13cf12a7a2573a4efca82bbf29fc5d650079132181d68f013bf41`
+is unchanged. Source/planning/main clean at intake; main remains cd3119c.
+Inspected all nine changed source paths against the ten-path correction allowlist;
+lib.rs changes are test-only, optional session.rs was not added. No unauthorized
+dependency/fixture/core-emitter/graph/engine/Scope/playback changes.
+
+**SO-01 and SO-02 accepted at this revision/date.** The five original compiled
+regressions now pass: empty lifetime0, retirement at actual300/1 then new0/2,
+live1101-emission removal with exact[1130,1207) gap/final2230, WrongFacade before
+exhaustion without cursor mutation, and authoritative B origin after
+A→exhaust→load B→restart. Existing native tests reproduce failed candidate privacy,
+same-name lifecycle boundaries, parallel IDs, real direct/command aliases and
+mutation continuity. This is progress in the existing design, not a redesign.
+
+Independently appended one actual fixture test: the literal21 owned payloads
+include exact values/previous/source, labels/ports/cableID1/occurrence0/transform,
+PatchLoaded stem/origin/counts; every sequence/batch/lifetime/sample/final marker
+is checked. After public reads, two independent Bevy typed cursors both see their
+unchanged2 module/4 parameter/1 cable/13 label/1 summary messages. A subsequent
+real core setter still works after removing the optional staging resource; both
+typed readers see the additional parameter message. Core/graph suites also pass.
+This completes the previously missing SO-01 proof without another CC assignment.
+
+### Remaining items — bounded correction02
+
+Paths/line numbers are at4e450c0. These are already assigned requirements.
+
+- **F-05 residual, P2: first terminal cause overwritten (SO-03).**
+  `crates/oxurack/src/observation.rs:260–261::mark_unavailable` assigns Some(counter)
+  unconditionally. A compiled test causes real sequence exhaustion through publish,
+  then a staged CableId failure: expected Sequence, actual CableId. Fix the shared
+  setter to retain its first value, not only one caller's guard. No playback defect
+  or natural near-u64 run claimed. Original first-failure requirement applies.
+- **Public enum policy omission, P3 (SO-03).** PatchOrigin43, ObservationStart115,
+  ObservationCounter148, TagMatch199 omit the originally prescribed non_exhaustive
+  attributes. Mechanical addition with the two required external SessionView match fallbacks
+  in control.rs; no new enum/schema or API audit.
+- **Gap recovery guidance omission, P3 (SO-04).** `control.rs:838–844` prints exact
+  gaps and watch off/on, but omits directive14's status/cables/label current-state
+  recovery guidance. Actual1100-Clock load/EOF emits1024 retained records with
+  gap[31,110), final Reset and exit0; bounded shutdown itself works. Add the help
+  text and test actual flush_watch rather than a detached formatter.
+- **E-01 residual, missing prescribed test variant (SO-05).** The real continuing/
+  save-replay test atcontrol.rs:2533–2776 now has adequate full nonempty MIDI/Scope
+  comparisons, independent original-Patch reference and untouched negative control.
+  However, it omits specifically assigned TM write_probability0.25 in subject,
+  direct control and independent reference (all remain fixture0.5). Add that edit
+  and real getter/saved-value assertions, preserving the useful existing test.
+  No TM production defect is reproduced and no engine changes are needed.
+
+[Correction02](cc-prompt-iteration02.md) permits only observation.rs and
+rack_live/control.rs. Source-grounded snippets, exact real tests and native gates;
+no further architecture question, investigation or broader proof campaign.
+
+### Fresh validation and attempts
+
+[Matrix](artifacts/crc-correction01-results.tsv),
+[appended test-only patch](artifacts/crc-correction01-regressions.patch) and
+[raw/excerpted observations](artifacts/crc-correction01-observations.txt).
+Full temporary logs: `/tmp/oxurack-crc-arc07-slice02-correction01/`.
+The pinned witness archive contains production bytes from4e450c0 and only appended
+CRC tests; the actual implementation checkout remains unchanged.
+
+- Core468 passed/4 groups; graph69/3; facade all-target default236/21 and
+  no-default234/21. Both example builds, lint, strict all-target/all-feature
+  Clippy, warning-denying rustdoc and source diff check pass.
+- Restricted make test exit2: RT146 passed/4 known CoreMIDI initialization failures/
+  3 ignored. Unchanged authorized host retry exit0:36 groups/1069 passed/0 failed/
+  3 ignored, including RT150/0/3. Existing block0.1.6 and no-default unused-mut
+  diagnostics remain visible; nothing suppressed.
+- Private archive probes2 passed/1 failed: original foreign-cursor and origin
+  regressions pass; new first-cause regression fails as above. Public archive
+  probes4 passed, including the three original public regressions and literal
+  payload/independent typed-reader/core-without-staging test.
+- One CRC test-oracle error is preserved: initial PatchLoaded name expected full
+  path; actual established loader uses file stem session-observation. Corrected
+  test-only expected value to that contract, then all four public probes pass.
+  This is not a product defect. Both failed attempt and passing final output remain.
+- Actual stdin-open default/no-default sessions, separate EOF and dirty SIGINT
+  runs all exit0, each produces4 MIDI rows including note-off/CC123/CC120.
+  Typed RON notes decode to alpha/beta, Affine patch/unpatch works, malformed
+  input recovers,64-capacity/selectors survive reload, other fixture fallback and
+  current origin/empty status/rejected play/failed load are truthful. MIDI stdout
+  and diagnostics/watch stderr remain separate. No endpoint/listening result.
+- The real1100-Clock shutdown backlog case above verifies1024 records, gap and
+  bounded termination, exposing only the missing recovery text.
+- Fresh MIDI2000:13 rows, SHA256
+  `98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b`.
+  Fresh LFO10000:70 rows, SHA256
+  `988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c`.
+  Static preservation is distinct from the remaining exact TM-edited test variant.
+
+### Intake disposition, row walk and bubble-up
+
+**E-02 remains a process failure.** CC discloses that some required clipped text
+was recovered after edits began. Pre-edit contract readback does not establish
+complete prior receipt; later reading cannot repair the order. Preserve both
+attempts' actual timing. No ceremonial intake-only iteration or discard of valid
+product evidence. Correction02 requires single-file bounded contiguous reading
+and recovery before dependent edits, in the existing ledger. Carry the repeated
+clipping/order issue to CDC's closing retrospective; it is not a new design gate.
+
+| Row | Current disposition | Evidence / precise residual |
+| --- | --- | --- |
+|SO-01|done — reproduced at4e450c0/2026-10-15|Literal21 owned payloads/envelopes, independent typed readers, core without staging, native producer/graph/alias suites.|
+|SO-02|done — reproduced at4e450c0/2026-10-15|All original transition/live-removal/origin regressions pass; actual lifecycle/candidate/parallel/native integration tests pass.|
+|SO-03|open|Independent cursors/gaps/counter ownership reproduce; first terminal cause still overwritten and four prescribed attributes missing.|
+|SO-04|open|Actual typed commands/session preferences/fairness/cleanup/default-no-graph sessions and bounded final backlog reproduce; add prescribed gap recovery guidance.|
+|SO-05|open|Current tags/labels/save/control/replay and static hashes reproduce; add the exact TM.25 edit to the existing three-way musical setup.|
+
+Retain accepted SO-01/SO-02 evidence at its actual revision/date after checking
+the next diff's applicability; never relabel receipts as rerun. Other fresh passes
+are useful scoped evidence, not whole-row acceptance. One correction executed of
+five; correction02 issued/not executed. Slice02 and both Arc07 composition rows
+remain open; Slice05 remains held. P-07 and earlier accepted arcs/LC rows unchanged;
+P-01–P-06 remain open. No architecture/scope/roadmap amendment or source repair.
+User-facing docs already ship with the candidate; this delta needs only the real
+gap diagnostic, no new runbook project. CDC retrospective follow-through remains
+pending until performed. Duncan relays correction02; CRC reviews its return.
+
+
+CRC packet checks before issue: source/main tips and clean state rechecked;
+original/iteration01 prompt hashes unchanged; all five criterion/Verify/significance/
+origin cells unchanged; exact two-done/three-open disposition; local links resolve;
+LF validation matrix has23 checks; test-only patch applies to4e450c0 without source
+edits. Exact11-path planning scope and staged diff whitespace checks pass.
+Correction02 SHA256:
+`77a6f9e9e7ee3c5e5ddb3ad1975118a79b997928a435ee49294db1123b7ffa7e`.

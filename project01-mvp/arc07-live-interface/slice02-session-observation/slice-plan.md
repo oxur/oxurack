@@ -1,16 +1,59 @@
 # Arc07 Slice02 — session observation
 
-Version 1.2, 2026-10-15. Status: open; correction review by CRC is pending.
-Correction 01 executed and returned to CRC; acceptance pending / budget 5.
+Version 1.3, 2026-10-15. Status: open; SO-01/SO-02 CRC-accepted at4e450c0;
+SO-03–SO-05 open. Correction01 reviewed; correction02 issued/not executed;1/5 executed.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
 CDC owns architecture under [directive14](../../cdc-directive14.md).
-Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), executed by CC and returned for CRC review.
+Current assignment: [cc-prompt-iteration02.md](cc-prompt-iteration02.md); Duncan relays to CC.
 Initial source base
 `e582aed6e87c234799921cc66a5dd55214f76afd` in the existing implementation worktree;
 planning intake42b00f5c6adf2317a94fbbf18e0ef56919fc06a5. Slice01's five LC rows remain
-accepted at that source. All five SO rows below open; no implementation acceptance.
+accepted at that source. Two SO rows accepted; no slice/arc acceptance.
 
-## Current review and correction — 2026-10-15
+## Current review and correction02 — 2026-10-15
+
+CRC independently reviewed4e450c0/4209ecb. SO-01/SO-02 accepted: all five original
+regressions pass and the missing literal payload/typed-reader/no-staging proof was
+reproduced in a pinned test-only archive. Mandatory native/host gates and real
+default/no-graph CLI sessions/cleanup/backlog/static musical traces reproduce.
+SO-03–SO-05 remain open for four precise omissions in two files: first terminal
+error stability, four prescribed enum attributes, gap current-state recovery help,
+and TM.25 in the existing continuing/save/replay musical comparison.
+[Current review](crc-verification.md#correction01-independent-review--2026-10-15)
+preserves actual failures, one corrected CRC oracle error and scoped successes.
+
+[Correction02](cc-prompt-iteration02.md) changes only facade observation.rs and
+rack_live/control.rs. It is issued, not executed; one correction executed of five.
+Retain accepted evidence at4e450c0/2026-10-15 after next-diff applicability check.
+The disclosed reading recovery after edits began stays a process violation;
+forward single-file bounded reads prevent clipping from silently passing intake.
+No intake-only ceremony or new design/inquiry. Note history05 stays held.
+
+Author readiness, framework2.7.2/Rust2.0.0:
+1. Source-grounded: inspected all nine correction01 paths and both exact targets;
+   new shared-setter regression compiled/fails, five original regressions pass.
+2. Design-complete: first-write terminal cause, four existing non_exhaustive
+   attributes, prescribed recovery commands and TM.25 are existing requirements.
+   No consequential decision is delegated to CC.
+3. Guidance-applied: read EH-01 MUST typed errors, TD-07 SHOULD extensibility
+   (already binding project policy), CLI-27 MUST stream separation. Prompt maps
+   these to actual symbols/tests; no new runtime/dependency abstraction.
+4. Executable: shared-setter and three-way test sketches are marked uncompiled;
+   actual flush_watch/fixtures/helpers exist. Two existing source files only;
+   required inputs are bounded by named definitions/current sections.
+5. Falsifiable: Sequence must survive later CableId/StagePosition;1025 real edits
+   yield one-record exact gap plus32 records and recovery help; subject/direct/
+   independent saved replay all use real TM.25 with existing nonempty comparisons.
+6. Coherent/portable: one focused repair and native gate matrix; no historical
+   full-prompt rereading, new proof tool or successor inquiry. Estimate30–45k tokens
+   including10k recovery headroom; current full plan/ledger and skill entrypoints
+   remain required, read in bounded chunks. Return if actual input cannot fit.
+
+These author checks are not acceptance. [Matrix](artifacts/crc-correction01-results.tsv),
+[specimen](artifacts/crc-correction01-regressions.patch) and
+[receipts](artifacts/crc-correction01-observations.txt) preserve review evidence.
+
+## Historical initial review and correction01 — 2026-10-15
 
 CRC reviewed10270f9 against the actual source, native gates, five compiled failing
 regressions and real CLI commands. [Review](crc-verification.md): F-01 retirement/
@@ -187,7 +230,8 @@ adapt private mechanics; mismatched public contracts/source scope return to CRC.
 | Date | Assignment | Predecessor / authority | Status / next owner |
 | --- | --- | --- | --- |
 | 2026-10-15 | cc-prompt.md | Accepted01 e582aed/CC518897; directive14 | Issued fd3129f, returned10270f9/f87067d; CRC changes required, preserved |
-| 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Executed by CC; returned for CRC review at source candidate; correction01/5 |
+| 2026-10-15 | cc-prompt-iteration01.md | Initial CRC review at10270f9; F-01–F-05/E-01/E-02 within existing design | Executed4e450c0/4209ecb; CRC accepts SO-01/02, three rows open; preserved |
+| 2026-10-15 | cc-prompt-iteration02.md | CRC review4e450c0/4209ecb; remaining existing requirements, two source files | Issued, not executed; CC next,1/5 corrections executed |
 
 ## CC correction01 execution note — 2026-10-15
 
@@ -229,3 +273,9 @@ Version history: **v1.2 —2026-10-15**, CRC's source/native/real-command review
 reproduces five defect groups and missing current-integration proof. Issue bounded
 iteration01 without changing five SO criteria or directive14; preserve intake gap,
 initial prompt, successful baseline evidence and all failed attempts.
+
+
+Version history: **v1.3 —2026-10-15**, CRC accepts SO-01/SO-02 at4e450c0 after
+fresh real proof; three rows remain open for two-file correction02. Preserve all
+prior failures/intake limitations and independently verified evidence; unchanged
+scope, roadmap and Slice05 hold. One correction executed, second issued.

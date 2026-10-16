@@ -1,8 +1,8 @@
 # Live interface
 
-Status: active — v2.6, 2026-10-15. Slice01 CRC-accepted at e582aed;
-Slice02 CRC review at 10270f9 requires correction 01. Five SO rows and both arc rows
-remain open. The current executable plan below governs; reconstructed outlines
+Status: active — v2.7, 2026-10-15. Slice01 CRC-accepted at e582aed;
+Slice02 SO-01/SO-02 accepted at4e450c0; three SO rows and both arc rows open.
+Correction02 issued, one correction executed of five. The current executable plan below governs; reconstructed outlines
 and dated handoffs remain history.
 
 ## Capability and dependencies
@@ -58,7 +58,7 @@ bounded queued load/save and synchronous command results, so that feature is not
 deferred here. Original Arc05 rows remain deferred until their full successor
 walk is supported. This routing is design, not acceptance of transport behavior.
 
-## Current executable plan — v2.6, 2026-10-15
+## Current executable plan — v2.7, 2026-10-15
 
 **Active.** Was: directive13's four-increment outline combined observation,
 persistent note history and terminal completion in 02. Now: accepted 01 and
@@ -77,14 +77,14 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | Execution order / slice | Product increment / inherited responsibilities | Dependency/state |
 | --- | --- | --- |
 | 1 — slice01-live-controls | Play/pause/reset, scalar live edits, Scope/save | CRC accepted e582aed; five LC rows done |
-| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [Correction 01 issued](slice02-session-observation/cc-prompt-iteration01.md) after CRC review 10270f9; five SO rows open |
+| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [Correction02 issued](slice02-session-observation/cc-prompt-iteration02.md) after review4e450c0; SO-01/02 accepted, three rows open |
 | 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | After02, before rich-note claims/arc close; model in directive14, actual codec probes before prompt |
 | 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | After02/05, before completed REPL claims/arc close; real PTY/stream integration probe before prompt |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
-IDs03/04 are retained; execution order is explicit.02 initial return was reviewed;
-correction 01 implements existing contracts without changing the acceptance scope.
+IDs03/04 are retained; execution order is explicit.02 correction01 was reviewed;
+correction02 finishes existing requirements without changing acceptance scope.
 Do not create future placeholder directories.
 These increments deliver runnable capabilities, not separate planning/proof-only
 slices. No generic event service or asynchronous output owner is a prerequisite.
@@ -118,12 +118,15 @@ and before Arc07 closure. Nothing is called delivered by naming its successor.
 
 ### Workflow and handoff
 
-CDC resolves architecture. CRC reviewed source10270f9/planning f87067d and
-[requires changes](slice02-session-observation/crc-verification.md).
-Current CC assignment: `slice02-session-observation/cc-prompt-iteration01.md`;
-correction01 issued,0 executed. All five SO rows and both arc rows remain open.
-Duncan relays to CC; CRC then reviews repaired source/evidence. Accepted01 at
-e582aed and the practical roadmap/order remain unchanged. No advancement to05.
+CDC resolves architecture. CRC reviewed source4e450c0/planning4209ecb and
+[accepts SO-01/SO-02](slice02-session-observation/crc-verification.md), leaving
+SO-03–SO-05 open. Current CC assignment:
+`slice02-session-observation/cc-prompt-iteration02.md`; second correction issued,
+one executed of five. Two-file repair completes first-error stability, four enum
+attributes, gap recovery help and the exact TM.25 musical variant. Prior real
+passes are preserved at their revision/date; the repeated reading-order limitation
+stays disclosed. Duncan relays to CC, CRC reviews next. Both arc rows remain open,
+accepted01/roadmap/order unchanged; Slice05 remains held.
 
 ### Practical delivery constraints — framework 2.7.2
 
@@ -135,7 +138,7 @@ All current criteria and directive14 decisions remain binding.
 
 | Increment | Practical acceptance task / actual input |
 | --- | --- |
-|02 now | Run/edit/watch/save/reload a real session. CRC checks five SO claims and identified gaps at 10270f9; do not restart already implemented design or commission general hardening. |
+|02 now | Run/edit/watch/save/reload a real session. Two SO claims accepted at4e450c0; finish three open rows through correction02; retain unaffected real proof, no design restart/general hardening. |
 |05 next | Create/edit/delete and reload individual notes with IDs/authors/revisions through the actual session. Use accepted 02 label/lifetime/save APIs and directive14 D4; legacy compatibility belongs in this delivery, not a future cleanup phase. |
 |06 | Complete/edit commands while playback/watch continue, with MIDI-only stdout and restored terminal on exit. Reuse 02 grammar/session owner and 05 note commands; directive14 D5 determines the terminal feasibility decision before issue. |
 |03 | Map an actual MIDI control to a current parameter and persist/reload its selected configuration. Expanded tag/formatter obligations remain assigned here; do not require a general mapping language, universal controller database or redesign of the musical engines without a named use case/CDC decision. |
@@ -264,3 +267,9 @@ Version history: **v2.6 —2026-10-15**, Slice02 source/native/actual-command re
 finds F-01–F-05 and incomplete original interaction evidence. Correction01 repairs
 these within directive14 and the existing slice; all rows remain open, earlier
 acceptance and practical delivery policy retained. No architecture amendment.
+
+
+Version history: **v2.7 —2026-10-15**, CRC correction01 review at4e450c0 accepts
+two Slice02 rows; issue two-file correction02 for three remaining rows. Retain
+prior evidence/intake limitations and all approved increments/order; no arc close,
+new investigation or successor authoring.
