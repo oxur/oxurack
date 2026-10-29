@@ -1,0 +1,102 @@
+    Checking oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-midi)
+    Checking oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-core)
+    Checking oxurack-mod-turingmachine v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-turingmachine)
+    Checking oxurack-tm-audit-probe v0.0.0 (/tmp/oxurack-tm-audit-probe)
+error[E0277]: the trait bound `Scale: serde::Serialize` is not satisfied
+ --> src/bin/serde_probe.rs:3:38
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                      ^^^^^ the trait `Serialize` is not implemented for `Scale`
+  |
+  = note: for local types consider adding `#[derive(serde::Serialize)]` to your `Scale` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Serialize`:
+            &'a T
+            &'a mut T
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+          and 149 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:30
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                              ^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `Scale: serde::Deserialize<'de>` is not satisfied
+ --> src/bin/serde_probe.rs:3:38
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                      ^^^^^ the trait `for<'de> Deserialize<'de>` is not implemented for `Scale`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `Scale` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a ron::value::raw::RawValue
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and 161 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:49
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `StepOutputs: serde::Serialize` is not satisfied
+ --> src/bin/serde_probe.rs:3:73
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                                                         ^^^^^^^^^^^ the trait `Serialize` is not implemented for `StepOutputs`
+  |
+  = note: for local types consider adding `#[derive(serde::Serialize)]` to your `StepOutputs` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Serialize`:
+            &'a T
+            &'a mut T
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+          and 149 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:30
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                              ^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `StepOutputs: serde::Deserialize<'de>` is not satisfied
+ --> src/bin/serde_probe.rs:3:73
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                                                         ^^^^^^^^^^^ the trait `for<'de> Deserialize<'de>` is not implemented for `StepOutputs`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `StepOutputs` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a ron::value::raw::RawValue
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and 161 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:49
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `oxurack-tm-audit-probe` (bin "serde_probe") due to 4 previous errors

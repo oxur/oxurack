@@ -1,0 +1,25 @@
+   Compiling oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-midi)
+   Compiling oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-core)
+   Compiling oxurack-mod-turingmachine v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-turingmachine)
+   Compiling oxurack-tm-audit-probe v0.0.0 (/tmp/oxurack-tm-audit-probe)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.72s
+     Running `target/debug/oxurack-tm-audit-probe`
+DAC length=8: actual=cd, fixed_first_eight=cd
+DAC length=12: actual=bc, fixed_first_eight=cd
+DAC length=16: actual=ab, fixed_first_eight=cd
+LENGTHS [2, 3, 4, 5, 6, 8, 10, 12, 16]
+WRITE 0: changed 50123/100000 feedback-ones
+WRITE 0.5: changed 24794/100000 feedback-ones
+WRITE 1: changed 0/100000 feedback-ones
+MAIN-PULSE step=1 bits=9a9e actual=true newest_bit=false
+NAN write_value_is_nan=true output_is_nan=true
+QUANT Cmajor range=61..64 DAC=0 => 61 (nearest valid within range is 62)
+QUANT reversed_range_panics=true
+QUANT above_MIDI_range => 200
+QUANT zero_only_range => 1
+SCALE chromatic.quantize(255,0) => 255
+REGISTER feedback_length17_panics=true
+REGISTER dac_length24_panics=true
+RACK div2 at second_tick=Gate(true), idle_next_sample=Gate(true)
+RACK reset register_output_before=Raw(42531), two_samples_after=Raw(42531)
+RACK accepts_zero_only_range=true

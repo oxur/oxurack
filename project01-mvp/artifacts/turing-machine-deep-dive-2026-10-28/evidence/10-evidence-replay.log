@@ -1,0 +1,167 @@
+COMMAND ['cargo', 'run', '--locked', '--offline', '--manifest-path', '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_/Cargo.toml', '--bin', 'oxurack-tm-audit-probe']
+   Compiling oxurack-tm-audit-probe v0.0.0 (/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.65s
+     Running `target/debug/oxurack-tm-audit-probe`
+DAC length=8: actual=cd, fixed_first_eight=cd
+DAC length=12: actual=bc, fixed_first_eight=cd
+DAC length=16: actual=ab, fixed_first_eight=cd
+LENGTHS [2, 3, 4, 5, 6, 8, 10, 12, 16]
+WRITE 0: changed 50123/100000 feedback-ones
+WRITE 0.5: changed 24794/100000 feedback-ones
+WRITE 1: changed 0/100000 feedback-ones
+MAIN-PULSE step=1 bits=9a9e actual=true newest_bit=false
+NAN write_value_is_nan=true output_is_nan=true
+QUANT Cmajor range=61..64 DAC=0 => 61 (nearest valid within range is 62)
+QUANT reversed_range_panics=true
+QUANT above_MIDI_range => 200
+QUANT zero_only_range => 1
+SCALE chromatic.quantize(255,0) => 255
+REGISTER feedback_length17_panics=true
+REGISTER dac_length24_panics=true
+RACK div2 at second_tick=Gate(true), idle_next_sample=Gate(true)
+RACK reset register_output_before=Raw(42531), two_samples_after=Raw(42531)
+RACK accepts_zero_only_range=true
+EXIT 0
+COMMAND ['cargo', 'run', '--locked', '--offline', '--manifest-path', '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_/Cargo.toml', '--bin', 'exhaustive']
+   Compiling oxurack-tm-audit-probe v0.0.0 (/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `target/debug/exhaustive`
+denominator=65536 register states per length; lengths=[2, 3, 4, 5, 6, 8, 12, 16]
+fixed_DAC_mismatches=[0, 0, 0, 0, 0, 0, 65280, 65280]
+newest_main_pulse_bit_mismatches=[32768, 32768, 32768, 32768, 32768, 32768, 32768, 32768]
+feedback_mismatches=0/524288
+shift_mismatches=0/131072
+EXIT 0
+COMMAND ['cargo', 'run', '--locked', '--offline', '--manifest-path', '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_/Cargo.toml', '--bin', 'midi_probe']
+   Compiling oxurack-tm-audit-probe v0.0.0 (/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_)
+warning: methods `route_noise_to_cc`, `route_note_to_cc`, `route_velocity_to_cc`, `engine`, and `engine_mut` are never used
+   --> /Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-turingmachine/src/midi_io.rs:143:12
+    |
+ 48 | impl MidiTuringMachine {
+    | ---------------------- methods in this implementation
+...
+143 |     pub fn route_noise_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^^
+...
+150 |     pub fn route_note_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^
+...
+157 |     pub fn route_velocity_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+163 |     pub fn engine(&self) -> &TuringMachine {
+    |            ^^^^^^
+...
+169 |     pub fn engine_mut(&mut self) -> &mut TuringMachine {
+    |            ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack-tm-audit-probe` (bin "midi_probe") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running `target/debug/midi_probe`
+CHANNEL-CHANGE messages=[[144, 65, 26], [129, 65, 0]]
+CLEANUP first_attempt_failed=true
+CLEANUP after_retry messages=[[144, 65, 26]]
+EXIT 0
+COMMAND ['cargo', 'check', '--locked', '--offline', '--manifest-path', '/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_/Cargo.toml', '--bin', 'serde_probe']
+    Checking oxurack-tm-audit-probe v0.0.0 (/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-tm-evidence-replay-hh4oolk_)
+error[E0277]: the trait bound `Scale: serde::Serialize` is not satisfied
+ --> src/bin/serde_probe.rs:3:38
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                      ^^^^^ the trait `Serialize` is not implemented for `Scale`
+  |
+  = note: for local types consider adding `#[derive(serde::Serialize)]` to your `Scale` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Serialize`:
+            &'a T
+            &'a mut T
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+          and 149 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:30
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                              ^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `Scale: serde::Deserialize<'de>` is not satisfied
+ --> src/bin/serde_probe.rs:3:38
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                      ^^^^^ the trait `for<'de> Deserialize<'de>` is not implemented for `Scale`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `Scale` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a ron::value::raw::RawValue
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and 161 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:49
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `StepOutputs: serde::Serialize` is not satisfied
+ --> src/bin/serde_probe.rs:3:73
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                                                         ^^^^^^^^^^^ the trait `Serialize` is not implemented for `StepOutputs`
+  |
+  = note: for local types consider adding `#[derive(serde::Serialize)]` to your `StepOutputs` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Serialize`:
+            &'a T
+            &'a mut T
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+            (T0, T1, T2, T3)
+            (T0, T1, T2, T3, T4)
+          and 149 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:30
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                              ^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+error[E0277]: the trait bound `StepOutputs: serde::Deserialize<'de>` is not satisfied
+ --> src/bin/serde_probe.rs:3:73
+  |
+3 | fn main() { serialization_contract::<Scale>(); serialization_contract::<StepOutputs>(); }
+  |                                                                         ^^^^^^^^^^^ the trait `for<'de> Deserialize<'de>` is not implemented for `StepOutputs`
+  |
+  = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `StepOutputs` type
+  = note: for types from other crates check whether the crate offers a `serde` feature flag
+  = help: the following other types implement trait `Deserialize<'de>`:
+            &'a Path
+            &'a [u8]
+            &'a ron::value::raw::RawValue
+            &'a str
+            ()
+            (T,)
+            (T0, T1)
+            (T0, T1, T2)
+          and 161 others
+note: required by a bound in `serialization_contract`
+ --> src/bin/serde_probe.rs:2:49
+  |
+2 | fn serialization_contract<T: serde::Serialize + for<'de> serde::Deserialize<'de>>() {}
+  |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ required by this bound in `serialization_contract`
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `oxurack-tm-audit-probe` (bin "serde_probe") due to 4 previous errors
+EXIT 101

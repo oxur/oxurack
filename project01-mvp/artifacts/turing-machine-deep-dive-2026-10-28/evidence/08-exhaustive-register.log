@@ -1,0 +1,8 @@
+   Compiling oxurack-tm-audit-probe v0.0.0 (/tmp/oxurack-tm-audit-probe)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.17s
+     Running `target/debug/exhaustive`
+denominator=65536 register states per length; lengths=[2, 3, 4, 5, 6, 8, 12, 16]
+fixed_DAC_mismatches=[0, 0, 0, 0, 0, 0, 65280, 65280]
+newest_main_pulse_bit_mismatches=[32768, 32768, 32768, 32768, 32768, 32768, 32768, 32768]
+feedback_mismatches=0/524288
+shift_mismatches=0/131072

@@ -1,0 +1,49 @@
+   Compiling crossbeam-utils v0.8.21
+   Compiling indexmap v2.13.1
+   Compiling utf8parse v0.2.2
+   Compiling anstyle v1.0.14
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling syn v3.0.7
+   Compiling clap_lex v1.1.1
+   Compiling anstyle-parse v1.0.0
+   Compiling strsim v0.11.1
+   Compiling heck v0.5.0
+   Compiling anstream v1.0.0
+   Compiling clap_builder v4.6.6
+   Compiling toml_edit v0.23.10+spec-1.0.0
+   Compiling petgraph v0.7.1
+   Compiling crossbeam-queue v0.3.12
+   Compiling concurrent-queue v2.5.0
+   Compiling crossbeam-channel v0.5.15
+   Compiling bevy_tasks v0.18.1
+   Compiling bevy_macro_utils v0.18.1
+   Compiling bevy_ecs_macros v0.18.1
+   Compiling bevy_derive v0.18.1
+   Compiling clap_derive v4.6.4
+   Compiling bevy_ecs v0.18.1
+   Compiling clap v4.6.6
+   Compiling bevy_app v0.18.1
+   Compiling oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-core)
+   Compiling bevy_time v0.18.1
+   Compiling oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-graph)
+   Compiling oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-midiout)
+   Compiling oxurack-mod-turingmachine v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-turingmachine)
+   Compiling oxurack-mod-lfo v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-lfo)
+   Compiling oxurack-mod-clock v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-clock)
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.22s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-416896fd81904655)
+
+running 5 tests
+test public_fixture_has_complete_delayed_trace_and_standalone_oracle ... ok
+test changed_seed_and_instance_name_change_trace ... ok
+test stop_pending_resume_and_reinstall_preserve_progress ... ok
+test fresh_process_replays_canonical_trace_twice ... ok
+test manual_live_groupings_and_reversed_patch_order_match ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

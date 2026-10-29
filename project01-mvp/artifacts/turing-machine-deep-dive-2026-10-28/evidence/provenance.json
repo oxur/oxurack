@@ -1,0 +1,37 @@
+{
+  "captured_utc": "2026-10-29T00:14:46.419354+00:00",
+  "platform": "macOS-15.7.9-arm64-arm-64bit",
+  "machine": "arm64",
+  "repositories": {
+    "oxurack": {
+      "path": "/Users/oubiwann/lab/oxur/oxurack",
+      "head": "cd3119ca7ca3884d4a6705904cb1dc42f9d87bad"
+    },
+    "planning": {
+      "path": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning",
+      "head": "6f6af1fc5acd0b5111a55c4841279638feebf0b8"
+    },
+    "hardware": {
+      "path": "/tmp/oxurack-tm-hardware-20261028",
+      "head": "ad812bba9c28e91fdcb269df54e30a257cfe9c7e"
+    },
+    "pulses": {
+      "path": "/tmp/oxurack-tm-pulses-20261028",
+      "head": "1c127c88dcfc28beadcd21112bba602af2d16a8e"
+    },
+    "volts": {
+      "path": "/tmp/oxurack-tm-volts-20261028",
+      "head": "46d76d2fc71a03f4059c55491a8d4a7294ce1fee"
+    },
+    "stellare": {
+      "path": "/tmp/oxurack-tm-stellare-20261028",
+      "head": "2bdfa2a736306dd7a6722c3b1565704a8027427d"
+    },
+    "infinite_noise": {
+      "path": "/tmp/oxurack-tm-infnoise-20261028",
+      "head": "44859c803389b01eabf5d01e3bf2f47e12ff88e0"
+    }
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)"
+}

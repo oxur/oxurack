@@ -1,0 +1,30 @@
+   Compiling oxurack-tm-audit-probe v0.0.0 (/tmp/oxurack-tm-audit-probe)
+warning: methods `route_noise_to_cc`, `route_note_to_cc`, `route_velocity_to_cc`, `engine`, and `engine_mut` are never used
+   --> /Users/oubiwann/lab/oxur/oxurack/crates/oxurack-mod-turingmachine/src/midi_io.rs:143:12
+    |
+ 48 | impl MidiTuringMachine {
+    | ---------------------- methods in this implementation
+...
+143 |     pub fn route_noise_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^^
+...
+150 |     pub fn route_note_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^
+...
+157 |     pub fn route_velocity_to_cc(&mut self, cc: u8) {
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+163 |     pub fn engine(&self) -> &TuringMachine {
+    |            ^^^^^^
+...
+169 |     pub fn engine_mut(&mut self) -> &mut TuringMachine {
+    |            ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack-tm-audit-probe` (bin "midi_probe") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running `target/debug/midi_probe`
+CHANNEL-CHANGE messages=[[144, 65, 26], [129, 65, 0]]
+CLEANUP first_attempt_failed=true
+CLEANUP after_retry messages=[[144, 65, 26]]

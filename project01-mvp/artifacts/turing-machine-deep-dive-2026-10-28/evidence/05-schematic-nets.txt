@@ -1,0 +1,375 @@
+
+Front
+PARTS
+{'name': 'CLOCK', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R2', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '15k'}
+{'name': 'R10', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '100k'}
+{'name': 'D2', 'library': 'MusicThingModular', 'deviceset': 'SMALL_DIODE', 'device': 'DO35-7', 'value': '1N4148'}
+{'name': 'R12', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'U$2', 'library': 'TomW', 'deviceset': 'DAC0800', 'device': ''}
+{'name': 'C7', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C8', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'R26', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '5.1k'}
+{'name': 'R27', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '1.6k'}
+{'name': 'R28', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '1.6k'}
+{'name': 'C9', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '10n'}
+{'name': 'T1', 'library': 'transistor', 'deviceset': '2N3904', 'device': ''}
+{'name': 'R29', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '100k'}
+{'name': 'C10', 'library': 'rcl', 'deviceset': 'C-EU', 'device': '050-035X075', 'value': '0.47uf'}
+{'name': 'R30', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R31', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '470k'}
+{'name': 'R32', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '1k'}
+{'name': 'NOISE-OUT', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'FRAME1', 'library': 'frames', 'deviceset': 'DINA3_L', 'device': ''}
+{'name': 'R3', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '68k'}
+{'name': 'R9', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '15k'}
+{'name': 'WRITE', 'library': 'MusicThingModular', 'deviceset': 'T-80-T-SPDT-ON-OFF-ON', 'device': ''}
+{'name': 'R18', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '1k'}
+{'name': 'R22', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '100k'}
+{'name': 'R23', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R35', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'CV_IN', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R5', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '51k'}
+{'name': 'CV_OUT', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'C13', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C14', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'R7', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '470k'}
+{'name': 'C15', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '330pf'}
+{'name': 'C16', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'R11', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '100k'}
+{'name': 'R19', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '1k'}
+{'name': 'C11', 'library': 'rcl', 'deviceset': 'C-EU', 'device': '050-035X075', 'value': '0.47uf'}
+{'name': 'VR1', 'library': 'MusicThingModular', 'deviceset': 'BOURNS_3362P_TRIMMER', 'device': 'P', 'value': '1m'}
+{'name': 'LENGTH', 'library': 'TomW', 'deviceset': 'ALPS-SRBV', 'device': ''}
+{'name': 'CLK', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '7', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '8', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '6', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '5', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '4', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '3', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '2', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '1', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'R13', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'CHANGE', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': '', 'value': '50k'}
+{'name': 'SCALE', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': '', 'value': '50k'}
+{'name': 'C17', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'TL431', 'library': 'TomW', 'deviceset': 'TL431CLP', 'device': ''}
+{'name': 'R20', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '3.3k'}
+{'name': 'C18', 'library': 'rcl', 'deviceset': 'C-EU', 'device': '050-035X075', 'value': '0.47uf'}
+{'name': 'C12', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'LINK2', 'library': 'MusicThingModular', 'deviceset': 'MA03-2BACKSIDE', 'device': ''}
+{'name': 'U1', 'library': 'MusicThingModular', 'deviceset': 'TL074', 'device': '_'}
+{'name': 'LINK1', 'library': 'MusicThingModular', 'deviceset': 'MA03-2BACKSIDE', 'device': ''}
+{'name': 'PULSE_OUT', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'PULS1', 'library': 'TomW', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'R17', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'LINK3', 'library': 'MusicThingModular', 'deviceset': '10PIN_BACKSIDE', 'device': ''}
+{'name': 'R1', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R4', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R6', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R8', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R14', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R15', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R16', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+{'name': 'R21', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '2.2k'}
+NETS
++12V_FRONT: WRITE.G$1.O, R23.G$1.2, LINK2.1.6, LINK2.1.5, C7.G$1.2, C13.G$1.1, U1.P.V+, R29.G$1.1, R3.G$1.1, U$2.G$1.V+, R20.G$1.1
+STEP_16_FRONT: LENGTH.G$1.8, LINK1.1.2
+STEP_12_FRONT: LENGTH.G$1.7, LINK1.1.3
+N$11: WRITE.G$1.P, R18.G$1.1
+N$43: R22.G$1.1, CHANGE.G$1.S
+N$47: R23.G$1.1, CHANGE.G$1.E
+N$48: R35.G$1.1, CHANGE.G$1.A
+N$3: CV_IN.G$1.TIP, R5.G$1.1
+GND_FRONT: CHANGE.G$1.P$1, CV_IN.G$1.SLEEVE, WRITE.G$1.S, LINK2.1.4, LINK2.1.3, C7.G$1.1, C13.G$1.2, C8.G$1.2, C14.G$1.1, R1.G$1.2, CLK.G$1.C, R4.G$1.2, R6.G$1.2, R8.G$1.2, R14.G$1.1, R15.G$1.1, R16.G$1.1, R21.G$1.1, T1.G1.B, R11.G$1.1, NOISE-OUT.G$1.SLEEVE, U1.C.+IN, U1.D.+IN, CLOCK.G$1.SLEEVE, R10.G$1.1, C15.G$1.1, R9.G$1.1, C16.G$1.1, R12.G$1.2, SCALE.G$1.A, SCALE.G$1.P$1, CV_OUT.G$1.SLEEVE, U$2.G$1.VLC, U$2.G$1.IOUT, R27.G$1.1, TL431.G$1.A, PULSE_OUT.G$1.SLEEVE, PULS1.G$1.C, U1.A.+IN
+-12V_FRONT: R35.G$1.2, LINK2.1.2, LINK2.1.1, C8.G$1.1, C14.G$1.2, U1.P.V-, U$2.G$1.V-, C9.G$1.2
+WRITE_SW_FRONT: R18.G$1.2, LINK1.1.5
+END_OF_LOOP_FRONT: LENGTH.G$1.A, LINK1.1.6
+B1_FRONT: LENGTH.G$1.6, LINK3.G$1.1, U$2.G$1.B1-MSB, 1.G$1.A
+B3_FRONT: LENGTH.G$1.5, LINK3.G$1.3, U$2.G$1.B3, 3.G$1.A
+B4_FRONT: LENGTH.G$1.4, LINK3.G$1.4, U$2.G$1.B4, 4.G$1.A
+B5_FRONT: LENGTH.G$1.3, LINK3.G$1.5, U$2.G$1.B5, 5.G$1.A
+B6_FRONT: LENGTH.G$1.2, LINK3.G$1.6, U$2.G$1.B6, 6.G$1.A
+B7_FRONT: LENGTH.G$1.1, LINK3.G$1.7, U$2.G$1.B7, 7.G$1.A
+LOOP_CTRL_FRONT: R5.G$1.2, R22.G$1.2, LINK1.1.4
+B2_FRONT: LINK3.G$1.2, U$2.G$1.B2, 2.G$1.A
+B8_FRONT: LINK3.G$1.8, U$2.G$1.B8-LSB, 8.G$1.A
+CLOCK_FRONT: LINK3.G$1.9, R13.G$1.1, R7.G$1.1, D2.G$1.C, R12.G$1.1
+NOISE_FRONT: LINK1.1.1, R11.G$1.2, R19.G$1.2, C11.G$1.2
+PULSE_OUT_FRONT: LINK3.G$1.10, PULSE_OUT.G$1.TIP, R17.G$1.1
+N$30: 8.G$1.C, R1.G$1.1
+N$31: 7.G$1.C, R4.G$1.1
+N$32: 6.G$1.C, R6.G$1.1
+N$33: 5.G$1.C, R8.G$1.1
+N$34: 4.G$1.C, R14.G$1.2
+N$35: 3.G$1.C, R15.G$1.2
+N$36: 2.G$1.C, R16.G$1.2
+N$37: 1.G$1.C, R21.G$1.2
+N$16: T1.G1.E, R29.G$1.2, C10.G$1.2
+N$20: C10.G$1.1, R30.G$1.1
+N$21: R30.G$1.2, R31.G$1.2, U1.C.-IN
+N$22: R31.G$1.1, U1.C.OUT, C18.G$1.1
+N$2: CLOCK.G$1.TIP, CLOCK.G$1.TIP, R2.G$1.1
+N$5: U1.B.+IN, R10.G$1.2, R7.G$1.2, R2.G$1.2, C15.G$1.2
+N$8: D2.G$1.A, U1.B.OUT
+N$12: R9.G$1.2, R3.G$1.2, U1.B.-IN, C16.G$1.2
+N$13: U$2.G$1.IOUTB, R26.G$1.1, U1.A.-IN, C17.G$1.1
+MAIN_OUT: U1.A.OUT, SCALE.G$1.E, R26.G$1.2, C17.G$1.2
+N$26: U$2.G$1.VREF+, R28.G$1.1
+N$23: R27.G$1.2, U$2.G$1.VREF-
+N$25: U$2.G$1.COMP, C9.G$1.1
+N$39: CV_OUT.G$1.TIP, SCALE.G$1.S
+N$40: NOISE-OUT.G$1.TIP, R19.G$1.1
+N$41: C11.G$1.1, U1.D.OUT, VR1.G$1.3, VR1.G$1.2, C12.G$1.2
+N$27: R32.G$1.1, U1.D.-IN, VR1.G$1.1, C12.G$1.1
+N$18: TL431.G$1.C, TL431.G$1.R, R28.G$1.2, R20.G$1.2
+N$9: C18.G$1.2, R32.G$1.2
+N$15: CLK.G$1.A, R13.G$1.2
+N$6: PULS1.G$1.A, R17.G$1.2
+
+Back
+PARTS
+{'name': 'SHIFTREG_EXT', 'library': '40xx', 'deviceset': '4015', 'device': 'N', 'value': '4015'}
+{'name': 'R8', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'C1', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'SHIFTREG_MAIN', 'library': '40xx', 'deviceset': '4015', 'device': 'N', 'value': '4015'}
+{'name': 'R14', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R15', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R16', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'C4', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'C5', 'library': 'SparkFun-Passives', 'deviceset': 'CAP_POL', 'device': 'PTH2', 'value': '10uf'}
+{'name': 'C2', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'C3', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '1n'}
+{'name': 'FRAME1', 'library': 'frames', 'deviceset': 'DINA3_L', 'device': ''}
+{'name': 'SWITCH_IC', 'library': '40xx', 'deviceset': '4016', 'device': 'N', 'value': '4016'}
+{'name': 'R24', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R1', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '10k'}
+{'name': 'R6', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '47k'}
+{'name': 'C6', 'library': 'SparkFun-Passives', 'deviceset': 'CAP_POL', 'device': 'PTH2', 'value': '10uf'}
+{'name': 'IC7', 'library': 'TomW', 'deviceset': 'TL072', 'device': 'P'}
+{'name': 'AND_1', 'library': '40xx', 'deviceset': '4081', 'device': 'N', 'value': '4081'}
+{'name': 'AND_2', 'library': '40xx', 'deviceset': '4081', 'device': 'N', 'value': '4081'}
+{'name': 'BUFFER1', 'library': '40xx', 'deviceset': '4050', 'device': 'N', 'value': '4050'}
+{'name': 'BUFFER2', 'library': '40xx', 'deviceset': '4050', 'device': 'N', 'value': '4050'}
+{'name': 'GATES', 'library': 'con-lstb', 'deviceset': 'MA08-2', 'device': ''}
+{'name': 'PULSES', 'library': 'con-lstb', 'deviceset': 'MA08-2', 'device': ''}
+{'name': 'IC11', 'library': 'linear', 'deviceset': '78*', 'device': 'L', 'technology': '08', 'value': '78L09'}
+{'name': 'IC12', 'library': 'linear', 'deviceset': '78*', 'device': 'L', 'technology': '08', 'value': '78L09'}
+{'name': 'SV1', 'library': 'TomW', 'deviceset': '10_PIN_HEADER', 'device': ''}
+{'name': 'D5', 'library': 'diode', 'deviceset': '1N4004', 'device': '', 'value': '1N4001'}
+{'name': 'D6', 'library': 'diode', 'deviceset': '1N4004', 'device': '', 'value': '1N4001'}
+{'name': '+FUSE', 'library': 'TomW', 'deviceset': 'PTC_FUSE', 'device': 'POLY_FUSE', 'value': '+FUSE'}
+{'name': '-FUSE', 'library': 'TomW', 'deviceset': 'PTC_FUSE', 'device': 'POLY_FUSE', 'value': '-FUSE'}
+{'name': 'L1', 'library': 'inductors', 'deviceset': 'BL0', 'device': '1RN1A'}
+{'name': 'L2', 'library': 'inductors', 'deviceset': 'BL0', 'device': '1RN1A'}
+{'name': 'LINK2', 'library': 'con-lstb', 'deviceset': 'MA03-2', 'device': ''}
+{'name': 'R4', 'library': 'TomW', 'deviceset': 'R-EU_', 'device': '0207/7', 'value': '100k'}
+{'name': 'C19', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C20', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C21', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C22', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C23', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C24', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C25', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'LINK1', 'library': 'con-lstb', 'deviceset': 'MA03-2', 'device': ''}
+{'name': 'LINK3', 'library': 'con-lstb', 'deviceset': 'MA05-2', 'device': ''}
+NETS
+N$10: R8.G$1.2, SHIFTREG_MAIN.A.D, C1.G$1.2
+N$14: SHIFTREG_EXT.B.QD, R15.G$1.1
+START_OF_LOOP: SHIFTREG_MAIN.B.D, R16.G$1.1, C4.G$1.2, LINK1.1.5
+N$45: R24.G$1.1, SWITCH_IC.B.C, SWITCH_IC.D.A
+END_OF_LOOP_BACK: SWITCH_IC.A.A, SWITCH_IC.C.C, LINK1.1.6
+N$7: R6.G$1.2, IC7.B.-IN, IC7.A.OUT
+N$4: R1.G$1.1, SWITCH_IC.B.A, SWITCH_IC.C.A
+N$28: SHIFTREG_EXT.B.D, R14.G$1.2, C2.G$1.2
++12V_BACK: R24.G$1.2, R1.G$1.2, SWITCH_IC.P.VDD, SHIFTREG_EXT.P.VDD, SHIFTREG_MAIN.P.VDD, AND_2.P.VDD, AND_1.P.VDD, C21.G$1.1, C19.G$1.1, C20.G$1.1, C22.G$1.1, C23.G$1.2, IC7.P.V+, IC12.A1.VI, IC11.A1.VI, L1.G$1.2, C5.G$1.+, PULSES.G$1.15, PULSES.G$1.16, GATES.G$1.15, GATES.G$1.16, LINK2.1.6, LINK2.1.5
+GND_BACK: SWITCH_IC.C.B, SWITCH_IC.D.B, C4.G$1.1, SHIFTREG_MAIN.B.RES, C1.G$1.1, SHIFTREG_MAIN.A.RES, SHIFTREG_EXT.B.RES, C2.G$1.1, SHIFTREG_EXT.A.RES, C3.G$1.1, IC7.A.+IN, SWITCH_IC.P.VSS, SHIFTREG_EXT.P.VSS, SHIFTREG_MAIN.P.VSS, AND_2.P.VSS, AND_1.P.VSS, C21.G$1.2, C19.G$1.2, C20.G$1.2, C22.G$1.2, C23.G$1.1, BUFFER1.P.VSS, IC12.A1.GND, BUFFER2.P.VSS, IC11.A1.GND, C24.G$1.1, C25.G$1.1, SV1.G$1.7, SV1.G$1.5, SV1.G$1.3, SV1.G$1.8, SV1.G$1.6, SV1.G$1.4, D5.1.A, D6.1.C, C5.G$1.-, C6.G$1.+, PULSES.G$1.13, PULSES.G$1.14, GATES.G$1.13, GATES.G$1.14, LINK2.1.4, LINK2.1.3, BUFFER1.F.I
+LOOP_CTRL_BACK: R6.G$1.1, IC7.A.-IN, LINK1.1.4
+CLOCK_BACK: SHIFTREG_MAIN.B.CLK, SHIFTREG_MAIN.A.CLK, SHIFTREG_EXT.B.CLK, SHIFTREG_EXT.A.CLK, LINK3.G$1.9, BUFFER2.A.I, BUFFER1.A.I
+STEP_16_BACK: SHIFTREG_EXT.A.QD, LINK1.1.2
+STEP_12_BACK: R15.G$1.2, SHIFTREG_EXT.A.D, C3.G$1.2, LINK1.1.3
+B1_BACK: SHIFTREG_MAIN.A.QD, R14.G$1.1, LINK3.G$1.1, AND_2.A.I0, BUFFER2.D.I
+B2_BACK: SHIFTREG_MAIN.A.QC, LINK3.G$1.2, AND_2.D.I0, BUFFER2.E.I
+B3_BACK: SHIFTREG_MAIN.A.QB, LINK3.G$1.3, AND_2.B.I0, BUFFER2.C.I
+B4_BACK: SHIFTREG_MAIN.A.QA, LINK3.G$1.4, AND_2.C.I0, BUFFER2.B.I
+B5_BACK: SHIFTREG_MAIN.B.QD, R8.G$1.1, LINK3.G$1.5, AND_1.D.I0, BUFFER1.E.I
+B6_BACK: SHIFTREG_MAIN.B.QC, LINK3.G$1.6, AND_1.C.I0, BUFFER1.D.I
+B7_BACK: SHIFTREG_MAIN.B.QB, LINK3.G$1.7, AND_1.B.I0, BUFFER1.C.I
+B8_BACK: SHIFTREG_MAIN.B.QA, LINK3.G$1.8, AND_1.A.I0, BUFFER1.B.I
+N$1: IC7.B.OUT, R4.G$1.2
+N$17: SWITCH_IC.B.B, R16.G$1.2, SWITCH_IC.A.B
+NOISE_BACK: IC7.B.+IN, LINK1.1.1
+N$2: SWITCH_IC.A.C, SWITCH_IC.D.C, R4.G$1.1
++9V_1: IC11.A1.VO, BUFFER2.P.VDD, C24.G$1.2
++9V_2: IC12.A1.VO, BUFFER1.P.VDD, C25.G$1.2
+-12V_BACK: IC7.P.V-, L2.G$1.2, C6.G$1.-, PULSES.G$1.11, PULSES.G$1.12, GATES.G$1.11, GATES.G$1.12, LINK2.1.2, LINK2.1.1
++12V_INLET: SV1.G$1.10, SV1.G$1.9, +FUSE.G$1.P$1, D5.1.C
+-12V_INLET: SV1.G$1.1, SV1.G$1.2, -FUSE.G$1.P$1, D6.1.A
+N$42: L1.G$1.1, +FUSE.G$1.P$2
+N$44: -FUSE.G$1.P$2, L2.G$1.1
+BUFFCLK_BACK: PULSES.G$1.9, PULSES.G$1.10, AND_2.D.I1, AND_2.A.I1, AND_2.B.I1, AND_2.C.I1, BUFFER2.A.O
+PULSE1: PULSES.G$1.1, BUFFER2.F.I, AND_1.A.O
+PULSE2: PULSES.G$1.2, AND_1.B.O
+PULSE4: PULSES.G$1.4, AND_1.D.O
+PULSE3: PULSES.G$1.3, AND_1.C.O
+PULSE5: PULSES.G$1.5, AND_2.C.O
+PULSE6: PULSES.G$1.6, AND_2.B.O
+PULSE7: PULSES.G$1.7, AND_2.D.O
+PULSE8: PULSES.G$1.8, AND_2.A.O
+BUFFCLK2_BACK: GATES.G$1.10, GATES.G$1.9, BUFFER1.A.O, AND_1.D.I1, AND_1.B.I1, AND_1.A.I1, AND_1.C.I1
+GATE1: GATES.G$1.1, BUFFER1.B.O
+GATE2: GATES.G$1.2, BUFFER1.C.O
+GATE3: GATES.G$1.3, BUFFER1.D.O
+GATE4: GATES.G$1.4, BUFFER1.E.O
+GATE5: GATES.G$1.5, BUFFER2.B.O
+GATE6: GATES.G$1.6, BUFFER2.C.O
+GATE7: GATES.G$1.7, BUFFER2.E.O
+GATE8: GATES.G$1.8, BUFFER2.D.O
+PULSE_OUT_BACK: LINK3.G$1.10, BUFFER2.F.O
+
+Pulses
+PARTS
+{'name': 'OUT1', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_1', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_1', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_1', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'EXPANSION_ONLY', 'library': 'con-lstb', 'deviceset': 'MA08-2', 'device': ''}
+{'name': 'IC1', 'library': '40xx', 'deviceset': '4081', 'device': 'D', 'value': '4081'}
+{'name': 'OUT2', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_2', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_2', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_2', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT4', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_4', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_4', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_4', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT7', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_7', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_7', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_7', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT12', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_12', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_12', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_12', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT24', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_24', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_24', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_24', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': '1247', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_1247', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_1247', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_1247', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT47', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_47', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_47', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_47', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT3', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_3', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_3', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_3', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT5', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R_5', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR_5', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_5', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+{'name': 'OUT6', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'R11', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '1k'}
+{'name': 'LR11', 'library': 'SparkFun-Passives', 'deviceset': 'RESISTOR', 'device': '1206', 'value': '2k'}
+{'name': 'LED_6', 'library': 'led', 'deviceset': 'LED', 'device': '3MM'}
+NETS
+N$1: OUT1.G$1.TIP, R_1.G$1.2
+GND: OUT1.G$1.SLEEVE, LR_1.G$1.2, OUT2.G$1.SLEEVE, LR_2.G$1.2, OUT4.G$1.SLEEVE, LR_4.G$1.2, OUT7.G$1.SLEEVE, LR_7.G$1.2, EXPANSION_ONLY.G$1.13, IC1.P.VSS, OUT12.G$1.SLEEVE, LR_12.G$1.1, OUT24.G$1.SLEEVE, LR_24.G$1.1, 1247.G$1.SLEEVE, LR_1247.G$1.1, EXPANSION_ONLY.G$1.14, OUT47.G$1.SLEEVE, LR_47.G$1.2, OUT3.G$1.SLEEVE, LR_3.G$1.2, OUT5.G$1.SLEEVE, LR_5.G$1.2, OUT6.G$1.SLEEVE, LR11.G$1.2
+N$2: LR_1.G$1.1, LED_1.G$1.C
+N$4: OUT2.G$1.TIP, R_2.G$1.1
+N$5: LR_2.G$1.1, LED_2.G$1.C
+N$7: OUT4.G$1.TIP, R_4.G$1.2
+N$8: LR_4.G$1.1, LED_4.G$1.C
+N$10: OUT7.G$1.TIP, R_7.G$1.2
+N$11: LR_7.G$1.1, LED_7.G$1.C
+BIT1: EXPANSION_ONLY.G$1.1, R_1.G$1.1, LED_1.G$1.A, IC1.C.I0
+BIT3: EXPANSION_ONLY.G$1.3, R_3.G$1.1, LED_3.G$1.A
+BIT2: EXPANSION_ONLY.G$1.2, LED_2.G$1.A, R_2.G$1.2, IC1.C.I1, IC1.A.I0
+BIT4: EXPANSION_ONLY.G$1.4, LED_4.G$1.A, R_4.G$1.1, IC1.A.I1, IC1.D.I0
+-12V: EXPANSION_ONLY.G$1.11, EXPANSION_ONLY.G$1.12
++12V: EXPANSION_ONLY.G$1.15, IC1.P.VDD, EXPANSION_ONLY.G$1.16
+BIT5: EXPANSION_ONLY.G$1.5, R_5.G$1.1, LED_5.G$1.A
+BIT7: EXPANSION_ONLY.G$1.7, LED_7.G$1.A, R_7.G$1.1, IC1.D.I1
+CLOCK: EXPANSION_ONLY.G$1.9, EXPANSION_ONLY.G$1.10
+BIT6: EXPANSION_ONLY.G$1.6, R11.G$1.1, LED_6.G$1.A
+BIT8: EXPANSION_ONLY.G$1.8
+N$3: OUT12.G$1.TIP, R_12.G$1.2
+N$6: LR_12.G$1.2, LED_12.G$1.C
+BIT9: R_12.G$1.1, LED_12.G$1.A, IC1.C.O, IC1.B.I0
+N$9: OUT24.G$1.TIP, R_24.G$1.2
+N$12: LR_24.G$1.2, LED_24.G$1.C
+BIT10: R_24.G$1.1, LED_24.G$1.A, IC1.A.O
+N$13: 1247.G$1.TIP, R_1247.G$1.2
+N$14: LR_1247.G$1.2, LED_1247.G$1.C
+BIT11: R_1247.G$1.1, LED_1247.G$1.A, IC1.B.O
+N$16: OUT47.G$1.TIP, R_47.G$1.2
+N$17: LR_47.G$1.1, LED_47.G$1.C
+BIT12: R_47.G$1.1, LED_47.G$1.A, IC1.D.O, IC1.B.I1
+N$15: OUT3.G$1.TIP, R_3.G$1.2
+N$18: LR_3.G$1.1, LED_3.G$1.C
+N$19: OUT5.G$1.TIP, R_5.G$1.2
+N$20: LR_5.G$1.1, LED_5.G$1.C
+N$21: OUT6.G$1.TIP, R11.G$1.2
+N$22: LR11.G$1.1, LED_6.G$1.C
+
+Volts
+PARTS
+{'name': 'MAIN_OUT', 'library': 'MusicThingModular', 'deviceset': 'THONKICONN', 'device': 'NEW'}
+{'name': 'GATES', 'library': 'con-lstb', 'deviceset': 'MA08-2', 'device': ''}
+{'name': 'SUPPLY4', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'SUPPLY5', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'R8', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'SUPPLY6', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'R5', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R10', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '1k'}
+{'name': 'C1', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'C2', 'library': 'TomW', 'deviceset': 'C-EU', 'device': '050-024X044', 'value': '100n'}
+{'name': 'FRAME1', 'library': 'frames', 'deviceset': 'A4L-LOC', 'device': ''}
+{'name': 'FRAME3', 'library': 'frames', 'deviceset': 'A4L-LOC', 'device': ''}
+{'name': 'U1', 'library': 'MusicThingModular', 'deviceset': 'TL072', 'device': '_'}
+{'name': 'VR2', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': ''}
+{'name': 'VR3', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': ''}
+{'name': 'VR4', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': ''}
+{'name': 'VR5', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': ''}
+{'name': 'VR6', 'library': 'MusicThingModular', 'deviceset': '9MM_SNAP-IN_POT_CHASSIS', 'device': ''}
+{'name': 'R1', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R2', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R3', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R4', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R6', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'R7', 'library': 'MusicThingModular', 'deviceset': 'RESISTOR', 'device': '7MM', 'value': '10k'}
+{'name': 'GATES1', 'library': 'con-lstb', 'deviceset': 'MA08-2', 'device': ''}
+{'name': 'SUPPLY1', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'SUPPLY2', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'SUPPLY3', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'SUPPLY7', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+{'name': 'SUPPLY8', 'library': 'supply2', 'deviceset': 'GND', 'device': ''}
+NETS
+GND: GATES.G$1.13, GATES1.G$1.13, GATES.G$1.14, GATES1.G$1.14, C2.G$1.2, C1.G$1.2, VR2.G$1.A, SUPPLY1.GND.GND, VR2.G$1.P$1, VR3.G$1.A, SUPPLY2.GND.GND, VR3.G$1.P$1, VR4.G$1.A, SUPPLY3.GND.GND, VR4.G$1.P$1, VR5.G$1.A, SUPPLY7.GND.GND, VR5.G$1.P$1, VR6.G$1.A, SUPPLY8.GND.GND, VR6.G$1.P$1
+GATE1: GATES.G$1.1, GATES1.G$1.1, VR6.G$1.E
+SUM: R2.G$1.2, R7.G$1.1, R3.G$1.2, R4.G$1.2, R6.G$1.1
+GATE2: GATES.G$1.2, GATES1.G$1.2, VR5.G$1.E
+N$2: VR2.G$1.S, R2.G$1.1
+N$16: VR3.G$1.S, R3.G$1.1
+GATE3: GATES.G$1.3, GATES1.G$1.3, VR4.G$1.E
+N$19: VR4.G$1.S, R4.G$1.1
+GATE4: GATES.G$1.4, GATES1.G$1.4, VR3.G$1.E
+GATE5: GATES.G$1.5, GATES1.G$1.5, VR2.G$1.E
+GATE6: GATES.G$1.6, GATES1.G$1.6
+GATE7: GATES.G$1.7, GATES1.G$1.7
+GATE8: GATES.G$1.8, GATES1.G$1.8
+N$20: VR5.G$1.S, R6.G$1.2
+N$21: VR6.G$1.S, R7.G$1.2
++12V: GATES.G$1.15, GATES1.G$1.15, GATES.G$1.16, GATES1.G$1.16, U1.P.V+, C1.G$1.1
+-12V: GATES.G$1.11, GATES1.G$1.11, GATES.G$1.12, GATES1.G$1.12, U1.P.V-, C2.G$1.1
+CLOCK: GATES.G$1.9, GATES1.G$1.9, GATES.G$1.10, GATES1.G$1.10
+GND: MAIN_OUT.G$1.SLEEVE, SUPPLY4.GND.GND, U1.A.+IN, SUPPLY5.GND.GND, U1.B.+IN, SUPPLY6.GND.GND
+SUM: U1.A.-IN, R1.G$1.2
+N$4: U1.B.-IN, R5.G$1.2, R8.G$1.2
+N$5: R8.G$1.1, R10.G$1.1, MAIN_OUT.G$1.TIP
+N$15: U1.A.OUT, R5.G$1.1, R1.G$1.1
+N$6: U1.B.OUT, R10.G$1.2
