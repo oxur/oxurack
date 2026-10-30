@@ -138,3 +138,16 @@ Operator question. Actual external consumer and full workflow rehearsal establis
 executable/falsifiable examples; source/reading/expected populations and retention
 limits are explicit. Normal compaction/recovery allowed; no invented prohibition.
 Readback is attestation, never substitute for implementation/independent review.
+
+## CC implementation receipt — proposed, CDC review pending
+
+On2026-10-30 CC completed the six-file allowlisted implementation from accepted
+source91844b3b478753bc42c4c7369e4b910b8d9de74b and committed it as
+`7e9b5ba9a0c78a31df2a93278fa73ff4b37289f0`. All eight F rows remain open until
+CDC review. The actual lock update removes only TM's unused serde edge. The checked
+front-page example, corrected consumer/replay documentation, and live runbook are
+in the committed source. See `ledger.md` for precise commands, counts, raw paths,
+the retained restricted failure, actual host retry receipt, and per-row proposal.
+No runtime/test/fixture files changed. One actual authorized no-endpoint live/fresh
+run passed sample-progress barriers; Duncan's listening witness and higher-scale
+Arc14 assembly remain distinct open gates.
