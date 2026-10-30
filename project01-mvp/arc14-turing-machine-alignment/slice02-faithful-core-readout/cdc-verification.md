@@ -1,5 +1,118 @@
 # Slice02 independent CDC verification
 
+**Current review04,2026-10-30: ACCEPT Slice02, all 10 C rows done at source 0d5259e3e511bbeb6487044c373cd70e2a16a60c.**
+Author CDC `/root/cdc_slice02`, requested OpenAI/Codex gpt-6.1-sol/high; actual
+backend beyond configuration unknown. Distinct CC implementation context requested
+gpt-6-luna/high, parent transport only, framework 3.0.1 Two-Contributor Autonomous
+authority e248ad5. No source repair by CDC. Prior reviews03/02/01 below historical;
+this is the sole current verdict, separate from CC proposal and retrospective.
+
+Correction03 assignment:134 lines SHA256 dddb49cf2fead3b2acf8a5a158fbc0480ffe0408825166fcfbf826e56010caf8;
+CC planning 678bb7c32708cfe8fd79f41d5e0335a87ab49e12. Explicit complete S/W/index return preceded independent review.
+S/main clean; main cd3119ca7ca3884d4a6705904cb1dc42f9d87bad. W tracked/index clean
+before CDC edits; only protected original audit untracked. 3/5 corrections executed,
+no reset. Issued initial/corrections01/02/03 remain unchanged at their own paths.
+
+## Final ten-row walk and retention
+
+|Row|Independent final disposition/source/date|
+|---|---|
+|C01|done47b8f9c/2026-10-30 retained; actual public1048576recurrences/65536×8DAC. Fixedregister/readers/length/seed/deps unchanged, original review01 evidence below.|
+|C02|done04995bf/2026-10-30 retained; actual q1 words1/4 vsold0/5, exactswitch5/11/23/46/93/186 plus full8length endpoints/frozen decisions. engine/tests unchanged by correction03.|
+|C03|done04995bf/2026-10-30 retained; physicaltable/aliases/reject10 and coherent0..7/old6-length10/oldpositionpriority docs unchanged.|
+|C04|done0d5259e/2026-10-30. Full new126line test/helper delta inspected. Nonzero+.5/+.5/+.75 precedes each3×3invalid; actualhigh/low/high updates assert e782→cf05→9e0b and exact held/effective/configured fields. Only invalidrawinput normalized, NaNbits checked. Clears imply q.75/q0/Normal and fail. Newtest actually passes in independent155rack suite; priorcf04/9e08/finite/recovery/getter/save/API proofs retained unchanged.|
+|C05|done1f5aae1/2026-10-30 retained; actual256H/L/literalphase/sinklowhold/reset/move/priority/pending witnesses/code/inputs unchanged.|
+|C06|done04995bf/2026-10-30 retained; actual6candidate rollback/cursor/Scope/noMIDI/1000continuation, publicspawn noorphans and4manualmigration/getter/snapshot proofs unchanged.|
+|C07|done1f5aae1/2026-10-30 retained; primarynamedRNG/seed/draw goldens and precise envelope; fresh current6actualarchitecture/1536independentrows below supplement without reattributing original proof. Full TM16 remains04.|
+|C08|done04995bf/2026-10-30 retained; exact376/501activevoice and600NoteOff60/CC123/CC120 plus complete existing1000/2000/10kMIDI+Scope/originalPatch/negativecontrol. Paths and actualevents unchanged.|
+|C09|done04995bf/2026-10-30 retained; typedRON, physical/software distinction, correctlength migration/plainlock/replay docs unchanged; executableexamples current below.|
+|C10|done0d5259e/2026-10-30; actual current identities/counts validated against promptbytes/full hostlogs, all fresh gates/retained failures/ownership/tenrowinventory/bubbleup verified. Historical transcription and capture limits remain disclosed, not backdated.|
+
+Only rack.rs tests/helpers changed 04995bf→0d5259e, production prefix byte-identical
+SHA256 3c8333a02058988c4b4351c55660ac77efcf4b836d2ef07b05a7f922a3c1a25a.
+All other source/docs/test/input/dependency/fixture/CSV bodies unchanged. Review03
+below supplies full 04995bf proof and prior reviews exact earlier bodies/conditions;
+no new finding undermines retained eight rows. Current mandatory native gates
+nevertheless run fresh, not carried forward by retention.
+
+## Fresh independent final gates and actual usable workflow
+
+Temporary log home:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc02-20261030-mc87va3f/`.
+One-off `/tmp/oxurack-arc14-cdc02-gates.py 0d5259e3e511bbeb6487044c373cd70e2a16a60c` guards exact clean candidate
+before/after. results.json records each actual argv/exit; every result inspected.
+TM:130 pure/155 rack/139 MIDI/130 serde/164 all-features/all-targets; core468; graph69;
+facade all-targets243 default/241 no-default; both example builds, make lint,separate strict four-package all-feature/all-target Clippy, warning-denying
+four-package docs, normal pure dependency tree and diff all exit0. Existing no-default unused_mut/block0.1.6 notices
+remain visible. Actual new named nonzero CV test appears `... ok` in tm-rack.log.
+
+Restricted make exit2: known RT146 pass/4 CoreMIDI init failures/3 ignored. Identical explicitly
+authorized host `make test` exit0;36 anchored summaries total1105 passed/0 failed/
+3ignored,RT150/0/3. Both actual logs retained, no source/argument workaround and
+no endpoint selection. Host log:make-test-host.log; restricted log:make-test-restricted.log.
+
+Actual production binaries for arm64/x86_64 rebuilt/run, six64-step mixed scenarios
+q0L2/L16,q.5L8,q1L12,Force0L8(q1),Force1L16(q0), each129 CSV lines. Byte-equal AND
+all1,536 rows match independent primary SplitMix64/Xoshiro/u64 tap/shift/fixedDAC/
+chromatic note/velocity/noise/q/gate/float bits arithmetic. Oracle first checks nine seed42
+constants. architecture-results.json/architecture-oracle-result.json and CSVs under
+log home. This measures two64-bitinstruction architectures on one physical host, not
+32-bit/crossphysical host/full-LFO portability or checkpoint evidence.
+
+Fresh finite2,000-sample MIDI15 rows SHA256 a92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe;
+10,000-sample LFO78 rows SHA256 0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8.
+Validated-midi real recording-wrapper example32 messages and pure mk2-core run pass.
+Old1210b64/13+70 traces keep their historical source/hash; new sound is versioned.
+
+Current actual offline two-process live/save/fresh capture in log home/live-ready/,
+exact argv/stdin/delays in live-commands.json, streams and actual saved RON retained.
+Readiness bounded20 seconds before play; q1/ForceOne/watch/raw Scope/save, then new
+process at sample zero. First run:511 completed samples/12 generated MIDI, fresh505/12, nonempty
+raw Scope and both sent0; wallclock counts observed, not promised. Actual saved typed
+q1/force_one/mk2-v1 and no oldp verified from file. No output-name/index flags, no
+endpoint. Fresh deterministic prefix matches versioned sample1/126/251/376/501
+raw/MIDI expectation; pause cleanup, actual notes/CCs visible. This is software
+operation, not Duncan's corrected musical or physical-delivery witness.
+
+## Receipts, preservation and slice-to-arc bubble-up
+
+All latest CC closing/ledger/artifact execution sections match actual64-character
+correction01 digest4590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3
+and current correction03 digest above; actual CC host36 summaries1105/0/3 verified.
+Correction02's repeated63-character hash/612-summary claims stay historical with dated
+erratum. Correction03 pre-edit intake also still contains a malformed quoted old
+hash while claiming64: disclose that transcription limit; correct latest computed
+execution receipts do not retroactively perfect intake. Current assignment identity
+and actual prompt bytes unchanged. No fourth repair for preserved historical prose.
+
+CC's uncredited wrong-stream20-second live timeout/tool-transcript-only captures, denied
+process checks/scoped host check/reaped child, temporary generator error and Git index
+retry remain in CC records. CDC's earlier sample-zero raced live retry remains review03.
+CDC also repeated a broad-read mistake during final review: batched710-line status cat
+clipped output; recovered whole file1–240/241–480/481–710 before any dependent status
+mutation. Prior recovered intake clips remain disclosed. No claim of perfect reads
+or that fluent readback proves understanding; no missing commands reconstructed.
+
+Supporting artifact inventory verified: ONLY existing
+artifacts/implementation-validation-2026-10-30.md. Canonical prompts/plans/ledger/
+close/verdict/retrospective are first-class records; source/tests evidence; original
+audit governing READ input; /tmp receipts temporary/no durable export guarantee.
+Named CC bubble-up/per-row walk preserve all ten rows and scope-as-delivered. This slice
+delivers faithful playable core/main readout, canonical live controls/raw inspection,
+version rejection/manual migration and bounded named replay on implementation branch.
+TM01/02/03/06/07 now done alongside prior TM08–14; TM04/05/15/16/17/18 stay open through
+03/04 (12 done/6 open total). All six arc composition criteria remain open. No unexpected
+runtime scope/dependency requires arc restructuring; update its current status only,
+then prepare only03 exact expander/saved contracts under existing authority. Arc07/05
+outside endpoint; Duncan witness/fresh independent composition/main integration/
+release remain separate. [Retrospective](cdc-retrospective.md) completes CDC learning
+duty without substituting for this acceptance.
+
+---
+
+## Historical review03 — superseded by current review04 above
+
+
 **Current review03,2026-10-30:8done/2open; correction03 required.** Author
 `/root/cdc_slice02`, requested gpt-6.1-sol/high; actual backend beyond configuration
 unknown. Same authorized Two-Contributor setup, no CRC. Prior review02/01 below

@@ -1,10 +1,10 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.5 — 2026-10-30. Status: **active; Slice01 accepted1210b64, all9 V rows;
-precedes Arc07/Slice05**. Current assignment: [faithful core/readout02](slice02-faithful-core-readout/cc-prompt.md),
-initial pass,0/5 corrections. Exact compatibility/core/RNG decisions are recorded
-in its slice plan before this first semantic change. All6 arc
-composition rows/11 remaining findings open; TM08–14 done, TM18 partial.
+Version1.6 —2026-10-30. Status: active; Slice01 accepted1210b64/all9V,
+Slice02 accepted0d5259e/all10C/3of5corrections. TM01/02/03/06/07/08–14 done
+(12/18); TM04/05/15/16/17/18 and all6arc composition rows open. Next prepareonly03
+faithfulexpanders with exactpublic/saved contracts beforeprompt. Arc07/05 remains
+outside this wholeArc14 endpoint. No currentCCassignment until03issued.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -124,8 +124,10 @@ Volts relationships, surrounded by explicit software MIDI policies. Resolve all
 18 findings without discarding the useful standalone/rack separation, live
 editing, typed wiring, seed handling, observation, Scope or MIDI ownership work.
 This is Boolean/control-behaviour alignment, not electrical simulation.
-Arc14 uses the standing project workflow unless Duncan changes it; the concurrent
-Slice02-only autonomous role/model selection does not extend to this arc.
+The following initial staffing paragraph is historical, superseded by the whole-
+Arc14 Autonomous authorization above: “Arc14 uses the standing project workflow
+unless Duncan changes it; the concurrent Slice02-only autonomous role/model
+selection does not extend to this arc.”
 
 The [audit](../artifacts/turing-machine-deep-dive-2026-10-28/03-rust-audit.md)
 identifies 8 High, 9 Medium and 1 Low findings. Its baseline is main
@@ -376,3 +378,18 @@ seed/draw/version mapping. These are CDC decisions under e248ad5, not a new
 Operator answer. Required old-model negative controls and actual native/alternate-
 architecture production consumers are explicit; no cross-architecture playback is
 preclaimed. TM16/17/18 remain cross-cutting through04; all6 arc rows stay open.
+
+## Slice02 accepted / expander design boundary —2026-10-30
+
+[Slice02 review04](slice02-faithful-core-readout/cdc-verification.md) independently
+accepts0d5259e,all10C,3/5corrections; CCplanning678bb7c. Freshhost1105/0/3 after
+restrictedRT146/4/3, actualmixedarchitecture/primary1536rows, finite15/78 and offline
+live/save/fresh pass. Retainedrows keep47b/1f5/04995actualdates and unchangedinputs.
+SeparateCDCretrospective records repeated weakoracle/receipt/readclip difficulties
+and successful specific repairs. TM01/02/03/06/07done; total12done/6open, all6arc
+criteriaopen. No new runtime/dependency/scope change requires structuralre-slicing.
+Prepareonly03actualPulses/Volts/publicweights/ports/savedforms/versioncompatibility
+and a complete usable wiredrecipe beforeissuing. No approved obligation deferred04
+at its firstchangedmeaning. ExistingwholeArc14 authority/endpoint/freshcomposition/
+Duncanwitness/mainintegration boundaries unchanged. Version1.6 also explicitlylabels
+initialpre-autonomous staffing paragraph historical; no criterion/rolequality change.

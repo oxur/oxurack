@@ -1,7 +1,6 @@
 # Arc14 — composition and audit-disposition ledger
 
-Opened 2026-10-29 before implementation. **All six composition rows remain open; seven findings TM-08–14 are done
-at1210b64,11 remain open.** Audit severity is not acceptance significance.
+Opened 2026-10-29 before implementation. **All six composition rows remain open;12 findings done (TM01/02/03/06/07/08–14),6 remain open.** Audit severity is not acceptance significance.
 The [arc plan](arc-plan.md) governs; the preserved
 [audit](../artifacts/turing-machine-deep-dive-2026-10-28/03-rust-audit.md)
 is evidence to reproduce, not proof of a repair. Child rows/reviews supply
@@ -29,13 +28,13 @@ Cross-cutting IDs remain open until their full assigned surface is reconciled.
 
 | Finding | Severity / obligation | Primary slice | Arc criterion | Status | Evidence / disposition |
 | --- | --- | --- | --- | --- | --- |
-| TM-01 | High — preserve/invert law and inverted lock | 02 | A14-01 | open | — |
-| TM-02 | High — fixed first-eight-stage DAC at every length | 02 | A14-01 | open | — |
-| TM-03 | High — newest-bit main pulse and clock-low publication | 02 | A14-01/03 | open | — |
+| TM-01 | High — preserve/invert law and inverted lock | 02 | A14-01 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
+| TM-02 | High — fixed first-eight-stage DAC at every length | 02 | A14-01 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
+| TM-03 | High — newest-bit main pulse and clock-low publication | 02 | A14-01/03 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-04 | High — seven Pulses outputs and four actual conjunctions | 03 | A14-01/03 | open | — |
 | TM-05 | Medium — five-weight Volts, distinct from a quantizer | 03 | A14-01/03 | open | — |
-| TM-06 | Medium — eight real lengths and versioned old positions | 02 | A14-01/04 | open | — |
-| TM-07 | Medium — separate CHANGE/WRITE and explicit software reset | 02 | A14-01/03 | open | — |
+| TM-06 | Medium — eight real lengths and versioned old positions | 02 | A14-01/04 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
+| TM-07 | Medium — separate CHANGE/WRITE and explicit software reset | 02 | A14-01/03 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-08 | High — quantize inside both scale and range | 01 | A14-02 | done | Slice01 ledger V rows and CDC review02 at1210b64; pre-fix095494e reproduced; review01 V02/04/05/06 retained382827d with applicability check. |
 | TM-09 | High — checked MIDI ranges and note values | 01 | A14-02 | done | Slice01 ledger V rows and CDC review02 at1210b64; pre-fix095494e reproduced; review01 V02/04/05/06 retained382827d with applicability check. |
 | TM-10 | Medium — support MIDI note zero | 01 | A14-02 | done | Slice01 ledger V rows and CDC review02 at1210b64; pre-fix095494e reproduced; review01 V02/04/05/06 retained382827d with applicability check. |
@@ -64,3 +63,12 @@ retrospective. Seven TM08–14 done; TM18 partial only. All18 IDs/all6 arc rows
 remain, no composition inferred. Current review convention is the active
 Two-Contributor preflight (including fresh independent composition), not creation
 of an unapproved CRC role. Next prepare02; Arc07/05 remains outside this run.
+
+## Slice02 current bubble-up —2026-10-30
+
+All10Crows accepted0d5259e,3/5corrections, separateCDCretrospective complete.
+TM01/02/03/06/07 done;12of18 done. TM04/05/15/16/17/18 stayopen through03/04;
+TM16mapping/goldens andTM17/18core proof are partialcontributions, not finalclosure.
+All6compositionrows remainopen; childcount notassembly/freshreview/Duncanwitness.
+Currenttwo-contributor convention governs oldCRCwording above. Nextonly03detailed
+expandercontracts thenimplementation; noArc07/05/main/endpoint/release inferred.

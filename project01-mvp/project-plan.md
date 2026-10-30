@@ -7,7 +7,7 @@
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `1210b64` includes Arc14/01 after Slice02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`; candidate not integrated |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `0d5259e` includes Arc14/02, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`; candidate not integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Active execution authorization — 2026-10-29, Arc14
@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.58, 2026-10-30
+## Current direction — v3.59, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -50,26 +50,25 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/02 is independently accepted at095494e, with all five SO
-rows done and [CDC closeout](arc07-live-interface/slice02-session-observation/cdc-verification.md)
-in planning e9a1fe9. Its2/5 correction history stays unchanged. Duncan's whole-arc
-Arc14 authorization now governs; CDC acknowledges directive15 against those exact
-source/review pointers. [Arc14/01](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/slice-plan.md)
-is independently accepted at1210b64, all9 V rows done,1/5 corrections executed.
-TM08–14 done; TM18's API/example contribution accepted, remaining11findings/all6
-composition rows open. Fresh native/host matrix passes (workspace1087/0/3),
-restricted RT146/4/3 and original13/70 hashes retained. Current
-[CDC verdict](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cdc-verification.md)
-and retrospective disclose the audit-read receipt gap/prospective recovery.
-CDC issues [02 faithful core/readout](arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md),
-ten open rows/0corrections, with exact aliases/length/timing/version/RNG contracts
-resolved under existing authority. No new compatibility reply is pending.
+**Current work:** Arc07/02 is independently accepted at095494e (all five SO rows,
+planning e9a1fe9); Arc14/01 at1210b64 (all nine V rows, one correction); and now
+[Arc14/02](arc14-turing-machine-alignment/slice02-faithful-core-readout/cdc-verification.md)
+at0d5259e (all ten C rows, three corrections of five). Twelve findings are done:
+TM01/02/03/06/07/08–14. TM04/05/15/16/17/18 and all six arc composition rows remain
+open. The core delivery includes versioned change/force/length controls, fixed DAC
+and pulse readouts, named replay, and actual live/save/fresh/MIDI paths. Fresh
+independent host tests pass1105/0/3; restricted RT146/4/3 and current15/78 trace
+hashes are retained. Prior13/70 traces retain1210b64 provenance. The active verdict
+and separate retrospective disclose retained proof and historical receipt,
+endpoint, capture and recovered reading limits. The candidate is not integrated.
 
-**Next:** Prepare/execute Arc14/02→03→04, independent acceptance, actual composition,
-downstream reconciliation and retrospectives. Preserve all18 findings and6 arc
-criteria; seven findings are done,11 and all6 composition rows remain open. The new corrected Operator musical witness remains required.
-Arc07 stays open and resumes05 only after Arc14 acceptance/reconciliation and a
-new authorized assignment. No main integration, endpoint or release is inferred.
+**Next:** Prepare only03's exact Pulses/Volts APIs, weights, ports, saved forms and
+usable rack recipe before issuing its prompt. Then execute03→04, independent
+acceptance, composed workflow, downstream reconciliation and a fresh independent
+review under the approved settings. Duncan's new corrected musical witness remains
+required. Whole-Arc14 Two-Contributor authoritye248ad5 continues; ordinary design
+choices need no new blanket permission. Arc07 stays open and05 is outside this run.
+Main integration, endpoint operation and release remain separate.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -78,7 +77,7 @@ new authorized assignment. No main integration, endpoint or release is inferred.
 | Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
 | Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
 | Accepted candidate — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
-| Current — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Accepted Arc07/02 source; 18-ID ledger, four runnable slices, compatibility before semantic changes; CRC/CDC composition then downstream reconciliation |
+| Current — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Accepted Arc07/02 source; 18-ID ledger, four runnable slices, compatibility before semantic changes; CDC assembly/fresh independent composition then downstream reconciliation |
 | Resume — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | After Arc14 acceptance/reconciliation by Operator priority; accepted 02 APIs and directive14 codec/terminal entry checks remain the actual technical inputs |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
@@ -122,7 +121,8 @@ not an added MVP requirement; MIDI-in remains post-MVP.
   approval. Routine inspection/tests for agreed implementation remain authorized.
   Do not create readiness-only slices or repeat an unchanged missing input.
 - **Distinguish candidate, integration and release.** CC commits on the implementation
-  branch; CRC accepts slices; CDC gates arc/project composition. Main is the intended
+  branch; CDC independently accepts slices in the current Two-Contributor mode.
+  CDC assembles arc evidence and the fresh approved review checks composition. Main is the intended
   source destination. Duncan integrates accepted commits or explicitly delegates
   integration; assess any intervening drift and affected checks. This planning-only
   refresh does not merge, publish or count an unintegrated candidate as shipped.
@@ -132,9 +132,11 @@ not an added MVP requirement; MIDI-in remains post-MVP.
   for each usable feature. [Arc08](arc08-validation-and-release/arc-plan.md) owns
   remaining aggregate checks; each slice owns its affected quality/docs now.
 
-Three contributors and Expedited Mode remain selected. Framework **2.7.2** now
-supplies planning/prompt craft, alongside directive08's playable-first policy and
-current binding CDC designs. Issued prompts/directives, ledger criteria, historical
+For this wholeArc14 run the active Two-Contributor Autonomous authorization and
+framework **3.0.1** govern, alongside directive08's playable-first policy and
+current binding CDC designs. The older Three-Contributor/2.7.2 selection is
+historical, superseded for this run without weakening its acceptance gates.
+Issued prompts/directives, ledger criteria, historical
 closures and approval gates are preserved. CDC owns closing retrospectives from
 this adoption forward; do not backfill old closes. A pending retrospective alone
 need not block unrelated approved advancement. Scope/architecture changes still
@@ -1169,3 +1171,9 @@ within existing whole-arc authority; preserve intake/failure history, old proofs
 traces and all remaining composition/Operator/integration/release obligations.
 
 Version History: **v3.58 —2026-10-30**, issue only Arc14/02's ten-row faithful core/readout open set and exact compatibility/timing/RNG recipe after01 acceptance. All remaining finding/composition/witness/integration obligations remain.
+
+Version History: **v3.59 —2026-10-30**, independently close Arc14/02 at0d5259e,
+all10C/3of5; TM01/02/03/06/07done alongside prior08–14 (12/18), all6arc rows open.
+Record usable versionedcore/currentfresh1105/0/3/15+78 evidence and originalsource
+retention, reconcile actualactiveTwoContributorheaders, prepareonly03exactexpander
+contracts. No structural scope/sequence/release/Operatorgate change or03implementation.

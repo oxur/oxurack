@@ -17,15 +17,19 @@ merge/push, open MIDI endpoints or discard historical records.
 
 ## Current assignment receipt — 2026-10-30
 
-CDC acknowledges directive15 at accepted095494e/e9a1fe9. All5 Slice02 SO rows done,
-2/5 historical corrections. Arc14/01 now independently accepted1210b64, all9 V rows
-done,1/5 corrections executed. See its active cdc-verification.md/retrospective.
-Seven TM08–14 findings done;11 findings/all6 arc rows open, TM18 partial. Current assignment:
-`project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md`,
-ten rows open, initial pass/0corrections; exact contract in its slice plan. Existing e248ad5
-supplies compatibility choice authority; no new Operator answer is pending.
-Older sequencing/Slice02 review statuses below are historical snapshots, superseded
-by this receipt and the whole-arc override. Main clean cd3119c, no integration.
+CDC acknowledges directive15 at accepted095494e/e9a1fe9. Arc07/02 has all five SO
+rows done, with its historical2/5 corrections. Arc14/01 is accepted at1210b64,
+all nine V rows/1 correction; Arc14/02 at0d5259e, all ten C rows/3 corrections.
+Its active cdc-verification.md and cdc-retrospective.md record the outcome.
+Twelve findings TM01/02/03/06/07/08–14 are done; six findings and all six arc
+composition rows remain open. Prepare only03's exact expander APIs, weights,
+ports, saved forms and compatibility before issuing its prompt, then04,
+composition, downstream reconciliation, fresh review and Duncan's musical witness.
+No CC source assignment is active during CDC design. Existing authoritye248ad5
+supplies ordinary design authority; no new Operator reply is pending. Older
+sequencing/status paragraphs below are historical. Main is clean atcd3119c,
+unintegrated; no endpoint, push, release or Arc07/05 execution. Current project
+v3.59/Arc14v1.6 and the whole-Arc14 override govern.
 
 ## Current sequencing amendment — 2026-10-29
 

@@ -1,10 +1,10 @@
 # Arc14 Slice02 — faithful core and main readout
 
-Version1.3,2026-10-30. Status: correction03 issued;8done/2open (C04/C10).2/5 corrections executed; next execution is3/5.
+Version1.4,2026-10-30. Status: independently accepted0d5259e,all10 C rows done;3/5 corrections executed.
 Source input1210b64870ff2b314fee7b41b8c41ede568d8804 (accepted01), planningc64788d.
 Whole-arc authoritye248ad5; framework3.0.1 Two-Contributor Autonomous/Expedited Mode.
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements; unknown actual
-backend identities remain unknown. Current assignment cc-prompt-iteration03.md; initial cc-prompt.md immutable historical contract. No main merge,
+backend identities remain unknown. Accepted assignment cc-prompt-iteration03.md; initial cc-prompt.md immutable historical contract. No main merge,
 push/PR/deploy/endpoint or Arc07/05. Main cd3119c clean/protected.
 
 ## Outcome and scope
@@ -218,3 +218,16 @@ or inspects changingS until completefinalreturn. No03delivery before02acceptance
 | Date | Assignment | Input/reason | Status |
 | --- | --- | --- | --- |
 |2026-10-30|cc-prompt-iteration03.md|04995bf review03; nonzero heldtuple and computed receipt repairs only|Issued;3rd correction execution pending|
+
+## Independent closure and next boundary —2026-10-30
+
+CDC review04 accepts 0d5259e3e511bbeb6487044c373cd70e2a16a60c after complete CC return678bb7c32708cfe8fd79f41d5e0335a87ab49e12.
+All10 C rows done,3/5 corrections; retained8rows preserve exactoldsource/date and
+unchanged-input rationale. Fresh fullnative and identicalhostretry1105/0/3, known
+restrictedRT146/4/3 retained; actual6architecture/1536roworacle and finite/live/save/
+fresh software recipes pass. See canonicalverification for commands, limitations
+and historical intake/capture/receipt errata; cdc-retrospective.md records lessons.
+Originalprompts immutable; auditunchanged. Arc14 gains TM01/02/03/06/07done (12/18);
+03/04/full6rowcomposition/freshreview/Duncanmusicalwitness remain. No structural
+scope/sequence change required. Nextprepareonly03exactexpander public/saved forms
+and usableintegration recipe, notArc07/05. Maincd3119c remainsprotected/unmerged.

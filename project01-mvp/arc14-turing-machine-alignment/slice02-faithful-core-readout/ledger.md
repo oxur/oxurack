@@ -1,6 +1,6 @@
 # Faithful core and main readout — acceptance ledger
 
-Opened2026-10-30 before implementation. Current CDC review03:8done/2open;2/5 corrections executed, correction03 issued next. Original all-open opening is preserved by Git history.
+Opened2026-10-30 before implementation. Current CDC review04: all10done; accepted0d5259e,3/5 corrections executed. Original all-open opening is preserved by Git history.
 Candidate input1210b64 accepted01, planningc64788d. CC proposes, CDC independently
 accepts; no finding/arc composition done by opening this slice. All18IDs preserved.
 
@@ -9,13 +9,13 @@ accepts; no finding/arc composition done by opening this slice. All18IDs preserv
 | C-01 | Canonical16-stage recurrence and fixed low-byte DAC at every physical length | all65536words×8taps×2incoming; fixedDAC everylength; actual engine/raw path; old moving negative | correctness-grade | TM01/02/17 | done | [CDC review01](cdc-verification.md),47b8f9c/2026-10-30 | Independently built actual public register via16clocks:1048576recurrences,65536×8DAC; retain only with unchanged inputs |
 | C-02 | Preserve/invert law, fair centre and clocked force-write match exact chosen controls | all8endpoint lengths/startup; scriptedq0/1, fixedrng decisions, force interactions/oldresample negative | correctness-grade | TM01/07/17 | done | [CDC review03](cdc-verification.md),04995bf/2026-10-30 | Independently reproduced actual correction02 behavior/native proof; retain only with unchanged inputs |
 | C-03 | Eight physical lengths and explicit legacy utility/public aliases are coherent | literal physicaltable/positions, exactreject10, nearest/clamp old methods, no silentoldposition reinterpretation | correctness-grade | TM06 | done | [CDC review03](cdc-verification.md),04995bf/2026-10-30 | Independently reproduced actual correction02 behavior/native proof; retain only with unchanged inputs |
-| C-04 | Canonical/legacy controls and held CV are finite, atomic and save configured state | q0/.5/1, nonfinite allentrypoints, legacyq>.5reject,3heldCVchannels recovery, mode/override precedence | correctness-grade | TM07; preservedTM13 | open | — | Current binding recipe cc-prompt.md; no prefilled result |
+| C-04 | Canonical/legacy controls and held CV are finite, atomic and save configured state | q0/.5/1, nonfinite allentrypoints, legacyq>.5reject,3heldCVchannels recovery, mode/override precedence | correctness-grade | TM07; preservedTM13 | done | [CDC review04](cdc-verification.md),0d5259e/2026-10-30 | Independent current correction03 source/gate/receipt proof; retained prior inputs per review04 |
 | C-05 | Main pulse/clocklow/reset/move publish through existing delayed phases with deliberate MIDI duration | 256bytes×H/L; consecutiveones; noextraRNG/shiftlow; reset/move/counters/priority/pending/heldclock; actualsinkrelease | correctness-grade | TM03/07 | done | [CDC review02](cdc-verification.md),1f5aae1/2026-10-30 | Independent current phase/RNG/architecture proof; retain only with unchanged inputs |
 | C-06 | First semantic change has working version rejection/canonical save and explicit migration policy | missing/unknown/type marker noorphan/active rollback; schemaqonly; consistentlength/position; old7/8/10 explicitcases | correctness-grade | TM06/16/18 | done | [CDC review03](cdc-verification.md),04995bf/2026-10-30 | Independently reproduced actual correction02 behavior/native proof; retain only with unchanged inputs |
 | C-07 | Named portable RNG/seed/decision mapping has versioned executable goldens | 0/42/MAXliteralvectors, fixed2draw/noise/reset/reject schedule; actualarm64+x86 nonempty identicaltraces; preciseenvelope | correctness-grade | TM16 affected | done | [CDC review02](cdc-verification.md),1f5aae1/2026-10-30 | Independent current phase/RNG/architecture proof; retain only with unchanged inputs |
 | C-08 | Corrected core works through real facade/graph/live edits/observation/save/continuation/fresh MIDI | actualClock/TM/MIDI/Scope, independentcircuit/raw/MIDIreference, invalidedit atomicity, savedvsoriginalPatch, freshchild/cleanup/default+no-default | correctness-grade | TM17; Arc14integration | done | [CDC review03](cdc-verification.md),04995bf/2026-10-30 | Independently reproduced actual correction02 behavior/native proof; retain only with unchanged inputs |
 | C-09 | Current usable examples/docs teach correct core and honest software extensions | runpuremk2-core+recordingsender+finiteMIDI/LFO+rack-live scriptedq/mode/raw/save; documentedlegacyrejection/migration; nofalseexpanderclaim | polish | TM18 affected | done | [CDC review03](cdc-verification.md),04995bf/2026-10-30 | Independently reproduced actual correction02 behavior/native proof; retain only with unchanged inputs |
-| C-10 | All assigned native gates, source boundaries, history and explicit closeout are complete | fullfeature/core/graph/facade/example/lint/strictdocs/workspace/host/tree/diff; preservedfailures; artifactinventory/bubbleup | serious | framework/arcquality | open | — | Current binding recipe cc-prompt.md; no prefilled result |
+| C-10 | All assigned native gates, source boundaries, history and explicit closeout are complete | fullfeature/core/graph/facade/example/lint/strictdocs/workspace/host/tree/diff; preservedfailures; artifactinventory/bubbleup | serious | framework/arcquality | done | [CDC review04](cdc-verification.md),0d5259e/2026-10-30 | Independent current correction03 source/gate/receipt proof; retained prior inputs per review04 |
 
 ## CDC pre-fix reproduction and source/oracle intake —2026-10-30
 
@@ -658,3 +658,16 @@ The fresh no-output-flags, no-endpoint `rack-live` capture used `turing-machine-
 The immutable correction01 prompt's byte-derived SHA-256 is `4590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3` (64 characters). Correction02's erratum claimed a correction but repeated the same missing `c` after `533bd` in its current closeout and appended artifact; those earlier malformed values are retained as historical record. Correction02's host-retry log actually had 36 anchored result summaries and 1,104/0/3, not 612 summaries. This current correction03 host log was independently counted as 36 summaries and 1,105/0/3; the current source/assignment identities here are derived and checked from their bytes/commit rather than copied prose. The prior records and immutable prompt are not rewritten.
 
 **Bubble-up to Arc14 — scope as delivered.** This narrowly closes the remaining CC proposals C-04 and C-10 for independent CDC review; it changes no engine behavior or architecture, dependencies, fixtures, CSV format, endpoints or Arc14 scope. No new runtime blocker was found. CDC still owns fresh independent review and composition across all six Arc14 criteria and all 18 project IDs. Actual expander support remains later delivery scope. The plan's future **delivery slices03/04**, fresh independent composition and Duncan's musical witness remain pending; no CRC role is active and no musical acceptance is claimed. No slice closure, Arc14 criterion closure or 03 delivery is inferred.
+
+## CDC final independent acceptance / bubble-up —2026-10-30
+
+Accept all10 C rows at source0d5259e3e511bbeb6487044c373cd70e2a16a60c, CC planning678bb7c32708cfe8fd79f41d5e0335a87ab49e12,
+3/5corrections. Review04 records exact retained8rowpins/date/body rationale and fresh
+full native/host36summaries1105/0/3 after restrictedRT146/4/3, actualsixarchitecture/
+1536independentrows, finite15/78 and offline live/save/fresh proof. Historical receipt/
+endpoint/capture/read-clipping limits retained, not backdated. Supporting artifact
+exactly existing implementation-validation file; separateCDCretrospective complete.
+Slice delivers assigned faithfulcore/main/MIDI/versioncontrols; TM01/02/03/06/07
+bubbleupdone, total12findingdone/6open. All6arccomposition rows stayopen. No structural
+arc amendment needed; nextonly03actualexpanders, exactcontracts beforeprompt. No
+mainintegration/endpoint/Arc07/05 or musicalwitness inferred. CDC owns W/source stable.

@@ -1,18 +1,19 @@
 # project01-mvp — status
 
-> Current2026-10-30: Arc07/02 accepted all5 SO rows095494e/e9a1fe9; Arc14/01
-> independently accepted all9 V rows1210b64,1/5 corrections. Seven TM08–14 done;
-> TM18 partial,11 findings/all6 arc composition rows open. CDC issues
-> [02 faithful core/readout](../project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md),
-> ten open rows/0corrections, exact core/version/RNG/compatibility contract resolved
-> under e248ad5 Two-Contributor authority; no new Operator reply pending.
-> [Active child verdict](../project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cdc-verification.md)
-> records fresh native/host1087/0/3, restricted RT146/4/3, original13/70 hashes,
-> four retained382827d rows and the prospective audit-read recovery/process gap.
-> Project v3.58/Arc14 v1.5 preserve all ownership/history. Arc07 both rows and
-> P01–06 stay open; prior arcs/P07 accepted. Stop at Arc14; corrected Duncan
-> musical witness and fresh independent composition remain required. Source
-> candidate unmerged; main cd3119c protected. No endpoint/push/release action.
+> Current2026-10-30: Arc07/02 is accepted at095494e/all five SO rows; Arc14/01
+> at1210b64/all nine V rows; Arc14/02 at0d5259e/all ten C rows,3/5 corrections.
+> Twelve findings TM01/02/03/06/07/08–14 are done. TM04/05/15/16/17/18 and all
+> six arc composition rows remain open. The [active02 verdict](../project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cdc-verification.md)
+> records fresh host1105/0/3, restricted RT146/4/3, current15/78 trace hashes,
+> actual architecture/primary-oracle/live proof and original source/date retention.
+> The separate retrospective preserves proof, receipt, capture and recovered-read
+> limits. Next prepare only03's exact expander APIs/weights/ports/saved contracts,
+> then03→04, composition, downstream reconciliation and a fresh independent review.
+> Duncan's new corrected musical witness remains required. Projectv3.59/Arc14v1.6;
+> whole-Arc14 Autonomous Two-Contributor3.0.1 authority unchanged. Arc07's two rows
+> and P01–06 remain open; prior arcs/P07 accepted. Maincd3119c is clean, protected
+> and unintegrated. No endpoint/push/release or Arc07/05 execution. Older status
+> below is historical.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 
