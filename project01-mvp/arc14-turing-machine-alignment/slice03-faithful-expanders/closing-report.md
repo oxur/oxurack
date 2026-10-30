@@ -30,3 +30,23 @@ prompt remains unchanged (272 lines; SHA-256
 second exact-path planning commit. The original untracked protected audit was not
 modified. CC returns S/index and the named W records to
 CDC now; there are no further CC writes after return.
+
+## Correction01 return note — 2026-10-30
+
+The first source/receipt claims above are preserved as history and are
+superseded where the appended correction01 receipt records the corrected state.
+The correction source is committed as
+`91844b3b478753bc42c4c7369e4b910b8d9de74b` and was clean on return. The frozen
+CDC `and_*` public consumer passed from an exact-byte temporary copy. The
+required escalated unchanged `make test` passed after two retained restricted
+CoreMIDI failures; paired architecture, legacy compatibility, live/no-endpoint,
+facade isolation, played-save continuation, fresh-child, formatting and strict
+gates are enumerated with their limits in the existing execution record.
+
+CC proposes the five correction-targeted open rows for CDC review. The five
+already accepted f96 rows remain accepted subject to independent applicability
+review; no row is self-accepted. All ten Slice03 rows await the applicable
+current review, the six Arc composition rows remain open, and no Slice04 work
+is opened. The accidental CC-created evidence-copy directory was removed after
+parent direction; raw `/tmp` and inherited CDC evidence were preserved. The exact W execution-note commit is included in the handback receipt. CC then
+returns S/index and the named D records to CDC with no further CC writes.

@@ -131,3 +131,116 @@ runs are reported with their scope. No endpoint access, push, merge, PR,
 notification or unrelated path edit occurred. Exact source and planning commit
 IDs and final-tree receipts are recorded in the closing report and ledger after
 the commits are made.
+
+## Correction01 execution receipt — 2026-10-30
+
+This appended receipt supersedes conflicting implementation, evidence, command,
+and commit claims above where they refer to the first CC attempt. Those earlier
+claims and their chronology are retained as historical records. Correction01
+ran against the immutable packet (193 lines, SHA-256
+`71ead76d1d35adb9a1ac2f2491a846cc84ab6f88c78b0ad69913d09a96ae2466`), from the
+clean S commit `f96c7855b92def9b105007e86ca5c8539cf7a193`; the corresponding W
+base was `3312be334991000ae9d8b2a41cf2bcfe2fd9029f`. The frozen, unchanged CDC
+public consumer is `/tmp/oxurack-arc14-cdc03-public-probe.rs`, SHA-256
+`0de6a479a058ec394bb3ffd746c9be32ac085788887bc45ef2a6c511cb3a5877`, and reads
+all four `and_*` fields. An exact-byte copy was run as an independent external
+consumer from `/tmp/oxurack-slice03-correction01-public-consumer/`; its source
+hash matches. `cargo run --offline --manifest-path
+/tmp/oxurack-slice03-correction01-public-consumer/Cargo.toml` passed, covering
+512 high/low rows, 11 output fields, 40 one-weight states, and 32 rejected
+cases with complete 64-step output/RNG continuation. The separate CDC
+`public-consumer/src/main.rs` that reads `pulse_*` is an intentional alternate
+projection, not the frozen contract; it was not modified.
+
+The public Rust fields are now exactly `and_1_2`, `and_2_4`, `and_4_7`, and
+`and_1_2_4_7`; rack ports and CSV identifiers remain `pulse_*`. Rustdoc and
+module/root README references were corrected. No arithmetic, RNG, dependency,
+fixture, phase, or port behavior changed. The failed-weight facade witness now
+uses the actual public facade after 400 played samples, rejects six invalid
+candidate values with paired controls, compares complete state and observations,
+then proves 1000 edit-free continuation samples with 16 MIDI events and all
+15,417 Scope records (15,400 signal and 17 MIDI records), without overwrites.
+The saved replay witness now saves the running subject at sample 400 after its
+weight edit, uses an independently built original-LFO Patch and all three
+rewires, continues for 1000 samples, then loads the actual saved bytes in a
+fresh child at sample 0 and compares a full 2000-sample result. Its continuation
+has 16 MIDI events and 15,417 Scope records; the fresh replay has 25 MIDI events
+and 22,025 Scope records (22,000 signal and 25 MIDI records). Positive and
+untouched negative controls distinguish the intended route. Existing lifecycle
+and facade populations remain; the exact authorized lifecycle expected-default
+formatting is included. `cargo fmt --all -- --check` and `git diff --check` pass
+after the last edit.
+
+The source commit is `91844b3b478753bc42c4c7369e4b910b8d9de74b`
+(`fix(turing-machine): name Pulses conjunction fields precisely`), exact-path
+9-file commit. S was clean at that commit on return. The ordinary linked-index
+commit attempt failed with `Operation not permitted` creating its index lock;
+the packet-authorized narrow host escalation of that exact local commit
+succeeded. No push, merge, PR, endpoint, or main-branch action occurred.
+
+The post-edit gate matrix contains 17 successful commands in
+`/tmp/oxurack-slice03-correction01-gates/results.json`; stdout/stderr for
+commands 01–17 are the paired numbered `.stdout`/`.stderr` files in that same
+directory. It includes the feature matrix, all-feature package tests, examples,
+core/graph/facade suites in default and no-default modes, strict Clippy,
+strict rustdoc, dependency-tree, `make lint`, formatting, and diff checks. Test
+summaries include TM 133/158/142/133 and all-features 167; core 452 unit plus 5
+integration and 9 seeded-spawn; graph 68 unit plus 1 integration; facade
+all-targets 248 passed and no-default-features 246 passed. Both default and
+no-default example builds, the `validated-midi` example, and weighted `mk2-core`
+invocation passed.
+
+The three actual `make test` attempts used identical argv. Restricted attempt 1
+was captured fully at `18.stdout`, `18.stderr`, and `18.json` under
+`/tmp/oxurack-slice03-correction01-gates/`; it exited 2 with 146 passing, four
+CoreMIDI initialization failures and 3 ignored. Restricted attempt 2 was an
+accidental redundant retry after the first wrapper handle was mistaken as lost;
+it also exited 2 on the same four CoreMIDI initialization tests, with 146
+passing and 3 ignored. Its output was only retained in the direct tool result,
+which was truncated; there is no full raw stdout/stderr file for that attempt.
+The chronology and difference in capture coverage are retained rather than
+reconstructed. The single unchanged elevated host retry is the actual command
+`make test` with `sandbox_permissions: require_escalated`; it exited 0 with 150
+passed, 0 failed and 3 ignored. Its raw logs are
+`/tmp/oxurack-slice03-correction01-gates/19-escalated.stdout`,
+`19-escalated.stderr`. No separate metadata JSON was retained for this
+attempt. No further `make test` replay was made.
+
+The architecture directory beneath that same `/tmp` root retains both target
+build logs, 36 native/Rosetta CSVs and per-run stderr, plus `architecture/results.json`.
+Eighteen paired inputs produced byte-identical CSVs across arm64 and Rosetta
+x86_64; this is same-host dual-architecture evidence only. Compatibility
+receipts are in `compat/`: exact MIDI 2000 and LFO 10000 run streams match
+15-row SHA-256 `a92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe`
+and 78-row SHA-256
+`0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`.
+The unrelated 15/78-sample smoke runs under `finite/legacy-*` had no MIDI rows
+and are not represented as compatibility evidence. `finite/expanders-1000.*`
+retains the 1000-sample run, CSV and stderr. `live/` retains actual command
+inventory, output/error streams, played save, Scope CSV and fresh 1000-sample
+output; no endpoint was opened. The live run generated 8 events, sent 0, and
+recorded 5,856 signal plus 8 MIDI Scope records (5,865 CSV lines including
+header), with 0 overwrites. Fresh output contains 9 nonempty MIDI lines and
+8,009 Scope records (8,010 lines including header), without overwrites.
+
+Two restricted `make test` results and the previous correction archive choice
+are part of the audit trail. I briefly copied `/tmp` gates and the unchanged
+consumer into the newly created untracked
+`D/artifacts/correction01/` directory and inventoried inherited CDC paths
+there. Parent bounded-recovery direction was to keep raw evidence at its
+existing `/tmp` locations and write the exact inventory into this already
+authorized record; I removed only my own copied `D/artifacts/correction01/`
+path before staging. The original `/tmp` raw evidence remains intact, as do all
+CDC evidence files under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc03-20261030-ntvjyc8f/`;
+no CDC file was changed or deleted. The earlier CC raw log inventory was
+absent from its original record and is not silently backfilled. The second
+restricted attempt has tool-result-only/truncated coverage as stated above.
+
+E01, E05, E07, E09 and E10 are proposed for CDC review on this source receipt;
+E02, E03, E04, E06 and E08 remain the CDC-accepted f96 claims subject to
+correction applicability. All ten ledger entries remain open for CDC's
+independent correction review, and all six Arc14 composition rows remain open.
+This is correction 1 of 5, not acceptance, slice closure, or authorization to
+open Slice04. The exact matching W execution-note commit is recorded in the
+ledger and closing report.

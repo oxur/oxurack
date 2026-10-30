@@ -161,3 +161,17 @@ bounded repair. [Correction01](cc-prompt-iteration01.md) preserves all supported
 proof and exact contracts, no new runtime design/scope. Version1.1 records actual
 review/assignment, not CC self-acceptance or Arc14 closure. Subsequent CC execution
 notes must preserve original claim/failure chronology and actual source dates.
+
+## Correction01 execution note — 2026-10-30
+
+Correction01 repaired the exact public `and_*` conjunction API, preserved the
+rack/CSV `pulse_*` schema, restored actual public failed-edit-only facade
+continuation evidence and actual played-save/1000 continuation/2000 fresh-child
+replay with the independent original-LFO Patch and three rewires, corrected the
+affected docs, and completed the final formatting/lint gates. Source commit:
+`91844b3b478753bc42c4c7369e4b910b8d9de74b`. Exact populations, gate outcomes,
+retained restricted/host retry evidence and raw `/tmp` paths are in the appended
+correction01 execution receipt. CC proposes the five previously open criteria
+for independent review; accepted f96 evidence remains as recorded pending CDC's
+applicability decision. No ledger row is self-accepted and all six Arc rows stay
+open. This is correction01 of five and does not open Slice04.
