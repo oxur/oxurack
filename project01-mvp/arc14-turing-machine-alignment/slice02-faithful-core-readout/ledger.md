@@ -1,12 +1,12 @@
 # Faithful core and main readout — acceptance ledger
 
-Opened2026-10-30 before implementation. All10 C rows open,0/5 corrections.
+Opened2026-10-30 before implementation. Current CDC review01:1done/9open;0/5 corrections executed, correction01 issued next. Original all-open opening is preserved by Git history.
 Candidate input1210b64 accepted01, planningc64788d. CC proposes, CDC independently
 accepts; no finding/arc composition done by opening this slice. All18IDs preserved.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | Canonical16-stage recurrence and fixed low-byte DAC at every physical length | all65536words×8taps×2incoming; fixedDAC everylength; actual engine/raw path; old moving negative | correctness-grade | TM01/02/17 | open | — | Current binding recipe cc-prompt.md; no prefilled result |
+| C-01 | Canonical16-stage recurrence and fixed low-byte DAC at every physical length | all65536words×8taps×2incoming; fixedDAC everylength; actual engine/raw path; old moving negative | correctness-grade | TM01/02/17 | done | [CDC review01](cdc-verification.md),47b8f9c/2026-10-30 | Independently built actual public register via16clocks:1048576recurrences,65536×8DAC; retain only with unchanged inputs |
 | C-02 | Preserve/invert law, fair centre and clocked force-write match exact chosen controls | all8endpoint lengths/startup; scriptedq0/1, fixedrng decisions, force interactions/oldresample negative | correctness-grade | TM01/07/17 | open | — | Current binding recipe cc-prompt.md; no prefilled result |
 | C-03 | Eight physical lengths and explicit legacy utility/public aliases are coherent | literal physicaltable/positions, exactreject10, nearest/clamp old methods, no silentoldposition reinterpretation | correctness-grade | TM06 | open | — | Current binding recipe cc-prompt.md; no prefilled result |
 | C-04 | Canonical/legacy controls and held CV are finite, atomic and save configured state | q0/.5/1, nonfinite allentrypoints, legacyq>.5reject,3heldCVchannels recovery, mode/override precedence | correctness-grade | TM07; preservedTM13 | open | — | Current binding recipe cc-prompt.md; no prefilled result |
@@ -300,3 +300,17 @@ clean. W changes in this closeout interval are limited to this ledger, this
 closing report, and the named artifact. The planning evidence commit is `ee1540698cb8db8805b17e6c0079a1a5ff798116`. CC returns the assigned
 S/index and bounded W note interval to CDC for stable independent review; no
 acceptance verdict is prefilled.
+
+## CDC review01 and corrective assignment —2026-10-30
+
+Independent stable47b8f9c review accepts onlyC-01;C-02–10 remain open as
+cdc-verification.md explains. All native gates passed except expected restricted
+RT initialization, unchanged host retry1095pass/0fail/3ignored. Actual two-arch
+executions and no-endpoint live/save/fresh sessions reproduced independently.
+CC's unsupported endpoint assertion was explicitly withdrawn read-only; preserve
+its original artifact plus correction/receipt limits, never infer actual action.
+Correction01 repairs narrow API/docs/proof/closeout omissions, not engine redesign.
+Current assignment cc-prompt-iteration01.md; five-correction budget is not reset.
+No02acceptance/03dispatch or arc finding promotion follows this partial verdict.
+
+Correction01 identity at issue:237lines,SHA2564590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3. This is not an execution or acceptance receipt.

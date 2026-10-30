@@ -1,10 +1,10 @@
 # Arc14 Slice02 — faithful core and main readout
 
-Version1.0,2026-10-30. Status: open,10C rows. Initial pass,0/5 corrections.
+Version1.1,2026-10-30. Status: correction01 issued;C-01done/C-02–10open.0/5 corrections executed at issue; next execution is1/5.
 Source input1210b64870ff2b314fee7b41b8c41ede568d8804 (accepted01), planningc64788d.
 Whole-arc authoritye248ad5; framework3.0.1 Two-Contributor Autonomous/Expedited Mode.
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements; unknown actual
-backend identities remain unknown. Current assignment cc-prompt.md. No main merge,
+backend identities remain unknown. Current assignment cc-prompt-iteration01.md; initial cc-prompt.md immutable historical contract. No main merge,
 push/PR/deploy/endpoint or Arc07/05. Main cd3119c clean/protected.
 
 ## Outcome and scope
@@ -144,3 +144,28 @@ New prompt immutable; five-correction budget starts0/5. No02acceptance prefilled
 | Date | Assignment | Input/reason | Status |
 | --- | --- | --- | --- |
 |2026-10-30|cc-prompt.md|accepted01 1210b64; faithful core/version/RNG|Issued initial;0/5 corrections|
+
+## Correction01 author readiness —2026-10-30
+
+Source47b8f9c39-file delta and called paths inspected; independent full native/
+architecture/public exhaustive/live checks retained in cdc-verification.md.
+Public runtime passed the supplemental probe; needed repairs are missing retained
+regressions, extensibility/docs and two weakened assertions/one deleted cleanup
+presence, plus unsupported execution prose. Exact recipe/oracles/ownership are
+in correction01; no unresolved public policy or investigation. Recovered full
+authoring07/template and TD07/CLI27 before writing. EH/validated-state/phase
+contracts remain initial design. Actual private facade App permits test-only
+input writes after removing clock cable; core zero-contribution inputs sample-
+and-hold, avoiding a new generic driver/verifier. Required existing1000/2000
+witnesses retain their full nonempty MIDI/Scope/originalPatch/negative controls.
+Manifest bounds affected source sections and unchanged shared-plan authority;
+estimated required recovery70–110k tokens plus test implementation/recovery
+headroom, not measured capacity. Complete intake/readback precedes edits; normal
+compaction recovery allowed, no skimming. C-01 retention requires unchanged
+engine/register/length inputs; source production changes limited WriteMode
+non_exhaustive and docs, CSV adds observable gate. No widening native gates or
+weakening acceptance. CDC source ownership is read-only during serial CC repair.
+
+| Date | Assignment | Input/reason | Status |
+| --- | --- | --- | --- |
+|2026-10-30|cc-prompt-iteration01.md|47b8f9c review01; narrow API/docs/proof/records|Issued; first correction execution pending|
