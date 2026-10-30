@@ -1,5 +1,111 @@
 # Slice02 independent CDC verification
 
+**Current review02,2026-10-30:3done/7open, correction02 required.** Author
+`/root/cdc_slice02`, requested OpenAI/Codexgpt-6.1-sol/high, actual backend beyond
+configuration unknown. Same authorized Two-Contributor setup; no CRC role.
+Review01 below is historical and all its then-current wording is superseded by
+this section. No Slice02 closure or03 advancement yet.
+
+Stable candidate1f5aae103bf20b60556790edc6b31e1403cb9320, parent47b8f9c;
+CC correction01 planning4f9149af0cb7989321ae1e94714f5160ece46298. Explicit final
+S/W/index return preceded review. S/index/main clean; main exactcd3119ca7ca3884d4a6705904cb1dc42f9d87bad;
+W tracked/index clean before CDC edits, only protected original audit untracked.
+Correction01 actual237-line SHA256 is
+4590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3.
+Its pre-edit receipt has this correct hash; the final CC message/ledger/closeout/
+artifact accidentally omit onec after533bd, a63-character transcription, not a
+prompt change. Budget1/5 executed; correction02 will be2/5, never reset.
+
+## Current row walk
+
+| Row | Independent current verdict |
+| --- | --- |
+|C-01|done retained47b8f9c/2026-10-30. Current production text matches ignoring only comments/blank lines/explicit WriteMode attribute; fixed readers/register/length/RNG inputs unchanged. No reattribution of old proof.|
+|C-02|open. Correct endpoint/RNG/force behavior independently verified; newly added old-law negative is only constants `true!=!true`/`false!=!false`, not an observation of product. Scripted switch/neutral return and actual old-versus-new specimens still required.|
+|C-03|open. Runtime physical selector/aliases pass; getter rustdoc still falsely says0..8, migration README now says nonexistentoldposition10. Finish coherent public docs.|
+|C-04|open. Canonical nonfinite/API cases pass. New override test is non-discriminating: actual App0/tm first Normalq.25=cf05 and ForceOne=cf05, while deep observation omits heldoverride/mode. It can pass if invalid override loses its last value. Required simultaneous3CV/recovery/clamp/precedence/configured readback matrix still missing.|
+|C-05|done at1f5aae1/2026-10-30. Actual256byteH/L engine tests, literal facade phase+sink samples1/3/5/7, no low premature release, reset/held reset, existing full priority/move/pending scripts and reset/no-draw vectors jointly support the defined timing. Current focused1/1 and both feature suites pass.|
+|C-06|open. Actual candidate behavior independently passes6publicnegative cases and1000sample continuation; permanent public-facade version/migration/noorphan proofs promised by correction01 remain absent. Decoder-only manual-position tuples are not the specified public boundary delivery.|
+|C-07|done at1f5aae1/2026-10-30. ExactnamedRNG0/42/MAX vectors, new q1/force/move/reset noise literals and actual1536rows/twoinstructionarchitectures match independent primary fixed-width/circuit/note oracle. README states named seed/draw/reset envelope and onephysicalhostlimit. Full TM16 cross-cutting/fresh workflow remains04, not silently closed here.|
+|C-08|open. Complete rewireScope equality/exact persistence event restored, full nonempty1000/2000originalPatch/negative controls retained. New lifecycle test checks channelCC only; it must assert exact NoteOff60/current cleanup and actual onset/last-active precondition.|
+|C-09|open. Corrected gateCSV/help/most docs useful. Remaining nonexistentoldposition10, stalegetter0..8, one physicalPULSE1–6 table and invalid RON marker shorthand/missing unmodulated-lock teaching require source docs repair.|
+|C-10|open. Fresh native/architecture gates pass and endpoint erratum is truthful. Current63char prompt hash, missing durable actual candidate identity, artifact/input classification and unapprovedCRC/futurecorrection03/04 wording need precise current receipt.|
+
+## Fresh independent current-candidate gates
+
+All12-file correction diff read fully in bounded chunks. Only production type
+attribute/docs and actual CSV gate differ; runtime bodies unchanged. Verified
+production pre-test text equality for engine/register/rack/outputs/lib/length/
+replay_rng after removing only comments/blank lines/non_exhaustive attribute;
+engine normalized SHAff02b0cc476f07047b7669c6e6953d3a114d910442a968ef1c94c4dc497ab6c4.
+Candidate code changes conform to allowlist; no source/index repair by CDC.
+
+Current logs:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc02-20261030-36b0l7li/`.
+Fresh full original native command matrix: TM130pure/152rack/139MIDI/130serde/
+161allfeatures-alltargets; core468;graph69;facade alltargets242default/240no-default;
+both example builds;make lint;strict fourpackageClippy;warning-denyingdocs;tree/
+diff all exit0. Restrictedmake exit2 RT146/4CoreMIDIinit/3ignored, identical
+authorizedhost make exit0,36summaries1101pass/0fail/3ignored,RT150/0/3. Existing
+unused_mut/block0.1.6 notices remain. Full argv/exits/summaries inresults.json and
+individual logs; hoststdout make-test-host.log. Focused actual phase1/1 and named
+RNG vector1/1 also ran nonzero, successful; brief Cargo cache lock waits resolved.
+
+Actual six64step scenarios on nativearm64 and Rosettax86 each129CSVlines byte-
+equal. Temporary independent oracle `/tmp/oxurack-arc14-cdc02-architecture-oracle.py`
+implements primary SplitMix64/Xoshiro fixed-width arithmetic, tap/shift/force,
+fixedDAC, chromatic36..84rounded note/velocity, floatbits and gate. Its RNG agrees
+with all9seed42frozen constants before product use. All1536data rows across both
+actual binaries match exact expected register/dac/cv/note/noise/q/gate; result in
+architecture-oracle-result.json. Two64bitinstructionarchitectures on one host,
+not32bit/crossphysicalhost/fullLFOportability evidence. Current finite15/78rows
+and hashes remain a92c9648.../0e140b2f..., full values in review01 above/below;
+old1210b64/13+70 traces remain historical, never overwritten.
+
+Independent public probe source/logs/current fixture witnesses:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc02-review02-public-u4t3ho07/`.
+Copied workspace lock pruned offline, then actual `cargo run --locked --offline
+--manifest-path .../Cargo.toml` exit0. Actual App0/tm derivedseed4664a6ea26c81d5e
+initworde782: Normalq.25 and ForceOne bothcf05, ForceZerocf04; primary arithmetic
+agrees. This concretely exposes weak positiveoverride test, not a production bug.
+Actual lifecycle300normalprefix has noMIDI; temporaryForceOne300–600 produces
+376On67/65,501Off67/On60/3; restoring configuredNormal before restart preserves
+intended snapshot; exact restart cleanup600Off60,CC123/0,CC120/0. Independent
+raw/draw table explains first3normal decisions all>q≤.25 then twoforced incoming1.
+
+The same actual public probe ran missing/unknown/wrongtype marker, q+p, length10,
+and length/position mismatch through real stopped/drained facade candidate loads.
+Each gives its correct namedparametererror and preserves patch_info, snapshot,
+Scope, sample8 and emptyqueued MIDI; observationcursor has no records/gap. Subject
+and untouchedcontrol then continue1000samples with exact nonempty5MIDI events and
+Scope equality. This establishes viable literal recipe for permanent public tests,
+not permission to omit them. No endpoint, source repair or generalized verifier.
+
+## Changed correction method and retention
+
+Repeated gaps are not solved by another broad restatement. Author's initial
+positiveoverride example did not itself force a divergent bit, although exact
+heldstate was required; new recipe uses ForceZero/cf04 versus Normal/cf05 and
+adds directly observed held/effectivemode fields. The old-law sketch omitted an
+explicit public construction in its negative example; correction02 supplies actual
+word0/2 and the exact [5,11,23,46,93,186] switch/neutral sequence. Cleanup now has
+independently derived AND actually reproduced NoteOff60, not merely “active note”.
+Public rejected-load sequence is exercised/viable above; no hidden lifecycle
+admission as supposed marker proof. These are narrow existing obligations, no new
+architecture/audit/Operator decision. Only approved Luna/high CC source author.
+
+Retain C-01 at47b; accept C-05/C-07 at1f5 with originaldates/source/context. Any
+further tests/docs-only correction may propose this evidence only after actual
+body/input/dependency comparison; no automatic reattribution. Native commands on
+1f5 are historical current-review receipts, not future-candidate passes. Source
+correction02 prompt is the next immutable assignment; no03 until02 full acceptance.
+
+---
+
+## Historical review01 — superseded by current review02 above
+
+# Historical Slice02 independent CDC verification01
+
 Review01,2026-10-30. Author `/root/cdc_slice02`, requested OpenAI/Codex
 gpt-6.1-sol/high; actual backend identity beyond configuration unknown. Two-
 Contributor authoritye248ad5. CC requestedgpt-6-luna/high implemented; parent

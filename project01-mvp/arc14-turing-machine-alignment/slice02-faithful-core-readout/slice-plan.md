@@ -1,10 +1,10 @@
 # Arc14 Slice02 — faithful core and main readout
 
-Version1.1,2026-10-30. Status: correction01 issued;C-01done/C-02–10open.0/5 corrections executed at issue; next execution is1/5.
+Version1.2,2026-10-30. Status: correction02 issued;C-01/05/07done,other7open.1/5 corrections executed; next execution is2/5.
 Source input1210b64870ff2b314fee7b41b8c41ede568d8804 (accepted01), planningc64788d.
 Whole-arc authoritye248ad5; framework3.0.1 Two-Contributor Autonomous/Expedited Mode.
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements; unknown actual
-backend identities remain unknown. Current assignment cc-prompt-iteration01.md; initial cc-prompt.md immutable historical contract. No main merge,
+backend identities remain unknown. Current assignment cc-prompt-iteration02.md; initial cc-prompt.md immutable historical contract. No main merge,
 push/PR/deploy/endpoint or Arc07/05. Main cd3119c clean/protected.
 
 ## Outcome and scope
@@ -169,3 +169,27 @@ weakening acceptance. CDC source ownership is read-only during serial CC repair.
 | Date | Assignment | Input/reason | Status |
 | --- | --- | --- | --- |
 |2026-10-30|cc-prompt-iteration01.md|47b8f9c review01; narrow API/docs/proof/records|Issued; first correction execution pending|
+
+## Correction02 author readiness —2026-10-30
+
+Actual1f5aae1 full delta, unchanged production comparison and all current native/
+architecture gates inspected. Narrow unresolved tests/docs/records are exactly
+listed in review02 and correction02. Discriminating heldoverridecf04/cf05, exact
+cleanup600Off60 and actual6case public candidate rejection/1000samplecontrol
+recipe were independently executed; scriptnegative word0/2 derives directly from
+public clock construction and recurrence. EH/typed private state remains unchanged;
+verificationguide/authoring07/template already read and applied to recurring-defect
+repair with concrete contrasting specimens, not another broad instruction. No new
+production behavior or consequential decision. Reuse the existing explicitly
+spawned Luna/high/forknone CC context (configuration unchanged) with new immutable
+prompt, full currentcontract reload and honest reading recovery; this preserves
+serial ownership and avoids treating retained reliable guide reads as unread.
+Required context reload estimated20–40k tokens plus narrow tests/recovery, unknown
+actual contextcapacity; reload anything no longer reliably available. No skimming.
+Local test factoring allowed; public semantics/matrix/word/event oracles binding.
+Retain C01old/C05C07current only with actual unchanged inputs; all final native
+gates remain. Parent read-only; CDC owns W until explicit repair dispatch.
+
+| Date | Assignment | Input/reason | Status |
+| --- | --- | --- | --- |
+|2026-10-30|cc-prompt-iteration02.md|1f5aae1 review02; discriminating heldCV/publicboundary/exactNoteOff/docs/receipt fixes|Issued;2nd correction execution pending|
