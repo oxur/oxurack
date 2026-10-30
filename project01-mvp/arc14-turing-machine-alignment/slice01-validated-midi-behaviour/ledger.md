@@ -1,6 +1,7 @@
 # Validated MIDI behaviour — acceptance ledger
 
-Opened2026-10-29 before implementation. Nine open rows. Authority: Arc14 plan,
+Opened2026-10-29 before implementation with nine open rows. Current review01:
+four done/five open at382827d; correction01 issued,0/5 executed. Authority: Arc14 plan,
 all18-ID arc ledger, directive15 as acknowledged by CDC and current cc-prompt.md.
 CC results are attested/proposed; CDC independently verifies. Initial pass,0/5
 corrections executed. No arc finding is closed merely by opening this slice.
@@ -8,11 +9,11 @@ corrections executed. No arc finding is closed merely by opening this slice.
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V-01 | Quantizer returns only nearest valid scale/range intersection notes and rejects empty candidates atomically | C-major61..64 and60..61 bounds, lower ties, all256 DACs; empty intersection and root/scale/range joint edits | correctness-grade | TM-08 | open | — | Shared standalone/rack validation; no clamp back out of scale |
-| V-02 | MIDI note/range boundaries are checked and note zero works through the actual rack sink | Reversed/>127/raw255/zero-only and velocity boundaries; facade-to-MIDI bytes | correctness-grade | TM-09/10 | open | — | Invalid legacy setters preserve old state; checked methods explain rejection |
+| V-02 | MIDI note/range boundaries are checked and note zero works through the actual rack sink | Reversed/>127/raw255/zero-only and velocity boundaries; facade-to-MIDI bytes | correctness-grade | TM-09/10 | done | CDC review01 at382827d, cdc-verification.md | Invalid legacy setters preserve old state; checked methods explain rejection |
 | V-03 | Every public probability entrypoint prevents non-finite state without changing valid finite semantics | NaN and both infinities at constructor/setter/modulation/engine/rack; exact prior-state and seeded continuation | correctness-grade | TM-13 | open | — | Legacy finite clamping and current random law stay |
-| V-04 | Public register taps cannot perform out-of-bounds shifts | Checked17/24/usizeMAX errors, legacy fallback and all valid1..16 tap values | correctness-grade | TM-14 | open | — | Fixed DAC semantics belong02; this row only bounds existing helpers |
-| V-05 | Direct MIDI notes are released on their original channel after channel changes | Production generic wrapper recording bytes after tick/channel/cleanup and next tick | correctness-grade | TM-11 | open | — | Active(channel,note); selected channel applies to new messages |
-| V-06 | Failed direct-wrapper sends retain exactly the cleanup state that remains active | Failed Note Off then successful retry; failed Note On and CC-after-Note-On cases | correctness-grade | TM-12 | open | — | Existing engine advancement on send failure is explicit |
+| V-04 | Public register taps cannot perform out-of-bounds shifts | Checked17/24/usizeMAX errors, legacy fallback and all valid1..16 tap values | correctness-grade | TM-14 | done | CDC review01 at382827d, cdc-verification.md | Fixed DAC semantics belong02; this row only bounds existing helpers |
+| V-05 | Direct MIDI notes are released on their original channel after channel changes | Production generic wrapper recording bytes after tick/channel/cleanup and next tick | correctness-grade | TM-11 | done | CDC review01 at382827d, cdc-verification.md | Active(channel,note); selected channel applies to new messages |
+| V-06 | Failed direct-wrapper sends retain exactly the cleanup state that remains active | Failed Note Off then successful retry; failed Note On and CC-after-Note-On cases | correctness-grade | TM-12 | done | CDC review01 at382827d, cdc-verification.md | Existing engine advancement on send failure is explicit |
 | V-07 | Validated configuration composes with actual rack edits, observation, save and ongoing/reloaded MIDI | Core/facade default/no-graph paths; joint spawn, no orphan/rejected-edit preservation, nonempty continuation/fresh replay and stop/unload cleanup | correctness-grade | Arc14/01 integration; TM-08–14 | open | — | Same owner, no tick to acknowledge edits; save is configuration, not checkpoint |
 | V-08 | Current documentation teaches checked APIs and the real production-wrapper example runs | Build/run shipped recording-sender example; exact nonempty Note On/Off/cleanup, current docs/API attribution review | polish | TM-18 affected | open | — | No endpoint; remaining hardware-model explanations owned02/03/04 |
 | V-09 | Candidate meets native gates and preserves scope/history/feature boundaries | Full prompt matrix, source/diff review, pure dependency tree, explicit scoped commits and complete row/bubble-up report | serious | Framework; arc quality contract | open | — | Preserve restricted RT failures and authorized unchanged host retry |
@@ -227,3 +228,18 @@ default tree also showed no forbidden feature dependency.
 These are CC attestations only. V-01 through V-09 remain **open** for independent
 CDC review; initial correction count remains 0/5. The Arc14 assignment and all
 unrelated audit/history artifacts remain open and unchanged.
+
+### CDC review01 —2026-10-30
+
+Four rows V-02/04/05/06 independently done at382827d; five remain open, as detailed
+in cdc-verification.md. Current assignment cc-prompt-iteration01.md, first correction
+issued/0of5 executed. Initial native matrix and unchanged host retry independently
+reproduced:1086pass/0fail/3ignored; restricted146/4CoreMIDI/3 preserved. Green gates
+do not replace missing assigned oracles/docs/closeout. No new runtime fix identified.
+
+CDC initially asked for a blanket02 compatibility decision, then reread the actual
+e248ad5 arc authority: one corrected version, rejection or explicit migration and
+legacy source/lock/trace retention are already authorized. The overbroad question
+was withdrawn, parent concurred and informed Duncan; no new Operator answer or
+elapsed-time approval is claimed. Exact CDC choices will be recorded before02.
+01 continued throughout; this is not a waiting gate or a change to its scope.

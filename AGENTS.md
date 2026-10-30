@@ -18,8 +18,9 @@ merge/push, open MIDI endpoints or discard historical records.
 ## Current assignment receipt — 2026-10-29
 
 CDC acknowledges directive15 at accepted095494e/e9a1fe9. All five Slice02 SO
-rows are done; its2/5 history remains. Current initial assignment is
-`project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt.md`.
+rows are done; its2/5 history remains. Current assignment is
+`project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md`
+after CDC review01 of382827d (4V rows done,5open;0/5 corrections executed at issuance).
 All18 Arc14 findings and6 composition rows remain open. Older sequencing and
 Slice02 review statuses below are preserved intake history, superseded by this
 receipt and the active whole-arc authorization.

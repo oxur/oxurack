@@ -1,7 +1,7 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.2 — 2026-10-29. Status: **active, Slice01 issued on accepted095494e;
-precedes Arc07/Slice05**. Current assignment: [validated MIDI behaviour](slice01-validated-midi-behaviour/cc-prompt.md).
+Version 1.3 — 2026-10-30. Status: **active, Slice01 correction01 issued on382827d;
+precedes Arc07/Slice05**. Current assignment: [validated MIDI correction01](slice01-validated-midi-behaviour/cc-prompt-iteration01.md).
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -324,3 +324,22 @@ ledger and immutable initial prompt cover TM-08–14 and affected TM-18 only.
 CDC reproduced all seven defects at095494e using the existing audit probes;
 no implementation acceptance is claimed. All18 findings and6 arc rows stay open.
 Version1.2 records this actual receipt/assignment without changing arc criteria.
+
+## Slice01 review01 / authority clarification —2026-10-30
+
+CDC independently reproduced candidate382827d native/host gates and historical
+finite hashes; [review01](slice01-validated-midi-behaviour/cdc-verification.md)
+accepts4of9 V rows, leaving5 open for existing test/docs/closeout omissions.
+[Correction01](slice01-validated-midi-behaviour/cc-prompt-iteration01.md) is issued,
+0/5 executed. No runtime repair, arc scope/sequence change or new inquiry was found;
+all18 finding rows and6 composition rows remain open pending full child acceptance.
+
+CDC withdrew its initially overbroad02 blanket compatibility question after
+rechecking this arc's already-approved e248ad5 authority. One versioned corrected
+engine, clear old/unknown rejection or explicit migration, and preservation of old
+source/lock/trace are authorized; exact ordinary policy is CDC's duty before02.
+This is a CDC decision, not a new Operator response or elapsed-time approval.
+Preserve viable standalone signatures via additions/aliases; no demonstrated
+unhonorable promise requires a legacy engine. A newly actual incompatible promise
+would still return to Duncan. Record exact controls/timing/RNG before the02 prompt.
+Version1.3 records review/authority clarification without changing criteria.

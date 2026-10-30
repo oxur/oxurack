@@ -1,8 +1,8 @@
 # Arc14 Slice01 — validated MIDI behaviour
 
-Version1.0, 2026-10-29. Status: open; CC implementation next. Two-Contributor
+Version1.1, 2026-10-30. Status: open; CDC review01 requires bounded correction01. Two-Contributor
 Autonomous/Expedited Mode, framework3.0.1; CDC owns design/review, CC implements.
-Current assignment: `cc-prompt.md`; initial pass,0/5 corrections executed.
+Current assignment: `cc-prompt-iteration01.md`;0/5 corrections executed at issuance.
 Source base:095494e54f6bb7b62e40563c8abb681f6515bce7 on the existing
 `codex/oxurack-module-behavior-installation` branch. Planning entry:e248ad5.
 Arc07/02 accepted at095494e/e9a1fe9; no main integration is implied.
@@ -91,7 +91,8 @@ use recorded. Original audit inputs are read-only and remain untracked.
 
 | Date | Assignment | Predecessor / reason | Status |
 | --- | --- | --- | --- |
-|2026-10-29|cc-prompt.md|Accepted095494e; Arc14/01 and TM-08–14|Issued initial implementation;0 corrections executed|
+|2026-10-29|cc-prompt.md|Accepted095494e; Arc14/01 and TM-08–14|Returned382827d; CDC review01 changes required;0 corrections executed|
+|2026-10-30|cc-prompt-iteration01.md|review01 at382827d; existing five open rows|Issued;0/5 executed|
 
 CC returns a committed candidate and separate exact-path planning evidence. CDC
 reviews all nine rows independently before acceptance, bubbles up and writes the
@@ -108,3 +109,14 @@ evidence, and remaining limitations are in the 2026-10-30 execution record in
 [ledger.md](ledger.md) and [closing-report.md](closing-report.md). All nine V
 rows remain open for independent CDC disposition; this note records no
 acceptance or arc closure.
+
+## CDC review01 / correction01 issuance —2026-10-30
+
+Initial CC source382827d, planning be098526/745422d, is independently reviewed in
+[cdc-verification.md](cdc-verification.md). V-02/04/05/06 done at that source;
+V-01/03/07/08/09 open. All native/host gates and old finite hashes reproduce, but
+required distinct upper/tie/recovery/independent-save/fresh-MIDI oracles and current
+rustdoc/closeout remain incomplete. No runtime repair or new scope was found.
+Correction01 supplies the exact bounded recipe and six-check readiness record;
+initial prompt/history remain immutable. This is first correction issued, not yet
+executed; the per-slice five-correction budget remains.

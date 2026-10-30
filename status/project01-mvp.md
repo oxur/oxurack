@@ -1,11 +1,13 @@
 # project01-mvp — status
 
-> Current2026-10-29: Arc07/02 independently accepted all5 SO rows at095494e,
+> Current2026-10-30: Arc07/02 independently accepted all5 SO rows at095494e,
 > closeout e9a1fe9. Whole Arc14 is now authorized in Two-Contributor Autonomous
-> Mode; directive15 acknowledged by CDC. Initial assignment:
-> [Arc14/01 validated MIDI behaviour](../project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt.md).
-> All18 findings and6 arc rows remain open; pre-fix defects reproduced, no source
-> repair accepted yet. Project v3.55 and Arc14 v1.2 record actual ownership.
+> Mode; directive15 acknowledged by CDC. Current assignment:
+> [Arc14/01 correction01](../project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md).
+> Source382827d independently reviewed:4of9 V rows done,5 open; existing tests/docs/
+> closeout corrections required. Native/host gates and old hashes reproduce.
+> All18 findings and6 arc rows remain open. Project v3.56/Arc14 v1.3 record ownership.
+> Compatibility choices are authorized CDC design; no new Operator reply is pending.
 > Arc07 both composition rows and P-01–P-06 stay open; prior arcs/P-07 accepted.
 > Stop at Arc14; new corrected Operator witness and fresh composition required.
 > No main integration, push, release or endpoint action.

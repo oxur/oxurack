@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.55, 2026-10-29
+## Current direction — v3.56, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -55,8 +55,10 @@ rows done and [CDC closeout](arc07-live-interface/slice02-session-observation/cd
 in planning e9a1fe9. Its2/5 correction history stays unchanged. Duncan's whole-arc
 Arc14 authorization now governs; CDC acknowledges directive15 against those exact
 source/review pointers. [Arc14/01](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/slice-plan.md)
-opens nine criteria for TM-08–14 and affected TM-18, with an issued initial prompt.
-Pre-fix probes reproduced those defects; source remains095494e before CC work.
+opens nine criteria for TM-08–14 and affected TM-18, with [correction01](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md)
+after independent review of source382827d:4of9 V rows done,5 open. Full native/host
+gates and historical hashes reproduce; existing test/docs/closeout gaps remain.
+No new runtime defect, scope amendment or compatibility permission gate was found.
 
 **Next:** Execute Arc14/01→02→03→04, independent acceptance, actual composition,
 downstream reconciliation and retrospectives. All18 findings and6 arc criteria
@@ -1149,3 +1151,9 @@ prior acceptance and all retained successor/release responsibilities unchanged.
 Records actual Slice02 independent acceptance, directive15 receipt and issued
 Arc14/01. Supersedes the intake status in v3.54 without changing requirements or
 claiming Arc14 repair acceptance.
+
+### Version history — v3.56, 2026-10-30
+
+Records Arc14/01 source382827d independent review and bounded correction01.
+Whole-arc compatibility authority is already approved; no new Operator answer
+or legacy-bridge requirement is inferred. All18 findings/6arc rows remain open.
