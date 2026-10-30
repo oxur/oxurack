@@ -12,8 +12,10 @@ pub struct StepOutputs {
     /// restricted to the configured range and active scale.
     pub note: Option<u8>,
 
-    /// Velocity in the MIDI-safe range 1--127, or `None` when the step is
-    /// silent. Zero is reserved for Note Off by MIDI receivers.
+    /// Velocity in the MIDI-safe range 1--127. An engine step supplies
+    /// `Some` even when [`gate`](Self::gate) is false; `None` represents an
+    /// absent value, such as the default snapshot. Zero is reserved for Note
+    /// Off by MIDI receivers.
     pub velocity: Option<u8>,
 
     /// Pulse / gate output for the current step.

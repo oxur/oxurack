@@ -15,7 +15,7 @@ pub struct WriteKnob {
 
 impl WriteKnob {
     /// Creates a new `WriteKnob` with the given probability, clamped to
-    /// the valid range \[0.0, 1.0\].
+    /// the valid range \[0.0, 1.0\]. Non-finite values use the default 0.5.
     pub fn new(probability: f32) -> Self {
         Self {
             probability: if probability.is_finite() {
@@ -42,6 +42,8 @@ impl WriteKnob {
     }
 
     /// Sets the probability, clamping to \[0.0, 1.0\].
+    ///
+    /// A non-finite value is ignored and leaves the prior probability intact.
     pub fn set_probability(&mut self, value: f32) {
         let _ = self.try_set_probability(value);
     }
@@ -62,7 +64,7 @@ impl WriteKnob {
     }
 
     /// Adds `offset` to the current probability and clamps the result to
-    /// \[0.0, 1.0\].
+    /// \[0.0, 1.0\]. A non-finite offset is ignored.
     pub fn modulate(&mut self, offset: f32) {
         let _ = self.try_modulate(offset);
     }

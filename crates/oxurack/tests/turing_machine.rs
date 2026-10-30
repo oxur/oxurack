@@ -30,6 +30,7 @@ const MIDI_FIXTURE: &str = concat!(
     "/examples/patches/turing-machine-midi.ron"
 );
 const CHILD_ENV: &str = "OXURACK_TURING_MACHINE_CHILD";
+const MIDI_CHILD_ENV: &str = "OXURACK_TURING_MACHINE_MIDI_CHILD_PATCH";
 static TEMP_PATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
 const OUTPUT_NAMES: [&str; 28] = [
@@ -667,6 +668,39 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
         rack
     }
 
+    fn configured_original_patch(write_probability: f32) -> Patch {
+        let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
+        patch.modules[0]
+            .parameters
+            .insert("bpm".into(), ParameterValue::Float(1000.0));
+        patch.modules[0]
+            .parameters
+            .insert("ppqn".into(), ParameterValue::Int(30));
+        let machine = patch
+            .modules
+            .iter_mut()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap();
+        machine.parameters.insert(
+            "scale".into(),
+            ParameterValue::Scale(oxurack::Scale::chromatic(0)),
+        );
+        machine
+            .parameters
+            .insert("root".into(), ParameterValue::Int(0));
+        machine
+            .parameters
+            .insert("note_min".into(), ParameterValue::Int(0));
+        machine
+            .parameters
+            .insert("note_max".into(), ParameterValue::Int(0));
+        machine.parameters.insert(
+            "write_probability".into(),
+            ParameterValue::Float(write_probability),
+        );
+        patch
+    }
+
     fn run(path: &Path, samples: u64) -> (MidiTrace, MidiTrace) {
         let mut rack = rack_from(path);
         let mut events = Vec::new();
@@ -686,31 +720,70 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
         (events, cleanup)
     }
 
+    fn encode_trace(events: &MidiTrace, cleanup: &MidiTrace) -> String {
+        let mut encoded = String::new();
+        for (kind, trace) in [("EVENT", events), ("CLEANUP", cleanup)] {
+            for (sample, message) in trace {
+                encoded.push_str(&format!(
+                    "{kind}|{sample}|{:02X} {:02X} {:02X}\n",
+                    message[0], message[1], message[2]
+                ));
+            }
+        }
+        encoded
+    }
+
+    fn assert_saved_configuration(path: &Path) {
+        let mut reader = rack_from(path);
+        assert_eq!(
+            reader.parameter("tm_main", "scale").unwrap(),
+            ParameterValue::Scale(oxurack::Scale::chromatic(0))
+        );
+        assert_eq!(
+            reader.parameter("tm_main", "root").unwrap(),
+            ParameterValue::Int(0)
+        );
+        assert_eq!(
+            reader.parameter("tm_main", "note_min").unwrap(),
+            ParameterValue::Int(0)
+        );
+        assert_eq!(
+            reader.parameter("tm_main", "note_max").unwrap(),
+            ParameterValue::Int(0)
+        );
+        assert_eq!(
+            reader.parameter("tm_main", "write_probability").unwrap(),
+            ParameterValue::Float(0.25)
+        );
+        reader.stop();
+        reader.unload_patch().unwrap();
+        let _ = reader.drain_midi().count();
+    }
+
+    if let Some(saved_path) = env::var_os(MIDI_CHILD_ENV) {
+        let saved_path = std::path::PathBuf::from(saved_path);
+        assert_saved_configuration(&saved_path);
+        let (events, cleanup) = run(&saved_path, 24);
+        assert!(
+            !events.is_empty(),
+            "fresh child must emit a nonempty MIDI trace"
+        );
+        assert!(events.iter().any(|(_, message)| {
+            message[0] & 0xF0 == 0x90 && message[1] == 0 && message[2] > 0
+        }));
+        println!("MIDI_TRACE_BEGIN");
+        print!("{}", encode_trace(&events, &cleanup));
+        println!("MIDI_TRACE_END");
+        return;
+    }
+
     let source = path("source");
     let saved = path("saved");
-    let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
-    patch.modules[0]
-        .parameters
-        .insert("bpm".into(), ParameterValue::Float(1000.0));
-    patch.modules[0]
-        .parameters
-        .insert("ppqn".into(), ParameterValue::Int(30));
-    let machine = patch
-        .modules
-        .iter_mut()
-        .find(|module| module.instance_name == "tm_main")
-        .unwrap();
-    machine.parameters.insert(
-        "scale".into(),
-        ParameterValue::Scale(oxurack::Scale::chromatic(0)),
-    );
-    machine
-        .parameters
-        .insert("note_min".into(), ParameterValue::Int(0));
-    machine
-        .parameters
-        .insert("note_max".into(), ParameterValue::Int(0));
+    let reference = path("independent-reference");
+    let patch = configured_original_patch(0.75);
+    let expected_patch = configured_original_patch(0.25);
     save_patch_to_file(&patch, &source).unwrap();
+    save_patch_to_file(&expected_patch, &reference).unwrap();
 
     let mut live = rack_from(&source);
     let before = live.snapshot_patch().unwrap();
@@ -738,34 +811,99 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
             .get("write_probability"),
         Some(&ParameterValue::Float(0.25))
     );
+    assert_saved_configuration(&saved);
     live.stop();
     live.unload_patch().unwrap();
     let _ = live.drain_midi().count();
 
+    let (expected, expected_cleanup) = run(&reference, 24);
     let (first, first_cleanup) = run(&saved, 24);
     let (replay, replay_cleanup) = run(&saved, 24);
-    assert_eq!(first, replay, "saved public MIDI trace replays exactly");
+    assert!(
+        !expected.is_empty(),
+        "independent reference trace must be nonempty"
+    );
+    assert!(!first.is_empty(), "saved MIDI trace must be nonempty");
+    assert_eq!(
+        first, expected,
+        "saved trace matches the independent original-Patch reference"
+    );
+    assert_eq!(
+        replay, expected,
+        "reloaded saved trace matches the independent reference"
+    );
+    assert_eq!(
+        first_cleanup, expected_cleanup,
+        "saved cleanup matches the exact reference cleanup"
+    );
+    assert_eq!(
+        replay_cleanup, expected_cleanup,
+        "reloaded cleanup matches the exact reference cleanup"
+    );
     assert!(
         first
             .iter()
             .any(|(_, message)| { message[0] & 0xF0 == 0x90 && message[1] == 0 && message[2] > 0 }),
         "MIDI note zero remains a valid note with nonzero velocity"
     );
-    for cleanup in [&first_cleanup, &replay_cleanup] {
+    assert_eq!(
+        first_cleanup
+            .iter()
+            .map(|(_, message)| *message)
+            .collect::<Vec<_>>(),
+        vec![[0xB0, 123, 0], [0xB0, 120, 0]],
+        "terminal cleanup emits the exact all-notes-off and all-sounds-off messages"
+    );
+
+    fn fresh_child_trace(saved: &Path) -> String {
+        let output = Command::new(env::current_exe().expect("test executable path"))
+            .args([
+                "--exact",
+                "facade_note_zero_atomic_configuration_save_replay_and_cleanup",
+                "--nocapture",
+            ])
+            .env(MIDI_CHILD_ENV, saved)
+            .output()
+            .expect("fresh MIDI child should start");
         assert!(
-            cleanup
-                .iter()
-                .any(|(_, message)| *message == [0xB0, 123, 0])
+            output.status.success(),
+            "fresh MIDI child failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
         );
+        let stdout = String::from_utf8(output.stdout).expect("child stdout should be UTF-8");
         assert!(
-            cleanup
-                .iter()
-                .any(|(_, message)| *message == [0xB0, 120, 0])
+            stdout.contains("running 1 test"),
+            "child must select exactly one test: {stdout}"
         );
+        let begin = stdout
+            .find("MIDI_TRACE_BEGIN\n")
+            .expect("trace begin marker");
+        let end = stdout[begin..]
+            .find("MIDI_TRACE_END\n")
+            .expect("trace end marker");
+        stdout[begin + "MIDI_TRACE_BEGIN\n".len()..begin + end].to_owned()
     }
+
+    let expected_process_trace = encode_trace(&expected, &expected_cleanup);
+    let child_one = fresh_child_trace(&saved);
+    let child_two = fresh_child_trace(&saved);
+    assert!(
+        !child_one.is_empty(),
+        "fresh child exposes a nonempty trace"
+    );
+    assert_eq!(
+        child_one, expected_process_trace,
+        "fresh child matches independent reference"
+    );
+    assert_eq!(
+        child_two, expected_process_trace,
+        "second fresh child matches independent reference"
+    );
 
     let _ = std::fs::remove_file(source);
     let _ = std::fs::remove_file(saved);
+    let _ = std::fs::remove_file(reference);
 }
 
 #[test]
@@ -886,6 +1024,10 @@ fn facade_invalid_candidate_preserves_control_and_embedded_root_applies_atomical
     // update. This compares the complete MIDI stream, not just the parameter.
     let continuation_subject = advance_and_drain(&mut subject, 12);
     let continuation_control = advance_and_drain(&mut control, 12);
+    assert!(
+        !continuation_subject.is_empty(),
+        "continuing MIDI window must contain an actual message before comparison"
+    );
     assert_eq!(continuation_subject, continuation_control);
     assert_eq!(subject.sample_time(), control.sample_time());
 

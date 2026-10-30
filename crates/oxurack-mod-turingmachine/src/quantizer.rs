@@ -65,6 +65,7 @@ impl Scale {
     ///
     /// When two candidate notes are equidistant, the lower note is
     /// preferred. The result is clamped to the MIDI range 0–127.
+    /// Inputs above 127 are treated as 127 before searching.
     #[must_use]
     pub fn quantize(&self, raw_note: u8, root: u8) -> u8 {
         let raw_note = raw_note.min(127);
@@ -191,7 +192,8 @@ impl Scale {
 /// Maps raw 8-bit DAC values to scale-quantized MIDI notes and velocities.
 ///
 /// The DAC byte is linearly mapped into a configurable pitch [`range`],
-/// then snapped to the nearest note in the active [`Scale`].
+/// then snapped to the nearest note in the intersection of that range and
+/// the active [`Scale`]. Equidistant notes choose the lower pitch.
 ///
 /// [`range`]: Quantizer::set_range
 #[derive(Debug, Clone, PartialEq)]
@@ -293,17 +295,25 @@ impl Quantizer {
         self.try_configure(self.scale.clone(), self.root, range)
     }
 
-    /// Replaces the active scale.
+    /// Replaces the active scale when the resulting configuration is playable.
+    ///
+    /// An invalid scale is ignored and leaves the current configuration intact.
     pub fn set_scale(&mut self, scale: Scale) {
         let _ = self.try_set_scale(scale);
     }
 
     /// Sets the root note (0 = C, 1 = C#, …, 11 = B), clamped to 0–11.
+    ///
+    /// If the resulting scale and range have no playable note, the update is
+    /// ignored and the current configuration remains intact.
     pub fn set_root(&mut self, root: u8) {
         let _ = self.try_set_root(root);
     }
 
-    /// Sets the MIDI note output range.
+    /// Sets the MIDI note output range when it is valid and playable.
+    ///
+    /// Reversed, above-MIDI, or empty-intersection ranges are ignored and leave
+    /// the current configuration intact.
     pub fn set_range(&mut self, range: RangeInclusive<u8>) {
         let _ = self.try_set_range(range);
     }
@@ -997,6 +1007,23 @@ mod tests {
             assert!((61..=64).contains(&note));
             assert!(q.scale.is_in_scale(note, q.root));
         }
+    }
+
+    #[test]
+    fn quantizer_search_uses_upper_bound_and_prefers_lower_on_its_own_tie() {
+        let upper_out_of_scale = Quantizer::try_new(Scale::major(), 0, 60..=61).unwrap();
+        for dac in 0..=u8::MAX {
+            assert_eq!(
+                upper_out_of_scale.note_from_dac(dac),
+                60,
+                "C-major 60..=61 has only note 60 for dac={dac}"
+            );
+        }
+
+        // This Quantizer search is separate from Scale::quantize: DAC 128
+        // maps to raw 63 in 62..=64, equidistant from valid notes 62 and 64.
+        let tie = Quantizer::try_new(Scale::major(), 0, 62..=64).unwrap();
+        assert_eq!(tie.note_from_dac(128), 62);
     }
 
     #[test]

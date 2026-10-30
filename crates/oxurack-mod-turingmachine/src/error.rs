@@ -29,8 +29,9 @@ pub enum ValidationError {
 
 /// Crate-level error type.
 ///
-/// Only available when the `midi-io` feature is enabled, since the only
-/// fallible operations in this crate are MIDI send calls.
+/// Available when the `midi-io` feature is enabled. This error represents
+/// failures while sending to a MIDI device; configuration validation uses
+/// [`ValidationError`] and remains available in pure builds.
 #[cfg(feature = "midi-io")]
 #[derive(Debug)]
 pub struct Error(midir::SendError);

@@ -123,6 +123,8 @@ impl TuringMachine {
     // -- Parameter setters ----------------------------------------------------
 
     /// Sets the write-knob probability (0.0 = fully random, 1.0 = locked).
+    ///
+    /// Non-finite values are ignored and leave the prior probability intact.
     pub fn set_write(&mut self, probability: f32) {
         let _ = self.try_set_write(probability);
     }
@@ -138,6 +140,8 @@ impl TuringMachine {
     }
 
     /// Adds an offset to the current write probability (result is clamped).
+    ///
+    /// A non-finite offset is ignored and leaves the prior probability intact.
     pub fn modulate_write(&mut self, offset: f32) {
         let _ = self.try_modulate_write(offset);
     }
@@ -160,7 +164,9 @@ impl TuringMachine {
         self.length.set_length(len);
     }
 
-    /// Replaces the main quantizer's scale.
+    /// Replaces the main quantizer's scale when the resulting configuration is playable.
+    ///
+    /// An invalid scale is ignored and leaves the current configuration intact.
     pub fn set_scale(&mut self, scale: Scale) {
         let _ = self.try_set_scale(scale);
     }
@@ -173,7 +179,8 @@ impl TuringMachine {
         self.quantizer.try_set_scale(scale)
     }
 
-    /// Sets the main quantizer's root note (0 = C, …, 11 = B).
+    /// Sets the main quantizer's root note (0 = C, …, 11 = B), clamped to
+    /// 0–11. An update that leaves no scale note in the current range is ignored.
     pub fn set_root(&mut self, root: u8) {
         let _ = self.try_set_root(root);
     }
@@ -186,7 +193,9 @@ impl TuringMachine {
         self.quantizer.try_set_root(root)
     }
 
-    /// Sets the main quantizer's MIDI note output range.
+    /// Sets the main quantizer's MIDI note output range when it is valid and playable.
+    ///
+    /// An invalid range is ignored and leaves the current configuration intact.
     pub fn set_note_range(&mut self, range: RangeInclusive<u8>) {
         let _ = self.try_set_note_range(range);
     }
@@ -212,7 +221,9 @@ impl TuringMachine {
         self.quantizer.try_configure(scale, root, range)
     }
 
-    /// Replaces the scale-output quantizer's scale.
+    /// Replaces the scale-output quantizer's scale when the resulting configuration is playable.
+    ///
+    /// An invalid scale is ignored and leaves the current configuration intact.
     pub fn set_scale_output_scale(&mut self, scale: Scale) {
         let _ = self.try_set_scale_output_scale(scale);
     }
@@ -225,7 +236,8 @@ impl TuringMachine {
         self.scale_quantizer.try_set_scale(scale)
     }
 
-    /// Sets the scale-output quantizer's root note (0 = C, …, 11 = B).
+    /// Sets the scale-output quantizer's root note (0 = C, …, 11 = B), clamped
+    /// to 0–11. An update that leaves no scale note in its range is ignored.
     pub fn set_scale_output_root(&mut self, root: u8) {
         let _ = self.try_set_scale_output_root(root);
     }

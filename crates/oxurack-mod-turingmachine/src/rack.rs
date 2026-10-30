@@ -2138,56 +2138,101 @@ mod tests {
 
     #[test]
     fn non_finite_held_cv_preserves_prior_modulation_and_still_handles_clock_edge() {
-        let (mut subject, subject_entity) =
-            app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
-        let (mut control, control_entity) =
-            app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
-        subject.update();
-        control.update();
-        let subject_modulation = module_input(&subject, subject_entity, "write_modulation");
-        let control_modulation = module_input(&control, control_entity, "write_modulation");
-        set_input(
-            &mut subject,
-            subject_entity,
-            subject_modulation,
-            Value::Bipolar(0.25),
-        );
-        set_input(
-            &mut control,
-            control_entity,
-            control_modulation,
-            Value::Bipolar(0.25),
-        );
-        subject.update();
-        control.update();
-        let subject_clock = module_input(&subject, subject_entity, "clock");
-        set_input(
-            &mut subject,
-            subject_entity,
-            subject_modulation,
-            Value::Bipolar(f32::NAN),
-        );
-        set_input(
-            &mut subject,
-            subject_entity,
-            subject_clock,
-            Value::Gate(true),
-        );
-        let control_clock = module_input(&control, control_entity, "clock");
-        set_input(
-            &mut control,
-            control_entity,
-            control_clock,
-            Value::Gate(true),
-        );
-        subject.update();
-        control.update();
-        let mut observed = deep_observation(subject.world(), subject_entity);
-        let expected = deep_observation(control.world(), control_entity);
-        observed.inputs = expected.inputs.clone(); // the CV intentionally differs (NaN versus held 0.25)
-        assert_eq!(observed, expected);
-        assert_eq!(observed.step_count, 1);
-        assert_eq!(observed.write_modulation, 0.25);
+        for invalid_cv in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let (mut subject, subject_entity) =
+                app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
+            let (mut control, control_entity) =
+                app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
+            subject.update();
+            control.update();
+            let subject_modulation = module_input(&subject, subject_entity, "write_modulation");
+            let control_modulation = module_input(&control, control_entity, "write_modulation");
+            set_input(
+                &mut subject,
+                subject_entity,
+                subject_modulation,
+                Value::Bipolar(0.25),
+            );
+            set_input(
+                &mut control,
+                control_entity,
+                control_modulation,
+                Value::Bipolar(0.25),
+            );
+            subject.update();
+            control.update();
+
+            let subject_clock = module_input(&subject, subject_entity, "clock");
+            let control_clock = module_input(&control, control_entity, "clock");
+            set_input(
+                &mut subject,
+                subject_entity,
+                subject_modulation,
+                Value::Bipolar(invalid_cv),
+            );
+            set_input(
+                &mut subject,
+                subject_entity,
+                subject_clock,
+                Value::Gate(true),
+            );
+            set_input(
+                &mut control,
+                control_entity,
+                control_clock,
+                Value::Gate(true),
+            );
+            subject.update();
+            control.update();
+
+            let mut observed = deep_observation(subject.world(), subject_entity);
+            let expected = deep_observation(control.world(), control_entity);
+            let held_input = observed
+                .inputs
+                .iter_mut()
+                .find(|(name, _)| name == "write_modulation")
+                .expect("write modulation input should be observed");
+            match held_input.1 {
+                Value::Bipolar(value) if invalid_cv.is_nan() => assert!(value.is_nan()),
+                value => assert_eq!(value, Value::Bipolar(invalid_cv)),
+            }
+            held_input.1 = Value::Bipolar(0.25);
+            assert_eq!(observed, expected, "held CV after {invalid_cv:?}");
+            assert_eq!(observed.step_count, 1);
+            assert_eq!(observed.write_modulation, 0.25);
+
+            // A later finite sample replaces the held value. Lowering and
+            // raising the clock again proves that the invalid sample neither
+            // lost nor invented an edge.
+            for (app, entity, modulation, clock) in [
+                (
+                    &mut subject,
+                    subject_entity,
+                    subject_modulation,
+                    subject_clock,
+                ),
+                (
+                    &mut control,
+                    control_entity,
+                    control_modulation,
+                    control_clock,
+                ),
+            ] {
+                set_input(app, entity, modulation, Value::Bipolar(-0.25));
+                set_input(app, entity, clock, Value::Gate(false));
+                app.update();
+                set_input(app, entity, clock, Value::Gate(true));
+                app.update();
+            }
+
+            let recovered = deep_observation(subject.world(), subject_entity);
+            let recovery_control = deep_observation(control.world(), control_entity);
+            assert_eq!(recovered, recovery_control);
+            assert_eq!(recovered.write_modulation, -0.25);
+            assert_eq!(recovered.write_probability, 0.25);
+            assert_eq!(recovered.step_count, 2);
+            assert!(recovered.write_probability.is_finite());
+        }
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! Models four chained CD4015 4-bit shift registers (16 bits total)
+//! Models two dual-four-bit CD4015 packages (16 bits total)
 //! for a MIDI Turing Machine.
 //!
 //! Bit layout:
@@ -14,7 +14,7 @@ use rand::{Rng, RngExt};
 
 use crate::ValidationError;
 
-/// A 16-bit shift register modelling four chained CD4015 ICs.
+/// A 16-bit shift register modelling two dual-four-bit CD4015 packages.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShiftRegister {
     bits: u16,
@@ -42,6 +42,9 @@ impl ShiftRegister {
     }
 
     /// Returns the feedback bit — the bit at position `length - 1`.
+    ///
+    /// An invalid tap greater than 16 returns `false`; use
+    /// [`try_feedback_bit`](Self::try_feedback_bit) to receive the validation error.
     #[must_use]
     pub fn feedback_bit(&self, length: NonZeroUsize) -> bool {
         self.try_feedback_bit(length).unwrap_or(false)
@@ -68,6 +71,8 @@ impl ShiftRegister {
     /// bits `[length-1, length-2, …, length-8]`.  When `length < 8`
     /// the lower bits come from below the loop window, matching the
     /// hardware behaviour.
+    /// An invalid tap greater than 16 returns zero; use
+    /// [`try_dac_byte`](Self::try_dac_byte) to receive the validation error.
     #[must_use]
     pub fn dac_byte(&self, length: NonZeroUsize) -> u8 {
         self.try_dac_byte(length).unwrap_or(0)
@@ -86,7 +91,9 @@ impl ShiftRegister {
     }
 
     /// Returns the MSB (bit 7) of [`dac_byte`](Self::dac_byte), which
-    /// drives the pulse output on the hardware.
+    /// drives the pulse output on the hardware. An invalid tap greater than
+    /// 16 returns `false`; use [`try_pulse_bit`](Self::try_pulse_bit) to
+    /// receive the validation error.
     #[must_use]
     pub fn pulse_bit(&self, length: NonZeroUsize) -> bool {
         self.try_pulse_bit(length).unwrap_or(false)
