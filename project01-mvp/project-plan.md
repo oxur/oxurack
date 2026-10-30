@@ -10,6 +10,20 @@
 | source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `4e450c06fe8af9813884ce05f74beb334ab6b310` follows accepted live controls `e582aed`; two Slice02 rows accepted, slice not accepted or integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
+## Current execution override — 2026-10-29
+
+Duncan selected **Autonomous Mode / Two-Contributor Workflow**, framework3.0.1,
+for **Arc07/Slice02 only**, with CDC `gpt-6.1-sol`/high and CC `gpt-6-luna`/high.
+The [canonical slice preflight](arc07-live-interface/slice02-session-observation/slice-plan.md#autonomous-mode-authorization--2026-10-29)
+records approval, source/ownership, active verification convention and endpoint.
+Correction02 is already committed at095494e/CC planning6f6af1f; CDC independently
+reviews next. Two SO rows retain acceptance at4e450c0; three remain open;2/5
+corrections executed. **Pause after Slice02 closure/retrospective, before Slice05**;
+new TM hardware/software audit integration awaits Duncan's next planning decision.
+No automatic next-slice advancement, main merge/push or endpoint operation.
+The dated older current-direction/roadmap text below retains its scope/history;
+this override supersedes only workflow, current handoff and advancement endpoint.
+
 ## Current direction — v3.53, 2026-10-15
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,

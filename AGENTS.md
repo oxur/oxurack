@@ -1,5 +1,19 @@
 # Planning worktree
 
+## Active Operator override — 2026-10-29
+
+For Arc07/Slice02 only, Duncan selected **Autonomous Mode / Two Contributors**
+under collaboration-framework3.0.1: CDC `gpt-6.1-sol`/high, CC `gpt-6-luna`/high.
+The canonical preflight in `project01-mvp/arc07-live-interface/slice02-session-observation/slice-plan.md`
+records exact source/ownership, review convention and approval. Correction02 at
+095494e/6f6af1f awaits CDC review; two rows accepted, three open,2/5 corrections
+executed. Use new `cdc-verification.md` for current review; preserve historical CRC
+records/prompts without relabeling. Authorized direct contributor handoffs replace
+human relay within this scope. **Stop after Slice02 closure and retrospective;
+do not open Slice05 or integrate new TM audits.** Preserve the untracked audit
+folder. This dated override supersedes contrary historical workflow/advancement
+instructions below; scope, acceptance and review quality remain unchanged.
+
 Planning lives on branch `planning`, worktree `.worktrees/planning`, under
 `project01-mvp/`, per the Operator's 2026-09-17 migration request. This branch
 uses filtered documentation ancestry to preserve history instead of a blank

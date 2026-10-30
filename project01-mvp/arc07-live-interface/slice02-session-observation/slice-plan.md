@@ -10,6 +10,74 @@ Initial source base
 planning intake42b00f5c6adf2317a94fbbf18e0ef56919fc06a5. Slice01's five LC rows remain
 accepted at that source. Two SO rows accepted; no slice/arc acceptance.
 
+## Autonomous Mode authorization — 2026-10-29
+
+Duncan explicitly selected framework **3.0.1**, **Two-Contributor Workflow** and
+**Autonomous Mode** (including Expedited Mode) for finishing Arc07/Slice02 only.
+**Stop after Slice02 acceptance/closing follow-through and its CDC retrospective;
+do not open or implement Slice05 or another slice.** New Turing Machine hardware/
+software alignment audits will inform a later Operator-directed planning decision;
+the existing untracked audit directory is protected, not part of this assignment.
+This narrower endpoint overrides automatic slice/arc advancement. It does not
+change any SO criterion, architectural contract, historical receipt or review gate.
+
+| Responsibility / context | Explicit Operator model/settings selection | Authority |
+| --- | --- | --- |
+| CDC — assigned fresh contributor context | OpenAI/Codex contributor tool, `gpt-6.1-sol`, reasoning `high`; requested by Duncan in this turn, no fallback authorized | Own design continuity, independent review of CC's existing candidate, any bounded in-scope correction prompts, planning/ledger updates, acceptance and retrospective. |
+| CC — assigned when a source repair is needed | OpenAI/Codex contributor tool, `gpt-6-luna`, reasoning `high`; requested by Duncan in this turn, no fallback authorized | Implement an issued correction, self-review/test and return proposed evidence. Cannot accept own work. |
+
+Sofie in the parent chat manages dispatch/status and the endpoint; she is not a
+third design/review contributor. Requested tool configuration is recorded here;
+unreported backend identity is unknown. Preserve the prior actual CC authorship
+of correction02; do not attribute that historical implementation to a new agent.
+Available contributor-tool model/effort choices support both explicit selections.
+Carry this approval through this scope without re-asking; unavailable settings or
+out-of-scope model changes return to Duncan rather than silent substitution.
+
+Preflight source: `.worktrees/codex-oxurack-module-behavior-installation`, branch
+`codex/oxurack-module-behavior-installation`, clean at
+`095494e54f6bb7b62e40563c8abb681f6515bce7` (correction02), parent4e450c0.
+Planning: `.worktrees/planning`, branch `planning`, intake
+`6f6af1fc5acd0b5111a55c4841279638feebf0b8`; only pre-existing untracked
+`project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/` is outside ownership.
+Protected main is clean at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`.
+Recheck these facts after handoff/recovery; preserve all other-owner outputs.
+
+Current preserved assignment is `cc-prompt-iteration02.md`, SHA256
+`77a6f9e9e7ee3c5e5ddb3ad1975118a79b997928a435ee49294db1123b7ffa7e`.
+Two corrections executed of five; SO-01/SO-02 accepted only at4e450c0/2026-10-15,
+SO-03–SO-05 open pending independent review of095494e. Retain prior failed attempts,
+intake-order deviations and applicable independently reproduced evidence with its
+original revision/date. Receiving CDC acknowledges scope/ownership before review.
+Historical directives/prompts remain immutable. Applicable contracts: directive14
+D1–D3, current slice/ledger, issued correction02, prior `crc-verification.md`.
+
+New two-contributor review goes in `cdc-verification.md`, linked to preserved
+`crc-verification.md`; its dated verdict becomes current, without rewriting or
+renaming earlier CRC evidence. CDC loads current framework/domain/local guidance,
+inspects actual two-file diff and reproduces required evidence/native gates,
+using explicit retention rationale for unaffected checks. If repair is necessary,
+author a numbered preserved prompt under guide07; CC executes, CDC independently
+reviews. Reviewers do not repair product code and then self-accept it.
+
+Mutation/index ownership: parent owns this preflight edit/commit, then hands the
+planning worktree to CDC. CDC performs review with the source held stable/read-only.
+CC alone owns source/index mutations during an assigned repair; source ownership
+and any CC planning-record write interval transfer explicitly, never overlap CDC
+planning edits/tests with CC mutation. No separate worktree is needed for this
+serial ownership. Local scoped commits authorized; no main merge, push, PR,
+publishing, deployment, notification or MIDI endpoint connection. Local native
+checks/known unchanged host-access MIDI test retries are authorized; preserve
+restricted failures. No automatic remote pipeline is triggered by local commits.
+
+Existing ledger/acceptance/Operator gates and iteration budget persist. Stop and
+ask Duncan if architecture, scope, acceptance or new audit integration becomes
+necessary, a model choice cannot be applied, or the five-correction budget runs
+out. No new investigation, dependency, release or full-arc acceptance is assigned.
+CDC finishes the slice bubble-up, updates current parent/status links and writes
+`cdc-retrospective.md` when analysis occurs, then returns evidence/commits and
+pauses. Arc07/project acceptance remains open; Slice05 is held by Duncan's request.
+
 ## Current review and correction02 — 2026-10-15
 
 CRC independently reviewed4e450c0/4209ecb. SO-01/SO-02 accepted: all five original
