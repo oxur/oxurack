@@ -1,11 +1,10 @@
 # Live interface
 
-Status: active — v2.8, 2026-10-29. Slice01 CRC-accepted at e582aed;
-Slice02 SO-01/SO-02 accepted at4e450c0; three SO rows and both arc rows open.
-Correction02 committed at095494e for assigned CDC review under the Slice02-only
-2026-10-29 two-contributor override; two corrections executed of five.
-Duncan requested Arc14 after02 acceptance and before05. The current executable
-plan below governs; reconstructed outlines and dated handoffs remain history.
+Status: active — v2.9, 2026-10-29. Slice01 CRC-accepted e582aed;
+Slice02 all5 SO rows CDC-accepted095494e with closeout e9a1fe9. Both arc rows
+remain open. Directive15 acknowledged; authorized Arc14 interrupts before05.
+The Slice02-only pause completed; whole-Arc14 authorization now applies there.
+No Arc07/05 execution is authorized. Prior dated handoffs remain history.
 
 ## Capability and dependencies
 
@@ -60,7 +59,7 @@ bounded queued load/save and synchronous command results, so that feature is not
 deferred here. Original Arc05 rows remain deferred until their full successor
 walk is supported. This routing is design, not acceptance of transport behavior.
 
-## Current executable plan — v2.8, 2026-10-29
+## Prior executable-plan intake — v2.8, 2026-10-29 (superseded status)
 
 **Active.** [Directive15](../cdc-directive15.md) records Duncan's 2026-10-29
 insertion: finish02 under its existing review, deliver
@@ -297,3 +296,11 @@ Version history: **v2.7 —2026-10-15**, CRC correction01 review at4e450c0 accep
 two Slice02 rows; issue two-file correction02 for three remaining rows. Retain
 prior evidence/intake limitations and all approved increments/order; no arc close,
 new investigation or successor authoring.
+
+## Current receipt — v2.9, 2026-10-29
+
+All5 Slice02 rows independently accepted at095494e/e9a1fe9; see its active
+[CDC verification](slice02-session-observation/cdc-verification.md). Both arc rows
+remain open. Directive15 is acknowledged by the receiving CDC; whole Arc14 is
+now explicitly authorized before05. Its compatibility/downstream reconciliation
+must precede resumption; directive14 feature scope and future Operator gates stay.

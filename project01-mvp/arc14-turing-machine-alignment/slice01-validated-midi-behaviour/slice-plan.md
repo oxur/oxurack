@@ -1,0 +1,100 @@
+# Arc14 Slice01 — validated MIDI behaviour
+
+Version1.0, 2026-10-29. Status: open; CC implementation next. Two-Contributor
+Autonomous/Expedited Mode, framework3.0.1; CDC owns design/review, CC implements.
+Current assignment: `cc-prompt.md`; initial pass,0/5 corrections executed.
+Source base:095494e54f6bb7b62e40563c8abb681f6515bce7 on the existing
+`codex/oxurack-module-behavior-installation` branch. Planning entry:e248ad5.
+Arc07/02 accepted at095494e/e9a1fe9; no main integration is implied.
+
+## Outcome and scope
+
+The existing standalone/rack instrument produces notes within both the selected
+scale and valid MIDI range, including note zero; rejects invalid configuration
+without losing the previous performance; and its direct MIDI wrapper releases
+on the original channel and retains failed cleanup for retry. Ship checked APIs,
+real production-wrapper example, docs and actual rack tests in this increment.
+
+Own TM-08–TM-14 and the affected TM-18 documentation/example work. TM-18 remains
+open at arc scale until the later corrected core/expanders documentation is also
+reconciled. Other findings retain their planned owners; no new probability law,
+RNG, length inventory, DAC/pulse/expander meaning, checkpoint or patch schema is
+changed here. Pure default use and optional rack/MIDI dependencies remain.
+
+## Resolved design and compatibility
+
+The full binding implementation recipe is in the initial prompt. Add typed
+checked methods while keeping existing signatures and valid finite behaviour.
+Legacy invalid configuration setters leave state unchanged; non-finite legacy
+WriteKnob construction uses documented default0.5. Checked APIs report errors.
+Finite historical probability/root clamping stays. Legacy invalid tap reads are
+explicitly false/zero, never invalid shifts; checked reads reject lengths>16.
+Scale::quantize normalizes raw input to127 before searching. Quantizer choices
+come only from the scale/range intersection; ties choose the lower note; an empty
+intersection is a typed rejection before mutation. Joint scale/root/range edits
+must validate and commit together, including spawn candidates with an embedded
+scale root and an explicit overriding root. No intermediate invalid update.
+
+The MIDI wrapper retains source-compatible concrete construction through a
+defaulted sender type, and stores active(channel,note). Clear only after successful
+Note Off. A failed Note On leaves no newly active note; a later CC failure keeps
+its successfully started note available for cleanup. Engine advance before a
+send failure remains the existing policy; no rollback or retry of musical time.
+
+## Verification and records
+
+[Ledger](ledger.md) has nine open V rows. CDC reproduced the seven assigned
+findings on the exact baseline using a temporary copy of the existing audit
+probes; actual values/commands and the lockfile-only applicability difference
+are recorded there. Tests must use real public production paths, scale/range
+and zero boundaries, all public non-finite inputs, oversized taps, production
+recording/failing sender and public rack save/continuation/fresh replay/cleanup.
+The prompt names every mandatory native/feature/host gate; no gate is waived.
+Preserve failed/retried commands and original musical receipts at their identity.
+
+Planning writes during CC execution are only this slice's ledger execution notes,
+closing-report.md, and slice-plan.md execution note; no parent writes or acceptance.
+CDC transfers W ownership for that exact interval and otherwise makes no planning
+edits while CC owns it. Source stays stable during CDC review. No source repair by
+CDC. Artifacts:none expected beyond canonical records and named shipped example/
+tests/docs; necessary support only under this slice's artifacts/ with its concrete
+use recorded. Original audit inputs are read-only and remain untracked.
+
+## Author readiness — CDC2026-10-29
+
+1. Source-grounded: inspected actual quantizer/probability/register/wrapper and
+   engine production, adapter candidate/validation/application, existing boundary
+   tests, facade/MIDI sink helpers and README. Existing probes reproduced all7
+   findings at095494e. All14 audited source/test hashes match; lock differs only
+   by the already accepted facade ron edge. No new inquiry is commissioned.
+2. Design-complete: typed empty-range rejection, raw-note normalization, legacy
+   compatibility policy, complete candidate ordering, failed-send state and sole
+   owner are resolved here/prompt. Future musical/version/RNG choices stay held
+   before02 and do not block these existing-contract bug repairs.
+3. Guidance-applied: EH-01/04 MUST typed recoverable errors; EH-03 and TD-02/03
+   SHOULD enforce private validated state; API-02/04 SHOULD borrowed message/sender
+   boundary; TD-07 SHOULD extensible validation error. CLI-27 MUST diagnostics
+   separate from data. Existing inclusive range signatures intentionally remain.
+4. Executable: two-stage validation/commit recipe, generic sender shape and exact
+   public/facade fixtures/tests are specified; code sketches are uncompiled and
+   not presented as drop-in patches. No new runtime or device resource is needed.
+5. Falsifiable:61..64/C-major must yield62, zero-only yields0, empty/reversed/above
+   MIDI candidates reject atomically; original-channel0x80 and successful cleanup
+   retry reject the reproduced0x81/lost-state behaviours. Full nonempty musical
+   continuation and fresh replay are checked independently of setter success.
+6. Coherent/portable: one usable MIDI-validation increment, bounded reading packet
+   estimated45–65k tokens plus implementation/recovery headroom. Exact controls,
+   examples, evidence return, explicit-path commits and Operator endpoints agree.
+   If actual context cannot fit, report it; do not skim/drop a required contract.
+
+## Assignment history and exit
+
+| Date | Assignment | Predecessor / reason | Status |
+| --- | --- | --- | --- |
+|2026-10-29|cc-prompt.md|Accepted095494e; Arc14/01 and TM-08–14|Issued initial implementation;0 corrections executed|
+
+CC returns a committed candidate and separate exact-path planning evidence. CDC
+reviews all nine rows independently before acceptance, bubbles up and writes the
+retrospective. Arc14 then proceeds only through its approved sequence and actual
+review gates. No merge/push/PR/deploy/endpoint or Arc07/05 execution. A14-05's
+corrected Operator musical witness and A14-06 fresh composition remain separate.

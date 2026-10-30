@@ -131,3 +131,10 @@ original revision/contract. Prior playback is not corrected-model acceptance.
 No new project criterion or release-scope reduction is introduced. Resume05 only
 after Arc14 composition/CDC acceptance and downstream reconciliation; verify
 changed replay/musical expectations against that accepted result.
+
+## Current child/assignment reconciliation — 2026-10-29
+
+Arc07/02 all5 SO rows accepted095494e/e9a1fe9. Arc14/01 initial prompt issued;
+all18 findings and6 composition rows open. Directive15 acknowledged. P-07 and
+prior arc acceptances retain original evidence; P-01–P-06 stay open. Whole Arc14
+authorization supersedes prior Slice02-only pause, without main integration.

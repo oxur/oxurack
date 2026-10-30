@@ -1,7 +1,9 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.1 — 2026-10-29. Status: **active, preparing Slice01 on accepted095494e;
-precedes Arc07/Slice05**. Detailed implementation prompts remain to be authored.
+Version 1.2 — 2026-10-29. Status: **active, Slice01 issued on accepted095494e;
+precedes Arc07/Slice05**. Current assignment: [validated MIDI behaviour](slice01-validated-midi-behaviour/cc-prompt.md).
+The staffing paragraph below is the preserved initial planning snapshot, superseded
+by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
 2026-10-28 audit discussion. Three-Contributor Workflow / Expedited Mode remain
 selected: Sofie/CDC owns architecture and the first slice; CRC independently
@@ -309,3 +311,16 @@ closed and reopened. Main integration and release remain separately attributed.
   Two-Contributor Autonomous setup. Record accepted Slice02 entry, stable ownership,
   role/configuration continuity, whole-arc endpoint and independent composition/
   Operator witness gates. All18 findings and6 composition criteria remain open.
+
+## CDC receipt and first delivery — 2026-10-29
+
+CDC acknowledges directive15 against independently accepted Arc07/02 source
+095494e54f6bb7b62e40563c8abb681f6515bce7 and planning closeout e9a1fe9.
+The active [CDC review](../arc07-live-interface/slice02-session-observation/cdc-verification.md)
+and retrospective remain authoritative; issued directive/prompts and prior CRC
+evidence are preserved. Shared project/status headers now record that outcome.
+The first [slice plan](slice01-validated-midi-behaviour/slice-plan.md), nine-row
+ledger and immutable initial prompt cover TM-08–14 and affected TM-18 only.
+CDC reproduced all seven defects at095494e using the existing audit probes;
+no implementation acceptance is claimed. All18 findings and6 arc rows stay open.
+Version1.2 records this actual receipt/assignment without changing arc criteria.

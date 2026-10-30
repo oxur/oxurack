@@ -55,3 +55,9 @@ now has a detailed initial [CC prompt](slice02-session-observation/cc-prompt.md)
 and five open SO rows. No source implementation or acceptance claimed by authoring.
 A-07-01/A-07-02 remain open. Persistent notes/history05 and real completion06 follow02
 with their explicit probes, then retained controller/config03 and external transport04.
+
+## Current child/assignment reconciliation — 2026-10-29
+
+All5 Slice02 SO rows are CDC-done at095494e/e9a1fe9; current child review is
+[slice02 CDC verification](slice02-session-observation/cdc-verification.md).
+Both A-07 rows remain open. Directive15 acknowledged; Arc14 now executes before05.
