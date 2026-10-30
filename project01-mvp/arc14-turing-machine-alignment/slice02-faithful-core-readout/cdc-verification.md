@@ -1,5 +1,97 @@
 # Slice02 independent CDC verification
 
+**Current review03,2026-10-30:8done/2open; correction03 required.** Author
+`/root/cdc_slice02`, requested gpt-6.1-sol/high; actual backend beyond configuration
+unknown. Same authorized Two-Contributor setup, no CRC. Prior review02/01 below
+are historical; only this section is current. No slice closure/03delivery yet.
+
+Stable S04995bf453bed72f66d1627502d7442824d207a9, parent1f5aae1;
+CC planning13505ae05f07e05af69d28083744fd9661bc5fa4. Explicit complete ownership
+return before review. S/main clean; maincd3119ca7ca3884d4a6705904cb1dc42f9d87bad.
+W tracked/index clean before CDC edits, protected audit only untracked. Correction02
+immutable166line SHAb47ac86efeae9cca0c8d4dae9da964cf7605acfe5d681543a1d8e8e732d75b6b.
+2/5 executed; next3/5, no reset. All six authorized source diffs read completely in
+bounded chunks (rack370lines,facade366; engine/lifecycle/docs complete), three
+changed W records/readback/append inspected. No CDC source repair.
+
+## Current ten-row walk
+
+|Row|Independent verdict|
+|---|---|
+|C01|done47b8f9c/2026-10-30 retained; register/fixedreaders/seed/length/deps unchanged.|
+|C02|done04995bf/2026-10-30; actual public word0/2 q1→1/4 versus old0/5, actual switch script5/11/23/46/93/186, unchanged endpoint and frozen stream evidence; full suites pass.|
+|C03|done04995bf/2026-10-30; physical selector/aliases retained and docs now0..7/oldposition6-length10/explicit8or12/positionpriority.|
+|C04|OPEN. Negativeoverride cf04/9e08 now discriminates and finite tuple/recovery/clamp/threshold/getters pass. Invalid changeCV is tested only after prior0; clearing that held value to0 would pass. Required nonzero simultaneous3CV invalid tuple is applied only after invalids are replaced. Complete that precise hold oracle, retain useful existing cases.|
+|C05|done1f5aae1/2026-10-30 retained; timing/phase/pending/sink code+inputs unchanged.|
+|C06|done04995bf/2026-10-30; actual spawn missingmarker/q+p noorphans; six actual stopped/drained facade candidate errors, full snapshot/info/Scope/time/cursor/noMIDI preservation;1000nonemptycontrol replay and4real manual migration/getter/snapshot metadata cases.|
+|C07|done1f5aae1/2026-10-30 retained; exact mapping/runtime/deps unchanged; current six mixed-length actualarchitectures/1536rows independently rerun as additional current evidence.|
+|C08|done04995bf/2026-10-30; exact376/501 onset/off/newon and600NoteOff60/CC123/CC120, plus existing full1000/2000/10k Scope/MIDI/originalPatch/negative/control preservation.|
+|C09|done04995bf/2026-10-30; corrected typed RON/public migration/softwarepair table, plainfixture/CV-effective distinction and replay envelope; executable finite/live examples verified below.|
+|C10|OPEN. Native and ownership/gates/inventory/bubbleup largely verified; correction02 erratum again emits same malformed63char correction01SHA and claims64, actual host36summaries misreported612. Derive/check final emitted receipts against bytes/logs. No unsupported endpoint claim newly inferred.|
+
+## Fresh native and usable workflow evidence at04995bf
+
+One-off `/tmp/oxurack-arc14-cdc02-gates.py` run with exact04995bf guard, clean
+source before/after. Current independent log home:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc02-20261030-crdm9y21/`.
+Full argv/exits/results.json and individual logs retained temporarily. TM130pure/
+154rack/139MIDI/130serde/163allfeatures-alltargets; core468;graph69;facadealltargets
+243default/241no-default; both examplebuilds,make lint,separate strictfourpkg
+Clippy,warning-denyingfourpkgdocs,tree,diff exit0. Restrictedmake exit2 RT146/4
+CoreMIDIinit/3ignored; identical authorizedhostmake exit0,36anchoredsummaries
+1104pass/0fail/3ignored,RT150/0/3. Existing unused_mut/block0.1.6 notices remain.
+Actual full command matrix inspected, not a success inferred from orchestrator exit.
+
+Six64step actualnativearm64/Rosettax86 scenarios q0L2/L16,q.5L8,q1L12,force0L8,
+force1L16 each129CSVlines byteequal. Independent fixedwidth primary/circuit/MIDI
+oracle matches1536data rows including gate; temporary oracle now explicitly guards
+its first9seed42words against frozen constants before checking product rows.
+Twoinstructionarchitectures/onephysicalhost, not32bit/fullLFOcrosshost proof.
+Finite2000MIDI15rows SHAa92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe;
+10000LFO78rows SHA0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8.
+
+Current noendpointlive first script raced initialowner setup: play/pause were both
+queued before workerready, sample0/emptyMIDI. Assertion failed and original outputs
+remain in loghome; no gate credited. Bounded retry waits for actual initialowner
+ready line (20smax), then play1.0s/fresh.8s; exactargv/stdin/delays and outputs under
+live-ready-retry/. Actual first519samples/12generatedrows, fresh406samples/10rows,
+nonempty rawScope, bothsent0; freshstatus/samplezero and configuredq1/ForceOne/
+mk2-v1 saved. No endpointflags or action. Wallclock samples are observations, not
+replay-count promises. Prefix actualraw/MIDI agrees existing versioned expectation.
+
+## Retention, remaining correction and bubble-up
+
+Production pre-test source equality verified after stripping only comments/blank
+lines: engine SHA59028630334a4aafbfef017dfb19094b6deca17ef8d690c99fa0254588ca5c37;
+rack SHA977d510336a603338fc99b3229e8aafd2413ae1a53020f24fa4166f21813dc2d
+matches1f5. Otherchangedfiles are docs/integrationtests only, no deps/fixtures/CSV.
+Retain C01/05/07 actualearlier revisions/date; five new rows accepted04995bf with
+fresh complete native+behavior checks. No reattribution or weakening of all10rows.
+
+Actual shasum of immutable correction01 is
+4590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3;
+new CC closing/ledger/artifact errata still omitc after533bd. Actual CC finalhost
+log has36summaries/1104/0/3 (1333loglines), not612summaries. Preserve mistakes as
+history and change method to computed digest/count plus emitted-record equality.
+C04 correction explicitly keeps nonzero+.5/+.5/+.75 during invalids: clearwrite
+wouldq.75, clearchangeq0, clearoverrideNormal; directheld/effective assertions reject
+allthree. Author previous combined recipe permitted confusing separate phases;
+new full tuple/twoedge specimen removes that ambiguity. No new runtime defect or
+architecture/Operator decision. Source repair only existing Luna/high CC.
+
+Supporting artifact is exactly existing artifacts/implementation-validation-
+2026-10-30.md; source/canonicaldocs evidence, originalaudit governingreadinput,
+/tmp receipts temporary. Named CC bubbleup truthfully leaves03/04expanders/replay/
+serde/full18IDwalk/composition/Duncanwitness pending. No arc scope or sequence
+amendment warranted by these two narrow remaining obligations; all6arc/11remaining
+findings unchanged pending full childclose. Correction03 next immutableassignment;
+CDC ownsW until dispatch; stop03delivery until thisslice accepted.
+
+---
+
+## Historical review02 — superseded by current review03 above
+
+
 **Current review02,2026-10-30:3done/7open, correction02 required.** Author
 `/root/cdc_slice02`, requested OpenAI/Codexgpt-6.1-sol/high, actual backend beyond
 configuration unknown. Same authorized Two-Contributor setup; no CRC role.

@@ -1,10 +1,10 @@
 # Arc14 Slice02 — faithful core and main readout
 
-Version1.2,2026-10-30. Status: correction02 issued;C-01/05/07done,other7open.1/5 corrections executed; next execution is2/5.
+Version1.3,2026-10-30. Status: correction03 issued;8done/2open (C04/C10).2/5 corrections executed; next execution is3/5.
 Source input1210b64870ff2b314fee7b41b8c41ede568d8804 (accepted01), planningc64788d.
 Whole-arc authoritye248ad5; framework3.0.1 Two-Contributor Autonomous/Expedited Mode.
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements; unknown actual
-backend identities remain unknown. Current assignment cc-prompt-iteration02.md; initial cc-prompt.md immutable historical contract. No main merge,
+backend identities remain unknown. Current assignment cc-prompt-iteration03.md; initial cc-prompt.md immutable historical contract. No main merge,
 push/PR/deploy/endpoint or Arc07/05. Main cd3119c clean/protected.
 
 ## Outcome and scope
@@ -193,3 +193,28 @@ gates remain. Parent read-only; CDC owns W until explicit repair dispatch.
 | Date | Assignment | Input/reason | Status |
 | --- | --- | --- | --- |
 |2026-10-30|cc-prompt-iteration02.md|1f5aae1 review02; discriminating heldCV/publicboundary/exactNoteOff/docs/receipt fixes|Issued;2nd correction execution pending|
+
+## Correction03 author readiness —2026-10-30
+
+Full sixpath04995bf diff/current closeout/validation append/intake inspected; fresh
+full native/host1104/0/3 and actualmixedarchitecture/1536row independentoracle/live
+proof support8rows at their originalpins. C04 invalidchange prior0 fails to
+distinguish clearing heldstate; C10 repeated63charSHA/612summary claims contradicted
+by actualshasum/36anchoredsummaries. Fullguide07(1–524)/template(1–209), PMwayfinder/
+closingslices, verification05 assignedreview/retention and stewardship loaded
+bounded; prior Rust finite/private validatedstate applies, no new API/behavior.
+Concrete existingApp/helpers/nonzero+.5/+.5/+.75/twoedge cf05/9e0b plus direct
+q/mode fields distinguish clearing each heldinput. Negativecf04/9e08 and all prior
+finite/recovery/public/load/lifecycle witnesses remain. New receipt method computes
+from bytes/logs and checks actual emittedcurrentrecord, not another typedhash.
+No new investigation/architecture/authority choice. Reuse existing selected
+Luna/high/forknonecontext; sourceonly rack.rs tests/helpers, threeWrecords serial.
+Estimated currentreload25–45ktokens plus narrowedit/gates/recovery (not measured
+capacity); recover any clipped/unreliable requiredinputs, no skimming. Eightrow
+retention requires actualunchanged code/inputs; nativegates alwaysfreshafterlastedit.
+CDC ownsW/read-onlyS until explicitdispatch, then neither parentnorCDC mutatesW
+or inspects changingS until completefinalreturn. No03delivery before02acceptance.
+
+| Date | Assignment | Input/reason | Status |
+| --- | --- | --- | --- |
+|2026-10-30|cc-prompt-iteration03.md|04995bf review03; nonzero heldtuple and computed receipt repairs only|Issued;3rd correction execution pending|
