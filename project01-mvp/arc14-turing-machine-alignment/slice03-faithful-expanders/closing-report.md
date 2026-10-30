@@ -25,7 +25,8 @@ notification was used.
 
 CDC retains all ten row dispositions and whole-arc authority. The immutable
 prompt remains unchanged (272 lines; SHA-256
-`b0dd65e6b72c6cf93db15883d8f0110093edba50fdedd1e568e9f79c16d8578d`). The
-planning execution record receives its own scoped commit; the original untracked
-protected audit was not modified. CC returns S/index and the named W records to
+`b0dd65e6b72c6cf93db15883d8f0110093edba50fdedd1e568e9f79c16d8578d`). The planning execution receipt is committed as
+`79a5e3e5cdc7f1a1f4871fdcbe61ad0b30dbf62e`; this closeout receipt update is a
+second exact-path planning commit. The original untracked protected audit was not
+modified. CC returns S/index and the named W records to
 CDC now; there are no further CC writes after return.

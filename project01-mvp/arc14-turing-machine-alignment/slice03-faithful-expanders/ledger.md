@@ -23,7 +23,8 @@ See `artifacts/cc-initial-execution.md` for exact source/read chronology, the
 CDC-authorized lifecycle-oracle exception, gate attempts and outcomes, retained
 failures, scope limitations, and proposed evidence mapping. Source commit:
 `f96c7855b92def9b105007e86ca5c8539cf7a193`. W execution-record commit is
-recorded in the closing report. These statuses are proposals, not acceptance.
+`79a5e3e5cdc7f1a1f4871fdcbe61ad0b30dbf62e` (execution receipt); final W HEAD is
+reported by CC. These statuses are proposals, not acceptance.
 
 CC records actual bounded required reads, pins, gaps/recovery and source-cited
 contract readback here BEFORE source edits. Then implementation/gates/failed
