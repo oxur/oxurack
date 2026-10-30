@@ -525,7 +525,7 @@ active voice. For a bounded noninteractive trace, use the finite runner:
 
 ```bash
 cargo run --locked -p oxurack --example turing-machine-midi -- \
-  --patch /tmp/turing-machine-expanders-live.ron --samples 1000 \
+  --patch /tmp/turing-machine-expanders-correction02.ron --samples 1000 \
   --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note
 ```
 
