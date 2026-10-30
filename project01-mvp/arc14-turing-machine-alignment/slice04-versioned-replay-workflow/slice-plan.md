@@ -1,7 +1,7 @@
 # Arc14 / Slice04 — versioned replay and complete workflow
 
-Version1.2 —2026-10-30. Status: CDC review02 retains six F rows at7e9b5ba;
-F06/F08 open only for finitefilename; correction02 issued,1/5 executed before dispatch. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
+Version1.3 —2026-10-30. Status: all eight F rows independently accepted on
+95d5085,2/5 corrections executed. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements. Backend
 identities beyond requested settings unknown. Accepted input91844b3b478753bc42c4c7369e4b910b8d9de74b,
 Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. Fourteen findings done;
@@ -200,3 +200,12 @@ RON hash was unchanged. Root README path consistency, `git diff --check`, and
 argument; prior source/date proofs and earlier failed/collision attempts remain
 retained. This is correction2/5, proposed only: CDC disposition, six row statuses,
 all18 findings, and all6 composition rows remain higher-gate work.
+
+## Accepted closeout / Version1.3 —2026-10-30
+
+[Review03](cdc-verification.md) accepts95d50851d07dd9cbcf0c2150c6dd03431db6a9ff,
+all8F, after CCreturn5c4f341. Six row claims retain7e9b5ba/date, affected docs/full
+phases8e6055d/date, final finite/lint/pathcheck fresh95d5085; no runtime changes.
+[Closeout](closing-report.md) and [retrospective](cdc-retrospective.md) complete
+this child. All18 software findings done; higher-scale freshcomposition/Duncan
+witness/downstream/arc-retro remain, no arc/main/release/Arc07 successor claim.

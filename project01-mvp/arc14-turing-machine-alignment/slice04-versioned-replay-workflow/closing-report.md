@@ -182,3 +182,25 @@ correction01 failed assertions and non-fresh file collision remain preserved and
 excluded. Correction execution is 2/5. F06/F08 are proposed corrected only;
 CDC review and all higher gates remain pending. No full phase/host/native rerun,
 endpoint, push, PR, deployment, notification, or successor occurred.
+
+## CDC acceptance and bubble-up —2026-10-30
+
+[Independent review03](cdc-verification.md) accepts all8F on95d5085,2/5
+corrections; CC final receipt5c4f341. Exact current vs retained commands/revisions,
+restricted/host failures, temporary inventories and historical record limits are
+in that review. Six native/runtime claims retain7e9b5ba/date; affected docs/full
+phases8e6055d/date; final finite/lint/diff/path proof fresh95d5085. This is CDC's
+acceptance, distinct from the preserved CC proposals above.
+
+The assigned final increment is delivered: actual unsupported-feature withdrawal,
+working configuration serialization, precise named replay/version/migration,
+checked public example and actionable current instrument instructions. TM15–18
+now close; all18 software findings have dispositions, no drop/no-op/deferral.
+No new structural arc scope was discovered; the two corrective doc iterations
+fulfil the existing promise. No durable supporting artifact was produced;
+first-class prompts/close-set plus inventoried original temporary logs suffice.
+[CDC retrospective](cdc-retrospective.md) is complete and separate.
+
+All6arc rows still require composition/fresh independent review and Duncan's
+corrected musical witness. CDC now assembles/reconciles that work; this child
+is not arc closure, main integration, release or Arc07/05 authorization.

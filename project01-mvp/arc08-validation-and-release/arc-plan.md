@@ -1,6 +1,6 @@
 # Validation and release
 
-Status: remaining validation/release work — v2.3, 2026-10-15. Slice01 restart
+Status: remaining validation/release work — v2.4, 2026-10-30. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.
 
@@ -145,3 +145,23 @@ No future slice directory is created before its open set is ready.
 - v2.2 — 2026-09-17: CRC escalation03 retained below-target coverage and profile
   warnings; CDC reproduced a larger docs error set. Assigned bounded owners and
   re-entry without weakening targets or authorizing dependency modernization.
+
+## Arc14 reconciliation / Version2.4 —2026-10-30
+
+Accepted candidate95d5085 contains corrected TM/true Pulses/five-weight Volts,
+validated MIDI, mk2-v1/rejection/manual migration, explicit unsupported-serde
+withdrawal and actual configured save/fresh restart. Arc14 software18/18 done;
+fresh composition and corrected Duncan listening still gate Arc14. Consume its
+actual [assembly](../arc14-turing-machine-alignment/closing-report.md)/current
+fixture/docs and original-source evidence rather than old13/70 expectations;
+corrected15/78/new2 traces retain their source/lock/date. No version-invariant
+same-sound, exact checkpoint, full-LFO crossplatform or electrical claim.
+
+Both A08 rows/P01–06 remain open.95% trusted coverage, named P99<500microseconds,
+10/50/100-module benchmarks,24hsoak and actual controller/recording/final release
+authorization remain unchanged. CLI logical sample barriers/one-host2ISA traces
+and musical endpoint witness do not satisfy those measurements. Seven remaining
+Arc13 modules/exact checkpoints and eleven total modules unchanged. No new
+investigation, hardening execution, tool, future role selection, slice directory
+or release action assigned by this reconciliation; future scheduling/authority
+remains CDC/Operator-owned. Historical plans/evidence below/above remain preserved.

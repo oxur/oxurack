@@ -1,6 +1,88 @@
 # Arc14 / Slice04 — independent CDC verification
 
-## Current verdict — review02, 2026-10-30
+## Current verdict — review03, 2026-10-30: accepted
+
+CDC `/root/cdc_slice02`, requested `gpt-6.1-sol`/high, independently accepts
+**all eight F rows** on candidate `95d50851d07dd9cbcf0c2150c6dd03431db6a9ff`.
+Actual backend identity beyond tool settings is unknown. CC's correction02 return
+is planning `5c4f341753a553601742a032af447a8c0d2b2be6`; issued prompt
+[iteration02](cc-prompt-iteration02.md), planning
+`3fbe7431cba7a710dbb1d8cfa5d04b1c0b5d3be6`, 77 lines, SHA-256
+`a62ce7866f78eae569a275de9002400343842b46a8750909f94604f0a0b36e97`.
+Two corrections of five executed; earlier prompts/reviews/failures remain below.
+CDC made no product repair. Explicit clean handback preceded inspection.
+
+The final delta from8e6055d is exactly one root README patch argument. Save,
+fresh interactive launch and bounded finite replay now name the same actual
+saved file. Independent fresh literal `cargo run --locked -p oxurack --example
+turing-machine-midi -- --patch /tmp/turing-machine-expanders-correction02.ron
+--samples 1000 --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note`
+exited0: 9 MIDI rows, first `376|90 37 4F`, 2000 selected signal records, raw
+Volts0.3/note55, sent0, zero overwrites. Current `make lint` and `git diff --check`
+exit0; all three path references agree. The saved input remained byte-identical:
+SHA-256 `ab5160d589f9219ace76ea78b4603d27d44e82cb32d87aafa9b7fa43519a4a33`,
+3664 bytes, 126 lines. Actual commands/streams/results:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-final-2los9m_l/`.
+
+| Row | Final disposition and evidence |
+| --- | --- |
+| F01 | done — independent feature withdrawal/unchanged external consumer negative, metadata/one-edge lock diff and real Patch serialization at7e9b5ba; unchanged inputs retained. |
+| F02 | done — named RNG mapping/goldens, actual ARM/Rosetta4608 primary-reference rows, precise replay envelope at7e9b5ba; unchanged code/lock retained. |
+| F03 | done — real public migration/rejection/defaults and complete1000/2000 continuing/fresh tests at7e9b5ba; unchanged inputs retained. |
+| F04 | done — complete actual live/watch/edit/rewire/reject/save/fresh references at7e9b5ba and fresh literal phased rehearsal at8e6055d, including saved-success/cables and complete signal/MIDI captures. |
+| F05 | done — real wrapper/channel/retry/lifecycle tests at7e9b5ba and actual phased cleanup at8e6055d; unchanged runtime retained. |
+| F06 | done — compiled checked example, corrected digital/replay/serialization docs, clock-masked diagram, actionable phases and actual fresh launch at8e6055d; consistent finite command freshly executed95d5085. |
+| F07 | done — full independent mandatory matrix at7e9b5ba, affected strict/docs/doctest/build gates8e6055d and current finite/lint/diff95d5085; exact retention below. |
+| F08 | done — exact scoped commits/commands/source-date retention, failures/raw inventory, full finding/bubble-up accounting; no higher-scale or human acceptance inferred. |
+
+Retention is explicit, not a claim that old commands ran on the final HEAD.
+Six rows were independently accepted7e9b5ba/2026-10-30: full host37 summaries
+1115/0/3 (RT150/0/3), restricted RT146/4/3 retained, facade249/247, pure/rack/
+midi/all-feature/core/graph/strict/docs/examples and actual two-ISA4608 reference
+proof. Correction01 changed only two READMEs; correction02 only one filename.
+No Rust, manifest, lock, fixture, test, RNG, port, clock or feature input changed.
+Pinned8e6055d whole-workspace Rust query for include_str!/include_bytes! and
+README read_to_string returned no hits; root Markdown is no Rust inclusion input.
+Affected documentation/build/doctest/strict/lint and the literal whole phased
+recipe were independently rerun8e6055d, with final filename/finite/lint/diff now
+fresh95d5085. Earlier reviews give actual argv, raw paths, counts and limits.
+Existing block0.1.6/no-default unused_mut notices are not suppressed.
+
+CC's old127-line saved-RON receipt is superseded by direct126-line observation
+at the same hash, without rewriting history. CC's phrases that all18 findings
+remain open are inaccurate higher-scale shorthand: fourteen had already closed;
+this review closes the remaining four software dispositions. The canonical arc
+ledger governs actual statuses. Correction01's full-root-README reading requirement
+has only a280–455 extent in its receipt; historical full intake is not established
+by that statement. Initial implementation's full-root read, current complete
+changed-content inspection, actual consumer/CLI proof and correction02's authorized
+bounded reload remain separate evidence. No retrospective full-reading compliance
+or causal claim is invented. CDC's recovered wrong-cwd/nonexistent-file lookups
+and pre-startup IndentationError stay disclosed; they caused no source repair.
+
+## Accepted bubble-up and artifact inventory —2026-10-30
+
+This final child delivers the assigned explicit serialization/replay/documentation
+and usable workflow increment. **TM15–18 are done**, joining TM01–14 for18/18
+software dispositions: feature withdrawal, named versioned stream/measurement
+limits, independent musical oracles and current executable teaching are supported.
+There is no deferred/no-op/dropped finding. Existing0.2.0/mk2-v1 and actual Patch
+configured restart remain; no checkpoint or global RNG change. Corrections fulfil
+the original contract, so no structural arc amendment or additional slice is needed.
+[Separate retrospective](cdc-retrospective.md) records learning, not acceptance.
+
+All six arc rows still require actual assembly and fresh independent composition;
+A14-05 additionally requires Duncan's new corrected listening witness. This child
+cannot supply either higher gate. Downstream reconciliation, final arc retrospective
+and reserved witness remain CDC/Operator duties. No main integration/release,
+endpoint action, Arc07/05 or other successor is authorized by this acceptance.
+No durable supporting artifact was produced; canonical close-set/prompts are
+first-class records. All temporary evidence inventories above and CC's originals
+remain at their actual paths; no duplicate archive was created. Main remains clean
+cd3119ca7ca3884d4a6705904cb1dc42f9d87bad; S is clean at95d5085, W only original
+protected untracked audit plus this owned closeout before its exact-path commit.
+
+## Historical verdict — review02, 2026-10-30
 
 Stable CC correction01 source8e6055d522d8f58d4b13030010a6a02d2d6e42f4,
 planning8398b7cc7d85d3cd836fc6e0d7e4300c22810290; issued correction4eec8af/

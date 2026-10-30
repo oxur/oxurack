@@ -6,7 +6,7 @@ All rows start open. One-Contributor checks will be recorded as attested; any
 required independent or Operator acceptance must be attributed when it occurs.
 Implementation status and commit pointers are in the project backlog.
 
-Current 2026-10-14: P-07 done; P-01–P-06 open. Arc12 is independently accepted;
+Historical snapshot2026-10-14 (superseded by current Arc14 reconciliation below): P-07 done; P-01–P-06 open. Arc12 is independently accepted;
 Arc07 live controls is next. Earlier open/pending notes below are preserved history;
 see the dated Arc11 and Arc12 CDC dispositions.
 
@@ -138,3 +138,17 @@ Arc07/02 all5 SO rows accepted095494e/e9a1fe9. Arc14/01 initial prompt issued;
 all18 findings and6 composition rows open. Directive15 acknowledged. P-07 and
 prior arc acceptances retain original evidence; P-01–P-06 stay open. Whole Arc14
 authorization supersedes prior Slice02-only pause, without main integration.
+
+## Current Arc14 software reconciliation —2026-10-30
+
+All four Arc14 children/37criteria and18 software findings accepted at candidate
+95d5085; [actual assembly](arc14-turing-machine-alignment/closing-report.md) awaits
+fresh independent review and Duncan's corrected musical witness. All6arc rows
+stillopen at assignment. P01–06 remain open; P07 retains original72fe6b5/65522f1
+and historical MIDI Bus1→PatchWork/Kontakt witness, not corrected-model acceptance.
+P01 still composes the original eight capability areas, not the successor arc
+count. Versioned TM/weights/ports/serde-withdrawal/seededrestart supply affected
+P01/02/04/05/06 support, not broader project acceptance. Actual physical P03,
+controller/recording P04 and quality/resources P05 gates remain. Main integration
+requires Duncan or explicit delegation/drift checks. ResumeArc07/05 onlyafter
+Arc14 acceptance/reconciliation, outside this run; eleven-module scope unchanged.

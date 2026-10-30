@@ -15,22 +15,23 @@ fresh composition and Duncan musical witness remain binding. No acceptance is
 inferred from this mode change. Stop at Arc14's endpoint; do not execute Arc07/05,
 merge/push, open MIDI endpoints or discard historical records.
 
-## Current assignment receipt — 2026-10-30
+## Current assignment receipt —2026-10-30
 
-CDC acknowledges directive15 at accepted095494e/e9a1fe9. Arc07/02 has all five SO
-rows done, with its historical2/5 corrections. Arc14/01 is accepted at1210b64,
-all nine V rows/1 correction; Arc14/02 at0d5259e, all ten C rows/3 corrections.
-Its active cdc-verification.md and cdc-retrospective.md record the outcome.
-Fourteen findings TM01–14 are done. Arc14/03 is accepted91844b3/all10E/1 correction,
-with its active CDC review/retrospective and preserved f96 evidence. TM15–18 and
-all six arc composition rows remain open. CDC owns planning/stable-source review;
-04's immutable serde/replay/complete-workflow packet is issued; CC owns serial
-source and only D execution notes until explicit clean return, then CDC reviews,
-assemble, reconcile downstream, obtain fresh independent review and Duncan's
-corrected musical witness. No Operator decision is pending. Existing authority
-e248ad5 supplies ordinary design choices; preserve original history/denominators.
-Current projectv3.61/Arc14v2.0 govern. Maincd3119c stays clean/protected/unintegrated;
-no endpoint, merge/push, release or Arc07/05 execution. Older status below is history.
+Arc07/02 retains all5SO accepted095494e/e9a1fe9, historical2/5 corrections.
+Arc14 children accepted01:1210b64/all9V/1of5,02:0d5259e/all10C/3of5,
+03:91844b3/all10E/1of5,04:95d5085/all8F/2of5. All18 software findings done;
+all6arc criteria remain open pending named fresh independent Sol/high composition
+and Duncan's new corrected musical witness. Projectv3.62/Arc14v2.1 and current
+arc closing-report.md govern actual assembly/downstream/template/retention.
+Fresh arc14_composition_review did not implement or assemble; only append its
+attributed independent section in the existing arc report during serial handoff.
+Source stable/read-only, CDC pauses ALL W writes until explicit committed return.
+No model substitution/new ongoing role. CDC then reconciles verdict/arc retrospective;
+A14-05 cannot close without actual Duncan evidence. Maincd3119c clean/protected,
+source candidate unintegrated; only original audit untracked/read-only. Stop at
+Arc14, no endpoint/main merge/push/PR/release or Arc07/05 execution. Ordinary
+approved choices need no blanket permission; historical instructions below are
+superseded only where active whole-arc authority expressly differs.
 
 ## Current sequencing amendment — 2026-10-29
 

@@ -1,22 +1,18 @@
 # project01-mvp — status
 
-> Current2026-10-30: Arc07/02 accepted095494e/all5SO; Arc14/01 accepted1210b64/all9V,
-> 02 accepted0d5259e/all10C/3 corrections,03 accepted91844b3/all10E/1 correction.
-> Fourteen findings TM01–14 done; TM15–18/all6arc rows remain open. The
-> [current03 verdict](../project01-mvp/arc14-turing-machine-alignment/slice03-faithful-expanders/cdc-verification.md)
-> records fresh host1114/0/3 after restrictedRT146/4/3, facade249/247, final lint/
-> strictdocs, fixed external API,4608 primary architecture rows, full15417/22025
-> played-save/continuation/fresh Scope populations and actual offline live proof.
-> Prior source/date evidence and historical15/78/earlier13/70 traces are preserved;
-> separate retrospectives include actual read/receipt/harness limits. Current04issued
-> with8open F rows/0corrections for explicit serde withdrawal/precise replay/docs/
-> complete workflow; CC implementation then CDC review, assembly/downstream/fresh
-> independent review/Duncan corrected musical witness. Projectv3.61/Arc14v2.0;
-> whole-arc Two-Contributor authority unchanged. Arc07/P01–06 remain open, prior
-> arcs/P07 accepted, eleven-module denominator unchanged. Maincd3119c protected,
-> clean/unintegrated. No endpoint, merge/push/release or Arc07/05 execution.
-> Older status below is historical.
-
+> Current2026-10-30: Arc07/02 retains accepted095494e/all5SO/e9a1fe9. All four
+> Arc14 children independently accepted:1210b64/0d5259e/91844b3/95d5085,
+> 9+10+10+8=37criteria, corrections1/5,3/5,1/5,2/5. All18 software findings done;
+> all6arc rows still open for named fresh independent composition, with Duncan's
+> new corrected musical witness additionally required. [Actual assembly/template](../project01-mvp/arc14-turing-machine-alignment/closing-report.md)
+> and four child reviews distinguish current executions from retained pins/date,
+> restricted failures/true host retry and actual two-ISA limits. Source is an
+> unintegrated candidate; maincd3119c stays clean/protected. Projectv3.62/Arc14v2.1
+> and downstream Arc07/Arc13-roadmap/Arc08 reconciliation preserve P01–06 and both
+> Arc07/08 rows open, original P07/prior arcs accepted, eleven-module denominator.
+> Fresh Sol/high context checks CDC assembly, no third ongoing role or source repair.
+> A14-05 stays open without actual listening; no arc/main/release/endpoint or
+> Arc07/05 execution inferred. Older status below remains historical.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 

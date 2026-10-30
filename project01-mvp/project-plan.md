@@ -7,7 +7,7 @@
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `91844b3` includes Arc14/03, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`; candidate not integrated |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `95d5085` includes Arc14/04, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; candidate not integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Active execution authorization — 2026-10-29, Arc14
@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.61, 2026-10-30
+## Current direction — v3.62, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -50,30 +50,33 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/02 independently accepted095494e/all5SO/planninge9a1fe9;
-Arc14/01 accepted1210b64/all9V/1 correction,02 accepted0d5259e/all10C/3 corrections,
-and now [03](arc14-turing-machine-alignment/slice03-faithful-expanders/cdc-verification.md)
-accepted91844b3/all10E/1 correction. Fourteen findings TM01–14 are done;
-TM15/16/17/18 and all six arc composition rows remain open. The playable corrected
-core/main/Pulses/Volts paths include checked weights, real fixture/ports/live edits,
-actual sample400 save/1000 continuation/2000 child replay with complete Scope and
-independent original-Patch/negative controls. Fresh host1114/0/3 after restricted
-RT146/4/3, facade249/247, final lint/strictdocs and4608 primary architecture rows
-pass; current15/78/new2 trace hashes remain. Prior evidence retains actual source/
-date and applicability; old13/70 performances stay historical at1210b64. Separate
-retrospectives disclose read, proof, receipt and harness limits. Candidate is not
-integrated; actual two architectures on one host do not prove arbitrary playback.
+**Current work:** Arc07/02 retains accepted095494e/all5SO/planninge9a1fe9.
+Arc14's four children are accepted:01 at1210b64/all9V/1correction,02 at0d5259e/
+all10C/3,03 at91844b3/all10E/1,04 at95d5085/all8F/2. **All18 software audit
+findings are done; all six arc composition rows remain open** until the named
+fresh independent context checks CDC's [actual assembly](arc14-turing-machine-alignment/closing-report.md).
+A14-05 additionally requires Duncan's corrected musical witness. This replaces
+the v3.61 state (04issued,14done/four open), without claiming arc acceptance.
 
-**Current assignment:** [Arc14/04](arc14-turing-machine-alignment/slice04-versioned-replay-workflow/slice-plan.md)
-is issued with8open F rows/0of5 corrections: explicit unsupported-serde withdrawal,
-precise versioned replay, current docs/checked public example and tested complete
-workflow/migration. CC owns serial implementation, then CDC independently reviews;
-assemble all18 findings/all6arc rows, reconcile downstream and obtain a fresh
-independent composition review under approved settings. Duncan's new corrected
-musical witness remains required; prepare and test its actual commands before
-requesting it. Whole-Arc14 Two-Contributor authoritye248ad5 continues; ordinary
-choices need no blanket permission. Arc07 stays open and05 is outside this run.
-Main integration, endpoint operation and release remain separate.
+The corrected standalone/rack core/main/Pulses/Volts, checked MIDI boundaries,
+versioned rejection/manual migration, five saved weights and explicit unsupported-
+serde withdrawal compose in a tested final live/watch/edit/rewire/reject/save/
+fresh/cleanup workflow. Exact runtime/native host1115/0/3 and4608 primary two-ISA
+proof retain7e9b5ba/date, affected strict docs/full phases8e6055d/date; final
+finite/lint and actual arc workflow run95d5085. Failed restricted RT146/4/3,
+old13/70 versus corrected15/78/new2 traces, read/harness/receipt limitations and
+per-child retrospectives remain. Candidate is not integrated; two64-bit ISAs on
+one host are not cross-host/32-bit/whole-LFO measurement.
+
+**Current assignment:** CDC has closed/retrospected all four children, assembled
+all18/all6 and reconciled downstream plans. Fresh **arc14_composition_review**,
+explicit Sol/high/forknone under existing authority, independently checks the
+assembly in the existing arc closing report. Duncan's request-ready witness
+commands/template are concrete and tested; await actual corrected listening
+rather than substituting old playback. Arc14 remains open if that gate is pending.
+Whole-Arc14 Two-Contributor authoritye248ad5 continues, no blanket permission
+question pending. Stop at Arc14; Arc07/05 remains outside this run. Main
+integration, endpoint operation and release are separate actions.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -1193,3 +1196,11 @@ Version History: **v3.61 —2026-10-30**, issue only final Arc14/04 child after
 accepted03: unsupported-serde withdrawal authorized by arc plan, precise replay/
 current explanations and tested full workflow. Four findings/all6arc rows open;
 fresh composition/Duncan witness/downstream/main boundaries remain.
+
+## Version history —v3.62, 2026-10-30
+
+Arc14/04 closes all8F at95d5085/2of5, completing18 software findings. Was04issued/
+14done; now actual assembled workflow/downstream reconciliation and named fresh
+composition assignment, with all6arc rows stillopen and Duncan witness reserved.
+Preserve original capabilities/P01–06/P07/elevenmodules/integration/release gates;
+no successor execution or new structural scope. See Arc14 closing report.

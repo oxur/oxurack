@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active — v2.9, 2026-10-29. Slice01 CRC-accepted e582aed;
+Status: active — v3.0, 2026-10-30. Slice01 CRC-accepted e582aed;
 Slice02 all5 SO rows CDC-accepted095494e with closeout e9a1fe9. Both arc rows
 remain open. Directive15 acknowledged; authorized Arc14 interrupts before05.
 The Slice02-only pause completed; whole-Arc14 authorization now applies there.
@@ -304,3 +304,28 @@ All5 Slice02 rows independently accepted at095494e/e9a1fe9; see its active
 remain open. Directive15 is acknowledged by the receiving CDC; whole Arc14 is
 now explicitly authorized before05. Its compatibility/downstream reconciliation
 must precede resumption; directive14 feature scope and future Operator gates stay.
+
+## Arc14 interface reconciliation / Version3.0 —2026-10-30
+
+Arc14's four children/18 software findings are accepted on95d5085; fresh arc
+composition and Duncan corrected musical witness remain pending. Both Arc07
+rows stay open; no05/06/03/04 implementation/prompt is issued. Accepted02
+095494e/e9a1fe9/all5SO/2of5 and01e582aed retain their source/date, journal/label/
+tag/lifetime/currentmetadata and non-advancing save/inspection contracts. Old
+pending02 statuses in preserved intake tables above are superseded by current
+receipt, not erased or retroactively recertified.
+
+05 note IDs/history consumes those accepted session APIs/directive14D4, after
+Arc14 acceptance/reconciliation by Operator priority; TM is not an invented
+technical prerequisite.06 completion must handle existing Float controls/watch,
+actual terminal integration and agreed codec/PTY probe budget before prompt.
+03 controller design consumes canonical q0..1, normal/forcezero/forceone,
+eight physical positions, five checked Float weights,51TM ports and mk2-v1;
+old p alias is limited/explicitly rejected outside representable q. Saved marker/
+manual migration/defaults are current configuration interfaces, not a new mapping
+language or checkpoint.04 transport preserves power versus START/STOP/CONTINUE,
+sole RT/endpoint owner and physical timing gate; CLI pause is not wire STOP.
+Future authoring/staffing still requires its own selected authority; Arc14's
+Two-Contributor override does not silently authorize future roles or execution.
+No original scope/count/criterion or release obligation changed. This is the
+required downstream interface/version reconciliation, not successor delivery.

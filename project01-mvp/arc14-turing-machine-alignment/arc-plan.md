@@ -1,12 +1,12 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 2.0 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
-Slice02 accepted0d5259e/all10C/3 corrections; Slice03 accepted91844b3/all10E/
-1 correction. Fourteen findings done; TM15/16/17/18 and all six arc composition
-rows remain open. Slice04's defined serde/replay/complete-workflow recipe is issued;
-CC owns serial source and bounded D execution notes until explicit stable return.
-Final assembly/fresh independent review/Duncan witness/downstream reconciliation
-remain binding. Arc07/05 is outside this endpoint.
+Version 2.1 — 2026-10-30. Status: all four children accepted,37criteria and
+all18 software findings done at95d5085; per-child corrections1/5,3/5,1/5,2/5.
+All6arc rows remain open for fresh independent composition; A14-05 also needs
+Duncan's new corrected musical witness. CDC assembly/downstream reconciliation
+is recorded in closing-report.md; no arc/main/release acceptance or Arc07/05
+execution. Source remains an unintegrated candidate. Earlier dated states below
+are historical and retain their actual evidence pins.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -452,3 +452,65 @@ progress-barrier rehearsal are in the child plan. Separate musical witness/fresh
 composition/downstream/main gates stay binding. Serial Luna/high CC owns S and
 only D execution notes; CDC independently reviews stable return. All14 done/4open
 finding and6open arc rows stay unchanged at issue. Version2.0 records issuance.
+
+## Final child and assembly / Version2.1 —2026-10-30
+
+Was:04issued,14findings done/four open. Now [04review03](slice04-versioned-replay-workflow/cdc-verification.md)
+accepts95d50851d07dd9cbcf0c2150c6dd03431db6a9ff/all8F/2of5; all18 software
+findings resolved, four accepted children/37criteria. Unsupported-serde withdrawal,
+precise replay/documentation and fully tested final live/save/fresh/finite commands
+complete the assigned scope. No extra slice or structural scope change. The two
+doc corrections preserve runtime/native proof at7e9b5ba/date and affected docs/
+phase proof8e6055d/date, with current finite/lint and final arc workflow95d5085.
+Current [assembly and witness template](closing-report.md) walks all18/all6,
+retains source/history/failed attempts and reconciles project/Arc07/Arc13-roadmap/
+Arc08 without executing successors. All6arc rows still open at this issuance;
+Duncan's corrected listening gate cannot be supplied by generated MIDI.
+
+## Named fresh composition assignment —2026-10-30, issued before dispatch
+
+Assign **arc14_composition_review**, a fresh context configured explicitly
+`gpt-6.1-sol`/high with `fork_turns=none`, under e248ad5's approved CDC review
+choice. It did not implement any child or assemble the arc. This necessary
+separation checks CDC's own assembly; it is not a third ongoing contributor,
+new implementation line or model fallback. Actual backend beyond configuration
+unknown. The parent remains status/dispatch transport only.
+
+Exact source held read-only:95d50851d07dd9cbcf0c2150c6dd03431db6a9ff on the existing
+implementation worktree. Assignment/planning commit supplied in dispatch after
+this record is committed. Reviewer reads the full arc plan/ledger/closing report,
+all four active child verdicts and current downstream project/Arc07/08 records,
+relevant actual audit/primary contracts and applicable CF3.0.1/PMREADME+closingarcs/
+workverification/testing/Rust guidance. Recover bounded-read clips before use.
+Do not rebrand retained evidence or infer composition from37 child rows.
+
+Reproduce the actual complete current documented live/watch/q/rewire/force/weight/
+reject/save/fresh/cleanup workflow at95d5085, with exact raw signals/nonempty MIDI/
+sent0/noendpoint/nooverwrite/readiness/sample barriers and saved-success/routes.
+Run actual facade expanders/turing_machine/lifecycle integration tests in default
+and no-default modes, including full1000continuation/2000child references and
+pending cleanup. Execute relevant actual standalone MIDI/rack/public invalid-
+range/scale/note0/nonfinite/tap/channel/retry entrypoints. Inspect and reproduce
+public frozen expander consumer and named RNG/golden/high-low/weight arithmetic;
+retain unchanged exhaustive primary65536×8×2/fixedDAC/256pulse evidence at original
+pins only after applicability review. Verify real Patch persistence/migration/
+rejection/defaults, metadata/unchanged old-serde consumer rejection and current
+docs/measurement envelope. Proportionate exact-current composition is required;
+no gratuitous full unchanged host rerun or new general investigation.
+
+Walk all18 dispositions/all6arc criteria and downstream ownership/gates, including
+eleven-module count, seven remaining Arc13 modules/checkpoints, P01–06/Arc07/08
+open, original P07 acceptance and final resources/timing/controller/release gates.
+A14-05 remains open without actual Duncan evidence. Fresh reviewer may accept
+supported software rows while explicitly reserving that gate; never close arc by
+substituting synthetic output or old listening witness.
+
+Artifact/write convention: append a clearly attributed dated independent section
+**in existing Arc14/closing-report.md**, not a new CRC/arc-verification file.
+Record actual source/configuration/commands/raw/tmp paths/results/retention/
+failures/limits/all6row verdict/all18walk and honest bubble-up. Only that report
+may be mutated/indexed; source stable and CDC pauses ALL W writes during interval.
+No source repair, ledger changes, durable duplicate archive, endpoint/main/push/PR/
+deploy/notification or successor. Exact-path --only commit and explicit final clean
+ownership return before CDC reconciles verdict/retrospective. Any real failure is
+reported with exact row/repro/owner, not repaired or waived by reviewer.
