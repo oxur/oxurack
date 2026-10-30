@@ -297,6 +297,6 @@ prior accepted records and audit originals were not edited.
 
 Ownership return: source changes are committed and the S worktree/index are
 clean. W changes in this closeout interval are limited to this ledger, this
-closing report, and the named artifact. The planning-note commit is returned with this receipt. CC returns the assigned
+closing report, and the named artifact. The planning evidence commit is `ee1540698cb8db8805b17e6c0079a1a5ff798116`. CC returns the assigned
 S/index and bounded W note interval to CDC for stable independent review; no
 acceptance verdict is prefilled.
