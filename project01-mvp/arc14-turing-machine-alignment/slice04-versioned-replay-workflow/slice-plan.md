@@ -1,7 +1,7 @@
 # Arc14 / Slice04 — versioned replay and complete workflow
 
-Version1.0 —2026-10-30. Status: initial CC assignment issued; all eight F
-rows open,0/5 corrections. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
+Version1.1 —2026-10-30. Status: CDC review01 accepts six F rows at7e9b5ba;
+F06/F08 open, correction01 issued,0/5 executed before dispatch. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements. Backend
 identities beyond requested settings unknown. Accepted input91844b3b478753bc42c4c7369e4b910b8d9de74b,
 Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. Fourteen findings done;
@@ -151,3 +151,14 @@ the retained restricted failure, actual host retry receipt, and per-row proposal
 No runtime/test/fixture files changed. One actual authorized no-endpoint live/fresh
 run passed sample-progress barriers; Duncan's listening witness and higher-scale
 Arc14 assembly remain distinct open gates.
+
+## Review01 amendment / correction01 —2026-10-30
+
+Initial implementation7e9b5ba/CCplanning537a74f independently reproduced. Six
+Frows accepted; F06/F08 remain because the main-gate diagram omits sampledclock
+and shipped rehearsal lacks actionable phase waits/freshinteractive commands.
+[Current review](cdc-verification.md) preserves full evidence/failures;
+[correction01](cc-prompt-iteration01.md) assigns only two README repairs. No arc
+scope/architecture change: this fulfils existing delivery. Version1.1 records
+precise unchangednative proof retained at7e9b5ba/date and affected freshdoc/build/
+lint/fullrecipe gates. Initialprompt/historyimmutable,0→1of5 on execution.
