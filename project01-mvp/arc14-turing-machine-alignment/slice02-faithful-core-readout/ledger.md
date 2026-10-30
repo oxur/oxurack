@@ -314,3 +314,135 @@ Current assignment cc-prompt-iteration01.md; five-correction budget is not reset
 No02acceptance/03dispatch or arc finding promotion follows this partial verdict.
 
 Correction01 identity at issue:237lines,SHA2564590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3. This is not an execution or acceptance receipt.
+
+## CC correction01 intake — 2026-10-30, pre-edit readback
+
+Dispatch revalidation: correction prompt is 237 lines with SHA256
+`4590f61387a2ab58d533bdc25c182f9a73620d763b62e6cde00b4bc0d7951cc3`; initial
+prompt remains 316 lines/SHA256
+`e78041d898eec63b7eaa6139932437125e655f6c42fb8dd857bc31f81ab1e9fb`. S is
+clean at `47b8f9c087d9d632a29886f7d589a90c0b06a733` on
+`codex/oxurack-module-behavior-installation`; W is at
+`f157e7e973ccb5bc4702fe1911113ba16fde8660`, with only the authorized original
+audit directory untracked; protected main is clean at
+`cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. No source edit has begun. Exclusive
+ownership remains S/index and the assigned W note interval only. The original
+audit directory remains read-only.
+
+Completed text reads in this intake: W `AGENTS.md`; the full correction and
+initial prompts; D `slice-plan.md`, `ledger.md`, `cdc-verification.md`,
+`closing-report.md` and `artifacts/implementation-validation-2026-10-30.md`; A
+`ledger.md`, `cdc-directive15.md`, and `arc-plan.md` sections Autonomous
+authorization, target/compatibility, runnable slices, verification and exit;
+the active authorization/current-direction portion of `project-plan.md`; audit
+03 sections TM-01–07, TM-16–18 and coherence/retained behaviour; full audit 04.
+The installed collaboration-framework3.0.1 entrypoint, methodology Two-
+Contributor and Autonomous sections, project-management entrypoint/README,
+closing-slices guide, canonical-worktree existing-record/iteration sections,
+implementation-prompt guide07, work-verification entrypoint and five guides,
+testing entrypoint/validation-gates guide, Rust guidelines entrypoint and
+named EH-01/03/04, TD-07 and CLI-27 patterns were loaded. No structured-data
+query is assigned.
+
+S reads completed so far: full `engine.rs` (1,214 lines); full `shift_register.rs`
+(402), `replay_rng.rs` (90), `outputs.rs` (59), `error.rs` (133), `length.rs`
+(150), `lib.rs` (29), and `examples/mk2-core.rs` (124). The review source and
+these reads establish the correction recipe: bit 0 is newest; feedback comes
+from `length - 1`; all 16 bits shift; the hardware-derived raw DAC is `word &
+0xff` at every length; the main pulse is newest-bit AND sampled clock; and
+read snapshots do not advance state. New regression expectations must come
+from literal circuit/RNG values or actual facade/sink observations, not a
+second production engine. The public `WriteMode` needs the extensibility
+attribute, while its existing variants and behavior stay intact. Docs must
+describe the default canonical q=.5 separately from the lossy legacy p view,
+positions 0..7, software reset and utilities, and the pinned versioned RNG
+schedule. Real rack validation must inspect held control inputs, pending and
+published phases, and the existing MIDI sink's step authorization. Downstream
+rewire/persistence/restart witnesses must remain nonempty and exact. The
+closeout must preserve original wording and append a supported endpoint erratum;
+there is no endpoint receipt to reconstruct.
+
+Remaining source and manifest reads are now complete. `rack.rs` production and
+test helpers/fixtures and all tests were read contiguously (lines 1–3,826 in
+the correction checkout; the current checkout has grown since the original
+prompt inventory). The exact affected ranges were re-read after one combined
+output clipped: invalid parameter candidate decoder/validator (1001–1240),
+held non-finite control test (2580–2640), held modulation and registered-base
+reconciliation (3550–3645), plus every invalid spawn/version/migration/phase/
+reset case identified by `rg`. The code confirms candidate validation before
+replacement, separate held CV channels, modulation recomputation against the
+configured base, and priority reset > move > clock; phase-specific exact
+assertions must be added without weakening these properties.
+
+Facade test contracts were re-read at the exact edit sites. `cables.rs`
+`live_rewire_preserves_engines_scope_and_pending_sample` begins at line 122;
+its fixture is the canonical TM/LFO patch and records both engines, scope, and
+pending sample across the rewire. `persistence.rs` continuation test around
+580–665 currently accumulates MIDI events then only asserts every event is
+before sample 252, which passes for an empty vector. Lifecycle test
+`edited_live_snapshot_restart_matches_independent_expected_trace_and_scope`
+lines 1088–1230 stops and drains before restart, then asserts cleanup events
+occur at sample 300 but does not first create an active note. These are the
+three specifically assigned downstream oracle repairs. Core `read_midi_data`
+and `consume_midi_outputs` and facade sample-and-hold staging/publication were
+read; tests will use public unpatch and actual `CurrentValue` / MidiOut sink,
+not a production test hook.
+
+The edited documentation and help surfaces were read at the affected passages:
+TM README and root README (full files), rack-live help/parameter command
+definitions, and the CSV example. Existing schematic prose has claims about
+bit 7 pulse, asynchronous reset, voltage scale and hardware expander that the
+audit rejects; these will be corrected to software adapter boundaries. Root
+README currently says 10,067 evictions; assigned current receipt is 10,075.
+The CSV currently omits `gate`; it will gain the real output column. Remaining
+exact reads recovered all earlier clipped portions: complete arc plan
+authorization/target/slice/verification/exit sections, complete audit 04,
+Rust skill entrypoint and named patterns, all test validation/work-verification
+guides, and all bounded downstream test helpers. The required manifest and
+actual authority are therefore loaded before any dependent edit.
+
+Pre-edit recipe review: the correction does not request further architecture
+or analog investigation. Its key independent evidence is concrete circuit/RNG
+vector data, actual rack phases and sink events, and preservation of existing
+negative controls. The assigned phase-test mechanism was verified: a connected
+clock input is cable-computed during propagation, so the fixture must public-
+unpatch that cable before direct `CurrentValue` mutation; the disconnected
+input is then sample-and-held by the real schedule. This is exactly the
+prescribed approach and changes no binding observable or author contract. No
+production hook or endpoint connection is necessary. Source edits may now begin
+within the immutable allowlist.
+
+## CC correction01 execution receipt and proposed return — 2026-10-30
+
+This dated section supersedes the stale current-status sentences in the prior
+proposed-done receipt without editing those historical words. Immutable
+correction prompt: `/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt-iteration01.md`, 237 lines, SHA256 `4590f61387a2ab58d533bd25c182f9a73620d763b62e6cde00b4bc0d7951cc3`. Requested configuration gpt-6-luna/high; actual backend identity beyond tool configuration is unknown. No model substitution. S began at `47b8f9c087d9d632a29886f7d589a90c0b06a733`; main remains protected at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. This is correction 1/5 executed. C-01 remains done only at original source revision `47b8f9c` because its production inputs are unchanged; C-02 through C-10 remain open for CDC. These are CC proposals, not independent acceptance.
+
+The pre-edit intake/readback above captured the complete bounded prompt manifest and authority before S edits. The concrete mechanism for the phase proof was confirmed against `tick.rs` sample-and-hold: public unpatch removes the connected clock input, then the existing CurrentValue control is driven between actual facade `advance_samples` calls. That is the prescribed correction01 recipe, not a changed binding expectation. The actual phase/MIDI test uses the real Clock/TuringMachine/MidiOut fixture and existing sink drain.
+
+Implementation stayed within the listed files. Production behavior was changed only as correction01 prescribed: `WriteMode` is marked non-exhaustive; engine/rustdoc/README docs state canonical q, legacy p conversion and limitations; shift-register/output docs distinguish software helpers from hardware-facing outputs. Added permanent independent raw-byte high/low gate coverage, non-finite checked/void canonical and legacy atomicity, literal seed42 q/forced RNG vectors and move/reset draw-schedule checks. Expanded rack invalid/migration and separately held non-finite CV tests. Added actual facade delayed-phase plus MIDI-sink evidence. Restored complete cable/scope equality after rewire, a nonempty deterministic persistence MIDI event, and lifecycle release evidence after an active note. Added the `gate` column to `mk2-core`, root capacity/migration corrections, and runnable q/mode/raw scope help. No core, graph, clock, MIDI-output, dependency, schema, or adapter production redesign occurred.
+
+Focused tests passed with nonzero populations: all-byte raw reads; canonical/legacy non-finite atomicity; held CV rejection; migration/version controls; phase+MIDI; cable rewire; persistence event; lifecycle active-note release. The facade oracle produced the literal sample1 `0x4839`/byte57/NoteOn52/velocity57, sample3 low pulse, sample5 `0x9073`/byte115/NoteOff52+NoteOn60, and sample7 reset NoteOff60; held reset did not repeat. Expanded tests use exact event bytes and full relevant Scope records.
+The focused test identifiers include `all_byte_raw_reads_have_newest_bit_gate_and_do_not_advance_state`, `canonical_non_finite_and_legacy_inverted_regime_rejections_are_atomic`, `seed42_q_one_and_forced_modes_keep_the_two_draw_noise_schedule`, `move_and_reset_consume_or_preserve_exact_rng_pairs`, `every_invalid_spawn_variant_and_range_is_rejected_without_orphans`, `versioned_alias_and_length_candidate_boundaries_are_explicit`, `non_finite_change_and_override_inputs_hold_independently`, `clock_sample_phases_drive_real_turing_machine_and_midi_sink`, `live_rewire_preserves_engines_scope_and_pending_sample`, `configured_tm_readback_and_direct_event_ignore_held_cv`, and `edited_live_snapshot_restart_matches_independent_expected_trace_and_scope`. Each was selected and observed with a nonzero test population.
+
+Final current-source gates: TM default 130/130, TM rack 152/152, TM midi-io 139/139, TM serde 130/130, TM all-features/all-targets 161/161; core 452 unit tests plus 5/9/2 auxiliary groups all passed; graph 68 plus doctest passed. Facade all-targets default and no-default runs passed (detailed logs retain every integration population); example builds passed. `make lint`, strict Clippy, strict rustdoc, tree check, `cargo fmt --all -- --check`, and `git diff --check` passed. The no-default `unused_mut` warning remains; `block v0.1.6` future-compatibility notice remains. No warning suppression was introduced.
+
+`make test` restricted run failed at the four RT CoreMIDI initialization tests, population 146 passed / 4 failed / 3 ignored. The exact same `make test` was retried on the authorized host: exit0, RT 150 passed / 0 failed / 3 ignored, remaining tests/doctests passed. Logs are `/tmp/arc14-slice02-correction01/final-test-restricted.log` and `final-test-host-retry.log`; the earlier identical host retry is also retained as `make-test-host-retry.log`. No source or argument was changed to accommodate the host run.
+
+After the final source edit, actual `mk2-core` binaries were rebuilt for aarch64-apple-darwin and x86_64-apple-darwin and run under native ARM64 and `arch -x86_64`. Five seed42 traces of eight steps each (q0, q=.5, q1, ForceOne, ForceZero at length8) were byte-identical across binaries. Hashes by scenario: q0 `1cdb11ece326ddd90a81d01ab02819919e3894399fb8a7b771e3e74cf0ea87a2`; q=.5 `899cb513ac591ca911fabae4a73761e3a35af120136f95570ab4ef9a9529c346`; q1 `02e48357627c030fbccd5a2d9861e9af8f2b2b4f0fc295d0cad980420a6b47c5`; ForceOne `c009799ead89c9169ddbf6f51f36b6cd8d854b1f7d84c89710b9f494fe5c28c6`; ForceZero length8 `6cfa90c79ec59f09e8705ed64bfbafa1a50388257d456e20fed7043b90e98540`. Per-architecture CSVs and final build logs live in `/tmp/arc14-slice02-correction01/`; `platform-and-runtime.txt` records Darwin 24.6, rustc/cargo 1.99.1, target and lock evidence. The finite MIDI example has 15 nonempty rows (hash `a92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe`); LFO 10,000-sample run has 78 (hash `0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`); validated-midi completed its no-endpoint recipe.
+
+The correction01 scripted rack-live receipt used no output flags and selected no device. The retained actual command transcript is in `/tmp/arc14-slice02-correction01/rack-live-offline.final.stderr` with stdout `rack-live-offline.final.stdout`; it edits q/mode, selects raw register/DAC/gate Scope signals, plays/watches, saves, pauses, unloads/reloads, starts a fresh sample-zero run, observes again, pauses and quits. It completed with stdout 4 rows (hash `0423ea488795d3b6985592a30326edc8a6ac8dec071a6cddb1e6aa339034c6f9`) and stderr 53 lines (hash `daddb691dba97be0dbf8700d3acfbb60beda2e5a3aa59af37aa1674a54390679`). Fresh replay Scope reports 44 samples, 132 signals, 1 generated MIDI event and `sent=0`; no endpoint was opened. Earlier failed/retried live attempts remain in `rack-live-offline.stdout`/`.stderr` and are not presented as successful evidence.
+
+Failure/recovery history remains available in the same temp directory: wrong `--exact` filter selected zero tests; early reset assertion assumed the wrong divider phase; initial cable recovery factor and narrowed record comparison were corrected to canonical -0.25 plus full records; initial persistence event was contaminated by setup and then moved before direct-event clearing; initial lifecycle witness lacked active note; stale rack-live help and quoted mode command failed before correction; initial low-level test assertion and first control run were repaired. Earlier initial implementation's selector setup mistake and stale trace failures remain in the previous ledger/artifact history. None is silently removed. Protected original audit directory was not staged or changed. No push, endpoint connection, notification, merge, PR, deploy, main edit or successor slice work occurred.
+
+### Dated erratum: endpoint claim withdrawn
+
+The previous closing report and implementation-validation receipt contain an unsupported statement that the earlier rack-live session used an actual host MIDI endpoint. I withdraw that claim: the preserved material does not identify an endpoint or prove a send; the prior Scope/replay text says `sent=0`, and the old rack-live transcript is not preserved. This correction did not connect to or send to any endpoint. The only current rack-live transcript is the correction01 offline, no-output-flags session above, with fresh sample-zero replay and `sent=0`. Earlier initial-gate stdout was only present in the tool transcript; no unrecorded command or output is reconstructed here.
+
+### Proposed row disposition and bubble-up
+
+- C-01: retain done only at `47b8f9c`, based on unchanged production inputs. The extensive recurrence/DAC proof remains the independent original CDC evidence.
+- C-02–C-09: remain open pending CDC review of final-source tests, docs, actual binaries, facade phases and restored witnesses. CC reports the evidence above; it does not accept itself.
+- C-10: remains open pending CDC review of this corrected closeout and exact named-path commits.
+
+**Bubble-up to the arc.** This correction repairs permanence and truthfulness gaps in the accepted core delivery: the all-byte pulse oracle, exact non-finite/RNG/reset evidence, actual phase+sink proof and restored downstream MIDI/Scope assertions now reside in tests or runnable example receipts. The no-device boundary is explicit; prior endpoint wording was unsupported and has been withdrawn. No newly observed architecture/dependency blocker requires scope expansion. Arc14 remains responsible for independent review and composition across all six arc criteria and all 18 project IDs; actual expander support (later arc scope), source-side correction03/04, independent musical acceptance and CRC remain open. Retained supporting artifacts are the unchanged original audit input, source diff/tests, this receipt, and named `/tmp/arc14-slice02-correction01` logs/CSVs; those temporary logs are local execution evidence and have no durable artifact export guarantee. All 10 slice rows remain pending except original-revision C-01, and no Arc14 criterion is closed by this CC receipt.
