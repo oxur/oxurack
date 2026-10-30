@@ -238,17 +238,29 @@ later Arc14 slices.
 
 ## Versioned patch migration
 
-Rack patches must include `engine_version: "mk2-v1"`. Older unmarked patches
-are rejected with a parameter error instead of silently changing their sound.
-For a manual migration, preserve a copy, add the marker, convert each old
-`write_probability: p` to `inversion_probability: (1-p)/2`, choose a `write_mode`
-(`normal`, `force_zero`, or `force_one`), and migrate the old selector manually.
-Old position 7 maps to physical position 6 (length 12), and old position 8 maps
-to physical position 7 (length 16). Old position 10 needs an explicit choice:
-physical position 5 (length 8) or position 6 (length 12). Remove the old p field
-when adding q; supplying both is ambiguous and rejected. A marker plus p alone
-is accepted as a temporary migration alias. The legacy `LengthSelector` and
-six adjacent-pair pulse outputs are software extensions.
+Rack patches must include the typed RON parameter `"engine_version": String("mk2-v1")`.
+Older unmarked patches are rejected with a parameter error instead of silently
+changing their sound. A canonical parameter map uses explicit RON variants:
+
+```ron
+parameters: {
+    "engine_version": String("mk2-v1"),
+    "write_mode": String("normal"),
+    "inversion_probability": Float(0.5),
+}
+```
+
+For a manual migration, preserve a copy, add that marker, convert each old
+`write_probability: p` to `inversion_probability: (1-p)/2`, choose a
+`write_mode` (`normal`, `force_zero`, or `force_one`), and migrate the old
+selector manually. Old position 7 maps to physical position 6 (length 12), and
+old position 8 maps to physical position 7 (length 16). Old position 6 paired
+with old length 10 needs an explicit choice: physical position 5 (length 8) or
+position 6 (length 12). When old length and position conflict, use the old
+position as the selector and update the length to match; remove the old p field
+when adding q because supplying both is ambiguous and rejected. A marker plus p
+alone is accepted as a temporary migration alias. The legacy `LengthSelector`
+and six adjacent-bit AND-pair outputs are software extensions.
 
 The engine's deterministic replay pins rand 0.10.1 Xoshiro256++. A seed is
 expanded into four little-endian 64-bit words by wrapping SplitMix64. The first
@@ -319,7 +331,7 @@ each field with its type and the hardware jack it models.
 | `velocity`         | `Option<u8>`     | *(derived from DAC byte)*                  | MIDI velocity (1--127, never 0). |
 | `gate`             | `bool`           | Main pulse software readout | Newest register bit AND sampled clock-high. |
 | `scale_note`       | `Option<u8>`     | Software extension                         | Independently quantized MIDI note (may use a different scale). |
-| `pulses`           | `[bool; 6]`      | PULSE1--PULSE6 (CD4081 AND gates)          | `pulses[n] = bits[n] AND bits[n+1]` for n in 0..6. |
+| `pulses`           | `[bool; 6]`      | Software adjacent-bit AND pairs | `pulses[n] = bits[n] AND bits[n+1]` for n in 0..6; not physical PULSE outputs. |
 | `gates`            | `[bool; 8]`      | GATE1--GATE8 (CD4050 buffers)              | Individual gate outputs for shift register bits 0--7. |
 | `div2`             | `bool`           | 1/2 clock out (VCV addition)               | Fires every 2 master clocks. |
 | `div4`             | `bool`           | 1/4 clock out (VCV addition)               | Fires every 4 master clocks. |

@@ -1702,6 +1702,12 @@ mod tests {
         step_count: u64,
         write_base: f32,
         write_modulation: f32,
+        change_modulation: f32,
+        write_override: f32,
+        effective_q: f32,
+        configured_write_mode: crate::WriteMode,
+        effective_write_mode: crate::WriteMode,
+        engine_version: String,
         previous_gates: [bool; 3],
         pending: Option<PendingPublication>,
         inputs: Vec<(String, Value)>,
@@ -1876,6 +1882,12 @@ mod tests {
             step_count: state.engine.step_count(),
             write_base: state.inversion_base,
             write_modulation: state.write_modulation,
+            change_modulation: state.change_modulation,
+            write_override: state.write_override,
+            effective_q: state.engine.inversion_probability(),
+            configured_write_mode: state.write_mode,
+            effective_write_mode: state.engine.write_mode(),
+            engine_version: state.engine_version.clone(),
             previous_gates: [
                 state.previous_clock,
                 state.previous_reset,
@@ -2734,29 +2746,57 @@ mod tests {
     #[test]
     fn non_finite_change_and_override_inputs_hold_independently() {
         for (input_name, prior) in [
-            ("change_modulation", 0.25_f32),
-            ("write_override", 0.75_f32),
+            ("write_modulation", 0.0_f32),
+            ("change_modulation", 0.0_f32),
+            ("write_override", -0.75_f32),
         ] {
             for invalid_cv in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-                let (mut subject, subject_entity) = app_with_tm(&[]);
-                let (mut control, control_entity) = app_with_tm(&[]);
+                let config = [("inversion_probability", ParameterValue::Float(0.25))];
+                let (mut subject, subject_entity) = app_with_tm(&config);
+                let (mut control, control_entity) = app_with_tm(&config);
                 subject.update();
                 control.update();
-                let subject_input = module_input(&subject, subject_entity, input_name);
-                let control_input = module_input(&control, control_entity, input_name);
-                for (app, entity, input) in [
-                    (&mut subject, subject_entity, subject_input),
-                    (&mut control, control_entity, control_input),
-                ] {
-                    set_input(app, entity, input, Value::Bipolar(prior));
-                    app.update();
+                let subject_inputs = [
+                    module_input(&subject, subject_entity, "write_modulation"),
+                    module_input(&subject, subject_entity, "change_modulation"),
+                    module_input(&subject, subject_entity, "write_override"),
+                ];
+                let control_inputs = [
+                    module_input(&control, control_entity, "write_modulation"),
+                    module_input(&control, control_entity, "change_modulation"),
+                    module_input(&control, control_entity, "write_override"),
+                ];
+                let names = ["write_modulation", "change_modulation", "write_override"];
+                for (index, name) in names.into_iter().enumerate() {
+                    let value = if name == "write_override" {
+                        -0.75
+                    } else if name == input_name {
+                        prior
+                    } else {
+                        0.0
+                    };
+                    set_input(
+                        &mut subject,
+                        subject_entity,
+                        subject_inputs[index],
+                        Value::Bipolar(value),
+                    );
+                    set_input(
+                        &mut control,
+                        control_entity,
+                        control_inputs[index],
+                        Value::Bipolar(value),
+                    );
                 }
+                subject.update();
+                control.update();
                 let subject_clock = module_input(&subject, subject_entity, "clock");
                 let control_clock = module_input(&control, control_entity, "clock");
+                let invalid_index = names.iter().position(|name| *name == input_name).unwrap();
                 set_input(
                     &mut subject,
                     subject_entity,
-                    subject_input,
+                    subject_inputs[invalid_index],
                     Value::Bipolar(invalid_cv),
                 );
                 set_input(
@@ -2780,17 +2820,224 @@ mod tests {
                     .inputs
                     .iter_mut()
                     .find(|(name, _)| name == input_name)
-                    .expect("input is included in deep observation");
-                if invalid_cv.is_nan() {
-                    assert!(matches!(held.1, Value::Bipolar(value) if value.is_nan()));
-                } else {
-                    assert_eq!(held.1, Value::Bipolar(invalid_cv));
+                    .expect("invalid input is included in deep observation");
+                match held.1 {
+                    Value::Bipolar(value) if invalid_cv.is_nan() => assert!(value.is_nan()),
+                    value => assert_eq!(value, Value::Bipolar(invalid_cv)),
                 }
                 held.1 = Value::Bipolar(prior);
                 assert_eq!(observed, expected, "{input_name} held after {invalid_cv:?}");
+                assert_eq!(
+                    observed.register_bits, 0xcf04,
+                    "held ForceZero must distinguish loss"
+                );
                 assert_eq!(observed.step_count, 1);
-                assert!(observed.write_probability.is_finite());
+                assert_eq!(observed.write_base, 0.25);
+                assert_eq!(observed.write_modulation, 0.0);
+                assert_eq!(observed.change_modulation, 0.0);
+                assert_eq!(observed.write_override, -0.75);
+                assert_eq!(observed.effective_q, 0.25);
+                assert_eq!(observed.configured_write_mode, crate::WriteMode::Normal);
+                assert_eq!(observed.effective_write_mode, crate::WriteMode::ForceZero);
+                assert_eq!(observed.engine_version, ENGINE_VERSION);
+
+                // Repeated edges while the same invalid input remains present
+                // preserve the second literal word, not just state equality.
+                set_input(
+                    &mut subject,
+                    subject_entity,
+                    subject_clock,
+                    Value::Gate(false),
+                );
+                set_input(
+                    &mut control,
+                    control_entity,
+                    control_clock,
+                    Value::Gate(false),
+                );
+                subject.update();
+                control.update();
+                set_input(
+                    &mut subject,
+                    subject_entity,
+                    subject_clock,
+                    Value::Gate(true),
+                );
+                set_input(
+                    &mut control,
+                    control_entity,
+                    control_clock,
+                    Value::Gate(true),
+                );
+                subject.update();
+                control.update();
+                let mut observed = deep_observation(subject.world(), subject_entity);
+                assert_eq!(observed.register_bits, 0x9e08);
+                let expected = deep_observation(control.world(), control_entity);
+                let held = observed
+                    .inputs
+                    .iter_mut()
+                    .find(|(name, _)| name == input_name)
+                    .expect("invalid input remains observable");
+                held.1 = Value::Bipolar(prior);
+                assert_eq!(observed, expected);
+
+                // The complete three-channel tuple exposes every held value
+                // and proves finite recovery and configured-mode restoration.
+                for (app, entity, inputs) in [
+                    (&mut subject, subject_entity, subject_inputs),
+                    (&mut control, control_entity, control_inputs),
+                ] {
+                    set_input(app, entity, inputs[0], Value::Bipolar(0.5));
+                    set_input(app, entity, inputs[1], Value::Bipolar(0.5));
+                    set_input(app, entity, inputs[2], Value::Bipolar(0.75));
+                    app.update();
+                }
+                let tuple = deep_observation(subject.world(), subject_entity);
+                assert_eq!(tuple.write_modulation, 0.5);
+                assert_eq!(tuple.change_modulation, 0.5);
+                assert_eq!(tuple.write_override, 0.75);
+                assert_eq!(tuple.effective_q, 0.5);
+                assert_eq!(tuple.effective_write_mode, crate::WriteMode::ForceOne);
+
+                for (app, entity, inputs) in [
+                    (&mut subject, subject_entity, subject_inputs),
+                    (&mut control, control_entity, control_inputs),
+                ] {
+                    set_input(app, entity, inputs[0], Value::Bipolar(-0.5));
+                    app.update();
+                }
+                assert_eq!(
+                    deep_observation(subject.world(), subject_entity).effective_q,
+                    1.0
+                );
+                for (app, entity, inputs) in [
+                    (&mut subject, subject_entity, subject_inputs),
+                    (&mut control, control_entity, control_inputs),
+                ] {
+                    set_input(app, entity, inputs[1], Value::Bipolar(-0.5));
+                    app.update();
+                }
+                assert_eq!(
+                    deep_observation(subject.world(), subject_entity).effective_q,
+                    0.0
+                );
+                for (app, entity, inputs) in [
+                    (&mut subject, subject_entity, subject_inputs),
+                    (&mut control, control_entity, control_inputs),
+                ] {
+                    set_input(app, entity, inputs[2], Value::Bipolar(0.0));
+                    app.update();
+                }
+                let recovered = deep_observation(subject.world(), subject_entity);
+                assert_eq!(recovered.effective_write_mode, crate::WriteMode::Normal);
+                assert_eq!(recovered.configured_write_mode, crate::WriteMode::Normal);
+                assert_eq!(recovered.write_base, 0.25);
+                assert_eq!(recovered.engine_version, ENGINE_VERSION);
             }
+        }
+    }
+
+    #[test]
+    fn finite_cv_clamps_thresholds_and_configured_getters_are_explicit() {
+        for (input_name, raw, expected_held, q, mode) in [
+            ("write_modulation", 2.0, 1.0, 0.0, crate::WriteMode::Normal),
+            (
+                "write_modulation",
+                -2.0,
+                -1.0,
+                0.75,
+                crate::WriteMode::Normal,
+            ),
+            ("change_modulation", 2.0, 1.0, 1.0, crate::WriteMode::Normal),
+            (
+                "change_modulation",
+                -2.0,
+                -1.0,
+                0.0,
+                crate::WriteMode::Normal,
+            ),
+            ("write_override", 2.0, 1.0, 0.25, crate::WriteMode::ForceOne),
+            (
+                "write_override",
+                -2.0,
+                -1.0,
+                0.25,
+                crate::WriteMode::ForceZero,
+            ),
+        ] {
+            let (mut app, entity) =
+                app_with_tm(&[("inversion_probability", ParameterValue::Float(0.25))]);
+            app.update();
+            let input = module_input(&app, entity, input_name);
+            set_input(&mut app, entity, input, Value::Bipolar(raw));
+            app.update();
+            let observed = deep_observation(app.world(), entity);
+            let actual_held = match input_name {
+                "write_modulation" => observed.write_modulation,
+                "change_modulation" => observed.change_modulation,
+                "write_override" => observed.write_override,
+                _ => unreachable!(),
+            };
+            assert_eq!(actual_held, expected_held);
+            assert_eq!(observed.effective_q, q);
+            assert_eq!(observed.effective_write_mode, mode);
+        }
+
+        for (configured, override_value, expected) in [
+            (crate::WriteMode::ForceZero, 0.5, crate::WriteMode::ForceOne),
+            (
+                crate::WriteMode::ForceOne,
+                -0.5,
+                crate::WriteMode::ForceZero,
+            ),
+            (
+                crate::WriteMode::ForceZero,
+                0.0,
+                crate::WriteMode::ForceZero,
+            ),
+            (crate::WriteMode::ForceOne, 0.0, crate::WriteMode::ForceOne),
+        ] {
+            let configured_name = match configured {
+                crate::WriteMode::ForceZero => "force_zero",
+                crate::WriteMode::ForceOne => "force_one",
+                crate::WriteMode::Normal => "normal",
+            };
+            let (mut app, entity) = app_with_tm(&[
+                ("inversion_probability", ParameterValue::Float(0.25)),
+                ("write_mode", ParameterValue::String(configured_name.into())),
+            ]);
+            app.update();
+            let input = module_input(&app, entity, "write_override");
+            set_input(&mut app, entity, input, Value::Bipolar(override_value));
+            app.update();
+            let observed = deep_observation(app.world(), entity);
+            assert_eq!(observed.configured_write_mode, configured);
+            assert_eq!(observed.effective_write_mode, expected);
+            assert_eq!(observed.write_override, override_value);
+            assert_eq!(
+                get_inversion_probability(app.world(), entity).unwrap(),
+                ParameterValue::Float(0.25)
+            );
+            assert_eq!(
+                get_write_mode(app.world(), entity).unwrap(),
+                ParameterValue::String(configured_name.into())
+            );
+            assert_eq!(
+                get_engine_version(app.world(), entity).unwrap(),
+                ParameterValue::String(ENGINE_VERSION.into())
+            );
+        }
+
+        let parameter_names: Vec<_> = TuringMachineModule::parameter_schema()
+            .iter()
+            .map(|schema| schema.name)
+            .collect();
+        assert!(parameter_names.contains(&"inversion_probability"));
+        assert!(parameter_names.contains(&"write_mode"));
+        assert!(parameter_names.contains(&"engine_version"));
+        for cv_name in ["write_modulation", "change_modulation", "write_override"] {
+            assert!(!parameter_names.contains(&cv_name));
         }
     }
 
@@ -2996,6 +3243,34 @@ mod tests {
             registered_get(app.world(), entity, "note_max").unwrap(),
             ParameterValue::Int(64)
         );
+    }
+
+    #[test]
+    fn public_spawn_rejects_missing_marker_and_ambiguous_q_p_without_orphans() {
+        let mut missing_marker =
+            parameters(&[("inversion_probability", ParameterValue::Float(0.25))]);
+        missing_marker.remove("engine_version");
+        let both_q_and_p = parameters(&[
+            ("inversion_probability", ParameterValue::Float(0.25)),
+            ("write_probability", ParameterValue::Float(0.5)),
+        ]);
+        for (candidate, expected_param) in [
+            (missing_marker, "engine_version"),
+            (both_q_and_p, "write_probability"),
+        ] {
+            let mut world = World::new();
+            let unrelated = world.spawn_empty().id();
+            let before = entity_counts(&mut world);
+            let error = TuringMachineModule::spawn(&mut world, "public_spawn", &candidate)
+                .expect_err("invalid public spawn candidate must reject");
+            assert!(matches!(
+                error,
+                CoreError::InvalidParameterValue { module, param, .. }
+                    if module == "public_spawn" && param == expected_param
+            ));
+            assert_eq!(entity_counts(&mut world), before);
+            assert!(world.get_entity(unrelated).is_ok());
+        }
     }
 
     #[test]

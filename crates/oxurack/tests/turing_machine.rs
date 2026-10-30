@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::env;
+use std::num::NonZeroUsize;
 use std::path::Path;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -12,11 +13,12 @@ use bevy_ecs::prelude::{Entity, Query, Res, ResMut, Resource, World};
 use bevy_ecs::schedule::{InternedScheduleLabel, IntoScheduleConfigs};
 use bevy_time::TimeUpdateStrategy;
 use oxurack::{
-    CoreError, Oxurack, ParameterSchema, ParameterValue, Patch, Port, PortSchema, SampleTime,
-    ScopeSelector, SimulationDriver, TickPhase, Value,
+    CoreError, ObservationStart, Oxurack, ParameterSchema, ParameterValue, Patch, Port, PortSchema,
+    SampleTime, ScopeSelector, SimulationDriver, TickPhase, Value,
 };
 use oxurack_core::{
-    CurrentValue, Module, OxurackModule, deserialize_patch, save_patch_to_file, spawn_module_entity,
+    CurrentValue, Module, OxurackModule, RackConfig, deserialize_patch, save_patch_to_file,
+    spawn_module_entity,
 };
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_turingmachine::{Scale, StepOutputs, TuringMachine, TuringMachineModule};
@@ -1093,6 +1095,337 @@ fn facade_invalid_candidate_preserves_control_and_embedded_root_applies_atomical
     let _ = subject.drain_midi().count();
     let _ = control.drain_midi().count();
     let _ = std::fs::remove_file(input);
+}
+
+#[test]
+fn public_load_rejection_preserves_stopped_rack_and_manual_migrations_are_canonical() {
+    fn patch_path(label: &str) -> std::path::PathBuf {
+        env::temp_dir().join(format!(
+            "oxurack_tm_correction02_{label}_{}_{}.ron",
+            std::process::id(),
+            TEMP_PATCH_COUNTER.fetch_add(1, Ordering::Relaxed),
+        ))
+    }
+
+    fn make_patch() -> Patch {
+        let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
+        patch.master_seed = 0x4b1d_0042;
+        patch.bpm = 1000.0;
+        let clock = patch
+            .modules
+            .iter_mut()
+            .find(|module| module.instance_name == "clock_main")
+            .unwrap();
+        clock
+            .parameters
+            .insert("bpm".into(), ParameterValue::Float(1000.0));
+        clock
+            .parameters
+            .insert("ppqn".into(), ParameterValue::Int(30));
+        let tm = patch
+            .modules
+            .iter_mut()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap();
+        tm.display_name = "Preserved machine name".into();
+        tm.description = "Preserved module metadata".into();
+        tm.tags = vec!["migration".into()];
+        patch.rack = Some(RackConfig {
+            display_name: "Correction02 rack".into(),
+            description: "metadata preservation".into(),
+            notes: vec!["seeded replay".into()],
+            tags: vec!["offline".into()],
+        });
+        patch
+    }
+
+    fn midi_rack() -> Oxurack {
+        let mut rack = Oxurack::new();
+        rack.install::<ClockModule>();
+        rack.install::<TuringMachineModule>();
+        rack.install::<oxurack::MidiOutModule>();
+        rack
+    }
+
+    fn advance_and_drain(rack: &mut Oxurack, count: u64) -> Vec<(u64, [u8; 3])> {
+        let mut events = Vec::new();
+        for _ in 0..count {
+            assert_eq!(rack.advance_samples(1).unwrap(), 1);
+            events.extend(
+                rack.drain_midi()
+                    .map(|event| (event.sample, event.message.to_bytes())),
+            );
+        }
+        events
+    }
+
+    let source = patch_path("source");
+    let initial = make_patch();
+    save_patch_to_file(&initial, &source).unwrap();
+    let mut subject = midi_rack();
+    let mut control = midi_rack();
+    subject.load_patch(&source).unwrap();
+    control.load_patch(&source).unwrap();
+    let selectors = [
+        ScopeSelector::new("tm_main", "register_bits"),
+        ScopeSelector::new("tm_main", "gate"),
+    ];
+    for rack in [&mut subject, &mut control] {
+        rack.configure_scope(&selectors, 4096).unwrap();
+        rack.set_driver_mode(SimulationDriver::Manual).start();
+    }
+    let prefix_subject = advance_and_drain(&mut subject, 8);
+    let prefix_control = advance_and_drain(&mut control, 8);
+    assert_eq!(prefix_subject, prefix_control);
+    assert_eq!(subject.drain_midi().count(), 0);
+    assert_eq!(control.drain_midi().count(), 0);
+    subject.stop();
+    control.stop();
+    assert_eq!(subject.drain_midi().count(), 0);
+    assert_eq!(control.drain_midi().count(), 0);
+
+    let before_patch = subject.snapshot_patch().unwrap();
+    let before_info = subject.patch_info().unwrap();
+    let before_time = subject.sample_time();
+    let before_scope: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+    let mut cursor = subject.observe(ObservationStart::Now).unwrap();
+
+    type InvalidLoadCase = (&'static str, &'static str, Box<dyn Fn(&mut Patch)>);
+    let cases: [InvalidLoadCase; 6] = [
+        (
+            "missing_marker",
+            "engine_version",
+            Box::new(|patch| {
+                patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters
+                    .remove("engine_version");
+            }),
+        ),
+        (
+            "unknown_marker",
+            "engine_version",
+            Box::new(|patch| {
+                patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters
+                    .insert(
+                        "engine_version".into(),
+                        ParameterValue::String("mk3".into()),
+                    );
+            }),
+        ),
+        (
+            "wrong_marker_type",
+            "engine_version",
+            Box::new(|patch| {
+                patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters
+                    .insert("engine_version".into(), ParameterValue::Bool(true));
+            }),
+        ),
+        (
+            "both_q_and_p",
+            "write_probability",
+            Box::new(|patch| {
+                patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters
+                    .insert("write_probability".into(), ParameterValue::Float(0.25));
+            }),
+        ),
+        (
+            "physical_length_10",
+            "length",
+            Box::new(|patch| {
+                patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters
+                    .insert("length".into(), ParameterValue::Int(10));
+            }),
+        ),
+        (
+            "inconsistent_length",
+            "length_position",
+            Box::new(|patch| {
+                let params = &mut patch
+                    .modules
+                    .iter_mut()
+                    .find(|module| module.instance_name == "tm_main")
+                    .unwrap()
+                    .parameters;
+                params.insert("length".into(), ParameterValue::Int(12));
+                params.insert("length_position".into(), ParameterValue::Int(7));
+            }),
+        ),
+    ];
+    for (label, expected_param, corrupt) in cases {
+        let mut invalid = initial.clone();
+        corrupt(&mut invalid);
+        let path = patch_path(label);
+        save_patch_to_file(&invalid, &path).unwrap();
+        let error = subject.load_patch(&path).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                CoreError::InvalidParameterValue { ref param, .. } if param == expected_param
+            ),
+            "{label}: {error:?}"
+        );
+        assert_eq!(subject.snapshot_patch().unwrap(), before_patch, "{label}");
+        assert_eq!(subject.patch_info().unwrap(), before_info, "{label}");
+        assert_eq!(subject.sample_time(), before_time, "{label}");
+        assert_eq!(
+            subject
+                .scope()
+                .unwrap()
+                .records()
+                .cloned()
+                .collect::<Vec<_>>(),
+            before_scope,
+            "{label}"
+        );
+        assert_eq!(subject.drain_midi().count(), 0, "{label}");
+        let page = subject
+            .read_observations(&mut cursor, NonZeroUsize::new(32).unwrap())
+            .unwrap();
+        assert!(page.gap.is_none(), "{label}");
+        assert!(page.records.is_empty(), "{label}");
+        let _ = std::fs::remove_file(path);
+    }
+
+    subject.start();
+    control.start();
+    let subject_trace = advance_and_drain(&mut subject, 1000);
+    let control_trace = advance_and_drain(&mut control, 1000);
+    assert!(
+        !subject_trace.is_empty(),
+        "public replay window must contain MIDI"
+    );
+    assert_eq!(subject_trace, control_trace);
+    assert_eq!(subject.sample_time(), control.sample_time());
+    let subject_scope: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+    let control_scope: Vec<_> = control.scope().unwrap().records().cloned().collect();
+    assert!(
+        !subject_scope.is_empty(),
+        "public replay window must capture Scope"
+    );
+    assert_eq!(subject_scope, control_scope);
+
+    // Each case is a manual migration of old fields before using the real
+    // public loader. Old selector position wins over its conflicting length.
+    for (label, old_length, old_position, new_length, new_position) in [
+        ("old7_conflict", 8_i64, 7_i64, 12_i64, 6_i64),
+        ("old8", 16, 8, 16, 7),
+        ("old6_to8", 10, 6, 8, 5),
+        ("old6_to12", 10, 6, 12, 6),
+    ] {
+        let mut legacy = make_patch();
+        let tm = legacy
+            .modules
+            .iter_mut()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap();
+        let params = &mut tm.parameters;
+        params.remove("write_mode");
+        params.remove("inversion_probability");
+        params.remove("engine_version");
+        params.insert("write_probability".into(), ParameterValue::Float(0.25));
+        params.insert("length".into(), ParameterValue::Int(old_length));
+        params.insert("length_position".into(), ParameterValue::Int(old_position));
+        assert_eq!(params["length"], ParameterValue::Int(old_length));
+        assert_eq!(params["length_position"], ParameterValue::Int(old_position));
+        // These are the old selector values; apply the documented manual
+        // position-priority/explicit-choice conversion before public loading.
+        params.insert("length".into(), ParameterValue::Int(new_length));
+        params.insert("length_position".into(), ParameterValue::Int(new_position));
+        params.insert("inversion_probability".into(), ParameterValue::Float(0.375));
+        params.remove("write_probability");
+        params.insert("write_mode".into(), ParameterValue::String("normal".into()));
+        params.insert(
+            "engine_version".into(),
+            ParameterValue::String("mk2-v1".into()),
+        );
+
+        let path = patch_path(label);
+        save_patch_to_file(&legacy, &path).unwrap();
+        let mut rack = midi_rack();
+        rack.load_patch(&path).unwrap();
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.375)
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "write_mode").unwrap(),
+            ParameterValue::String("normal".into())
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "engine_version").unwrap(),
+            ParameterValue::String("mk2-v1".into())
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "length").unwrap(),
+            ParameterValue::Int(new_length)
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "length_position").unwrap(),
+            ParameterValue::Int(new_position)
+        );
+        let snapshot = rack.snapshot_patch().unwrap();
+        let saved_tm = snapshot
+            .modules
+            .iter()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap();
+        assert_eq!(
+            saved_tm.parameters["inversion_probability"],
+            ParameterValue::Float(0.375)
+        );
+        assert!(!saved_tm.parameters.contains_key("write_probability"));
+        assert_eq!(
+            saved_tm.parameters["engine_version"],
+            ParameterValue::String("mk2-v1".into())
+        );
+        assert_eq!(saved_tm.display_name, "Preserved machine name");
+        assert_eq!(saved_tm.description, "Preserved module metadata");
+        assert_eq!(saved_tm.tags, vec!["migration"]);
+        assert_eq!(snapshot.master_seed, 0x4b1d_0042);
+        assert_eq!(snapshot.rack, legacy.rack);
+        assert_eq!(rack.patch_info().unwrap().unwrap().master_seed, 0x4b1d_0042);
+        let _ = std::fs::remove_file(path);
+    }
+
+    let mut old_unmigrated = make_patch();
+    let tm = old_unmigrated
+        .modules
+        .iter_mut()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap();
+    tm.parameters
+        .insert("length".into(), ParameterValue::Int(10));
+    let rejected_path = patch_path("old_unmigrated");
+    save_patch_to_file(&old_unmigrated, &rejected_path).unwrap();
+    let mut rack = midi_rack();
+    let error = rack.load_patch(&rejected_path).unwrap_err();
+    assert!(matches!(error, CoreError::InvalidParameterValue { param, .. } if param == "length"));
+    let _ = std::fs::remove_file(rejected_path);
+    let _ = std::fs::remove_file(source);
 }
 
 #[test]

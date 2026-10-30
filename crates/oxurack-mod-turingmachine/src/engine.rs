@@ -386,7 +386,7 @@ impl TuringMachine {
         LengthSelector::MK2_LENGTHS[self.length_position]
     }
 
-    /// Returns the current loop selector position (0..=8).
+    /// Returns the current physical loop selector position (0..=7).
     #[must_use]
     pub fn length_position(&self) -> usize {
         self.length_position
@@ -1287,15 +1287,64 @@ mod tests {
             assert_eq!(subject.inversion_probability(), canonical_q);
         }
 
-        // The superseded keep/resample law is not the q=1 inversion law:
-        // feedback=true, fresh=true, keep=false yields true, while q=1 with
-        // an incoming false bit yields false.
-        let old_keep_resample = true;
-        let q_one_feedback_true = !true;
-        assert_ne!(old_keep_resample, q_one_feedback_true);
-        let old_keep_false = false;
-        let q_one_feedback_false = !false;
-        assert_ne!(old_keep_false, q_one_feedback_false);
+        // Build words through the public clock/write-mode API. At q=1,
+        // actual inversion differs from the superseded keep/resample law:
+        // the independent old-law specimens produce words 0 and 5, while
+        // this product must produce words 1 and 4.
+        for (initial_word, expected, old_law_word) in [(0_u16, 1_u16, 0_u16), (2, 4, 5)] {
+            let mut machine = TuringMachine::with_seed(42);
+            machine.reset();
+            machine.set_length(2);
+            machine.set_write_mode(WriteMode::ForceOne);
+            machine.tick();
+            machine.set_write_mode(WriteMode::ForceZero);
+            machine.tick();
+            if initial_word == 0 {
+                machine.reset();
+            }
+            assert_eq!(machine.register_bits(), initial_word);
+            machine.set_write_mode(WriteMode::Normal);
+            machine.set_inversion_probability(1.0);
+            let actual = machine.tick().register_bits;
+            let feedback = ((initial_word >> 1) & 1) != 0;
+            let old_keep = false;
+            let old_fresh = feedback;
+            let old_incoming = if old_keep { feedback } else { old_fresh };
+            let old_law = (initial_word << 1) | u16::from(old_incoming);
+            assert_eq!(
+                old_law, old_law_word,
+                "old-law specimen for {initial_word:#06x}"
+            );
+            assert_eq!(actual, expected, "q=1 public tick for {initial_word:#06x}");
+            assert_ne!(actual, old_law);
+        }
+
+        let mut switched = TuringMachine::with_seed(42);
+        switched.reset();
+        switched.set_length(2);
+        switched.set_write_mode(WriteMode::ForceOne);
+        switched.tick();
+        switched.set_write_mode(WriteMode::ForceZero);
+        switched.tick();
+        assert_eq!(switched.register_bits(), 2);
+        for (q, mode, expected) in [
+            (0.0, WriteMode::Normal, 5),
+            (1.0, WriteMode::Normal, 11),
+            (0.0, WriteMode::Normal, 23),
+            (1.0, WriteMode::ForceZero, 46),
+            (0.0, WriteMode::ForceOne, 93),
+            (0.0, WriteMode::Normal, 186),
+        ] {
+            let before = switched.register_bits();
+            switched.set_inversion_probability(q);
+            switched.set_write_mode(mode);
+            assert_eq!(
+                switched.register_bits(),
+                before,
+                "mode/q edit must not clock"
+            );
+            assert_eq!(switched.tick().register_bits, expected);
+        }
     }
 
     #[test]

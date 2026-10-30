@@ -130,8 +130,8 @@ trace rows use stdout, while command replies and Scope views use stderr:
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
-  --scope-port lfo_main.bipolar_out --scope-capacity 100000
+  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
+  --scope-port tm_main.inversion_probability --scope-capacity 100000
 ```
 
 Scope capture is always enabled for a loaded patch. With no `--scope-port`, the
@@ -158,14 +158,16 @@ flag the example writes the deterministic MIDI trace and does not enumerate or
 open MIDI devices.
 
 To inspect current output names before selecting a device, run
-`cargo run --locked -p oxurack --example rack-live -- --list-outputs`. A short
-session against the LFO fixture can use:
+`cargo run --locked -p oxurack --example rack-live -- --list-outputs`. The
+command above uses the plain MIDI fixture, with no LFO connected to the Turing
+Machine's `change_modulation` input, so the configured q/mode lock example can
+be read directly:
 
 ```text
 play
 set clock_main bpm 90
 set tm_main inversion_probability 0.375
-set lfo_main frequency_hz 1
+set tm_main write_mode normal
 get tm_main inversion_probability
 scope
 save /tmp/my-live-patch.ron
@@ -173,6 +175,11 @@ pause
 status
 quit
 ```
+
+When using the LFO fixture, finite held CV changes the effective q; the
+configured `inversion_probability` getter and saved patch value do not include
+that CV. Disconnect or unpatch the LFO cable before treating q as a locked
+effective value.
 
 The live rack also supports `load PATH`, `unload`, `restart`, and `remove MODULE`
 while keeping its MIDI sender session open. `cables` lists stable cable IDs and
@@ -233,25 +240,35 @@ A saved patch is a seeded configuration, not an engine checkpoint: it preserves
 the current parameter values and the loaded version, seed and global BPM, but
 does not save LFO phase, Turing Machine registers/RNG position, pending MIDI or
 Scope records. Loading it in a fresh rack starts the seed from its initial phase.
-For the Turing Machine, versioned patches retain canonical `inversion_probability`
-and `write_mode`; the engine publishes effective q after finite held CVs. The
-legacy `write_probability` alias maps p to q=(1-p)/2. Raw `dac_byte` and
-normalized `main_cv` readouts are available on Scope. Saved patches are not
-engine checkpoints. Patches without `engine_version: "mk2-v1"` are rejected:
-add the marker, convert p with q=(1-p)/2, choose a write mode, remove p when q
-is present, and migrate old selector positions manually: old position 7 maps to
-physical position 6 (length 12), old position 8 to position 7 (length 16), and
-old length 10 needs an explicit choice of physical length 8 or 12. Parallel cables with identical
-endpoints retain their loaded patch-vector order through propagation and saving.
+For the Turing Machine, versioned patches retain canonical
+`inversion_probability` and `write_mode`; the engine publishes effective q
+after finite held CVs. The legacy `write_probability` alias maps p to
+q=(1-p)/2. Raw `dac_byte` and normalized `main_cv` readouts are available on
+Scope. Saved patches are not engine checkpoints. Patches without the typed RON
+entry `"engine_version": String("mk2-v1")` are rejected. In a parameter map,
+use typed entries such as `"write_mode": String("normal")` and
+`"inversion_probability": Float(0.5)`. For manual migration, convert p to q,
+choose a write mode, and remove p when q is present. Old position 7 maps to
+physical position 6 (length 12); old position 8 maps to position 7 (length 16).
+Old position 6 paired with old length 10 requires an explicit physical choice
+of length 8/position 5 or length 12/position 6. When old length and position
+conflict, preserve the old position and update its length. Parallel cables with
+identical endpoints retain their loaded patch-vector order through propagation
+and saving.
 
-For a live rack, select `tm_main.register_bits`, `tm_main.dac_byte`, and
+For a live rack without LFO modulation, select `tm_main.register_bits`, `tm_main.dac_byte`, and
 `tm_main.main_cv` with the scope-port options, then use `scope` to inspect the
 raw trace. Set canonical q with `set tm_main inversion_probability 1`, then
 return to `set tm_main inversion_probability 0.5` and read it with
 `get tm_main inversion_probability`. `write_mode` can force a clocked zero or
-one (`force_zero` or `force_one`) while retaining q. Use `watch on`, save the
-patch, and load it in a fresh rack to replay the saved configured q/mode; held
-modulation and engine position are not performance checkpoints.
+one (`force_zero` or `force_one`) while retaining q. With an LFO cable
+connected, this getter reports configured base q while the engine uses
+effective q after held CV. Use `watch on`, save the patch, and load it in a
+fresh rack to replay the saved configured q/mode; held modulation and engine
+position are not performance checkpoints. Whole-rack/LFO replay additionally
+requires the same locked build, dependencies and platform, plus version, seed,
+finite ordered controls and clock-event sequence; it is not cross-host or
+cross-dependency evidence.
 Raw ECS edits to a cable's `CableOrder` must call
 `oxurack_core::mark_propagation_order_dirty` before the next sample.
 This example edits the running LFO fixture after 200 samples and saves at that
