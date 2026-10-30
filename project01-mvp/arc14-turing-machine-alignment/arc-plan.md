@@ -1,6 +1,6 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.7 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
+Version 1.8 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
 Slice02 accepted0d5259e/all10C/3 corrections. Twelve findings are done;
 TM04/05/15/16/17/18 and all six arc composition rows remain open.
 Slice03 is issued with settled public/saved expander contracts. CC owns its serial
@@ -408,3 +408,16 @@ plan/prompt. Ordinary CDC compatibility choice under e248ad5, no Operator reply
 implied. Serial CC gpt-6-luna/high owns S and only allowed D execution notes;
 CDC independently reviews stable return. No03 acceptance/all-finding or arc closure.
 Version1.7 records issuance, retaining original criteria and historical revisions.
+
+## Slice03 review01 / bounded correction — 2026-10-30
+
+[CDC review01](slice03-faithful-expanders/cdc-verification.md) independently
+accepts five E rows at f96c785 and leaves five open. The exact and_* public Rust
+signature, failed-edit-only public preservation, played-save1000 continuation/
+2000 fresh full-population proof, affected docs and final lint/receipts require
+[correction01](slice03-faithful-expanders/cc-prompt-iteration01.md),0/5 executed.
+Actual current host1113/0/3 and4608 primary architecture rows pass; final make lint
+format failure remains visible rather than crediting the CC green claim. This
+is in-scope source/test/docs repair, no new musical architecture or inquiry.
+TM04/05 remain open until complete child acceptance;12of18 done/all6arc open.
+Version1.8 records the actual review/serial assignment, preserving all criteria.

@@ -1,7 +1,7 @@
 # Arc14 / Slice03 — faithful Pulses and Volts
 
-Version 1.0 — 2026-10-30. Status: issued initial implementation, ten open rows,
-0/5 corrections. CDC owns design and independent review; CC proposes completion.
+Version 1.1 — 2026-10-30. Status: CDC review01 accepts five rows at f96c785;
+five remain open. Correction01 issued,0/5 executed before correction handoff. CDC owns design and independent review; CC proposes completion.
 Whole-arc Two-Contributor authorization e248ad5 and [arc plan](../arc-plan.md)
 remain binding. Source input 0d5259e3e511bbeb6487044c373cd70e2a16a60c; prior Slice02
 acceptance/retrospective in planning ab2795d3a9b639ace0fac22b2c4ef83148636118.
@@ -148,3 +148,16 @@ are in `artifacts/cc-initial-execution.md`. The source tree was clean after the
 exact-path commit. W-only execution records are committed separately; original
 protected audit remains untouched. CC returns ownership to CDC after that
 planning commit and performs no later source or planning writes.
+
+## CDC review01 / correction01 — 2026-10-30
+
+[Independent review](cdc-verification.md) accepts E02/E03/E04/E06/E08 at f96c785;
+E01/E05/E07/E09/E10 open. Actual pure/native/host37summaries1113/0/3 and4608-row
+primary arithmetic proof pass, old15/78 hashes remain. Current make lint fails
+final lifecycle formatting, and frozen external and_* consumer fails4E0609.
+New saved test lacks required played-save1000 continuation/2000 fresh proof;
+failed-edit-only facade preservation and affected docs/retained log inventory need
+bounded repair. [Correction01](cc-prompt-iteration01.md) preserves all supported
+proof and exact contracts, no new runtime design/scope. Version1.1 records actual
+review/assignment, not CC self-acceptance or Arc14 closure. Subsequent CC execution
+notes must preserve original claim/failure chronology and actual source dates.

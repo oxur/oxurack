@@ -80,3 +80,11 @@ expandercontracts thenimplementation; noArc07/05/main/endpoint/release inferred.
 saved/public compatibility choices are fixed before CC implementation. TM04/05
 remain open until independent acceptance, TM15/16/17/18 and all6 arc rows remain
 open. No new audit, endpoint action, main integration or future-slice execution.
+
+## Slice03 review01 — 2026-10-30
+
+At f96c785, CDC independently accepts E02/E03/E04/E06/E08; E01/E05/E07/E09/E10
+stay open under correction01. See [active review](slice03-faithful-expanders/cdc-verification.md).
+No full child acceptance yet, so TM04/05 remain open and totals stay12/18 done,
+all6 arc composition rows open. Native/host success does not erase the actual
+fixed-API compile failure, final-format failure or missing public replay proof.
