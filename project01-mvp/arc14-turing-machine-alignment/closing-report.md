@@ -3,9 +3,10 @@
 Assembled 2026-10-30 by CDC `/root/cdc_slice02`, requested `gpt-6.1-sol`/high.
 Actual backend identity beyond requested configuration is unknown. This is CDC's
 assembly, **not independent sign-off of her own work**. All four children and
-all18 software findings are accepted. All six arc rows remain open pending the
-named fresh reviewer; A14-05 also requires Duncan's corrected musical witness.
-Arc14 is not yet closed. No main integration, release or successor is inferred.
+all18 software findings are accepted. Fresh independent report54da540 accepts
+A14-01/02/03/04/06; A14-05 remains open solely for Duncan's actual corrected
+musical witness. The question is delivered but unanswered at this cutoff.
+Arc14 is not closed. No main integration, release or successor is inferred.
 
 ## Candidate, authority and capability
 
@@ -209,13 +210,13 @@ This is the new A14-05 listening gate, not old playback, a recording sender,
 electrical equivalence, physical P99/soak, or general project/release acceptance.
 If pending, report Arc14 software readiness with A14-05 open and stop at Arc14.
 
-## Fresh independent composition review
+## Fresh independent composition review — completed
 
-Assignment is recorded in the arc plan before dispatch. No verdict is prefilled.
-The assigned fresh context appends its dated actual author/configuration/source,
-commands/results/raw/retention/limitations and all6/all18 verdict below. It owns
-only this report during its explicit serial write interval; CDC resumes planning
-only after committed clean return. The assembler cannot sign her own composition.
+The assignment was recorded before dispatch in5f5d46c. The attributed verdict
+below was appended and committed by the fresh context in54da540, then both
+worktree/index ownerships returned explicitly clean. CDC did not write that
+independent section or repair its product. It is preserved verbatim; CDC now
+reconciles actual status, keeping the outstanding Operator gate open.
 
 ### Independent verdict — arc14_composition_review, 2026-10-30
 
@@ -477,3 +478,25 @@ may be labelled historical then, without rewriting prior evidence or reopening
 software. Duncan owns the exact outstanding A14-05 witness. Until that arrives,
 report independently accepted software composition with Arc14 still open and
 stop at the authorized Arc14 endpoint.
+
+## CDC reconciliation of returned independent verdict —2026-10-30
+
+Reviewed the full261-line attributed fresh appendix, exact one-path commit
+54da54065f4b50430dea244e150169e5b1c16237, command-result inventory and actual
+live-analysis JSON before updating statuses. Source remains clean95d5085,
+main clean cd3119c, W only original audit untracked; reviewer processes ended.
+Actual raw analysis is in the fresh **gate root** above, not the live directory;
+CDC's first lookup at the latter failed, then rg located/read the inventoried
+file before use. No evidence or source was altered. The signed section remains
+verbatim. Fresh current26×2 facade and TM133/158/142+doctests/publicconsumer/
+2304primary/full live10707+816 sample proof supports the five accepted rows.
+
+The [ledger](ledger.md) now records5done/1open. All18 software dispositions and
+37childcriteria remain accepted; no product defect or required repair. Project
+v3.63/Arc14v2.2 and downstream Arc07v3.1/Arc08v2.5 now distinguish completed
+independent software composition from actual pending Duncan musical witnessing.
+[Retrospective](cdc-retrospective.md) includes the fresh review and honest current
+cutoff. A14-05 stays OPEN solely that human gate: delivered async question has
+no reply, no fictional answer or elapsed-time approval. No formal arc closure,
+successor, main integration/release/endpoint action. Stop at Arc14; incorporate
+Duncan's actual report only when received under the same explicit gate.

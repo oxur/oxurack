@@ -17,21 +17,20 @@ merge/push, open MIDI endpoints or discard historical records.
 
 ## Current assignment receipt —2026-10-30
 
-Arc07/02 retains all5SO accepted095494e/e9a1fe9, historical2/5 corrections.
-Arc14 children accepted01:1210b64/all9V/1of5,02:0d5259e/all10C/3of5,
-03:91844b3/all10E/1of5,04:95d5085/all8F/2of5. All18 software findings done;
-all6arc criteria remain open pending named fresh independent Sol/high composition
-and Duncan's new corrected musical witness. Projectv3.62/Arc14v2.1 and current
-arc closing-report.md govern actual assembly/downstream/template/retention.
-Fresh arc14_composition_review did not implement or assemble; only append its
-attributed independent section in the existing arc report during serial handoff.
-Source stable/read-only, CDC pauses ALL W writes until explicit committed return.
-No model substitution/new ongoing role. CDC then reconciles verdict/arc retrospective;
-A14-05 cannot close without actual Duncan evidence. Maincd3119c clean/protected,
-source candidate unintegrated; only original audit untracked/read-only. Stop at
-Arc14, no endpoint/main merge/push/PR/release or Arc07/05 execution. Ordinary
-approved choices need no blanket permission; historical instructions below are
-superseded only where active whole-arc authority expressly differs.
+Arc07/02 retains accepted095494e/e9a1fe9/all5SO/historical2of5. All four Arc14
+children accepted1210b64/0d5259e/91844b3/95d5085,37criteria, corrections1/5,3/5,
+1/5,2/5. All18 software findings done. Fresh Sol/high/forknone composition
+54da540 accepts A14-01/02/03/04/06; **A14-05 remains open solely for actual
+Duncan corrected musical witness; Arc14 is not closed.** Question delivered,
+no reply at cutoff. Projectv3.63/Arc14v2.2 and current closing-report/template/
+retrospective govern, with downstream Arc07v3.1/Arc08v2.5 reconciled. Named fresh
+context did not implement/assemble; its report-only interval returned clean.
+CDC planning ownership resumes at rest, source held stable with no active CC or
+reviewer writer. Re-enter only for actual witness/explicit new authority, not
+invented acceptance. Maincd3119c clean/protected, source95d5085 unintegrated;
+only original protected audit untracked/read-only. Stop at Arc14, no endpoint/
+merge/push/PR/release or Arc07/05 execution. Historical instructions below remain
+superseded only where the active whole-arc authority expressly differs.
 
 ## Current sequencing amendment — 2026-10-29
 

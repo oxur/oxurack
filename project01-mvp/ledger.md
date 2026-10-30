@@ -139,7 +139,7 @@ all18 findings and6 composition rows open. Directive15 acknowledged. P-07 and
 prior arc acceptances retain original evidence; P-01–P-06 stay open. Whole Arc14
 authorization supersedes prior Slice02-only pause, without main integration.
 
-## Current Arc14 software reconciliation —2026-10-30
+## Arc14 assembly-cutoff reconciliation —2026-10-30 (superseded status)
 
 All four Arc14 children/37criteria and18 software findings accepted at candidate
 95d5085; [actual assembly](arc14-turing-machine-alignment/closing-report.md) awaits
@@ -152,3 +152,13 @@ P01/02/04/05/06 support, not broader project acceptance. Actual physical P03,
 controller/recording P04 and quality/resources P05 gates remain. Main integration
 requires Duncan or explicit delegation/drift checks. ResumeArc07/05 onlyafter
 Arc14 acceptance/reconciliation, outside this run; eleven-module scope unchanged.
+
+## Current Arc14 independent readiness —2026-10-30
+
+Fresh report54da540 independently accepts5arcrows at95d5085/all18software done.
+A14-05 alone remains open solely for actual Duncan corrected listening; question
+delivered but unanswered. Arc14 not closed. Current report/retrospective preserve
+all actual command/source/date/retention/limits and downstream gates. P01–06 stay
+open, P07 and priorarcs retain originalsource/date/witness. No implicit project,
+main integration, release, successor or physical timing acceptance. StopArc14;
+CDC incorporates actual witness only when received.

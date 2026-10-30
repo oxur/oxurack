@@ -3,9 +3,9 @@
 2026-10-30; author CDC `/root/cdc_slice02`, requested gpt-6.1-sol/high. Actual
 backend identity beyond requested tool settings is unknown. Evidence cutoff:
 four accepted children/37criteria, all18 software findings at95d5085, CDC operational
-assembly. **Fresh independent composition and Duncan's corrected listening witness
-are pending at this cutoff; Arc14 is not closed.** CDC owns updating this record
-with their actual results/limits after return. This analysis does not replace the
+assembly and fresh independent report54da540. **A14-01/02/03/04/06 are independently
+accepted; A14-05 remains open solely for Duncan's corrected listening witness.
+Arc14 is not closed.** CDC owns incorporating that actual report when received. This analysis does not replace the
 [composition report](closing-report.md) or independent/Operator acceptance.
 
 ## Outcome and evidence examined
@@ -92,7 +92,7 @@ restatements. Do not delete useful history or treat fewer correction counts as
 quality. Exact two-doc/one-line retention avoided re-running unchanged full host
 matrices while affected checks and final real composition still ran.
 
-## Pending duty at this cutoff
+## Pending duty recorded at the earlier assembly cutoff (fulfilled in part below)
 
 The named fresh Sol/high context must reproduce final-candidate composition and
 check CDC assembly/downstream reconciliation; CDC must reconcile its attributed
@@ -101,3 +101,35 @@ new corrected musical witness; A14-05 remains open until actual evidence, and
 no old recording sender/endpoint witness substitutes. Finish useful reconciliation
 and report readiness with that reserved gap if still pending. Stop at Arc14;
 main integration/release and Arc07 resumption retain their separate owners/gates.
+
+## Fresh composition follow-through and final readiness cutoff —2026-10-30
+
+The predeclared fresh Sol/high/forknone context did not implement or assemble.
+It actually reran26facade tests per featuremode, TM133/158/142+checkeddoctests,
+frozen public512truth/40oneweight/32reject×64continuation,2304native primary rows,
+metadata/oldserde negative and full10707/816-sample live/save/fresh/cleanup. It
+inspected complete1000/2000reference histories and retained exhaustive/native/
+ARM-Rosetta proof at originalpins only after code/input applicability checks.
+Independent5row acceptance/all18upheld with no product defect supplies the
+required composition gate, not an inference from child counts or a third ongoing
+role. Its dependency solver initially selected newer compatible external-consumer
+packages; original workspace-lock versions were restored/pruned and the pinned
+run credited. Its schema and code-versus-rustdoc identity assumptions were
+corrected before interpretation; no product output was changed/rerun to hide a
+failure. CDC's final raw-analysis lookup initially used the wrong directory,
+then recovered the actual inventoried gate-root file before reconciliation.
+
+This fresh check confirms the particular assembled interfaces and histories.
+It does not establish a comparative model effect, universal portability,
+electrical calibration or physical timing. Historical unsupported endpoint prose
+remains withdrawn/unverified without an identifiable old receipt; current exact
+no-endpoint argv/sent0 evidence is not proof that no historical action occurred.
+No retrospective history is rewritten by present success.
+
+All requested useful software, independent composition, downstream reconciliation
+and retrospective work is complete at this readiness cutoff. Five arc rows done;
+A14-05 alone open for actual Duncan corrected musical witnessing. The async
+question is delivered and unanswered, so no formal arc closure is claimed.
+Re-enter this CDC record with actual source/endpoint/observations/acceptance when
+Duncan reports; otherwise stop at Arc14. P01–06/Arc07/08/release and main integration
+remain separate. No new framework change, broader inquiry or successor work.

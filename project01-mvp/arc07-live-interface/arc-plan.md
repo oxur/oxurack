@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active — v3.0, 2026-10-30. Slice01 CRC-accepted e582aed;
+Status: active — v3.1, 2026-10-30. Slice01 CRC-accepted e582aed;
 Slice02 all5 SO rows CDC-accepted095494e with closeout e9a1fe9. Both arc rows
 remain open. Directive15 acknowledged; authorized Arc14 interrupts before05.
 The Slice02-only pause completed; whole-Arc14 authorization now applies there.
@@ -329,3 +329,12 @@ Future authoring/staffing still requires its own selected authority; Arc14's
 Two-Contributor override does not silently authorize future roles or execution.
 No original scope/count/criterion or release obligation changed. This is the
 required downstream interface/version reconciliation, not successor delivery.
+
+## Arc14 fresh review returned / Version3.1 —2026-10-30
+
+Fresh independent report54da540 accepts A14-01/02/03/04/06/all18software at95d5085.
+The earlier reconciliation paragraph records the prior assembly cutoff when
+fresh review was pending; now only actual Duncan corrected musical witness
+keeps A14-05/Arc14 open. Question delivered, no reply. No changes to this arc
+scope/interfaces/criteria/gates or future staffing/authority; both arc rows remain
+open. Stop at Arc14, no successor execution or main/release action inferred.

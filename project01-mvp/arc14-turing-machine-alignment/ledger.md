@@ -1,6 +1,6 @@
 # Arc14 — composition and audit-disposition ledger
 
-Opened 2026-10-29 before implementation. **All18 software findings done; all six composition rows remain open pending fresh review and Duncan witness.** Audit severity is not acceptance significance.
+Opened 2026-10-29 before implementation. **All18 software findings done; A14-01/02/03/04/06 independently accepted. A14-05 remains open solely for Duncan’s corrected musical witness; Arc14 is not closed.** Audit severity is not acceptance significance.
 The [arc plan](arc-plan.md) governs; the preserved
 [audit](../artifacts/turing-machine-deep-dive-2026-10-28/03-rust-audit.md)
 is evidence to reproduce, not proof of a repair. Child rows/reviews supply
@@ -10,12 +10,12 @@ finding evidence; arc-scale composed behaviour must also be demonstrated.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A14-01 | Corrected register, main readout and both expanders implement the defined hardware relationships | Independently derived exhaustive recurrence/DAC checks, scripted locks/overrides, pulse truth tables and Volts vectors; reject old-model negative controls | correctness-grade | TM-01–TM-07, TM-17 | open | — | Resolve bit order, sampled timing and normalization explicitly. |
-| A14-02 | Validated standalone and rack MIDI paths preserve note/range and cleanup invariants | Public boundary matrix including note zero/empty scale range/NaN/taps; recording/failing production-wrapper sender and real rack sink lifecycle | correctness-grade | TM-08–TM-14 | open | — | No out-of-scale clamping, invalid MIDI, stranded old-channel note or lost retry state. |
-| A14-03 | Corrected instrument composes with live editing, observation, persistence and lifecycle | One accepted candidate: actual Clock/LFO/TM/Pulses/Volts/MIDI paths, edit/watch/save/continue/fresh reload, rejected edits and stop/unload cleanup; affected graph feature modes | correctness-grade | Arcs09–12, Arc07/02; TM-03/04/05 | open | — | Preserve selected sample latency, sole drain and non-advancing inspection/save contracts. |
-| A14-04 | Saved semantics, replay and optional serialization have explicit working compatibility contracts | Legacy load migration/rejection cases, versioned RNG golden vectors/fresh-process traces within promised envelope and enabled-serde consumer compile/round trips or explicit feature withdrawal | correctness-grade | TM-15/16; project P-02 | open | — | Necessary version/migration ships in the slice changing meaning; checkpoints stay Arc13. |
-| A14-05 | Every child and every audit ID has an evidence-backed disposition and usable current documentation | Walk accepted child ledgers and the 18-ID table; compile/run documented examples, check hardware/software attribution; obtain Duncan's corrected musical witness | serious | TM-17/18; Operator's complete-audit request | open | — | Prior witness is historical. No unresolved finding silently leaves this arc. |
-| A14-06 | Accepted corrections and remaining roadmap reconcile without scope/history loss | CDC assembly and fresh independent composition at the same revision (current Two-Contributor equivalent of original CRC/CDC wording); project/Arc07/Arc13/Arc08 impact walk, preserved acceptance/release obligations and explicit resume at Arc07/05 | serious | Operator sequencing decision 2026-10-29 | open | — | No Arc07 closure, new catalog count, implicit main integration or release claim. |
+| A14-01 | Corrected register, main readout and both expanders implement the defined hardware relationships | Independently derived exhaustive recurrence/DAC checks, scripted locks/overrides, pulse truth tables and Volts vectors; reject old-model negative controls | correctness-grade | TM-01–TM-07, TM-17 | done | [Fresh independent composition](closing-report.md),95d5085/2026-10-30, review54da540 | Resolve bit order, sampled timing and normalization explicitly. |
+| A14-02 | Validated standalone and rack MIDI paths preserve note/range and cleanup invariants | Public boundary matrix including note zero/empty scale range/NaN/taps; recording/failing production-wrapper sender and real rack sink lifecycle | correctness-grade | TM-08–TM-14 | done | [Fresh independent composition](closing-report.md),95d5085/2026-10-30, review54da540 | No out-of-scale clamping, invalid MIDI, stranded old-channel note or lost retry state. |
+| A14-03 | Corrected instrument composes with live editing, observation, persistence and lifecycle | One accepted candidate: actual Clock/LFO/TM/Pulses/Volts/MIDI paths, edit/watch/save/continue/fresh reload, rejected edits and stop/unload cleanup; affected graph feature modes | correctness-grade | Arcs09–12, Arc07/02; TM-03/04/05 | done | [Fresh independent composition](closing-report.md),95d5085/2026-10-30, review54da540 | Preserve selected sample latency, sole drain and non-advancing inspection/save contracts. |
+| A14-04 | Saved semantics, replay and optional serialization have explicit working compatibility contracts | Legacy load migration/rejection cases, versioned RNG golden vectors/fresh-process traces within promised envelope and enabled-serde consumer compile/round trips or explicit feature withdrawal | correctness-grade | TM-15/16; project P-02 | done | [Fresh independent composition](closing-report.md),95d5085/2026-10-30, review54da540 | Necessary version/migration ships in the slice changing meaning; checkpoints stay Arc13. |
+| A14-05 | Every child and every audit ID has an evidence-backed disposition and usable current documentation | Walk accepted child ledgers and the 18-ID table; compile/run documented examples, check hardware/software attribution; obtain Duncan's corrected musical witness | serious | TM-17/18; Operator's complete-audit request | open | [Fresh software composition](closing-report.md) supports all37/all18; actual Duncan witness pending | Prior witness is historical. No unresolved finding silently leaves this arc. |
+| A14-06 | Accepted corrections and remaining roadmap reconcile without scope/history loss | CDC assembly and fresh independent composition at the same revision (current Two-Contributor equivalent of original CRC/CDC wording); project/Arc07/Arc13/Arc08 impact walk, preserved acceptance/release obligations and explicit resume at Arc07/05 | serious | Operator sequencing decision 2026-10-29 | done | [Fresh independent composition](closing-report.md),95d5085/2026-10-30, review54da540 | No Arc07 closure, new catalog count, implicit main integration or release claim. |
 
 ## All 18 findings and primary delivery owners
 
@@ -114,3 +114,14 @@ final-candidate workflow, downstream reconciliation and Duncan witness template.
 All6arc rows remain open until named freshSol/high review; A14-05 additionally
 requires actual corrected listening. CDC assembled, cannot independently sign it.
 No main integration/release/Arc07 execution, original audit/acceptance history intact.
+
+## Fresh independent composition / current readiness —2026-10-30
+
+Fresh Sol/high/forknone context arc14_composition_review, assigned beforedispatch
+in5f5d46c, committed report54da54065f4b50430dea244e150169e5b1c16237. Independently
+accepts A14-01/02/03/04/06 at95d5085; all18 software resolutions upheld, no
+product defect/remediation. Actual current26facade tests eachmode, standalone/
+rack/MIDI/publicconsumer/2304primary rows/full live-save-fresh proof complement
+explicit retainedpins. A14-05 software portion supported but OPEN solely actual
+Duncan corrected listening; question delivered, no reply at this cutoff. Arc14
+not closed; no silent deferral, main/release/endpoint/Arc07 advancement.

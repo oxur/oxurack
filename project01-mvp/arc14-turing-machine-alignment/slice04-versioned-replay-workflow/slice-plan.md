@@ -1,11 +1,12 @@
 # Arc14 / Slice04 — versioned replay and complete workflow
 
-Version1.3 —2026-10-30. Status: all eight F rows independently accepted on
+Version1.4 —2026-10-30. Status: all eight F rows independently accepted on
 95d5085,2/5 corrections executed. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements. Backend
 identities beyond requested settings unknown. Accepted input91844b3b478753bc42c4c7369e4b910b8d9de74b,
-Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. Fourteen findings done;
-TM15–18/all6arc rows open. Directive15 acknowledged against accepted095494e/e9a1fe9;
+Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. At opening, fourteen
+findings were done and TM15–18/all6arc rows were open. Current child acceptance
+completes all18 software findings; higher-scale status is in the [arc ledger](../ledger.md). Directive15 acknowledged against accepted095494e/e9a1fe9;
 its old staffing/pause wording is superseded by whole-arc authorization, not scope.
 
 ## Usable result and boundaries
@@ -209,3 +210,11 @@ phases8e6055d/date, final finite/lint/pathcheck fresh95d5085; no runtime changes
 [Closeout](closing-report.md) and [retrospective](cdc-retrospective.md) complete
 this child. All18 software findings done; higher-scale freshcomposition/Duncan
 witness/downstream/arc-retro remain, no arc/main/release/Arc07 successor claim.
+
+## Version1.4 record clarification —2026-10-30
+
+Label initial91844b3/fourteenfindings paragraph as openinghistory, preserving
+its actual acceptedinput. No source/row/acceptance change; currentall8F/all18
+software result and higher fresh5done/A14-05humanpending are explicit in arc
+report/ledger. CDC planning clarification after reviewerhandback, not CC repair
+or correctioncount reset. StopArc14, no formal arcclosure/Arc07advance.

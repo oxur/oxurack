@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.62, 2026-10-30
+## Current direction — v3.63, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -50,33 +50,32 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/02 retains accepted095494e/all5SO/planninge9a1fe9.
-Arc14's four children are accepted:01 at1210b64/all9V/1correction,02 at0d5259e/
-all10C/3,03 at91844b3/all10E/1,04 at95d5085/all8F/2. **All18 software audit
-findings are done; all six arc composition rows remain open** until the named
-fresh independent context checks CDC's [actual assembly](arc14-turing-machine-alignment/closing-report.md).
-A14-05 additionally requires Duncan's corrected musical witness. This replaces
-the v3.61 state (04issued,14done/four open), without claiming arc acceptance.
+**Current work:** Arc07/02 retains accepted095494e/all5SO/e9a1fe9. All four
+Arc14 children are accepted:1210b64/0d5259e/91844b3/95d5085,37criteria,
+corrections1/5,3/5,1/5,2/5. **All18 software findings are done. Fresh independent
+composition54da540 accepts A14-01/02/03/04/06; A14-05 remains open solely for
+Duncan's actual corrected musical witness. Arc14 is not closed.** This replaces
+v3.62's pending-fresh-review state without treating an unanswered question as
+acceptance. [Actual report/template](arc14-turing-machine-alignment/closing-report.md)
+contains source/commands/retention/current raw proof and all18/all6 walks.
 
-The corrected standalone/rack core/main/Pulses/Volts, checked MIDI boundaries,
-versioned rejection/manual migration, five saved weights and explicit unsupported-
-serde withdrawal compose in a tested final live/watch/edit/rewire/reject/save/
-fresh/cleanup workflow. Exact runtime/native host1115/0/3 and4608 primary two-ISA
-proof retain7e9b5ba/date, affected strict docs/full phases8e6055d/date; final
-finite/lint and actual arc workflow run95d5085. Failed restricted RT146/4/3,
-old13/70 versus corrected15/78/new2 traces, read/harness/receipt limitations and
-per-child retrospectives remain. Candidate is not integrated; two64-bit ISAs on
-one host are not cross-host/32-bit/whole-LFO measurement.
+Current fresh composition includes26facade tests per featuremode, standalone/
+rack/MIDI133/158/142+doctests, frozen public consumer,2304native primary rows and
+complete actual final-candidate live/save/fresh/cleanup. Full native host1115/0/3,
+restrictedRT146/4/3 and two-ISA4608proof retain7e9b5ba/date; affected strictdocs/
+phases8e6055d/date, final finite/lint and composed95d5085runs are separate. Old
+source/lock/date traces and original physical witness remain historical. Five
+retrospectives and reconciled project/Arc07/Arc13-roadmap/Arc08 obligations are
+complete at this software-readiness cutoff. Source is an unintegrated candidate.
 
-**Current assignment:** CDC has closed/retrospected all four children, assembled
-all18/all6 and reconciled downstream plans. Fresh **arc14_composition_review**,
-explicit Sol/high/forknone under existing authority, independently checks the
-assembly in the existing arc closing report. Duncan's request-ready witness
-commands/template are concrete and tested; await actual corrected listening
-rather than substituting old playback. Arc14 remains open if that gate is pending.
-Whole-Arc14 Two-Contributor authoritye248ad5 continues, no blanket permission
-question pending. Stop at Arc14; Arc07/05 remains outside this run. Main
-integration, endpoint operation and release are separate actions.
+**Current next action:** Duncan's corrected listening question was delivered;
+no actual reply at this cutoff. CDC incorporates the actual report/remaining
+A14-05 disposition when received; the existing tested template names both first
+and fresh user-chosen output launches and audible sent/error reporting. All useful
+authorized software/review/reconciliation work is complete; stop at Arc14 with
+that gate open. No fake witness, blanket permission question, main integration,
+endpoint operation, release or Arc07/05 execution. Whole-Arc14 authoritye248ad5
+and ordinary design decisions remain recorded without extending this endpoint.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -1204,3 +1203,11 @@ Arc14/04 closes all8F at95d5085/2of5, completing18 software findings. Was04issue
 composition assignment, with all6arc rows stillopen and Duncan witness reserved.
 Preserve original capabilities/P01–06/P07/elevenmodules/integration/release gates;
 no successor execution or new structural scope. See Arc14 closing report.
+
+## Version history —v3.63, 2026-10-30
+
+Fresh independent composition54da540 upheld all18software and accepted5arcrows
+at95d5085. Was pendingfreshreview; now A14-05 alone remains open for actual
+Duncan corrected listening. Final readiness/retrospective/downstream status
+reconciled; no formal arc closure, successor/integration/release action or new
+criterion. Existing physical/resource/controller/project gates unchanged.

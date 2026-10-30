@@ -1,18 +1,19 @@
 # project01-mvp — status
 
-> Current2026-10-30: Arc07/02 retains accepted095494e/all5SO/e9a1fe9. All four
-> Arc14 children independently accepted:1210b64/0d5259e/91844b3/95d5085,
-> 9+10+10+8=37criteria, corrections1/5,3/5,1/5,2/5. All18 software findings done;
-> all6arc rows still open for named fresh independent composition, with Duncan's
-> new corrected musical witness additionally required. [Actual assembly/template](../project01-mvp/arc14-turing-machine-alignment/closing-report.md)
-> and four child reviews distinguish current executions from retained pins/date,
-> restricted failures/true host retry and actual two-ISA limits. Source is an
-> unintegrated candidate; maincd3119c stays clean/protected. Projectv3.62/Arc14v2.1
-> and downstream Arc07/Arc13-roadmap/Arc08 reconciliation preserve P01–06 and both
-> Arc07/08 rows open, original P07/prior arcs accepted, eleven-module denominator.
-> Fresh Sol/high context checks CDC assembly, no third ongoing role or source repair.
-> A14-05 stays open without actual listening; no arc/main/release/endpoint or
-> Arc07/05 execution inferred. Older status below remains historical.
+> Current2026-10-30: all four Arc14 children/37criteria and18software findings
+> accepted at source95d5085. Fresh independent composition54da540 accepts
+> A14-01/02/03/04/06; **A14-05 remains open solely for Duncan's corrected musical
+> witness. Arc14 is not closed.** The delivered question has no actual reply.
+> [Report/template](../project01-mvp/arc14-turing-machine-alignment/closing-report.md)
+> records current exact tests/live/save/fresh/cleanup, original-source retention,
+> failures/limits,18ID/6row walks and reconciled downstream scope. All requested
+> useful software/review/retrospective work complete at this readiness cutoff.
+> Projectv3.63/Arc14v2.2, Arc07v3.1/Arc08v2.5 preserve P01–06 and bothArc07/08rows
+> open, original P07/priorarcs accepted,11modules/7remainingArc13/checkpoints and
+> allphysical/coverage/resources/soak/controller/release gates. Maincd3119c stays
+> clean/protected; sourcecandidate unintegrated, no active source/review writer.
+> Stop at Arc14 pending realwitness; no endpoint/main/push/PR/release or Arc07/05.
+> Older status below remains historical.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 

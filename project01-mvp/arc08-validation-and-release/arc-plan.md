@@ -1,6 +1,6 @@
 # Validation and release
 
-Status: remaining validation/release work — v2.4, 2026-10-30. Slice01 restart
+Status: remaining validation/release work — v2.5, 2026-10-30. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.
 
@@ -165,3 +165,12 @@ Arc13 modules/exact checkpoints and eleven total modules unchanged. No new
 investigation, hardening execution, tool, future role selection, slice directory
 or release action assigned by this reconciliation; future scheduling/authority
 remains CDC/Operator-owned. Historical plans/evidence below/above remain preserved.
+
+## Arc14 fresh review returned / Version2.5 —2026-10-30
+
+Fresh independent report54da540 accepts A14-01/02/03/04/06/all18software at95d5085.
+The earlier reconciliation paragraph records the prior assembly cutoff when
+fresh review was pending; now only actual Duncan corrected musical witness
+keeps A14-05/Arc14 open. Question delivered, no reply. No changes to this arc
+scope/interfaces/criteria/gates or future staffing/authority; both arc rows remain
+open. Stop at Arc14, no successor execution or main/release action inferred.

@@ -1,12 +1,13 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 2.1 — 2026-10-30. Status: all four children accepted,37criteria and
-all18 software findings done at95d5085; per-child corrections1/5,3/5,1/5,2/5.
-All6arc rows remain open for fresh independent composition; A14-05 also needs
-Duncan's new corrected musical witness. CDC assembly/downstream reconciliation
-is recorded in closing-report.md; no arc/main/release acceptance or Arc07/05
-execution. Source remains an unintegrated candidate. Earlier dated states below
-are historical and retain their actual evidence pins.
+Version 2.2 —2026-10-30. Status: software delivery and fresh independent
+composition complete at95d5085: four accepted children/37criteria, all18 software
+findings done, A14-01/02/03/04/06 accepted. **A14-05 remains open solely for
+Duncan's actual corrected musical witness; Arc14 is not closed.** Question
+was delivered, no reply at this cutoff. Source remains a clean unintegrated
+candidate; main protected, no Arc07/05 or other successor execution. Current
+report/retrospective and downstream records distinguish this readiness from
+formal closure/integration/release. Earlier dated states remain history.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -514,3 +515,22 @@ No source repair, ledger changes, durable duplicate archive, endpoint/main/push/
 deploy/notification or successor. Exact-path --only commit and explicit final clean
 ownership return before CDC reconciles verdict/retrospective. Any real failure is
 reported with exact row/repro/owner, not repaired or waived by reviewer.
+
+## Fresh review returned / Version2.2 —2026-10-30
+
+The predeclared independent context arc14_composition_review completed actual
+same-candidate composition and returned one-report commit
+54da54065f4b50430dea244e150169e5b1c16237. [Attributed verdict](closing-report.md)
+accepts A14-01/02/03/04/06 and upholds all18 software dispositions. No defect,
+new remediation/slice or structural amendment. Exact current tests/public/native
+primary/complete live-save-fresh proof and original-source retention are recorded;
+reviewer's own clip/schema/consumer dependency corrections remain disclosed.
+
+Was: six arc rows awaiting fresh review. Now: five independently done, A14-05
+software supported and OPEN solely for actual Duncan corrected listening. CDC
+reconciled ledger/status/downstream and [arc retrospective](cdc-retrospective.md)
+at this readiness cutoff. Duncan's async question is delivered, not answered;
+no witness is inferred from time or old playback. CDC owns incorporating actual
+witness when received. Stop at Arc14, no formal arc closure/Arc07 resumption or
+main integration/release. Reviewer's serial write interval ended cleanly; CDC
+planning ownership resumes at rest, source held stable with no active CC writer.
