@@ -275,19 +275,19 @@ fn expected_snapshot_values(outputs: &StepOutputs, step: bool) -> Vec<(String, V
     values.extend([
         (
             "pulse_1_2".to_owned(),
-            Value::Gate(outputs.pulses_mk2.pulse_1_2),
+            Value::Gate(outputs.pulses_mk2.and_1_2),
         ),
         (
             "pulse_2_4".to_owned(),
-            Value::Gate(outputs.pulses_mk2.pulse_2_4),
+            Value::Gate(outputs.pulses_mk2.and_2_4),
         ),
         (
             "pulse_4_7".to_owned(),
-            Value::Gate(outputs.pulses_mk2.pulse_4_7),
+            Value::Gate(outputs.pulses_mk2.and_4_7),
         ),
         (
             "pulse_1_2_4_7".to_owned(),
-            Value::Gate(outputs.pulses_mk2.pulse_1_2_4_7),
+            Value::Gate(outputs.pulses_mk2.and_1_2_4_7),
         ),
         ("volts".to_owned(), Value::Float(outputs.volts)),
         (

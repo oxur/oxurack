@@ -314,8 +314,11 @@ Without `--lifecycle`, the example keeps its original 200-sample edit, save,
 ### Turing Machine Pulses and Volts readouts
 
 The adapter exposes the seven clock-masked Pulses stages as
-`pulse_stage_1` through `pulse_stage_7`, plus the documented conjunctions
-`pulse_1_2`, `pulse_2_4`, `pulse_4_7`, and `pulse_1_2_4_7`. The older six
+`pulse_stage_1` through `pulse_stage_7`, plus the specified digital
+conjunction relationships 1&2, 2&4, 4&7, and 1&2&4&7. The public Rust
+`PulsesOutputs` fields are `and_1_2`, `and_2_4`, `and_4_7`, and
+`and_1_2_4_7`; rack ports and CSV columns retain their `pulse_*` names. These
+relationships do not claim measured electrical equivalence. The older six
 `pulse_1` through `pulse_6` outputs remain software adjacent-bit pairs. Five
 saved Float parameters, `volts_weight_1` through `volts_weight_5`, default to
 1.0 and accept finite values in `0.0..=1.0`. The normalized `volts` output is
@@ -348,8 +351,9 @@ cargo run --locked -p oxurack --example rack-live -- \
   --scope-port tm_main.volts --scope-port tm_main.volts_note
 ```
 
-At the prompt, set a weight with `set tm_main volts_weight_1 0`, inspect it
-with `get tm_main volts_weight_1`, and save with
+At the prompt, use `watch on`, `play`, and then `pause` to capture a played
+session; set a weight with `set tm_main volts_weight_1 0`, inspect it with
+`get tm_main volts_weight_1`, and save with
 `save /tmp/turing-machine-expanders-live.ron`. Loading that file in a fresh
 finite run restarts module state from its initial seed while retaining the
 saved parameter values and cable routes:

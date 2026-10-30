@@ -562,10 +562,10 @@ impl TuringMachine {
             inversion_probability: self.inversion_probability,
             pulses_mk2: PulsesOutputs {
                 stages: active,
-                pulse_1_2,
-                pulse_2_4,
-                pulse_4_7,
-                pulse_1_2_4_7,
+                and_1_2: pulse_1_2,
+                and_2_4: pulse_2_4,
+                and_4_7: pulse_4_7,
+                and_1_2_4_7: pulse_1_2_4_7,
             },
             volts,
             volts_note: self
@@ -1089,11 +1089,11 @@ mod tests {
                     snapshot.pulses_mk2.stages,
                     std::array::from_fn(|n| expected(n as u32))
                 );
-                assert_eq!(snapshot.pulses_mk2.pulse_1_2, expected(0) && expected(1));
-                assert_eq!(snapshot.pulses_mk2.pulse_2_4, expected(1) && expected(3));
-                assert_eq!(snapshot.pulses_mk2.pulse_4_7, expected(3) && expected(6));
+                assert_eq!(snapshot.pulses_mk2.and_1_2, expected(0) && expected(1));
+                assert_eq!(snapshot.pulses_mk2.and_2_4, expected(1) && expected(3));
+                assert_eq!(snapshot.pulses_mk2.and_4_7, expected(3) && expected(6));
                 assert_eq!(
-                    snapshot.pulses_mk2.pulse_1_2_4_7,
+                    snapshot.pulses_mk2.and_1_2_4_7,
                     expected(0) && expected(1) && expected(3) && expected(6)
                 );
                 let old_pairs =
@@ -1117,10 +1117,10 @@ mod tests {
                 machine.tick();
             }
             let snapshot = machine.read_outputs(true);
-            let actual_mask = (snapshot.pulses_mk2.pulse_1_2 as u16)
-                | ((snapshot.pulses_mk2.pulse_2_4 as u16) << 1)
-                | ((snapshot.pulses_mk2.pulse_4_7 as u16) << 2)
-                | ((snapshot.pulses_mk2.pulse_1_2_4_7 as u16) << 3);
+            let actual_mask = (snapshot.pulses_mk2.and_1_2 as u16)
+                | ((snapshot.pulses_mk2.and_2_4 as u16) << 1)
+                | ((snapshot.pulses_mk2.and_4_7 as u16) << 2)
+                | ((snapshot.pulses_mk2.and_1_2_4_7 as u16) << 3);
             assert_eq!(actual_mask, pulse_mask, "negative control {byte:#04x}");
             assert_eq!(snapshot.pulses_mk2.stages[0], stage1);
             assert_eq!(snapshot.pulses[0] as u16, old_mask);

@@ -1160,10 +1160,9 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         .parameters
         .insert("scale_output_root".into(), ParameterValue::Int(0));
     for index in 1..=5 {
-        expected_tm.parameters.insert(
-            format!("volts_weight_{index}"),
-            ParameterValue::Float(1.0),
-        );
+        expected_tm
+            .parameters
+            .insert(format!("volts_weight_{index}"), ParameterValue::Float(1.0));
     }
     expected
         .modules

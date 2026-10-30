@@ -380,7 +380,7 @@ each field with its type and the hardware jack it models.
 | `dac_byte` | `u8` | Fixed low-byte readout | `register_bits & 255`, independent of loop length. |
 | `main_cv` | `f32` | Software readout | `dac_byte / 255.0`; no analog-voltage claim. |
 | `inversion_probability` | `f32` | Effective q | Configured q after held CV and clamping. |
-| `pulses_mk2` | `PulsesOutputs` | Pulses Mk2 expander | Seven sampled-clock-masked stages (bits 0--6) and four documented conjunctions. The older `pulses` field remains the separate six software adjacent-bit pairs. |
+| `pulses_mk2` | `PulsesOutputs` | Pulses Mk2 expander model | Seven sampled-clock-masked stages (bits 0--6) and the specified digital conjunction relationships, exposed in Rust as `and_1_2`, `and_2_4`, `and_4_7`, and `and_1_2_4_7`. These do not claim measured electrical equivalence. Rack ports and CSV columns retain their `pulse_*` names. The older `pulses` field remains the separate six software adjacent-bit pairs. |
 | `volts` | `f32` | Volts expander readout model | `sum(weight[i] * bit[i], i=0..4) / 5`; normalized software value, not an electrical voltage. |
 | `volts_note` | `Option<u8>` | Software convenience | Main quantizer applied to `round(volts * 255)` after the first tick/move; `None` after reset. |
 

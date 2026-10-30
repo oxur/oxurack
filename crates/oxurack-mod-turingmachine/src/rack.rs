@@ -1038,10 +1038,10 @@ fn publish_step(
         set_value(values, port, Value::Gate(value));
     }
     for (port, value) in ports.pulses_mk2.into_iter().zip([
-        outputs.pulses_mk2.pulse_1_2,
-        outputs.pulses_mk2.pulse_2_4,
-        outputs.pulses_mk2.pulse_4_7,
-        outputs.pulses_mk2.pulse_1_2_4_7,
+        outputs.pulses_mk2.and_1_2,
+        outputs.pulses_mk2.and_2_4,
+        outputs.pulses_mk2.and_4_7,
+        outputs.pulses_mk2.and_1_2_4_7,
     ]) {
         set_value(values, port, Value::Gate(value));
     }
@@ -1113,10 +1113,10 @@ fn publish_initial_outputs(world: &mut World, ports: Ports, outputs: &StepOutput
         set(port, Value::Gate(value));
     }
     for (port, value) in ports.pulses_mk2.into_iter().zip([
-        outputs.pulses_mk2.pulse_1_2,
-        outputs.pulses_mk2.pulse_2_4,
-        outputs.pulses_mk2.pulse_4_7,
-        outputs.pulses_mk2.pulse_1_2_4_7,
+        outputs.pulses_mk2.and_1_2,
+        outputs.pulses_mk2.and_2_4,
+        outputs.pulses_mk2.and_4_7,
+        outputs.pulses_mk2.and_1_2_4_7,
     ]) {
         set(port, Value::Gate(value));
     }
@@ -2347,19 +2347,19 @@ mod tests {
         values.extend([
             (
                 "pulse_1_2".to_owned(),
-                Value::Gate(outputs.pulses_mk2.pulse_1_2),
+                Value::Gate(outputs.pulses_mk2.and_1_2),
             ),
             (
                 "pulse_2_4".to_owned(),
-                Value::Gate(outputs.pulses_mk2.pulse_2_4),
+                Value::Gate(outputs.pulses_mk2.and_2_4),
             ),
             (
                 "pulse_4_7".to_owned(),
-                Value::Gate(outputs.pulses_mk2.pulse_4_7),
+                Value::Gate(outputs.pulses_mk2.and_4_7),
             ),
             (
                 "pulse_1_2_4_7".to_owned(),
-                Value::Gate(outputs.pulses_mk2.pulse_1_2_4_7),
+                Value::Gate(outputs.pulses_mk2.and_1_2_4_7),
             ),
             ("volts".to_owned(), Value::Float(outputs.volts)),
             (
@@ -4256,10 +4256,10 @@ mod tests {
             inversion_probability: 0.3125,
             pulses_mk2: crate::PulsesOutputs {
                 stages: [true, false, true, false, false, true, false],
-                pulse_1_2: false,
-                pulse_2_4: false,
-                pulse_4_7: false,
-                pulse_1_2_4_7: false,
+                and_1_2: false,
+                and_2_4: false,
+                and_4_7: false,
+                and_1_2_4_7: false,
             },
             volts: 0.8,
             volts_note: Some(64),

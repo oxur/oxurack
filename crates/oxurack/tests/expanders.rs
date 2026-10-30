@@ -1,10 +1,11 @@
 use oxurack::{
-    MidiDelivery, MidiOutModule, Oxurack, ParameterValue, Patch, ScopeRecord, ScopeSelector,
-    SimulationDriver, Value,
+    MidiDelivery, MidiOutModule, ObservationStart, Oxurack, ParameterValue, Patch, ScopeRecord,
+    ScopeSelector, SimulationDriver, Value,
 };
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -53,7 +54,7 @@ fn independent_original_patch() -> Patch {
         ParameterValue::String("force_one".into()),
     );
     tm.parameters
-        .insert("volts_weight_1".into(), ParameterValue::Float(0.0));
+        .insert("volts_weight_1".into(), ParameterValue::Float(1.0));
     tm.parameters
         .insert("volts_weight_2".into(), ParameterValue::Float(0.5));
     tm.parameters
@@ -67,6 +68,11 @@ fn independent_original_patch() -> Patch {
             && cable.target == ("midi_main".into(), "note".into())
         {
             cable.source.1 = "volts_note".into();
+        }
+        if cable.source == ("tm_main".into(), "note_valid".into())
+            && cable.target == ("midi_main".into(), "note_valid".into())
+        {
+            cable.source.1 = "volts_note_valid".into();
         }
         if cable.source == ("tm_main".into(), "gate".into())
             && cable.target == ("midi_main".into(), "gate".into())
@@ -128,7 +134,7 @@ fn configure(rack: &mut Oxurack) {
             "volts_note_valid",
         ]
         .map(|port| ScopeSelector::new("tm_main", port)),
-        20_000,
+        50_000,
     )
     .unwrap();
 }
@@ -363,23 +369,173 @@ fn public_rewire_uses_stage_seven_and_module_removal_releases_voice() {
 }
 
 #[test]
+fn failed_public_weight_edits_preserve_live_state_and_full_continuation() {
+    let cases = [
+        ("volts_weight_1", ParameterValue::Float(f32::NAN)),
+        ("volts_weight_2", ParameterValue::Int(0)),
+        ("volts_weight_3", ParameterValue::Float(-f32::EPSILON)),
+        ("volts_weight_4", ParameterValue::Float(f32::INFINITY)),
+        ("volts_weight_5", ParameterValue::Float(1.0 + f32::EPSILON)),
+        ("volts_weight_5", ParameterValue::Float(f32::NEG_INFINITY)),
+    ];
+    for (parameter, invalid) in cases {
+        let mut subject = rack();
+        let mut control = rack();
+        for candidate in [&mut subject, &mut control] {
+            candidate
+                .configure_scope(
+                    &[
+                        "register_bits",
+                        "dac_byte",
+                        "note",
+                        "note_valid",
+                        "velocity",
+                        "velocity_valid",
+                        "pulse_2_4",
+                        "pulse_stage_7",
+                        "volts",
+                        "volts_note",
+                        "volts_note_valid",
+                    ]
+                    .map(|port| ScopeSelector::new("tm_main", port)),
+                    50_000,
+                )
+                .unwrap();
+            candidate
+                .set_parameter(
+                    "tm_main",
+                    "write_mode",
+                    ParameterValue::String("force_one".into()),
+                )
+                .unwrap();
+            candidate.start();
+        }
+        let warm_subject = run(&mut subject, 400);
+        let warm_control = run(&mut control, 400);
+        assert_eq!(warm_subject, warm_control, "{parameter}: warmup MIDI");
+        assert_eq!(warm_subject.first(), Some(&(376, [0x90, 60, 79])));
+        assert_eq!(
+            warm_subject.len(),
+            1,
+            "{parameter}: exact warmup MIDI count"
+        );
+        let snapshot = subject.snapshot_patch().unwrap();
+        let patch_info = subject.patch_info().unwrap();
+        let time = subject.sample_time();
+        let before_records: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+        let before_overwritten = subject.scope().unwrap().overwritten();
+        let configured: Vec<_> = (1..=5)
+            .map(|index| {
+                subject
+                    .parameter("tm_main", &format!("volts_weight_{index}"))
+                    .unwrap()
+            })
+            .collect();
+        let mut cursor = subject.observe(ObservationStart::Now).unwrap();
+
+        assert!(
+            subject
+                .set_parameter("tm_main", parameter, invalid)
+                .is_err()
+        );
+        assert_eq!(subject.snapshot_patch().unwrap(), snapshot, "{parameter}");
+        assert_eq!(subject.patch_info().unwrap(), patch_info, "{parameter}");
+        assert_eq!(subject.sample_time(), time, "{parameter}");
+        assert_eq!(
+            (1..=5)
+                .map(|index| subject
+                    .parameter("tm_main", &format!("volts_weight_{index}"))
+                    .unwrap())
+                .collect::<Vec<_>>(),
+            configured,
+            "{parameter}: configured getter values"
+        );
+        assert_eq!(subject.drain_midi().count(), 0, "{parameter}: no ack MIDI");
+        assert_eq!(
+            subject
+                .scope()
+                .unwrap()
+                .records()
+                .cloned()
+                .collect::<Vec<_>>(),
+            before_records,
+            "{parameter}: no Scope append"
+        );
+        assert_eq!(subject.scope().unwrap().overwritten(), before_overwritten);
+        let page = subject
+            .read_observations(&mut cursor, NonZeroUsize::new(64).unwrap())
+            .unwrap();
+        assert!(page.gap.is_none(), "{parameter}: no observer gap");
+        assert!(page.records.is_empty(), "{parameter}: no observation ack");
+
+        let continued_subject = run(&mut subject, 1000);
+        let continued_control = run(&mut control, 1000);
+        assert!(!continued_subject.is_empty(), "{parameter}: MIDI witness");
+        assert_eq!(
+            continued_subject.len(),
+            16,
+            "{parameter}: exact continuation MIDI count"
+        );
+        assert_eq!(
+            continued_subject, continued_control,
+            "{parameter}: all MIDI"
+        );
+        assert_eq!(subject.sample_time(), control.sample_time(), "{parameter}");
+        let subject_records: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+        let control_records: Vec<_> = control.scope().unwrap().records().cloned().collect();
+        assert_eq!(subject_records, control_records, "{parameter}: full Scope");
+        assert_eq!(
+            subject_records
+                .iter()
+                .filter(|r| matches!(r, ScopeRecord::Signal { .. }))
+                .count(),
+            11 * 1400,
+            "{parameter}: full signal population"
+        );
+        assert_eq!(
+            subject_records
+                .iter()
+                .filter(|r| matches!(r, ScopeRecord::Midi { .. }))
+                .count(),
+            17,
+            "{parameter}: full generated MIDI population"
+        );
+        assert_eq!(
+            subject_records.len(),
+            15_417,
+            "{parameter}: exact Scope population"
+        );
+        assert_eq!(subject.scope().unwrap().overwritten(), 0);
+        assert_eq!(control.scope().unwrap().overwritten(), 0);
+        subject.stop();
+        control.stop();
+        subject.unload_patch().unwrap();
+        control.unload_patch().unwrap();
+        subject.drain_midi().for_each(drop);
+        control.drain_midi().for_each(drop);
+    }
+}
+
+#[test]
 fn saved_expander_patch_replays_in_a_fresh_process_against_original_patch() {
     const CHILD_ENV: &str = "OXURACK_EXPANDERS_CHILD_PATCH";
     const CHILD_MARKER: &str = "EXPANDER_CHILD_TRACE=";
-    const SAMPLES: usize = 1_000;
-    let mut subject = rack();
-    configure(&mut subject);
+    const WARMUP: usize = 400;
+    const CONTINUATION: usize = 1000;
+    const FRESH_SAMPLES: usize = 2000;
 
     if let Ok(saved_path) = std::env::var(CHILD_ENV) {
         let mut child = rack_from(Path::new(&saved_path));
         configure(&mut child);
-        let (events, records) = capture(&mut child, SAMPLES);
+        let (events, records) = capture(&mut child, FRESH_SAMPLES);
         println!("{CHILD_MARKER}{events:?}|{records:?}");
         child.unload_patch().unwrap();
         child.drain_midi().for_each(drop);
         return;
     }
 
+    let mut subject = rack();
+    configure(&mut subject);
     subject
         .set_parameter(
             "tm_main",
@@ -387,27 +543,205 @@ fn saved_expander_patch_replays_in_a_fresh_process_against_original_patch() {
             ParameterValue::String("force_one".into()),
         )
         .unwrap();
+
+    let initial = independent_original_patch();
+    let initial_path = temp("independent-original-initial");
+    oxurack_core::save_patch_to_file(&initial, &initial_path).unwrap();
+    let mut positive = rack_from(&initial_path);
+    let mut negative = rack_from(&initial_path);
+    configure(&mut positive);
+    configure(&mut negative);
+    for candidate in [&mut subject, &mut positive, &mut negative] {
+        candidate.start();
+    }
+
+    let warm_subject = run(&mut subject, WARMUP);
+    let warm_positive = run(&mut positive, WARMUP);
+    let warm_negative = run(&mut negative, WARMUP);
+    assert_eq!(warm_subject, warm_positive);
+    assert_eq!(warm_subject, warm_negative);
+    assert_eq!(warm_subject, vec![(376, [0x90, 60, 79])]);
+    assert_eq!(subject.sample_time().completed_samples(), 400);
+
     subject
         .set_parameter("tm_main", "volts_weight_1", ParameterValue::Float(0.0))
         .unwrap();
-    let saved = temp("fresh-process");
-    subject.save_patch(&saved).unwrap();
-    let (saved_events, saved_records) = capture(&mut subject, SAMPLES);
-
-    // Build the expected content from the shipped original LFO Patch and its
-    // two explicit cable edits, independently of the saved expander fixture.
-    let original = independent_original_patch();
-    let expected_path = temp("independent-original");
-    oxurack_core::save_patch_to_file(&original, &expected_path).unwrap();
-    let mut expected = rack_from(&expected_path);
-    configure(&mut expected);
-    let (expected_events, expected_records) = capture(&mut expected, SAMPLES);
-    assert_eq!(saved_events, expected_events);
-    assert_eq!(saved_records, expected_records);
-    assert!(
-        saved_records.len() > 1_000,
-        "Scope includes signals and MIDI witnesses"
+    positive
+        .set_parameter("tm_main", "volts_weight_1", ParameterValue::Float(0.0))
+        .unwrap();
+    assert_eq!(
+        subject.parameter("tm_main", "volts_weight_1").unwrap(),
+        ParameterValue::Float(0.0)
     );
+    assert_eq!(
+        positive.parameter("tm_main", "volts_weight_1").unwrap(),
+        ParameterValue::Float(0.0)
+    );
+    assert_eq!(
+        negative.parameter("tm_main", "volts_weight_1").unwrap(),
+        ParameterValue::Float(1.0)
+    );
+
+    let before_time = subject.sample_time();
+    let before_scope: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+    let before_overwritten = subject.scope().unwrap().overwritten();
+    let before_snapshot = subject.snapshot_patch().unwrap();
+    let before_info = subject.patch_info().unwrap();
+    assert_eq!(subject.drain_midi().count(), 0);
+    let saved = temp("played-save-at-400");
+    subject.save_patch(&saved).unwrap();
+    assert_eq!(
+        subject.sample_time(),
+        before_time,
+        "save does not advance time"
+    );
+    assert_eq!(subject.snapshot_patch().unwrap(), before_snapshot);
+    assert_eq!(subject.patch_info().unwrap(), before_info);
+    assert_eq!(
+        subject
+            .scope()
+            .unwrap()
+            .records()
+            .cloned()
+            .collect::<Vec<_>>(),
+        before_scope,
+        "save does not advance Scope"
+    );
+    assert_eq!(subject.scope().unwrap().overwritten(), before_overwritten);
+    assert_eq!(
+        subject.drain_midi().count(),
+        0,
+        "save has no MIDI acknowledgement"
+    );
+
+    let saved_patch = oxurack_core::load_patch_from_file(&saved).unwrap();
+    let mut independent_intent = rack_from(&initial_path);
+    independent_intent
+        .set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
+    independent_intent
+        .set_parameter("tm_main", "volts_weight_1", ParameterValue::Float(0.0))
+        .unwrap();
+    let mut expected = independent_intent.snapshot_patch().unwrap();
+    assert_eq!(
+        saved_patch, expected,
+        "saved live configuration matches independent intent"
+    );
+    assert_eq!(saved_patch.master_seed, initial.master_seed);
+    let saved_tm = saved_patch
+        .modules
+        .iter()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap();
+    assert_eq!(
+        saved_tm.parameters["engine_version"],
+        ParameterValue::String("mk2-v1".into())
+    );
+    assert_eq!(
+        saved_tm.parameters["write_mode"],
+        ParameterValue::String("force_one".into())
+    );
+    for (index, weight) in [0.0, 0.5, 0.25, 0.75, 0.0].into_iter().enumerate() {
+        assert_eq!(
+            saved_tm.parameters[&format!("volts_weight_{}", index + 1)],
+            ParameterValue::Float(weight)
+        );
+        assert_eq!(
+            subject
+                .parameter("tm_main", &format!("volts_weight_{}", index + 1))
+                .unwrap(),
+            ParameterValue::Float(weight)
+        );
+    }
+    assert!(saved_patch.cables.iter().any(|cable| {
+        cable.source == ("tm_main".into(), "volts_note".into())
+            && cable.target == ("midi_main".into(), "note".into())
+    }));
+    assert!(saved_patch.cables.iter().any(|cable| {
+        cable.source == ("tm_main".into(), "volts_note_valid".into())
+            && cable.target == ("midi_main".into(), "note_valid".into())
+    }));
+    assert!(saved_patch.cables.iter().any(|cable| {
+        cable.source == ("tm_main".into(), "pulse_2_4".into())
+            && cable.target == ("midi_main".into(), "gate".into())
+    }));
+
+    let continued_subject = run(&mut subject, CONTINUATION);
+    let continued_positive = run(&mut positive, CONTINUATION);
+    let continued_negative = run(&mut negative, CONTINUATION);
+    assert_eq!(continued_subject, continued_positive);
+    assert_eq!(continued_subject.first(), Some(&(501, [0x80, 60, 0])));
+    assert_eq!(continued_subject.get(1), Some(&(501, [0x90, 55, 31])));
+    assert_eq!(continued_subject.len(), 16);
+    assert!(continued_negative.contains(&(501, [0x90, 60, 31])));
+    assert_ne!(continued_subject, continued_negative);
+
+    let subject_records: Vec<_> = subject.scope().unwrap().records().cloned().collect();
+    let positive_records: Vec<_> = positive.scope().unwrap().records().cloned().collect();
+    let negative_records: Vec<_> = negative.scope().unwrap().records().cloned().collect();
+    assert_eq!(subject_records, positive_records);
+    assert_ne!(subject_records, negative_records);
+    assert_eq!(
+        subject_records
+            .iter()
+            .filter(|r| matches!(r, ScopeRecord::Signal { .. }))
+            .count(),
+        11 * 1400
+    );
+    assert_eq!(
+        subject_records
+            .iter()
+            .filter(|r| matches!(r, ScopeRecord::Midi { .. }))
+            .count(),
+        17
+    );
+    assert_eq!(subject_records.len(), 15_417);
+    assert_eq!(positive_records.len(), 15_417);
+    assert_eq!(negative_records.len(), 15_417);
+    assert_eq!(subject.scope().unwrap().overwritten(), 0);
+    assert_eq!(positive.scope().unwrap().overwritten(), 0);
+    assert_eq!(negative.scope().unwrap().overwritten(), 0);
+
+    let mut fresh_saved = rack_from(&saved);
+    configure(&mut fresh_saved);
+    let (fresh_events, fresh_records) = capture(&mut fresh_saved, FRESH_SAMPLES);
+    let expected_path = temp("independent-original-final-weight");
+    expected
+        .modules
+        .iter_mut()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap()
+        .parameters
+        .insert("volts_weight_1".into(), ParameterValue::Float(0.0));
+    oxurack_core::save_patch_to_file(&expected, &expected_path).unwrap();
+    let mut reference = rack_from(&expected_path);
+    configure(&mut reference);
+    let (reference_events, reference_records) = capture(&mut reference, FRESH_SAMPLES);
+    assert_eq!(fresh_events.len(), 25);
+    assert_eq!(fresh_events, reference_events);
+    assert_eq!(fresh_events.first(), Some(&(376, [0x90, 55, 79])));
+    assert_eq!(fresh_records, reference_records);
+    assert_eq!(
+        fresh_records
+            .iter()
+            .filter(|r| matches!(r, ScopeRecord::Signal { .. }))
+            .count(),
+        22_000
+    );
+    assert_eq!(
+        fresh_records
+            .iter()
+            .filter(|r| matches!(r, ScopeRecord::Midi { .. }))
+            .count(),
+        25
+    );
+    assert_eq!(fresh_records.len(), 22_025);
+    assert_eq!(fresh_saved.scope().unwrap().overwritten(), 0);
+    assert_eq!(reference.scope().unwrap().overwritten(), 0);
 
     let output = Command::new(std::env::current_exe().unwrap())
         .arg("--exact")
@@ -428,15 +762,23 @@ fn saved_expander_patch_replays_in_a_fresh_process_against_original_patch() {
         .unwrap_or_else(|| panic!("missing child trace in {stdout}"));
     assert_eq!(
         &child_line[CHILD_MARKER.len()..],
-        format!("{expected_events:?}|{expected_records:?}"),
-        "fresh process must replay the complete independent Patch trace and Scope population",
+        format!("{fresh_events:?}|{fresh_records:?}"),
+        "child loads actual saved bytes at sample zero and matches full 2000-sample reference"
     );
 
-    subject.unload_patch().unwrap();
-    expected.unload_patch().unwrap();
-    subject.drain_midi().for_each(drop);
-    expected.drain_midi().for_each(drop);
+    for candidate in [
+        &mut subject,
+        &mut positive,
+        &mut negative,
+        &mut fresh_saved,
+        &mut reference,
+    ] {
+        candidate.stop();
+        candidate.unload_patch().unwrap();
+        candidate.drain_midi().for_each(drop);
+    }
     std::fs::remove_file(saved).unwrap();
+    std::fs::remove_file(initial_path).unwrap();
     std::fs::remove_file(expected_path).unwrap();
 }
 

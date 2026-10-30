@@ -8,19 +8,21 @@ pub struct PulsesOutputs {
     /// Clock-masked register bits 0 through 6, newest first.
     pub stages: [bool; 7],
     /// Stage 1 AND stage 2.
-    pub pulse_1_2: bool,
+    pub and_1_2: bool,
     /// Stage 2 AND stage 4.
-    pub pulse_2_4: bool,
+    pub and_2_4: bool,
     /// Stage 4 AND stage 7.
-    pub pulse_4_7: bool,
+    pub and_4_7: bool,
     /// Stages 1, 2, 4, and 7 ANDed together.
-    pub pulse_1_2_4_7: bool,
+    pub and_1_2_4_7: bool,
 }
 
 /// Snapshot of all outputs produced by a single step of the Turing Machine.
 ///
 /// Fields describe the faithful Mk2-derived register/DAC/gate readouts and
-/// software extensions. They do not claim analog-voltage or expander behavior.
+/// software extensions. `pulses_mk2` models the specified Pulses expander
+/// stage and conjunction relationships; it does not claim measured electrical
+/// equivalence. The `and_*` fields name those digital conjunctions explicitly.
 /// The struct is marked `#[non_exhaustive]` so new outputs can be added without
 /// a breaking change.
 #[derive(Debug, Clone, Default, PartialEq)]

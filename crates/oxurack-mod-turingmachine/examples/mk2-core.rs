@@ -108,10 +108,10 @@ fn print_row(sample: u64, level: &str, out: &oxurack_mod_turingmachine::StepOutp
         print!(",{}", u8::from(stage));
     }
     for pulse in [
-        out.pulses_mk2.pulse_1_2,
-        out.pulses_mk2.pulse_2_4,
-        out.pulses_mk2.pulse_4_7,
-        out.pulses_mk2.pulse_1_2_4_7,
+        out.pulses_mk2.and_1_2,
+        out.pulses_mk2.and_2_4,
+        out.pulses_mk2.and_4_7,
+        out.pulses_mk2.and_1_2_4_7,
     ] {
         print!(",{}", u8::from(pulse));
     }
