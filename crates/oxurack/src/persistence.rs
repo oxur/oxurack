@@ -591,6 +591,12 @@ mod tests {
             rack.advance_samples(1).unwrap();
             let _ = rack.drain_midi().count();
         }
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
         rack.world_mut()
             .resource_mut::<Messages<ParameterChanged>>()
             .clear();
@@ -643,7 +649,20 @@ mod tests {
             rack.advance_samples(1).unwrap();
             events.extend(rack.drain_midi());
         }
+        assert!(!events.is_empty(), "the continuation must deliver MIDI");
         assert!(events.iter().all(|event| event.sample < 252));
+        assert!(events.iter().any(|event| {
+            let bytes = event.message.to_bytes();
+            bytes[0] & 0xf0 == 0x90 && bytes[2] != 0
+        }));
+        assert_eq!(
+            events
+                .iter()
+                .map(|event| (event.sample, event.message.to_bytes()))
+                .collect::<Vec<_>>(),
+            vec![(251, [0x90, 69, 101])],
+            "corrected seed/q/control trace has one independently checked delivery"
+        );
         let effective_output = {
             let world = rack.world_mut();
             let mut ports = world.query::<(&oxurack_core::Port, &ChildOf, &CurrentValue)>();

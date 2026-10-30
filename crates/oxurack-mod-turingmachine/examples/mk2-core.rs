@@ -74,7 +74,7 @@ fn parse() -> Result<Option<Args>, String> {
 
 fn print_row(sample: u64, level: &str, out: &oxurack_mod_turingmachine::StepOutputs) {
     println!(
-        "{sample},{level},{:04x},{},{:08x},{},{},{},{},{:08x}",
+        "{sample},{level},{:04x},{},{:08x},{},{},{},{},{:08x},{}",
         out.register_bits,
         out.dac_byte,
         out.main_cv.to_bits(),
@@ -82,7 +82,8 @@ fn print_row(sample: u64, level: &str, out: &oxurack_mod_turingmachine::StepOutp
         out.note.is_some(),
         out.velocity.map_or_else(|| "".into(), |v| v.to_string()),
         out.noise_cc,
-        out.inversion_probability.to_bits()
+        out.inversion_probability.to_bits(),
+        out.gate
     );
 }
 
@@ -94,7 +95,7 @@ fn run(args: Args) {
     machine.set_inversion_probability(args.inversion);
     machine.set_write_mode(args.mode);
     println!(
-        "sample,clock,register_bits,dac_byte,main_cv_bits,note,note_valid,velocity,noise_cc,inversion_bits"
+        "sample,clock,register_bits,dac_byte,main_cv_bits,note,note_valid,velocity,noise_cc,inversion_bits,gate"
     );
     for sample in 0..args.steps {
         let high = machine.tick();

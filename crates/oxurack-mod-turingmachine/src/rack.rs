@@ -2046,6 +2046,19 @@ mod tests {
             );
         }
         invalid.extend([
+            ("inversion_probability", ParameterValue::Float(-0.01)),
+            ("inversion_probability", ParameterValue::Float(1.01)),
+            ("inversion_probability", ParameterValue::Float(f32::NAN)),
+            (
+                "inversion_probability",
+                ParameterValue::Float(f32::INFINITY),
+            ),
+            (
+                "inversion_probability",
+                ParameterValue::Float(f32::NEG_INFINITY),
+            ),
+            ("write_mode", ParameterValue::String("resample".to_owned())),
+            ("engine_version", ParameterValue::String("mk3".to_owned())),
             ("write_probability", ParameterValue::Float(-0.01)),
             ("write_probability", ParameterValue::Float(1.01)),
             ("write_probability", ParameterValue::Float(f32::NAN)),
@@ -2064,6 +2077,7 @@ mod tests {
             ("length", ParameterValue::Int(i64::MIN)),
             ("length", ParameterValue::Int(i64::MAX)),
             ("length_position", ParameterValue::Int(-1)),
+            ("length_position", ParameterValue::Int(8)),
             ("length_position", ParameterValue::Int(9)),
             ("length_position", ParameterValue::Int(i64::MIN)),
             ("length_position", ParameterValue::Int(i64::MAX)),
@@ -2542,6 +2556,30 @@ mod tests {
             assert_eq!(candidate.length, length);
             assert_eq!(candidate.length_position, position);
         }
+        for (length, position) in [(12, 6), (16, 7), (8, 5)] {
+            let candidate = decode_spawn_parameters(
+                "tm",
+                &parameters(&[
+                    ("engine_version", ParameterValue::String("mk2-v1".into())),
+                    ("length", ParameterValue::Int(length)),
+                    ("length_position", ParameterValue::Int(position)),
+                ]),
+            )
+            .unwrap();
+            assert_eq!(candidate.length, length as usize);
+            assert_eq!(candidate.length_position, position as usize);
+        }
+        assert!(matches!(
+            decode_spawn_parameters(
+                "tm",
+                &parameters(&[
+                    ("engine_version", ParameterValue::String("mk2-v1".into())),
+                    ("length", ParameterValue::Int(12)),
+                    ("length_position", ParameterValue::Int(7)),
+                ]),
+            ),
+            Err(CoreError::InvalidParameterValue { param, .. }) if param == "length_position"
+        ));
         assert!(matches!(
             decode_spawn_parameters(
                 "tm",
@@ -2690,6 +2728,69 @@ mod tests {
             assert_eq!(recovered.write_probability, 0.25);
             assert_eq!(recovered.step_count, 2);
             assert!(recovered.write_probability.is_finite());
+        }
+    }
+
+    #[test]
+    fn non_finite_change_and_override_inputs_hold_independently() {
+        for (input_name, prior) in [
+            ("change_modulation", 0.25_f32),
+            ("write_override", 0.75_f32),
+        ] {
+            for invalid_cv in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                let (mut subject, subject_entity) = app_with_tm(&[]);
+                let (mut control, control_entity) = app_with_tm(&[]);
+                subject.update();
+                control.update();
+                let subject_input = module_input(&subject, subject_entity, input_name);
+                let control_input = module_input(&control, control_entity, input_name);
+                for (app, entity, input) in [
+                    (&mut subject, subject_entity, subject_input),
+                    (&mut control, control_entity, control_input),
+                ] {
+                    set_input(app, entity, input, Value::Bipolar(prior));
+                    app.update();
+                }
+                let subject_clock = module_input(&subject, subject_entity, "clock");
+                let control_clock = module_input(&control, control_entity, "clock");
+                set_input(
+                    &mut subject,
+                    subject_entity,
+                    subject_input,
+                    Value::Bipolar(invalid_cv),
+                );
+                set_input(
+                    &mut subject,
+                    subject_entity,
+                    subject_clock,
+                    Value::Gate(true),
+                );
+                set_input(
+                    &mut control,
+                    control_entity,
+                    control_clock,
+                    Value::Gate(true),
+                );
+                subject.update();
+                control.update();
+
+                let mut observed = deep_observation(subject.world(), subject_entity);
+                let expected = deep_observation(control.world(), control_entity);
+                let held = observed
+                    .inputs
+                    .iter_mut()
+                    .find(|(name, _)| name == input_name)
+                    .expect("input is included in deep observation");
+                if invalid_cv.is_nan() {
+                    assert!(matches!(held.1, Value::Bipolar(value) if value.is_nan()));
+                } else {
+                    assert_eq!(held.1, Value::Bipolar(invalid_cv));
+                }
+                held.1 = Value::Bipolar(prior);
+                assert_eq!(observed, expected, "{input_name} held after {invalid_cv:?}");
+                assert_eq!(observed.step_count, 1);
+                assert!(observed.write_probability.is_finite());
+            }
         }
     }
 

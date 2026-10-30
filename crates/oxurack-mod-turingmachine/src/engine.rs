@@ -42,6 +42,10 @@ pub struct TuringMachine {
 }
 
 /// Clocked write intervention. Forced modes replace the incoming bit only.
+///
+/// The default `Normal` mode uses inversion probability `q`, where a draw below
+/// `q` inverts the feedback bit. This is not the historical keep/resample law.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum WriteMode {
     #[default]
@@ -55,7 +59,8 @@ impl TuringMachine {
     ///
     /// Defaults:
     /// - Length: 16
-    /// - Write probability: 0.5
+    /// - Inversion probability `q`: 0.5 (the lossy legacy write-probability
+    ///   getter therefore reports `p = 0.0`)
     /// - Scale: chromatic
     /// - Root: C (0)
     /// - Note range: 36..=84 (C2–C6)
@@ -100,8 +105,8 @@ impl TuringMachine {
     /// Advances the engine by one clock pulse and returns all outputs.
     ///
     /// Signal path:
-    /// 1. Read the feedback bit from the loop window.
-    /// 2. Resolve the write decision (keep or randomize).
+    /// 1. Read the feedback bit from the position `length - 1` tap.
+    /// 2. Draw one inversion decision and apply the configured write mode.
     /// 3. Clock the shift register with the resolved bit.
     /// 4. Read the DAC byte and derive note, velocity, gate, and auxiliary
     ///    outputs.
@@ -113,11 +118,12 @@ impl TuringMachine {
         outputs
     }
 
-    /// Resets the engine to its initial state.
+    /// Clears register, divider, and readout state without rewinding the RNG.
     ///
     /// Clears the shift register, resets both clock dividers, and zeroes
-    /// the step counter.  Scale, root, write probability, and length
-    /// settings are preserved.
+    /// the step counter and held readouts. Scale, root, inversion probability,
+    /// write mode, and length settings are preserved. Reset consumes no random
+    /// values; the next clock continues with the next pair in the RNG stream.
     pub fn reset(&mut self) {
         self.register.reset();
         self.div2.reset();
@@ -130,7 +136,8 @@ impl TuringMachine {
     }
 
     /// Advances the register by one step without ticking clock dividers
-    /// or incrementing the step counter.
+    /// or incrementing the step counter. It consumes the same two RNG draws
+    /// as a clocked step.
     ///
     /// Useful for "preview" or manual-advance scenarios where the master
     /// clock should not progress.
@@ -140,7 +147,8 @@ impl TuringMachine {
 
     // -- Parameter setters ----------------------------------------------------
 
-    /// Sets the write-knob probability (0.0 = fully random, 1.0 = locked).
+    /// Sets the legacy write probability `p`, mapping it to canonical
+    /// inversion probability `q = (1 - clamp(p, 0, 1)) / 2`.
     ///
     /// Non-finite values are ignored and leave the prior probability intact.
     pub fn set_write(&mut self, probability: f32) {
@@ -229,7 +237,8 @@ impl TuringMachine {
         self.inversion_probability
     }
 
-    /// Selects the incoming-bit intervention.
+    /// Selects the incoming-bit intervention, applied after the inversion
+    /// decision; forced modes still consume the decision draw.
     pub fn set_write_mode(&mut self, mode: WriteMode) {
         self.write_mode = mode;
     }
@@ -240,12 +249,14 @@ impl TuringMachine {
         self.write_mode
     }
 
-    /// Sets the length-selector rotary-switch position (0..=8).
+    /// Sets a software selector position, clamping to the eight physical
+    /// positions 0..=7. The older `LengthSelector` helper separately exposes
+    /// a software-only length 10 value.
     pub fn set_length_position(&mut self, pos: usize) {
         self.length_position = pos.min(7);
     }
 
-    /// Sets the loop length to the nearest valid value.
+    /// Sets the loop length to the nearest physical Mk2 value.
     pub fn set_length(&mut self, len: usize) {
         self.length_position = LengthSelector::MK2_LENGTHS
             .iter()
@@ -810,6 +821,41 @@ mod tests {
     }
 
     #[test]
+    fn all_byte_raw_reads_have_newest_bit_gate_and_do_not_advance_state() {
+        for byte in 0_u16..=255 {
+            let mut machine = TuringMachine::with_seed(7);
+            machine.reset();
+            machine.set_length_position(7);
+            for bit in (0..8).rev() {
+                machine.set_write_mode(if byte & (1 << bit) == 0 {
+                    WriteMode::ForceZero
+                } else {
+                    WriteMode::ForceOne
+                });
+                machine.tick();
+            }
+            let word = machine.register_bits();
+            assert_eq!(
+                (word & 0xff) as u8,
+                byte as u8,
+                "constructed byte {byte:02x}"
+            );
+            let high = machine.read_outputs(true);
+            let low = machine.read_outputs(false);
+            assert_eq!(high.register_bits, word);
+            assert_eq!(low.register_bits, word);
+            assert_eq!(high.dac_byte, byte as u8);
+            assert_eq!(low.dac_byte, byte as u8);
+            assert_eq!(high.gate, byte & 1 != 0);
+            assert!(!low.gate);
+            assert_eq!(high.noise_cc, low.noise_cc);
+            assert_eq!(high.div2, low.div2);
+            assert_eq!(high.div4, low.div4);
+            assert_eq!(machine.register_bits(), word);
+        }
+    }
+
+    #[test]
     fn canonical_endpoints_recur_for_every_physical_length_and_force_modes_clock() {
         const LENGTHS: [usize; 8] = [2, 3, 4, 5, 6, 8, 12, 16];
         for length in LENGTHS {
@@ -1210,5 +1256,108 @@ mod tests {
         tm.try_set_write(0.5).unwrap();
         tm.try_modulate_write(0.25).unwrap();
         assert_eq!(tm.write_probability(), 0.75);
+    }
+
+    #[test]
+    fn canonical_non_finite_and_legacy_inverted_regime_rejections_are_atomic() {
+        let mut subject = TuringMachine::with_seed(42);
+        let mut control = TuringMachine::with_seed(42);
+        subject.set_inversion_probability(0.75);
+        control.set_inversion_probability(0.75);
+        for invalid in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let word = subject.register_bits();
+            assert!(subject.try_set_inversion_probability(invalid).is_err());
+            assert!(subject.try_modulate_inversion_probability(invalid).is_err());
+            subject.set_inversion_probability(invalid);
+            subject.modulate_inversion_probability(invalid);
+            assert_eq!(subject.inversion_probability(), 0.75);
+            assert_eq!(subject.register_bits(), word);
+            assert_eq!(subject.tick(), control.tick());
+        }
+        assert!(matches!(
+            subject.try_modulate_write(0.25),
+            Err(ValidationError::LegacyModulationInInvertedRegime)
+        ));
+        subject.modulate_write(0.25);
+        assert_eq!(subject.inversion_probability(), 0.75);
+        assert_eq!(subject.tick(), control.tick());
+
+        for (legacy_p, canonical_q) in [(0.0, 0.5), (0.25, 0.375), (1.0, 0.0)] {
+            subject.set_write(legacy_p);
+            assert_eq!(subject.inversion_probability(), canonical_q);
+        }
+
+        // The superseded keep/resample law is not the q=1 inversion law:
+        // feedback=true, fresh=true, keep=false yields true, while q=1 with
+        // an incoming false bit yields false.
+        let old_keep_resample = true;
+        let q_one_feedback_true = !true;
+        assert_ne!(old_keep_resample, q_one_feedback_true);
+        let old_keep_false = false;
+        let q_one_feedback_false = !false;
+        assert_ne!(old_keep_false, q_one_feedback_false);
+    }
+
+    #[test]
+    fn seed42_q_one_and_forced_modes_keep_the_two_draw_noise_schedule() {
+        let expected_q_one = [(0xd13f, 125), (0xa27e, 101), (0x44fc, 16), (0x89f9, 26)];
+        let mut q_one = TuringMachine::with_seed(42);
+        q_one.set_inversion_probability(1.0);
+        for (word, noise) in expected_q_one {
+            let output = q_one.tick();
+            assert_eq!(output.register_bits, word);
+            assert_eq!(output.noise_cc, noise);
+        }
+
+        let expected_force_one = [(0xd13f, 125), (0xa27f, 101), (0x44ff, 16), (0x89ff, 26)];
+        let mut force_one = TuringMachine::with_seed(42);
+        force_one.set_inversion_probability(0.0);
+        force_one.set_write_mode(WriteMode::ForceOne);
+        for (word, noise) in expected_force_one {
+            let before = force_one.register_bits();
+            let output = force_one.tick();
+            assert_ne!(output.register_bits, before);
+            assert_eq!(output.register_bits, word);
+            assert_eq!(output.noise_cc, noise);
+        }
+
+        let expected_force_zero = [(0xd13e, 125), (0xa27c, 101), (0x44f8, 16), (0x89f0, 26)];
+        let mut force_zero = TuringMachine::with_seed(42);
+        force_zero.set_inversion_probability(1.0);
+        force_zero.set_write_mode(WriteMode::ForceZero);
+        for (word, noise) in expected_force_zero {
+            let output = force_zero.tick();
+            assert_eq!(output.register_bits, word);
+            assert_eq!(output.noise_cc, noise);
+        }
+    }
+
+    #[test]
+    fn move_and_reset_consume_or_preserve_exact_rng_pairs() {
+        let mut moved = TuringMachine::with_seed(42);
+        let move_output = moved.move_step();
+        assert_eq!(move_output.noise_cc, 125);
+        assert!(!move_output.div2);
+        assert!(!move_output.div4);
+        let clock_output = moved.tick();
+        assert_eq!(clock_output.noise_cc, 101);
+        assert!(!clock_output.div4);
+        assert!(!clock_output.div2);
+        let next_clock = moved.tick();
+        assert_eq!(next_clock.noise_cc, 16);
+        assert!(next_clock.div2);
+
+        let mut reset = TuringMachine::with_seed(42);
+        assert_eq!(reset.tick().noise_cc, 125);
+        reset.reset();
+        assert_eq!(reset.register_bits(), 0);
+        let after_reset = reset.tick();
+        assert_eq!(after_reset.register_bits, 0);
+        assert_eq!(after_reset.noise_cc, 101);
+        assert!(!after_reset.div4);
+        assert!(!after_reset.div2);
+        let next_after_reset = reset.tick();
+        assert_eq!(next_after_reset.noise_cc, 16);
+        assert!(next_after_reset.div2);
     }
 }

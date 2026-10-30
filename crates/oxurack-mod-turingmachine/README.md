@@ -74,8 +74,8 @@ Each box is a struct re-exported at the crate root.
                /          |           \
               v           v            v
    +-------------+  +------------+  +------------+
-   | Quantizer   |  | Quantizer  |  | pulse_bit  |
-   | note_from_  |  | velocity_  |  | (bit 7)    |
+   | Quantizer   |  | Quantizer  |  | newest bit |
+   | note_from_  |  | velocity_  |  | (bit 0)    |
    | dac()       |  | from_dac() |  +------------+
    +-------------+  +------------+        |
          |                |               v
@@ -223,8 +223,8 @@ machine.all_notes_off()?;
 Checked configuration methods return the public `ValidationError` and leave
 the previous state intact when a range has no playable scale note or a
 probability is non-finite. Compatibility setters keep their signatures: an
-invalid update is a documented no-op, and `WriteKnob::new` falls back to 0.5
-for a non-finite constructor value. Finite probability values retain their
+invalid update is a documented no-op, and the legacy software `WriteKnob::new`
+falls back to 0.5 for a non-finite constructor value. Finite probability values retain their
 historical clamp to 0.0--1.0.
 
 MIDI note 0 is a valid key number. `None` represents a missing note; velocity
@@ -242,12 +242,24 @@ Rack patches must include `engine_version: "mk2-v1"`. Older unmarked patches
 are rejected with a parameter error instead of silently changing their sound.
 For a manual migration, preserve a copy, add the marker, convert each old
 `write_probability: p` to `inversion_probability: (1-p)/2`, choose a `write_mode`
-(`normal`, `force_zero`, or `force_one`), and replace selector position 8 with
-physical position 7 (legacy length 10 at position 6 needs an explicit physical
-choice). Remove the old p field when adding q; supplying both is ambiguous and
-rejected. A marker plus p alone is accepted as a temporary migration alias.
+(`normal`, `force_zero`, or `force_one`), and migrate the old selector manually.
+Old position 7 maps to physical position 6 (length 12), and old position 8 maps
+to physical position 7 (length 16). Old position 10 needs an explicit choice:
+physical position 5 (length 8) or position 6 (length 12). Remove the old p field
+when adding q; supplying both is ambiguous and rejected. A marker plus p alone
+is accepted as a temporary migration alias. The legacy `LengthSelector` and
+six adjacent-pair pulse outputs are software extensions.
 
-The engine's deterministic replay uses a fixed Xoshiro256++ draw schedule.
+The engine's deterministic replay pins rand 0.10.1 Xoshiro256++. A seed is
+expanded into four little-endian 64-bit words by wrapping SplitMix64. The first
+draw's low 16 bits initialize the register. Each tick and move consumes exactly
+two draws: the top 24 bits of the first decide inversion using `floor(q * 2^24)`;
+the top seven bits of the second produce noise. Forced modes still consume the
+inversion draw before replacing the incoming bit. Reads, rejected updates, and
+reset consume no draws; reset preserves the stream. Identical replay is scoped
+to the same version, seed, finite ordered controls, and clock-event sequence.
+Cross-architecture evidence covers 64-bit arm64 and x86-64 on one physical host;
+it does not establish 32-bit or cross-host equivalence.
 `mk2-core` is a std-only CSV consumer for the actual production engine:
 
 ```sh
@@ -268,9 +280,9 @@ cargo run --locked -p oxurack-mod-turingmachine --example mk2-core -- \
 | `set_scale(Scale)`              | *(no hardware equivalent)*        | Replaces the main quantizer's musical scale.       |
 | `set_root(u8)`                  | *(no hardware equivalent)*        | Root note for quantization. 0 = C, 1 = C#, ..., 11 = B. Clamped to 0--11. |
 | `set_note_range(RangeInclusive<u8>)` | *(no hardware equivalent)*   | MIDI note output range. Default is `36..=84` (C2--C6). |
-| `set_scale_output_scale(Scale)` | Volts expander resistor network   | Independent scale for the secondary quantizer output. |
-| `set_scale_output_root(u8)`     | Volts expander resistor network   | Independent root note for the secondary quantizer. |
-| `reset()`                       | RESET jack (async reset to CD4015)| Clears the shift register, resets clock dividers, zeroes step count. |
+| `set_scale_output_scale(Scale)` | Software extension | Independent scale for the secondary MIDI quantizer. |
+| `set_scale_output_root(u8)`     | Software extension | Independent root note for the secondary MIDI quantizer. |
+| `reset()`                       | Software operation | Clears register/dividers/count, preserving configuration and RNG stream. |
 | `move_step()`                   | MOVE jack/button (VCV addition)   | Advances the register one step without ticking clock dividers or step count. |
 
 ## Scale reference
@@ -306,7 +318,7 @@ each field with its type and the hardware jack it models.
 | `note`             | `Option<u8>`     | CV OUT (DAC0808 + TL074 output amp)        | Quantized MIDI note number (0--127). |
 | `velocity`         | `Option<u8>`     | *(derived from DAC byte)*                  | MIDI velocity (1--127, never 0). |
 | `gate`             | `bool`           | Main pulse software readout | Newest register bit AND sampled clock-high. |
-| `scale_note`       | `Option<u8>`     | SCALE OUT (Volts expander resistor net)    | Independently quantized MIDI note (may use a different scale). |
+| `scale_note`       | `Option<u8>`     | Software extension                         | Independently quantized MIDI note (may use a different scale). |
 | `pulses`           | `[bool; 6]`      | PULSE1--PULSE6 (CD4081 AND gates)          | `pulses[n] = bits[n] AND bits[n+1]` for n in 0..6. |
 | `gates`            | `[bool; 8]`      | GATE1--GATE8 (CD4050 buffers)              | Individual gate outputs for shift register bits 0--7. |
 | `div2`             | `bool`           | 1/2 clock out (VCV addition)               | Fires every 2 master clocks. |
@@ -326,16 +338,16 @@ For the complete mapping between hardware signals and this crate's types:
 | Hardware signal          | Hardware component             | MIDI equivalent in this crate       |
 |--------------------------|-------------------------------|--------------------------------------|
 | CV_OUT (0--5V, 8-bit DAC)| DAC0808 + TL074 output amp    | `StepOutputs::note` (quantized)      |
-| PULSE_OUT (bit 7 gate)   | CD4050 buffer BUFFER2F        | `StepOutputs::gate`                  |
+| PULSE_OUT (newest bit AND clock) | CD4050 buffer BUFFER2F | `StepOutputs::gate`           |
 | NOISE_OUT (white noise)  | 2N3904 transistor + TL074     | `StepOutputs::noise_cc` (random u8)  |
 | LENGTH rotary            | ALPS-SR8V physical selector   | `MK2_LENGTHS` (eight physical values); legacy `LengthSelector` separately retains software length 10 |
-| WRITE knob               | TL072 comparator + CD4016     | `WriteKnob::probability` (0.0--1.0)  |
-| CV_IN (write mod)        | R22/R23 attenuverter          | `TuringMachine::modulate_write()`    |
-| RESET jack               | Async reset to CD4015         | `TuringMachine::reset()`             |
+| WRITE knob               | TL072 comparator + CD4016     | Legacy software `WriteKnob` retains historical p semantics |
+| CV_IN (write mod)        | R22/R23 attenuverter          | Software compatibility method `TuringMachine::modulate_write()` |
+| RESET jack               | No reset jack in analyzed circuit | `TuringMachine::reset()` is software-only |
 | MOVE jack/button (VCV)   | Not on hardware; VCV addition | `TuringMachine::move_step()`         |
-| SCALE out (VCV)          | Volts expander resistor net   | `StepOutputs::scale_note`            |
-| PULSE1--PULSE6 (expander)| CD4081 AND gates (TuringBack) | `StepOutputs::pulses[0..5]`          |
-| GATE1--GATE8 (expander)  | CD4050 buffers (TuringBack)   | `StepOutputs::gates[0..7]`           |
+| SCALE out (VCV)          | Software extension            | `StepOutputs::scale_note`            |
+| PULSE1--PULSE6 (software)| Six adjacent-bit AND pairs     | `StepOutputs::pulses[0..5]`          |
+| GATE1--GATE8 (software)  | Individual low-byte bits       | `StepOutputs::gates[0..7]`           |
 | 1/2 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div2`                  |
 | 1/4 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div4`                  |
 

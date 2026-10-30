@@ -81,7 +81,7 @@ impl ShiftRegister {
         clock_high && (self.bits & 1 != 0)
     }
 
-    /// Returns the 8-bit value the DAC0808 would see.
+    /// Returns the legacy moving-window byte helper.
     ///
     /// The DAC reads the top 8 bits of the active loop window, i.e.
     /// bits `[length-1, length-2, …, length-8]`.  When `length < 8`
@@ -96,8 +96,9 @@ impl ShiftRegister {
 
     /// Returns the current DAC byte after checking the tap lies in the register.
     ///
-    /// This preserves the existing moving-window semantics for valid lengths;
-    /// the fixed first-eight-stage DAC is handled by a later Arc14 slice.
+    /// This helper is retained for compatibility. The faithful core readout is
+    /// [`fixed_dac_byte`](Self::fixed_dac_byte), the low byte independent of
+    /// loop length; this moving window is a software extension, not the Mk2 DAC.
     ///
     /// # Errors
     /// Returns [`ValidationError::InvalidTap`] when `length` exceeds 16.
@@ -106,10 +107,12 @@ impl ShiftRegister {
         Ok(((self.bits >> length.get().saturating_sub(8)) & 0xFF) as u8)
     }
 
-    /// Returns the MSB (bit 7) of [`dac_byte`](Self::dac_byte), which
-    /// drives the pulse output on the hardware. An invalid tap greater than
-    /// 16 returns `false`; use [`try_pulse_bit`](Self::try_pulse_bit) to
-    /// receive the validation error.
+    /// Returns the legacy moving-window MSB helper.
+    ///
+    /// This compatibility helper is not the Mk2 main pulse: the faithful
+    /// readout is the newest register bit AND the sampled clock level.
+    /// An invalid tap greater than 16 returns `false`; use
+    /// [`try_pulse_bit`](Self::try_pulse_bit) to receive the validation error.
     #[must_use]
     pub fn pulse_bit(&self, length: NonZeroUsize) -> bool {
         self.try_pulse_bit(length).unwrap_or(false)

@@ -81,6 +81,7 @@ impl Oxurack {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy_ecs::hierarchy::ChildOf;
     use bevy_ecs::prelude::Messages;
     use oxurack_core::{CableConnected, CableDisconnected};
     use oxurack_mod_clock::ClockModule;
@@ -116,6 +117,156 @@ mod tests {
             rack.record_scope_midi(event, crate::MidiDelivery::Generated);
         }
         events
+    }
+
+    fn set_turing_input(rack: &mut Oxurack, input_name: &str, value: oxurack_core::Value) {
+        let world = rack.app.world_mut();
+        let module = {
+            let mut modules = world.query::<(bevy_ecs::prelude::Entity, &oxurack_core::Module)>();
+            modules
+                .iter(world)
+                .find_map(|(entity, module)| (module.instance_name == "tm_main").then_some(entity))
+                .expect("fixture Turing Machine exists")
+        };
+        let input = {
+            let mut ports =
+                world.query::<(bevy_ecs::prelude::Entity, &oxurack_core::Port, &ChildOf)>();
+            ports
+                .iter(world)
+                .find_map(|(entity, port, parent)| {
+                    (parent.0 == module
+                        && port.direction == oxurack_core::PortDirection::Input
+                        && port.name.as_ref() == input_name)
+                        .then_some(entity)
+                })
+                .expect("named Turing Machine input exists")
+        };
+        world
+            .entity_mut(input)
+            .insert(oxurack_core::CurrentValue(value));
+    }
+
+    #[test]
+    fn clock_sample_phases_drive_real_turing_machine_and_midi_sink() {
+        let mut rack = loaded();
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            crate::ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
+        rack.set_parameter(
+            "tm_main",
+            "inversion_probability",
+            crate::ParameterValue::Float(0.5),
+        )
+        .unwrap();
+        rack.unpatch(("clock_main", "pulse"), ("tm_main", "clock"), 0)
+            .unwrap();
+        rack.configure_scope(
+            &[
+                "register_bits",
+                "dac_byte",
+                "gate",
+                "step",
+                "noise_cc",
+                "note",
+                "velocity",
+            ]
+            .map(|port| crate::ScopeSelector::new("tm_main", port)),
+            128,
+        )
+        .unwrap();
+        rack.start();
+        let has_signal = |rack: &Oxurack, sample, selection, expected| {
+            records(rack).iter().any(|record| {
+                matches!(record, crate::ScopeRecord::Signal { sample: s, selection: i, value }
+                    if *s == sample && *i == selection && *value == expected)
+            })
+        };
+
+        set_turing_input(&mut rack, "clock", oxurack_core::Value::Gate(true));
+        assert!(advance_and_drain(&mut rack).is_empty());
+        let first = advance_and_drain(&mut rack);
+        for (selection, value) in [
+            oxurack_core::Value::Raw(0x4839),
+            oxurack_core::Value::Raw(57),
+            oxurack_core::Value::Gate(true),
+            oxurack_core::Value::Gate(true),
+            oxurack_core::Value::Raw(101),
+            oxurack_core::Value::Raw(52),
+            oxurack_core::Value::Raw(57),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert!(has_signal(&rack, 1, selection, value));
+        }
+        assert_eq!(
+            first
+                .iter()
+                .map(|event| (event.sample, event.message.to_bytes()))
+                .collect::<Vec<_>>(),
+            vec![(1, [0x90, 52, 57])]
+        );
+
+        set_turing_input(&mut rack, "clock", oxurack_core::Value::Gate(false));
+        assert!(advance_and_drain(&mut rack).is_empty());
+        assert!(advance_and_drain(&mut rack).is_empty());
+        assert!(has_signal(&rack, 3, 2, oxurack_core::Value::Gate(false)));
+        assert!(has_signal(&rack, 3, 3, oxurack_core::Value::Gate(false)));
+        set_turing_input(&mut rack, "clock", oxurack_core::Value::Gate(true));
+        assert!(advance_and_drain(&mut rack).is_empty());
+        let second = advance_and_drain(&mut rack);
+        for (selection, value) in [
+            oxurack_core::Value::Raw(0x9073),
+            oxurack_core::Value::Raw(115),
+            oxurack_core::Value::Gate(true),
+            oxurack_core::Value::Gate(true),
+            oxurack_core::Value::Raw(1),
+            oxurack_core::Value::Raw(60),
+            oxurack_core::Value::Raw(115),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert!(has_signal(&rack, 5, selection, value));
+        }
+        assert_eq!(
+            second
+                .iter()
+                .map(|event| (event.sample, event.message.to_bytes()))
+                .collect::<Vec<_>>(),
+            vec![(5, [0x80, 52, 0]), (5, [0x90, 60, 115])]
+        );
+
+        set_turing_input(&mut rack, "reset", oxurack_core::Value::Gate(true));
+        let reset_pending = advance_and_drain(&mut rack);
+        assert!(reset_pending.is_empty());
+        let reset_events = advance_and_drain(&mut rack);
+        for (selection, value) in [
+            oxurack_core::Value::Raw(0),
+            oxurack_core::Value::Raw(0),
+            oxurack_core::Value::Gate(false),
+            oxurack_core::Value::Gate(true),
+            oxurack_core::Value::Raw(0),
+            oxurack_core::Value::Raw(0),
+            oxurack_core::Value::Raw(0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            assert!(has_signal(&rack, 7, selection, value));
+        }
+        assert_eq!(
+            reset_events
+                .iter()
+                .map(|event| (event.sample, event.message.to_bytes()))
+                .collect::<Vec<_>>(),
+            vec![(7, [0x80, 60, 0])]
+        );
+        assert!(advance_and_drain(&mut rack).is_empty());
+        rack.stop();
     }
 
     #[test]
@@ -168,7 +319,7 @@ mod tests {
                 source,
                 target,
                 Some(CableTransform::Affine {
-                    factor: 0.5,
+                    factor: -0.25,
                     offset: 0.0,
                 }),
             )
@@ -194,7 +345,7 @@ mod tests {
         assert_eq!(
             connected[0].transform,
             Some(CableTransform::Affine {
-                factor: 0.5,
+                factor: -0.25,
                 offset: 0.0
             })
         );
@@ -380,7 +531,7 @@ mod tests {
                 source,
                 target,
                 Some(CableTransform::Affine {
-                    factor: 0.5,
+                    factor: -0.25,
                     offset: 0.0,
                 }),
             )
@@ -425,6 +576,7 @@ mod tests {
                 .collect::<Vec<_>>()
         };
         assert_eq!(source_signals(&subject), source_signals(&control));
+        assert_eq!(records(&subject), records(&control));
         subject.stop();
         control.stop();
     }

@@ -1193,6 +1193,33 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         )
     });
     assert_eq!(replay.snapshot_patch().unwrap(), expected);
+    replay
+        .set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
+    let mut pre_restart_events = Vec::new();
+    for _ in 0..300 {
+        replay.advance_samples(1).unwrap();
+        pre_restart_events.extend(replay.drain_midi());
+    }
+    assert!(
+        pre_restart_events.iter().any(|event| {
+            let bytes = event.message.to_bytes();
+            bytes[0] & 0xf0 == 0x90 && bytes[2] != 0
+        }),
+        "a real Note On must be active before restart cleanup is exercised"
+    );
+    replay
+        .set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("normal".into()),
+        )
+        .unwrap();
+    assert_eq!(replay.snapshot_patch().unwrap(), expected);
     replay.stop();
     for _event in replay.drain_midi() {}
     std::fs::remove_file(&original).unwrap();
@@ -1213,7 +1240,10 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         .drain_midi()
         .map(|event| (event.sample, event.message.to_bytes()))
         .collect();
-    assert!(cleanup.iter().all(|(sample, _)| *sample == 300));
+    assert!(!cleanup.is_empty(), "restart must release the active voice");
+    assert!(cleanup.iter().all(|(sample, _)| *sample == 600));
+    assert!(cleanup.iter().any(|(_, bytes)| *bytes == [0xB0, 123, 0]));
+    assert!(cleanup.iter().any(|(_, bytes)| *bytes == [0xB0, 120, 0]));
     oxurack_core::save_patch_to_file(&expected, &expected_path).unwrap();
 
     let selectors = [

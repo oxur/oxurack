@@ -1,3 +1,12 @@
+//! Seeded software model of the Turing Machine Mk2's documented digital path.
+//!
+//! Canonical `q` is the probability of inverting the tapped feedback bit;
+//! legacy `write_probability` / [`WriteKnob`] APIs retain the older `p` view.
+//! The low-byte DAC readout and newest-bit clocked gate follow the analyzed
+//! circuit. `LengthSelector`, the moving-window DAC helpers, adjacent-pair
+//! pulses, dividers, secondary quantizer and reset are software facilities;
+//! none establish analog-voltage or expander equivalence.
+
 mod clock;
 mod engine;
 mod error;

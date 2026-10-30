@@ -239,7 +239,9 @@ legacy `write_probability` alias maps p to q=(1-p)/2. Raw `dac_byte` and
 normalized `main_cv` readouts are available on Scope. Saved patches are not
 engine checkpoints. Patches without `engine_version: "mk2-v1"` are rejected:
 add the marker, convert p with q=(1-p)/2, choose a write mode, remove p when q
-is present, and choose an explicit physical length for legacy length 10. Parallel cables with identical
+is present, and migrate old selector positions manually: old position 7 maps to
+physical position 6 (length 12), old position 8 to position 7 (length 16), and
+old length 10 needs an explicit choice of physical length 8 or 12. Parallel cables with identical
 endpoints retain their loaded patch-vector order through propagation and saving.
 
 For a live rack, select `tm_main.register_bits`, `tm_main.dac_byte`, and
@@ -472,7 +474,7 @@ MIDI-valued port is not an event history.
 
 For example, selecting only `lfo_main.bipolar_out` with `--scope-capacity 3`
 and `--samples 10000` retains the last three signal records (samples 9997–9999)
-and evicts the earlier 10,067 mixed records. The completed count remains 10,000
+and evicts the earlier 10,075 mixed records. The completed count remains 10,000
 and the MIDI trace remains the same 78 rows. With `--samples 0`, selected ports
 are shown as unobserved, both tails say `(none retained)`, and CSV contains its
 header only. These are retained-window observations, not a live redraw.

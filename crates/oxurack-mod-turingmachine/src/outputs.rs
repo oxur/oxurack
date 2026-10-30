@@ -1,8 +1,9 @@
 /// Snapshot of all outputs produced by a single step of the Turing Machine.
 ///
-/// Each field corresponds to a physical or virtual output jack on the
-/// module.  The struct is marked `#[non_exhaustive]` so that new outputs
-/// can be added in future versions without a breaking change.
+/// Fields describe the faithful Mk2-derived register/DAC/gate readouts and
+/// software extensions. They do not claim analog-voltage or expander behavior.
+/// The struct is marked `#[non_exhaustive]` so new outputs can be added without
+/// a breaking change.
 #[derive(Debug, Clone, Default, PartialEq)]
 #[non_exhaustive]
 pub struct StepOutputs {
@@ -24,16 +25,16 @@ pub struct StepOutputs {
     /// Independently quantized MIDI note (may use a different scale).
     pub scale_note: Option<u8>,
 
-    /// Six AND-gate outputs derived from register bits.
+    /// Six software outputs from adjacent register-bit AND pairs.
     pub pulses: [bool; 6],
 
-    /// Per-bit gate outputs for the low eight bits of the register.
+    /// Per-bit software outputs for the low eight register bits.
     pub gates: [bool; 8],
 
-    /// Clock divided by 2.
+    /// Software clock division by 2.
     pub div2: bool,
 
-    /// Clock divided by 4.
+    /// Software clock division by 4.
     pub div4: bool,
 
     /// Random continuous-controller value in the range 0--127.
@@ -45,13 +46,13 @@ pub struct StepOutputs {
     /// Currently active loop length.
     pub length: usize,
 
-    /// Currently active write probability (0.0 = fully random, 1.0 = locked).
+    /// Lossy legacy `p = max(0, 1 - 2q)` compatibility readout.
     pub write_probability: f32,
 
     /// Raw fixed Mk2 DAC byte (the low byte of the register).
     pub dac_byte: u8,
 
-    /// Normalized main software readout, `dac_byte / 255.0`.
+    /// Normalized software readout, `dac_byte / 255.0`; not a voltage.
     pub main_cv: f32,
 
     /// Effective inversion probability for this snapshot.

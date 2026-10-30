@@ -452,7 +452,7 @@ where
             writeln!(
                 diagnostics,
                 "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
-                 examples: get clock_main bpm; set clock_main bpm 90; save /tmp/live-patch.ron\n\
+                 examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state"
             )?;
         }
@@ -2207,6 +2207,10 @@ mod tests {
         assert!(text.contains("module=tm_main kind=turing_machine"));
         assert!(text.contains("get clock_main bpm"));
         assert!(text.contains("set clock_main bpm 90"));
+        assert!(text.contains("get tm_main inversion_probability"));
+        assert!(text.contains("set tm_main inversion_probability 0.5"));
+        assert!(text.contains("set tm_main write_mode force_one"));
+        assert!(text.contains("scope-select [(\"tm_main\", \"register_bits\")"));
         assert!(text.contains("save /tmp/live-patch.ron"));
         assert!(text.contains("pause stops and silences"));
         assert!(text.contains("reset silences while preserving running state"));
