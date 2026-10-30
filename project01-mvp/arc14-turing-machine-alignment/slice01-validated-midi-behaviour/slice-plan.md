@@ -120,3 +120,14 @@ rustdoc/closeout remain incomplete. No runtime repair or new scope was found.
 Correction01 supplies the exact bounded recipe and six-check readiness record;
 initial prompt/history remain immutable. This is first correction issued, not yet
 executed; the per-slice five-correction budget remains.
+
+## CC correction01 execution note — 2026-10-30
+
+CC completed the bounded correction on the existing source candidate at
+`1210b64870ff2b314fee7b41b8c41ede568d8804` and recorded a separate planning
+execution update. The exact source and planning commit IDs, changed paths, fresh gate matrix, failure/retry history, historical
+hashes and row-by-row proposed evidence are in the correction01 final execution
+record in [ledger.md](ledger.md) and the addendum in [closing-report.md](closing-report.md).
+The restricted CoreMIDI failure and unchanged host-access retry are both
+retained. V-01/03/07/08/09 are proposed for independent CDC review; all nine
+slice rows remain open. This records execution only, not acceptance or closure.

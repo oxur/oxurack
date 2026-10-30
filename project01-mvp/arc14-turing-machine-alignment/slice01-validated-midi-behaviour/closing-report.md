@@ -105,3 +105,45 @@ closure, merge, push, publication, endpoint use, or next-slice work is claimed.
 CC returns the assigned S and W mutation/index ownership to CDC after this exact
 planning record is committed. CDC may now begin independent review on the
 committed source. No other contributor or verifier has accepted this work yet.
+
+## Correction01 execution addendum — 2026-10-30
+
+This addendum supplements the original proposed-completion record above; it does
+not replace its historical results or claim acceptance. Correction prompt
+SHA256: `ddc40dc16709f44a001119bf694bb466743723b94069ef266e8874b89d3a05f5`.
+The corrected source candidate contains only test and rustdoc changes in seven
+Turing Machine module files and `crates/oxurack/tests/turing_machine.rs`.
+Production bodies and public behavior were preserved. The specific gaps closed
+for CC proposal are the quantizer's own upper-bound and tie search, complete
+nonfinite held-CV observation/recovery for NaN and both infinities, independently
+constructed expected saved-patch configuration and actual MIDI replay in fresh
+child processes, current module rustdoc, and complete verification/retention
+accounting.
+
+All correction01 final-state gates passed after one test-oracle repair: default,
+rack, MIDI-I/O and all-feature Turing configurations (120/140/129/149); core
+(468); graph (69); facade default and no-default suites; both examples builds;
+lint, strict Clippy, warnings-denied docs, dependency-boundary inspection and
+diff check. The shipped recording example produced 18 MIDI messages (9 On/9 Off).
+The unchanged restricted workspace run retained the expected 146 pass / 4
+CoreMIDI initialization failure / 3 ignored population. The authorized unchanged
+host-access retry passed, including `oxurack-rt` 150/0/3 and workspace doctests.
+Both historical example stdout hashes matched: MIDI 2,000 samples
+`98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b`; LFO 10,000
+samples `988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c`.
+The complete commands and preserved failure history are in [ledger.md](ledger.md).
+
+CC proposes V-01/03/07/08/09 for CDC review. V-02/04/05/06 retain their prior
+review disposition at `382827d`; all nine rows remain open pending correction
+review. The named Arc14 bubble-up is that the validated MIDI behavior capability
+is implemented on an unmerged candidate and awaits CDC disposition. No
+unanticipated capability, dependency, sequencing change or additional arc work
+was discovered. All 18/6 arc rows remain open, TM-18 remains partial, and this
+does not start another slice. No durable supporting artifact was needed or
+created; transient stdout files were kept under `/tmp` only.
+
+Source commit: `1210b64870ff2b314fee7b41b8c41ede568d8804`. The planning record
+is committed separately on W with exact paths. CC returns S mutation/index
+ownership and the bounded W execution-note ownership to CDC after those
+commits. This is a proposed result, not independent verification, acceptance,
+arc closure or publication.

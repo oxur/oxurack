@@ -243,3 +243,208 @@ legacy source/lock/trace retention are already authorized. The overbroad questio
 was withdrawn, parent concurred and informed Duncan; no new Operator answer or
 elapsed-time approval is claimed. Exact CDC choices will be recorded before02.
 01 continued throughout; this is not a waiting gate or a change to its scope.
+
+### CC correction01 intake and contract readback — 2026-10-30
+
+**Preflight and ownership.** Read `cc-prompt-iteration01.md` first; its SHA256 is
+`ddc40dc16709f44a001119bf694bb466743723b94069ef266e8874b89d3a05f5`. Current
+S is clean at `382827d7fc1b529d1009735b8beb30ce18e8c3b3` on
+`codex/oxurack-module-behavior-installation`; W is at
+`9f1ab18da62258fd5918207122e56732138b4d35` on `planning`, with only the protected
+pre-existing untracked audit directory. Main remains protected at
+`cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. Ownership was acknowledged directly
+to CDC: S mutation/index and the exact W execution-note interval are transferred
+for this correction. No other writer or required data query is assigned. The
+initial attempts to inspect S using two mistyped work directories and an invalid
+`rg` expression failed before reading files; no repository state changed. The
+corrected root resolved to the S path above.
+
+**Loaded text extents.** The current correction manifest supersedes the earlier
+intake scopes for this bounded pass; the immutable initial prompt's behavior,
+exclusions and gates remain binding. Required-full: W `AGENTS.md` (complete);
+this correction prompt and initial `cc-prompt.md` (complete); D `slice-plan.md`
+(complete, 122 lines), `ledger.md` (complete through prior history, 245 lines),
+`cdc-verification.md` (complete, 112 lines), and `closing-report.md` (complete,
+107 lines); Arc14 `arc-plan.md` and `ledger.md` (both complete); P
+`cdc-directive15.md` (complete); collaboration-framework skill (574 lines),
+Rust guidelines skill (611 lines), prompt-authoring guide (524 lines), PM guide
+README (232 lines) and closing-slices guide (122 lines), work-verification skill
+(51 lines), row-closure guide (81 lines), independent-verification guide
+(147 lines), testing skill (35 lines) and validation-gates guide (132 lines).
+Required-section: P `project-plan.md`, active authorization/current direction
+through Working rules (lines 13–159); Rust EH-01/03/04 (complete patterns),
+TD-02/03/07, API-02/04 and CLI-27 (complete applicable patterns and rationales).
+Source reads from S at the pre-edit pin: `quantizer.rs` production lines 1–374,
+existing boundary/tie tests lines 375–740 and 700–983, and correction tests
+992–1038; `rack.rs` production lines 1–1326, test helper definitions lines
+1328–1636, and held-CV test lines 2140–2193; `engine.rs` production lines 1–375
+and relevant parameter/getter/range/probability tests at 560–588, 662–826 and
+900–951; full `write_knob.rs` (178), `shift_register.rs` (321), `error.rs` (120),
+`outputs.rs` (48), Turing README (321), `validated-midi.rs` example (62), and
+crate `Cargo.toml` (25). Public facade `tests/turing_machine.rs` was loaded in
+full, lines 1–934 (the prompt describes it as 935 lines; the checked file has
+934 newline-terminated lines). Read facade persistence parameter/snapshot/save
+APIs at lines 45–150 and 300–330, and MIDI sink `read_midi_data` plus
+`consume_midi_outputs` at lines 703–900. Required-full fixtures were read:
+`turing-machine-midi.ron`, `turing-machine-lfo.ron`, and
+`tests/fixtures/turing-machine.ron`. No output remains clipped or unrecovered.
+Conditional reads: none apply. Reference-only material and old review evidence
+were not promoted to current instructions or acceptance.
+
+**Contract readback.** Only the existing V-01/03/07/08/09 gaps are being finished;
+V-02/04/05/06 stay at their accepted `382827d` review state subject to CDC's
+correction-retention decision. The quantizer's `note_from_dac` performs its own
+nearest-note search and bypasses `Scale::quantize`; therefore the latter's lower-
+tie tests cannot establish the quantizer loop's tie rule. A final clamp can
+return an out-of-scale endpoint: C major/root 0 over 60..=61 must yield 60 for
+every DAC, while range 62..=64 with raw DAC 128 maps to raw 63 and must choose
+62 on the lower tie. Keep the existing all-256 61..=64 lower-bound check and
+make no production algorithm change.
+
+The current rack input observer preserves finite held modulation when a sampled
+CV is non-finite and still processes clock edges. Extend it for NaN and both
+infinities with fresh subject/control apps. Compare the full `DeepObservation`,
+normalizing only the named `write_modulation` input pair (the intentionally
+different non-finite versus held input); do not mask other input state. Then
+write finite -0.25 to both after the held +0.25 state, lower and raise the clock,
+and establish effective probability 0.25, finite recovery, identical observations
+and exactly two clock rises/steps. Leave the guard and runtime body unchanged.
+
+The facade save test currently compares two loads of the same saved bytes. That
+only proves repeatability, not that the saved configuration has the intended
+meaning. Keep an independent expected `Patch` made from the original fixture
+plus explicit chromatic/root-0/range-0..=0/write-0.25/fastClock edits; never
+derive it from the live rack, snapshot, saved bytes or reloaded getters. Replay
+its actual MIDI through the production facade and compare complete nonempty
+sample+message traces and exact terminal cleanup. Also run the edited saved
+configuration in a fresh child via the existing `Command::new(current_exe)`
+pattern, explicit env mode/path, `--exact`, `--nocapture`, and bounded trace
+markers. The parent invokes the child twice and checks both complete traces and
+cleanup against the independent reference; zero selected tests or empty trace is
+failure. Preserve positive-velocity Note On for key 0 and assert the fresh saved
+reader's intended range, scale, root and write values. In the separate rejected-
+edit/embedded-root test, explicitly establish the continuing MIDI window is
+nonempty before comparing it with the untouched control.
+
+Rustdoc changes are limited to the named existing modules: legacy invalid
+configuration setters are no-ops; `WriteKnob::new` uses 0.5 for non-finite
+input; legacy invalid tap readers return false/zero; the register uses two dual
+four-bit CD4015 packages; `StepOutputs::velocity` is `Some(1..=127)` on an engine
+step even when gate is false, while `None` is only an absent/default snapshot;
+and crate `Error` represents device send failures while validation has its own
+fallible path, including pure builds. Do not edit runtime bodies, APIs, format,
+RNG or hardware semantics. README/example remain useful and unchanged unless a
+strictly necessary in-subject clarification is identified.
+
+The full initial native/feature/example/lint/strict-Clippy/warning-denying-docs/
+workspace `make test`/pure-tree/hash/diff matrix must be fresh after all final
+edits. Keep the restricted CoreMIDI failure and authorized unchanged host retry,
+existing block 0.1.6 notice and no-default `unused_mut` visible. The historical
+initial focused-test failure from an incorrect chromatic-61 assumption and the
+facade compile mismatch (`engine::Scale` versus `oxurack::Scale`) must be added to
+canonical failure history using only known observations; no missing command,
+exit or receipt is to be invented. Inventory supporting artifacts explicitly,
+and add the required named Bubble-up to the arc with capability, unanticipated
+scope/dependency/sequence (or none), and specified-versus-delivered accounting.
+All nine V rows and all 18/6 arc rows remain open for their assigned independent
+dispositions; no next slice or higher-scale acceptance is implied.
+
+Exact source commit: `1210b64870ff2b314fee7b41b8c41ede568d8804` on branch
+`codex/oxurack-module-behavior-installation`, created with
+`git commit --only` over the eight named source paths listed above.
+
+### CC correction01 final execution record — 2026-10-30
+
+**Ownership and change boundary.** Correction prompt SHA256 is
+`ddc40dc16709f44a001119bf694bb466743723b94069ef266e8874b89d3a05f5`. After
+rechecking status under transferred ownership, S began clean at
+`382827d7fc1b529d1009735b8beb30ce18e8c3b3`; W began at
+`9f1ab18da62258fd5918207122e56732138b4d35`, with its protected untracked audit
+directory unchanged. Main remained `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`.
+The source change is limited to `crates/oxurack-mod-turingmachine/src/{engine,
+error,outputs,quantizer,rack,shift_register,write_knob}.rs` and
+`crates/oxurack/tests/turing_machine.rs`. Production function bodies, public
+signatures, formats, RNG behavior and hardware/endpoint behavior were not
+changed: the source diff consists of rustdoc and test changes only. The required
+readback and exact source extents are recorded in the preceding correction01
+intake section. No supporting evidence artifact was needed or created in D;
+temporary example stdout files were written only under `/tmp` and were not
+retained as planning artifacts.
+
+**Fresh final-state matrix.** Exact commands, results and populations:
+
+| Command | Result |
+| --- | --- |
+| `cargo fmt --all -- --check` | exit 0 |
+| `cargo test --locked -p oxurack-mod-turingmachine` | exit 0; 120 passed |
+| `cargo test --locked -p oxurack-mod-turingmachine --features rack` | exit 0; 140 passed |
+| `cargo test --locked -p oxurack-mod-turingmachine --features midi-io` | exit 0; 129 passed |
+| `cargo test --locked -p oxurack-mod-turingmachine --all-features --all-targets` | exit 0; 149 passed; example target 0 tests |
+| `cargo run --locked -p oxurack-mod-turingmachine --features midi-io --example validated-midi` | exit 0; 18 MIDI messages, 9 Note On and 9 Note Off including cleanup |
+| `cargo test --locked -p oxurack-core --all-features` | exit 0; 452 unit + 5 integration + 9 seeded + 2 doctests = 468 passed |
+| `cargo test --locked -p oxurack-graph` | exit 0; 68 unit + 1 integration = 69 passed |
+| `cargo test --locked -p oxurack --all-targets` | exit 0; all tests passed |
+| `cargo test --locked -p oxurack --all-targets --no-default-features` | exit 0; all tests passed |
+| `cargo build --locked -p oxurack --examples` | exit 0 |
+| `cargo build --locked -p oxurack --examples --no-default-features` | exit 0 |
+| `make lint` | exit 0; Clippy and formatting checks passed |
+| `cargo clippy --locked -p oxurack-mod-turingmachine -p oxurack-core -p oxurack-graph -p oxurack --all-features --all-targets -- -D warnings` | exit 0 |
+| `RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-mod-turingmachine -p oxurack-core -p oxurack-graph -p oxurack --all-features --no-deps` | exit 0 |
+| `cargo tree --locked -p oxurack-mod-turingmachine -e normal --no-default-features` | exit 0; only rand/thiserror and proc-macro dependencies; no Bevy/core/midir |
+| restricted `make test` | exit 2; `oxurack-rt` 146 passed, 4 CoreMIDI initialization failures, 3 ignored |
+| unchanged authorized host-access `make test` retry | exit 0; `oxurack-rt` 150 passed, 0 failed, 3 ignored; workspace tests and doctests passed |
+| `git diff --check` | exit 0 |
+
+The restricted failure population is the existing four CoreMIDI tests
+(`test_list_input_ports`, `test_list_output_ports`,
+`test_open_input_nonexistent_returns_error`,
+`test_open_nonexistent_port_returns_error`); each reported “MIDI support could
+not be initialized”. The retry used the same `make test` command with host
+access and no source/argument changes. Existing `block 0.1.6` future-incompatibility
+notices and the no-default facade `unused_mut` warning remain visible.
+
+Historical example replay used the existing `turing-machine-midi` binary with
+each shipped patch. The MIDI fixture command
+`cargo run --locked -p oxurack --example turing-machine-midi -- --patch
+crates/oxurack/examples/patches/turing-machine-midi.ron --samples 2000` exited 0;
+stdout had 13 rows and SHA256
+`98e109812e40f52ebdd9ae419b8a04938eee84608462158ee10a068760f5dc7b`. The LFO
+fixture was run as
+`./target/debug/examples/turing-machine-midi --patch
+crates/oxurack/examples/patches/turing-machine-lfo.ron --samples 10000`; it
+exited 0, produced 70 rows and SHA256
+`988563371b7473412325a22d6babb68cba1468b7719bef3512fafa431e8a687c`.
+
+**Failures and recoveries, retained.** In correction01 the first full `--features
+rack` run had 139 passed and one failure because the new test compared NaN with
+`assert_eq!`; the first `--all-features --all-targets` run had 148 passed and
+the same single failure. The test oracle was corrected to use `is_nan()` for
+NaN and exact equality for infinities; the focused held-CV test and both complete
+configurations then passed with the populations above. No runtime change was
+made. The prescribed first historical-example attempt mistakenly named a
+nonexistent Cargo target `turing-machine-lfo` and exited 101; Cargo listed the
+available `turing-machine-midi` target, so the LFO fixture was then replayed
+through that existing binary and its historical hash matched. This target-name
+mistake did not change repository state. The earlier iteration's initial
+chromatic-61 test assumption and facade `engine::Scale`/`oxurack::Scale` compile
+mismatch remain recorded as known predecessor failures in the initial ledger;
+no unknown command, exit status or receipt is added here.
+
+**Proposed evidence and bubble-up.** This correction completes the distinct
+quantizer upper-bound/own-tie case; NaN and both infinities with full-observation
+comparison and finite recovery; independent original-fixture saved-patch
+configuration plus fresh-child actual MIDI replay and cleanup; current
+rustdoc; and exact current-matrix, failure, retry and artifact-inventory
+accounting. Thus CC proposes evidence for V-01, V-03, V-07, V-08 and V-09.
+V-02/04/05/06 remain at their prior independently accepted state at
+`382827d`. All nine V rows are open pending CDC review/disposition.
+
+Named Bubble-up to Arc14: the assigned validated MIDI behavior capability is
+implemented as tests and rustdoc on the candidate source branch; integration
+remains unmerged and awaits CDC disposition. There was no unanticipated
+capability, dependency, sequence change or new arc work discovered. Specified
+scope and delivered scope match the bounded correction; the five corrected
+verification gaps are proposed evidence only. All 18/6 Arc14 rows remain open;
+TM-18 remains partial, and no next slice is initiated. Source and planning
+commits are separate; after the exact-path commits CC returns S mutation/index
+and W execution-note ownership to CDC. This is not acceptance or closure.
