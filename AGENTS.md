@@ -20,8 +20,9 @@ merge/push, open MIDI endpoints or discard historical records.
 CDC acknowledges directive15 at accepted095494e/e9a1fe9. All5 Slice02 SO rows done,
 2/5 historical corrections. Arc14/01 now independently accepted1210b64, all9 V rows
 done,1/5 corrections executed. See its active cdc-verification.md/retrospective.
-Seven TM08–14 findings done;11 findings/all6 arc rows open, TM18 partial. CDC now
-prepares only Arc14/02 detailed design/prompt; none issued yet. Existing e248ad5
+Seven TM08–14 findings done;11 findings/all6 arc rows open, TM18 partial. Current assignment:
+`project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md`,
+ten rows open, initial pass/0corrections; exact contract in its slice plan. Existing e248ad5
 supplies compatibility choice authority; no new Operator answer is pending.
 Older sequencing/Slice02 review statuses below are historical snapshots, superseded
 by this receipt and the whole-arc override. Main clean cd3119c, no integration.

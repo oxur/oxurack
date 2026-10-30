@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.57, 2026-10-30
+## Current direction — v3.58, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -61,8 +61,9 @@ composition rows open. Fresh native/host matrix passes (workspace1087/0/3),
 restricted RT146/4/3 and original13/70 hashes retained. Current
 [CDC verdict](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cdc-verification.md)
 and retrospective disclose the audit-read receipt gap/prospective recovery.
-CDC now prepares02's faithful core/version/RNG controls under existing authority;
-no new compatibility reply is pending and no02 prompt is issued yet.
+CDC issues [02 faithful core/readout](arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md),
+ten open rows/0corrections, with exact aliases/length/timing/version/RNG contracts
+resolved under existing authority. No new compatibility reply is pending.
 
 **Next:** Prepare/execute Arc14/02→03→04, independent acceptance, actual composition,
 downstream reconciliation and retrospectives. Preserve all18 findings and6 arc
@@ -1166,3 +1167,5 @@ Version History: **v3.57 —2026-10-30**, independent Arc14/01 acceptance1210b64
 all9 V rows done/1correction, seven TM08–14 dispositions done, partial18. Prepare02
 within existing whole-arc authority; preserve intake/failure history, old proofs/
 traces and all remaining composition/Operator/integration/release obligations.
+
+Version History: **v3.58 —2026-10-30**, issue only Arc14/02's ten-row faithful core/readout open set and exact compatibility/timing/RNG recipe after01 acceptance. All remaining finding/composition/witness/integration obligations remain.

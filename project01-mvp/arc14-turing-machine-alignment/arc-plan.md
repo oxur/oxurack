@@ -1,8 +1,9 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.4 — 2026-10-30. Status: **active; Slice01 accepted1210b64, all9 V rows;
-precedes Arc07/Slice05**. Current assignment: CDC preparation of Arc14/02 under
-the approved compatibility/core/RNG design; no02 prompt issued yet. All6 arc
+Version 1.5 — 2026-10-30. Status: **active; Slice01 accepted1210b64, all9 V rows;
+precedes Arc07/Slice05**. Current assignment: [faithful core/readout02](slice02-faithful-core-readout/cc-prompt.md),
+initial pass,0/5 corrections. Exact compatibility/core/RNG decisions are recorded
+in its slice plan before this first semantic change. All6 arc
 composition rows/11 remaining findings open; TM08–14 done, TM18 partial.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
@@ -363,3 +364,15 @@ question was withdrawn after authority reassessment under e248ad5, not answered
 by Duncan or elapsed time. Existing plan supplies ordinary CDC choice authority;
 only a newly actual unhonorable promise needs a new decision. End at Arc14,
 with corrected Duncan witness and fresh independent assembly gate still binding.
+
+## Slice02 issuance —2026-10-30
+
+Accepted01 input1210b64/c64788d. Next detailed slice only:
+`arc14-turing-machine-alignment/slice02-faithful-core-readout/cc-prompt.md`.
+Ten rows opened before implementation,0/5 corrections. Its plan resolves exact
+public aliases/physical positions/old10, force/change CV, phase/reset/MIDI timing,
+fixed raw normalization, marker/rejection/manual migration and named portable RNG
+seed/draw/version mapping. These are CDC decisions under e248ad5, not a new
+Operator answer. Required old-model negative controls and actual native/alternate-
+architecture production consumers are explicit; no cross-architecture playback is
+preclaimed. TM16/17/18 remain cross-cutting through04; all6 arc rows stay open.
