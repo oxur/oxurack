@@ -121,3 +121,49 @@ commit `7e9b5ba9a0c78a31df2a93278fa73ff4b37289f0` and planning closeout commit
 are to be returned to CDC with S and W clean. The sole original untracked W audit
 input remains untouched. After the planning receipt commit, CC explicitly hands
 back both worktree/index ownerships; CDC's independent review begins only then.
+
+
+## Correction01 execution — 2026-10-30; proposed, CDC review pending
+
+CC committed the two-README correction as
+`8e6055d522d8f58d4b13030010a6a02d2d6e42f4`. The main-gate diagram now includes
+newest-bit AND sampled clock-high before `StepOutputs::gate`, names
+`read_outputs(false)`, and states rawVolts remains unchanged. The root runbook
+now has separate sample-clock phases, explicit sample barriers, no-paste-all
+instruction, fresh output path guidance and save-success checks, exact restored
+marker/mode/weight expectations, and a full fresh `rack-live` launch/run/save.
+No runtime, test, fixture, manifest, lockfile, feature or version changed.
+
+Fresh after-final-edit gates all exited0: `make lint`; strict four-package
+all-feature/all-target Clippy; warning-denying four-package docs; default and
+rack TM doctests; umbrella example builds with default and no-default features;
+`git diff --check`. The existing Cargo `block v0.1.6` future-incompatibility
+notice remains. Fresh finite traces exactly matched retained hashes: MIDI
+2000/15, LFO 10000/78, expander 1000/2. Full argv and output receipts are
+listed in the ledger under the correction02 live receipt's `gates/` directory.
+
+The final actual live recipe used the fixture, eight Scope selectors, capacity
+200000, no MIDI endpoint, observed readiness/status, and eight sample-relative
+barriers. The played process exited0 at sample10527 with72 generated rows,
+84216 retained Scope signal rows, sent0 and overwritten0; expected force-mode,
+Volts/note, q, rewire/restore, watch, rejected-value/getter, and panic-cleanup
+observations are retained. Both save commands reported success. The fresh process
+reported sample0, mk2-v1/force_one/weight1=0, restored `pulse_2_4` route, ran to
+sample852, and exited0 with10 generated rows beginning `376|90 37 4F`, sent0 and
+zero Scope overwrites. The saved and both Scope files' paths/hashes, complete
+streams, ordered commands, barriers, CSVs and receipts are in
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-correction02-live-eu6o72mi/`.
+Earlier harness mistakes and the exit0 file-collision attempt are preserved and
+explicitly excluded as final fresh evidence under the correction01 path; the
+final run uses unique output paths. Detailed chronology and gate commands are
+in `ledger.md`.
+
+CC proposes F06/F08 corrected, not accepted. F01–05/F07 retain their original
+CDC disposition and source/date. Every row remains open to CDC authority; the
+all18/all6 walk, independent Sol/high review, corrected Duncan listening witness,
+Arc14 closure, and downstream work remain pending. No endpoint, main integration,
+successor, release, push, PR, deploy or notification occurred. This correction is
+execution1/5; the `correction02` temp filename is only the final unique run
+label, not a second correction. The worktree remains at the one correction
+commit with exact scoped paths; final W commit and clean handback are recorded
+below after they occur.

@@ -292,3 +292,178 @@ live proof. Two README delivery omissions assigned in immutable
 [correction01](cc-prompt-iteration01.md), no runtime/test/fixture change.0/5
 executed before dispatch, becomes1/5 on execution. All18/6 denominators remain;
 TM15–18 stillopen pending completechild/finalwalk, no human/arc acceptance.
+
+### Correction01 CC intake and pre-edit contract readback —2026-10-30
+
+**Assignment and ownership revalidated.** I read the complete immutable
+`cc-prompt-iteration01.md` (126 lines, SHA-256
+`e4d587f316532c9a670e207907d3c9eb1b8e4e8426baaf9a51cc9a9389c9232d`) before
+dependent work. Source `S` is clean at `7e9b5ba9a0c78a31df2a93278fa73ff4b37289f0`
+on `codex/oxurack-module-behavior-installation`, with an empty index. Planning
+`W` is at `4eec8afe22fe448bcaa8b2cee1234505c4b4bf7c` on `planning`, with an empty
+index and only the protected original audit directory untracked. Main remains
+protected at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. CDC paused W writes and S
+inspection during this interval. I own only the two README paths in the correction
+prompt and `D/ledger.md`, `D/slice-plan.md` execution notes, and `D/closing-report.md`;
+CDC retains design and independent review. No source or closeout edit preceded
+this intake record.
+
+**Required documents and source extents loaded.** The full initial 271-line CC
+prompt, current `slice-plan.md` (164 lines), `ledger.md` (294 lines),
+`closing-report.md` (123 lines), and `cdc-verification.md` (100 lines) were read;
+the full correction prompt was also read. `W/AGENTS.md` was read through line148,
+including the active Arc14 override and assignment receipt. `P/project-plan.md`
+lines1–145 supply current metadata, authority, roadmap and working rules;
+`cdc-directive15.md` was read in full (71 lines). `A/arc-plan.md` lines1–308 and
+`A/ledger.md` lines1–106 cover the current authority, compatibility, four-slice
+contract, all six composition criteria, all18 finding rows and current bubble-up.
+The project-management wayfinder and entrypoints were read in full; PM guide02
+lines89–333, guide03 lines149–256, guide04 in full, and guide05 in full supply
+record retention, iteration, slice close/bubble-up and arc boundaries.
+
+The collaboration-framework 3.0.1 and work-verification/testing/Rust entrypoints
+were loaded in full. Engineering-methodology workflow/roles/Autonomous/model-
+selection sections, work-verification guides01–05, testing validation guide03,
+implementation-prompt guide07 and its template were read in full. Rust Cargo
+CG-B-05 and CG-BS-01–03, DC-08/09/17, and CLI-27 were read at their complete
+pattern sections. The original five audit files were read in full (706 lines);
+accepted Slice03 review02, Slice02 review04 and Slice01 review02 current verdict,
+row-walk, validation and retention sections were read. No correction input was
+missing; historical failed reviews remain history and do not supersede current
+verdicts.
+
+Required source reads: Turing README full (419 lines); root README lines280–455
+for the shipped expander/live recipe; Turing `src/lib.rs` and `src/replay_rng.rs`
+full; engine ranges76–153,478–580,860–931; expanders tests ranges1–141 and
+371–791; facade public migration/rejection test lines1145–1485; lifecycle tests
+lines1–122 and149–312; rack-live control help/play/pause/status/scope/get/set
+lines440–640 and called `get`/`set` parsers918–955. The exact rack-live `--help`
+was run from S and confirms `--patch`, repeatable `--scope-port`, and
+`--scope-capacity` (default100000); no MIDI output option is needed or selected.
+
+**Complete required-data query.** Enumerated all ten workspace `Cargo.toml`
+files and queried `oxurack-mod-turingmachine|serde` across those manifests and
+the lockfile. Only `crates/oxurack/Cargo.toml` requests the TM package and it asks
+for `rack`; no manifest requests TM/serde. The locked rand version is0.10.1.
+This is the full manifest population, not a sample. The only fresh command before
+the documentation edit was `cargo run --locked -p oxurack --example rack-live --
+--help`, which exited0 and displayed current option syntax.
+
+**Contract readback.** Only F06 and F08 remain open after CDC review01; the
+correction is pass1/5, with F01–05/F07 retained at `7e9b5ba` and their original
+2026-10-30 evidence. In the crate README, the main path must show bit0 AND the
+sampled clock-high feeding `StepOutputs::gate`; pulses are separately clock-
+masked, and `read_outputs(false)` lowers those outputs without advancing the
+register, RNG or raw values (`engine.rs:435–436,524–549`). In the root README,
+retain the tested fixture/eight selectors/capacity200000 and readiness/no-
+endpoint framing, then divide the real command sequence into phases with exact
+commands and sample-relative barriers: set baseline and play/q0 (1200), q1
+(2200), q.5 (600), gate rewire (600) and restore (200), each forced mode (2200),
+weight0/get/rejected1.1/get (600), then pause/status/Scope/save/Scope-save/quit.
+Each barrier must tell the reader to record status sample S and poll until at
+least S+N, never to paste all phase commands in one batch. Full-register and raw
+Volts/note checkpoints make the recipe falsifiable; generated MIDI and messages
+sent to an endpoint remain distinct. A second fresh `rack-live` process must load
+the saved RON and report sample0 before play, then query marker/mode/weight,
+observe at least800 samples, pause/status/Scope-save/quit, and verify first
+`376|90 37 4F`; this is a configured seeded restart, not register/RNG/phase/
+pending-state continuation. `control.rs:454–455,477–489,530–614` confirms the
+command grammar and pause semantics. The required gates are fresh after the last
+README edit (docs, lint, build/doctest and finite gates, plus the actual literal
+shipped recipe); the previous runtime/dependency proof is retained only at its
+stated candidate/date because this diff is constrained to those two README files.
+All18 finding IDs/all6 composition rows remain in scope, all remain subject to
+CDC authority, and Duncan's corrected listening witness stays reserved. This is
+CC execution, not self-acceptance, arc closure, main integration or release.
+
+
+### Correction01 CC execution receipt — 2026-10-30; proposed, CDC review pending
+
+Source documentation changes were made only in `S/README.md` and
+`S/crates/oxurack-mod-turingmachine/README.md`, then committed exactly as
+`8e6055d522d8f58d4b13030010a6a02d2d6e42f4` (`docs(turing-machine): correct
+replay rehearsal`). No runtime, test, fixture, manifest, lockfile, feature, or
+version input changed. The crate diagram now puts newest bit 0 AND sampled
+clock-high before `StepOutputs::gate`, distinguishes separately clock-masked
+Pulses, and names `read_outputs(false)` and unchanged rawVolts. The root recipe
+uses explicit sample-relative phase barriers, exact CLI syntax, fresh save paths,
+save-success confirmation, saved-state expectations, and a complete second
+interactive process. Correction count is 1/5; the `correction02` raw path prefix
+below distinguishes the final unique-output harness run within this single
+correction, not a second correction or prompt.
+
+**Final fresh gates after the last README edit.** All commands exited 0 and raw
+argv/stdout/stderr/JSON receipts are under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-correction02-live-eu6o72mi/gates/`:
+`make lint`; strict four-package/all-features/all-targets Clippy with `-D warnings`;
+`RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-mod-turingmachine -p
+oxurack-core -p oxurack-graph -p oxurack --all-features --no-deps`; TM doctests
+default and `--features rack`; umbrella example builds default and
+`--no-default-features`; `git diff --check`. The existing Cargo `block v0.1.6`
+future-incompatibility notice remains, with successful exit and no new source
+warning. The three finite stdout traces exactly match the accepted-source
+populations and hashes: MIDI 2000/15 lines
+`a92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe`; LFO
+10000/78 lines
+`0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`; expander
+1000/2 lines
+`5f992af1ea71a24d96ab9fed04d86adcdd6e85aedc395164c0a45eeb5bdfccb3`. No
+redundant runtime matrix was rerun: source/lock/manifests/features/code/tests/
+fixtures are byte-unchanged; the broader accepted six-row proof remains at
+`7e9b5ba` / 2026-10-30 under the original claims and date.
+
+**Actual literal live/save/fresh recipe.** The final unique-output pass used the
+shipped expander patch, all eight documented Scope selectors, capacity200000,
+no endpoint options, readiness checks, interactive command ordering, and status
+sample barriers recorded in `receipt.json` and `played.json`/`fresh.json` under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-correction02-live-eu6o72mi/`.
+The played process exited0 at sample10527 after eight barriers (targets 1200,
+3548,4183,4906,5235,7463,9699,10376 from recorded starts); it emitted72
+generated stdout rows, Scope retained84216 signal rows with zero overwritten,
+and sent0. Scope observed force-zero register/rawVolts0 with the main and
+expander gates false; force-one register65535/rawVolts0.5/volts_note60 with the
+fixture weights; weight1=0 produced rawVolts0.3/volts_note55. The invalid1.1
+update emitted a rejection, then the explicit getter returned0. Its isolated
+pre-get receipt shows no success watch value or command acknowledgement and
+ParameterChanged count remained7 (only accepted parameter edits). Both
+`save` and `scope-save` emitted success diagnostics. The saved RON is127 lines,
+3664 bytes, SHA-256 `ab5160d589f9219ace76ea78b4603d27d44e82cb32d87aafa9b7fa43519a4a33`;
+the played Scope CSV is84289 lines/3821153 bytes, SHA-256
+`b109d9d195b916ee5728fffcfed50752d2739cdbdbbf1a5592e156b504ebb29a`.
+
+The second process reported fresh sample0, marker `mk2-v1`, mode `force_one`,
+weight1 `0`, and the restored `tm_main.pulse_2_4 -> midi_main.gate` cable. It
+started at sample0 and paused at852 after the >=800-sample barrier; it emitted10
+MIDI rows including first `376|90 37 4F`; Scope retained6816 signal rows,
+overwritten0, sent0. Fresh Scope CSV is6827 lines/303593 bytes, SHA-256
+`f321b44344d9b0f5a5988ac8a6967939590a6f0c35d31b00ec7e118d37cfc13f`.
+Both played and fresh CSVs contain high/low transitions on `pulse_2_4` and
+`pulse_stage_7`. Saved-success diagnostics and exact commands/streams are in the
+listed receipt directory; outer `inventory.txt` and its `gates/inventory.txt`
+name raw contents. No durable repo artifact was added.
+
+**Preserved harness failures and boundary.** The first driver invocation stopped
+before process startup because its `.strip()` preflight removed Git's leading
+status column; it ran no recipe. The next harness ran the full first process but
+stopped after exit0 because the test asserted a nonexistent Scope field spelling
+(`register_bits=…` rather than the rendered `port="register_bits" … value=…`).
+After correcting that assertion, a later live run reused the first generated CSV;
+`rack-live` printed `Scope save failed: File exists` while returning0. Its played
+CSV is explicitly not treated as fresh evidence. The saved command streams,
+collision diagnostic, and own generated prior CSV/RON files are preserved under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-correction01-live-ysmqg5yo/`
+and `attempt-history/`. The docs now require new output paths and successful
+save diagnostics. The final recipe used previously unused correction02-named
+paths and hard-asserted both save successes before starting the fresh process.
+The first two harness defects and the collision remain failed/limited attempts,
+not passing evidence. This unique output prefix is only a raw-run disambiguator.
+
+F06 and F08 are proposed resolved by this bounded correction; CDC independent
+review remains pending. F01–05/F07 retain their accepted source/date. All eight
+rows stay subject to CDC disposition, all18 finding and all6 Arc14 composition
+rows remain open at higher gates, and no arc acceptance/closure is claimed.
+The corrected Duncan listening witness and fresh independent Sol/high review
+remain reserved. No main integration, successor, release, endpoint, push, PR,
+deploy, or external notification occurred. Source status is clean at
+`8e6055d` after commit; final W receipt/commit and explicit dual-ownership return
+follow separately.

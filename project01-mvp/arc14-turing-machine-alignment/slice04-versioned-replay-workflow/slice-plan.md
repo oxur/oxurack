@@ -162,3 +162,19 @@ and shipped rehearsal lacks actionable phase waits/freshinteractive commands.
 scope/architecture change: this fulfils existing delivery. Version1.1 records
 precise unchangednative proof retained at7e9b5ba/date and affected freshdoc/build/
 lint/fullrecipe gates. Initialprompt/historyimmutable,0→1of5 on execution.
+
+
+### Correction01 execution notes — 2026-10-30
+
+CC completed the one authorized correction at source commit
+`8e6055d522d8f58d4b13030010a6a02d2d6e42f4`, changing only the root and TM
+READMEs. The final post-last-edit docs/lint/build/doctest/finite gates and the
+actual two-process recipe are recorded in `ledger.md` with raw receipt paths.
+All passed; exact finite hashes match retained accepted evidence. Three prior
+harness attempts include a preflight mismatch, an assertion-format mismatch,
+and an exit0 `Scope save failed: File exists` collision; none is presented as
+fresh pass evidence. The final unique-path run asserts explicit save success and
+passes the full fresh process. Scope overwrite/sent counts remain zero. F06/F08
+are proposed corrected only; all row and arc disposition remains CDC-owned.
+No runtime/dependency proof was relabeled. CDC receives ownership only after the
+exact source and planning commits and clean status/index checks below.
