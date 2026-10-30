@@ -1,3 +1,22 @@
+/// Clock-masked seven-stage and four-conjunction Pulses expander readout.
+///
+/// Stage 1 is register bit 0 (the newest bit); stage 7 is bit 6. The
+/// conjunctions model the four documented Pulses expander AND paths.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct PulsesOutputs {
+    /// Clock-masked register bits 0 through 6, newest first.
+    pub stages: [bool; 7],
+    /// Stage 1 AND stage 2.
+    pub pulse_1_2: bool,
+    /// Stage 2 AND stage 4.
+    pub pulse_2_4: bool,
+    /// Stage 4 AND stage 7.
+    pub pulse_4_7: bool,
+    /// Stages 1, 2, 4, and 7 ANDed together.
+    pub pulse_1_2_4_7: bool,
+}
+
 /// Snapshot of all outputs produced by a single step of the Turing Machine.
 ///
 /// Fields describe the faithful Mk2-derived register/DAC/gate readouts and
@@ -57,4 +76,14 @@ pub struct StepOutputs {
 
     /// Effective inversion probability for this snapshot.
     pub inversion_probability: f32,
+
+    /// Clock-masked physical Pulses expander stages and conjunctions.
+    pub pulses_mk2: PulsesOutputs,
+
+    /// Software readout of the first five low register bits and configured
+    /// stage weights. This is a normalized control value, not a voltage.
+    pub volts: f32,
+
+    /// Main-quantizer note derived from the weighted Volts readout.
+    pub volts_note: Option<u8>,
 }

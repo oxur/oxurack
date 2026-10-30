@@ -13,7 +13,7 @@ use std::ops::RangeInclusive;
 use crate::ValidationError;
 use crate::clock::ClockDivider;
 use crate::length::LengthSelector;
-use crate::outputs::StepOutputs;
+use crate::outputs::{PulsesOutputs, StepOutputs};
 use crate::quantizer::{Quantizer, Scale};
 use crate::replay_rng::ReplayRng;
 use crate::shift_register::ShiftRegister;
@@ -39,6 +39,7 @@ pub struct TuringMachine {
     last_div2: bool,
     last_div4: bool,
     musical_valid: bool,
+    volts_weights: [f32; 5],
 }
 
 /// Clocked write intervention. Forced modes replace the incoming bit only.
@@ -99,6 +100,7 @@ impl TuringMachine {
             last_div2: false,
             last_div4: false,
             musical_valid: false,
+            volts_weights: [1.0; 5],
         }
     }
 
@@ -434,6 +436,37 @@ impl TuringMachine {
         self.outputs(clock_high)
     }
 
+    /// Returns the five configured stage weights used by the software Volts
+    /// readout.
+    #[must_use]
+    pub const fn volts_weights(&self) -> [f32; 5] {
+        self.volts_weights
+    }
+
+    /// Replaces all five Volts weights after validating the complete candidate.
+    ///
+    /// Validation proceeds in ascending index order and leaves the previous
+    /// weights unchanged on failure.
+    pub fn try_set_volts_weights(&mut self, weights: [f32; 5]) -> Result<(), ValidationError> {
+        validate_volts_weights(&weights)?;
+        self.volts_weights = weights;
+        Ok(())
+    }
+
+    /// Sets one Volts weight. Indices are checked before the supplied value.
+    pub fn try_set_volts_weight(
+        &mut self,
+        index: usize,
+        weight: f32,
+    ) -> Result<(), ValidationError> {
+        if index >= self.volts_weights.len() {
+            return Err(ValidationError::InvalidVoltsWeightIndex { index });
+        }
+        validate_volts_weight(index, weight)?;
+        self.volts_weights[index] = weight;
+        Ok(())
+    }
+
     /// Returns the number of ticks processed since creation or the last
     /// reset.
     #[must_use]
@@ -493,6 +526,18 @@ impl TuringMachine {
         let bit = |pos: usize| -> bool { (self.register.bits() >> pos) & 1 == 1 };
         let gates = std::array::from_fn(&bit);
         let pulses = std::array::from_fn(|n| bit(n) && bit(n + 1));
+        let active = std::array::from_fn(|index| clock_high && bit(index));
+        let pulse_1_2 = active[0] && active[1];
+        let pulse_2_4 = active[1] && active[3];
+        let pulse_4_7 = active[3] && active[6];
+        let pulse_1_2_4_7 = pulse_1_2 && active[3] && active[6];
+        let mut volts_sum = 0.0_f32;
+        for (index, weight) in self.volts_weights.iter().enumerate() {
+            if bit(index) {
+                volts_sum += *weight;
+            }
+        }
+        let volts = volts_sum / 5.0;
         StepOutputs {
             note: self
                 .musical_valid
@@ -515,8 +560,36 @@ impl TuringMachine {
             dac_byte: dac,
             main_cv: f32::from(dac) / 255.0,
             inversion_probability: self.inversion_probability,
+            pulses_mk2: PulsesOutputs {
+                stages: active,
+                pulse_1_2,
+                pulse_2_4,
+                pulse_4_7,
+                pulse_1_2_4_7,
+            },
+            volts,
+            volts_note: self
+                .musical_valid
+                .then(|| self.quantizer.note_from_dac((volts * 255.0).round() as u8)),
         }
     }
+}
+
+pub(crate) fn validate_volts_weights(weights: &[f32; 5]) -> Result<(), ValidationError> {
+    for (index, weight) in weights.iter().copied().enumerate() {
+        validate_volts_weight(index, weight)?;
+    }
+    Ok(())
+}
+
+fn validate_volts_weight(index: usize, weight: f32) -> Result<(), ValidationError> {
+    if !weight.is_finite() {
+        return Err(ValidationError::NonFiniteVoltsWeight { index });
+    }
+    if !(0.0..=1.0).contains(&weight) {
+        return Err(ValidationError::VoltsWeightOutOfRange { index });
+    }
+    Ok(())
 }
 
 impl Default for TuringMachine {
@@ -994,6 +1067,222 @@ mod tests {
                 n + 1
             );
         }
+    }
+
+    #[test]
+    fn physical_pulses_match_independent_clocked_truth_table_for_every_low_byte() {
+        for byte in 0_u16..=255 {
+            let mut machine = TuringMachine::with_seed(42);
+            for position in (0..16).rev() {
+                machine.set_write_mode(if (byte >> (position % 8)) & 1 == 1 {
+                    WriteMode::ForceOne
+                } else {
+                    WriteMode::ForceZero
+                });
+                machine.tick();
+            }
+            assert_eq!(machine.register_bits() & 0xff, byte);
+            for clock_high in [false, true] {
+                let snapshot = machine.read_outputs(clock_high);
+                let expected = |bit: u32| clock_high && (byte & (1 << bit)) != 0;
+                assert_eq!(
+                    snapshot.pulses_mk2.stages,
+                    std::array::from_fn(|n| expected(n as u32))
+                );
+                assert_eq!(snapshot.pulses_mk2.pulse_1_2, expected(0) && expected(1));
+                assert_eq!(snapshot.pulses_mk2.pulse_2_4, expected(1) && expected(3));
+                assert_eq!(snapshot.pulses_mk2.pulse_4_7, expected(3) && expected(6));
+                assert_eq!(
+                    snapshot.pulses_mk2.pulse_1_2_4_7,
+                    expected(0) && expected(1) && expected(3) && expected(6)
+                );
+                let old_pairs =
+                    std::array::from_fn(|n| ((byte >> n) & 1 != 0) && ((byte >> (n + 1)) & 1 != 0));
+                assert_eq!(snapshot.pulses, old_pairs, "legacy pairs for {byte:#04x}");
+            }
+        }
+        for (byte, pulse_mask, old_mask, stage1) in [
+            (0x01_u16, 0, 0, true),
+            (0x0a, 0x02, 0, false),
+            (0x03, 0x01, 0x01, true),
+            (0x80, 0, 0, false),
+        ] {
+            let mut machine = TuringMachine::with_seed(42);
+            for position in (0..16).rev() {
+                machine.set_write_mode(if (byte >> (position % 8)) & 1 == 1 {
+                    WriteMode::ForceOne
+                } else {
+                    WriteMode::ForceZero
+                });
+                machine.tick();
+            }
+            let snapshot = machine.read_outputs(true);
+            let actual_mask = (snapshot.pulses_mk2.pulse_1_2 as u16)
+                | ((snapshot.pulses_mk2.pulse_2_4 as u16) << 1)
+                | ((snapshot.pulses_mk2.pulse_4_7 as u16) << 2)
+                | ((snapshot.pulses_mk2.pulse_1_2_4_7 as u16) << 3);
+            assert_eq!(actual_mask, pulse_mask, "negative control {byte:#04x}");
+            assert_eq!(snapshot.pulses_mk2.stages[0], stage1);
+            assert_eq!(snapshot.pulses[0] as u16, old_mask);
+        }
+    }
+
+    #[test]
+    fn volts_weights_are_checked_atomic_and_downstream_of_the_original_engine() {
+        let mut subject = TuringMachine::with_seed(42);
+        let mut control = TuringMachine::with_seed(42);
+        assert_eq!(subject.volts_weights(), [1.0; 5]);
+        subject.set_write_mode(WriteMode::ForceZero);
+        control.set_write_mode(WriteMode::ForceZero);
+        for _ in 0..16 {
+            subject.tick();
+            control.tick();
+        }
+        // Construct a raw word with active stages 1, 2, 3, and 5.
+        subject.set_write_mode(WriteMode::ForceOne);
+        control.set_write_mode(WriteMode::ForceOne);
+        for bit in [1, 0, 1, 1, 1] {
+            subject.set_write_mode(if bit == 1 {
+                WriteMode::ForceOne
+            } else {
+                WriteMode::ForceZero
+            });
+            control.set_write_mode(if bit == 1 {
+                WriteMode::ForceOne
+            } else {
+                WriteMode::ForceZero
+            });
+            subject.tick();
+            control.tick();
+        }
+        subject
+            .try_set_volts_weights([1.0, 0.5, 0.25, 0.75, 0.0])
+            .unwrap();
+        let read = subject.read_outputs(false);
+        assert_eq!(read.volts.to_bits(), 0x3eb33333);
+        assert_eq!(read.note, control.read_outputs(false).note);
+        assert_eq!(read.pulses_mk2.stages, [false; 7]);
+        assert_eq!(subject.register_bits(), control.register_bits());
+        assert_eq!(read.noise_cc, control.read_outputs(false).noise_cc);
+
+        let before = subject.volts_weights();
+        assert!(matches!(
+            subject.try_set_volts_weight(5, f32::NAN),
+            Err(ValidationError::InvalidVoltsWeightIndex { index: 5 })
+        ));
+        assert!(matches!(
+            subject.try_set_volts_weight(usize::MAX, f32::NAN),
+            Err(ValidationError::InvalidVoltsWeightIndex { index: usize::MAX })
+        ));
+        for (index, value, expected) in [
+            (
+                0,
+                f32::NAN,
+                ValidationError::NonFiniteVoltsWeight { index: 0 },
+            ),
+            (
+                2,
+                f32::INFINITY,
+                ValidationError::NonFiniteVoltsWeight { index: 2 },
+            ),
+            (
+                4,
+                -f32::EPSILON,
+                ValidationError::VoltsWeightOutOfRange { index: 4 },
+            ),
+            (
+                3,
+                1.0 + f32::EPSILON,
+                ValidationError::VoltsWeightOutOfRange { index: 3 },
+            ),
+        ] {
+            assert_eq!(subject.try_set_volts_weight(index, value), Err(expected));
+            assert_eq!(subject.volts_weights(), before);
+        }
+        assert!(matches!(
+            subject.try_set_volts_weights([0.0, 0.0, 0.0, 0.0, f32::NAN]),
+            Err(ValidationError::NonFiniteVoltsWeight { index: 4 })
+        ));
+        assert_eq!(subject.volts_weights(), before);
+        // The failed edits consumed no RNG and changed no historical outputs.
+        subject.try_set_volts_weights([1.0; 5]).unwrap();
+        assert_eq!(subject.tick(), control.tick());
+        subject.try_set_volts_weights([0.0; 5]).unwrap();
+        assert_eq!(subject.read_outputs(true).volts, 0.0);
+        assert_eq!(subject.read_outputs(true).volts_note, Some(36));
+        subject.reset();
+        assert_eq!(subject.volts_weights(), [0.0; 5]);
+        assert_eq!(subject.read_outputs(true).volts, 0.0);
+        assert_eq!(subject.read_outputs(true).volts_note, None);
+    }
+
+    #[test]
+    fn volts_formula_uses_the_first_five_bits_and_fixed_divisor() {
+        fn read_word(word: u8, weights: [f32; 5]) -> StepOutputs {
+            let mut engine = TuringMachine::with_seed(42);
+            engine.reset();
+            engine
+                .try_set_volts_weights(weights)
+                .expect("valid weights");
+            for bit in (0..8).rev() {
+                engine.set_write_mode(if word & (1 << bit) == 0 {
+                    WriteMode::ForceZero
+                } else {
+                    WriteMode::ForceOne
+                });
+                engine.tick();
+            }
+            engine.read_outputs(true)
+        }
+
+        let zero = read_word(0, [1.0; 5]);
+        assert_eq!(zero.volts.to_bits(), 0x0000_0000);
+        assert_eq!(zero.volts_note, Some(36));
+        let full = read_word(0x1f, [1.0; 5]);
+        assert_eq!(full.volts.to_bits(), 0x3f80_0000);
+        assert_eq!(full.volts_note, Some(84));
+        assert_eq!(
+            read_word(0xff, [1.0; 5]).volts,
+            1.0,
+            "bits 5..7 are excluded"
+        );
+        let one_bit = read_word(1, [1.0; 5]);
+        assert_eq!(one_bit.volts.to_bits(), 0x3e4c_cccd);
+        assert_eq!(one_bit.volts_note, Some(46));
+        assert_eq!(
+            read_word(4, [0.0, 0.0, 1.0, 0.0, 0.0]).volts.to_bits(),
+            0x3e4c_cccd
+        );
+        let weights = [1.0, 0.5, 0.25, 0.75, 0.0];
+        let mixed_15 = read_word(0x15, weights); // bits 0, 2, 4
+        assert_eq!(mixed_15.volts.to_bits(), 0x3e80_0000);
+        assert_eq!(mixed_15.volts_note, Some(48));
+        assert_eq!(read_word(0x0a, weights).volts.to_bits(), 0x3e80_0000); // bits 1, 3
+        assert_eq!(read_word(0x01, [0.0; 5]).volts, 0.0);
+        for bit in 0..5 {
+            assert_eq!(read_word(1 << bit, [1.0; 5]).volts.to_bits(), 0x3e4c_cccd);
+            let mut single_weight = [0.0; 5];
+            single_weight[bit] = 1.0;
+            assert_eq!(
+                read_word(1 << bit, single_weight).volts.to_bits(),
+                0x3e4c_cccd
+            );
+        }
+
+        let mut zero_range_engine = TuringMachine::with_seed(42);
+        zero_range_engine.try_set_note_range(0..=0).unwrap();
+        zero_range_engine.try_set_volts_weights([0.0; 5]).unwrap();
+        assert_eq!(zero_range_engine.read_outputs(false).volts_note, None);
+        zero_range_engine.tick();
+        let zero_range = zero_range_engine.read_outputs(true);
+        assert_eq!(zero_range.volts, 0.0);
+        assert_eq!(
+            zero_range.volts_note,
+            Some(0),
+            "MIDI note zero remains a value"
+        );
+        let boundary = read_word(0x1f, [1.0; 5]);
+        assert_eq!(boundary.volts_note, Some(84)); // round(1.0 * 255), then main quantizer
     }
 
     #[test]

@@ -35,7 +35,7 @@ const CHILD_ENV: &str = "OXURACK_TURING_MACHINE_CHILD";
 const MIDI_CHILD_ENV: &str = "OXURACK_TURING_MACHINE_MIDI_CHILD_PATCH";
 static TEMP_PATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-const OUTPUT_NAMES: [&str; 31] = [
+const OUTPUT_NAMES: [&str; 45] = [
     "step",
     "note",
     "note_valid",
@@ -67,6 +67,20 @@ const OUTPUT_NAMES: [&str; 31] = [
     "dac_byte",
     "main_cv",
     "inversion_probability",
+    "pulse_stage_1",
+    "pulse_stage_2",
+    "pulse_stage_3",
+    "pulse_stage_4",
+    "pulse_stage_5",
+    "pulse_stage_6",
+    "pulse_stage_7",
+    "pulse_1_2",
+    "pulse_2_4",
+    "pulse_4_7",
+    "pulse_1_2_4_7",
+    "volts",
+    "volts_note",
+    "volts_note_valid",
 ];
 
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
@@ -211,7 +225,7 @@ fn run_patch(patch: &Patch, groups: &[u32], live: bool) -> Run {
 }
 
 fn expected_snapshot_values(outputs: &StepOutputs, step: bool) -> Vec<(String, Value)> {
-    let mut values = Vec::with_capacity(31);
+    let mut values = Vec::with_capacity(45);
     values.push(("step".to_owned(), Value::Gate(step)));
     optional_values(&mut values, "note", "note_valid", outputs.note);
     optional_values(&mut values, "velocity", "velocity_valid", outputs.velocity);
@@ -255,6 +269,36 @@ fn expected_snapshot_values(outputs: &StepOutputs, step: bool) -> Vec<(String, V
         "inversion_probability".to_owned(),
         Value::Float(outputs.inversion_probability),
     ));
+    for (index, value) in outputs.pulses_mk2.stages.into_iter().enumerate() {
+        values.push((format!("pulse_stage_{}", index + 1), Value::Gate(value)));
+    }
+    values.extend([
+        (
+            "pulse_1_2".to_owned(),
+            Value::Gate(outputs.pulses_mk2.pulse_1_2),
+        ),
+        (
+            "pulse_2_4".to_owned(),
+            Value::Gate(outputs.pulses_mk2.pulse_2_4),
+        ),
+        (
+            "pulse_4_7".to_owned(),
+            Value::Gate(outputs.pulses_mk2.pulse_4_7),
+        ),
+        (
+            "pulse_1_2_4_7".to_owned(),
+            Value::Gate(outputs.pulses_mk2.pulse_1_2_4_7),
+        ),
+        ("volts".to_owned(), Value::Float(outputs.volts)),
+        (
+            "volts_note".to_owned(),
+            Value::Raw(u16::from(outputs.volts_note.unwrap_or_default())),
+        ),
+        (
+            "volts_note_valid".to_owned(),
+            Value::Gate(outputs.volts_note.is_some()),
+        ),
+    ]);
     values
 }
 
@@ -306,7 +350,7 @@ fn assert_delayed_standalone_match_for(run: &Run, master_seed: u64, primary_name
         assert_eq!(rows.len(), 24, "complete Observe trace for {name}");
         for (sample, row) in rows.iter().enumerate() {
             assert_eq!(row.sample, sample as u64);
-            assert_eq!(row.values.len(), 31);
+            assert_eq!(row.values.len(), 45);
             assert_eq!(
                 row.values
                     .iter()

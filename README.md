@@ -311,6 +311,55 @@ cargo run --locked -p oxurack --example save-live-patch -- \
 Without `--lifecycle`, the example keeps its original 200-sample edit, save,
 100-sample continuation, and summary output.
 
+### Turing Machine Pulses and Volts readouts
+
+The adapter exposes the seven clock-masked Pulses stages as
+`pulse_stage_1` through `pulse_stage_7`, plus the documented conjunctions
+`pulse_1_2`, `pulse_2_4`, `pulse_4_7`, and `pulse_1_2_4_7`. The older six
+`pulse_1` through `pulse_6` outputs remain software adjacent-bit pairs. Five
+saved Float parameters, `volts_weight_1` through `volts_weight_5`, default to
+1.0 and accept finite values in `0.0..=1.0`. The normalized `volts` output is
+`sum(weight[i] * bit[i], i=0..4) / 5`; it is a software model rather than an
+electrical-voltage measurement. `volts_note` and `volts_note_valid` provide a
+main-quantizer MIDI note convenience readout.
+
+Run the shipped expander fixture for a bounded trace without opening a MIDI
+endpoint. Scope selectors name scalar ports exactly:
+
+```bash
+cargo run --locked -p oxurack --example turing-machine-midi -- \
+  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
+  --samples 1000 --scope-view \
+  --scope-port tm_main.pulse_stage_1 \
+  --scope-port tm_main.pulse_stage_7 \
+  --scope-port tm_main.pulse_2_4 \
+  --scope-port tm_main.pulse_1_2_4_7 \
+  --scope-port tm_main.volts \
+  --scope-port tm_main.volts_note \
+  --scope-port tm_main.volts_note_valid
+```
+
+For a live configuration edit, start the rack with the same fixture, then use
+its registered parameter interface and save the current configuration:
+
+```bash
+cargo run --locked -p oxurack --example rack-live -- \
+  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
+  --scope-port tm_main.volts --scope-port tm_main.volts_note
+```
+
+At the prompt, set a weight with `set tm_main volts_weight_1 0`, inspect it
+with `get tm_main volts_weight_1`, and save with
+`save /tmp/turing-machine-expanders-live.ron`. Loading that file in a fresh
+finite run restarts module state from its initial seed while retaining the
+saved parameter values and cable routes:
+
+```bash
+cargo run --locked -p oxurack --example turing-machine-midi -- \
+  --patch /tmp/turing-machine-expanders-live.ron --samples 1000 \
+  --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note
+```
+
 `Oxurack::label` reads the active rack's raw display name, description, tags,
 or rack notes. `set_label` writes those fields on the rack, an active module,
 or a cable selected by exact source and target module/port names. Empty module

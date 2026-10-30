@@ -37,6 +37,18 @@ pub enum ValidationError {
     /// Legacy probability modulation cannot represent the inverted-lock regime.
     #[error("legacy write modulation is unavailable when inversion probability exceeds 0.5")]
     LegacyModulationInInvertedRegime,
+
+    /// A Volts weight index is outside the five-stage control.
+    #[error("Volts weight index {index} is invalid; expected 0..=4")]
+    InvalidVoltsWeightIndex { index: usize },
+
+    /// A Volts weight was not finite.
+    #[error("Volts weight at index {index} must be finite")]
+    NonFiniteVoltsWeight { index: usize },
+
+    /// A Volts weight was outside the supported inclusive range.
+    #[error("Volts weight at index {index} must be in 0.0..=1.0")]
+    VoltsWeightOutOfRange { index: usize },
 }
 
 /// Crate-level error type.

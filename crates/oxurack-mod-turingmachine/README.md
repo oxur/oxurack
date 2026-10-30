@@ -13,16 +13,22 @@ The library is designed for two primary use cases:
 
 The optional `rack` feature exposes `TuringMachineModule`, an ECS adapter for
 the same seeded software engine. The model is aligned to the documented Mk2
-main path; it does not claim analog or Volts-expander equivalence. It has six
+main path and implements the documented Pulses stage/AND mapping. Its Volts
+readout is a normalized software model; it does not claim measured electrical
+Volts-expander equivalence. It has six
 inputs (`clock`, `write_modulation`, `change_modulation`, `write_override`,
-`reset`, and `move`) and 31 scalar outputs: `step`; `note`/`note_valid`;
+`reset`, and `move`) and 45 scalar outputs: `step`; `note`/`note_valid`;
 `velocity`/`velocity_valid`; `gate`; `scale_note`/`scale_note_valid`;
 `pulse_1` through `pulse_6`; `gate_1` through `gate_8`; `div2`, `div4`,
 `noise_cc`, `register_bits`, `length`, `write_probability`, `dac_byte`,
-`main_cv`, and `inversion_probability`. Its 11 canonical parameters are
+`main_cv`, and `inversion_probability`; clock-masked `pulse_stage_1` through
+`pulse_stage_7`, the actual `pulse_1_2`, `pulse_2_4`, `pulse_4_7`, and
+`pulse_1_2_4_7` conjunctions; plus `volts` and `volts_note`/`volts_note_valid`.
+Its 16 canonical parameters are
 `inversion_probability`, `write_mode`, `engine_version`, `length`,
 `length_position`, `scale`, `root`, `note_min`, `note_max`,
-`scale_output_scale`, and `scale_output_root`. The `write_probability` getter
+`scale_output_scale`, `scale_output_root`, and `volts_weight_1` through
+`volts_weight_5`. The `write_probability` getter
 and setter remain a legacy alias outside the schema.
 
 The adapter follows the rack's five-phase sample contract. It reads input
@@ -85,7 +91,18 @@ Each box is a struct re-exported at the crate root.
                                     /       \
                                    v         v
                           pulses[0..5]   gates[0..7]
-                          (CD4081 AND)   (CD4050 buf)
+                       (software pairs) (software readout)
+
+             bits 0..6 AND sampled clock ---> Pulses stages 1..7
+             stages 1&2, 2&4, 4&7, 1&2&4&7 ---> four physical AND outputs
+
+             bits 0..4 x weights 1..5
+                        |
+                        v
+              sum(weight[i] * bit[i]) / 5 ---> normalized `volts`
+                        |
+                        v
+              round(volts * 255) -> main quantizer -> `volts_note`
 
               +---------------+  +---------------+
               | ClockDivider  |  | ClockDivider  |
@@ -233,8 +250,9 @@ velocity 0 as Note Off. The standalone sender wrapper records the original
 channel and note for each active voice. A failed Note Off preserves that pair
 for retry and aborts that tick before starting another note; a later channel
 change applies only to future messages. `all_notes_off` uses the same retryable
-release path. The remaining hardware and expander fidelity work is assigned to
-later Arc14 slices.
+release path. Pulses outputs model the seven sampled-clock stages and four
+documented AND combinations. Volts weights default to one and are independently
+configurable; the resulting normalized value is not an analog voltage.
 
 ## Versioned patch migration
 
@@ -247,6 +265,11 @@ parameters: {
     "engine_version": String("mk2-v1"),
     "write_mode": String("normal"),
     "inversion_probability": Float(0.5),
+    "volts_weight_1": Float(1.0),
+    "volts_weight_2": Float(1.0),
+    "volts_weight_3": Float(1.0),
+    "volts_weight_4": Float(1.0),
+    "volts_weight_5": Float(1.0),
 }
 ```
 
@@ -260,7 +283,10 @@ position 6 (length 12). When old length and position conflict, use the old
 position as the selector and update the length to match; remove the old p field
 when adding q because supplying both is ambiguous and rejected. A marker plus p
 alone is accepted as a temporary migration alias. The legacy `LengthSelector`
-and six adjacent-bit AND-pair outputs are software extensions.
+and six adjacent-bit AND-pair outputs are software extensions. Marked patches
+without `volts_weight_1` through `volts_weight_5` use the five default weights
+of 1.0; saving them writes all five. Older module versions reject the new
+weight names as unknown parameters.
 
 The engine's deterministic replay pins rand 0.10.1 Xoshiro256++. A seed is
 expanded into four little-endian 64-bit words by wrapping SplitMix64. The first
@@ -277,6 +303,15 @@ it does not establish 32-bit or cross-host equivalence.
 ```sh
 cargo run --locked -p oxurack-mod-turingmachine --example mk2-core -- \
   --seed 42 --steps 16 --length 16 --inversion 0.5 --mode normal
+```
+
+The core example can also set all five Volts weights before ticking. Each value
+must be finite and within `0.0..=1.0`:
+
+```sh
+cargo run --locked -p oxurack-mod-turingmachine --example mk2-core -- \
+  --seed 42 --steps 16 --length 16 --inversion 0.5 --mode normal \
+  --volts-weights 1,0.5,0.25,0.75,0
 ```
 
 ## Parameter reference
@@ -296,6 +331,9 @@ cargo run --locked -p oxurack-mod-turingmachine --example mk2-core -- \
 | `set_scale_output_root(u8)`     | Software extension | Independent root note for the secondary MIDI quantizer. |
 | `reset()`                       | Software operation | Clears register/dividers/count, preserving configuration and RNG stream. |
 | `move_step()`                   | MOVE jack/button (VCV addition)   | Advances the register one step without ticking clock dividers or step count. |
+| `volts_weights()`               | Volts expander controls | Returns the five configured stage weights, each defaulting to 1.0. |
+| `try_set_volts_weights([f32; 5])` | Volts expander controls | Atomically sets all finite weights in `0.0..=1.0`; invalid input leaves the previous weights intact. |
+| `try_set_volts_weight(index, f32)` | Volts expander controls | Sets one zero-based stage weight with the same checked range. |
 
 ## Scale reference
 
@@ -342,6 +380,9 @@ each field with its type and the hardware jack it models.
 | `dac_byte` | `u8` | Fixed low-byte readout | `register_bits & 255`, independent of loop length. |
 | `main_cv` | `f32` | Software readout | `dac_byte / 255.0`; no analog-voltage claim. |
 | `inversion_probability` | `f32` | Effective q | Configured q after held CV and clamping. |
+| `pulses_mk2` | `PulsesOutputs` | Pulses Mk2 expander | Seven sampled-clock-masked stages (bits 0--6) and four documented conjunctions. The older `pulses` field remains the separate six software adjacent-bit pairs. |
+| `volts` | `f32` | Volts expander readout model | `sum(weight[i] * bit[i], i=0..4) / 5`; normalized software value, not an electrical voltage. |
+| `volts_note` | `Option<u8>` | Software convenience | Main quantizer applied to `round(volts * 255)` after the first tick/move; `None` after reset. |
 
 ## Hardware-to-MIDI mapping
 
@@ -358,7 +399,10 @@ For the complete mapping between hardware signals and this crate's types:
 | RESET jack               | No reset jack in analyzed circuit | `TuringMachine::reset()` is software-only |
 | MOVE jack/button (VCV)   | Not on hardware; VCV addition | `TuringMachine::move_step()`         |
 | SCALE out (VCV)          | Software extension            | `StepOutputs::scale_note`            |
-| PULSE1--PULSE6 (software)| Six adjacent-bit AND pairs     | `StepOutputs::pulses[0..5]`          |
+| PULSE1--PULSE6 (software)| Software adjacent-bit AND pairs| `StepOutputs::pulses[0..5]`          |
+| Pulses stages 1--7       | Pulses expander AND gates      | `StepOutputs::pulses_mk2.stages`; register bits 0--6 masked by sampled clock |
+| Pulses 1&2, 2&4, 4&7, 1&2&4&7 | Pulses expander AND gates | `StepOutputs::pulses_mk2` conjunction fields |
+| Volts OUT               | Five weighted inputs/summing network | `StepOutputs::volts`; configured weight model and normalized software value with no measured-voltage claim |
 | GATE1--GATE8 (software)  | Individual low-byte bits       | `StepOutputs::gates[0..7]`           |
 | 1/2 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div2`                  |
 | 1/4 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div4`                  |

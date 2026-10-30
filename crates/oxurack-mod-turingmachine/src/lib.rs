@@ -4,8 +4,11 @@
 //! legacy `write_probability` / [`WriteKnob`] APIs retain the older `p` view.
 //! The low-byte DAC readout and newest-bit clocked gate follow the analyzed
 //! circuit. `LengthSelector`, the moving-window DAC helpers, adjacent-pair
-//! pulses, dividers, secondary quantizer and reset are software facilities;
-//! none establish analog-voltage or expander equivalence.
+//! pulses, dividers, secondary quantizer and reset are software facilities.
+//! [`PulsesOutputs`] models the documented seven clock-masked stages and four
+//! AND combinations. [`StepOutputs::volts`] is a normalized weighted software
+//! readout, not a measured analog voltage; [`StepOutputs::volts_note`] applies
+//! the main quantizer to that value.
 
 mod clock;
 mod engine;
@@ -30,7 +33,7 @@ pub use error::ValidationError;
 pub use length::{LengthSelector, MK2_LENGTHS};
 #[cfg(feature = "midi-io")]
 pub use midi_io::{MidiSender, MidiTuringMachine};
-pub use outputs::StepOutputs;
+pub use outputs::{PulsesOutputs, StepOutputs};
 pub use quantizer::{Quantizer, Scale};
 #[cfg(feature = "rack")]
 pub use rack::TuringMachineModule;

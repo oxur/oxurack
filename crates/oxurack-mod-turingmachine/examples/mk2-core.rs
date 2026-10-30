@@ -10,6 +10,7 @@ struct Args {
     length: usize,
     inversion: f32,
     mode: WriteMode,
+    volts_weights: [f32; 5],
 }
 
 fn parse() -> Result<Option<Args>, String> {
@@ -20,6 +21,7 @@ fn parse() -> Result<Option<Args>, String> {
         length: 16,
         inversion: 0.5,
         mode: WriteMode::Normal,
+        volts_weights: [1.0; 5],
     };
     while let Some(flag) = args.next() {
         let Some(value) = args.next() else {
@@ -57,6 +59,15 @@ fn parse() -> Result<Option<Args>, String> {
                     _ => return Err("--mode must be normal, force_zero, or force_one".to_owned()),
                 }
             }
+            "--volts-weights" => {
+                let parsed: Result<Vec<f32>, _> = value.split(',').map(str::parse).collect();
+                let parsed = parsed.map_err(|_| {
+                    "--volts-weights must contain five comma-separated floats".to_owned()
+                })?;
+                out.volts_weights = parsed.try_into().map_err(|_| {
+                    "--volts-weights must contain exactly five comma-separated floats".to_owned()
+                })?;
+            }
             _ => return Err(format!("unknown argument {flag}")),
         }
     }
@@ -69,11 +80,19 @@ fn parse() -> Result<Option<Args>, String> {
     if !out.inversion.is_finite() || !(0.0..=1.0).contains(&out.inversion) {
         return Err("--inversion must be finite in 0..=1".into());
     }
+    for (index, weight) in out.volts_weights.iter().copied().enumerate() {
+        if !weight.is_finite() || !(0.0..=1.0).contains(&weight) {
+            return Err(format!(
+                "--volts-weights item {} must be finite in 0..=1",
+                index + 1
+            ));
+        }
+    }
     Ok(Some(out))
 }
 
 fn print_row(sample: u64, level: &str, out: &oxurack_mod_turingmachine::StepOutputs) {
-    println!(
+    print!(
         "{sample},{level},{:04x},{},{:08x},{},{},{},{},{:08x},{}",
         out.register_bits,
         out.dac_byte,
@@ -85,6 +104,23 @@ fn print_row(sample: u64, level: &str, out: &oxurack_mod_turingmachine::StepOutp
         out.inversion_probability.to_bits(),
         out.gate
     );
+    for stage in out.pulses_mk2.stages {
+        print!(",{}", u8::from(stage));
+    }
+    for pulse in [
+        out.pulses_mk2.pulse_1_2,
+        out.pulses_mk2.pulse_2_4,
+        out.pulses_mk2.pulse_4_7,
+        out.pulses_mk2.pulse_1_2_4_7,
+    ] {
+        print!(",{}", u8::from(pulse));
+    }
+    println!(
+        ",{:08x},{},{}",
+        out.volts.to_bits(),
+        out.volts_note.map_or_else(|| "".into(), |n| n.to_string()),
+        out.volts_note.is_some()
+    );
 }
 
 fn run(args: Args) {
@@ -94,8 +130,11 @@ fn run(args: Args) {
         .expect("validated length");
     machine.set_inversion_probability(args.inversion);
     machine.set_write_mode(args.mode);
+    machine
+        .try_set_volts_weights(args.volts_weights)
+        .expect("CLI validated Volts weights");
     println!(
-        "sample,clock,register_bits,dac_byte,main_cv_bits,note,note_valid,velocity,noise_cc,inversion_bits,gate"
+        "sample,clock,register_bits,dac_byte,main_cv_bits,note,note_valid,velocity,noise_cc,inversion_bits,gate,pulse_stage_1,pulse_stage_2,pulse_stage_3,pulse_stage_4,pulse_stage_5,pulse_stage_6,pulse_stage_7,pulse_1_2,pulse_2_4,pulse_4_7,pulse_1_2_4_7,volts_bits,volts_note,volts_note_valid"
     );
     for sample in 0..args.steps {
         let high = machine.tick();
@@ -109,7 +148,7 @@ fn main() -> ExitCode {
     match parse() {
         Ok(None) => {
             println!(
-                "Usage: mk2-core [--seed U64] [--steps 1..=1000000] [--length 2|3|4|5|6|8|12|16] [--inversion 0..=1] [--mode normal|force_zero|force_one]"
+                "Usage: mk2-core [--seed U64] [--steps 1..=1000000] [--length 2|3|4|5|6|8|12|16] [--inversion 0..=1] [--mode normal|force_zero|force_one] [--volts-weights W1,W2,W3,W4,W5]"
             );
             ExitCode::SUCCESS
         }

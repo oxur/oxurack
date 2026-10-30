@@ -23,7 +23,7 @@ const DEFAULT_ROOT: u8 = 0;
 const DEFAULT_NOTE_MIN: u8 = 36;
 const DEFAULT_NOTE_MAX: u8 = 84;
 
-const PARAMETER_NAMES: [&str; 11] = [
+const PARAMETER_NAMES: [&str; 16] = [
     "inversion_probability",
     "write_mode",
     "engine_version",
@@ -35,6 +35,11 @@ const PARAMETER_NAMES: [&str; 11] = [
     "note_max",
     "scale_output_scale",
     "scale_output_root",
+    "volts_weight_1",
+    "volts_weight_2",
+    "volts_weight_3",
+    "volts_weight_4",
+    "volts_weight_5",
 ];
 
 const PULSE_NAMES: [&str; 6] = [
@@ -42,6 +47,23 @@ const PULSE_NAMES: [&str; 6] = [
 ];
 const GATE_NAMES: [&str; 8] = [
     "gate_1", "gate_2", "gate_3", "gate_4", "gate_5", "gate_6", "gate_7", "gate_8",
+];
+const PULSE_STAGE_NAMES: [&str; 7] = [
+    "pulse_stage_1",
+    "pulse_stage_2",
+    "pulse_stage_3",
+    "pulse_stage_4",
+    "pulse_stage_5",
+    "pulse_stage_6",
+    "pulse_stage_7",
+];
+const MK2_PULSE_NAMES: [&str; 4] = ["pulse_1_2", "pulse_2_4", "pulse_4_7", "pulse_1_2_4_7"];
+const VOLTS_WEIGHT_NAMES: [&str; 5] = [
+    "volts_weight_1",
+    "volts_weight_2",
+    "volts_weight_3",
+    "volts_weight_4",
+    "volts_weight_5",
 ];
 
 /// The optional oxurack adapter for [`TuringMachine`].
@@ -74,6 +96,11 @@ struct Ports {
     dac_byte: Entity,
     main_cv: Entity,
     inversion_probability: Entity,
+    pulse_stages: [Entity; 7],
+    pulses_mk2: [Entity; 4],
+    volts: Entity,
+    volts_note: Entity,
+    volts_note_valid: Entity,
 }
 
 #[derive(Component, Debug)]
@@ -108,6 +135,7 @@ struct ScaleSpec {
 #[derive(Debug, Clone)]
 struct ConfigCandidate {
     inversion_probability: f32,
+    volts_weights: [f32; 5],
     write_mode: crate::WriteMode,
     engine_version: String,
     legacy_write_probability: Option<f32>,
@@ -129,12 +157,14 @@ struct ConfigCandidate {
     note_range_changed: bool,
     scale_output_scale_changed: bool,
     scale_output_root_changed: bool,
+    volts_weights_changed: bool,
 }
 
 impl ConfigCandidate {
     fn defaults() -> Self {
         Self {
             inversion_probability: DEFAULT_INVERSION_PROBABILITY,
+            volts_weights: [1.0; 5],
             write_mode: crate::WriteMode::Normal,
             engine_version: ENGINE_VERSION.to_owned(),
             legacy_write_probability: None,
@@ -156,6 +186,7 @@ impl ConfigCandidate {
             note_range_changed: false,
             scale_output_scale_changed: false,
             scale_output_root_changed: false,
+            volts_weights_changed: false,
         }
     }
 
@@ -164,6 +195,7 @@ impl ConfigCandidate {
             inversion_probability: state.inversion_base,
             write_mode: state.write_mode,
             engine_version: state.engine_version.clone(),
+            volts_weights: state.engine.volts_weights(),
             legacy_write_probability: None,
             length: state.engine.current_length(),
             length_position: state.engine.length_position(),
@@ -186,6 +218,7 @@ impl ConfigCandidate {
             note_range_changed: false,
             scale_output_scale_changed: false,
             scale_output_root_changed: false,
+            volts_weights_changed: false,
         }
     }
 }
@@ -197,7 +230,7 @@ impl OxurackModule for TuringMachineModule {
         "A seeded, sample-driven Turing Machine with scalar ECS ports.";
 
     fn port_schema() -> &'static [PortSchema] {
-        static PORTS: [PortSchema; 37] = [
+        static PORTS: [PortSchema; 51] = [
             PortSchema {
                 name: "clock",
                 direction: PortDirection::Input,
@@ -457,6 +490,104 @@ impl OxurackModule for TuringMachineModule {
                 merge_policy: MergePolicy::Reject,
                 description: "Effective inversion probability after CV.",
             },
+            PortSchema {
+                name: "pulse_stage_1",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 1 (newest register bit).",
+            },
+            PortSchema {
+                name: "pulse_stage_2",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 2.",
+            },
+            PortSchema {
+                name: "pulse_stage_3",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 3.",
+            },
+            PortSchema {
+                name: "pulse_stage_4",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 4.",
+            },
+            PortSchema {
+                name: "pulse_stage_5",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 5.",
+            },
+            PortSchema {
+                name: "pulse_stage_6",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 6.",
+            },
+            PortSchema {
+                name: "pulse_stage_7",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stage 7.",
+            },
+            PortSchema {
+                name: "pulse_1_2",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stages 1 AND 2.",
+            },
+            PortSchema {
+                name: "pulse_2_4",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stages 2 AND 4.",
+            },
+            PortSchema {
+                name: "pulse_4_7",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stages 4 AND 7.",
+            },
+            PortSchema {
+                name: "pulse_1_2_4_7",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Clock-masked Pulses stages 1, 2, 4, and 7 ANDed.",
+            },
+            PortSchema {
+                name: "volts",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Float,
+                merge_policy: MergePolicy::Reject,
+                description: "Five-stage weighted software control readout; not a voltage.",
+            },
+            PortSchema {
+                name: "volts_note",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Raw,
+                merge_policy: MergePolicy::Reject,
+                description: "Main-quantizer note derived from the software Volts readout.",
+            },
+            PortSchema {
+                name: "volts_note_valid",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Gate,
+                merge_policy: MergePolicy::Reject,
+                description: "Whether volts_note is present.",
+            },
         ];
         &PORTS
     }
@@ -521,6 +652,31 @@ impl OxurackModule for TuringMachineModule {
                         description: "Secondary quantizer root.",
                         default: ParameterValue::Int(i64::from(DEFAULT_ROOT)),
                     },
+                    ParameterSchema {
+                        name: "volts_weight_1",
+                        description: "Software Volts stage 1 weight, 0.0..=1.0.",
+                        default: ParameterValue::Float(1.0),
+                    },
+                    ParameterSchema {
+                        name: "volts_weight_2",
+                        description: "Software Volts stage 2 weight, 0.0..=1.0.",
+                        default: ParameterValue::Float(1.0),
+                    },
+                    ParameterSchema {
+                        name: "volts_weight_3",
+                        description: "Software Volts stage 3 weight, 0.0..=1.0.",
+                        default: ParameterValue::Float(1.0),
+                    },
+                    ParameterSchema {
+                        name: "volts_weight_4",
+                        description: "Software Volts stage 4 weight, 0.0..=1.0.",
+                        default: ParameterValue::Float(1.0),
+                    },
+                    ParameterSchema {
+                        name: "volts_weight_5",
+                        description: "Software Volts stage 5 weight, 0.0..=1.0.",
+                        default: ParameterValue::Float(1.0),
+                    },
                 ]
             })
             .as_slice()
@@ -576,7 +732,7 @@ impl OxurackModule for TuringMachineModule {
     }
 
     fn parameter_setters() -> &'static [(&'static str, oxurack_core::ParameterSetter)] {
-        static SETTERS: [(&str, oxurack_core::ParameterSetter); 12] = [
+        static SETTERS: [(&str, oxurack_core::ParameterSetter); 17] = [
             ("inversion_probability", set_inversion_probability),
             ("write_mode", set_write_mode),
             ("engine_version", set_engine_version),
@@ -588,13 +744,18 @@ impl OxurackModule for TuringMachineModule {
             ("note_max", set_note_max),
             ("scale_output_scale", set_scale_output_scale),
             ("scale_output_root", set_scale_output_root),
+            ("volts_weight_1", set_volts_weight_1),
+            ("volts_weight_2", set_volts_weight_2),
+            ("volts_weight_3", set_volts_weight_3),
+            ("volts_weight_4", set_volts_weight_4),
+            ("volts_weight_5", set_volts_weight_5),
             ("write_probability", set_write_probability),
         ];
         &SETTERS
     }
 
     fn parameter_getters() -> &'static [(&'static str, oxurack_core::ParameterGetter)] {
-        static GETTERS: [(&str, oxurack_core::ParameterGetter); 12] = [
+        static GETTERS: [(&str, oxurack_core::ParameterGetter); 17] = [
             ("inversion_probability", get_inversion_probability),
             ("write_mode", get_write_mode),
             ("engine_version", get_engine_version),
@@ -606,6 +767,11 @@ impl OxurackModule for TuringMachineModule {
             ("note_max", get_note_max),
             ("scale_output_scale", get_scale_output_scale),
             ("scale_output_root", get_scale_output_root),
+            ("volts_weight_1", get_volts_weight_1),
+            ("volts_weight_2", get_volts_weight_2),
+            ("volts_weight_3", get_volts_weight_3),
+            ("volts_weight_4", get_volts_weight_4),
+            ("volts_weight_5", get_volts_weight_5),
             ("write_probability", get_write_probability),
         ];
         &GETTERS
@@ -661,6 +827,15 @@ fn spawn_ports(world: &mut World, module: Entity) -> Ports {
     let main_cv = spawn_output(world, module, "main_cv", ValueKind::Float);
     let inversion_probability =
         spawn_output(world, module, "inversion_probability", ValueKind::Float);
+    let pulse_stages = std::array::from_fn(|index| {
+        spawn_output(world, module, PULSE_STAGE_NAMES[index], ValueKind::Gate)
+    });
+    let pulses_mk2 = std::array::from_fn(|index| {
+        spawn_output(world, module, MK2_PULSE_NAMES[index], ValueKind::Gate)
+    });
+    let volts = spawn_output(world, module, "volts", ValueKind::Float);
+    let volts_note = spawn_output(world, module, "volts_note", ValueKind::Raw);
+    let volts_note_valid = spawn_output(world, module, "volts_note_valid", ValueKind::Gate);
     Ports {
         clock,
         write_modulation,
@@ -687,6 +862,11 @@ fn spawn_ports(world: &mut World, module: Entity) -> Ports {
         dac_byte,
         main_cv,
         inversion_probability,
+        pulse_stages,
+        pulses_mk2,
+        volts,
+        volts_note,
+        volts_note_valid,
     }
 }
 
@@ -850,6 +1030,28 @@ fn publish_step(
         ports.inversion_probability,
         Value::Float(outputs.inversion_probability),
     );
+    for (port, value) in ports
+        .pulse_stages
+        .into_iter()
+        .zip(outputs.pulses_mk2.stages)
+    {
+        set_value(values, port, Value::Gate(value));
+    }
+    for (port, value) in ports.pulses_mk2.into_iter().zip([
+        outputs.pulses_mk2.pulse_1_2,
+        outputs.pulses_mk2.pulse_2_4,
+        outputs.pulses_mk2.pulse_4_7,
+        outputs.pulses_mk2.pulse_1_2_4_7,
+    ]) {
+        set_value(values, port, Value::Gate(value));
+    }
+    set_value(values, ports.volts, Value::Float(outputs.volts));
+    set_optional_value(
+        values,
+        ports.volts_note,
+        ports.volts_note_valid,
+        outputs.volts_note,
+    );
 }
 
 fn publish_initial_outputs(world: &mut World, ports: Ports, outputs: &StepOutputs) {
@@ -903,6 +1105,25 @@ fn publish_initial_outputs(world: &mut World, ports: Ports, outputs: &StepOutput
         ports.inversion_probability,
         Value::Float(outputs.inversion_probability),
     );
+    for (port, value) in ports
+        .pulse_stages
+        .into_iter()
+        .zip(outputs.pulses_mk2.stages)
+    {
+        set(port, Value::Gate(value));
+    }
+    for (port, value) in ports.pulses_mk2.into_iter().zip([
+        outputs.pulses_mk2.pulse_1_2,
+        outputs.pulses_mk2.pulse_2_4,
+        outputs.pulses_mk2.pulse_4_7,
+        outputs.pulses_mk2.pulse_1_2_4_7,
+    ]) {
+        set(port, Value::Gate(value));
+    }
+    set(ports.volts, Value::Float(outputs.volts));
+    let (volts_note, volts_note_valid) = optional_output(outputs.volts_note);
+    set(ports.volts_note, volts_note);
+    set(ports.volts_note_valid, volts_note_valid);
 }
 
 fn set_optional_value(
@@ -1096,6 +1317,27 @@ fn decode_into_candidate(
             candidate.scale_output_root = decode_root(instance_name, parameter, value)?;
             candidate.scale_output_root_changed = true;
         }
+        "volts_weight_1" | "volts_weight_2" | "volts_weight_3" | "volts_weight_4"
+        | "volts_weight_5" => {
+            let index = parameter.as_bytes()[parameter.len() - 1] as usize - b'1' as usize;
+            let weight = decode_float(instance_name, parameter, value)?;
+            if !weight.is_finite() {
+                return Err(invalid_parameter(
+                    instance_name,
+                    parameter,
+                    "must be finite",
+                ));
+            }
+            if !(0.0..=1.0).contains(&weight) {
+                return Err(invalid_parameter(
+                    instance_name,
+                    parameter,
+                    "must be in 0.0..=1.0",
+                ));
+            }
+            candidate.volts_weights[index] = weight;
+            candidate.volts_weights_changed = true;
+        }
         _ => {
             return Err(CoreError::UnknownParameter {
                 module: instance_name.to_owned(),
@@ -1107,6 +1349,22 @@ fn decode_into_candidate(
 }
 
 fn validate_candidate(instance_name: &str, candidate: &ConfigCandidate) -> Result<(), CoreError> {
+    for (index, weight) in candidate.volts_weights.iter().copied().enumerate() {
+        if !weight.is_finite() {
+            return Err(invalid_parameter(
+                instance_name,
+                VOLTS_WEIGHT_NAMES[index],
+                "must be finite",
+            ));
+        }
+        if !(0.0..=1.0).contains(&weight) {
+            return Err(invalid_parameter(
+                instance_name,
+                VOLTS_WEIGHT_NAMES[index],
+                "must be in 0.0..=1.0",
+            ));
+        }
+    }
     if !candidate.inversion_probability.is_finite()
         || !(0.0..=1.0).contains(&candidate.inversion_probability)
     {
@@ -1507,6 +1765,11 @@ fn apply_candidate(
     if candidate.scale_output_root_changed {
         engine.set_scale_output_root(candidate.scale_output_root);
     }
+    if candidate.volts_weights_changed {
+        engine
+            .try_set_volts_weights(candidate.volts_weights)
+            .expect("validated Volts weights");
+    }
     Ok(())
 }
 
@@ -1591,6 +1854,41 @@ fn set_scale_output_root(
 ) -> Result<(), CoreError> {
     set_parameter(world, entity, "scale_output_root", value)
 }
+fn set_volts_weight_1(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, VOLTS_WEIGHT_NAMES[0], value)
+}
+fn set_volts_weight_2(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, VOLTS_WEIGHT_NAMES[1], value)
+}
+fn set_volts_weight_3(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, VOLTS_WEIGHT_NAMES[2], value)
+}
+fn set_volts_weight_4(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, VOLTS_WEIGHT_NAMES[3], value)
+}
+fn set_volts_weight_5(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, VOLTS_WEIGHT_NAMES[4], value)
+}
 
 fn get_write_probability(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
     Ok(ParameterValue::Float(
@@ -1659,6 +1957,30 @@ fn get_scale_output_root(world: &World, entity: Entity) -> Result<ParameterValue
         state_ref(world, entity)?.engine.scale_output_root(),
     )))
 }
+fn get_volts_weight(
+    world: &World,
+    entity: Entity,
+    index: usize,
+) -> Result<ParameterValue, CoreError> {
+    Ok(ParameterValue::Float(
+        state_ref(world, entity)?.engine.volts_weights()[index],
+    ))
+}
+fn get_volts_weight_1(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    get_volts_weight(world, entity, 0)
+}
+fn get_volts_weight_2(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    get_volts_weight(world, entity, 1)
+}
+fn get_volts_weight_3(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    get_volts_weight(world, entity, 2)
+}
+fn get_volts_weight_4(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    get_volts_weight(world, entity, 3)
+}
+fn get_volts_weight_5(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    get_volts_weight(world, entity, 4)
+}
 
 fn core_scale_from_engine(scale: &EngineScale, root: u8) -> oxurack_core::Scale {
     oxurack_core::Scale {
@@ -1708,6 +2030,7 @@ mod tests {
         configured_write_mode: crate::WriteMode,
         effective_write_mode: crate::WriteMode,
         engine_version: String,
+        volts_weights: [f32; 5],
         previous_gates: [bool; 3],
         pending: Option<PendingPublication>,
         inputs: Vec<(String, Value)>,
@@ -1780,6 +2103,21 @@ mod tests {
             "div4" => state.ports.div4,
             "noise_cc" => state.ports.noise_cc,
             "register_bits" => state.ports.register_bits,
+            "volts" => state.ports.volts,
+            "volts_note" => state.ports.volts_note,
+            "volts_note_valid" => state.ports.volts_note_valid,
+            _ if PULSE_STAGE_NAMES.contains(&name) => {
+                state.ports.pulse_stages[PULSE_STAGE_NAMES
+                    .iter()
+                    .position(|port_name| *port_name == name)
+                    .unwrap()]
+            }
+            _ if MK2_PULSE_NAMES.contains(&name) => {
+                state.ports.pulses_mk2[MK2_PULSE_NAMES
+                    .iter()
+                    .position(|port_name| *port_name == name)
+                    .unwrap()]
+            }
             _ if PULSE_NAMES.contains(&name) => {
                 state.ports.pulses[PULSE_NAMES
                     .iter()
@@ -1800,7 +2138,7 @@ mod tests {
             .0
     }
 
-    fn output_port_entities(ports: Ports) -> [(&'static str, Entity); 31] {
+    fn output_port_entities(ports: Ports) -> [(&'static str, Entity); 45] {
         [
             ("step", ports.step),
             ("note", ports.note),
@@ -1833,6 +2171,20 @@ mod tests {
             ("dac_byte", ports.dac_byte),
             ("main_cv", ports.main_cv),
             ("inversion_probability", ports.inversion_probability),
+            ("pulse_stage_1", ports.pulse_stages[0]),
+            ("pulse_stage_2", ports.pulse_stages[1]),
+            ("pulse_stage_3", ports.pulse_stages[2]),
+            ("pulse_stage_4", ports.pulse_stages[3]),
+            ("pulse_stage_5", ports.pulse_stages[4]),
+            ("pulse_stage_6", ports.pulse_stages[5]),
+            ("pulse_stage_7", ports.pulse_stages[6]),
+            ("pulse_1_2", ports.pulses_mk2[0]),
+            ("pulse_2_4", ports.pulses_mk2[1]),
+            ("pulse_4_7", ports.pulses_mk2[2]),
+            ("pulse_1_2_4_7", ports.pulses_mk2[3]),
+            ("volts", ports.volts),
+            ("volts_note", ports.volts_note),
+            ("volts_note_valid", ports.volts_note_valid),
         ]
     }
 
@@ -1888,6 +2240,7 @@ mod tests {
             configured_write_mode: state.write_mode,
             effective_write_mode: state.engine.write_mode(),
             engine_version: state.engine_version.clone(),
+            volts_weights: state.engine.volts_weights(),
             previous_gates: [
                 state.previous_clock,
                 state.previous_reset,
@@ -1988,6 +2341,36 @@ mod tests {
                 Value::Float(outputs.inversion_probability),
             ),
         ]);
+        for (name, value) in PULSE_STAGE_NAMES.iter().zip(outputs.pulses_mk2.stages) {
+            values.push(((*name).to_owned(), Value::Gate(value)));
+        }
+        values.extend([
+            (
+                "pulse_1_2".to_owned(),
+                Value::Gate(outputs.pulses_mk2.pulse_1_2),
+            ),
+            (
+                "pulse_2_4".to_owned(),
+                Value::Gate(outputs.pulses_mk2.pulse_2_4),
+            ),
+            (
+                "pulse_4_7".to_owned(),
+                Value::Gate(outputs.pulses_mk2.pulse_4_7),
+            ),
+            (
+                "pulse_1_2_4_7".to_owned(),
+                Value::Gate(outputs.pulses_mk2.pulse_1_2_4_7),
+            ),
+            ("volts".to_owned(), Value::Float(outputs.volts)),
+            (
+                "volts_note".to_owned(),
+                Value::Raw(u16::from(outputs.volts_note.unwrap_or_default())),
+            ),
+            (
+                "volts_note_valid".to_owned(),
+                Value::Gate(outputs.volts_note.is_some()),
+            ),
+        ]);
         values
     }
 
@@ -2036,7 +2419,12 @@ mod tests {
         let mut invalid = Vec::new();
         for parameter in PARAMETER_NAMES {
             let expected = match parameter {
-                "inversion_probability" => 0,
+                "inversion_probability"
+                | "volts_weight_1"
+                | "volts_weight_2"
+                | "volts_weight_3"
+                | "volts_weight_4"
+                | "volts_weight_5" => 0,
                 "write_mode" | "engine_version" => 3,
                 "scale" | "scale_output_scale" => 4,
                 _ => 1,
@@ -2148,6 +2536,15 @@ mod tests {
                 ),
             ]);
         }
+        for parameter in VOLTS_WEIGHT_NAMES {
+            invalid.extend([
+                (parameter, ParameterValue::Float(f32::NAN)),
+                (parameter, ParameterValue::Float(f32::INFINITY)),
+                (parameter, ParameterValue::Float(f32::NEG_INFINITY)),
+                (parameter, ParameterValue::Float(-f32::EPSILON)),
+                (parameter, ParameterValue::Float(1.0 + f32::EPSILON)),
+            ]);
+        }
         invalid
     }
 
@@ -2191,6 +2588,20 @@ mod tests {
             "dac_byte",
             "main_cv",
             "inversion_probability",
+            "pulse_stage_1",
+            "pulse_stage_2",
+            "pulse_stage_3",
+            "pulse_stage_4",
+            "pulse_stage_5",
+            "pulse_stage_6",
+            "pulse_stage_7",
+            "pulse_1_2",
+            "pulse_2_4",
+            "pulse_4_7",
+            "pulse_1_2_4_7",
+            "volts",
+            "volts_note",
+            "volts_note_valid",
         ];
         let expected_ports = expected_names.map(|name| {
             let (direction, value_kind, merge_policy) = match name {
@@ -2205,10 +2616,9 @@ mod tests {
                     ValueKind::Bipolar,
                     MergePolicy::Reject,
                 ),
-                "note" | "velocity" | "scale_note" | "noise_cc" | "register_bits" | "length" => {
-                    (PortDirection::Output, ValueKind::Raw, MergePolicy::Reject)
-                }
-                "write_probability" | "main_cv" | "inversion_probability" => {
+                "note" | "velocity" | "scale_note" | "noise_cc" | "register_bits" | "length"
+                | "volts_note" => (PortDirection::Output, ValueKind::Raw, MergePolicy::Reject),
+                "write_probability" | "main_cv" | "inversion_probability" | "volts" => {
                     (PortDirection::Output, ValueKind::Float, MergePolicy::Reject)
                 }
                 "dac_byte" => (PortDirection::Output, ValueKind::Raw, MergePolicy::Reject),
@@ -2244,6 +2654,11 @@ mod tests {
                 ParameterValue::Scale(core_chromatic()),
             ),
             ("scale_output_root", ParameterValue::Int(0)),
+            ("volts_weight_1", ParameterValue::Float(1.0)),
+            ("volts_weight_2", ParameterValue::Float(1.0)),
+            ("volts_weight_3", ParameterValue::Float(1.0)),
+            ("volts_weight_4", ParameterValue::Float(1.0)),
+            ("volts_weight_5", ParameterValue::Float(1.0)),
         ];
         let actual_parameters: Vec<_> = TuringMachineModule::parameter_schema()
             .iter()
@@ -2269,7 +2684,7 @@ mod tests {
                 .copied()
                 .collect::<std::collections::HashSet<_>>()
                 .len(),
-            12
+            17
         );
         assert_eq!(
             getters
@@ -2277,7 +2692,7 @@ mod tests {
                 .copied()
                 .collect::<std::collections::HashSet<_>>()
                 .len(),
-            12
+            17
         );
     }
 
@@ -2364,7 +2779,8 @@ mod tests {
                 "invalid_spawn",
                 &parameters(&[(parameter, invalid.clone())]),
             )
-            .unwrap_err();
+            .err()
+            .unwrap_or_else(|| panic!("accepted invalid {parameter}={invalid:?}"));
             assert!(
                 matches!(&error,
                 CoreError::InvalidParameterValue { module, param, .. }
@@ -3369,6 +3785,15 @@ mod tests {
             registered_get(app.world(), entity, "note_max").unwrap(),
             ParameterValue::Int(64)
         );
+        for (index, value) in [0.0, 0.25, 0.5, 0.75, 1.0].into_iter().enumerate() {
+            let name = VOLTS_WEIGHT_NAMES[index];
+            registered_set(app.world_mut(), entity, name, ParameterValue::Float(value)).unwrap();
+            assert_eq!(
+                registered_get(app.world(), entity, name).unwrap(),
+                ParameterValue::Float(value),
+                "registered weight accessor {name}"
+            );
+        }
     }
 
     #[test]
@@ -3435,7 +3860,8 @@ mod tests {
                 "spawn_target",
                 &parameters(&[(parameter, invalid.clone())]),
             )
-            .unwrap_err();
+            .err()
+            .unwrap_or_else(|| panic!("accepted invalid {parameter}={invalid:?}"));
             assert!(
                 matches!(&spawn_error,
                 CoreError::InvalidParameterValue { module, param, .. }
@@ -3754,6 +4180,11 @@ mod tests {
             ParameterValue::Int(84),
             ParameterValue::Scale(core_chromatic()),
             ParameterValue::Int(0),
+            ParameterValue::Float(1.0),
+            ParameterValue::Float(1.0),
+            ParameterValue::Float(1.0),
+            ParameterValue::Float(1.0),
+            ParameterValue::Float(1.0),
             ParameterValue::Float(0.5),
         ];
         for (index, name) in PARAMETER_NAMES.into_iter().enumerate() {
@@ -3823,6 +4254,15 @@ mod tests {
             dac_byte: 0x5c,
             main_cv: 92.0 / 255.0,
             inversion_probability: 0.3125,
+            pulses_mk2: crate::PulsesOutputs {
+                stages: [true, false, true, false, false, true, false],
+                pulse_1_2: false,
+                pulse_2_4: false,
+                pulse_4_7: false,
+                pulse_1_2_4_7: false,
+            },
+            volts: 0.8,
+            volts_note: Some(64),
         };
         app.world_mut()
             .get_mut::<TuringMachineState>(entity)
@@ -3866,6 +4306,20 @@ mod tests {
             ("dac_byte", Value::Raw(0x5c)),
             ("main_cv", Value::Float(92.0 / 255.0)),
             ("inversion_probability", Value::Float(0.3125)),
+            ("pulse_stage_1", Value::Gate(true)),
+            ("pulse_stage_2", Value::Gate(false)),
+            ("pulse_stage_3", Value::Gate(true)),
+            ("pulse_stage_4", Value::Gate(false)),
+            ("pulse_stage_5", Value::Gate(false)),
+            ("pulse_stage_6", Value::Gate(true)),
+            ("pulse_stage_7", Value::Gate(false)),
+            ("pulse_1_2", Value::Gate(false)),
+            ("pulse_2_4", Value::Gate(false)),
+            ("pulse_4_7", Value::Gate(false)),
+            ("pulse_1_2_4_7", Value::Gate(false)),
+            ("volts", Value::Float(0.8)),
+            ("volts_note", Value::Raw(64)),
+            ("volts_note_valid", Value::Gate(true)),
         ];
         for (name, value) in expected {
             assert_eq!(output_value(&app, entity, name), value, "published {name}");
@@ -4318,7 +4772,7 @@ mod tests {
             ports.iter(&world).count()
         };
         let state = world.get::<TuringMachineState>(entity).unwrap();
-        assert_eq!(port_count, 37);
+        assert_eq!(port_count, 51);
         assert_eq!(state.ports.pulses.len(), 6);
         assert_eq!(state.ports.gates.len(), 8);
     }
