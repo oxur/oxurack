@@ -1,7 +1,8 @@
 # Arc14 / Slice03 — faithful Pulses and Volts
 
-Version 1.1 — 2026-10-30. Status: CDC review01 accepts five rows at f96c785;
-five remain open. Correction01 issued,0/5 executed before correction handoff. CDC owns design and independent review; CC proposes completion.
+Version 1.2 — 2026-10-30. Status: CDC review02 accepts all ten rows at91844b3;
+closed,1/5 corrections executed. CDC owns design and independent review;
+historical CC proposals/review01 remain preserved below.
 Whole-arc Two-Contributor authorization e248ad5 and [arc plan](../arc-plan.md)
 remain binding. Source input 0d5259e3e511bbeb6487044c373cd70e2a16a60c; prior Slice02
 acceptance/retrospective in planning ab2795d3a9b639ace0fac22b2c4ef83148636118.
@@ -175,3 +176,18 @@ correction01 execution receipt. CC proposes the five previously open criteria
 for independent review; accepted f96 evidence remains as recorded pending CDC's
 applicability decision. No ledger row is self-accepted and all six Arc rows stay
 open. This is correction01 of five and does not open Slice04.
+
+## CDC close / bubble-up — 2026-10-30
+
+All10 E rows accepted91844b3b478753bc42c4c7369e4b910b8d9de74b; CC execution
+planning5212c29. [Review02](cdc-verification.md) independently reproduces full
+current gates, fixed external API, complete failed-edit/live-save/fresh proofs,
+4608 primary architecture rows and finite/live evidence. Five review01 rows retain
+f96 source/date with exact unchanged arithmetic/input/dependency/phase rationale.
+Current host1114/0/3 after restrictedRT146/4/3; facade249/247; lint/strictdocs pass.
+Historical stale counts/pin and absent/truncated logs are explicitly qualified,
+not rewritten. [Separate retrospective](cdc-retrospective.md) covers both CDC/CC
+mistakes, useful proof and follow-through. TM04/05 done;14of18 done, remaining
+TM15–18/all6arc rows open. Next prepare only04 under whole-arc authoritye248ad5.
+Stop at Arc14; no Arc07/05, main integration, release, push or endpoint action.
+Version1.2 records actual closure without changing original criteria/history.

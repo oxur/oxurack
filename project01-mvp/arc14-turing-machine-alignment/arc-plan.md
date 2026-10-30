@@ -1,11 +1,11 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.8 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
-Slice02 accepted0d5259e/all10C/3 corrections. Twelve findings are done;
-TM04/05/15/16/17/18 and all six arc composition rows remain open.
-Slice03 is issued with settled public/saved expander contracts. CC owns its serial
-implementation and permitted execution notes until explicit return. Arc07/05
-remains outside this whole-Arc14 endpoint.
+Version 1.9 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
+Slice02 accepted0d5259e/all10C/3 corrections; Slice03 accepted91844b3/all10E/
+1 correction. Fourteen findings done; TM15/16/17/18 and all six arc composition
+rows remain open. Prepare only04's defined serde/replay/complete-workflow recipe,
+then final assembly/fresh independent review/Duncan witness/downstream reconciliation.
+CDC owns planning and stable-source review. Arc07/05 is outside this endpoint.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -421,3 +421,18 @@ format failure remains visible rather than crediting the CC green claim. This
 is in-scope source/test/docs repair, no new musical architecture or inquiry.
 TM04/05 remain open until complete child acceptance;12of18 done/all6arc open.
 Version1.8 records the actual review/serial assignment, preserving all criteria.
+
+## Slice03 accepted / final delivery boundary —2026-10-30
+
+[Review02](slice03-faithful-expanders/cdc-verification.md) accepts91844b3/all10E,
+1/5 corrections, CCplanning5212c29. Actual current host1114/0/3 after restricted
+RT146/4/3, facade249/247, final lint/strictdocs, unchanged external API consumer,
+4608 primary architecture rows and finite/live/save/fresh proof pass. Five rows
+retain f96/date with unchanged-input rationale. Separate CDC retrospective
+records read/contract/proof/receipt and artifact-ownership recovery, without
+inventing flawless intake or a generic process claim. TM04/05 done;14/18 done,
+TM15–18/all6arc criteria open. Next only04 detailed assigned delivery; serde
+withdrawal is permitted by this approved plan, current docs/replay/workflow and
+remaining migration/all-finding reconciliation stay binding. New corrected
+Duncan witness/fresh independent assembly/main integration remain distinct gates.
+Version1.9 records actual acceptance, preserving original scope/history.

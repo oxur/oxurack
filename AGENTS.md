@@ -21,18 +21,15 @@ CDC acknowledges directive15 at accepted095494e/e9a1fe9. Arc07/02 has all five S
 rows done, with its historical2/5 corrections. Arc14/01 is accepted at1210b64,
 all nine V rows/1 correction; Arc14/02 at0d5259e, all ten C rows/3 corrections.
 Its active cdc-verification.md and cdc-retrospective.md record the outcome.
-Twelve findings TM01/02/03/06/07/08–14 are done; six findings and all six arc
-composition rows remain open. Slice03's exact expander APIs, weights, ports,
-saved forms and compatibility are settled in its issued prompt. Execute03, then04,
-composition, downstream reconciliation, fresh review and Duncan's musical witness.
-Slice03 initial f96c785 has five E rows CDC-accepted and five open; correction01
-is the current immutable bounded assignment (0/5 executed before handoff).
-CC owns the serial Slice03 source implementation and allowed D execution notes;
-CDC resumes independent review only after stable explicit return. Existing authoritye248ad5
-supplies ordinary design authority; no new Operator reply is pending. Older
-sequencing/status paragraphs below are historical. Main is clean atcd3119c,
-unintegrated; no endpoint, push, release or Arc07/05 execution. Current project
-v3.59/Arc14v1.8 and the whole-Arc14 override govern.
+Fourteen findings TM01–14 are done. Arc14/03 is accepted91844b3/all10E/1 correction,
+with its active CDC review/retrospective and preserved f96 evidence. TM15–18 and
+all six arc composition rows remain open. CDC owns planning/stable-source review;
+next prepare only04's serde/replay/complete-workflow recipe, then implement/review,
+assemble, reconcile downstream, obtain fresh independent review and Duncan's
+corrected musical witness. No Operator decision is pending. Existing authority
+e248ad5 supplies ordinary design choices; preserve original history/denominators.
+Current projectv3.60/Arc14v1.9 govern. Maincd3119c stays clean/protected/unintegrated;
+no endpoint, merge/push, release or Arc07/05 execution. Older status below is history.
 
 ## Current sequencing amendment — 2026-10-29
 

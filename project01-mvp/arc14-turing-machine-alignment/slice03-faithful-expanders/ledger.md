@@ -1,23 +1,24 @@
 # Arc14 / Slice03 verification ledger
 
-Opened2026-10-30 before implementation. Current CDC review01 accepts five rows at
-f96c785; E01/E05/E07/E09/E10 remain open. Correction01 issued,0/5 executed.
+Opened2026-10-30 before implementation. Current CDC review02 accepts all ten rows
+at91844b3; closed,1/5 corrections executed. Five rows retain f96/date proof
+with unchanged-input applicability; five repaired rows are current91844b3 proof.
 The prior CC10/10 proposal is preserved in its receipt, not acceptance.
 CC proposals do not close rows; CDC independently verifies stable source.
 Accepted input0d5259e and planningab2795d. No prior03 acceptance exists.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | Seven stages and four actual conjunctions match primary clocked truth | All256 first bytes × high/low through actual public engine; explicit0001/000a/0003-low and bit7-only counterexamples | correctness-grade | TM-04/17 | open | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Correction01 required; see active review. |
-| E02 | Five adjustable raw Volts weights use fixed normalization independently of quantizer | All five one-bit/one-weight, multi/zero vectors, ordered f32 bits, initial/reset/low and scale/root/range invariance | correctness-grade | TM-05/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retain only unchanged supported proof. |
-| E03 | Checked standalone weight API rejects invalid updates atomically | Index/type-free typed errors, NaN/±Inf/outliers and late bulk failure; getters/deep state and continued RNG/control agreement | correctness-grade | TM-05; accepted01 invariants | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retain only unchanged supported proof. |
-| E04 | All51 rack ports and16 canonical parameters are wired through real phases | Complete45-output engine/adapter trace, initial/high/low/reset/move/pending behavior and all five getter/setters/defaults | correctness-grade | TM-04/05; propagation | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retain only unchanged supported proof. |
-| E05 | Public rack/facade candidate failures preserve the entire live state | Spawn/setter/facade wrong type/range/nonfinite errors, complete candidate/output/pending/observation/time/Scope/MIDI and nonempty continuation controls | correctness-grade | Atomicity; TM-05 | open | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Correction01 required; see active review. |
-| E06 | New actual wired fixture delivers discriminating musical records and live edits | Clock/LFO/TM true2&4/Volts/MIDI literal prefix; weight edit, cable rewire, actual target Scope/MIDI, untouched negative control, cleanup | correctness-grade | TM-04/05/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retain only unchanged supported proof. |
-| E07 | Configured weights save, continue and fresh-process replay through public APIs | All5 typed values/default migration/version rejection; full nonempty1000 continuation and2000 fresh MIDI+Scope against independent original-Patch reference; no command-ack tick | correctness-grade | Persistence/lifecycle; TM-05/18 | open | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Correction01 required; see active review. |
-| E08 | Portable production traces include actual new outputs without altering old engine meaning | Versioned golden word/weight bits and arm64/x86-64 executed CSV equality under default/mixed/one-weight cases; preserve old main/RNG/15+78 fixture traces | correctness-grade | TM-16 partial/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retain only unchanged supported proof. |
-| E09 | Usable examples and explanations match actual hardware/software boundaries | Pure mk2-core --volts-weights validation/data, real rack fixture/runbook inspected/run offline; docs count/mapping/saved compatibility corrected together | correctness-grade | TM-18 partial | open | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Correction01 required; see active review. |
-| E10 | Required gates and honest reproducible return are complete | Fresh native/feature/host/lint/strict-doc/example checks; exact commits/commands/exits/log population/hash/source and retained evidence rationale | correctness-grade | Whole assigned slice | open | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Correction01 required; see active review. |
+| E01 | Seven stages and four actual conjunctions match primary clocked truth | All256 first bytes × high/low through actual public engine; explicit0001/000a/0003-low and bit7-only counterexamples | correctness-grade | TM-04/17 | done | [CDC review02](cdc-verification.md),91844b3/2026-10-30. | Current independent correction proof; see exact row walk. |
+| E02 | Five adjustable raw Volts weights use fixed normalization independently of quantizer | All five one-bit/one-weight, multi/zero vectors, ordered f32 bits, initial/reset/low and scale/root/range invariance | correctness-grade | TM-05/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retained f96/date after reviewed name-only diff; current gates corroborate. |
+| E03 | Checked standalone weight API rejects invalid updates atomically | Index/type-free typed errors, NaN/±Inf/outliers and late bulk failure; getters/deep state and continued RNG/control agreement | correctness-grade | TM-05; accepted01 invariants | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retained f96/date after reviewed name-only diff; current gates corroborate. |
+| E04 | All51 rack ports and16 canonical parameters are wired through real phases | Complete45-output engine/adapter trace, initial/high/low/reset/move/pending behavior and all five getter/setters/defaults | correctness-grade | TM-04/05; propagation | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retained f96/date after reviewed name-only diff; current gates corroborate. |
+| E05 | Public rack/facade candidate failures preserve the entire live state | Spawn/setter/facade wrong type/range/nonfinite errors, complete candidate/output/pending/observation/time/Scope/MIDI and nonempty continuation controls | correctness-grade | Atomicity; TM-05 | done | [CDC review02](cdc-verification.md),91844b3/2026-10-30. | Current independent correction proof; see exact row walk. |
+| E06 | New actual wired fixture delivers discriminating musical records and live edits | Clock/LFO/TM true2&4/Volts/MIDI literal prefix; weight edit, cable rewire, actual target Scope/MIDI, untouched negative control, cleanup | correctness-grade | TM-04/05/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retained f96/date after reviewed name-only diff; current gates corroborate. |
+| E07 | Configured weights save, continue and fresh-process replay through public APIs | All5 typed values/default migration/version rejection; full nonempty1000 continuation and2000 fresh MIDI+Scope against independent original-Patch reference; no command-ack tick | correctness-grade | Persistence/lifecycle; TM-05/18 | done | [CDC review02](cdc-verification.md),91844b3/2026-10-30. | Current independent correction proof; see exact row walk. |
+| E08 | Portable production traces include actual new outputs without altering old engine meaning | Versioned golden word/weight bits and arm64/x86-64 executed CSV equality under default/mixed/one-weight cases; preserve old main/RNG/15+78 fixture traces | correctness-grade | TM-16 partial/17 | done | [CDC review01](cdc-verification.md), f96c785/2026-10-30. | Retained f96/date after reviewed name-only diff; current gates corroborate. |
+| E09 | Usable examples and explanations match actual hardware/software boundaries | Pure mk2-core --volts-weights validation/data, real rack fixture/runbook inspected/run offline; docs count/mapping/saved compatibility corrected together | correctness-grade | TM-18 partial | done | [CDC review02](cdc-verification.md),91844b3/2026-10-30. | Current independent correction proof; see exact row walk. |
+| E10 | Required gates and honest reproducible return are complete | Fresh native/feature/host/lint/strict-doc/example checks; exact commits/commands/exits/log population/hash/source and retained evidence rationale | correctness-grade | Whole assigned slice | done | [CDC review02](cdc-verification.md),91844b3/2026-10-30. | Current independent correction proof; see exact row walk. |
 
 ## CC execution notes
 
@@ -165,3 +166,15 @@ open pending independent review of the stable correction source. The correction
 is1of5; all six Arc composition rows and later correction budget remain open.
 
 Source commit: `91844b3b478753bc42c4c7369e4b910b8d9de74b`. The exact W execution-note commit is included in the handback receipt. The original protected audit remains unmodified.
+
+## Current CDC close — 2026-10-30
+
+All ten rows done under [review02](cdc-verification.md), accepted source
+91844b3b478753bc42c4c7369e4b910b8d9de74b/CCplanning5212c29,1/5 corrections.
+E02/E03/E04/E06/E08 retain f96 actual source/date with explicit unchanged-input
+rationale, not rebadged proof. Current host1114/0/3, facade249/247, final lint and
+all required gates pass after the preserved restrictedRT146/4/3 failure.
+Complete failed-edit and played-save/child populations now meet E05/E07.
+TM04/05 done;14of18 total, TM15–18/all6arc rows open. Separate retrospective
+and closeout complete. Older CC prose saying all ten open is historical proposal
+wording; the table/current independent verdict governs. Prepare only04 next.

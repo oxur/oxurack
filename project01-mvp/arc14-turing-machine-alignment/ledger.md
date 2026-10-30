@@ -1,6 +1,6 @@
 # Arc14 — composition and audit-disposition ledger
 
-Opened 2026-10-29 before implementation. **All six composition rows remain open;12 findings done (TM01/02/03/06/07/08–14),6 remain open.** Audit severity is not acceptance significance.
+Opened 2026-10-29 before implementation. **All six composition rows remain open;14 findings done (TM01–14),4 remain open (TM15–18).** Audit severity is not acceptance significance.
 The [arc plan](arc-plan.md) governs; the preserved
 [audit](../artifacts/turing-machine-deep-dive-2026-10-28/03-rust-audit.md)
 is evidence to reproduce, not proof of a repair. Child rows/reviews supply
@@ -31,8 +31,8 @@ Cross-cutting IDs remain open until their full assigned surface is reconciled.
 | TM-01 | High — preserve/invert law and inverted lock | 02 | A14-01 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-02 | High — fixed first-eight-stage DAC at every length | 02 | A14-01 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-03 | High — newest-bit main pulse and clock-low publication | 02 | A14-01/03 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
-| TM-04 | High — seven Pulses outputs and four actual conjunctions | 03 | A14-01/03 | open | — |
-| TM-05 | Medium — five-weight Volts, distinct from a quantizer | 03 | A14-01/03 | open | — |
+| TM-04 | High — seven Pulses outputs and four actual conjunctions | 03 | A14-01/03 | done | [Slice03 review02](slice03-faithful-expanders/cdc-verification.md)/all10E accepted91844b3/2026-10-30,1/5 corrections; pre-fix0d reproduced. Five rows retain f96/date with unchanged-input rationale; current complete public/native/architecture/live-save/fresh proof corroborates. |
+| TM-05 | Medium — five-weight Volts, distinct from a quantizer | 03 | A14-01/03 | done | [Slice03 review02](slice03-faithful-expanders/cdc-verification.md)/all10E accepted91844b3/2026-10-30,1/5 corrections; pre-fix0d reproduced. Five rows retain f96/date with unchanged-input rationale; current complete public/native/architecture/live-save/fresh proof corroborates. |
 | TM-06 | Medium — eight real lengths and versioned old positions | 02 | A14-01/04 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-07 | Medium — separate CHANGE/WRITE and explicit software reset | 02 | A14-01/03 | done | [Slice02 review04](slice02-faithful-core-readout/cdc-verification.md)/all10C accepted0d5259e/2026-10-30; prefixed1210b64 reproduced, retained component proof47b/1f5/04995 with unchanged-input rationale. |
 | TM-08 | High — quantize inside both scale and range | 01 | A14-02 | done | Slice01 ledger V rows and CDC review02 at1210b64; pre-fix095494e reproduced; review01 V02/04/05/06 retained382827d with applicability check. |
@@ -88,3 +88,11 @@ stay open under correction01. See [active review](slice03-faithful-expanders/cdc
 No full child acceptance yet, so TM04/05 remain open and totals stay12/18 done,
 all6 arc composition rows open. Native/host success does not erase the actual
 fixed-API compile failure, final-format failure or missing public replay proof.
+
+## Slice03 accepted bubble-up —2026-10-30
+
+All10E accepted91844b3,1/5 corrections, CCplanning5212c29; separate retrospective
+and closeout complete. TM04/05 now done,14of18 total; TM15/16/17/18 remain open
+through04. All6 composition rows remain open; current native/host/real workflow
+proof is child acceptance, not CDC assembly/fresh review/Duncan musical witness.
+Preserve all prior source/date evidence and remaining downstream/integration gates.

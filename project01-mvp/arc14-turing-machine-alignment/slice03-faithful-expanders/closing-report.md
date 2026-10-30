@@ -1,4 +1,27 @@
-# Arc14 Slice03 CC proposed closing report
+# Arc14 Slice03 closing report
+
+**Current CDC close —2026-10-30:** all10 E rows independently accepted at
+`91844b3b478753bc42c4c7369e4b910b8d9de74b`, correction1/5; CC execution planning
+`5212c290e1e9c89a6423fccab3f5060bdc0dc2d6`. [Review02](cdc-verification.md)
+is authoritative; [retrospective](cdc-retrospective.md) is separate. The earlier
+CC proposals below are preserved history, superseded by this current close.
+
+Seven clock-masked stages/four actual conjunctions and five finite checked Volts
+weights now run through standalone, rack ports, actual CLI/fixture/save/fresh and
+MIDI lifecycle. Rust and_* fields and rack pulse_* names are distinct contracts.
+Played-save1000 continuation/2000 child replay uses complete15417/22025 Scope
+populations and independent original-Patch/negative controls. Current host1114/0/3
+passes after restrictedRT146/4/3; current facade249/247, final lint/strictdocs,
+frozen external consumer,4608 primary architecture rows and15/78/new2 trace hashes
+pass. Raw paths/attempts/receipt corrections are in the active independent review.
+
+Bubble-up: TM04/05 done,14of18 total. TM15/16/17/18 and all6arc composition rows
+remain open; next only04 detailed delivery, then assembled workflow/fresh review/
+Duncan corrected musical witness/downstream reconciliation. No source/runtime
+scope waiver, old evidence rewrite, main integration, endpoint, push, release or
+Arc07/05 execution. Main remains protectedcd3119c; original audit untouched.
+
+## Historical CC proposed close
 
 Date: 2026-10-30. Status: implementation complete; pending independent CDC
 verification. This is not slice acceptance or arc closure.

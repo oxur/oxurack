@@ -1,19 +1,21 @@
 # project01-mvp — status
 
-> Current2026-10-30: Arc07/02 is accepted at095494e/all five SO rows; Arc14/01
-> at1210b64/all nine V rows; Arc14/02 at0d5259e/all ten C rows,3/5 corrections.
-> Twelve findings TM01/02/03/06/07/08–14 are done. TM04/05/15/16/17/18 and all
-> six arc composition rows remain open. The [active02 verdict](../project01-mvp/arc14-turing-machine-alignment/slice02-faithful-core-readout/cdc-verification.md)
-> records fresh host1105/0/3, restricted RT146/4/3, current15/78 trace hashes,
-> actual architecture/primary-oracle/live proof and original source/date retention.
-> The separate retrospective preserves proof, receipt, capture and recovered-read
-> limits. Next prepare only03's exact expander APIs/weights/ports/saved contracts,
-> then03→04, composition, downstream reconciliation and a fresh independent review.
-> Duncan's new corrected musical witness remains required. Projectv3.59/Arc14v1.6;
-> whole-Arc14 Autonomous Two-Contributor3.0.1 authority unchanged. Arc07's two rows
-> and P01–06 remain open; prior arcs/P07 accepted. Maincd3119c is clean, protected
-> and unintegrated. No endpoint/push/release or Arc07/05 execution. Older status
-> below is historical.
+> Current2026-10-30: Arc07/02 accepted095494e/all5SO; Arc14/01 accepted1210b64/all9V,
+> 02 accepted0d5259e/all10C/3 corrections,03 accepted91844b3/all10E/1 correction.
+> Fourteen findings TM01–14 done; TM15–18/all6arc rows remain open. The
+> [current03 verdict](../project01-mvp/arc14-turing-machine-alignment/slice03-faithful-expanders/cdc-verification.md)
+> records fresh host1114/0/3 after restrictedRT146/4/3, facade249/247, final lint/
+> strictdocs, fixed external API,4608 primary architecture rows, full15417/22025
+> played-save/continuation/fresh Scope populations and actual offline live proof.
+> Prior source/date evidence and historical15/78/earlier13/70 traces are preserved;
+> separate retrospectives include actual read/receipt/harness limits. Next only04
+> defined serde/replay/complete-workflow recipe, then assembly/downstream/fresh
+> independent review/Duncan corrected musical witness. Projectv3.60/Arc14v1.9;
+> whole-arc Two-Contributor authority unchanged. Arc07/P01–06 remain open, prior
+> arcs/P07 accepted, eleven-module denominator unchanged. Maincd3119c protected,
+> clean/unintegrated. No endpoint, merge/push/release or Arc07/05 execution.
+> Older status below is historical.
+
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 
