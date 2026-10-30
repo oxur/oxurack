@@ -216,3 +216,264 @@ The assigned fresh context appends its dated actual author/configuration/source,
 commands/results/raw/retention/limitations and all6/all18 verdict below. It owns
 only this report during its explicit serial write interval; CDC resumes planning
 only after committed clean return. The assembler cannot sign her own composition.
+
+### Independent verdict — arc14_composition_review, 2026-10-30
+
+Author: fresh `/root/cdc_slice02/arc14_composition_review`, explicitly configured
+OpenAI/Codex `gpt-6.1-sol`/high, `fork_turns=none`; actual backend beyond requested
+configuration unknown. I did not implement a child or assemble this arc. The named
+assignment at arc-plan.md470–516 and assembly commit
+`5f5d46c64ff27ddb97155019bd0c14105276f4ba` preceded dispatch. Authority is the
+existing e248ad5 whole-Arc14 Two-Contributor Autonomous authorization, not a new
+ongoing contributor or implementation line. CDC paused all W writes during this
+review; my only mutable/index allowance is this appended report section.
+
+**Accept A14-01, A14-02, A14-03, A14-04 and A14-06 at source
+95d50851d07dd9cbcf0c2150c6dd03431db6a9ff. A14-05 remains open solely for
+Duncan's actual corrected musical witness; its software/documentation portion
+is supported. Arc14 is therefore not closed.** All18 software dispositions are
+upheld; no product defect, dropped finding, deferred software obligation or new
+source repair was found in this review. This is independent composition evidence,
+not acceptance inferred from37 child criteria.
+
+#### Inputs, reading coverage and retained evidence
+
+R is `/Users/oubiwann/lab/oxur/oxurack`; source S is its
+`.worktrees/codex-oxurack-module-behavior-installation`, branch
+`codex/oxurack-module-behavior-installation`, held read-only/clean at95d5085.
+W is `.worktrees/planning`, branch `planning`, starting tracked/index-clean at
+5f5d46c with only the protected original untracked audit directory. Main remained
+clean/protected cd3119ca7ca3884d4a6705904cb1dc42f9d87bad. Final source lock hash is
+63f29d1879074dedd7cf122ad7395210f9f9a326a232bf824105f5e6ede69302.
+No endpoint selection/operation, source mutation, main integration, push, PR,
+release, successor execution or external notification occurred here.
+
+Read the named assignment first, then the full Arc14 plan/ledger/assembly,
+W/AGENTS, active project authorization/direction/roadmap/release envelope,
+project ledger, complete Arc07 and Arc08 plans/ledgers, current status banner,
+directive15, all four active CDC verdicts/current row walks/retention/limits and
+all37 current child ledger criteria. Required child evidence is the attributed
+current verdict, not old execution-note proposals. The four original audit
+narratives and pertinent primary connections were read. Inspected actual final
+engine draw/readout/validation, public wrapper ownership, rack candidate/Consume/
+Produce paths, discriminating boundary and full reference tests, replay RNG,
+manifest/lock delta and the complete root/crate READMEs, including the full
+phased user runbook. Applied CF3.0.1 Two-Contributor/Autonomous methodology;
+PM README first, canonical/closing-arcs; work-verification's ledger/evidence/row/
+retention/higher-scale contracts; testing discipline/validation and relevant Rust
+API/error/invariant/anti-pattern guidance. Reads were bounded where needed;
+initial overbroad skill/project/audit/child-ledger/nets output clipped. Recovered
+the required active sections, exact current criteria and relevant source ranges
+before relying on them. This is present review coverage, not a claim of perfect
+historical intake or a complete reread of every superseded child execution note.
+
+Retain earlier independent exhaustive public65536×8×2 recurrence and65536×8 fixed
+DAC at47b8f9c/2026-10-30, including actual consumer source and pinned-locked stdout
+under `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc02-public-fwifqs6j/`.
+Inspected its16-clock public construction and literal arithmetic, not merely its
+count. Current shift-register non-doc code, replay_rng, quantizer and write_knob
+match47b; step_inner, checked q and physical-length methods remain byte-identical.
+The shift-register byte comparison initially failed because of inspected rustdoc
+clarifications; only code equality is claimed. Expander additions extend readouts
+without changing recurrence/draw/old-main semantics. Existing maintained all-byte
+main/Pulses and old-model negative tests were inspected and freshly pass below.
+Retained C05/C07 proof keeps1f5aae1/date and C02/03/06/08/09 keeps04995bf/date,
+as specified by the active02 review; it is not relabelled95d5085 execution.
+
+Retain native/strict/full-workspace evidence at7e9b5ba/2026-10-30 under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-20261030-9gw3u75_/`.
+Inspected actual results/argv and host/restricted logs: host37 anchored summaries,
+1115passed/0failed/3ignored, RT150/0/3; restricted27 summaries1101/4/3, RT146/4/3.
+All named native/core/graph/facade/examples/lint/strict-Clippy/docs/tree gates exit0;
+withdrawn-serde101 and restricted-make2 remain distinct expected/host outcomes.
+The7e9→final diff is exactly two READMEs; no runtime, lock, manifest, fixture or
+test change. Affected strict docs/build/doctest/full-phase proof stays8e6055d/date,
+final filename/finite/lint proof95d5085/date in child04. Existing block0.1.6 and
+no-default unused_mut notices remain visible. No gratuitous full unchanged host
+rerun or new architecture campaign was performed.
+
+Retain actual7e9b5ba ARM/Rosetta18cases×128rows×2=4608 independent-primary rows
+and byte-equal pairs, with original architecture-results/oracle files. Current
+native2304 rows below corroborate unchanged inputs. This is two64-bit ISAs on one
+physical host, not32-bit, cross-host or whole-LFO measurement. Old13/70 traces,
+source/lock/date and prior Arc10/P07 musical witness remain historical. The prior
+unsupported endpoint prose/absent identifiable receipt does not establish that
+no historical action ever occurred; my current no-endpoint claim concerns my
+actual argv/streams only.
+
+#### Fresh final-candidate execution
+
+Own temporary gate/consumer/arithmetic/finite records:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-fresh-composition-6g_avlau/`.
+`run-gates.py`, gate-results.json and per-command stdout/stderr preserve actual
+commands/exits; nothing is newly archived in planning artifacts.
+
+| Actual command from stable S | Observed result |
+| --- | --- |
+| `cargo test --locked -p oxurack --test expanders --test turing_machine --test lifecycle -- --nocapture` |0;6+9+11=26passed, no failures/ignored/filtered|
+| Same with `--no-default-features` |0;same26passed|
+| `cargo test --locked -p oxurack-mod-turingmachine` |0;133passed+1checkeddoctest|
+| Same with `--features rack` |0;158passed+1doctest|
+| Same with `--features midi-io` |0;142passed+1doctest|
+| `cargo build --locked -p oxurack --examples` |0;final CLI consumers rebuilt|
+| `cargo run --locked -p oxurack-mod-turingmachine --features midi-io --example validated-midi` |0;actual production wrapper16ticks/32messages, noendpoint|
+| Frozen external expander consumer `cargo run --locked --offline` |0;512H/Lrows/all11Pulses fields,40one-bit/one-weight states,32rejections×64complete continuation; no-advance reads/reset/note0/quantizer checks|
+| Unchanged pre04 enabled-serde external consumer `cargo check --locked --offline` |101 specifically missing TMserde feature; same main.rs/Cargo.toml bytes as original pre04 consumer|
+| `cargo metadata --locked --no-deps --format-version 1` |0;TM0.2.0 has neither serde feature nor directserde dependency; core Patch RON remains working through real tests/live file|
+
+The frozen source is exact SHA256
+0de6a479a058ec394bb3ffd746c9be32ac085788887bc45ef2a6c511cb3a5877.
+Initial generate-lockfile offline selected newer compatible rand/transitives;
+that success is not credited as the pinned-environment proof. Preserved its lock,
+then copied the workspace lock, pruned with actual offline check and reran locked:
+rand0.10.1/rand_core0.10.0/thiserror2.0.18 exactly. Source consumer bytes unchanged.
+The old serde consumer identity is checked against the actual pre04 root
+`oxurack-arc14-cdc-pre04-current-xpcg63ag/serde-consumer`, not a reconstructed
+trait request; original inputs and current rejection are separate observations.
+
+Fresh tests include actual public invalid scale/range/raw255/note0/positivevelocity,
+nonfinite canonical/legacy entrypoints, all tap bounds, original-channel release,
+failed-Off retry/failed-On/no-phantom/CC-after-On ownership, held nonzero CV tuple,
+missing/unknown/type marker, dualp+q, length10/conflict rejection, four manual
+migrations and weight defaults. Inspected assertions that discriminate old bugs:
+C-major61..64→62,60..61→60 and lower tie; nonzero+.5/+.5/+.75 before each3×3invalid
+channel case, exact e782→cf05→9e0b and effective/configured fields. No zero-test
+selector or broad green-only acceptance was used.
+
+Inspected/reproduced complete public expander1000continuation and2000fresh-child
+references in BOTH modes: original LFO Patch independently changed by literal
+intended fields/routes, same-history positive and untouched weight negative;
+400warmup exact376On60/79; continuation16MIDI/full15417Scope (15400signals+17MIDI),
+501Off60/On55 versus negativeOn60; actual saved bytes/fresh child25MIDI/full22025Scope,
+first376On55/79 and no overwrite. Six failed edits preserve snapshot/getters/
+time/Scope/MIDI/observation before1000comparison. Lifecycle tests actually own
+active notes and pending cleanup: load/restart/unload reject pending output before
+other work, preserve old owner/scope/time, drain exactly then replace. Full target
+and cleanup evidence is retained, not reduced to note prefixes or engine agreement.
+
+Built production `mk2-core` and executed18native64-step scenarios: six q/length/
+force cases × default/mixed/one-weight, each128high/low data rows. Actual argv/
+CSVs in mk2-native-results.json; inspected/adapted independent primary oracle
+native-primary-oracle.py selfchecks nine seed42 constants, then matches2304/2304
+register/fixedDAC/main/velocity/noise/q/gate/all11Pulses/ordered-f32Volts/note rows.
+Fresh suite also passes0/42/MAX frozen RNG vectors. Rechecked original primary
+clone pins ad812bba9c28e91fdcb269df54e30a257cfe9c7e,
+1c127c88dcfc28beadcd21112bba602af2d16a8e and46d76d2fc71a03f4059c55491a8d4a7294ce1fee;
+parsed actual relevant Eagle nets: newest stage B8→DAC-LSB and clock AND, physical
+feedback positions, Pulses1/2,2/4,4/7/four-way and five Volts potentiometer paths.
+The fixed/5 normalized ordered-f32 model is the approved software choice, not
+inferred electrical calibration. No broader hardware/VCV investigation occurred.
+
+#### Independent actual live/save/fresh composition
+
+Copied the inspected existing62-line progress-barrier driver to own run-live.py,
+changing only output prefix, then ran it with exact95d5085 guard after rebuilding
+examples. Complete current documented Clock/LFO/TM/Pulses/Volts/MIDI fixture,
+watch/q0→1→.5, real stage7 gate rewire/restore, ForceZero/One, weight0/reject1.1,
+get/scope/pause/save/Scope-save/quit and separate fresh saved-file process all ran.
+Raw ordered commands plus every status barrier, argv, streams, full CSVs and
+actual saved RON:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-fresh-review-live-kh87a1vl/`.
+Fresh own live-analysis.json/analyze-live.py preserve the independent raw checks.
+
+Played10707samples/85656signals/70generated MIDI; fresh816/6528/10. Both exit0,
+start paused0, sent0/no endpoint flags, zero overwrites. Every sample has all eight
+selected signals, contiguous complete population; CSV generated rows equal the
+entire stdout MIDI stream including cleanup. Both actual save-success diagnostics
+appear before fresh load. Observed phase samples q1=1269,q.5=3491,rewire4193,
+restore4945,ForceZero5293,ForceOne7634,weight0=9881 satisfy every documented minimum.
+28deterministic q0/q1 transitions independently match selectedtap8 shift/XOR.
+Target gate equals its selected producer throughout stable route intervals; two
+samples in the stage7 interval discriminate it from the old conjunction route.
+Full zero/raw0/false pulse+targetgate witness7293; ffff/raw.5/note60 at9634;
+weight0/raw.3/note55 at9883. Sampled pulse highs still have intervening lows.
+Rejected1.1 leaves getter0 and creates no later successful ParameterChanged/watch
+acknowledgment. Fresh actual marker/mode/weight and restoredpulse_2_4 cable are
+read back; sample0 start, first376|90 37 4F. Paused cleanup is exact NoteOff55,
+CC123,CC120 at10707/816; subsequent quit Reset observes no stranded voice.
+
+Saved file SHA25654e9e689f32d94d8f9f42bf0e902c33b73908aa74fefff02275446c12371b6db.
+Fresh finite documented saved-file command (own path substituted consistently,
+plus own Scope CSV) exits0:1000samples/2000signals/9MIDI, first376On55/79,
+raw.3/note55, sent0/nooverwrites; input hash unchanged. Original finite commands
+freshly reproduce2000/15MIDI SHAa92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe,
+LFO10000/78 SHA0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8,
+expanders1000/2 SHA5f992af1ea71a24d96ab9fed04d86adcdd6e85aedc395164c0a45eeb5bdfccb3.
+finite-results.json contains actual argv/exits/hashes. Configured restart is
+proved; register/RNG/phase/pending state checkpointing is not claimed.
+
+Own analysis initially expected CSV label `generated`; actual schema is
+`midi_generated`. That assertion failed before interpretation, then the real
+schema was inspected and complete corrected analysis passed without rerunning or
+altering product output. Earlier nonexistent docs-path lookup, clipped reads,
+offline consumer version drift and rustdoc-only identity mismatch are review
+friction, not hidden product failures. Initial failed one-off checks are retained
+in the tool transcript; successful analysis/lock and applicable originals are
+under the paths above. No historical scripts/logs/audit bytes were modified.
+
+#### All18 independent software dispositions
+
+| ID | Independent disposition / substantive support |
+| --- | --- |
+| TM-01 | uphold done: public q endpoints/old-resample negatives, retained exhaustive recurrence, fresh q/force/native primary and actual live recurrence. |
+| TM-02 | uphold done: retained all-word fixedDAC plus unchanged reader/current actual native/readout vectors, independent primary fixed firstbyte. |
+| TM-03 | uphold done: newestbit AND clock, actual all-byte H/L/no-advance tests and current raw pulse lows/target/MIDI. |
+| TM-04 | uphold done: frozen512H/Lrows/all11fields, actual primary nets, real discriminating routed target. |
+| TM-05 | uphold done:40one-weight states/mixedfixedf32 sums, checked32invalid continuations, real .5→.3/note60→55. |
+| TM-06 | uphold done: actual eight physical lengths, checked legacyutility/tap boundaries and public old7/8/10 migration/rejection. |
+| TM-07 | uphold done: distinct q/clocked WRITE/reset, force interactions, nonzero heldCV preservation, actual phase/lifecycle proof. |
+| TM-08 | uphold done: nearest scale∩range boundaries/tie/empty rejection; actual public atomic candidate tests. |
+| TM-09 | uphold done: reversed/>127/raw255/velocity validation in actual pure/rack/MIDI suites. |
+| TM-10 | uphold done:zero valid versus None, positivevelocity key0 through actual facade sink and standalone public readout. |
+| TM-11 | uphold done:production wrapper original(channel,note) retained; channel-change tick/cleanup test and code inspected. |
+| TM-12 | uphold done:production failing sender retry clears only on success; no phantom On and CC-after-On cleanup tested. |
+| TM-13 | uphold done:all public nonfinite boundaries plus each nonzero heldCV channel/seed continuation; configured/effective state distinguished. |
+| TM-14 | uphold done:1..16 valid,17/24/MAX checkederrors/legacyfallback, no invalid shift. |
+| TM-15 | uphold done:explicit withdrawal, unchanged real old consumer missingfeature101, actual metadata and positive Patch RON save/load. |
+| TM-16 | uphold done:mk2-v1 named SplitMix/Xoshiro draw contract/goldens/nativeprimary/freshprocess, explicit lock/platform/measurement limits. |
+| TM-17 | uphold done:independent circuit/integer/f32 references and old-model negatives alongside full actual facade/original-Patch/untouchednegative/child traces; no shared-engine-only oracle. |
+| TM-18 | uphold done:actual32-message wrapper/checkeddoctest/publicCSV/fullphaseduserrecipe, accurate digital/software and migration/replay explanations; historical teaching preserved. |
+
+All four accepted children remain9+10+10+8=37, corrections1/5,3/5,1/5,2/5;
+no reset or hidden transfer. Severity8High/9Medium/1Low and every original ID remain.
+
+#### Six-row verdict and honest bubble-up
+
+| Arc row | Independent verdict at95d5085 |
+| --- | --- |
+| A14-01 | done/reproduced and reconciled: retained exhaustive primary applicability plus fresh public/native/rack/actual composed raw/pulse/Volts evidence. |
+| A14-02 | done/reproduced:real public invalid/zero/nonfinite/tap/range/wrapper channel+retry paths and actual active-note lifecycle/cleanup. |
+| A14-03 | done/reproduced:full current CLI/edit/watch/rewire/reject/save/fresh/cleanup plus complete1000/2000reference tests in both feature modes. |
+| A14-04 | done/reproduced:actual loader/migration/default tests, metadata/unchangedserde rejection/realPatchpositive and named replay/native goldens within explicit measured envelope. |
+| A14-05 | OPEN:all37child/all18software/current usable docs supported; actual corrected musical witness from Duncan remains pending. No old listening or synthetic sender substitutes. |
+| A14-06 | done/reconciled:independent actual same-candidate composition and source/downstream/ownership/gate walk; no history/scope loss or successor execution inferred. |
+
+Project v3.62/Arc07v3.0/Arc08v2.4 and project ledger honestly consume corrected
+q/mode/eightpositions/fiveweights/51ports/mk2-v1/defaults/rejection/restart interfaces.
+Both Arc07 rows remain open; accepted01e582aed and02all5SO095494e/e9a1fe9 keep their
+contracts/source/date. Resume05 only after Arc14 acceptance/reconciliation by
+Duncan's priority; its actual technical inputs remain session APIs/directive14D4.
+06completion/codec/PTY decisions,03controller/config and04distinct external
+power/START/STOP/CONTINUE/RT-owner design remain assigned, unexecuted and subject
+to their own future authority. No future model/staffing selection is inferred.
+
+Arc13 remains roadmap ownership for Noise, Sequencer, Euclidean, Quantizer, Range,
+Sample-and-Hold, Arpeggiator: seven remaining of11baseline modules (Clock/TM/LFO/
+MIDI-out exist). Rich port/graph/typed vocabulary and exact checkpoints retain
+specific re-entry; Chord is not added and MIDI-in stays post-MVP. P01–06 and both
+Arc08 rows remain open: trusted95% coverage/provenance, named P99<500microseconds,
+10/50/100modules,24hsoak, real controller/recording and finalrelease authorization
+are unwaived. P07 retains original2026-10-11 acceptance at72fe6b5/65522f1 and old
+MIDI Bus1→PatchWork/Kontakt witness. Prior arcs retain their original acceptances;
+carryover/deferred historical requirements are not newly delivered by this arc.
+Main integration is Duncan's or an explicit delegate's later action with drift/
+affected checks. Arc14 supplies software support for project capability, not a
+project/release/physical-measurement certificate.
+
+No structural amendment, new investigation or remediation slice is indicated by
+this review. CDC owns final status/ledger reconciliation and arc retrospective
+once this serial report interval returns; the known04 opening-state paragraph
+may be labelled historical then, without rewriting prior evidence or reopening
+software. Duncan owns the exact outstanding A14-05 witness. Until that arrives,
+report independently accepted software composition with Arc14 still open and
+stop at the authorized Arc14 endpoint.
