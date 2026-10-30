@@ -220,7 +220,7 @@ fn command_labels_and_cables_use_real_live_apis() {
     let before = rack.graph().cables().len();
     rack.execute_command(&CoreCommand::AddCable {
         source: ("lfo_main".into(), "bipolar_out".into()),
-        target: ("tm_main".into(), "write_modulation".into()),
+        target: ("tm_main".into(), "change_modulation".into()),
         transform: None,
     })
     .unwrap();
@@ -228,7 +228,7 @@ fn command_labels_and_cables_use_real_live_apis() {
     assert_eq!(rack.graph().cables().len(), before + 1);
     rack.execute_command(&CoreCommand::RemoveCable {
         source: ("lfo_main".into(), "bipolar_out".into()),
-        target: ("tm_main".into(), "write_modulation".into()),
+        target: ("tm_main".into(), "change_modulation".into()),
     })
     .unwrap();
     #[cfg(feature = "graph")]
@@ -273,7 +273,7 @@ fn bound_ports_do_not_turn_into_unbound_references_after_removal() {
     let bound_port = module.port("bipolar_out");
     let unbound_port = oxurack::PortRef::new("lfo_main", "bipolar_out");
     rack.remove_module("lfo_main").unwrap();
-    let target = oxurack::PortRef::new("tm_main", "write_modulation");
+    let target = oxurack::PortRef::new("tm_main", "change_modulation");
     assert!(matches!(
         rack.patch_ports(&bound_port, &target, None),
         Err(CoreError::StaleHandle { .. })
@@ -284,6 +284,12 @@ fn bound_ports_do_not_turn_into_unbound_references_after_removal() {
 #[test]
 fn midi_sink_removal_queues_its_final_cleanup_without_rewinding_time() {
     let mut rack = loaded();
+    rack.set_parameter(
+        "tm_main",
+        "write_mode",
+        ParameterValue::String("force_one".into()),
+    )
+    .unwrap();
     rack.start();
     for _ in 0..300 {
         assert_eq!(rack.advance_samples(1).unwrap(), 1);
@@ -300,7 +306,7 @@ fn midi_sink_removal_queues_its_final_cleanup_without_rewinding_time() {
     assert_eq!(
         messages,
         vec![
-            (300, [0x80, 62, 0]),
+            (300, [0x80, 69, 0]),
             (300, [0xB0, 123, 0]),
             (300, [0xB0, 120, 0]),
         ]
@@ -329,7 +335,7 @@ fn removing_every_module_leaves_a_loaded_empty_patch_header() {
 #[test]
 fn removing_unselected_module_preserves_survivor_scope_records() {
     let mut rack = loaded();
-    let selectors = [ScopeSelector::new("tm_main", "write_probability")];
+    let selectors = [ScopeSelector::new("tm_main", "inversion_probability")];
     rack.configure_scope(&selectors, 32).unwrap();
     rack.start();
     rack.advance_samples(1).unwrap();
@@ -347,19 +353,27 @@ fn removing_unselected_module_preserves_survivor_scope_records() {
 #[test]
 fn removal_admission_errors_preserve_the_live_owner() {
     let mut rack = loaded();
-    let before = rack.snapshot_patch().unwrap();
     rack.start();
     assert!(matches!(
         rack.remove_module("lfo_main"),
         Err(CoreError::LifecycleRequiresStopped)
     ));
     for sample in 0..252 {
+        if sample == 200 {
+            rack.set_parameter(
+                "tm_main",
+                "write_mode",
+                ParameterValue::String("force_one".into()),
+            )
+            .unwrap();
+        }
         rack.advance_samples(1).unwrap();
         if sample != 251 {
             drop(rack.drain_midi());
         }
     }
     rack.stop();
+    let before = rack.snapshot_patch().unwrap();
     let sample = rack.sample_time();
     assert!(matches!(
         rack.remove_module("lfo_main"),
@@ -376,12 +390,12 @@ fn unconnected_lfo_removal_matches_uninterrupted_survivor_control() {
     let mut subject = loaded();
     let mut control = loaded();
     let source = ("lfo_main", "bipolar_out");
-    let target = ("tm_main", "write_modulation");
+    let target = ("tm_main", "change_modulation");
     subject.unpatch(source, target, 0).unwrap();
     control.unpatch(source, target, 0).unwrap();
     let selectors = [
         ScopeSelector::new("clock_main", "pulse"),
-        ScopeSelector::new("tm_main", "write_probability"),
+        ScopeSelector::new("tm_main", "inversion_probability"),
     ];
     subject.configure_scope(&selectors, 4096).unwrap();
     control.configure_scope(&selectors, 4096).unwrap();

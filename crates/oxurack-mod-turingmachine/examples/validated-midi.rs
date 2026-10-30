@@ -23,7 +23,8 @@ impl MidiSender for RecordingSender {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut engine = TuringMachine::with_seed(42);
     engine.try_set_quantization(Scale::major(), 0, 48..=72)?;
-    engine.try_set_write(1.0)?;
+    engine.try_set_inversion_probability(0.0)?;
+    engine.set_write_mode(oxurack_mod_turingmachine::WriteMode::ForceOne);
     let sender = RecordingSender::default();
     let messages = Arc::clone(&sender.0);
     let mut machine = MidiTuringMachine::new(engine, sender, 0);

@@ -12,14 +12,18 @@ The library is designed for two primary use cases:
 2. Live-coding / REPL experimentation with a minimal-ceremony API.
 
 The optional `rack` feature exposes `TuringMachineModule`, an ECS adapter for
-the same seeded engine. It has four inputs (`clock`, `write_modulation`,
-`reset`, and `move`) and 28 scalar outputs: `step`; `note`/`note_valid`;
+the same seeded software engine. The model is aligned to the documented Mk2
+main path; it does not claim analog or Volts-expander equivalence. It has six
+inputs (`clock`, `write_modulation`, `change_modulation`, `write_override`,
+`reset`, and `move`) and 31 scalar outputs: `step`; `note`/`note_valid`;
 `velocity`/`velocity_valid`; `gate`; `scale_note`/`scale_note_valid`;
 `pulse_1` through `pulse_6`; `gate_1` through `gate_8`; `div2`, `div4`,
-`noise_cc`, `register_bits`, `length`, and `write_probability`. Its nine
-parameters are `write_probability`, `length`, `length_position`, `scale`,
-`root`, `note_min`, `note_max`, `scale_output_scale`, and
-`scale_output_root`.
+`noise_cc`, `register_bits`, `length`, `write_probability`, `dac_byte`,
+`main_cv`, and `inversion_probability`. Its 11 canonical parameters are
+`inversion_probability`, `write_mode`, `engine_version`, `length`,
+`length_position`, `scale`, `root`, `note_min`, `note_max`,
+`scale_output_scale`, and `scale_output_root`. The `write_probability` getter
+and setter remain a legacy alias outside the schema.
 
 The adapter follows the rack's five-phase sample contract. It reads input
 edges during `Consume`, advances the standalone engine there, and publishes
@@ -31,11 +35,13 @@ uses the patch's `ModuleSpawnContext` seed and does not open MIDI endpoints or
 perform real-time I/O; the existing `midi-io` feature remains a separate
 standalone wrapper.
 
-The registered `write_probability` parameter is the configured knob value. The
-engine and the same-named step output report the effective value after held CV
-modulation and clamping. Step outputs are published during the following
-sample's Produce phase, so parameter readback and output readback can differ
-while a step is pending.
+The configured canonical control is inversion probability `q`: zero preserves
+the feedback bit, one always inverts it, and one half flips fairly. The legacy
+`write_probability` alias maps `p` to `q=(1-p)/2`; its getter is the lossy
+`max(0, 1-2q)`. Held `write_modulation` retains that legacy CV meaning, while
+`change_modulation` adds directly to q. Every Consume queues a clock-masked
+readout; Produce publishes it one sample later and asserts `step` only for an
+explicit clock, move, or reset event.
 
 ## Signal chain
 
@@ -53,17 +59,17 @@ Each box is a struct re-exported at the crate root.
                               ^
                               |
               +-------------------------------+
-              |  WriteKnob.resolve(fb, rng)   |  CD4016 quad switch + TL072
-              |  probability 0.0..=1.0        |  comparator
+              |  q-controlled feedback       |  CD4016 quad switch + TL072
+              |  normal / force-zero / one   |  comparator
               +-------------------------------+
                               ^
                               |
                    feedback_bit(length)
-                   from LengthSelector          ALPS-SR8V 9-pos rotary
+                   physical selector            ALPS-SR8V, positions 0..=7
                               |
                               v
               +-------------------------------+
-              |   dac_byte (8 bits)           |  DAC0808 equivalent
+              |   fixed dac_byte = bits 0..7  |  DAC0808 equivalent
               +-------------------------------+
                /          |           \
               v           v            v
@@ -117,7 +123,7 @@ let mut tm = TuringMachine::new();
 tm.set_scale(Scale::pentatonic_minor());
 tm.set_root(2);               // D
 tm.set_length(8);              // 8-step loop
-tm.set_write(0.5);             // 50 % chance of mutation each step
+tm.set_inversion_probability(0.5); // fair feedback inversion
 tm.set_note_range(48..=72);    // C3--C5
 
 let out = tm.tick();
@@ -230,14 +236,35 @@ change applies only to future messages. `all_notes_off` uses the same retryable
 release path. The remaining hardware and expander fidelity work is assigned to
 later Arc14 slices.
 
+## Versioned patch migration
+
+Rack patches must include `engine_version: "mk2-v1"`. Older unmarked patches
+are rejected with a parameter error instead of silently changing their sound.
+For a manual migration, preserve a copy, add the marker, convert each old
+`write_probability: p` to `inversion_probability: (1-p)/2`, choose a `write_mode`
+(`normal`, `force_zero`, or `force_one`), and replace selector position 8 with
+physical position 7 (legacy length 10 at position 6 needs an explicit physical
+choice). Remove the old p field when adding q; supplying both is ambiguous and
+rejected. A marker plus p alone is accepted as a temporary migration alias.
+
+The engine's deterministic replay uses a fixed Xoshiro256++ draw schedule.
+`mk2-core` is a std-only CSV consumer for the actual production engine:
+
+```sh
+cargo run --locked -p oxurack-mod-turingmachine --example mk2-core -- \
+  --seed 42 --steps 16 --length 16 --inversion 0.5 --mode normal
+```
+
 ## Parameter reference
 
 | Method                          | Hardware equivalent                | Description                                       |
 |---------------------------------|------------------------------------|---------------------------------------------------|
-| `set_write(f32)`                | WRITE knob (TL072 + CD4016)       | Probability of keeping the feedback bit. 0.0 = fully random, 1.0 = locked loop, 0.5 = coin flip. |
-| `modulate_write(f32)`           | CV_IN jack (R22/R23 attenuverter) | Signed offset applied to write probability. Clamped to 0.0--1.0 after application. |
-| `set_length(usize)`             | LENGTH rotary (ALPS-SR8V)         | Sets loop length to the nearest valid value: 2, 3, 4, 5, 6, 8, 10, 12, or 16. |
-| `set_length_position(usize)`    | LENGTH rotary position (0--8)     | Sets the rotary switch position directly. 0 = length 2, 8 = length 16. |
+| `set_inversion_probability(f32)` | Software control | q: probability of inverting feedback. 0 preserves, 1 always inverts, 0.5 is fair. |
+| `set_write(f32)`                | Legacy software alias | Maps old p to q=(1-p)/2; retained for source migration. |
+| `modulate_write(f32)`           | Legacy software alias | Signed p offset; checked rejection when q>0.5. |
+| `modulate_inversion_probability(f32)` | Software control | Signed q offset, clamped to 0.0..=1.0. |
+| `set_length(usize)`             | Physical selector | Nearest physical length: 2, 3, 4, 5, 6, 8, 12, or 16. |
+| `set_length_position(usize)`    | Physical selector | Position 0..=7; position 6 = 12 and position 7 = 16. |
 | `set_scale(Scale)`              | *(no hardware equivalent)*        | Replaces the main quantizer's musical scale.       |
 | `set_root(u8)`                  | *(no hardware equivalent)*        | Root note for quantization. 0 = C, 1 = C#, ..., 11 = B. Clamped to 0--11. |
 | `set_note_range(RangeInclusive<u8>)` | *(no hardware equivalent)*   | MIDI note output range. Default is `36..=84` (C2--C6). |
@@ -278,7 +305,7 @@ each field with its type and the hardware jack it models.
 |--------------------|------------------|--------------------------------------------|-------------|
 | `note`             | `Option<u8>`     | CV OUT (DAC0808 + TL074 output amp)        | Quantized MIDI note number (0--127). |
 | `velocity`         | `Option<u8>`     | *(derived from DAC byte)*                  | MIDI velocity (1--127, never 0). |
-| `gate`             | `bool`           | PULSE OUT (CD4050 buffer BUFFER2F)         | True when bit 7 of the DAC byte is high. |
+| `gate`             | `bool`           | Main pulse software readout | Newest register bit AND sampled clock-high. |
 | `scale_note`       | `Option<u8>`     | SCALE OUT (Volts expander resistor net)    | Independently quantized MIDI note (may use a different scale). |
 | `pulses`           | `[bool; 6]`      | PULSE1--PULSE6 (CD4081 AND gates)          | `pulses[n] = bits[n] AND bits[n+1]` for n in 0..6. |
 | `gates`            | `[bool; 8]`      | GATE1--GATE8 (CD4050 buffers)              | Individual gate outputs for shift register bits 0--7. |
@@ -287,7 +314,10 @@ each field with its type and the hardware jack it models.
 | `noise_cc`         | `u8`             | NOISE OUT (2N3904 transistor + TL074)      | Random CC value (0--127) each step. |
 | `register_bits`    | `u16`            | LED display                                | Raw shift register state. Bit 15 = oldest, bit 0 = newest. |
 | `length`           | `usize`          | LENGTH rotary readback                     | Active loop length at this step. |
-| `write_probability`| `f32`            | Effective WRITE value                      | Effective probability after held CV and clamping, published one sample after the step is computed. |
+| `write_probability`| `f32`            | Legacy effective p alias | `max(0, 1-2q)` after held CV. |
+| `dac_byte` | `u8` | Fixed low-byte readout | `register_bits & 255`, independent of loop length. |
+| `main_cv` | `f32` | Software readout | `dac_byte / 255.0`; no analog-voltage claim. |
+| `inversion_probability` | `f32` | Effective q | Configured q after held CV and clamping. |
 
 ## Hardware-to-MIDI mapping
 
@@ -298,7 +328,7 @@ For the complete mapping between hardware signals and this crate's types:
 | CV_OUT (0--5V, 8-bit DAC)| DAC0808 + TL074 output amp    | `StepOutputs::note` (quantized)      |
 | PULSE_OUT (bit 7 gate)   | CD4050 buffer BUFFER2F        | `StepOutputs::gate`                  |
 | NOISE_OUT (white noise)  | 2N3904 transistor + TL074     | `StepOutputs::noise_cc` (random u8)  |
-| LENGTH rotary            | ALPS-SR8V 9-position switch   | `LengthSelector` (same 9 values)     |
+| LENGTH rotary            | ALPS-SR8V physical selector   | `MK2_LENGTHS` (eight physical values); legacy `LengthSelector` separately retains software length 10 |
 | WRITE knob               | TL072 comparator + CD4016     | `WriteKnob::probability` (0.0--1.0)  |
 | CV_IN (write mod)        | R22/R23 attenuverter          | `TuringMachine::modulate_write()`    |
 | RESET jack               | Async reset to CD4015         | `TuringMachine::reset()`             |

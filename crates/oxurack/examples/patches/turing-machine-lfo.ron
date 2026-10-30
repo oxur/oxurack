@@ -15,7 +15,9 @@
             kind: "turing_machine",
             instance_name: "tm_main",
             parameters: {
-                "write_probability": Float(0.5),
+                "engine_version": String("mk2-v1"),
+                "write_mode": String("normal"),
+                "inversion_probability": Float(0.25),
                 "length": Int(8),
                 "scale": Scale((root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic"))),
                 "note_min": Int(48),
@@ -49,7 +51,7 @@
     ],
     cables: [
         (source: ("clock_main", "pulse"), target: ("tm_main", "clock"), transform: None, display_name: "", description: "", tags: []),
-        (source: ("lfo_main", "bipolar_out"), target: ("tm_main", "write_modulation"), transform: Some(Affine(factor: 0.5, offset: 0.0)), display_name: "", description: "", tags: []),
+        (source: ("lfo_main", "bipolar_out"), target: ("tm_main", "change_modulation"), transform: Some(Affine(factor: -0.25, offset: 0.0)), display_name: "", description: "", tags: []),
         (source: ("tm_main", "step"), target: ("midi_main", "step"), transform: None, display_name: "", description: "", tags: []),
         (source: ("tm_main", "note"), target: ("midi_main", "note"), transform: None, display_name: "", description: "", tags: []),
         (source: ("tm_main", "note_valid"), target: ("midi_main", "note_valid"), transform: None, display_name: "", description: "", tags: []),

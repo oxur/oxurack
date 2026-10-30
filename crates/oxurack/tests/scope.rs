@@ -159,7 +159,7 @@ fn selectors() -> Vec<ScopeSelector> {
         ("clock_main", "pulse"),
         ("lfo_main", "bipolar_out"),
         ("lfo_main", "out"),
-        ("tm_main", "write_modulation"),
+        ("tm_main", "change_modulation"),
         ("raw_main", "value"),
     ]
     .into_iter()
@@ -233,7 +233,8 @@ fn observes_selected_loaded_ports_at_the_latched_sample_index() {
         assert_eq!(pulse, Value::Gate(sample % 2 == 0));
         assert_eq!(bipolar, Value::Bipolar(-1.0 + sample as f32 * 0.125));
         assert_eq!(unipolar, Value::Float(sample as f32 * 0.0625));
-        assert_eq!(modulation, Value::Bipolar(-0.5 + sample as f32 * 0.0625));
+        // The fixture cable applies factor -0.25 to the LFO ramp.
+        assert_eq!(modulation, Value::Bipolar(0.25 - sample as f32 * 0.03125));
         assert_eq!(raw, Value::Raw(17));
     }
     let _ = std::fs::remove_file(path);

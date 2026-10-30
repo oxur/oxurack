@@ -54,7 +54,10 @@ fn temp_path(name: &str) -> PathBuf {
 }
 
 fn modulation() -> ((&'static str, &'static str), (&'static str, &'static str)) {
-    (("lfo_main", "bipolar_out"), ("tm_main", "write_modulation"))
+    (
+        ("lfo_main", "bipolar_out"),
+        ("tm_main", "change_modulation"),
+    )
 }
 
 #[test]
@@ -206,7 +209,7 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
                 occurrence,
             },
             LabelKind::Description,
-            LabelValue::Text("Constant +0.25 write modulation".into()),
+            LabelValue::Text("Constant +0.25 inversion-probability change".into()),
         )
         .unwrap();
     edited.save_patch(&saved_file).unwrap();
@@ -222,7 +225,7 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
     fresh.set_driver_mode(SimulationDriver::Manual);
     fresh
         .configure_scope(
-            &[oxurack::ScopeSelector::new("tm_main", "write_modulation")],
+            &[oxurack::ScopeSelector::new("tm_main", "change_modulation")],
             100_000,
         )
         .unwrap();
@@ -252,7 +255,10 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
             offset: 0.25
         })
     );
-    assert_eq!(cable.description, "Constant +0.25 write modulation");
+    assert_eq!(
+        cable.description,
+        "Constant +0.25 inversion-probability change"
+    );
     assert_eq!(saved.modules.len(), 4);
     assert_eq!(saved.cables.len(), 9);
     assert_eq!(saved.version, "1.0");
@@ -264,8 +270,8 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
         .map(|module| (module.instance_name.as_str(), &module.parameters))
         .collect::<std::collections::HashMap<_, _>>();
     assert_eq!(
-        module_parameters["tm_main"]["write_probability"],
-        oxurack::ParameterValue::Float(0.5)
+        module_parameters["tm_main"]["inversion_probability"],
+        oxurack::ParameterValue::Float(0.25)
     );
     assert_eq!(
         module_parameters["lfo_main"]["frequency_hz"],
@@ -291,8 +297,8 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
             "tm_main.step -> midi_main.step",
             "tm_main.velocity -> midi_main.velocity",
             "tm_main.velocity_valid -> midi_main.velocity_valid",
+            "lfo_main.bipolar_out -> tm_main.change_modulation",
             "clock_main.pulse -> tm_main.clock",
-            "lfo_main.bipolar_out -> tm_main.write_modulation",
         ]
     );
 
@@ -307,7 +313,7 @@ fn edited_patch_saves_literal_configuration_and_replays_fresh() {
         factor: 0.0,
         offset: 0.25,
     });
-    reference_cable.description = "Constant +0.25 write modulation".into();
+    reference_cable.description = "Constant +0.25 inversion-probability change".into();
     let reference_file = temp_path("reference");
     oxurack_core::save_patch_to_file(&reference, &reference_file).unwrap();
     let saved_trace = trace(&saved_file, 10_000);

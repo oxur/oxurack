@@ -71,12 +71,21 @@ fn run_lifecycle(
     rack.try_install::<TuringMachineModule>()?;
     rack.try_install::<MidiOutModule>()?;
     rack.load_patch(&args.patch)?;
+    rack.set_parameter(
+        "tm_main",
+        "write_mode",
+        ParameterValue::String("force_one".into()),
+    )?;
     rack.set_driver_mode(SimulationDriver::Manual).start();
     advance_and_drain(&mut rack, 200)?;
     rack.set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))?;
-    rack.set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))?;
+    rack.set_parameter(
+        "tm_main",
+        "inversion_probability",
+        ParameterValue::Float(0.375),
+    )?;
     let source = ("lfo_main", "bipolar_out");
-    let target = ("tm_main", "write_modulation");
+    let target = ("tm_main", "change_modulation");
     rack.unpatch(source, target, 0)?;
     let occurrence = rack.patch(
         source,
@@ -94,7 +103,7 @@ fn run_lifecycle(
     rack.set_label(
         &selector,
         LabelKind::Description,
-        LabelValue::Text("Constant +0.25 write modulation".into()),
+        LabelValue::Text("Constant +0.25 inversion modulation".into()),
     )?;
     rack.save_patch(&args.save)?;
     let saved = rack.snapshot_patch()?;
@@ -111,7 +120,7 @@ fn run_lifecycle(
             factor: 0.0,
             offset: 0.25,
         })
-        || cable.description != "Constant +0.25 write modulation"
+        || cable.description != "Constant +0.25 inversion modulation"
     {
         return Err("saved cable transform or label differs from requested edit".into());
     }
@@ -122,7 +131,7 @@ fn run_lifecycle(
             return Err("saved LFO frequency differs".into());
         }
         if module.instance_name == "tm_main"
-            && module.parameters.get("write_probability") != Some(&ParameterValue::Float(0.25))
+            && module.parameters.get("inversion_probability") != Some(&ParameterValue::Float(0.375))
         {
             return Err("saved TM write probability differs".into());
         }
@@ -159,7 +168,7 @@ fn run_lifecycle(
     rack.configure_scope(
         &[
             ScopeSelector::new("lfo_main", "bipolar_out"),
-            ScopeSelector::new("tm_main", "write_probability"),
+            ScopeSelector::new("tm_main", "inversion_probability"),
         ],
         21_000,
     )?;
@@ -214,7 +223,7 @@ fn run_lifecycle(
         {
             return Err(format!("Scope signal order/sample mismatch at sample {sample}").into());
         }
-        let expected_probability = if sample == 0 { 0.0 } else { 0.5 };
+        let expected_probability = if sample == 0 { 0.375 } else { 0.625 };
         if record[1].2 != Value::Float(expected_probability) {
             return Err(format!("Scope probability mismatch at sample {sample}").into());
         }
@@ -226,7 +235,7 @@ fn run_lifecycle(
             _ => None,
         })
         .collect();
-    if capture.records().count() != 20_072 {
+    if capture.records().count() != 20_159 {
         return Err(format!(
             "Scope mixed capture incomplete: records={}",
             capture.records().count()
@@ -240,7 +249,7 @@ fn run_lifecycle(
             (event.sample, status, data1, data2)
         })
         .collect::<Vec<_>>();
-    if midi_records.len() != 72
+    if midi_records.len() != 159
         || midi_records
             .iter()
             .any(|(_, delivery)| *delivery != MidiDelivery::Generated)
@@ -364,9 +373,12 @@ mod tests {
         run_with_output(args(patch, save.clone(), true), &mut stdout, &mut stderr).unwrap();
         let stdout = String::from_utf8(stdout).unwrap();
         let stderr = String::from_utf8(stderr).unwrap();
-        assert_eq!(stdout.lines().count(), 72);
+        assert_eq!(stdout.lines().count(), 159);
         assert!(!stdout.contains("completed_samples=300"));
-        assert!(stderr.contains("retired at sample 300; cleanup events=3"));
+        assert!(
+            stderr.contains("retired at sample 300; cleanup events=3"),
+            "{stderr}"
+        );
         assert!(stderr.contains("new lifetime sample=0"));
         assert!(stderr.contains("scope signals=20000"));
         assert!(save.exists());

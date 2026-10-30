@@ -450,7 +450,7 @@ fn parallel_cable_identity_survives_occurrence_reindexing() {
     let occurrence = rack
         .patch(
             ("lfo_main", "bipolar_out"),
-            ("tm_main", "write_modulation"),
+            ("tm_main", "change_modulation"),
             None,
         )
         .unwrap();
@@ -466,7 +466,7 @@ fn parallel_cable_identity_survives_occurrence_reindexing() {
     assert_eq!(id_ten.cable.occurrence, 1);
     rack.unpatch(
         ("lfo_main", "bipolar_out"),
-        ("tm_main", "write_modulation"),
+        ("tm_main", "change_modulation"),
         0,
     )
     .unwrap();
@@ -578,10 +578,10 @@ fn live_remove_keeps_evicted_stage_positions_and_retained_cable_ids() {
 
     assert_eq!(
         page.gap.map(|gap| (gap.from.get(), gap.to.get())),
-        Some((1130, 1207))
+        Some((1132, 1209))
     );
     assert_eq!(page.records.len(), 1024);
-    assert_eq!(page.records.last().unwrap().sequence.get(), 2230);
+    assert_eq!(page.records.last().unwrap().sequence.get(), 2232);
     assert!(page.records.last().unwrap().last_in_batch);
     let mut ids = std::collections::BTreeSet::new();
     for record in &page.records {

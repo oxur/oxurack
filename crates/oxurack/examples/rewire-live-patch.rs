@@ -32,7 +32,7 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
         advance_and_drain(&mut rack, 200)?;
 
         let source = ("lfo_main", "bipolar_out");
-        let target = ("tm_main", "write_modulation");
+        let target = ("tm_main", "change_modulation");
         rack.unpatch(source, target, 0)?;
         #[cfg(feature = "graph")]
         let after_remove = rack.graph().cables().len();
@@ -52,7 +52,7 @@ fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
         rack.set_label(
             &selector,
             LabelKind::Description,
-            LabelValue::Text("Constant +0.25 write modulation".into()),
+            LabelValue::Text("Constant +0.25 inversion modulation".into()),
         )?;
         rack.save_patch(&args.save)?;
         let patch = rack.snapshot_patch()?;

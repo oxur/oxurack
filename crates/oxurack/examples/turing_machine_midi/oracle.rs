@@ -1,6 +1,7 @@
 use oxurack::ModuleSpawnContext;
 use oxurack_mod_turingmachine::{Scale, StepOutputs, TuringMachine};
 
+#[allow(dead_code)] // Shared by the executable example and legacy MIDI integration tests.
 pub(crate) fn expected_trace(samples: u64) -> Vec<(u64, [u8; 3])> {
     let mut engine =
         TuringMachine::with_seed(ModuleSpawnContext::new(42, "tm_main").instance_seed());

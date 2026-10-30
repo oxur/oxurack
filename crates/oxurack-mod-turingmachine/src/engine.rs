@@ -7,19 +7,16 @@
 //! of every output.
 
 use std::fmt;
-use std::num::NonZeroU32;
+use std::num::{NonZeroU32, NonZeroUsize};
 use std::ops::RangeInclusive;
-
-use rand::rngs::SmallRng;
-use rand::{RngExt, SeedableRng};
 
 use crate::ValidationError;
 use crate::clock::ClockDivider;
 use crate::length::LengthSelector;
 use crate::outputs::StepOutputs;
 use crate::quantizer::{Quantizer, Scale};
+use crate::replay_rng::ReplayRng;
 use crate::shift_register::ShiftRegister;
-use crate::write_knob::WriteKnob;
 
 /// A complete MIDI Turing Machine engine.
 ///
@@ -29,14 +26,28 @@ use crate::write_knob::WriteKnob;
 #[derive(Debug)]
 pub struct TuringMachine {
     register: ShiftRegister,
-    write_knob: WriteKnob,
-    length: LengthSelector,
+    inversion_probability: f32,
+    write_mode: WriteMode,
+    length_position: usize,
     quantizer: Quantizer,
     scale_quantizer: Quantizer,
     div2: ClockDivider,
     div4: ClockDivider,
-    rng: SmallRng,
+    rng: ReplayRng,
     step_count: u64,
+    last_noise_cc: u8,
+    last_div2: bool,
+    last_div4: bool,
+    musical_valid: bool,
+}
+
+/// Clocked write intervention. Forced modes replace the incoming bit only.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum WriteMode {
+    #[default]
+    Normal,
+    ForceZero,
+    ForceOne,
 }
 
 impl TuringMachine {
@@ -51,7 +62,7 @@ impl TuringMachine {
     /// - RNG seeded from the operating system
     #[must_use]
     pub fn new() -> Self {
-        Self::build(SmallRng::from_rng(&mut rand::rng()))
+        Self::with_seed(rand::random())
     }
 
     /// Creates a new `TuringMachine` with a deterministic seed.
@@ -61,25 +72,28 @@ impl TuringMachine {
     /// reproducibility.
     #[must_use]
     pub fn with_seed(seed: u64) -> Self {
-        Self::build(SmallRng::seed_from_u64(seed))
+        Self::build(seed)
     }
 
     /// Shared constructor logic.
-    fn build(mut rng: SmallRng) -> Self {
-        let register = ShiftRegister::new_random(&mut rng);
-        let mut length = LengthSelector::new();
-        length.set_length(16);
-
+    fn build(seed: u64) -> Self {
+        let mut rng = ReplayRng::from_seed(seed);
+        let register = ShiftRegister::from_bits(rng.next_u64() as u16);
         Self {
             register,
-            write_knob: WriteKnob::new(0.5),
-            length,
+            inversion_probability: 0.5,
+            write_mode: WriteMode::Normal,
+            length_position: 7,
             quantizer: Quantizer::new(Scale::chromatic(), 0),
             scale_quantizer: Quantizer::new(Scale::chromatic(), 0),
             div2: ClockDivider::new(NonZeroU32::new(2).unwrap()),
             div4: ClockDivider::new(NonZeroU32::new(4).unwrap()),
             rng,
             step_count: 0,
+            last_noise_cc: 0,
+            last_div2: false,
+            last_div4: false,
+            musical_valid: false,
         }
     }
 
@@ -109,6 +123,10 @@ impl TuringMachine {
         self.div2.reset();
         self.div4.reset();
         self.step_count = 0;
+        self.last_noise_cc = 0;
+        self.last_div2 = false;
+        self.last_div4 = false;
+        self.musical_valid = false;
     }
 
     /// Advances the register by one step without ticking clock dividers
@@ -136,7 +154,13 @@ impl TuringMachine {
     /// # Errors
     /// Returns [`ValidationError::NonFiniteProbability`] without mutation.
     pub fn try_set_write(&mut self, probability: f32) -> Result<(), ValidationError> {
-        self.write_knob.try_set_probability(probability)
+        if !probability.is_finite() {
+            return Err(ValidationError::NonFiniteProbability {
+                field: "probability",
+            });
+        }
+        self.inversion_probability = (1.0 - probability.clamp(0.0, 1.0)) / 2.0;
+        Ok(())
     }
 
     /// Adds an offset to the current write probability (result is clamped).
@@ -151,17 +175,104 @@ impl TuringMachine {
     /// # Errors
     /// Returns [`ValidationError::NonFiniteProbability`] without mutation.
     pub fn try_modulate_write(&mut self, offset: f32) -> Result<(), ValidationError> {
-        self.write_knob.try_modulate(offset)
+        if !offset.is_finite() {
+            return Err(ValidationError::NonFiniteProbability { field: "offset" });
+        }
+        if self.inversion_probability > 0.5 {
+            return Err(ValidationError::LegacyModulationInInvertedRegime);
+        }
+        let old_p = 1.0 - 2.0 * self.inversion_probability;
+        let new_p = (old_p + offset).clamp(0.0, 1.0);
+        self.inversion_probability = (1.0 - new_p) / 2.0;
+        Ok(())
+    }
+
+    /// Sets the canonical inversion probability q, clamping finite values to 0..=1.
+    pub fn set_inversion_probability(&mut self, probability: f32) {
+        let _ = self.try_set_inversion_probability(probability);
+    }
+
+    /// Checked canonical inversion-probability setter.
+    pub fn try_set_inversion_probability(
+        &mut self,
+        probability: f32,
+    ) -> Result<(), ValidationError> {
+        if !probability.is_finite() {
+            return Err(ValidationError::NonFiniteProbability {
+                field: "inversion_probability",
+            });
+        }
+        self.inversion_probability = probability.clamp(0.0, 1.0);
+        Ok(())
+    }
+
+    /// Sets q to its current value plus a finite offset, clamped to 0..=1.
+    pub fn modulate_inversion_probability(&mut self, offset: f32) {
+        let _ = self.try_modulate_inversion_probability(offset);
+    }
+
+    /// Checked canonical q modulation.
+    pub fn try_modulate_inversion_probability(
+        &mut self,
+        offset: f32,
+    ) -> Result<(), ValidationError> {
+        if !offset.is_finite() {
+            return Err(ValidationError::NonFiniteProbability { field: "offset" });
+        }
+        self.inversion_probability = (self.inversion_probability + offset).clamp(0.0, 1.0);
+        Ok(())
+    }
+
+    /// Returns the canonical inversion probability.
+    #[must_use]
+    pub fn inversion_probability(&self) -> f32 {
+        self.inversion_probability
+    }
+
+    /// Selects the incoming-bit intervention.
+    pub fn set_write_mode(&mut self, mode: WriteMode) {
+        self.write_mode = mode;
+    }
+
+    /// Returns the configured incoming-bit intervention.
+    #[must_use]
+    pub fn write_mode(&self) -> WriteMode {
+        self.write_mode
     }
 
     /// Sets the length-selector rotary-switch position (0..=8).
     pub fn set_length_position(&mut self, pos: usize) {
-        self.length.set_position(pos);
+        self.length_position = pos.min(7);
     }
 
     /// Sets the loop length to the nearest valid value.
     pub fn set_length(&mut self, len: usize) {
-        self.length.set_length(len);
+        self.length_position = LengthSelector::MK2_LENGTHS
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, candidate)| candidate.abs_diff(len))
+            .map_or(7, |(position, _)| position);
+    }
+
+    /// Sets an exact physical Mk2 selector position.
+    pub fn try_set_physical_length_position(&mut self, pos: usize) -> Result<(), ValidationError> {
+        if pos >= 8 {
+            return Err(ValidationError::InvalidPhysicalPosition { position: pos });
+        }
+        self.length_position = pos;
+        Ok(())
+    }
+
+    /// Sets an exact physical Mk2 loop length.
+    pub fn try_set_physical_length(&mut self, len: usize) -> Result<(), ValidationError> {
+        let Some(position) = LengthSelector::MK2_LENGTHS
+            .iter()
+            .position(|&candidate| candidate == len)
+        else {
+            return Err(ValidationError::InvalidPhysicalLength { length: len });
+        };
+        self.length_position = position;
+        Ok(())
     }
 
     /// Replaces the main quantizer's scale when the resulting configuration is playable.
@@ -261,13 +372,13 @@ impl TuringMachine {
     /// Returns the currently active loop length.
     #[must_use]
     pub fn current_length(&self) -> usize {
-        self.length.length()
+        LengthSelector::MK2_LENGTHS[self.length_position]
     }
 
     /// Returns the current loop selector position (0..=8).
     #[must_use]
     pub fn length_position(&self) -> usize {
-        self.length.position()
+        self.length_position
     }
 
     /// Returns the main quantizer's active scale.
@@ -303,7 +414,13 @@ impl TuringMachine {
     /// Returns the current write-knob probability.
     #[must_use]
     pub fn write_probability(&self) -> f32 {
-        self.write_knob.probability()
+        (1.0 - 2.0 * self.inversion_probability).max(0.0)
+    }
+
+    /// Returns a nonadvancing snapshot of current state and the supplied clock level.
+    #[must_use]
+    pub fn read_outputs(&self, clock_high: bool) -> StepOutputs {
+        self.outputs(clock_high)
     }
 
     /// Returns the number of ticks processed since creation or the last
@@ -320,12 +437,21 @@ impl TuringMachine {
     /// When `advance_clock` is `true` the clock dividers are ticked;
     /// otherwise their outputs are reported as `false`.
     fn step_inner(&mut self, advance_clock: bool) -> StepOutputs {
-        let len = self.length.length_nonzero();
+        let len = NonZeroUsize::new(self.current_length()).expect("physical lengths are nonzero");
         let fb = self.register.feedback_bit(len);
-        let new_bit = self.write_knob.resolve(fb, &mut self.rng);
+        let decision = self.rng.next_u64();
+        let noise = self.rng.next_u64();
+        let threshold = (self.inversion_probability as f64 * 16_777_216.0).floor() as u32;
+        let flip = (decision >> 40) < u64::from(threshold);
+        let mut new_bit = fb ^ flip;
+        new_bit = match self.write_mode {
+            WriteMode::Normal => new_bit,
+            WriteMode::ForceZero => false,
+            WriteMode::ForceOne => true,
+        };
         self.register.clock(new_bit);
-
-        let dac = self.register.dac_byte(len);
+        self.last_noise_cc = (noise >> 57) as u8;
+        self.musical_valid = true;
 
         // Per-bit gate outputs (low 8 bits of the register).
         let bit = |pos: usize| -> bool { (self.register.bits() >> pos) & 1 == 1 };
@@ -341,25 +467,43 @@ impl TuringMachine {
             *pulse = bit(n) && bit(n + 1);
         }
 
-        let (d2, d4) = if advance_clock {
-            (self.div2.tick(), self.div4.tick())
+        if advance_clock {
+            self.last_div2 = self.div2.tick();
+            self.last_div4 = self.div4.tick();
         } else {
-            (false, false)
-        };
+            self.last_div2 = false;
+            self.last_div4 = false;
+        }
+        self.outputs(true)
+    }
 
+    fn outputs(&self, clock_high: bool) -> StepOutputs {
+        let dac = self.register.fixed_dac_byte();
+        let bit = |pos: usize| -> bool { (self.register.bits() >> pos) & 1 == 1 };
+        let gates = std::array::from_fn(&bit);
+        let pulses = std::array::from_fn(|n| bit(n) && bit(n + 1));
         StepOutputs {
-            note: Some(self.quantizer.note_from_dac(dac)),
-            velocity: Some(self.quantizer.velocity_from_dac(dac)),
-            gate: self.register.pulse_bit(len),
-            scale_note: Some(self.scale_quantizer.note_from_dac(dac)),
+            note: self
+                .musical_valid
+                .then(|| self.quantizer.note_from_dac(dac)),
+            velocity: self
+                .musical_valid
+                .then(|| self.quantizer.velocity_from_dac(dac)),
+            gate: self.register.main_pulse(clock_high),
+            scale_note: self
+                .musical_valid
+                .then(|| self.scale_quantizer.note_from_dac(dac)),
             pulses,
             gates,
-            div2: d2,
-            div4: d4,
-            noise_cc: self.rng.random::<u8>() & 0x7F,
+            div2: self.last_div2,
+            div4: self.last_div4,
+            noise_cc: self.last_noise_cc,
             register_bits: self.register.bits(),
-            length: len.get(),
-            write_probability: self.write_knob.probability(),
+            length: self.current_length(),
+            write_probability: self.write_probability(),
+            dac_byte: dac,
+            main_cv: f32::from(dac) / 255.0,
+            inversion_probability: self.inversion_probability,
         }
     }
 }
@@ -372,7 +516,7 @@ impl Default for TuringMachine {
 
 impl fmt::Display for TuringMachine {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let len = self.length.length();
+        let len = self.current_length();
         let bools = self.register.to_bools();
         let split = 16 - len;
         for (i, &b) in bools.iter().enumerate() {
@@ -590,7 +734,7 @@ mod tests {
         assert_eq!(tm.scale_output_scale(), &output_scale);
         assert_eq!(tm.scale_output_root(), 5);
         tm.set_length(16);
-        assert_eq!(tm.length_position(), 8);
+        assert_eq!(tm.length_position(), 7);
         assert_eq!(tm.current_length(), 16);
     }
 
@@ -600,6 +744,7 @@ mod tests {
     fn test_modulate_write() {
         let mut tm = TuringMachine::with_seed(42);
         tm.set_write(0.5);
+        assert!((tm.inversion_probability() - 0.25).abs() < f32::EPSILON);
         assert!((tm.write_probability() - 0.5).abs() < f32::EPSILON);
 
         tm.modulate_write(0.2);
@@ -625,6 +770,112 @@ mod tests {
         assert!(outputs.velocity.unwrap() >= 1, "velocity must be >= 1");
         assert!(outputs.velocity.unwrap() <= 127, "velocity must be <= 127");
         assert_eq!(outputs.length, 16, "default length should be 16");
+    }
+
+    #[test]
+    fn frozen_seed42_draw_schedule_and_raw_readouts_match_literal_vectors() {
+        let expected_half = [
+            (0xd13f, 0x3f, true, 0x7d),
+            (0xa27f, 0x7f, true, 0x65),
+            (0x44ff, 0xff, true, 0x10),
+            (0x89fe, 0xfe, false, 0x1a),
+        ];
+        let mut half = TuringMachine::with_seed(42);
+        half.set_inversion_probability(0.5);
+        assert_eq!(half.register_bits(), 0x689f);
+        for (word, dac, newest, noise) in expected_half {
+            let output = half.tick();
+            assert_eq!(output.register_bits, word);
+            assert_eq!(output.dac_byte, dac);
+            assert_eq!(output.gate, newest);
+            assert_eq!(output.noise_cc, noise);
+            assert_eq!(output.main_cv, f32::from(dac) / 255.0);
+        }
+
+        let expected_zero = [
+            (0xd13e, 0x3e, false, 0x7d),
+            (0xa27d, 0x7d, true, 0x65),
+            (0x44fb, 0xfb, true, 0x10),
+            (0x89f6, 0xf6, false, 0x1a),
+        ];
+        let mut zero = TuringMachine::with_seed(42);
+        zero.set_inversion_probability(0.0);
+        for (word, dac, newest, noise) in expected_zero {
+            let output = zero.tick();
+            assert_eq!(output.register_bits, word);
+            assert_eq!(output.dac_byte, dac);
+            assert_eq!(output.gate, newest);
+            assert_eq!(output.noise_cc, noise);
+        }
+    }
+
+    #[test]
+    fn canonical_endpoints_recur_for_every_physical_length_and_force_modes_clock() {
+        const LENGTHS: [usize; 8] = [2, 3, 4, 5, 6, 8, 12, 16];
+        for length in LENGTHS {
+            for (q, period) in [(0.0_f32, length), (1.0_f32, 2 * length)] {
+                let mut engine = TuringMachine::with_seed(0x42);
+                engine.try_set_physical_length(length).unwrap();
+                engine.try_set_inversion_probability(q).unwrap();
+                let mut word = engine.register_bits();
+                let mut states = Vec::new();
+                for step in 0..(16 + 2 * length + 1) {
+                    let feedback = ((word >> (length - 1)) & 1) != 0;
+                    let incoming = feedback ^ (q == 1.0);
+                    word = (word << 1) | u16::from(incoming);
+                    let actual = engine.tick();
+                    assert_eq!(actual.register_bits, word, "q={q} L={length} step={step}");
+                    assert_eq!(actual.dac_byte, (word & 0xff) as u8);
+                    states.push(word);
+                }
+                let warmed = 16;
+                assert_eq!(states[warmed], states[warmed + period], "q={q} L={length}");
+                if q == 1.0 {
+                    assert_eq!(
+                        states[warmed] ^ states[warmed + length],
+                        u16::MAX,
+                        "q=1 L={length}"
+                    );
+                }
+            }
+        }
+
+        for (q, mode, forced) in [
+            (0.0, WriteMode::ForceZero, false),
+            (0.0, WriteMode::ForceOne, true),
+            (1.0, WriteMode::ForceZero, false),
+            (1.0, WriteMode::ForceOne, true),
+        ] {
+            let mut engine = TuringMachine::with_seed(42);
+            let mut draw_reference = TuringMachine::with_seed(42);
+            engine.set_inversion_probability(q);
+            draw_reference.set_inversion_probability(q);
+            engine.set_write_mode(mode);
+            for _ in 0..3 {
+                let output = engine.tick();
+                let draw_output = draw_reference.tick();
+                assert_eq!(output.register_bits & 1 != 0, forced);
+                assert_eq!(
+                    output.noise_cc, draw_output.noise_cc,
+                    "two draws q={q} mode={mode:?}"
+                );
+            }
+            assert_eq!(engine.step_count(), 3);
+        }
+
+        let mut read_only = TuringMachine::with_seed(42);
+        let mut untouched = TuringMachine::with_seed(42);
+        let bits = read_only.register_bits();
+        for clock in [false, true, false, true] {
+            let output = read_only.read_outputs(clock);
+            assert_eq!(output.register_bits, bits);
+            assert_eq!(output.gate, clock && bits & 1 != 0);
+        }
+        assert_eq!(
+            read_only.tick(),
+            untouched.tick(),
+            "read_outputs must not shift or draw"
+        );
     }
 
     // -- Display edge cases --------------------------------------------------
@@ -737,7 +988,7 @@ mod tests {
         let tm = TuringMachine::default();
         assert_eq!(tm.step_count(), 0);
         assert_eq!(tm.current_length(), 16);
-        assert!((tm.write_probability() - 0.5).abs() < f32::EPSILON);
+        assert!((tm.write_probability() - 0.0).abs() < f32::EPSILON);
     }
 
     // -- set_scale / set_root / set_note_range --------------------------------

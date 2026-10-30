@@ -2095,7 +2095,7 @@ mod tests {
         command(
             &mut rack,
             &fixture,
-            "set tm_main write_probability 0.25",
+            "set tm_main inversion_probability 0.375",
             &mut output,
         );
         command(
@@ -2114,8 +2114,8 @@ mod tests {
             ParameterValue::Float(1.0)
         );
         assert_eq!(
-            rack.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.375)
         );
         assert_eq!(
             rack.parameter("lfo_main", "waveform").unwrap(),
@@ -2180,8 +2180,8 @@ mod tests {
         );
         assert_eq!(lfo.parameters["frequency_hz"], ParameterValue::Float(1.0));
         assert_eq!(
-            tm.parameters["write_probability"],
-            ParameterValue::Float(0.25)
+            tm.parameters["inversion_probability"],
+            ParameterValue::Float(0.375)
         );
         let _ = std::fs::remove_file(saved);
     }
@@ -2555,10 +2555,10 @@ mod tests {
             "label set rack notes [\"alpha\", \"beta\"]",
             "label set rack tags [\"demo\", \"session\"]",
             "set clock_main bpm 90",
-            "set tm_main write_probability 0.25",
+            "set tm_main inversion_probability 0.375",
             "set lfo_main frequency_hz 1",
-            "unpatch lfo_main bipolar_out tm_main write_modulation 0",
-            "patch lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))",
+            "unpatch lfo_main bipolar_out tm_main change_modulation 0",
+            "patch lfo_main bipolar_out tm_main change_modulation Some(Affine(factor: -0.25, offset: 0.0))",
             "find all [\"demo\", \"session\", \"demo\"]",
             "label get rack notes",
         ] {
@@ -2582,18 +2582,26 @@ mod tests {
             .set_parameter("clock_main", "bpm", ParameterValue::Float(90.0))
             .unwrap();
         control
-            .set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+            .set_parameter(
+                "tm_main",
+                "inversion_probability",
+                ParameterValue::Float(0.375),
+            )
             .unwrap();
         control
             .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
             .unwrap();
         assert_eq!(
-            subject.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            subject
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(0.375)
         );
         assert_eq!(
-            control.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            control
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(0.375)
         );
         control
             .set_label(
@@ -2626,16 +2634,16 @@ mod tests {
         control
             .unpatch(
                 ("lfo_main", "bipolar_out"),
-                ("tm_main", "write_modulation"),
+                ("tm_main", "change_modulation"),
                 0,
             )
             .unwrap();
         control
             .patch(
                 ("lfo_main", "bipolar_out"),
-                ("tm_main", "write_modulation"),
+                ("tm_main", "change_modulation"),
                 Some(oxurack::CableTransform::Affine {
-                    factor: 0.25,
+                    factor: -0.25,
                     offset: 0.0,
                 }),
             )
@@ -2697,13 +2705,15 @@ mod tests {
                 .iter()
                 .find(|module| module.instance_name == "tm_main")
                 .unwrap()
-                .parameters["write_probability"],
-            ParameterValue::Float(0.25)
+                .parameters["inversion_probability"],
+            ParameterValue::Float(0.375)
         );
         let mut replay = build_rack(&save, true);
         assert_eq!(
-            replay.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            replay
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(0.375)
         );
         let mut independent_patch = load_patch_from_file(&fixture).unwrap();
         independent_patch
@@ -2726,7 +2736,7 @@ mod tests {
             .find(|module| module.instance_name == "tm_main")
             .unwrap()
             .parameters
-            .insert("write_probability".into(), ParameterValue::Float(0.25));
+            .insert("inversion_probability".into(), ParameterValue::Float(0.375));
         independent_patch.rack = Some(oxurack_core::RackConfig {
             description: "hello world\nsecond line".to_owned(),
             notes: vec!["alpha".to_owned(), "beta".to_owned()],
@@ -2738,12 +2748,12 @@ mod tests {
             .iter()
             .position(|cable| {
                 cable.source == ("lfo_main".to_owned(), "bipolar_out".to_owned())
-                    && cable.target == ("tm_main".to_owned(), "write_modulation".to_owned())
+                    && cable.target == ("tm_main".to_owned(), "change_modulation".to_owned())
             })
             .unwrap();
         let mut modulation = independent_patch.cables.remove(modulation_index);
         modulation.transform = Some(oxurack::CableTransform::Affine {
-            factor: 0.25,
+            factor: -0.25,
             offset: 0.0,
         });
         independent_patch.cables.push(modulation);
@@ -2752,9 +2762,9 @@ mod tests {
         let mut independent = build_rack(&independent_fixture, true);
         assert_eq!(
             independent
-                .parameter("tm_main", "write_probability")
+                .parameter("tm_main", "inversion_probability")
                 .unwrap(),
-            ParameterValue::Float(0.25)
+            ParameterValue::Float(0.375)
         );
         let mut unchanged = build_rack(&fixture, true);
         assert_eq!(saved_patch, independent.snapshot_patch().unwrap());
@@ -3290,6 +3300,12 @@ mod tests {
     fn restart_and_unload_drain_through_the_same_live_sender_session() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
         let sent = Arc::new(std::sync::Mutex::new(Vec::new()));
         let mut session = playback::Session::new(RecordingSender {
             sent: Arc::clone(&sent),

@@ -246,6 +246,14 @@ mod tests {
                 advance_one_and_drain(&mut control)
             );
         }
+        for rack in [&mut subject, &mut control] {
+            rack.set_parameter(
+                "tm_main",
+                "write_mode",
+                ParameterValue::String("force_one".into()),
+            )
+            .unwrap();
+        }
         let before_time = subject.sample_time();
         let before_driver = subject.driver_mode();
         let before_running = subject.world().resource::<crate::SimulationRunning>().0;

@@ -27,6 +27,10 @@ impl ShiftRegister {
         Self { bits: 0 }
     }
 
+    pub(crate) fn from_bits(bits: u16) -> Self {
+        Self { bits }
+    }
+
     /// Creates a new shift register filled with random bits.
     #[must_use]
     pub fn new_random(rng: &mut impl Rng) -> Self {
@@ -63,6 +67,18 @@ impl ShiftRegister {
     #[must_use]
     pub fn bits(&self) -> u16 {
         self.bits
+    }
+
+    /// Returns the fixed Mk2 DAC byte from stages 1 through 8 (word low byte).
+    #[must_use]
+    pub fn fixed_dac_byte(&self) -> u8 {
+        self.bits as u8
+    }
+
+    /// Returns the newest stage masked by the sampled clock level.
+    #[must_use]
+    pub fn main_pulse(&self, clock_high: bool) -> bool {
+        clock_high && (self.bits & 1 != 0)
     }
 
     /// Returns the 8-bit value the DAC0808 would see.
@@ -149,6 +165,64 @@ mod tests {
 
     fn nz(n: usize) -> NonZeroUsize {
         NonZeroUsize::new(n).unwrap()
+    }
+
+    #[test]
+    fn exhaustive_mk2_circuit_feedback_shift_and_fixed_dac_oracle() {
+        const PHYSICAL: [usize; 8] = [2, 3, 4, 5, 6, 8, 12, 16];
+        for word in 0_u32..=u16::MAX.into() {
+            let word = word as u16;
+            let machine = ShiftRegister::from_bits(word);
+            assert_eq!(
+                machine.fixed_dac_byte(),
+                (word & 0xff) as u8,
+                "DAC word={word:04x}"
+            );
+            for length in PHYSICAL {
+                let expected_feedback = (word >> (length - 1)) & 1 != 0;
+                assert_eq!(
+                    machine.feedback_bit(nz(length)),
+                    expected_feedback,
+                    "feedback word={word:04x} length={length}"
+                );
+                for incoming in [false, true] {
+                    let mut shifted = machine.clone();
+                    shifted.clock(incoming);
+                    let expected = ((u32::from(word) << 1) | u32::from(incoming)) as u16;
+                    assert_eq!(
+                        shifted.bits(),
+                        expected,
+                        "shift word={word:04x} incoming={incoming}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn fixed_mk2_readouts_differ_from_legacy_window_negative_controls() {
+        let word = ShiftRegister::from_bits(0xABCD);
+        assert_eq!(word.fixed_dac_byte(), 0xCD);
+        assert_eq!(word.dac_byte(nz(12)), 0xBC);
+        assert_ne!(word.fixed_dac_byte(), word.dac_byte(nz(12)));
+        assert!(!ShiftRegister::from_bits(0x0001).pulse_bit(nz(16)));
+        assert!(ShiftRegister::from_bits(0x0001).main_pulse(true));
+        assert!(ShiftRegister::from_bits(0x8000).pulse_bit(nz(16)));
+        assert!(!ShiftRegister::from_bits(0x8000).main_pulse(true));
+    }
+
+    #[test]
+    fn main_pulse_covers_every_raw_dac_byte_at_both_clock_levels() {
+        for byte in 0_u16..=u8::MAX.into() {
+            let register = ShiftRegister::from_bits(byte);
+            for clock in [false, true] {
+                assert_eq!(
+                    register.main_pulse(clock),
+                    clock && byte & 1 != 0,
+                    "byte={byte:02x} clock={clock}"
+                );
+            }
+        }
     }
 
     #[test]

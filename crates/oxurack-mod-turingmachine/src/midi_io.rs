@@ -215,6 +215,7 @@ mod tests {
     fn seeded_machine() -> MidiTuringMachine<RecordingSender> {
         let mut engine = TuringMachine::with_seed(42);
         engine.set_write(1.0);
+        engine.set_write_mode(crate::WriteMode::ForceOne);
         MidiTuringMachine::new(engine, RecordingSender::default(), 0)
     }
 
@@ -222,11 +223,11 @@ mod tests {
     fn channel_changes_release_the_old_note_on_its_original_channel() {
         let mut machine = seeded_machine();
         machine.tick().unwrap();
-        assert_eq!(machine.sender.messages[0], [0x90, 65, 26]);
+        assert_eq!(machine.sender.messages[0], [0x90, 48, 63]);
 
         machine.set_channel(1);
         machine.tick().unwrap();
-        assert_eq!(machine.sender.messages[1], [0x80, 65, 0]);
+        assert_eq!(machine.sender.messages[1], [0x80, 48, 0]);
         for _ in 0..64 {
             machine.tick().unwrap();
             if machine
@@ -259,9 +260,9 @@ mod tests {
         machine.sender.fail_next = true;
 
         assert!(machine.all_notes_off().is_err());
-        assert_eq!(machine.sender.messages, vec![vec![0x90, 65, 26]]);
+        assert_eq!(machine.sender.messages, vec![vec![0x90, 48, 63]]);
         machine.all_notes_off().unwrap();
-        assert_eq!(machine.sender.messages[1], [0x80, 65, 0]);
+        assert_eq!(machine.sender.messages[1], [0x80, 48, 0]);
         machine.all_notes_off().unwrap();
         assert_eq!(machine.sender.messages.len(), 2);
     }
@@ -280,6 +281,7 @@ mod tests {
     fn failed_cc_keeps_a_successfully_started_note_available_for_cleanup() {
         let mut engine = TuringMachine::with_seed(42);
         engine.set_write(1.0);
+        engine.set_write_mode(crate::WriteMode::ForceOne);
         let sender = RecordingSender {
             fail_on_call: Some(2),
             ..RecordingSender::default()
@@ -287,8 +289,8 @@ mod tests {
         let mut machine = MidiTuringMachine::new(engine, sender, 0);
         machine.route_noise_to_cc(7);
         assert!(machine.tick().is_err());
-        assert_eq!(machine.sender.messages, vec![vec![0x90, 65, 26]]);
+        assert_eq!(machine.sender.messages, vec![vec![0x90, 48, 63]]);
         machine.all_notes_off().unwrap();
-        assert_eq!(machine.sender.messages[1], [0x80, 65, 0]);
+        assert_eq!(machine.sender.messages[1], [0x80, 48, 0]);
     }
 }

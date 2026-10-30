@@ -887,7 +887,7 @@ mod tests {
         let capture = rack.scope().unwrap();
         assert_eq!(capture.overwritten(), 0);
         let records: Vec<_> = capture.records().copied().collect();
-        assert_eq!(records.len(), 101);
+        assert_eq!(records.len(), 100);
 
         let mut signal_samples = Vec::new();
         let mut generated_events = Vec::new();
@@ -907,7 +907,7 @@ mod tests {
             }
         }
         assert_eq!(signal_samples, (200..300).collect::<Vec<_>>());
-        assert_eq!(generated_events, [(251, [0x90, 0x3e, 0x15])]);
+        assert!(generated_events.is_empty());
         assert_eq!(sent_events, 0);
         Ok(())
     }

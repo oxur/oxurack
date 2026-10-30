@@ -561,7 +561,7 @@ mod tests {
                 if parent.0 == lfo && port.name.as_ref() == "bipolar_out" {
                     source = Some(entity);
                 }
-                if parent.0 == tm && port.name.as_ref() == "write_modulation" {
+                if parent.0 == tm && port.name.as_ref() == "change_modulation" {
                     target = Some(entity);
                 }
             }
@@ -595,14 +595,18 @@ mod tests {
             .resource_mut::<Messages<ParameterChanged>>()
             .clear();
         assert_eq!(
-            rack.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.5)
-        );
-        rack.set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
-            .unwrap();
-        assert_eq!(
-            rack.parameter("tm_main", "write_probability").unwrap(),
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
             ParameterValue::Float(0.25)
+        );
+        rack.set_parameter(
+            "tm_main",
+            "inversion_probability",
+            ParameterValue::Float(0.375),
+        )
+        .unwrap();
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.375)
         );
         let direct: Vec<_> = rack
             .world()
@@ -611,12 +615,12 @@ mod tests {
             .filter(|event| event.source == ChangeSource::DirectApi)
             .collect();
         assert_eq!(direct.len(), 1);
-        assert_eq!(direct[0].previous, Some(ParameterValue::Float(0.5)));
-        assert_eq!(direct[0].new, ParameterValue::Float(0.25));
+        assert_eq!(direct[0].previous, Some(ParameterValue::Float(0.25)));
+        assert_eq!(direct[0].new, ParameterValue::Float(0.375));
 
         for invalid in [ParameterValue::Int(1), ParameterValue::Float(f32::NAN)] {
             assert!(matches!(
-                rack.set_parameter("tm_main", "write_probability", invalid),
+                rack.set_parameter("tm_main", "inversion_probability", invalid),
                 Err(CoreError::InvalidParameterValue { .. })
             ));
         }
@@ -628,8 +632,8 @@ mod tests {
             .collect();
         assert_eq!(direct_after_rejections.len(), 1);
         assert_eq!(
-            rack.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.375)
         );
         assert_eq!(rack.sample_time().completed_samples(), 200);
         assert!(rack.world().resource::<SimulationRunning>().0);
@@ -639,19 +643,19 @@ mod tests {
             rack.advance_samples(1).unwrap();
             events.extend(rack.drain_midi());
         }
-        assert!(events.iter().any(|event| event.sample == 251));
+        assert!(events.iter().all(|event| event.sample < 252));
         let effective_output = {
             let world = rack.world_mut();
             let mut ports = world.query::<(&oxurack_core::Port, &ChildOf, &CurrentValue)>();
             ports
                 .iter(world)
                 .find_map(|(port, parent, current)| {
-                    (parent.0 == tm && port.name.as_ref() == "write_probability")
+                    (parent.0 == tm && port.name.as_ref() == "inversion_probability")
                         .then_some(current.0)
                 })
                 .unwrap()
         };
-        assert_eq!(effective_output, Value::Float(0.5));
+        assert_eq!(effective_output, Value::Float(0.625));
         assert_eq!(rack.sample_time().completed_samples(), 252);
     }
 
@@ -799,6 +803,14 @@ mod tests {
             control.advance_samples(1).unwrap();
             let _ = subject.drain_midi().count();
             let _ = control.drain_midi().count();
+        }
+        for rack in [&mut subject, &mut control] {
+            rack.set_parameter(
+                "tm_main",
+                "write_mode",
+                ParameterValue::String("force_one".into()),
+            )
+            .unwrap();
         }
         assert_eq!(subject.sample_time().completed_samples(), 200);
         assert_eq!(

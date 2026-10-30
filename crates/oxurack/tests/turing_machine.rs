@@ -33,7 +33,7 @@ const CHILD_ENV: &str = "OXURACK_TURING_MACHINE_CHILD";
 const MIDI_CHILD_ENV: &str = "OXURACK_TURING_MACHINE_MIDI_CHILD_PATCH";
 static TEMP_PATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-const OUTPUT_NAMES: [&str; 28] = [
+const OUTPUT_NAMES: [&str; 31] = [
     "step",
     "note",
     "note_valid",
@@ -62,6 +62,9 @@ const OUTPUT_NAMES: [&str; 28] = [
     "register_bits",
     "length",
     "write_probability",
+    "dac_byte",
+    "main_cv",
+    "inversion_probability",
 ];
 
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
@@ -205,9 +208,9 @@ fn run_patch(patch: &Patch, groups: &[u32], live: bool) -> Run {
     }
 }
 
-fn expected_step_values(outputs: &StepOutputs) -> Vec<(String, Value)> {
-    let mut values = Vec::with_capacity(28);
-    values.push(("step".to_owned(), Value::Gate(true)));
+fn expected_snapshot_values(outputs: &StepOutputs, step: bool) -> Vec<(String, Value)> {
+    let mut values = Vec::with_capacity(31);
+    values.push(("step".to_owned(), Value::Gate(step)));
     optional_values(&mut values, "note", "note_valid", outputs.note);
     optional_values(&mut values, "velocity", "velocity_valid", outputs.velocity);
     values.push(("gate".to_owned(), Value::Gate(outputs.gate)));
@@ -241,6 +244,15 @@ fn expected_step_values(outputs: &StepOutputs) -> Vec<(String, Value)> {
         "write_probability".to_owned(),
         Value::Float(outputs.write_probability),
     ));
+    values.push((
+        "dac_byte".to_owned(),
+        Value::Raw(u16::from(outputs.dac_byte)),
+    ));
+    values.push(("main_cv".to_owned(), Value::Float(outputs.main_cv)));
+    values.push((
+        "inversion_probability".to_owned(),
+        Value::Float(outputs.inversion_probability),
+    ));
     values
 }
 
@@ -262,16 +274,16 @@ fn configured_engine(master_seed: u64, instance_name: &str, primary: bool) -> Tu
         oxurack_core::ModuleSpawnContext::new(master_seed, instance_name).instance_seed(),
     );
     if primary {
-        engine.set_write(0.75);
+        engine.set_inversion_probability(0.125);
         engine.set_length(12);
-        engine.set_length_position(3);
+        engine.set_length_position(6);
         engine.set_scale(Scale::new(vec![0, 2, 4, 7, 9], "Primary Five"));
         engine.set_root(5);
         engine.set_note_range(40..=76);
         engine.set_scale_output_scale(Scale::new(vec![0, 3, 5, 7, 10], "Primary Blues"));
         engine.set_scale_output_root(8);
     } else {
-        engine.set_write(0.25);
+        engine.set_inversion_probability(0.375);
         engine.set_length(8);
         engine.set_scale(Scale::new(vec![0, 2, 3, 5, 7, 10], "Secondary Minor"));
         engine.set_root(1);
@@ -292,7 +304,7 @@ fn assert_delayed_standalone_match_for(run: &Run, master_seed: u64, primary_name
         assert_eq!(rows.len(), 24, "complete Observe trace for {name}");
         for (sample, row) in rows.iter().enumerate() {
             assert_eq!(row.sample, sample as u64);
-            assert_eq!(row.values.len(), 28);
+            assert_eq!(row.values.len(), 31);
             assert_eq!(
                 row.values
                     .iter()
@@ -302,32 +314,18 @@ fn assert_delayed_standalone_match_for(run: &Run, master_seed: u64, primary_name
             );
         }
         let mut engine = configured_engine(master_seed, name, primary);
-        let mut pending = None;
-        let mut last_published = expected_step_values(&StepOutputs::default());
-        last_published[0].1 = Value::Gate(false);
+        let mut pending = (engine.read_outputs(false), false);
         for sample in 0..24_u64 {
-            let expected = if sample == 0 {
-                last_published.clone()
-            } else if sample % 2 == 1 {
-                last_published = expected_step_values(
-                    pending
-                        .take()
-                        .as_ref()
-                        .expect("delayed odd sample has pending step"),
-                );
-                last_published.clone()
-            } else {
-                let mut held = last_published.clone();
-                held[0].1 = Value::Gate(false);
-                held
-            };
+            let expected = expected_snapshot_values(&pending.0, pending.1);
             assert_eq!(
                 rows[sample as usize].values, expected,
                 "standalone full-sample oracle differs for {name} at sample {sample}",
             );
-            if sample % 2 == 0 {
-                pending = Some(engine.tick());
-            }
+            pending = if sample % 2 == 0 {
+                (engine.tick(), true)
+            } else {
+                (engine.read_outputs(false), false)
+            };
         }
     }
 }
@@ -694,9 +692,10 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
         machine
             .parameters
             .insert("note_max".into(), ParameterValue::Int(0));
+        machine.parameters.remove("write_probability");
         machine.parameters.insert(
-            "write_probability".into(),
-            ParameterValue::Float(write_probability),
+            "inversion_probability".into(),
+            ParameterValue::Float((1.0 - write_probability) / 2.0),
         );
         patch
     }
@@ -752,9 +751,26 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
             ParameterValue::Int(0)
         );
         assert_eq!(
-            reader.parameter("tm_main", "write_probability").unwrap(),
-            ParameterValue::Float(0.25)
+            reader
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(0.375)
         );
+        assert_eq!(
+            reader.parameter("tm_main", "write_mode").unwrap(),
+            ParameterValue::String("normal".into())
+        );
+        assert_eq!(
+            reader.parameter("tm_main", "engine_version").unwrap(),
+            ParameterValue::String("mk2-v1".into())
+        );
+        let saved = reader.snapshot_patch().unwrap();
+        let saved_machine = saved
+            .modules
+            .iter()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap();
+        assert!(!saved_machine.parameters.contains_key("write_probability"));
         reader.stop();
         reader.unload_patch().unwrap();
         let _ = reader.drain_midi().count();
@@ -797,8 +813,12 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
         live.parameter("tm_main", "scale").unwrap(),
         ParameterValue::Scale(oxurack::Scale::chromatic(0))
     );
-    live.set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
-        .unwrap();
+    live.set_parameter(
+        "tm_main",
+        "inversion_probability",
+        ParameterValue::Float(0.375),
+    )
+    .unwrap();
     live.save_patch(&saved).unwrap();
     let persisted = deserialize_patch(&std::fs::read_to_string(&saved).unwrap()).unwrap();
     assert_eq!(
@@ -808,8 +828,8 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
             .find(|module| module.instance_name == "tm_main")
             .unwrap()
             .parameters
-            .get("write_probability"),
-        Some(&ParameterValue::Float(0.25))
+            .get("inversion_probability"),
+        Some(&ParameterValue::Float(0.375))
     );
     assert_saved_configuration(&saved);
     live.stop();
@@ -851,7 +871,7 @@ fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
             .iter()
             .map(|(_, message)| *message)
             .collect::<Vec<_>>(),
-        vec![[0xB0, 123, 0], [0xB0, 120, 0]],
+        vec![[0x80, 0, 0], [0xB0, 123, 0], [0xB0, 120, 0]],
         "terminal cleanup emits the exact all-notes-off and all-sounds-off messages"
     );
 
@@ -1073,4 +1093,148 @@ fn facade_invalid_candidate_preserves_control_and_embedded_root_applies_atomical
     let _ = subject.drain_midi().count();
     let _ = control.drain_midi().count();
     let _ = std::fs::remove_file(input);
+}
+
+#[test]
+fn canonical_rack_seed42_raw_and_midi_trace_matches_literal_oracle() {
+    let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
+    patch.modules[0]
+        .parameters
+        .insert("bpm".into(), ParameterValue::Float(1000.0));
+    patch.modules[0]
+        .parameters
+        .insert("ppqn".into(), ParameterValue::Int(30));
+    let tm = patch
+        .modules
+        .iter_mut()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap();
+    tm.parameters
+        .insert("inversion_probability".into(), ParameterValue::Float(0.125));
+    tm.parameters
+        .insert("length".into(), ParameterValue::Int(8));
+    tm.parameters.insert(
+        "scale".into(),
+        ParameterValue::Scale(oxurack::Scale::new(
+            vec![0, 2, 4, 7, 9],
+            0,
+            Some("Primary Five".into()),
+        )),
+    );
+    tm.parameters.insert("root".into(), ParameterValue::Int(0));
+    tm.parameters
+        .insert("note_min".into(), ParameterValue::Int(48));
+    tm.parameters
+        .insert("note_max".into(), ParameterValue::Int(72));
+
+    // Independent bytewise FNV calculation from the versioned seed contract.
+    let mut fnv = 14_695_981_039_346_656_037_u64;
+    for byte in b"oxurack.module-seed.v1\0"
+        .iter()
+        .copied()
+        .chain(42_u64.to_le_bytes())
+        .chain(7_u64.to_le_bytes())
+        .chain(b"tm_main".iter().copied())
+    {
+        fnv = (fnv ^ u64::from(byte)).wrapping_mul(1_099_511_628_211);
+    }
+    assert_eq!(fnv, 0xd297_774f_e583_e193);
+    let mut independent = TuringMachine::with_seed(fnv);
+    independent.set_inversion_probability(0.125);
+    independent.set_length(8);
+    independent.set_scale(Scale::new(vec![0, 2, 4, 7, 9], "Primary Five"));
+    independent.set_root(0);
+    independent.set_note_range(48..=72);
+    assert_eq!(independent.register_bits(), 0xa41c);
+
+    let path = env::temp_dir().join(format!(
+        "oxurack_tm_main_oracle_{}_{}.ron",
+        std::process::id(),
+        TEMP_PATCH_COUNTER.fetch_add(1, Ordering::Relaxed),
+    ));
+    save_patch_to_file(&patch, &path).unwrap();
+    let mut rack = Oxurack::new();
+    rack.install::<ClockModule>();
+    rack.install::<TuringMachineModule>();
+    rack.install::<oxurack::MidiOutModule>();
+    rack.load_patch(&path).unwrap();
+    let _ = std::fs::remove_file(&path);
+    rack.configure_scope(
+        &[
+            "register_bits",
+            "dac_byte",
+            "gate",
+            "step",
+            "noise_cc",
+            "note",
+            "velocity",
+        ]
+        .map(|port| ScopeSelector::new("tm_main", port)),
+        256,
+    )
+    .unwrap();
+    rack.set_driver_mode(SimulationDriver::Manual).start();
+
+    let literals = [
+        (0x4838, 56, false, 101, 52, 56),
+        (0x9070, 112, false, 1, 60, 112),
+        (0x20e0, 224, false, 117, 69, 96),
+        (0x41c1, 193, true, 54, 67, 65),
+        (0x8383, 131, true, 11, 60, 3),
+        (0x0707, 7, true, 62, 48, 7),
+        (0x0e0e, 14, false, 108, 48, 14),
+        (0x1c1c, 28, false, 1, 50, 28),
+    ];
+    let mut observed_midi = Vec::new();
+    for _sample in 0..16_u64 {
+        rack.advance_samples(1).unwrap();
+        let events: Vec<_> = rack.drain_midi().collect();
+        for event in events {
+            observed_midi.push((event.sample, event.message.to_bytes()));
+            rack.record_scope_midi(event, oxurack::MidiDelivery::Generated);
+        }
+    }
+    let signals: Vec<_> = rack
+        .scope()
+        .unwrap()
+        .records()
+        .filter_map(|record| match record {
+            oxurack::ScopeRecord::Signal {
+                sample,
+                selection,
+                value,
+            } => Some((*sample, *selection, *value)),
+            _ => None,
+        })
+        .collect();
+    for (sample, (word, dac, gate, noise, note, velocity)) in (1..16_u64).step_by(2).zip(literals) {
+        let expected = [
+            Value::Raw(word),
+            Value::Raw(dac),
+            Value::Gate(gate),
+            Value::Gate(true),
+            Value::Raw(noise),
+            Value::Raw(note),
+            Value::Raw(velocity),
+        ];
+        for (selection, value) in expected.into_iter().enumerate() {
+            assert!(
+                signals.contains(&(sample, selection, value)),
+                "sample {sample} selection {selection}: {signals:?}"
+            );
+        }
+    }
+    assert_eq!(
+        observed_midi,
+        vec![
+            (7, [0x90, 67, 65]),
+            (9, [0x80, 67, 0]),
+            (9, [0x90, 60, 3]),
+            (11, [0x80, 60, 0]),
+            (11, [0x90, 48, 7]),
+            (13, [0x80, 48, 0]),
+        ],
+    );
+    rack.stop();
+    rack.unload_patch().unwrap();
 }

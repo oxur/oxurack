@@ -15,7 +15,9 @@
             kind: "turing_machine",
             instance_name: "tm_main",
             parameters: {
-                "write_probability": Float(0.75),
+                "engine_version": String("mk2-v1"),
+                "write_mode": String("normal"),
+                "inversion_probability": Float(0.125),
                 "length": Int(8),
                 "scale": Scale((root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic"))),
                 "note_min": Int(48),

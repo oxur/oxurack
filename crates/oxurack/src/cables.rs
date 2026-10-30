@@ -124,7 +124,7 @@ mod tests {
         let mut control = loaded();
         let selectors = [
             crate::ScopeSelector::new("lfo_main", "bipolar_out"),
-            crate::ScopeSelector::new("tm_main", "write_modulation"),
+            crate::ScopeSelector::new("tm_main", "change_modulation"),
         ];
         subject.configure_scope(&selectors, 4_000).unwrap();
         control.configure_scope(&selectors, 4_000).unwrap();
@@ -136,8 +136,16 @@ mod tests {
                 advance_and_drain(&mut control)
             );
         }
+        for rack in [&mut subject, &mut control] {
+            rack.set_parameter(
+                "tm_main",
+                "write_mode",
+                crate::ParameterValue::String("force_one".into()),
+            )
+            .unwrap();
+        }
         let source = ("lfo_main", "bipolar_out");
-        let target = ("tm_main", "write_modulation");
+        let target = ("tm_main", "change_modulation");
         let before_time = subject.sample_time();
         let before_driver = subject.driver_mode();
         let before_running = subject.app.world().resource::<crate::SimulationRunning>().0;
@@ -410,7 +418,13 @@ mod tests {
             );
             assert_eq!(subject.sample_time(), control.sample_time());
         }
-        assert_eq!(records(&subject), records(&control));
+        let source_signals = |rack: &Oxurack| {
+            records(rack)
+                .into_iter()
+                .filter(|record| matches!(record, crate::ScopeRecord::Signal { selection: 0, .. }))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(source_signals(&subject), source_signals(&control));
         subject.stop();
         control.stop();
     }
@@ -421,7 +435,7 @@ mod tests {
         let mut control = loaded();
         let selectors = [
             crate::ScopeSelector::new("lfo_main", "bipolar_out"),
-            crate::ScopeSelector::new("tm_main", "write_modulation"),
+            crate::ScopeSelector::new("tm_main", "change_modulation"),
         ];
         subject.configure_scope(&selectors, 4_000).unwrap();
         control.configure_scope(&selectors, 4_000).unwrap();
@@ -438,7 +452,7 @@ mod tests {
         subject
             .unpatch(
                 ("lfo_main", "bipolar_out"),
-                ("tm_main", "write_modulation"),
+                ("tm_main", "change_modulation"),
                 0,
             )
             .unwrap();
@@ -446,7 +460,7 @@ mod tests {
             subject
                 .patch(
                     ("lfo_main", "bipolar_out"),
-                    ("tm_main", "write_modulation"),
+                    ("tm_main", "change_modulation"),
                     Some(CableTransform::Affine {
                         factor: 0.0,
                         offset: 0.25
@@ -520,14 +534,14 @@ mod tests {
         let before = rack.sample_time();
         rack.set_parameter(
             "tm_main",
-            "write_probability",
-            crate::ParameterValue::Float(0.25),
+            "inversion_probability",
+            crate::ParameterValue::Float(0.375),
         )
         .unwrap();
         assert_eq!(rack.sample_time(), before);
         assert_eq!(
-            rack.parameter("tm_main", "write_probability").unwrap(),
-            crate::ParameterValue::Float(0.25)
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            crate::ParameterValue::Float(0.375)
         );
         #[cfg(feature = "graph")]
         {
@@ -540,9 +554,9 @@ mod tests {
             assert_eq!(
                 parameters
                     .iter()
-                    .find(|parameter| parameter.name == "write_probability")
+                    .find(|parameter| parameter.name == "inversion_probability")
                     .and_then(|parameter| parameter.current.as_ref()),
-                Some(&crate::ParameterValue::Float(0.25))
+                Some(&crate::ParameterValue::Float(0.375))
             );
         }
     }

@@ -164,9 +164,9 @@ session against the LFO fixture can use:
 ```text
 play
 set clock_main bpm 90
-set tm_main write_probability 0.25
+set tm_main inversion_probability 0.375
 set lfo_main frequency_hz 1
-get tm_main write_probability
+get tm_main inversion_probability
 scope
 save /tmp/my-live-patch.ron
 pause
@@ -233,11 +233,23 @@ A saved patch is a seeded configuration, not an engine checkpoint: it preserves
 the current parameter values and the loaded version, seed and global BPM, but
 does not save LFO phase, Turing Machine registers/RNG position, pending MIDI or
 Scope records. Loading it in a fresh rack starts the seed from its initial phase.
-For the Turing Machine, registered parameter reads and saved patches retain the
-configured `write_probability` knob; its engine and same-named step output use
-the effective value after CV modulation and clamping. The step output is
-published one sample after the step is computed. Parallel cables with identical
+For the Turing Machine, versioned patches retain canonical `inversion_probability`
+and `write_mode`; the engine publishes effective q after finite held CVs. The
+legacy `write_probability` alias maps p to q=(1-p)/2. Raw `dac_byte` and
+normalized `main_cv` readouts are available on Scope. Saved patches are not
+engine checkpoints. Patches without `engine_version: "mk2-v1"` are rejected:
+add the marker, convert p with q=(1-p)/2, choose a write mode, remove p when q
+is present, and choose an explicit physical length for legacy length 10. Parallel cables with identical
 endpoints retain their loaded patch-vector order through propagation and saving.
+
+For a live rack, select `tm_main.register_bits`, `tm_main.dac_byte`, and
+`tm_main.main_cv` with the scope-port options, then use `scope` to inspect the
+raw trace. Set canonical q with `set tm_main inversion_probability 1`, then
+return to `set tm_main inversion_probability 0.5` and read it with
+`get tm_main inversion_probability`. `write_mode` can force a clocked zero or
+one (`force_zero` or `force_one`) while retaining q. Use `watch on`, save the
+patch, and load it in a fresh rack to replay the saved configured q/mode; held
+modulation and engine position are not performance checkpoints.
 Raw ECS edits to a cable's `CableOrder` must call
 `oxurack_core::mark_propagation_order_dirty` before the next sample.
 This example edits the running LFO fixture after 200 samples and saves at that
@@ -332,7 +344,7 @@ cargo run --locked -p oxurack --example rewire-live-patch -- \
   --save /tmp/oxurack-rewired.ron
 cargo run --locked -p oxurack --example turing-machine-midi -- \
   --patch /tmp/oxurack-rewired.ron --samples 10000 \
-  --scope-view --scope-port tm_main.write_modulation
+  --scope-view --scope-port tm_main.change_modulation
 ```
 
 The second command replays the saved configuration in a fresh process. It
@@ -399,12 +411,12 @@ cargo run -p oxurack --example turing-machine-midi -- \
   --samples 10000 --scope-csv /tmp/turing-machine-lfo.csv \
   --scope-port clock_main.pulse \
   --scope-port lfo_main.bipolar_out \
-  --scope-port tm_main.write_modulation \
+  --scope-port tm_main.change_modulation \
   --scope-port tm_main.note \
   --scope-capacity 100000
 ```
 
-This run retains 40,000 signal records and 70 generated MIDI events (40,070
+This run retains 40,000 signal records and 78 generated MIDI events (40,078
 records total, plus the CSV header) when the seeded fixture produces its full
 trace. The example prints capacity, retained rows, and overwritten rows to
 stderr. Leaving out `--scope-port` captures MIDI only. Leaving out
@@ -426,16 +438,16 @@ cargo run -p oxurack --example turing-machine-midi -- \
   --samples 10000 --scope-view \
   --scope-port clock_main.pulse \
   --scope-port lfo_main.bipolar_out \
-  --scope-port tm_main.write_modulation \
+  --scope-port tm_main.change_modulation \
   --scope-port tm_main.note
 ```
 
 The view and CSV can be requested together. The sample-indexed MIDI trace stays
 on stdout, the human view goes to stderr, and the CSV keeps the same schema and
 retained records as a CSV-only run. With the fixture above and capacity 100,000,
-the retained view reports 10,000 completed samples, 40,070 records (40,000
-signals and 70 generated events), and no overwritten records. The CSV has
-40,071 lines including its header. `--scope-view` alone opens no file.
+the retained view reports 10,000 completed samples, 40,078 records (40,000
+signals and 78 generated events), and no overwritten records. The CSV has
+40,079 lines including its header. `--scope-view` alone opens no file.
 
 ```bash
 cargo run -p oxurack --example turing-machine-midi -- \
@@ -444,7 +456,7 @@ cargo run -p oxurack --example turing-machine-midi -- \
   --scope-csv /tmp/oxurack-workbench.csv --scope-capacity 100000 \
   --scope-port clock_main.pulse \
   --scope-port lfo_main.bipolar_out \
-  --scope-port tm_main.write_modulation \
+  --scope-port tm_main.change_modulation \
   --scope-port tm_main.note \
   > /tmp/oxurack-workbench.trace
 ```
@@ -461,7 +473,7 @@ MIDI-valued port is not an event history.
 For example, selecting only `lfo_main.bipolar_out` with `--scope-capacity 3`
 and `--samples 10000` retains the last three signal records (samples 9997–9999)
 and evicts the earlier 10,067 mixed records. The completed count remains 10,000
-and the MIDI trace remains the same 70 rows. With `--samples 0`, selected ports
+and the MIDI trace remains the same 78 rows. With `--samples 0`, selected ports
 are shown as unobserved, both tails say `(none retained)`, and CSV contains its
 header only. These are retained-window observations, not a live redraw.
 

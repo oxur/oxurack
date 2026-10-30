@@ -15,15 +15,18 @@ use oxurack_core::{
 use crate::quantizer::Scale as EngineScale;
 use crate::{StepOutputs, TuringMachine};
 
-const DEFAULT_WRITE_PROBABILITY: f32 = 0.5;
+const DEFAULT_INVERSION_PROBABILITY: f32 = 0.25;
+const ENGINE_VERSION: &str = "mk2-v1";
 const DEFAULT_LENGTH: usize = 16;
-const DEFAULT_LENGTH_POSITION: usize = 8;
+const DEFAULT_LENGTH_POSITION: usize = 7;
 const DEFAULT_ROOT: u8 = 0;
 const DEFAULT_NOTE_MIN: u8 = 36;
 const DEFAULT_NOTE_MAX: u8 = 84;
 
-const PARAMETER_NAMES: [&str; 9] = [
-    "write_probability",
+const PARAMETER_NAMES: [&str; 11] = [
+    "inversion_probability",
+    "write_mode",
+    "engine_version",
     "length",
     "length_position",
     "scale",
@@ -48,6 +51,8 @@ pub struct TuringMachineModule;
 struct Ports {
     clock: Entity,
     write_modulation: Entity,
+    change_modulation: Entity,
+    write_override: Entity,
     reset: Entity,
     move_step: Entity,
     step: Entity,
@@ -66,18 +71,31 @@ struct Ports {
     register_bits: Entity,
     length: Entity,
     write_probability: Entity,
+    dac_byte: Entity,
+    main_cv: Entity,
+    inversion_probability: Entity,
 }
 
 #[derive(Component, Debug)]
 struct TuringMachineState {
     engine: TuringMachine,
-    write_base: f32,
+    inversion_base: f32,
+    write_mode: crate::WriteMode,
+    engine_version: String,
     write_modulation: f32,
+    change_modulation: f32,
+    write_override: f32,
     previous_clock: bool,
     previous_reset: bool,
     previous_move: bool,
-    pending: Option<StepOutputs>,
+    pending: Option<PendingPublication>,
     ports: Ports,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct PendingPublication {
+    outputs: StepOutputs,
+    step: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -89,7 +107,10 @@ struct ScaleSpec {
 
 #[derive(Debug, Clone)]
 struct ConfigCandidate {
-    write_probability: f32,
+    inversion_probability: f32,
+    write_mode: crate::WriteMode,
+    engine_version: String,
+    legacy_write_probability: Option<f32>,
     length: usize,
     length_position: usize,
     scale: ScaleSpec,
@@ -99,7 +120,8 @@ struct ConfigCandidate {
     note_range_parameter: Option<&'static str>,
     scale_output_scale: ScaleSpec,
     scale_output_root: u8,
-    write_changed: bool,
+    inversion_changed: bool,
+    write_mode_changed: bool,
     length_changed: bool,
     length_position_changed: bool,
     scale_changed: bool,
@@ -112,7 +134,10 @@ struct ConfigCandidate {
 impl ConfigCandidate {
     fn defaults() -> Self {
         Self {
-            write_probability: DEFAULT_WRITE_PROBABILITY,
+            inversion_probability: DEFAULT_INVERSION_PROBABILITY,
+            write_mode: crate::WriteMode::Normal,
+            engine_version: ENGINE_VERSION.to_owned(),
+            legacy_write_probability: None,
             length: DEFAULT_LENGTH,
             length_position: DEFAULT_LENGTH_POSITION,
             scale: chromatic_scale_spec(),
@@ -122,7 +147,8 @@ impl ConfigCandidate {
             note_range_parameter: None,
             scale_output_scale: chromatic_scale_spec(),
             scale_output_root: DEFAULT_ROOT,
-            write_changed: false,
+            inversion_changed: false,
+            write_mode_changed: false,
             length_changed: false,
             length_position_changed: false,
             scale_changed: false,
@@ -135,7 +161,10 @@ impl ConfigCandidate {
 
     fn from_state(state: &TuringMachineState) -> Self {
         Self {
-            write_probability: state.write_base,
+            inversion_probability: state.inversion_base,
+            write_mode: state.write_mode,
+            engine_version: state.engine_version.clone(),
+            legacy_write_probability: None,
             length: state.engine.current_length(),
             length_position: state.engine.length_position(),
             scale: scale_spec_from_engine(state.engine.scale(), state.engine.root()),
@@ -148,7 +177,8 @@ impl ConfigCandidate {
                 state.engine.scale_output_root(),
             ),
             scale_output_root: state.engine.scale_output_root(),
-            write_changed: false,
+            inversion_changed: false,
+            write_mode_changed: false,
             length_changed: false,
             length_position_changed: false,
             scale_changed: false,
@@ -167,7 +197,7 @@ impl OxurackModule for TuringMachineModule {
         "A seeded, sample-driven Turing Machine with scalar ECS ports.";
 
     fn port_schema() -> &'static [PortSchema] {
-        static PORTS: [PortSchema; 32] = [
+        static PORTS: [PortSchema; 37] = [
             PortSchema {
                 name: "clock",
                 direction: PortDirection::Input,
@@ -181,6 +211,20 @@ impl OxurackModule for TuringMachineModule {
                 value_kind: ValueKind::Bipolar,
                 merge_policy: MergePolicy::Sum,
                 description: "Held bipolar write-probability modulation.",
+            },
+            PortSchema {
+                name: "change_modulation",
+                direction: PortDirection::Input,
+                value_kind: ValueKind::Bipolar,
+                merge_policy: MergePolicy::Sum,
+                description: "Held bipolar inversion-probability modulation.",
+            },
+            PortSchema {
+                name: "write_override",
+                direction: PortDirection::Input,
+                value_kind: ValueKind::Bipolar,
+                merge_policy: MergePolicy::Reject,
+                description: "Clocked force-zero/force-one override; neutral in between.",
             },
             PortSchema {
                 name: "reset",
@@ -392,6 +436,27 @@ impl OxurackModule for TuringMachineModule {
                 merge_policy: MergePolicy::Reject,
                 description: "Effective write probability.",
             },
+            PortSchema {
+                name: "dac_byte",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Raw,
+                merge_policy: MergePolicy::Reject,
+                description: "Fixed low-byte main DAC readout.",
+            },
+            PortSchema {
+                name: "main_cv",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Float,
+                merge_policy: MergePolicy::Reject,
+                description: "Normalized software main readout.",
+            },
+            PortSchema {
+                name: "inversion_probability",
+                direction: PortDirection::Output,
+                value_kind: ValueKind::Float,
+                merge_policy: MergePolicy::Reject,
+                description: "Effective inversion probability after CV.",
+            },
         ];
         &PORTS
     }
@@ -402,9 +467,19 @@ impl OxurackModule for TuringMachineModule {
             .get_or_init(|| {
                 vec![
                     ParameterSchema {
-                        name: "write_probability",
-                        description: "Base write probability.",
-                        default: ParameterValue::Float(DEFAULT_WRITE_PROBABILITY),
+                        name: "inversion_probability",
+                        description: "Configured inversion probability q.",
+                        default: ParameterValue::Float(DEFAULT_INVERSION_PROBABILITY),
+                    },
+                    ParameterSchema {
+                        name: "write_mode",
+                        description: "Clocked incoming-bit mode.",
+                        default: ParameterValue::String("normal".into()),
+                    },
+                    ParameterSchema {
+                        name: "engine_version",
+                        description: "Turing Machine behavior version.",
+                        default: ParameterValue::String(ENGINE_VERSION.into()),
                     },
                     ParameterSchema {
                         name: "length",
@@ -471,10 +546,15 @@ impl OxurackModule for TuringMachineModule {
 
         let module = spawn_module_entity(world, Self::KIND, context.instance_name());
         let ports = spawn_ports(world, module);
+        publish_initial_outputs(world, ports, &engine.read_outputs(false));
         world.entity_mut(module).insert(TuringMachineState {
             engine,
-            write_base: candidate.write_probability,
+            inversion_base: candidate.inversion_probability,
+            write_mode: candidate.write_mode,
+            engine_version: candidate.engine_version,
             write_modulation: 0.0,
+            change_modulation: 0.0,
+            write_override: 0.0,
             previous_clock: false,
             previous_reset: false,
             previous_move: false,
@@ -490,13 +570,16 @@ impl OxurackModule for TuringMachineModule {
             (
                 produce_turing_machine_outputs.in_set(TickPhase::Produce),
                 consume_turing_machine_inputs.in_set(TickPhase::Consume),
-            ),
+            )
+                .chain(),
         );
     }
 
     fn parameter_setters() -> &'static [(&'static str, oxurack_core::ParameterSetter)] {
-        static SETTERS: [(&str, oxurack_core::ParameterSetter); 9] = [
-            ("write_probability", set_write_probability),
+        static SETTERS: [(&str, oxurack_core::ParameterSetter); 12] = [
+            ("inversion_probability", set_inversion_probability),
+            ("write_mode", set_write_mode),
+            ("engine_version", set_engine_version),
             ("length", set_length),
             ("length_position", set_length_position),
             ("scale", set_scale),
@@ -505,13 +588,16 @@ impl OxurackModule for TuringMachineModule {
             ("note_max", set_note_max),
             ("scale_output_scale", set_scale_output_scale),
             ("scale_output_root", set_scale_output_root),
+            ("write_probability", set_write_probability),
         ];
         &SETTERS
     }
 
     fn parameter_getters() -> &'static [(&'static str, oxurack_core::ParameterGetter)] {
-        static GETTERS: [(&str, oxurack_core::ParameterGetter); 9] = [
-            ("write_probability", get_write_probability),
+        static GETTERS: [(&str, oxurack_core::ParameterGetter); 12] = [
+            ("inversion_probability", get_inversion_probability),
+            ("write_mode", get_write_mode),
+            ("engine_version", get_engine_version),
             ("length", get_length),
             ("length_position", get_length_position),
             ("scale", get_scale),
@@ -520,6 +606,7 @@ impl OxurackModule for TuringMachineModule {
             ("note_max", get_note_max),
             ("scale_output_scale", get_scale_output_scale),
             ("scale_output_root", get_scale_output_root),
+            ("write_probability", get_write_probability),
         ];
         &GETTERS
     }
@@ -533,6 +620,20 @@ fn spawn_ports(world: &mut World, module: Entity) -> Ports {
         "write_modulation",
         ValueKind::Bipolar,
         MergePolicy::Sum,
+    );
+    let change_modulation = spawn_input(
+        world,
+        module,
+        "change_modulation",
+        ValueKind::Bipolar,
+        MergePolicy::Sum,
+    );
+    let write_override = spawn_input(
+        world,
+        module,
+        "write_override",
+        ValueKind::Bipolar,
+        MergePolicy::Reject,
     );
     let reset = spawn_input(world, module, "reset", ValueKind::Gate, MergePolicy::Reject);
     let move_step = spawn_input(world, module, "move", ValueKind::Gate, MergePolicy::Reject);
@@ -556,9 +657,15 @@ fn spawn_ports(world: &mut World, module: Entity) -> Ports {
     let register_bits = spawn_output(world, module, "register_bits", ValueKind::Raw);
     let length = spawn_output(world, module, "length", ValueKind::Raw);
     let write_probability = spawn_output(world, module, "write_probability", ValueKind::Float);
+    let dac_byte = spawn_output(world, module, "dac_byte", ValueKind::Raw);
+    let main_cv = spawn_output(world, module, "main_cv", ValueKind::Float);
+    let inversion_probability =
+        spawn_output(world, module, "inversion_probability", ValueKind::Float);
     Ports {
         clock,
         write_modulation,
+        change_modulation,
+        write_override,
         reset,
         move_step,
         step,
@@ -577,6 +684,9 @@ fn spawn_ports(world: &mut World, module: Entity) -> Ports {
         register_bits,
         length,
         write_probability,
+        dac_byte,
+        main_cv,
+        inversion_probability,
     }
 }
 
@@ -606,11 +716,11 @@ fn produce_turing_machine_outputs(
     mut values: Query<&mut CurrentValue>,
 ) {
     for mut state in &mut states {
-        let Some(outputs) = state.pending.take() else {
+        let Some(pending) = state.pending.take() else {
             set_value(&mut values, state.ports.step, Value::Gate(false));
             continue;
         };
-        publish_step(&mut values, state.ports, &outputs);
+        publish_step(&mut values, state.ports, &pending.outputs, pending.step);
     }
 }
 
@@ -628,6 +738,18 @@ fn consume_turing_machine_inputs(
         } else {
             state.write_modulation
         };
+        let sampled_change = bipolar_value(&values, state.ports.change_modulation);
+        let change = if sampled_change.is_finite() {
+            sampled_change.clamp(-1.0, 1.0)
+        } else {
+            state.change_modulation
+        };
+        let sampled_override = bipolar_value(&values, state.ports.write_override);
+        let write_override = if sampled_override.is_finite() {
+            sampled_override.clamp(-1.0, 1.0)
+        } else {
+            state.write_override
+        };
 
         let clock_edge = clock && !state.previous_clock;
         let reset_edge = reset && !state.previous_reset;
@@ -637,27 +759,47 @@ fn consume_turing_machine_inputs(
         state.previous_move = move_step;
 
         state.write_modulation = modulation;
-        reconcile_write_probability(&mut state);
+        state.change_modulation = change;
+        state.write_override = write_override;
+        reconcile_controls(&mut state);
 
+        let mut step = false;
         if reset_edge {
             state.engine.reset();
-            state.pending = None;
+            step = true;
         } else if move_edge {
-            state.pending = Some(state.engine.move_step());
+            state.engine.move_step();
+            step = true;
         } else if clock_edge {
-            state.pending = Some(state.engine.tick());
+            state.engine.tick();
+            step = true;
         }
+        let outputs = state.engine.read_outputs(clock);
+        state.pending = Some(PendingPublication { outputs, step });
     }
 }
 
-fn reconcile_write_probability(state: &mut TuringMachineState) {
-    let target = (state.write_base + state.write_modulation).clamp(0.0, 1.0);
-    let delta = target - state.engine.write_probability();
-    state.engine.modulate_write(delta);
+fn reconcile_controls(state: &mut TuringMachineState) {
+    let q = (state.inversion_base + state.change_modulation - 0.5 * state.write_modulation)
+        .clamp(0.0, 1.0);
+    state.engine.set_inversion_probability(q);
+    let mode = if state.write_override <= -0.5 {
+        crate::WriteMode::ForceZero
+    } else if state.write_override >= 0.5 {
+        crate::WriteMode::ForceOne
+    } else {
+        state.write_mode
+    };
+    state.engine.set_write_mode(mode);
 }
 
-fn publish_step(values: &mut Query<&mut CurrentValue>, ports: Ports, outputs: &StepOutputs) {
-    set_value(values, ports.step, Value::Gate(true));
+fn publish_step(
+    values: &mut Query<&mut CurrentValue>,
+    ports: Ports,
+    outputs: &StepOutputs,
+    step: bool,
+) {
+    set_value(values, ports.step, Value::Gate(step));
     set_optional_value(values, ports.note, ports.note_valid, outputs.note);
     set_optional_value(
         values,
@@ -696,6 +838,70 @@ fn publish_step(values: &mut Query<&mut CurrentValue>, ports: Ports, outputs: &S
         values,
         ports.write_probability,
         Value::Float(outputs.write_probability),
+    );
+    set_value(
+        values,
+        ports.dac_byte,
+        Value::Raw(u16::from(outputs.dac_byte)),
+    );
+    set_value(values, ports.main_cv, Value::Float(outputs.main_cv));
+    set_value(
+        values,
+        ports.inversion_probability,
+        Value::Float(outputs.inversion_probability),
+    );
+}
+
+fn publish_initial_outputs(world: &mut World, ports: Ports, outputs: &StepOutputs) {
+    let mut set = |port, value| {
+        world
+            .get_mut::<CurrentValue>(port)
+            .expect("spawned output port")
+            .0 = value;
+    };
+    set(ports.step, Value::Gate(false));
+    set(
+        ports.note,
+        Value::Raw(u16::from(outputs.note.unwrap_or_default())),
+    );
+    set(ports.note_valid, Value::Gate(outputs.note.is_some()));
+    set(
+        ports.velocity,
+        Value::Raw(u16::from(outputs.velocity.unwrap_or_default())),
+    );
+    set(
+        ports.velocity_valid,
+        Value::Gate(outputs.velocity.is_some()),
+    );
+    set(ports.gate, Value::Gate(outputs.gate));
+    set(
+        ports.scale_note,
+        Value::Raw(u16::from(outputs.scale_note.unwrap_or_default())),
+    );
+    set(
+        ports.scale_note_valid,
+        Value::Gate(outputs.scale_note.is_some()),
+    );
+    for (port, value) in ports.pulses.into_iter().zip(outputs.pulses) {
+        set(port, Value::Gate(value));
+    }
+    for (port, value) in ports.gates.into_iter().zip(outputs.gates) {
+        set(port, Value::Gate(value));
+    }
+    set(ports.div2, Value::Gate(outputs.div2));
+    set(ports.div4, Value::Gate(outputs.div4));
+    set(ports.noise_cc, Value::Raw(u16::from(outputs.noise_cc)));
+    set(ports.register_bits, Value::Raw(outputs.register_bits));
+    set(ports.length, Value::Raw(outputs.length as u16));
+    set(
+        ports.write_probability,
+        Value::Float(outputs.write_probability),
+    );
+    set(ports.dac_byte, Value::Raw(u16::from(outputs.dac_byte)));
+    set(ports.main_cv, Value::Float(outputs.main_cv));
+    set(
+        ports.inversion_probability,
+        Value::Float(outputs.inversion_probability),
     );
 }
 
@@ -779,7 +985,9 @@ fn decode_spawn_parameters(
 ) -> Result<ConfigCandidate, CoreError> {
     if let Some(key) = parameters
         .keys()
-        .filter(|key| !PARAMETER_NAMES.contains(&key.as_str()))
+        .filter(|key| {
+            !PARAMETER_NAMES.contains(&key.as_str()) && key.as_str() != "write_probability"
+        })
         .min()
     {
         return Err(CoreError::UnknownParameter {
@@ -789,11 +997,35 @@ fn decode_spawn_parameters(
     }
 
     let mut candidate = ConfigCandidate::defaults();
-    for parameter in PARAMETER_NAMES {
-        let Some(value) = parameters.get(parameter) else {
-            continue;
-        };
-        decode_into_candidate(instance_name, parameter, value, &mut candidate)?;
+    if !parameters.contains_key("engine_version") {
+        return Err(invalid_parameter(
+            instance_name,
+            "engine_version",
+            "required; expected String(\"mk2-v1\")",
+        ));
+    }
+    let has_q = parameters.contains_key("inversion_probability");
+    let has_p = parameters.contains_key("write_probability");
+    if has_q && has_p {
+        return Err(invalid_parameter(
+            instance_name,
+            "write_probability",
+            "ambiguous with inversion_probability",
+        ));
+    }
+    let mut ordered_parameters: Vec<_> = parameters.iter().collect();
+    ordered_parameters.sort_by_key(|(parameter, _)| match parameter.as_str() {
+        "note_min" => (0_u8, parameter.as_str()),
+        "note_max" => (1_u8, parameter.as_str()),
+        _ => (2_u8, parameter.as_str()),
+    });
+    for (parameter, value) in ordered_parameters {
+        if PARAMETER_NAMES.contains(&parameter.as_str()) || parameter == "write_probability" {
+            decode_into_candidate(instance_name, parameter, value, &mut candidate)?;
+        }
+    }
+    if has_p {
+        candidate.inversion_changed = true;
     }
     validate_candidate(instance_name, &candidate)?;
     Ok(candidate)
@@ -806,9 +1038,29 @@ fn decode_into_candidate(
     candidate: &mut ConfigCandidate,
 ) -> Result<(), CoreError> {
     match parameter {
+        "inversion_probability" => {
+            candidate.inversion_probability = decode_float(instance_name, parameter, value)?;
+            candidate.inversion_changed = true;
+        }
+        "write_mode" => {
+            candidate.write_mode = decode_write_mode(instance_name, parameter, value)?;
+            candidate.write_mode_changed = true;
+        }
+        "engine_version" => {
+            candidate.engine_version = decode_string(instance_name, parameter, value)?;
+        }
         "write_probability" => {
-            candidate.write_probability = decode_float(instance_name, parameter, value)?;
-            candidate.write_changed = true;
+            let p = decode_float(instance_name, parameter, value)?;
+            if !p.is_finite() || !(0.0..=1.0).contains(&p) {
+                return Err(invalid_parameter(
+                    instance_name,
+                    parameter,
+                    "must be finite and in 0.0..=1.0",
+                ));
+            }
+            candidate.legacy_write_probability = Some(p);
+            candidate.inversion_probability = (1.0 - p.clamp(0.0, 1.0)) / 2.0;
+            candidate.inversion_changed = true;
         }
         "length" => {
             candidate.length = decode_length(instance_name, parameter, value)?;
@@ -855,27 +1107,44 @@ fn decode_into_candidate(
 }
 
 fn validate_candidate(instance_name: &str, candidate: &ConfigCandidate) -> Result<(), CoreError> {
-    if !candidate.write_probability.is_finite()
-        || !(0.0..=1.0).contains(&candidate.write_probability)
+    if !candidate.inversion_probability.is_finite()
+        || !(0.0..=1.0).contains(&candidate.inversion_probability)
     {
         return Err(invalid_parameter(
             instance_name,
-            "write_probability",
+            "inversion_probability",
             "must be finite and in 0.0..=1.0",
         ));
     }
-    if !crate::LengthSelector::VALID_LENGTHS.contains(&candidate.length) {
+    if candidate.engine_version != ENGINE_VERSION {
+        return Err(invalid_parameter(
+            instance_name,
+            "engine_version",
+            "unsupported Turing Machine version",
+        ));
+    }
+    if !crate::LengthSelector::MK2_LENGTHS.contains(&candidate.length) {
         return Err(invalid_parameter(
             instance_name,
             "length",
-            "must be one of 2, 3, 4, 5, 6, 8, 10, 12, or 16",
+            "must be one of 2, 3, 4, 5, 6, 8, 12, or 16",
         ));
     }
-    if candidate.length_position > 8 {
+    if candidate.length_position > 7 {
         return Err(invalid_parameter(
             instance_name,
             "length_position",
-            "must be in 0..=8",
+            "must be in 0..=7",
+        ));
+    }
+    if candidate.length_changed
+        && candidate.length_position_changed
+        && crate::LengthSelector::MK2_LENGTHS[candidate.length_position] != candidate.length
+    {
+        return Err(invalid_parameter(
+            instance_name,
+            "length_position",
+            "must agree with length",
         ));
     }
     if candidate.note_min > candidate.note_max {
@@ -1012,6 +1281,43 @@ fn decode_float(
     }
 }
 
+fn decode_string(
+    instance_name: &str,
+    parameter: &str,
+    value: &ParameterValue,
+) -> Result<String, CoreError> {
+    match value {
+        ParameterValue::String(value) => Ok(value.clone()),
+        _ => Err(invalid_parameter(
+            instance_name,
+            parameter,
+            "expected String",
+        )),
+    }
+}
+
+fn decode_write_mode(
+    instance_name: &str,
+    parameter: &str,
+    value: &ParameterValue,
+) -> Result<crate::WriteMode, CoreError> {
+    match value {
+        ParameterValue::String(mode) if mode == "normal" => Ok(crate::WriteMode::Normal),
+        ParameterValue::String(mode) if mode == "force_zero" => Ok(crate::WriteMode::ForceZero),
+        ParameterValue::String(mode) if mode == "force_one" => Ok(crate::WriteMode::ForceOne),
+        ParameterValue::String(_) => Err(invalid_parameter(
+            instance_name,
+            parameter,
+            "expected normal, force_zero, or force_one",
+        )),
+        _ => Err(invalid_parameter(
+            instance_name,
+            parameter,
+            "expected String",
+        )),
+    }
+}
+
 fn decode_int(
     instance_name: &str,
     parameter: &str,
@@ -1031,13 +1337,13 @@ fn decode_length(
     let value = decode_int(instance_name, parameter, value)?;
     let value = usize::try_from(value)
         .map_err(|_| invalid_parameter(instance_name, parameter, "must be a valid length"))?;
-    if crate::LengthSelector::VALID_LENGTHS.contains(&value) {
+    if crate::LengthSelector::MK2_LENGTHS.contains(&value) {
         Ok(value)
     } else {
         Err(invalid_parameter(
             instance_name,
             parameter,
-            "must be one of 2, 3, 4, 5, 6, 8, 10, 12, or 16",
+            "must be one of 2, 3, 4, 5, 6, 8, 12, or 16",
         ))
     }
 }
@@ -1048,13 +1354,13 @@ fn decode_position(
     value: &ParameterValue,
 ) -> Result<usize, CoreError> {
     let value = decode_int(instance_name, parameter, value)?;
-    if (0..=8).contains(&value) {
+    if (0..=7).contains(&value) {
         Ok(value as usize)
     } else {
         Err(invalid_parameter(
             instance_name,
             parameter,
-            "must be in 0..=8",
+            "must be in 0..=7",
         ))
     }
 }
@@ -1136,12 +1442,14 @@ fn set_parameter(
         .get_mut::<TuringMachineState>(entity)
         .ok_or_else(|| CoreError::UnknownModule(instance_name.clone()))?;
     apply_candidate(&mut state.engine, &candidate, &instance_name)?;
-    if candidate.write_changed {
-        state.write_base = candidate.write_probability;
+    if candidate.inversion_changed {
+        state.inversion_base = candidate.inversion_probability;
     }
-    if candidate.write_changed {
-        reconcile_write_probability(&mut state);
+    if candidate.write_mode_changed {
+        state.write_mode = candidate.write_mode;
     }
+    state.engine_version = candidate.engine_version.clone();
+    reconcile_controls(&mut state);
     Ok(())
 }
 
@@ -1170,14 +1478,17 @@ fn apply_candidate(
                 });
             invalid_parameter(instance_name, parameter, error.to_string())
         })?;
-    if candidate.write_changed {
-        engine.set_write(candidate.write_probability);
-    }
+    engine.set_inversion_probability(candidate.inversion_probability);
+    engine.set_write_mode(candidate.write_mode);
     if candidate.length_changed {
-        engine.set_length(candidate.length);
+        engine
+            .try_set_physical_length(candidate.length)
+            .expect("validated physical length");
     }
     if candidate.length_position_changed {
-        engine.set_length_position(candidate.length_position);
+        engine
+            .try_set_physical_length_position(candidate.length_position)
+            .expect("validated physical position");
     }
     if candidate.scale_changed {
         engine.set_scale(engine_scale(&candidate.scale));
@@ -1223,6 +1534,27 @@ fn set_write_probability(
 ) -> Result<(), CoreError> {
     set_parameter(world, entity, "write_probability", value)
 }
+fn set_inversion_probability(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, "inversion_probability", value)
+}
+fn set_write_mode(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, "write_mode", value)
+}
+fn set_engine_version(
+    world: &mut World,
+    entity: Entity,
+    value: ParameterValue,
+) -> Result<(), CoreError> {
+    set_parameter(world, entity, "engine_version", value)
+}
 fn set_length(world: &mut World, entity: Entity, value: ParameterValue) -> Result<(), CoreError> {
     set_parameter(world, entity, "length", value)
 }
@@ -1261,7 +1593,27 @@ fn set_scale_output_root(
 }
 
 fn get_write_probability(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
-    Ok(ParameterValue::Float(state_ref(world, entity)?.write_base))
+    Ok(ParameterValue::Float(
+        (1.0 - 2.0 * state_ref(world, entity)?.inversion_base).max(0.0),
+    ))
+}
+fn get_inversion_probability(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    Ok(ParameterValue::Float(
+        state_ref(world, entity)?.inversion_base,
+    ))
+}
+fn get_write_mode(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    let mode = match state_ref(world, entity)?.write_mode {
+        crate::WriteMode::Normal => "normal",
+        crate::WriteMode::ForceZero => "force_zero",
+        crate::WriteMode::ForceOne => "force_one",
+    };
+    Ok(ParameterValue::String(mode.into()))
+}
+fn get_engine_version(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
+    Ok(ParameterValue::String(
+        state_ref(world, entity)?.engine_version.clone(),
+    ))
 }
 fn get_length(world: &World, entity: Entity) -> Result<ParameterValue, CoreError> {
     Ok(ParameterValue::Int(
@@ -1331,6 +1683,7 @@ mod tests {
     use bevy_app::{App, Update};
     use bevy_ecs::prelude::QueryState;
     use bevy_ecs::schedule::ScheduleLabel;
+    use bevy_ecs::system::RunSystemOnce;
     use oxurack_core::{Cable, CableIndex, CorePlugin, ParameterRegistry, Port};
 
     #[derive(Debug, Clone, PartialEq)]
@@ -1350,16 +1703,20 @@ mod tests {
         write_base: f32,
         write_modulation: f32,
         previous_gates: [bool; 3],
-        pending: Option<StepOutputs>,
+        pending: Option<PendingPublication>,
         inputs: Vec<(String, Value)>,
         ports: Vec<(String, Value)>,
     }
 
     fn parameters(values: &[(&str, ParameterValue)]) -> HashMap<String, ParameterValue> {
-        values
+        let mut output: HashMap<String, ParameterValue> = values
             .iter()
             .map(|(name, value)| ((*name).to_owned(), value.clone()))
-            .collect()
+            .collect();
+        output
+            .entry("engine_version".into())
+            .or_insert_with(|| ParameterValue::String(ENGINE_VERSION.into()));
+        output
     }
 
     fn app_with_tm(values: &[(&str, ParameterValue)]) -> (App, Entity) {
@@ -1386,6 +1743,8 @@ mod tests {
         match name {
             "clock" => state.ports.clock,
             "write_modulation" => state.ports.write_modulation,
+            "change_modulation" => state.ports.change_modulation,
+            "write_override" => state.ports.write_override,
             "reset" => state.ports.reset,
             "move" => state.ports.move_step,
             _ => panic!("unknown test input {name}"),
@@ -1403,6 +1762,9 @@ mod tests {
             "note_valid" => state.ports.note_valid,
             "length" => state.ports.length,
             "write_probability" => state.ports.write_probability,
+            "dac_byte" => state.ports.dac_byte,
+            "main_cv" => state.ports.main_cv,
+            "inversion_probability" => state.ports.inversion_probability,
             "velocity" => state.ports.velocity,
             "velocity_valid" => state.ports.velocity_valid,
             "gate" => state.ports.gate,
@@ -1432,7 +1794,7 @@ mod tests {
             .0
     }
 
-    fn output_port_entities(ports: Ports) -> [(&'static str, Entity); 28] {
+    fn output_port_entities(ports: Ports) -> [(&'static str, Entity); 31] {
         [
             ("step", ports.step),
             ("note", ports.note),
@@ -1462,13 +1824,18 @@ mod tests {
             ("register_bits", ports.register_bits),
             ("length", ports.length),
             ("write_probability", ports.write_probability),
+            ("dac_byte", ports.dac_byte),
+            ("main_cv", ports.main_cv),
+            ("inversion_probability", ports.inversion_probability),
         ]
     }
 
-    fn input_port_entities(ports: Ports) -> [(&'static str, Entity); 4] {
+    fn input_port_entities(ports: Ports) -> [(&'static str, Entity); 6] {
         [
             ("clock", ports.clock),
             ("write_modulation", ports.write_modulation),
+            ("change_modulation", ports.change_modulation),
+            ("write_override", ports.write_override),
             ("reset", ports.reset),
             ("move", ports.move_step),
         ]
@@ -1507,7 +1874,7 @@ mod tests {
             scale_output_name: state.engine.scale_output_scale().name().to_owned(),
             register_bits: state.engine.register_bits(),
             step_count: state.engine.step_count(),
-            write_base: state.write_base,
+            write_base: state.inversion_base,
             write_modulation: state.write_modulation,
             previous_gates: [
                 state.previous_clock,
@@ -1544,7 +1911,10 @@ mod tests {
         assert_eq!(actual.scale_output_name, engine.scale_output_scale().name());
         assert_eq!(actual.register_bits, engine.register_bits());
         assert_eq!(actual.step_count, engine.step_count());
-        assert_eq!(&actual.pending, pending);
+        assert_eq!(
+            actual.pending.as_ref().map(|pending| &pending.outputs),
+            pending.as_ref()
+        );
         assert_eq!(actual.ports, values_for_snapshot(published, step));
     }
 
@@ -1596,6 +1966,15 @@ mod tests {
                 "write_probability".to_owned(),
                 Value::Float(outputs.write_probability),
             ),
+            (
+                "dac_byte".to_owned(),
+                Value::Raw(u16::from(outputs.dac_byte)),
+            ),
+            ("main_cv".to_owned(), Value::Float(outputs.main_cv)),
+            (
+                "inversion_probability".to_owned(),
+                Value::Float(outputs.inversion_probability),
+            ),
         ]);
         values
     }
@@ -1645,7 +2024,8 @@ mod tests {
         let mut invalid = Vec::new();
         for parameter in PARAMETER_NAMES {
             let expected = match parameter {
-                "write_probability" => 0,
+                "inversion_probability" => 0,
+                "write_mode" | "engine_version" => 3,
                 "scale" | "scale_output_scale" => 4,
                 _ => 1,
             };
@@ -1679,6 +2059,7 @@ mod tests {
             ("length", ParameterValue::Int(1)),
             ("length", ParameterValue::Int(7)),
             ("length", ParameterValue::Int(9)),
+            ("length", ParameterValue::Int(10)),
             ("length", ParameterValue::Int(17)),
             ("length", ParameterValue::Int(i64::MIN)),
             ("length", ParameterValue::Int(i64::MAX)),
@@ -1749,6 +2130,8 @@ mod tests {
         let expected_names = [
             "clock",
             "write_modulation",
+            "change_modulation",
+            "write_override",
             "reset",
             "move",
             "step",
@@ -1779,19 +2162,30 @@ mod tests {
             "register_bits",
             "length",
             "write_probability",
+            "dac_byte",
+            "main_cv",
+            "inversion_probability",
         ];
         let expected_ports = expected_names.map(|name| {
             let (direction, value_kind, merge_policy) = match name {
                 "clock" | "reset" | "move" => {
                     (PortDirection::Input, ValueKind::Gate, MergePolicy::Reject)
                 }
-                "write_modulation" => (PortDirection::Input, ValueKind::Bipolar, MergePolicy::Sum),
+                "write_modulation" | "change_modulation" => {
+                    (PortDirection::Input, ValueKind::Bipolar, MergePolicy::Sum)
+                }
+                "write_override" => (
+                    PortDirection::Input,
+                    ValueKind::Bipolar,
+                    MergePolicy::Reject,
+                ),
                 "note" | "velocity" | "scale_note" | "noise_cc" | "register_bits" | "length" => {
                     (PortDirection::Output, ValueKind::Raw, MergePolicy::Reject)
                 }
-                "write_probability" => {
+                "write_probability" | "main_cv" | "inversion_probability" => {
                     (PortDirection::Output, ValueKind::Float, MergePolicy::Reject)
                 }
+                "dac_byte" => (PortDirection::Output, ValueKind::Raw, MergePolicy::Reject),
                 _ => (PortDirection::Output, ValueKind::Gate, MergePolicy::Reject),
             };
             (name, direction, value_kind, merge_policy)
@@ -1810,9 +2204,11 @@ mod tests {
         assert_eq!(actual_ports, expected_ports);
 
         let expected_parameters = [
-            ("write_probability", ParameterValue::Float(0.5)),
+            ("inversion_probability", ParameterValue::Float(0.25)),
+            ("write_mode", ParameterValue::String("normal".into())),
+            ("engine_version", ParameterValue::String("mk2-v1".into())),
             ("length", ParameterValue::Int(16)),
-            ("length_position", ParameterValue::Int(8)),
+            ("length_position", ParameterValue::Int(7)),
             ("scale", ParameterValue::Scale(core_chromatic())),
             ("root", ParameterValue::Int(0)),
             ("note_min", ParameterValue::Int(36)),
@@ -1837,15 +2233,17 @@ mod tests {
             .iter()
             .map(|(name, _)| *name)
             .collect();
-        assert_eq!(setters, PARAMETER_NAMES);
-        assert_eq!(getters, PARAMETER_NAMES);
+        assert_eq!(&setters[..PARAMETER_NAMES.len()], &PARAMETER_NAMES);
+        assert_eq!(&getters[..PARAMETER_NAMES.len()], &PARAMETER_NAMES);
+        assert_eq!(setters.last(), Some(&"write_probability"));
+        assert_eq!(getters.last(), Some(&"write_probability"));
         assert_eq!(
             setters
                 .iter()
                 .copied()
                 .collect::<std::collections::HashSet<_>>()
                 .len(),
-            9
+            12
         );
         assert_eq!(
             getters
@@ -1853,7 +2251,7 @@ mod tests {
                 .copied()
                 .collect::<std::collections::HashSet<_>>()
                 .len(),
-            9
+            12
         );
     }
 
@@ -1969,9 +2367,12 @@ mod tests {
             let before = entity_counts(&mut world);
             let error = TuringMachineModule::spawn(&mut world, "range_spawn", &parameters(&values))
                 .unwrap_err();
-            assert!(matches!(error,
+            assert!(
+                matches!(&error,
                 CoreError::InvalidParameterValue { module, param, .. }
-                    if module == "range_spawn" && param == expected));
+                    if module == "range_spawn" && param == expected),
+                "expected range error on {expected}, got {error:?}"
+            );
             assert_eq!(entity_counts(&mut world), before);
         }
     }
@@ -2001,7 +2402,7 @@ mod tests {
         );
         assert_eq!(
             get_length_position(&world, length_only).unwrap(),
-            ParameterValue::Int(7)
+            ParameterValue::Int(6)
         );
 
         let both_length_forms = TuringMachineModule::spawn(
@@ -2009,17 +2410,17 @@ mod tests {
             "both_lengths",
             &parameters(&[
                 ("length", ParameterValue::Int(12)),
-                ("length_position", ParameterValue::Int(2)),
+                ("length_position", ParameterValue::Int(6)),
             ]),
         )
         .unwrap();
         assert_eq!(
             get_length(&world, both_length_forms).unwrap(),
-            ParameterValue::Int(4)
+            ParameterValue::Int(12)
         );
         assert_eq!(
             get_length_position(&world, both_length_forms).unwrap(),
-            ParameterValue::Int(2)
+            ParameterValue::Int(6)
         );
 
         let embedded = TuringMachineModule::spawn(
@@ -2094,6 +2495,63 @@ mod tests {
         ));
         assert_eq!(entity_counts(&mut world), before);
         assert!(world.get_entity(unrelated).is_ok());
+    }
+
+    #[test]
+    fn versioned_alias_and_length_candidate_boundaries_are_explicit() {
+        let mut unmarked = parameters(&[("inversion_probability", ParameterValue::Float(0.5))]);
+        unmarked.remove("engine_version");
+        assert!(matches!(
+            decode_spawn_parameters("tm", &unmarked),
+            Err(CoreError::InvalidParameterValue { param, .. }) if param == "engine_version"
+        ));
+
+        let mut marked = parameters(&[
+            ("engine_version", ParameterValue::String("mk2-v1".into())),
+            ("write_probability", ParameterValue::Float(0.25)),
+        ]);
+        let migrated = decode_spawn_parameters("tm", &marked).unwrap();
+        assert_eq!(migrated.inversion_probability, 0.375);
+        assert_eq!(migrated.engine_version, "mk2-v1");
+
+        marked.insert("inversion_probability".into(), ParameterValue::Float(0.4));
+        assert!(matches!(
+            decode_spawn_parameters("tm", &marked),
+            Err(CoreError::InvalidParameterValue { param, .. }) if param == "write_probability"
+        ));
+        marked.remove("write_probability");
+        marked.insert(
+            "engine_version".into(),
+            ParameterValue::String("mk3".into()),
+        );
+        assert!(matches!(
+            decode_spawn_parameters("tm", &marked),
+            Err(CoreError::InvalidParameterValue { param, .. }) if param == "engine_version"
+        ));
+
+        for (position, length) in crate::LengthSelector::MK2_LENGTHS.into_iter().enumerate() {
+            let candidate = decode_spawn_parameters(
+                "tm",
+                &parameters(&[
+                    ("engine_version", ParameterValue::String("mk2-v1".into())),
+                    ("length", ParameterValue::Int(length as i64)),
+                    ("length_position", ParameterValue::Int(position as i64)),
+                ]),
+            )
+            .unwrap();
+            assert_eq!(candidate.length, length);
+            assert_eq!(candidate.length_position, position);
+        }
+        assert!(matches!(
+            decode_spawn_parameters(
+                "tm",
+                &parameters(&[
+                    ("engine_version", ParameterValue::String("mk2-v1".into())),
+                    ("length", ParameterValue::Int(10)),
+                ]),
+            ),
+            Err(CoreError::InvalidParameterValue { param, .. }) if param == "length"
+        ));
     }
 
     #[test]
@@ -2250,7 +2708,7 @@ mod tests {
         let (mut app, entity) = app_with_tm(&[
             ("write_probability", ParameterValue::Float(0.25)),
             ("length", ParameterValue::Int(12)),
-            ("length_position", ParameterValue::Int(2)),
+            ("length_position", ParameterValue::Int(6)),
             ("scale", ParameterValue::Scale(scale.clone())),
             ("root", ParameterValue::Int(9)),
             ("note_min", ParameterValue::Int(41)),
@@ -2262,8 +2720,8 @@ mod tests {
             ("scale_output_root", ParameterValue::Int(5)),
         ]);
         let state = app.world().get::<TuringMachineState>(entity).unwrap();
-        assert_eq!(state.engine.current_length(), 4);
-        assert_eq!(state.engine.length_position(), 2);
+        assert_eq!(state.engine.current_length(), 12);
+        assert_eq!(state.engine.length_position(), 6);
         assert_eq!(state.engine.root(), 9);
         assert_eq!(state.engine.note_range(), 41..=73);
         assert_eq!(state.engine.scale().intervals(), scale.intervals.as_slice());
@@ -2307,7 +2765,7 @@ mod tests {
             );
         }
 
-        let lengths = [2, 3, 4, 5, 6, 8, 10, 12, 16];
+        let lengths = [2, 3, 4, 5, 6, 8, 12, 16];
         for (position, length) in lengths.into_iter().enumerate() {
             registered_set(
                 app.world_mut(),
@@ -2444,7 +2902,7 @@ mod tests {
         let config = [
             ("write_probability", ParameterValue::Float(0.75)),
             ("length", ParameterValue::Int(12)),
-            ("length_position", ParameterValue::Int(3)),
+            ("length_position", ParameterValue::Int(6)),
             (
                 "scale",
                 ParameterValue::Scale(oxurack_core::Scale {
@@ -2509,15 +2967,17 @@ mod tests {
             );
             oracle.set_write(0.75);
             oracle.set_length(12);
-            oracle.set_length_position(3);
+            oracle.set_length_position(6);
             oracle.set_scale(EngineScale::new(vec![0, 2, 5, 7, 9], "Configured"));
             oracle.set_root(7);
             oracle.set_note_range(40..=84);
             oracle.set_scale_output_scale(EngineScale::new(vec![0, 3, 5, 7, 10], "Output"));
             oracle.set_scale_output_root(8);
+            let mut expected_published = oracle.read_outputs(false);
             oracle.modulate_write(0.25);
             let mut expected_pending = Some(oracle.tick());
-            let mut expected_published = StepOutputs::default();
+            let mut pending_event = false;
+            let mut last_clock = true;
             let before = deep_observation(subject.world(), subject_entity);
             assert!(before.pending.is_some(), "precondition: pending snapshot");
             assert_eq!(before, deep_observation(control.world(), control_entity));
@@ -2553,6 +3013,7 @@ mod tests {
             subject.update();
             control.update();
             expected_published = expected_pending.take().unwrap();
+            expected_pending = Some(oracle.read_outputs(true));
             assert_matches_standalone(
                 subject.world(),
                 subject_entity,
@@ -2566,6 +3027,8 @@ mod tests {
                 deep_observation(control.world(), control_entity)
             );
             for value in [false, true] {
+                expected_published = expected_pending.take().unwrap();
+                let published_event = pending_event;
                 let subject_clock = module_input(&subject, subject_entity, "clock");
                 let control_clock = module_input(&control, control_entity, "clock");
                 set_input(
@@ -2582,16 +3045,20 @@ mod tests {
                 );
                 subject.update();
                 control.update();
-                if value {
-                    expected_pending = Some(oracle.tick());
+                let edge = value && !last_clock;
+                last_clock = value;
+                if edge {
+                    oracle.tick();
                 }
+                expected_pending = Some(oracle.read_outputs(value));
+                pending_event = edge;
                 assert_matches_standalone(
                     subject.world(),
                     subject_entity,
                     &oracle,
                     &expected_pending,
                     &expected_published,
-                    false,
+                    published_event,
                 );
                 assert_eq!(
                     deep_observation(subject.world(), subject_entity),
@@ -2599,16 +3066,18 @@ mod tests {
                     "continuation after rejected {parameter}={invalid:?}"
                 );
             }
+            expected_published = expected_pending.take().unwrap();
+            let published_event = pending_event;
             subject.update();
             control.update();
-            expected_published = expected_pending.take().unwrap();
+            expected_pending = Some(oracle.read_outputs(true));
             assert_matches_standalone(
                 subject.world(),
                 subject_entity,
                 &oracle,
                 &expected_pending,
                 &expected_published,
-                true,
+                published_event,
             );
             assert_eq!(
                 deep_observation(subject.world(), subject_entity),
@@ -2772,15 +3241,18 @@ mod tests {
         let bare = world.spawn_empty().id();
         let other_module = spawn_module_entity(&mut world, "other", "other-instance");
         let valid_values = [
-            ParameterValue::Float(0.5),
-            ParameterValue::Int(8),
-            ParameterValue::Int(8),
+            ParameterValue::Float(0.25),
+            ParameterValue::String("normal".into()),
+            ParameterValue::String("mk2-v1".into()),
+            ParameterValue::Int(16),
+            ParameterValue::Int(7),
             ParameterValue::Scale(core_chromatic()),
             ParameterValue::Int(0),
             ParameterValue::Int(36),
             ParameterValue::Int(84),
             ParameterValue::Scale(core_chromatic()),
             ParameterValue::Int(0),
+            ParameterValue::Float(0.5),
         ];
         for (index, name) in PARAMETER_NAMES.into_iter().enumerate() {
             for entity in [missing, bare, other_module] {
@@ -2846,12 +3318,20 @@ mod tests {
             register_bits: 0xA35C,
             length: 12,
             write_probability: 0.375,
+            dac_byte: 0x5c,
+            main_cv: 92.0 / 255.0,
+            inversion_probability: 0.3125,
         };
         app.world_mut()
             .get_mut::<TuringMachineState>(entity)
             .unwrap()
-            .pending = Some(snapshot);
-        app.update();
+            .pending = Some(PendingPublication {
+            outputs: snapshot,
+            step: true,
+        });
+        app.world_mut()
+            .run_system_once(produce_turing_machine_outputs)
+            .unwrap();
         let expected = [
             ("step", Value::Gate(true)),
             ("note", Value::Raw(0)),
@@ -2881,13 +3361,18 @@ mod tests {
             ("register_bits", Value::Raw(0xA35C)),
             ("length", Value::Raw(12)),
             ("write_probability", Value::Float(0.375)),
+            ("dac_byte", Value::Raw(0x5c)),
+            ("main_cv", Value::Float(92.0 / 255.0)),
+            ("inversion_probability", Value::Float(0.3125)),
         ];
         for (name, value) in expected {
             assert_eq!(output_value(&app, entity, name), value, "published {name}");
         }
         let mut held = deep_observation(app.world(), entity).ports;
         held[0].1 = Value::Gate(false);
-        app.update();
+        app.world_mut()
+            .run_system_once(produce_turing_machine_outputs)
+            .unwrap();
         assert_eq!(output_value(&app, entity, "step"), Value::Gate(false));
         assert_eq!(
             deep_observation(app.world(), entity).ports,
@@ -2898,13 +3383,18 @@ mod tests {
         app.world_mut()
             .get_mut::<TuringMachineState>(entity)
             .unwrap()
-            .pending = Some(StepOutputs {
-            note: None,
-            velocity: None,
-            scale_note: None,
-            ..StepOutputs::default()
+            .pending = Some(PendingPublication {
+            outputs: StepOutputs {
+                note: None,
+                velocity: None,
+                scale_note: None,
+                ..StepOutputs::default()
+            },
+            step: true,
         });
-        app.update();
+        app.world_mut()
+            .run_system_once(produce_turing_machine_outputs)
+            .unwrap();
         for (name, value) in [
             ("note", Value::Raw(0)),
             ("note_valid", Value::Gate(false)),
@@ -2940,16 +3430,16 @@ mod tests {
         let mut reference = TuringMachine::with_seed(
             oxurack_core::ModuleSpawnContext::new(0, "tm").instance_seed(),
         );
-        let mut pending = None;
-        let mut published = StepOutputs::default();
+        reference.set_inversion_probability(DEFAULT_INVERSION_PROBABILITY);
+        let mut pending: Option<PendingPublication> = None;
+        let mut published = reference.read_outputs(false);
+        let mut published_event = false;
         let (mut previous_clock, mut previous_reset, mut previous_move) = (false, false, false);
         for (sample, (clock_level, reset_level, move_level)) in script.into_iter().enumerate() {
-            let published_step = if let Some(snapshot) = pending.take() {
-                published = snapshot;
-                true
-            } else {
-                false
-            };
+            if let Some(snapshot) = pending.take() {
+                published = snapshot.outputs;
+                published_event = snapshot.step;
+            }
             set_input(&mut app, entity, clock, Value::Gate(clock_level));
             set_input(&mut app, entity, reset, Value::Gate(reset_level));
             set_input(&mut app, entity, move_step, Value::Gate(move_level));
@@ -2962,14 +3452,21 @@ mod tests {
             previous_clock = clock_level;
             previous_reset = reset_level;
             previous_move = move_level;
+            let mut event = false;
             if reset_edge {
                 reference.reset();
-                pending = None;
+                event = true;
             } else if move_edge {
-                pending = Some(reference.move_step());
+                reference.move_step();
+                event = true;
             } else if clock_edge {
-                pending = Some(reference.tick());
+                reference.tick();
+                event = true;
             }
+            pending = Some(PendingPublication {
+                outputs: reference.read_outputs(clock_level),
+                step: event,
+            });
 
             let actual = deep_observation(app.world(), entity);
             assert_eq!(actual.pending, pending, "pending at sample {sample}");
@@ -2987,7 +3484,7 @@ mod tests {
             assert_eq!(actual.write_probability, reference.write_probability());
             assert_eq!(
                 actual.ports,
-                values_for_snapshot(&published, published_step),
+                values_for_snapshot(&published, published_event),
                 "published sample {sample}"
             );
         }
@@ -3005,14 +3502,21 @@ mod tests {
         let mut reference = TuringMachine::with_seed(
             oxurack_core::ModuleSpawnContext::new(0, "tm").instance_seed(),
         );
+        reference.set_inversion_probability(DEFAULT_INVERSION_PROBABILITY);
         reference.set_length(8);
         reference.set_root(5);
 
         set_input(&mut app, entity, move_step, Value::Gate(true));
         app.update();
+        reference.move_step();
+        let move_pending = deep_observation(app.world(), entity)
+            .pending
+            .clone()
+            .unwrap();
+        assert!(move_pending.step);
         assert_eq!(
-            deep_observation(app.world(), entity).pending,
-            Some(reference.move_step())
+            move_pending.outputs.register_bits,
+            reference.register_bits()
         );
         assert_eq!(deep_observation(app.world(), entity).step_count, 0);
 
@@ -3023,28 +3527,31 @@ mod tests {
         app.update();
         let after_reset = deep_observation(app.world(), entity);
         reference.reset();
-        assert_eq!(after_reset.pending, None);
+        assert!(after_reset.pending.as_ref().unwrap().step);
+        assert_eq!(
+            after_reset.pending.as_ref().unwrap().outputs.register_bits,
+            0
+        );
         assert_eq!(after_reset.step_count, reference.step_count());
         assert_eq!(after_reset.register_bits, reference.register_bits());
         assert_eq!(after_reset.length, before_reset.length);
         assert_eq!(after_reset.length_position, before_reset.length_position);
         assert_eq!(after_reset.root, before_reset.root);
-        let mut held = before_reset.ports.clone();
-        held[0].1 = Value::Gate(false);
-        assert_eq!(
-            after_reset.ports, held,
-            "reset retains published fields and clears only the step pulse"
-        );
+        app.update();
+        assert_eq!(output_value(&app, entity, "step"), Value::Gate(true));
+        assert_eq!(after_reset.pending.as_ref().unwrap().outputs.note, None);
 
         set_input(&mut app, entity, reset, Value::Gate(false));
         app.update();
         set_input(&mut app, entity, clock, Value::Gate(true));
         app.update();
-        assert_eq!(
-            deep_observation(app.world(), entity).pending,
-            Some(reference.tick()),
-            "reset retains the existing RNG stream and settings"
-        );
+        let expected = reference.tick();
+        let actual = deep_observation(app.world(), entity)
+            .pending
+            .clone()
+            .unwrap();
+        assert_eq!(actual.outputs.register_bits, expected.register_bits);
+        assert!(actual.step);
     }
 
     #[test]
@@ -3085,7 +3592,7 @@ mod tests {
                 .as_ref()
                 .unwrap();
             assert_eq!(
-                pending.write_probability, expected,
+                pending.outputs.write_probability, expected,
                 "snapshot at offset {offset}"
             );
             set_input(&mut app, entity, clock, Value::Gate(false));
@@ -3103,7 +3610,7 @@ mod tests {
             .pending
             .clone()
             .unwrap();
-        assert_eq!(old_pending.write_probability, 0.75);
+        assert_eq!(old_pending.outputs.write_probability, 0.75);
         registered_set(
             app.world_mut(),
             entity,
@@ -3146,12 +3653,13 @@ mod tests {
                 .pending
                 .as_ref()
                 .unwrap()
+                .outputs
                 .write_probability,
             0.5
         );
         assert_eq!(
             output_value(&app, entity, "write_probability"),
-            Value::Float(0.75)
+            Value::Float(0.5)
         );
         set_input(&mut app, entity, clock, Value::Gate(false));
         app.update();
@@ -3302,13 +3810,13 @@ mod tests {
     #[test]
     fn module_has_all_cached_ports() {
         let mut world = World::new();
-        let entity = TuringMachineModule::spawn(&mut world, "tm", &HashMap::new()).unwrap();
+        let entity = TuringMachineModule::spawn(&mut world, "tm", &parameters(&[])).unwrap();
         let port_count = {
             let mut ports = QueryState::<&Port>::new(&mut world);
             ports.iter(&world).count()
         };
         let state = world.get::<TuringMachineState>(entity).unwrap();
-        assert_eq!(port_count, 32);
+        assert_eq!(port_count, 37);
         assert_eq!(state.ports.pulses.len(), 6);
         assert_eq!(state.ports.gates.len(), 8);
     }

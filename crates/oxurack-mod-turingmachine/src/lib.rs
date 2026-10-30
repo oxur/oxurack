@@ -8,16 +8,17 @@ mod outputs;
 mod quantizer;
 #[cfg(feature = "rack")]
 mod rack;
+mod replay_rng;
 mod shift_register;
 mod write_knob;
 
 // Re-export the public API at crate root.
 pub use clock::ClockDivider;
-pub use engine::TuringMachine;
+pub use engine::{TuringMachine, WriteMode};
 #[cfg(feature = "midi-io")]
 pub use error::Error;
 pub use error::ValidationError;
-pub use length::LengthSelector;
+pub use length::{LengthSelector, MK2_LENGTHS};
 #[cfg(feature = "midi-io")]
 pub use midi_io::{MidiSender, MidiTuringMachine};
 pub use outputs::StepOutputs;

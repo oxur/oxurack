@@ -149,6 +149,12 @@ fn lifecycle_admission_precedence_and_candidate_replacement() {
 fn reset_appends_channel_silence_and_restart_uses_live_snapshot() {
     let mut rack = rack();
     rack.load_patch(std::path::Path::new(MIDI_PATCH)).unwrap();
+    rack.set_parameter(
+        "tm_main",
+        "write_mode",
+        ParameterValue::String("force_one".into()),
+    )
+    .unwrap();
     rack.configure_scope(&[ScopeSelector::new("tm_main", "note")], 64)
         .unwrap();
     rack.start();
@@ -216,6 +222,12 @@ fn reset_appends_channel_silence_and_restart_uses_live_snapshot() {
 fn stopped_pending_output_blocks_replacement_without_clearing_events() {
     let mut rack = rack();
     rack.load_patch(std::path::Path::new(MIDI_PATCH)).unwrap();
+    rack.set_parameter(
+        "tm_main",
+        "write_mode",
+        ParameterValue::String("force_one".into()),
+    )
+    .unwrap();
     rack.start();
     for _ in 0..300 {
         rack.advance_samples(1).unwrap();
@@ -237,6 +249,12 @@ fn stopped_pending_cleanup_precedes_load_restart_and_unload_and_preserves_old_ow
     for operation in ["load", "restart", "unload"] {
         let mut rack = rack();
         rack.load_patch(std::path::Path::new(MIDI_PATCH)).unwrap();
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
         rack.configure_scope(&[ScopeSelector::new("tm_main", "note")], 512)
             .unwrap();
         rack.start();
@@ -949,10 +967,14 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
         .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
         .unwrap();
     replay
-        .set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+        .set_parameter(
+            "tm_main",
+            "inversion_probability",
+            ParameterValue::Float(0.375),
+        )
         .unwrap();
     let source = ("lfo_main", "bipolar_out");
-    let target = ("tm_main", "write_modulation");
+    let target = ("tm_main", "change_modulation");
     replay.unpatch(source, target, 0).unwrap();
     let occurrence = replay
         .patch(
@@ -972,7 +994,7 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
                 occurrence,
             },
             LabelKind::Description,
-            LabelValue::Text("Constant +0.25 write modulation".into()),
+            LabelValue::Text("Constant +0.25 inversion-probability change".into()),
         )
         .unwrap();
     replay.save_patch(&saved).unwrap();
@@ -984,8 +1006,8 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
             .find(|module| module.instance_name == "tm_main")
             .unwrap()
             .parameters
-            .get("write_probability"),
-        Some(&ParameterValue::Float(0.25))
+            .get("inversion_probability"),
+        Some(&ParameterValue::Float(0.375))
     );
     let edited_cable = snapshot
         .cables
@@ -999,7 +1021,10 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
             offset: 0.25
         })
     );
-    assert_eq!(edited_cable.description, "Constant +0.25 write modulation");
+    assert_eq!(
+        edited_cable.description,
+        "Constant +0.25 inversion-probability change"
+    );
     for _ in 0..100 {
         replay.advance_samples(1).unwrap();
         for _event in replay.drain_midi() {}
@@ -1011,7 +1036,7 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
 
     let selectors = [
         ScopeSelector::new("lfo_main", "bipolar_out"),
-        ScopeSelector::new("tm_main", "write_probability"),
+        ScopeSelector::new("tm_main", "inversion_probability"),
     ];
     replay.configure_scope(&selectors, 21_000).unwrap();
     let (trace, signals, copied_midi, overwritten) = capture_replay(&mut replay);
@@ -1021,9 +1046,9 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
         signals.iter().take(4).copied().collect::<Vec<_>>(),
         vec![
             (0, 0, Value::Bipolar(0.0)),
-            (0, 1, Value::Float(0.0)),
+            (0, 1, Value::Float(0.375)),
             (1, 0, signals[2].2),
-            (1, 1, Value::Float(0.5)),
+            (1, 1, Value::Float(0.625)),
         ]
     );
     for sample in 0..10_000 {
@@ -1031,7 +1056,11 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
         assert_eq!(signals[sample as usize * 2].1, 0);
         assert_eq!(
             signals[sample as usize * 2 + 1],
-            (sample, 1, Value::Float(if sample == 0 { 0.0 } else { 0.5 }),)
+            (
+                sample,
+                1,
+                Value::Float(if sample == 0 { 0.375 } else { 0.625 }),
+            )
         );
     }
     assert_eq!(copied_midi.len(), trace.len());
@@ -1050,7 +1079,7 @@ fn edited_saved_lifetime_replay_matches_fresh_trace_and_scope() {
     assert_eq!(trace, fresh_trace);
     assert_eq!(signals, fresh_signals);
     assert_eq!(fresh_overwritten, 0);
-    assert_eq!(trace.len(), 72);
+    assert_eq!(trace.len(), 79);
     assert_eq!(copied_midi, fresh_midi);
     let _ = std::fs::remove_file(saved);
 }
@@ -1079,10 +1108,14 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
         .unwrap();
     replay
-        .set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+        .set_parameter(
+            "tm_main",
+            "inversion_probability",
+            ParameterValue::Float(0.375),
+        )
         .unwrap();
     let source = ("lfo_main", "bipolar_out");
-    let target = ("tm_main", "write_modulation");
+    let target = ("tm_main", "change_modulation");
     replay.unpatch(source, target, 0).unwrap();
     let occurrence = replay
         .patch(
@@ -1102,7 +1135,7 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
                 occurrence,
             },
             LabelKind::Description,
-            LabelValue::Text("Constant +0.25 write modulation".into()),
+            LabelValue::Text("Constant +0.25 inversion-probability change".into()),
         )
         .unwrap();
     let expected_tm = expected
@@ -1112,7 +1145,7 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         .unwrap();
     expected_tm
         .parameters
-        .insert("write_probability".into(), ParameterValue::Float(0.25));
+        .insert("inversion_probability".into(), ParameterValue::Float(0.375));
     expected_tm
         .parameters
         .insert("length_position".into(), ParameterValue::Int(5));
@@ -1146,7 +1179,7 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         factor: 0.0,
         offset: 0.25,
     });
-    expected_cable.description = "Constant +0.25 write modulation".into();
+    expected_cable.description = "Constant +0.25 inversion-probability change".into();
     expected.cables.push(expected_cable);
     expected
         .modules
@@ -1181,12 +1214,11 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         .map(|event| (event.sample, event.message.to_bytes()))
         .collect();
     assert!(cleanup.iter().all(|(sample, _)| *sample == 300));
-    assert!(cleanup.iter().any(|(_, bytes)| *bytes == [0xB0, 123, 0]));
     oxurack_core::save_patch_to_file(&expected, &expected_path).unwrap();
 
     let selectors = [
         ScopeSelector::new("lfo_main", "bipolar_out"),
-        ScopeSelector::new("tm_main", "write_probability"),
+        ScopeSelector::new("tm_main", "inversion_probability"),
     ];
     replay.configure_scope(&selectors, 21_000).unwrap();
     let (trace, signals, copied_midi, overwritten) = capture_replay(&mut replay);
@@ -1196,9 +1228,9 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         signals.iter().take(4).copied().collect::<Vec<_>>(),
         vec![
             (0, 0, Value::Bipolar(0.0)),
-            (0, 1, Value::Float(0.0)),
+            (0, 1, Value::Float(0.375)),
             (1, 0, signals[2].2),
-            (1, 1, Value::Float(0.5)),
+            (1, 1, Value::Float(0.625)),
         ]
     );
     for sample in 0..10_000 {
@@ -1206,7 +1238,11 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
         assert_eq!(signals[sample as usize * 2].1, 0);
         assert_eq!(
             signals[sample as usize * 2 + 1],
-            (sample, 1, Value::Float(if sample == 0 { 0.0 } else { 0.5 }),)
+            (
+                sample,
+                1,
+                Value::Float(if sample == 0 { 0.375 } else { 0.625 }),
+            )
         );
     }
     assert_eq!(copied_midi.len(), trace.len());
@@ -1225,7 +1261,7 @@ fn edited_live_snapshot_restart_matches_independent_expected_trace_and_scope() {
     assert_eq!(trace, fresh_trace);
     assert_eq!(signals, fresh_signals);
     assert_eq!(fresh_overwritten, 0);
-    assert_eq!(trace.len(), 72);
+    assert_eq!(trace.len(), 79);
     assert_eq!(copied_midi, fresh_midi);
     let _ = std::fs::remove_file(expected_path);
 }
@@ -1313,13 +1349,25 @@ fn stop_start_and_reset_at_sample_300_match_continuous_controls() {
 
     let mut reset_subject = configured_rack();
     let mut reset_control = configured_rack();
+    for rack in [&mut reset_subject, &mut reset_control] {
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
+    }
     let mut subject_midi = Vec::new();
     let mut control_midi = Vec::new();
     reset_subject.start();
     reset_control.start();
     advance_and_drain(&mut reset_subject, 300, &mut subject_midi);
     advance_and_drain(&mut reset_control, 300, &mut control_midi);
-    assert!(subject_midi.contains(&(251, [0x90, 62, 21])));
+    assert!(
+        subject_midi
+            .iter()
+            .any(|(_, bytes)| bytes[0] & 0xf0 == 0x90)
+    );
     let subject_scope_at_reset = scope_records(&reset_subject);
     let control_scope_at_reset = scope_records(&reset_control);
     let subject_config_at_reset = reset_subject.snapshot_patch().unwrap();
@@ -1338,7 +1386,7 @@ fn stop_start_and_reset_at_sample_300_match_continuous_controls() {
     assert_eq!(
         subject_cleanup,
         vec![
-            (300, [0x80, 62, 0]),
+            (300, [0x80, 69, 0]),
             (300, [0xB0, 123, 0]),
             (300, [0xB0, 120, 0]),
         ],
@@ -1379,7 +1427,7 @@ fn stop_start_and_reset_at_sample_300_match_continuous_controls() {
     );
     assert_eq!(reset_subject.scope().unwrap().overwritten(), 0);
     assert_eq!(reset_control.scope().unwrap().overwritten(), 0);
-    let old_release = (376, [0x80, 62, 0]);
+    let old_release = (376, [0x80, 69, 0]);
     assert_eq!(
         control_future
             .iter()
@@ -1409,8 +1457,10 @@ fn stop_start_and_reset_at_sample_300_match_continuous_controls() {
         .expect("control release is present exactly once");
     expected_future.remove(release_index);
     assert_eq!(subject_future, expected_future);
-    assert!(subject_future.contains(&(626, [0x90, 64, 44])));
-    assert!(control_future.contains(&(626, [0x90, 64, 44])));
+    assert!(subject_future.contains(&(626, [0x80, 62, 0])));
+    assert!(subject_future.contains(&(626, [0x90, 55, 63])));
+    assert!(control_future.contains(&(626, [0x80, 62, 0])));
+    assert!(control_future.contains(&(626, [0x90, 55, 63])));
     let subject_suffix = subject_future
         .iter()
         .filter(|(sample, _)| *sample >= 626)

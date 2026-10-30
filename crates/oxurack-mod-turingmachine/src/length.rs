@@ -1,14 +1,16 @@
-/// Models the 9-position rotary switch for loop length on a MIDI Turing
-/// Machine.
+/// Models the legacy 9-position software selector for loop length.
 ///
-/// The physical switch selects among nine discrete loop lengths:
-/// `[2, 3, 4, 5, 6, 8, 10, 12, 16]`, mapped to positions 0 through 8.
+/// The historical software selector retains nine discrete values, including
+/// the nonphysical legacy length 10. The canonical engine uses [`MK2_LENGTHS`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LengthSelector {
     position: usize,
 }
 
 impl LengthSelector {
+    /// Physical Mk2 lengths, in switch order. Length 10 is software-only legacy.
+    pub const MK2_LENGTHS: [usize; 8] = crate::length::MK2_LENGTHS;
+
     /// The nine valid loop lengths, indexed by rotary-switch position.
     pub const VALID_LENGTHS: [usize; 9] = [2, 3, 4, 5, 6, 8, 10, 12, 16];
 
@@ -79,6 +81,9 @@ impl LengthSelector {
         self.position
     }
 }
+
+/// Physical Mk2 loop lengths in switch order. Length 10 is software-only legacy.
+pub const MK2_LENGTHS: [usize; 8] = [2, 3, 4, 5, 6, 8, 12, 16];
 
 impl Default for LengthSelector {
     fn default() -> Self {

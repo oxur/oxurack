@@ -731,6 +731,12 @@ mod tests {
         rack.try_install::<oxurack_mod_midiout::MidiOutModule>()
             .unwrap();
         rack.load_patch(Path::new(LFO_PATCH)).unwrap();
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
         rack.set_driver_mode(crate::SimulationDriver::Manual)
             .start();
         for _ in 0..300 {

@@ -446,7 +446,7 @@ mod tests {
         rack.configure_scope(
             &[
                 ScopeSelector::new("clock_main", "pulse"),
-                ScopeSelector::new("tm_main", "write_probability"),
+                ScopeSelector::new("tm_main", "inversion_probability"),
             ],
             64,
         )

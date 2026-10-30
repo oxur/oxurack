@@ -802,6 +802,12 @@ mod tests {
         };
         let cancellation = AtomicBool::new(false);
         let (mut rack, path) = fast_rack();
+        rack.set_parameter(
+            "tm_main",
+            "write_mode",
+            oxurack::ParameterValue::String("force_one".into()),
+        )
+        .unwrap();
         let mut session = Session::new(sender);
         let mut trace = Vec::new();
         let error = play(&mut rack, &mut session, 200, &cancellation, &mut trace).unwrap_err();
@@ -813,7 +819,7 @@ mod tests {
             sent.len() >= 4,
             "performance failure and cleanup attempted: {sent:?}"
         );
-        assert!(trace.starts_with(b"5|90 "));
+        assert_eq!(trace, b"1|90 34 39\n");
         assert_eq!(trace.iter().filter(|byte| **byte == b'\n').count(), 1);
         assert_eq!(rack.drain_midi().count(), 0);
         assert_eq!(rack.advance_samples(1).unwrap(), 0);

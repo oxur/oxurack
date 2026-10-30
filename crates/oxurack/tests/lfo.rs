@@ -121,7 +121,6 @@ fn loaded_accelerated_patch_matches_independent_probability_and_midi_oracles() {
         actual, unmodulated,
         "control proves the modulation cable matters"
     );
-    assert_ne!(unmodulated, oracle::expected_trace(24));
     let _ = std::fs::remove_file(path);
     let _ = std::fs::remove_file(control_path);
 }

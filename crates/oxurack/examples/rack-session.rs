@@ -161,6 +161,11 @@ fn run_with_output(
     }
     let mut rack = install()?;
     rack.load_patch(&args.patch)?;
+    rack.set_parameter(
+        "tm_main",
+        "write_mode",
+        ParameterValue::String("force_one".into()),
+    )?;
     rack.set_driver_mode(SimulationDriver::Manual);
     let lfo = rack.module::<LfoModule>("lfo_main")?;
     let lfo_frequency = lfo.knob("frequency_hz");
@@ -168,7 +173,7 @@ fn run_with_output(
     rack.configure_scope(
         &[
             ScopeSelector::new("lfo_main", "bipolar_out"),
-            ScopeSelector::new("tm_main", "write_modulation"),
+            ScopeSelector::new("tm_main", "change_modulation"),
         ],
         4000,
     )?;
@@ -198,8 +203,8 @@ fn run_with_output(
         rack.enqueue_command(CoreCommand::LoadPatch(args.save.clone()))?,
         rack.enqueue_command(CoreCommand::SetParameter {
             module: "tm_main".into(),
-            param: "write_probability".into(),
-            value: ParameterValue::Float(0.5),
+            param: "inversion_probability".into(),
+            value: ParameterValue::Float(0.25),
         })?,
         rack.enqueue_command(CoreCommand::SetBpm(133.0))?,
         rack.enqueue_command(CoreCommand::SavePatch(args.save.clone()))?,
@@ -221,8 +226,8 @@ fn run_with_output(
             .modules
             .iter()
             .find(|m| m.instance_name == "tm_main")
-            .and_then(|m| m.parameters.get("write_probability"))
-            != Some(&ParameterValue::Float(0.5))
+            .and_then(|m| m.parameters.get("inversion_probability"))
+            != Some(&ParameterValue::Float(0.25))
     {
         return Err("final saved configuration has unexpected BPM or TM parameter".into());
     }
@@ -323,9 +328,12 @@ mod tests {
         .unwrap();
         let trace = String::from_utf8(output).unwrap();
         let status = String::from_utf8(status).unwrap();
-        assert_eq!(trace, "251|90 3E 15\n");
-        let final_cleanup = "final-cleanup: sample=300 80 3E 00\nfinal-cleanup: sample=300 B0 7B 00\nfinal-cleanup: sample=300 B0 78 00\n";
-        let reference_cleanup = "reference-cleanup: sample=300 80 3E 00\nreference-cleanup: sample=300 B0 7B 00\nreference-cleanup: sample=300 B0 78 00\n";
+        assert_eq!(
+            trace,
+            "1|90 34 39\n126|80 34 00\n126|90 3C 73\n251|80 3C 00\n251|90 45 67\n"
+        );
+        let final_cleanup = "final-cleanup: sample=300 80 45 00\nfinal-cleanup: sample=300 B0 7B 00\nfinal-cleanup: sample=300 B0 78 00\n";
+        let reference_cleanup = "reference-cleanup: sample=300 80 45 00\nreference-cleanup: sample=300 B0 7B 00\nreference-cleanup: sample=300 B0 78 00\n";
         assert!(status.contains(final_cleanup), "{status}");
         assert!(status.contains(reference_cleanup), "{status}");
         assert!(status.contains("fresh comparison=equal"));

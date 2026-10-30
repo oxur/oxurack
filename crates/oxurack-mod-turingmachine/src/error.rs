@@ -25,6 +25,18 @@ pub enum ValidationError {
     /// A shift-register tap is longer than the register.
     #[error("tap length {tap} exceeds the {max}-bit register")]
     InvalidTap { tap: usize, max: usize },
+
+    /// A canonical Mk2 length is not one of the eight physical switch values.
+    #[error("invalid Mk2 length {length}; expected one of 2, 3, 4, 5, 6, 8, 12, or 16")]
+    InvalidPhysicalLength { length: usize },
+
+    /// A canonical Mk2 selector position is outside 0..=7.
+    #[error("invalid Mk2 length position {position}; expected 0..=7")]
+    InvalidPhysicalPosition { position: usize },
+
+    /// Legacy probability modulation cannot represent the inverted-lock regime.
+    #[error("legacy write modulation is unavailable when inversion probability exceeds 0.5")]
+    LegacyModulationInInvertedRegime,
 }
 
 /// Crate-level error type.

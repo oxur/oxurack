@@ -47,4 +47,13 @@ pub struct StepOutputs {
 
     /// Currently active write probability (0.0 = fully random, 1.0 = locked).
     pub write_probability: f32,
+
+    /// Raw fixed Mk2 DAC byte (the low byte of the register).
+    pub dac_byte: u8,
+
+    /// Normalized main software readout, `dac_byte / 255.0`.
+    pub main_cv: f32,
+
+    /// Effective inversion probability for this snapshot.
+    pub inversion_probability: f32,
 }

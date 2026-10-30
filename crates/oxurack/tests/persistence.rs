@@ -70,7 +70,11 @@ fn live_configuration_saves_and_replays_in_fresh_racks() {
         .set_parameter("lfo_main", "frequency_hz", ParameterValue::Float(1.0))
         .unwrap();
     edited
-        .set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+        .set_parameter(
+            "tm_main",
+            "inversion_probability",
+            ParameterValue::Float(0.375),
+        )
         .unwrap();
     assert_eq!(edited.sample_time().completed_samples(), 200);
     edited.save_patch(&saved).unwrap();
@@ -97,7 +101,7 @@ fn live_configuration_saves_and_replays_in_fresh_racks() {
         .find(|module| module.instance_name == "tm_main")
         .unwrap()
         .parameters
-        .insert("write_probability".into(), ParameterValue::Float(0.25));
+        .insert("inversion_probability".into(), ParameterValue::Float(0.375));
     let reference_path = temp_path("reference");
     save_patch_to_file(&reference_patch, &reference_path).unwrap();
     let mut reference = rack(&reference_path);
@@ -130,8 +134,8 @@ fn live_configuration_saves_and_replays_in_fresh_racks() {
             .find(|module| module.instance_name == "tm_main")
             .unwrap()
             .parameters
-            .get("write_probability"),
-        Some(&ParameterValue::Float(0.25))
+            .get("inversion_probability"),
+        Some(&ParameterValue::Float(0.375))
     );
 
     for path in [source, saved, reference_path] {
