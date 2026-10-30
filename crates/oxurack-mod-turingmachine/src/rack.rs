@@ -2939,6 +2939,132 @@ mod tests {
     }
 
     #[test]
+    fn non_finite_simultaneous_nonzero_cv_tuple_holds_each_channel() {
+        fn assert_tuple(observed: &DeepObservation, expected_word: u16, step_count: u64) {
+            assert_eq!(observed.register_bits, expected_word);
+            assert_eq!(observed.step_count, step_count);
+            assert_eq!(observed.write_modulation, 0.5);
+            assert_eq!(observed.change_modulation, 0.5);
+            assert_eq!(observed.write_override, 0.75);
+            assert_eq!(observed.write_base, 0.25);
+            assert_eq!(observed.effective_q, 0.5);
+            assert_eq!(observed.configured_write_mode, crate::WriteMode::Normal);
+            assert_eq!(observed.effective_write_mode, crate::WriteMode::ForceOne);
+            assert_eq!(observed.engine_version, ENGINE_VERSION);
+        }
+
+        fn normalize_only_invalid_input(
+            observed: &mut DeepObservation,
+            input_name: &str,
+            invalid_cv: f32,
+            prior_cv: f32,
+        ) {
+            let raw_input = observed
+                .inputs
+                .iter_mut()
+                .find(|(name, _)| name == input_name)
+                .expect("invalid input should be observed");
+            match raw_input.1 {
+                Value::Bipolar(value) if invalid_cv.is_nan() => {
+                    assert!(value.is_nan());
+                    assert_eq!(value.to_bits(), invalid_cv.to_bits());
+                }
+                value => assert_eq!(value, Value::Bipolar(invalid_cv)),
+            }
+            raw_input.1 = Value::Bipolar(prior_cv);
+        }
+
+        let channel_priors = [
+            ("write_modulation", 0.5_f32),
+            ("change_modulation", 0.5_f32),
+            ("write_override", 0.75_f32),
+        ];
+
+        for (invalid_name, prior_cv) in channel_priors {
+            for invalid_cv in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                let config = [("inversion_probability", ParameterValue::Float(0.25))];
+                let (mut subject, subject_entity) = app_with_tm(&config);
+                let (mut control, control_entity) = app_with_tm(&config);
+                subject.update();
+                control.update();
+
+                let names = ["write_modulation", "change_modulation", "write_override"];
+                let subject_inputs = names.map(|name| module_input(&subject, subject_entity, name));
+                let control_inputs = names.map(|name| module_input(&control, control_entity, name));
+                for (app, entity, inputs) in [
+                    (&mut subject, subject_entity, subject_inputs),
+                    (&mut control, control_entity, control_inputs),
+                ] {
+                    for (index, (_, value)) in channel_priors.iter().enumerate() {
+                        set_input(app, entity, inputs[index], Value::Bipolar(*value));
+                    }
+                    app.update();
+                }
+
+                let initial = deep_observation(subject.world(), subject_entity);
+                assert_eq!(initial.register_bits, 0xe782);
+                assert_eq!(initial.step_count, 0);
+                assert_eq!(initial.write_modulation, 0.5);
+                assert_eq!(initial.change_modulation, 0.5);
+                assert_eq!(initial.write_override, 0.75);
+                assert_eq!(initial.effective_q, 0.5);
+                assert_eq!(initial.effective_write_mode, crate::WriteMode::ForceOne);
+                assert_eq!(initial.write_base, 0.25);
+                assert_eq!(initial.configured_write_mode, crate::WriteMode::Normal);
+                assert_eq!(initial.engine_version, ENGINE_VERSION);
+
+                let invalid_index = names
+                    .iter()
+                    .position(|name| *name == invalid_name)
+                    .expect("selected channel is in test input list");
+                let subject_clock = module_input(&subject, subject_entity, "clock");
+                let control_clock = module_input(&control, control_entity, "clock");
+                set_input(
+                    &mut subject,
+                    subject_entity,
+                    subject_inputs[invalid_index],
+                    Value::Bipolar(invalid_cv),
+                );
+
+                for (edge_index, clock_high) in [true, false, true].into_iter().enumerate() {
+                    set_input(
+                        &mut subject,
+                        subject_entity,
+                        subject_clock,
+                        Value::Gate(clock_high),
+                    );
+                    set_input(
+                        &mut control,
+                        control_entity,
+                        control_clock,
+                        Value::Gate(clock_high),
+                    );
+                    subject.update();
+                    control.update();
+
+                    if !clock_high {
+                        continue;
+                    }
+
+                    let (expected_word, expected_steps) = if edge_index == 0 {
+                        (0xcf05, 1)
+                    } else {
+                        (0x9e0b, 2)
+                    };
+                    let mut observed = deep_observation(subject.world(), subject_entity);
+                    assert_tuple(&observed, expected_word, expected_steps);
+                    normalize_only_invalid_input(&mut observed, invalid_name, invalid_cv, prior_cv);
+                    assert_eq!(
+                        observed,
+                        deep_observation(control.world(), control_entity),
+                        "all held/effective/configured state must match after {invalid_name}={invalid_cv:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn finite_cv_clamps_thresholds_and_configured_getters_are_explicit() {
         for (input_name, raw, expected_held, q, mode) in [
             ("write_modulation", 2.0, 1.0, 0.0, crate::WriteMode::Normal),
