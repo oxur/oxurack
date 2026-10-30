@@ -1,5 +1,29 @@
 # project01-mvp — status
 
+> Current (2026-10-29): Duncan is shepherding Arc07/02. At planning intake,
+> correction02 is committed at095494e awaiting assigned CDC review under the
+> Slice02-only two-contributor autonomous override; two corrections
+> executed of five. SO-01/SO-02 remain accepted at4e450c0; three SO rows remain
+> open. Check the [live slice record](../project01-mvp/arc07-live-interface/slice02-session-observation/slice-plan.md)
+> for subsequent review; this planning change does not accept the slice.
+> **Next: Arc07/02 acceptance → [Arc14](../project01-mvp/arc14-turing-machine-alignment/arc-plan.md)
+> → Arc07/05 → 06 → 03 → 04.** Duncan explicitly requested this insertion.
+> Arc14 owns all 18 Turing audit findings in four runnable delivery slices; it
+> must compose and reconcile affected downstream plans before05 resumes.
+> [Project v3.54](../project01-mvp/project-plan.md),
+> [Arc07 v2.8](../project01-mvp/arc07-live-interface/arc-plan.md) and
+> [directive15](../project01-mvp/cdc-directive15.md) record the change; CRC
+> receiving-context acknowledgment is pending. The current autonomous run stops
+> at its recorded closeout endpoint; this plan does not extend it into Arc14.
+> No Arc14 slice prompt or source repair is issued.
+> Arcs09–12/P-07 remain accepted; Arc07 remains open. Arc13 catalog/checkpoints,
+> Arc08 physical timing/resources/soak/final acceptance, all P-01–P-06 and the
+> eleven-module denominator retain their scope. Main integration stays Duncan's
+> action unless delegated; candidate, accepted, integrated and released remain
+> distinct. Current issued Slice02 prompts and evidence are preserved.
+
+## Prior status — 2026-10-15 (superseded snapshot)
+
 > Current (2026-10-15, framework 2.7.2): Arcs 09–12 and P-07 remain accepted.
 > Arc07/Slice01 is CRC-accepted at e582aed. CRC reviewed
 > [Slice02 correction01](../project01-mvp/arc07-live-interface/slice02-session-observation/crc-verification.md)

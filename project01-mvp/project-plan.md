@@ -3,11 +3,11 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc07 Slice02 reviewed at4e450c0; SO-01/02 accepted, three SO rows open; correction02 issued; Arc09–12 accepted; P-07 done; P-01–P-06 open |
+| status | active — Arc07/02 correction02 committed for assigned CDC review; Arc14 scheduled next, before Arc07/05; Arc09–12 and P-07 accepted; P-01–P-06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `4e450c06fe8af9813884ce05f74beb334ab6b310` follows accepted live controls `e582aed`; two Slice02 rows accepted, slice not accepted or integrated |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `095494e` includes Slice02 correction02 after accepted live controls `e582aed`; SO-01/SO-02 accepted at `4e450c0`, slice not accepted or integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Current execution override — 2026-10-29
@@ -19,12 +19,14 @@ records approval, source/ownership, active verification convention and endpoint.
 Correction02 is already committed at095494e/CC planning6f6af1f; CDC independently
 reviews next. Two SO rows retain acceptance at4e450c0; three remain open;2/5
 corrections executed. **Pause after Slice02 closure/retrospective, before Slice05**;
-new TM hardware/software audit integration awaits Duncan's next planning decision.
+the separate planning decision below schedules Arc14 afterward without extending
+this run's endpoint or assigning it the audit repairs.
 No automatic next-slice advancement, main merge/push or endpoint operation.
-The dated older current-direction/roadmap text below retains its scope/history;
-this override supersedes only workflow, current handoff and advancement endpoint.
+The current direction/roadmap below records the separate Arc14 scheduling request.
+This override governs only Slice02 workflow, current handoff and run endpoint; it
+does not authorize automatic next-arc execution.
 
-## Current direction — v3.53, 2026-10-15
+## Current direction — v3.54, 2026-10-29
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -35,20 +37,25 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/Slice01 remains CRC-accepted at e582aed. CRC reviewed
-[Slice02 correction01](arc07-live-interface/slice02-session-observation/crc-verification.md)
-at4e450c0/4209ecb: all five original regressions, mandatory native/host gates and
-real CLI/music checks pass. SO-01/SO-02 accepted; SO-03–SO-05 remain open for four
-small existing omissions. [Correction02](arc07-live-interface/slice02-session-observation/cc-prompt-iteration02.md)
-is issued for two source files: terminal error stability, enum attributes, gap
-recovery guidance and TM.25 in the existing musical test. One correction executed
-of five; Duncan relays to CC, CRC reviews next. The disclosed post-edit recovery
-of clipped required reading remains a process violation with a changed forward
-reading method; no fabricated intake or intake-only iteration. Current scope and
-2.7.2 practical roadmap are unchanged; note history05 remains held behind02 and its
-own entry gates. No source repair, slice acceptance, main integration or endpoint
-operation by CRC. [Slice plan](arc07-live-interface/slice02-session-observation/slice-plan.md)
-records readiness, exact remaining work and retained independent evidence.
+**Current work:** Duncan is shepherding Arc07/02 to acceptance under its existing
+scope. SO-01/SO-02 remain CRC-accepted at4e450c0; SO-03–SO-05 remain open in the
+[Slice02 plan](arc07-live-interface/slice02-session-observation/slice-plan.md).
+[Correction02](arc07-live-interface/slice02-session-observation/cc-prompt-iteration02.md)
+is implemented/committed at095494e and awaiting its assigned CDC review under
+the scoped override at this planning intake;
+two corrections executed of five. This updates the previous issued/not-executed
+summary, not the review verdict. Consult the slice records for subsequent review.
+No Slice02 prompt, criterion, correction history or acceptance is changed here.
+
+**Next:** Duncan explicitly inserts
+[Arc14 — Turing Machine behavioural alignment](arc14-turing-machine-alignment/arc-plan.md)
+after accepted Arc07/02 and before Arc07/05. It resolves all 18 audit findings in
+runnable repairs, with compatibility and independent circuit-derived checks
+included in the affected delivery. [Directive15](cdc-directive15.md) records the
+successor amendment for the receiving owner; acknowledgment remains pending. Arc07 stays open
+and resumes at05 after Arc14 acceptance and downstream reconciliation. This is
+planning authorization; no Arc14 slice assignment, source repair, integration
+or acceptance is claimed.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -57,13 +64,17 @@ records readiness, exact remaining work and retained independent evidence.
 | Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
 | Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
 | Current — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | Two SO rows accepted at4e450c0; two-file correction02 finishes three open rows; directive14 D1–D3/criteria unchanged |
-| Next — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | Accepted 02 APIs; directive14 codec/terminal decisions and pre-authoring checks, with investigation agreement below; keep each increment runnable |
+| Next — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Accepted Arc07/02 source; 18-ID ledger, four runnable slices, compatibility before semantic changes; CRC/CDC composition then downstream reconciliation |
+| Resume — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | After Arc14 acceptance/reconciliation by Operator priority; accepted 02 APIs and directive14 codec/terminal entry checks remain the actual technical inputs |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
 
-Arc IDs identify ownership, not blanket blockers. The approved Arc07 execution
-order remains 02 → 05 → 06 → 03 → 04; this refresh does not override directive14.
+Arc IDs identify ownership, not blanket blockers. **Was:** Arc07/02 → 05 → 06 →
+03 → 04. **Now, authorized 2026-10-29:** Arc07/02 acceptance → Arc14 → Arc07/05 →
+06 → 03 → 04. Directive15 amends directive14's immediate-successor sequencing;
+its feature designs and Arc07's internal order remain binding. Slice05's delay is
+a priority decision, not a dependency on the Turing engine. Arc13 keeps its number.
 Within that order, name the exact accepted API/result a slice consumes. Unavailable
 hardware blocks its witness, not unrelated ready software. CDC/Operator must record
 any changed sequencing or scope before affected implementation. Arc13 has no arc-plan
@@ -113,7 +124,8 @@ current binding CDC designs. Issued prompts/directives, ledger criteria, histori
 closures and approval gates are preserved. CDC owns closing retrospectives from
 this adoption forward; do not backfill old closes. A pending retrospective alone
 need not block unrelated approved advancement. Scope/architecture changes still
-return through Duncan to CDC; this refresh makes no such change.
+return through Duncan to CDC. The 2026-10-29 Operator-requested Arc14 insertion
+is recorded here and in directive15; other scope and approval gates remain intact.
 
 Version History: **v3.51 — 2026-10-15**, Duncan requested a 2.7.2 delivery-focused
 refresh. Arc07/02's actual CC return exposed stale issuance status and uncompleted
@@ -129,6 +141,14 @@ Version History: **v3.53 —2026-10-15**, independent correction01 review accept
 two Slice02 rows and issues a narrow two-file correction02 for the remaining
 existing requirements. Preserve review/intake history and runnable roadmap;
 no architecture, sequencing or release-scope amendment.
+
+Version History: **v3.54 — 2026-10-29**, Duncan requests Arc14 between Arc07/02
+and Arc07/05 after the Turing audit of inherited Arc06/10 behaviour. Add the arc's
+18-finding ownership, four runnable delivery slices and post-correction roadmap
+reconciliation. Preserve current Slice02 scope/review and all existing acceptance
+and release gates. Refresh its stale correction02 issuance summary from the child
+plan's committed-for-review state; no new row is accepted. Previous immediate
+successor05 is superseded by Arc14, then return to05.
 
 ## Historical direction — v3.50, 2026-10-15
 

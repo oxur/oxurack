@@ -116,3 +116,18 @@ Arc12 accepted at 27ca00f with four composition rows and 27 child rows done; see
 P-01/02/04/05/06 but closes none of them. Original six rows remain open; P-07 stays
 done. Directive13 records concrete residual routing. Duncan selected Arc07 live
 controls next; Slice01's 5 rows are open, no controller/transport/release acceptance.
+
+
+## Arc14 sequencing and audit ownership — 2026-10-29
+
+Duncan inserts [Arc14](arc14-turing-machine-alignment/arc-plan.md) after Arc07/02
+acceptance and before Arc07/05; [directive15](cdc-directive15.md) records the
+handoff. Its [ledger](arc14-turing-machine-alignment/ledger.md) owns all 18 Turing
+findings and six arc composition checks. This expands successor ownership from
+Arcs09–13 to09–14; P-01 still composes the original eight capability areas rather
+than counting the number of successor arc directories. Arc14 supplies affected
+P-01/02/04/05/06 evidence; those rows remain open and P-07 remains accepted at its
+original revision/contract. Prior playback is not corrected-model acceptance.
+No new project criterion or release-scope reduction is introduced. Resume05 only
+after Arc14 composition/CDC acceptance and downstream reconciliation; verify
+changed replay/musical expectations against that accepted result.

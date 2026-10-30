@@ -1,5 +1,20 @@
 # Planning worktree
 
+## Current sequencing amendment — 2026-10-29
+
+Duncan explicitly requested Arc14 after Arc07/Slice02 acceptance and before
+Arc07/Slice05. Read `project01-mvp/cdc-directive15.md` and the current project
+roadmap. Finish02 under its existing prompt/criteria; after acceptance return
+the exact source/review pointers to CDC for Arc14's first slice, rather than
+issuing05. Arc07 stays open and resumes05 after Arc14 acceptance and downstream
+reconciliation. Directive14's feature design remains binding. Receiving-context
+acknowledgment of directive15 is pending until actually recorded. At this intake
+correction02 is committed at095494e awaiting its assigned CDC review under the
+Slice02-only override below; two corrections executed of five. The child
+slice's current review/assignment record is authoritative as review proceeds.
+Older issuance counts below describe the previous planning snapshot. Arc14
+planning does not extend the current autonomous run's endpoint or role selection.
+
 ## Active Operator override — 2026-10-29
 
 For Arc07/Slice02 only, Duncan selected **Autonomous Mode / Two Contributors**
