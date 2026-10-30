@@ -474,3 +474,115 @@ Clockdiagram/phase/fresh repairs independently reproduced8e6055d; one literal
 finitealternative still loadsoldfilename, reproducedI/Oexit1 versus actualsave0.
 [Current review02](cdc-verification.md) and [one-line correction02](cc-prompt-iteration02.md)
 preserve sixacceptedrows/retention and all18/6gates.1/5executed, becomes2/5onexecution.
+
+### CC correction02 bounded reload and pre-edit readback — 2026-10-30
+
+**Authority, scope, and pins.** Read the immutable
+[correction02 prompt](cc-prompt-iteration02.md) in full (77 lines, SHA-256
+`a62ce7866f78eae569a275de9002400343842b46a8750909f94604f0a0b36e97`), issued
+from whole-Arc14 authority `e248ad5`. It pins source `8e6055d522d8f58d4b13030010a6a02d2d6e42f4`,
+planning issue `3fbe7431cba7a710dbb1d8cfa5d04b1c0b5d3be6`, and protected main
+`cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. Before edit, S was at its pinned
+source, branch `codex/oxurack-module-behavior-installation`, with no tracked or
+index changes; W was at its pinned planning issue, branch `planning`, with no
+tracked or index changes and only the pre-existing untracked protected audit
+directory. CC owns S/index and only this D ledger, D slice-plan execution notes,
+and D closing report during the interval; CDC paused W writes and live S
+inspection. The source allowlist is only root `README.md`, one `--patch` path
+argument. No code/test/fixture/manifest/lock/runtime/feature/version or T README
+change, no endpoint, push, PR, deployment, notification, or successor is
+authorized. The correction counter advances from 1/5 to 2/5 upon this execution.
+
+**Source-cited readback.** Reloaded all 143 lines of current
+[CDC review02](cdc-verification.md), the current D ledger (476 lines before this
+entry), [slice plan](slice-plan.md) (188 lines), and [closing report](closing-report.md)
+(169 lines); also reviewed current W `AGENTS.md`, the whole-Arc14 assignment and
+project-plan authority, and the retained initial/correction01 prompt contracts
+and retention notes. These sources agree that six F rows remain accepted at
+`7e9b5ba`/2026-10-30, F06/F08 are open only for this finite filename mismatch,
+and the eight-phase/clock/fresh-interactive/strict-doc/build/doctest/lint evidence
+is retained at source `8e6055d`/2026-10-30. All18 findings and all6 Arc14
+composition rows remain open; CC cannot self-accept or close them. No additional
+behavioral or quality scope is introduced, and a Markdown CLI-path correction
+does not change Rust compilation inputs, so a full phase/native/host/architecture
+rerun is not warranted by this input diff.
+
+Read the source root README rehearsal in full at lines 314–535 before editing.
+Its save and fresh launch use `/tmp/turing-machine-expanders-correction02.ron`,
+and the fresh-process instructions require fresh output paths and successful
+save diagnostics. The finite alternative at line 528 alone still used
+`/tmp/turing-machine-expanders-live.ron`; this is the only authorized mismatch.
+The actual successful saved RON exists at
+`/tmp/turing-machine-expanders-correction02.ron`; read its bytes without writing
+(126 lines, 3664 bytes, SHA-256
+`ab5160d589f9219ace76ea78b4603d27d44e82cb32d87aafa9b7fa43519a4a33`). Its
+contents match the documented seed42/mk2-v1/force_one patch and restored
+`tm_main.pulse_2_4 -> midi_main.gate` cable. The available CLI parser and
+`--help` confirm the command's `--patch`, `--samples`, `--scope-view`, and
+repeatable `--scope-port` flags. No source or save mutation has occurred.
+
+Review02's retained CDC raw comparison at
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-finite-path-k8mr_vj2/`
+records the stale path as exit1/zero rows and the same finite arguments with the
+actual saved path as exit0/nine MIDI rows, beginning `376|90 37 4F`, selected
+raw Volts 0.3/note55, sent0, overwritten0. That is independent prior evidence;
+this execution will still run the exact literal shipped command after the edit.
+Correction01's initial failing harness assertions and `File exists` collision
+remain preserved failures; they are not green evidence. The successful
+correction01 final recipe used unused correction02 output names. Current run
+must preserve any new failed/stale attempt and use the actual saved input
+read-only. Planned fresh checks are the literal bounded command, reference
+consistency, `git diff --check`, and `make lint`; no broader gate is repeated.
+
+### CC correction02 execution receipt — 2026-10-30; proposed, CDC review pending
+
+The one-line root README correction is committed at source
+`95d50851d07dd9cbcf0c2150c6dd03431db6a9ff` (`docs: align finite Turing trace
+patch path`). The finite alternative now names the same actual saved patch as the
+save and fresh-launch instructions. Only `README.md` changed, one line in/one
+line out. `git diff --check` exited0; root README path search at lines470,480,
+and528 found all three `turing-machine-expanders-correction02.ron` references and
+no remaining `turing-machine-expanders-live.ron` reference. `make lint` exited0:
+Clippy passed and format check passed. Cargo emitted the existing
+`block v0.1.6` future-incompatibility notice during both the finite command and
+lint; it did not fail either gate.
+
+Fresh literal shipped finite command, run from S at the committed source, was:
+
+```sh
+cargo run --locked -p oxurack --example turing-machine-midi -- --patch /tmp/turing-machine-expanders-correction02.ron --samples 1000 --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note
+```
+
+It exited0 against the existing saved RON read-only. Its pre/post SHA-256 was
+`ab5160d589f9219ace76ea78b4603d27d44e82cb32d87aafa9b7fa43519a4a33` (3,664
+bytes; direct `wc -l` 126). The process emitted nine nonempty MIDI rows with
+first row `376|90 37 4F`. Scope reported `completed_samples=1000`, 2,000 signal
+rows, `overwritten=0`, nine generated and `sent=0`; the selected latest values
+were raw Volts0.3 and note55. Exact argv, exit, hashes, stdout, and stderr are
+preserved under
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-correction02-finite-yf7nbt61/`
+(`receipt.json`, `stdout.txt`, `stderr.txt`; stdout SHA-256
+`625294b5108ad2e129b4bdca4e5ea95e7712420578d63faf18dcd478027f7362`, stderr
+SHA-256 `14572a6d3de772be656e15c6885082bc7cd37841f577d10f5260cec36bdec265`).
+The existing input file was neither overwritten nor deleted.
+
+CDC's independent retained stale-versus-corrected comparison remains at its
+separately listed raw path; it is not conflated with this CC run. The current
+source/date retention remains the six accepted F rows and native/host/finite
+proof at `7e9b5ba`/2026-10-30 and the clock/phase/freshinteractive/strict-doc/
+build/doctest/lint proof at `8e6055d`/2026-10-30. Correction01 failed harness
+assertions and its exit0 `Scope save failed: File exists` attempt remain preserved
+and excluded from fresh evidence. No full native/host/architecture/phase matrix
+was repeated because the sole input diff is a Markdown example path, not Rust or
+runtime input. All process output created for this execution is confined to the
+listed existing temporary receipt directory; no durable repository artifact was
+added.
+
+This is correction execution2/5. F06/F08 are proposed corrected by the narrow
+path consistency change only, subject to CDC review. The other six F-row
+dispositions, all18 findings, all6 Arc14 composition rows, listening witness,
+independent Sol/high review, main integration, Arc14 closure, and downstream
+work retain their prior authority and status. No endpoint, push, PR, deploy,
+notification, or successor action occurred. An initial commit attempt was
+blocked creating Git's linked-index lock (`Operation not permitted`); the prompt-
+authorized narrow retry committed only `README.md` with `git commit --only`.

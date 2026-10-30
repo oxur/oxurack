@@ -167,3 +167,18 @@ execution1/5; the `correction02` temp filename is only the final unique run
 label, not a second correction. The worktree remains at the one correction
 commit with exact scoped paths; final W commit and clean handback are recorded
 below after they occur.
+
+## Correction02 execution — 2026-10-30; proposed, CDC review pending
+
+CC committed the sole authorized root README finite-command path correction as
+`95d50851d07dd9cbcf0c2150c6dd03431db6a9ff`. The finite example now points at
+the same actual saved correction02 RON as the save/fresh instructions. The
+literal command exited0 with nine MIDI rows beginning `376|90 37 4F`; Scope
+reported 1,000 samples, 2,000 signals, raw Volts0.3/note55, sent0 and
+zero overwrites. The existing saved RON's SHA-256 was unchanged before/after.
+`make lint`, `git diff --check`, and the save/fresh/finite reference check passed.
+Exact command and raw receipt are recorded in `ledger.md`. The previous
+correction01 failed assertions and non-fresh file collision remain preserved and
+excluded. Correction execution is 2/5. F06/F08 are proposed corrected only;
+CDC review and all higher gates remain pending. No full phase/host/native rerun,
+endpoint, push, PR, deployment, notification, or successor occurred.

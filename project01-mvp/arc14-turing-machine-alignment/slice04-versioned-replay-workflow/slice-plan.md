@@ -186,3 +186,17 @@ independently green affectedgates, but boundedfinite alternative still namesold
 file. Version1.2 records one-line [correction02](cc-prompt-iteration02.md), explicit
 retention at7e9b5ba/8e6055d/date, freshliteralfinite/lint/diff checks. No newruntime
 scope/gate/model; count1→2of5 onlyonexecution, originalprompt/history preserved.
+
+### Correction02 execution notes — 2026-10-30
+
+CC executed the single finite `--patch` filename correction at source
+`95d50851d07dd9cbcf0c2150c6dd03431db6a9ff`; it changes only root `README.md`.
+The finite command now uses the same existing saved patch path as save/fresh
+launch. Fresh literal finite replay exited0 with nine rows beginning
+`376|90 37 4F`, raw Volts0.3/note55, sent0 and Scope overwrites0; the actual input
+RON hash was unchanged. Root README path consistency, `git diff --check`, and
+`make lint` passed. Exact argv, stream hashes, and raw capture path are in
+`ledger.md`. No full phase/native/host gate was repeated for a Markdown-only path
+argument; prior source/date proofs and earlier failed/collision attempts remain
+retained. This is correction2/5, proposed only: CDC disposition, six row statuses,
+all18 findings, and all6 composition rows remain higher-gate work.
