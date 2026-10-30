@@ -135,3 +135,16 @@ rg located the actual crate before source reads, with no source mutation.
 
 - v1.0 —2026-10-30: issue next runnable expander slice after all10C acceptance.
   All ten rows open,0/5 corrections; no finding/arc closure inferred.
+
+
+## CC execution receipt (2026-10-30)
+
+CC completed the bounded implementation against source commit
+`f96c7855b92def9b105007e86ca5c8539cf7a193`. Ten rows are proposed-done only;
+all remain open pending independent CDC reproduction and disposition. The exact
+feature, aggregate, restricted/host `make test`, strict lint/docs, architecture,
+compatibility, live/save/fresh, failed/retried command and chronology receipts
+are in `artifacts/cc-initial-execution.md`. The source tree was clean after the
+exact-path commit. W-only execution records are committed separately; original
+protected audit remains untouched. CC returns ownership to CDC after that
+planning commit and performs no later source or planning writes.
