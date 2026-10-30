@@ -1,3 +1,36 @@
+# Arc07 Slice02 — closing report and preserved CC returns
+
+## Current CDC closeout pointer — 2026-10-29
+
+**Implementation accepted/closed at source `095494e`; five SO rows done.**
+The actual independent verdict, exact source/prompt identities, fresh mandatory
+native/finite results, retained `4e450c0`/2026-10-15 evidence and bubble-up check are
+in [cdc-verification.md](cdc-verification.md). [CDC retrospective](cdc-retrospective.md)
+is complete. This is CDC closing follow-through; the historical CC returns below
+are preserved verbatim and no new implementer return is invented.
+
+| Row | Current final status | Evidence |
+| --- | --- | --- |
+| SO-01 | done | Retained independent literal 21/typed-reader/no-staging proof with current delta applicability and native gates |
+| SO-02 | done | Retained independent lifecycle/candidate/cable proof with current delta applicability and native regressions |
+| SO-03 | done | Fresh first-terminal-cause test, four enum attributes and both downstream feature builds; current cursor/gap/counter suites |
+| SO-04 | done | Fresh production 1025-write watcher/recovery test and owner suite; retained applicable real CLI/termination/backlog evidence |
+| SO-05 | done | Fresh exact TM.25 three-way continuing/fresh nonempty MIDI/Scope proof and unchanged negative control; both fresh full finite hashes |
+
+Bubble-up: the assigned session-observation/current-runtime increment is available
+on the accepted source branch. No new architecture or scope amendment arose.
+Both Arc07 rows and P-01–P-06 remain open; all future feature/release owners remain.
+No main integration is claimed. All six historical CRC support artifacts remain;
+new CDC records are canonical slice documents and scratch logs remain in `/tmp`.
+
+Shared parent/header status reconciliation remains pending the other planning
+writer's ownership handoff; the complete slice-to-arc accounting is in the review.
+The current closeout changes only the five named Slice02 records. Two corrections
+executed of five. **Stop before Slice05, Arc14 or any other slice**, under Duncan's
+2026-10-29 boundary. No source repair, successor prompt, push/merge/PR or endpoint.
+
+## Preserved historical CC returns
+
 # CC return — Arc07 Slice02 session observation
 
 Date: 2026-10-15. Initial implementation return to CRC. Status is **open**;

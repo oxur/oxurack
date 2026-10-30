@@ -1,16 +1,22 @@
 # Session observation — acceptance ledger
 
-Opened2026-10-15 before implementation. Current: SO-01/SO-02 CRC-accepted;
-SO-03–SO-05 open. CC reports proposed results and CRC independently verifies. Authority: slice-plan.md, cc-prompt.md and
-CDC directive14 D1–D3. Three contributors / Expedited Mode; correction01 reviewed, correction02 issued;1 executed /5.
+Opened 2026-10-15 before implementation. **Current (2026-10-29): SO-01–SO-05 done;
+Slice02 implementation accepted at095494e.** Assigned CDC independently reviewed
+the historical CC correction02 under the scoped framework 3.0.1 Two-Contributor
+Autonomous/Expedited authorization. Two corrections executed of five; no new
+repair was needed. [Active verdict/row walk](cdc-verification.md) and
+[CDC retrospective](cdc-retrospective.md). Historical CRC/CC records below retain
+their original dates and verdicts. Parent status reconciliation is pending shared
+worktree ownership; stop before any successor.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SO-01 | Actual producer chronology reaches an owned public journal without breaking typed messages or graph consumers | Real21-record interleaved load vector; direct/command delta/source order, no duplicates; independent typed readers/default graph and core without staging | correctness-grade | Directive14 D1/common-order residual | done | reproduced: CRC4e450c0/2026-10-15; correction01 review and appended literal payload/typed-reader/core-without-staging probe. | Sorted parameter notifications; Rack Tags before Notes; no snapshot reconstruction. Retain at recorded revision/date after next-diff applicability check. |
-| SO-02 | Lifetime transitions, failed candidates and cable identity are truthful across replacement/removal | Same-name replace/restart/unload twice; actual retirement/sample/origin and failed-private-candidate preservation; incident removal and surviving parallel ID | correctness-grade | Directive14 D1/D2; PatchUnloaded residual | done | reproduced: CRC4e450c0/2026-10-15; original five regressions now pass, native lifecycle/failed-candidate/parallel-ID suites. | Failed candidate consumes no global position; no old Entity payload. Retain at recorded revision/date after next-diff applicability check. |
-| SO-03 | Independent cursors and bounded retention expose exact gaps and checked exhaustion | Now/Oldest/clone/foreign cursor, page split,1025 changes and1101-emission candidate; typed exhaustion without mutation rollback | correctness-grade | Directive14 D1 retention/readers | open | reproduced partial: cursor/overflow/ownership fixes pass; compiled first-cause assertion fails; four enum attributes missing. Current CRC review/patch/matrix. | Default1024 record bound. Correction02 shared terminal setter and original enum policy; no redesign. |
-| SO-04 | Usable session commands/watch preserve one MIDI owner, Scope boundaries and command/sample fairness | Real owner/fake sender cleanup, explicit fallback/unloaded recovery,32-record watch bound, actual default/no-graph stdin-open session and native gates | correctness-grade | Directive14 D3; accepted01 integration | open | reproduced partial: typed RON, persistent preferences, default/no-graph CLI, cleanup and actual1024-record shutdown pass. Gap recovery commands still missing. | Cleanup before new Scope; no endpoint audition. Correction02 actual flush_watch guidance/test only; other receipts retain scope/revision. |
-| SO-05 | Current metadata/tag queries and watch/save compose with unchanged music and legacy persistence | Exact Any/All across rack/modules/parallel cables, malformed-input preservation; live direct control and nonempty fresh replay; pinned musical hashes | correctness-grade | Directive14 D3; metadata/query residual | open | reproduced partial: current queries, full live/fresh MIDI/Scope comparator and pinned hashes pass; prescribed TM.25 edit absent from three setups. | Existing full-list notes only; note IDs/history05, completion06. Correction02 completes existing musical test; no TM production defect claimed. |
+| SO-01 | Actual producer chronology reaches an owned public journal without breaking typed messages or graph consumers | Real21-record interleaved load vector; direct/command delta/source order, no duplicates; independent typed readers/default graph and core without staging | correctness-grade | Directive14 D1/common-order residual | done | reproduced: retain CRC4e450c0/2026-10-15 literal21/typed-reader/no-staging proof; CDC095494e current gates and explicit delta-applicability in cdc-verification.md. | Accepted producer chronology remains unaffected; retain original identity/date rather than relabeling it as a rerun. |
+| SO-02 | Lifetime transitions, failed candidates and cable identity are truthful across replacement/removal | Same-name replace/restart/unload twice; actual retirement/sample/origin and failed-private-candidate preservation; incident removal and surviving parallel ID | correctness-grade | Directive14 D1/D2; PatchUnloaded residual | done | reproduced: retain CRC4e450c0/2026-10-15 lifecycle/candidate/removal/parallel-ID proof; CDC095494e current native regressions and explicit delta-applicability in cdc-verification.md. | Lifecycle identity, envelopes, candidate privacy and cable staging implementations are unchanged by correction02. |
+| SO-03 | Independent cursors and bounded retention expose exact gaps and checked exhaustion | Now/Oldest/clone/foreign cursor, page split,1025 changes and1101-emission candidate; typed exhaustion without mutation rollback | correctness-grade | Directive14 D1 retention/readers | done | reproduced: CDC095494e/2026-10-29 first-terminal-cause regression, four attributes and downstream feature builds; current cursor/counter/gap suites; retained applicable prior boundary proof. | Sequence survives later staged CableId and direct StagePosition; successful rack mutation/playback remains usable after observation failure. |
+| SO-04 | Usable session commands/watch preserve one MIDI owner, Scope boundaries and command/sample fairness | Real owner/fake sender cleanup, explicit fallback/unloaded recovery,32-record watch bound, actual default/no-graph stdin-open session and native gates | correctness-grade | Directive14 D3; accepted01 integration | done | reproduced: CDC095494e/2026-10-29 actual1025-write flush_watch test, exact one-record gap/32 records/current-state help and current owner suite; retain unchanged prior real CLI/termination/backlog proof. | One MIDI owner, Scope/cleanup and fairness preserved; no endpoint audition. Full native gates and both restricted/host results are in cdc-verification.md. |
+| SO-05 | Current metadata/tag queries and watch/save compose with unchanged music and legacy persistence | Exact Any/All across rack/modules/parallel cables, malformed-input preservation; live direct control and nonempty fresh replay; pinned musical hashes | correctness-grade | Directive14 D3; metadata/query residual | done | reproduced: CDC095494e/2026-10-29 three-way TM.25 getter/saved-value and full nonempty1000-continuation/2000-fresh MIDI/Scope comparison with untouched negative control; fresh13/70-row full hashes. | Current metadata/tag/native query suites pass. Full-list notes remain02; persistent note history05 and completion06 retain future ownership. |
+
 
 ## Execution notes
 
@@ -633,3 +639,21 @@ The correction01 clipped-reading/order issue remains a historical process
 deviation despite the complete forward intake/readback recorded above. Slice02
 and Arc07 stay open, Slice05 stays held, and no scope/sequence/release gate
 changed. CRC is the next owner for independent diff, test and row review.
+
+
+## CDC independent disposition — 2026-10-29
+
+All five original criteria are done for candidate095494e through the fresh and
+retained independent evidence in [cdc-verification.md](cdc-verification.md).
+Every required current native gate and both finite examples passed; preserve the
+restricted make failure (RT146/4/3) and unchanged authorized host pass (RT150/0/3,
+workspace1070/0/3). No product repair/new CC context was needed; budget remains2/5.
+Original criteria/Verify/significance/origin, immutable prompts, historical failed
+attempts and CRC/CC records remain preserved. [CDC retrospective](cdc-retrospective.md)
+completes the repeated intake/evidence-utility analysis without rewriting history.
+
+Slice-level bubble-up is complete in the active review. Shared parent/header
+reconciliation is pending ownership coordination with the separate planning
+writer; no shared parent file was changed by this closeout. Arc07 A-07-01/A-07-02
+and P-01–P-06 remain open; prior accepted arcs/LC/P-07 remain accepted. Stop before
+Slice05, Arc14 or another slice; no main integration, remote action or endpoint.

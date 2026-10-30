@@ -1,5 +1,32 @@
 # Arc07 Slice02 — session observation
 
+Version 1.5, 2026-10-29. **Status: implementation accepted/closed at
+`095494e54f6bb7b62e40563c8abb681f6515bce7`; SO-01–SO-05 done.**
+Two-Contributor Autonomous/Expedited Mode, framework 3.0.1, under Duncan's scoped
+2026-10-29 authorization. Assigned CDC independently reviewed the historical CC's
+correction02; no source repair/new CC context was needed. Budget: 2/5 corrections
+executed. The issued [assignment](cc-prompt-iteration02.md) remains immutable.
+
+The active verdict is [cdc-verification.md](cdc-verification.md); it preserves
+[prior CRC review](crc-verification.md) and retains applicable independent
+4e450c0/2026-10-15 evidence at that identity. Current native gates, required fresh
+finite traces and all affected regressions pass; restricted RT 146/4/3 and the
+unchanged authorized host retry 150/0/3 are both recorded. [CDC retrospective](cdc-retrospective.md)
+is complete. Main integration, Arc07/project acceptance and release are separate.
+
+**Stop here before Slice05, Arc14 or any other slice**, by Duncan's 2026-10-29
+boundary. Both Arc07 rows and P-01–P-06 remain open; prior accepted work/P-07 stays
+accepted. The complete slice-to-arc bubble-up is in the active verification.
+Shared parent/header status reconciliation is pending the other planning writer's
+ownership handoff; those files were not mutated by this D-only closeout. Separate
+planning commit eac9f4e is preserved without consuming or integrating its audits.
+
+The authorization/preflight below preserves the actual intake state; this current
+closeout supersedes its pending-review statements. All earlier dated assignments,
+failed attempts, intake limitations and review sections remain historical.
+
+## Prior header — 2026-10-15 (superseded)
+
 Version 1.4, 2026-10-15. Status: open; SO-01/SO-02 CRC-accepted at4e450c0;
 SO-03–SO-05 open. Correction02 implemented/committed for CRC review;2/5 executed.
 Three-Contributor Workflow / Expedited Mode. CRC author/reviewer; Duncan relays;
@@ -366,3 +393,22 @@ integration is claimed; CRC is next.
 Version history: **v1.4 — 2026-10-15**, correction02 source candidate returned
 for CRC review with its exact two-file scope and all prior evidence/process
 history preserved; no criterion, roadmap, or acceptance status changed.
+
+
+## CDC independent close — 2026-10-29
+
+The [current independent review](cdc-verification.md) accepts all five rows at
+095494e using newly reproduced affected/native/finite checks and explicitly
+retained unaffected CRC evidence. No additional correction, source change,
+criterion amendment or successor prompt was necessary. The row walk, artifact
+inventory, silent-drop check and slice-to-arc bubble-up are complete there;
+[methodology analysis](cdc-retrospective.md) is complete separately. The initial
+and numbered prompts, historical CRC witnesses and CC returns are preserved.
+
+Version history: **v1.5 — 2026-10-29**, the scoped Two-Contributor CDC review
+accepts correction02 and closes SO-03–SO-05, retaining SO-01/SO-02's original
+independent evidence with an actual-diff rationale. Record all current gates,
+fresh finite hashes, restricted/host outcomes, repeated intake history and the
+completed retrospective. No source repair or budget reset. Shared parent status
+reconciliation remains pending ownership coordination; explicit stop before any
+successor is preserved. No arc/project acceptance or main integration is inferred.
