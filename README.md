@@ -342,10 +342,10 @@ cargo run --locked -p oxurack --example turing-machine-midi -- \
   --scope-port tm_main.volts_note_valid
 ```
 
-For a complete live rehearsal, use `rack-live` with the same fixture. It starts
-paused at sample zero; wait for the ready banner and status before commands.
-Scope progress follows the sample clock, generated events are distinct from MIDI
-messages sent to an endpoint, and this recipe selects no endpoint:
+#### Corrected-instrument rehearsal
+
+Use `rack-live` with the same eight Scope selectors and capacity for the full
+edit/save/fresh-replay rehearsal. This launch selects no MIDI endpoint:
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
@@ -358,15 +358,18 @@ cargo run --locked -p oxurack --example rack-live -- \
   --scope-port tm_main.volts_note_valid --scope-port midi_main.gate
 ```
 
-At the prompt, inspect the ready state, turn on the watch, and read the engine
-marker and first Volts weight. Unpatch the LFO from
-`tm_main.change_modulation`, set normal mode and `q=0`, then play. Use status
-sample progress while changing q to 1 and 0.5 to observe preserved, inverted,
-and fair-update behavior. Rewire the MIDI gate from `pulse_2_4` to
-`pulse_stage_7`, inspect Scope, then restore `pulse_2_4`. Exercise both forced
-write modes, inspect Scope, set the first Volts weight to 0, read it back, then
-attempt 1.1 and verify the rejected value remains 0. Pause, inspect status and
-Scope, and save the configuration and trace:
+Use fresh unused `.ron` and `.csv` paths for each rehearsal; `scope-save`
+refuses to overwrite an existing file. Before launching the saved configuration,
+confirm that both `save` and `scope-save` reported success.
+
+Wait for the ready banner, then run `status` and confirm `sample=0 running=false`
+before continuing. Do not paste every phase at once. After each phase's start
+command, run `status` and record its `sample=S` value; poll `status` until it
+reports `sample` at least `S+N` while `running=true`, where `N` is the phase's
+sample threshold below. These are sample-clock barriers, not wall-clock delays.
+With the LFO cable disconnected, the configured q getter is the effective q.
+
+Turn on observation and establish normal mode at q=0, then start playback:
 
 ```text
 watch on
@@ -376,34 +379,149 @@ get tm_main volts_weight_1
 unpatch lfo_main bipolar_out tm_main change_modulation 0
 set tm_main write_mode normal
 set tm_main inversion_probability 0
+get tm_main inversion_probability
 play
+```
+
+**Wait at least 1200 samples** from the `status` sample S after `play`. Then
+exercise inverted and fair feedback in separate phases:
+
+```text
 set tm_main inversion_probability 1
+get tm_main inversion_probability
+```
+
+**Wait at least 2200 samples** from the status sample S after setting q=1.
+Then:
+
+```text
 set tm_main inversion_probability 0.5
+get tm_main inversion_probability
+```
+
+**Wait at least 600 samples** from the status sample S after setting q=0.5
+before continuing. q=0 preserves feedback, q=1 inverts feedback, and q=0.5
+makes a fair inversion decision.
+
+Rewire the MIDI gate to the seventh sampled pulse, inspect it, then restore the
+original conjunction. Wait at each barrier before moving to the next route:
+
+```text
 unpatch tm_main pulse_2_4 midi_main gate 0
 patch tm_main pulse_stage_7 midi_main gate
+```
+
+**Wait at least 600 samples** from the status sample S after the patch, then run
+`scope` and inspect `register_bits`, the target gate, `pulse_stage_7`, and the
+sampled low intervals between pulse highs. Restore the original cable:
+
+```text
 unpatch tm_main pulse_stage_7 midi_main gate 0
 patch tm_main pulse_2_4 midi_main gate
+```
+
+**Wait at least 200 samples** from the status sample S after restoring it, then
+run `scope` again. Exercise force-zero and force-one as distinct clocked
+phases:
+
+```text
 set tm_main write_mode force_zero
+```
+
+**Wait at least 2200 samples** from the status sample S after setting
+`force_zero`, then run `scope`: the full register and raw Volts should be 0;
+the main gate and expander gates should be false. Then:
+
+```text
 set tm_main write_mode force_one
-scope
+```
+
+**Wait at least 2200 samples** from the status sample S after setting
+`force_one`, then run `scope`. With the fixture's weights
+`[1, 0.5, 0.25, 0.75, 0]`, expect `register_bits=65535`, raw `volts=0.5`, and
+`volts_note=60`. The sampled-clock pulse outputs still go low between high
+samples even while their stored bits remain one.
+
+Set weight 1 to zero, check its getter and the new raw Volts/note, then try an
+invalid value and confirm it leaves the getter at zero:
+
+```text
 set tm_main volts_weight_1 0
 get tm_main volts_weight_1
+```
+
+**Wait at least 600 samples** from the status sample S after setting the weight
+to zero, then run `scope`: expect raw `volts=0.3` and `volts_note=55`. Continue:
+
+```text
 set tm_main volts_weight_1 1.1
 get tm_main volts_weight_1
+```
+
+The invalid update must produce a rejection diagnostic, leave the getter at 0,
+and add neither a successful watch record nor an acknowledgement tick. Finish
+the played session by pausing, inspecting its sample/Scope state, and saving the
+configuration and trace:
+
+```text
 pause
 status
 scope
-save /tmp/turing-machine-expanders-live.ron
-scope-save /tmp/turing-machine-expanders-live.csv
+save /tmp/turing-machine-expanders-correction02.ron
+scope-save /tmp/turing-machine-expanders-correction02.csv
 quit
 ```
 
-Load the saved file in a fresh process and inspect restored routes and weights.
-It starts at sample zero from the configured seed; it does not resume the prior
-register, RNG position, phase, or pending MIDI. `rack-live` pause sends panic
+Now launch a second `rack-live` process with that saved file and the same Scope
+selection/capacity. It also selects no endpoint:
+
+```bash
+cargo run --locked -p oxurack --example rack-live -- \
+  --patch /tmp/turing-machine-expanders-correction02.ron \
+  --scope-capacity 200000 \
+  --scope-port tm_main.register_bits \
+  --scope-port tm_main.inversion_probability \
+  --scope-port tm_main.pulse_2_4 --scope-port tm_main.pulse_stage_7 \
+  --scope-port tm_main.volts --scope-port tm_main.volts_note \
+  --scope-port tm_main.volts_note_valid --scope-port midi_main.gate
+```
+
+Wait for the fresh ready banner and confirm `sample=0 running=false`. Verify the
+saved marker, mode, weight and restored cable route: expect
+`engine_version=mk2-v1`, `write_mode=force_one`, and `volts_weight_1=0`. Then
+observe a fresh run:
+
+```text
+watch on
+status
+get tm_main engine_version
+get tm_main write_mode
+get tm_main volts_weight_1
+cables
+play
+```
+
+Confirm `cables` includes `tm_main.pulse_2_4 -> midi_main.gate`. Immediately
+run `status` to record S (zero at fresh start), then poll until at least
+`S+800` samples have completed while `running=true`. Inspect `status` and `scope`,
+then finish the fresh process:
+
+```text
+pause
+status
+scope
+scope-save /tmp/turing-machine-expanders-correction02-fresh.csv
+quit
+```
+
+The generated MIDI trace should begin with `376|90 37 4F`; generated events
+should be nonempty, sent MIDI should remain 0, and Scope should report zero
+overwritten records. Arbitrary manual timing can change later row counts. The
+fresh process starts at sample zero from the saved configuration and seed; it
+does not resume the prior register, RNG position, phase, or pending MIDI. This
+is a configured restart, not a checkpoint. `rack-live` pause sends panic
 cleanup and drains active notes, while the facade's `stop()` alone preserves an
-active voice. This is a configured restart, not a checkpoint. For a bounded
-noninteractive trace, use the finite runner:
+active voice. For a bounded noninteractive trace, use the finite runner:
 
 ```bash
 cargo run --locked -p oxurack --example turing-machine-midi -- \

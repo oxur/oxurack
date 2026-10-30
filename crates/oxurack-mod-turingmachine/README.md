@@ -79,13 +79,18 @@ Each box is a struct re-exported at the crate root.
               +-------------------------------+
                /          |           \
               v           v            v
-   +-------------+  +------------+  +------------+
-   | Quantizer   |  | Quantizer  |  | newest bit |
-   | note_from_  |  | velocity_  |  | (bit 0)    |
-   | dac()       |  | from_dac() |  +------------+
-   +-------------+  +------------+        |
-         |                |               v
-         v                v        StepOutputs::gate
+   +-------------+  +------------+  +--------------------+
+   | Quantizer   |  | Quantizer  |  | newest bit (bit 0) |
+   | note_from_  |  | velocity_  |  +--------------------+
+   | dac()       |  | from_dac() |           |
+   +-------------+  +------------+           v
+         |                |          +--------------------+
+         v                v          | AND sampled       |
+                                     | clock-high         |
+                                     +--------------------+
+                                               |
+                                               v
+                                      StepOutputs::gate
   StepOutputs::note  ::velocity
                                    bits[0..7]
                                     /       \
@@ -95,6 +100,10 @@ Each box is a struct re-exported at the crate root.
 
              bits 0..6 AND sampled clock ---> Pulses stages 1..7
              stages 1&2, 2&4, 4&7, 1&2&4&7 ---> four physical AND outputs
+
+Main gate and Pulses outputs use the sampled clock level independently.
+`read_outputs(false)` lowers both without advancing the register or consuming
+RNG; the read leaves `rawVolts` unchanged.
 
              bits 0..4 x weights 1..5
                         |
