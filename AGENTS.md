@@ -15,15 +15,16 @@ fresh composition and Duncan musical witness remain binding. No acceptance is
 inferred from this mode change. Stop at Arc14's endpoint; do not execute Arc07/05,
 merge/push, open MIDI endpoints or discard historical records.
 
-## Current assignment receipt — 2026-10-29
+## Current assignment receipt — 2026-10-30
 
-CDC acknowledges directive15 at accepted095494e/e9a1fe9. All five Slice02 SO
-rows are done; its2/5 history remains. Current assignment is
-`project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md`
-after CDC review01 of382827d (4V rows done,5open;0/5 corrections executed at issuance).
-All18 Arc14 findings and6 composition rows remain open. Older sequencing and
-Slice02 review statuses below are preserved intake history, superseded by this
-receipt and the active whole-arc authorization.
+CDC acknowledges directive15 at accepted095494e/e9a1fe9. All5 Slice02 SO rows done,
+2/5 historical corrections. Arc14/01 now independently accepted1210b64, all9 V rows
+done,1/5 corrections executed. See its active cdc-verification.md/retrospective.
+Seven TM08–14 findings done;11 findings/all6 arc rows open, TM18 partial. CDC now
+prepares only Arc14/02 detailed design/prompt; none issued yet. Existing e248ad5
+supplies compatibility choice authority; no new Operator answer is pending.
+Older sequencing/Slice02 review statuses below are historical snapshots, superseded
+by this receipt and the whole-arc override. Main clean cd3119c, no integration.
 
 ## Current sequencing amendment — 2026-10-29
 

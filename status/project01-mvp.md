@@ -1,16 +1,17 @@
 # project01-mvp — status
 
-> Current2026-10-30: Arc07/02 independently accepted all5 SO rows at095494e,
-> closeout e9a1fe9. Whole Arc14 is now authorized in Two-Contributor Autonomous
-> Mode; directive15 acknowledged by CDC. Current assignment:
-> [Arc14/01 correction01](../project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md).
-> Source382827d independently reviewed:4of9 V rows done,5 open; existing tests/docs/
-> closeout corrections required. Native/host gates and old hashes reproduce.
-> All18 findings and6 arc rows remain open. Project v3.56/Arc14 v1.3 record ownership.
-> Compatibility choices are authorized CDC design; no new Operator reply is pending.
-> Arc07 both composition rows and P-01–P-06 stay open; prior arcs/P-07 accepted.
-> Stop at Arc14; new corrected Operator witness and fresh composition required.
-> No main integration, push, release or endpoint action.
+> Current2026-10-30: Arc07/02 accepted all5 SO rows095494e/e9a1fe9; Arc14/01
+> independently accepted all9 V rows1210b64,1/5 corrections. Seven TM08–14 done;
+> TM18 partial,11 findings/all6 arc composition rows open. CDC prepares02's exact
+> corrected core/version/RNG contract under e248ad5 Two-Contributor authority;
+> no02 prompt issued yet and no new Operator compatibility reply pending.
+> [Active child verdict](../project01-mvp/arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cdc-verification.md)
+> records fresh native/host1087/0/3, restricted RT146/4/3, original13/70 hashes,
+> four retained382827d rows and the prospective audit-read recovery/process gap.
+> Project v3.57/Arc14 v1.4 preserve all ownership/history. Arc07 both rows and
+> P01–06 stay open; prior arcs/P07 accepted. Stop at Arc14; corrected Duncan
+> musical witness and fresh independent composition remain required. Source
+> candidate unmerged; main cd3119c protected. No endpoint/push/release action.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 

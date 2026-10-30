@@ -1,8 +1,9 @@
 # Arc14 Slice01 — validated MIDI behaviour
 
-Version1.1, 2026-10-30. Status: open; CDC review01 requires bounded correction01. Two-Contributor
-Autonomous/Expedited Mode, framework3.0.1; CDC owns design/review, CC implements.
-Current assignment: `cc-prompt-iteration01.md`;0/5 corrections executed at issuance.
+Version1.2, 2026-10-30. Status: **accepted1210b64, all9 V rows done**.
+Two-Contributor Autonomous/Expedited Mode, framework3.0.1; CDC independent review02,
+CC implementation. Correction01 returned;1/5 corrections executed. Issued prompts
+remain immutable. Next is CDC preparation of approved Arc14/02, not Arc07/05.
 Source base:095494e54f6bb7b62e40563c8abb681f6515bce7 on the existing
 `codex/oxurack-module-behavior-installation` branch. Planning entry:e248ad5.
 Arc07/02 accepted at095494e/e9a1fe9; no main integration is implied.
@@ -43,7 +44,7 @@ send failure remains the existing policy; no rollback or retry of musical time.
 
 ## Verification and records
 
-[Ledger](ledger.md) has nine open V rows. CDC reproduced the seven assigned
+[Ledger](ledger.md) has nine done V rows after independent review02. CDC reproduced the seven assigned
 findings on the exact baseline using a temporary copy of the existing audit
 probes; actual values/commands and the lockfile-only applicability difference
 are recorded there. Tests must use real public production paths, scale/range
@@ -92,7 +93,7 @@ use recorded. Original audit inputs are read-only and remain untracked.
 | Date | Assignment | Predecessor / reason | Status |
 | --- | --- | --- | --- |
 |2026-10-29|cc-prompt.md|Accepted095494e; Arc14/01 and TM-08–14|Returned382827d; CDC review01 changes required;0 corrections executed|
-|2026-10-30|cc-prompt-iteration01.md|review01 at382827d; existing five open rows|Issued;0/5 executed|
+|2026-10-30|cc-prompt-iteration01.md|review01 at382827d; existing five open rows|Returned1210b64/e1a9883; CDC accepted all9;1/5 executed|
 
 CC returns a committed candidate and separate exact-path planning evidence. CDC
 reviews all nine rows independently before acceptance, bubbles up and writes the
@@ -131,3 +132,18 @@ record in [ledger.md](ledger.md) and the addendum in [closing-report.md](closing
 The restricted CoreMIDI failure and unchanged host-access retry are both
 retained. V-01/03/07/08/09 are proposed for independent CDC review; all nine
 slice rows remain open. This records execution only, not acceptance or closure.
+
+## CDC closeout —2026-10-30
+
+Accepted all9 V rows at1210b64870ff2b314fee7b41b8c41ede568d8804 after independently
+reproducing complete current gates, including restricted failure and unchanged
+host retry1087/0/3, original13/70 hashes, focused1-test selections and two fresh
+MIDI child executions against the independent original-Patch reference. Four
+review01 acceptances remain at382827d with unchanged-body/input/dependency proof;
+new rows close at1210b64. Active verdict, full commands and process limits are in
+cdc-verification.md. CC's missing contemporaneous audit-read receipt is preserved
+with prospective recovery, not rewritten as compliant intake. cdc-retrospective.md
+records process lessons separately. Source/main not integrated, no endpoint.
+Bubble-up resolves TM08–14 and partial18 only; all6 arc rows stay open. Whole-arc
+authority permits next02 preparation; Duncan witness/fresh composition and the
+Arc14 stop boundary remain, never Arc07/05 execution.

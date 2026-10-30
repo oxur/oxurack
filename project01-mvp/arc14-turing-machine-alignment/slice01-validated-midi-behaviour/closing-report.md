@@ -1,4 +1,11 @@
-# Slice01 CC proposed completion — validated MIDI behaviour
+# Slice01 closeout — validated MIDI behaviour
+
+Current2026-10-30: **CDC accepted all9 V rows at1210b64**,1/5 corrections executed.
+[Independent review02](cdc-verification.md) is the sole active verdict; the CC
+reports below are preserved proposed-result history. Initial/native receipts
+remain at their actual revisions, with explicit retention. No Arc14 acceptance.
+
+## Preserved CC initial report
 
 Date: 2026-10-30. This is CC's implementation report, not independent
 acceptance. The nine V rows remain open for CDC review and the Arc14 findings
@@ -147,3 +154,33 @@ is committed separately on W with exact paths. CC returns S mutation/index
 ownership and the bounded W execution-note ownership to CDC after those
 commits. This is a proposed result, not independent verification, acceptance,
 arc closure or publication.
+
+## CDC acceptance and supporting-artifact inventory —2026-10-30
+
+Accepted source1210b64870ff2b314fee7b41b8c41ede568d8804, initial implementation382827d,
+CC final planning e1a9883. Immutable prompt hashes, full current native/host gates,
+four retained382827d rows, five new1210b64 dispositions and process limitations are
+in cdc-verification.md. Host workspace1087/0/3; restricted RT146/4/3 preserved.
+All9 criterion rows done;1/5 corrections executed. No source repair by CDC.
+Supporting durable artifacts:none. Canonical records/prompts and shipped source/
+example are not supporting artifacts. Full temporary native logs are identified
+in the verification record; unknown-owner original audit remains untouched.
+
+## Bubble-up to the arc
+
+Assigned capability and delivered scope match: validated standalone/rack MIDI,
+note0, atomic invalid-configuration rejection, nonfinite/tap boundaries and real
+channel/retry ownership with a runnable production-wrapper example. Actual usable
+candidate1210b64 is independently accepted, unmerged; main remains cd3119c.
+TM08–14 are done; TM18's assigned API/example portion is complete, remaining
+hardware/replay explanations belong02/03/04. All18 IDs and6 composition rows stay
+present; no higher-scale gate is inferred from this child acceptance. No new
+capability, dependency, architecture, inquiry or sequencing amendment arose.
+
+CDC's earlier blanket compatibility-approval question was withdrawn after checking
+existing e248ad5/arc-plan authority; this was a CDC design judgment, not an Operator
+reply or elapsed-time approval. Correction01's audit-read omission was recovered
+prospectively without rewriting history. See the separate CDC retrospective.
+Continue approved Arc14/02 preparation; stop at Arc14's endpoint with the reserved
+new Duncan musical witness and fresh composition gate respected. No Arc07/05,
+merge/push/PR/deploy/endpoint action.

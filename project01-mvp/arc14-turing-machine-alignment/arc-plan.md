@@ -1,7 +1,9 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.3 — 2026-10-30. Status: **active, Slice01 correction01 issued on382827d;
-precedes Arc07/Slice05**. Current assignment: [validated MIDI correction01](slice01-validated-midi-behaviour/cc-prompt-iteration01.md).
+Version 1.4 — 2026-10-30. Status: **active; Slice01 accepted1210b64, all9 V rows;
+precedes Arc07/Slice05**. Current assignment: CDC preparation of Arc14/02 under
+the approved compatibility/core/RNG design; no02 prompt issued yet. All6 arc
+composition rows/11 remaining findings open; TM08–14 done, TM18 partial.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -343,3 +345,21 @@ Preserve viable standalone signatures via additions/aliases; no demonstrated
 unhonorable promise requires a legacy engine. A newly actual incompatible promise
 would still return to Duncan. Record exact controls/timing/RNG before the02 prompt.
 Version1.3 records review/authority clarification without changing criteria.
+
+## Slice01 accepted / next design boundary —2026-10-30
+
+Source1210b64870ff2b314fee7b41b8c41ede568d8804 accepted by independent CDC review02,
+all9 V rows done,1/5 corrections executed; CC planning e1a9883. Current native
+matrix and host retry1087/0/3 pass, restricted RT146/4/3 and original13/70 hashes
+preserved. Four rows retain382827d proof with unchanged-body/input/dependency
+rationale. Required audit-read receipt omission/prospective recovery is disclosed,
+not backdated; separate child retrospective covers CDC/CC process limits.
+
+[Child closeout](slice01-validated-midi-behaviour/closing-report.md) bubbles up
+TM08–14 done and partial18, no arc composition or main integration. Next prepare
+only02's detailed recipe, exact controls/aliases/physical positions/timing/raws/
+version/migration/portable RNG before dispatch. The earlier blanket compatibility
+question was withdrawn after authority reassessment under e248ad5, not answered
+by Duncan or elapsed time. Existing plan supplies ordinary CDC choice authority;
+only a newly actual unhonorable promise needs a new decision. End at Arc14,
+with corrected Duncan witness and fresh independent assembly gate still binding.

@@ -7,7 +7,7 @@
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `095494e` includes Slice02 correction02 after accepted live controls `e582aed`; all five SO rows independently accepted at `095494e`, closeout `e9a1fe9`; candidate not integrated |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `1210b64` includes Arc14/01 after Slice02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`; candidate not integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Active execution authorization — 2026-10-29, Arc14
@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.56, 2026-10-30
+## Current direction — v3.57, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -55,14 +55,18 @@ rows done and [CDC closeout](arc07-live-interface/slice02-session-observation/cd
 in planning e9a1fe9. Its2/5 correction history stays unchanged. Duncan's whole-arc
 Arc14 authorization now governs; CDC acknowledges directive15 against those exact
 source/review pointers. [Arc14/01](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/slice-plan.md)
-opens nine criteria for TM-08–14 and affected TM-18, with [correction01](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cc-prompt-iteration01.md)
-after independent review of source382827d:4of9 V rows done,5 open. Full native/host
-gates and historical hashes reproduce; existing test/docs/closeout gaps remain.
-No new runtime defect, scope amendment or compatibility permission gate was found.
+is independently accepted at1210b64, all9 V rows done,1/5 corrections executed.
+TM08–14 done; TM18's API/example contribution accepted, remaining11findings/all6
+composition rows open. Fresh native/host matrix passes (workspace1087/0/3),
+restricted RT146/4/3 and original13/70 hashes retained. Current
+[CDC verdict](arc14-turing-machine-alignment/slice01-validated-midi-behaviour/cdc-verification.md)
+and retrospective disclose the audit-read receipt gap/prospective recovery.
+CDC now prepares02's faithful core/version/RNG controls under existing authority;
+no new compatibility reply is pending and no02 prompt is issued yet.
 
-**Next:** Execute Arc14/01→02→03→04, independent acceptance, actual composition,
-downstream reconciliation and retrospectives. All18 findings and6 arc criteria
-remain open at entry. The new corrected Operator musical witness remains required.
+**Next:** Prepare/execute Arc14/02→03→04, independent acceptance, actual composition,
+downstream reconciliation and retrospectives. Preserve all18 findings and6 arc
+criteria; seven findings are done,11 and all6 composition rows remain open. The new corrected Operator musical witness remains required.
 Arc07 stays open and resumes05 only after Arc14 acceptance/reconciliation and a
 new authorized assignment. No main integration, endpoint or release is inferred.
 
@@ -1157,3 +1161,8 @@ claiming Arc14 repair acceptance.
 Records Arc14/01 source382827d independent review and bounded correction01.
 Whole-arc compatibility authority is already approved; no new Operator answer
 or legacy-bridge requirement is inferred. All18 findings/6arc rows remain open.
+
+Version History: **v3.57 —2026-10-30**, independent Arc14/01 acceptance1210b64,
+all9 V rows done/1correction, seven TM08–14 dispositions done, partial18. Prepare02
+within existing whole-arc authority; preserve intake/failure history, old proofs/
+traces and all remaining composition/Operator/integration/release obligations.

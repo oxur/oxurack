@@ -1,22 +1,23 @@
 # Validated MIDI behaviour — acceptance ledger
 
-Opened2026-10-29 before implementation with nine open rows. Current review01:
-four done/five open at382827d; correction01 issued,0/5 executed. Authority: Arc14 plan,
-all18-ID arc ledger, directive15 as acknowledged by CDC and current cc-prompt.md.
-CC results are attested/proposed; CDC independently verifies. Initial pass,0/5
-corrections executed. No arc finding is closed merely by opening this slice.
+Opened2026-10-29 before implementation with nine open rows. Current CDC review02:
+**all9 done; Slice01 accepted1210b64 on2026-10-30;1/5 corrections executed**.
+V-02/04/05/06 retain their382827d/2026-10-30 proof with checked applicability;
+other rows independently close1210b64. See [active verification](cdc-verification.md).
+Authority: e248ad5/Arc14 plan/all18-ID ledger/directive15; issued prompts immutable.
+CC proposals never replace CDC disposition. No arc acceptance is inferred.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V-01 | Quantizer returns only nearest valid scale/range intersection notes and rejects empty candidates atomically | C-major61..64 and60..61 bounds, lower ties, all256 DACs; empty intersection and root/scale/range joint edits | correctness-grade | TM-08 | open | — | Shared standalone/rack validation; no clamp back out of scale |
+| V-01 | Quantizer returns only nearest valid scale/range intersection notes and rejects empty candidates atomically | C-major61..64 and60..61 bounds, lower ties, all256 DACs; empty intersection and root/scale/range joint edits | correctness-grade | TM-08 | done | CDC review02 at1210b64, cdc-verification.md | Shared standalone/rack validation; no clamp back out of scale |
 | V-02 | MIDI note/range boundaries are checked and note zero works through the actual rack sink | Reversed/>127/raw255/zero-only and velocity boundaries; facade-to-MIDI bytes | correctness-grade | TM-09/10 | done | CDC review01 at382827d, cdc-verification.md | Invalid legacy setters preserve old state; checked methods explain rejection |
-| V-03 | Every public probability entrypoint prevents non-finite state without changing valid finite semantics | NaN and both infinities at constructor/setter/modulation/engine/rack; exact prior-state and seeded continuation | correctness-grade | TM-13 | open | — | Legacy finite clamping and current random law stay |
+| V-03 | Every public probability entrypoint prevents non-finite state without changing valid finite semantics | NaN and both infinities at constructor/setter/modulation/engine/rack; exact prior-state and seeded continuation | correctness-grade | TM-13 | done | CDC review02 at1210b64, cdc-verification.md | Legacy finite clamping and current random law stay |
 | V-04 | Public register taps cannot perform out-of-bounds shifts | Checked17/24/usizeMAX errors, legacy fallback and all valid1..16 tap values | correctness-grade | TM-14 | done | CDC review01 at382827d, cdc-verification.md | Fixed DAC semantics belong02; this row only bounds existing helpers |
 | V-05 | Direct MIDI notes are released on their original channel after channel changes | Production generic wrapper recording bytes after tick/channel/cleanup and next tick | correctness-grade | TM-11 | done | CDC review01 at382827d, cdc-verification.md | Active(channel,note); selected channel applies to new messages |
 | V-06 | Failed direct-wrapper sends retain exactly the cleanup state that remains active | Failed Note Off then successful retry; failed Note On and CC-after-Note-On cases | correctness-grade | TM-12 | done | CDC review01 at382827d, cdc-verification.md | Existing engine advancement on send failure is explicit |
-| V-07 | Validated configuration composes with actual rack edits, observation, save and ongoing/reloaded MIDI | Core/facade default/no-graph paths; joint spawn, no orphan/rejected-edit preservation, nonempty continuation/fresh replay and stop/unload cleanup | correctness-grade | Arc14/01 integration; TM-08–14 | open | — | Same owner, no tick to acknowledge edits; save is configuration, not checkpoint |
-| V-08 | Current documentation teaches checked APIs and the real production-wrapper example runs | Build/run shipped recording-sender example; exact nonempty Note On/Off/cleanup, current docs/API attribution review | polish | TM-18 affected | open | — | No endpoint; remaining hardware-model explanations owned02/03/04 |
-| V-09 | Candidate meets native gates and preserves scope/history/feature boundaries | Full prompt matrix, source/diff review, pure dependency tree, explicit scoped commits and complete row/bubble-up report | serious | Framework; arc quality contract | open | — | Preserve restricted RT failures and authorized unchanged host retry |
+| V-07 | Validated configuration composes with actual rack edits, observation, save and ongoing/reloaded MIDI | Core/facade default/no-graph paths; joint spawn, no orphan/rejected-edit preservation, nonempty continuation/fresh replay and stop/unload cleanup | correctness-grade | Arc14/01 integration; TM-08–14 | done | CDC review02 at1210b64, cdc-verification.md | Same owner, no tick to acknowledge edits; save is configuration, not checkpoint |
+| V-08 | Current documentation teaches checked APIs and the real production-wrapper example runs | Build/run shipped recording-sender example; exact nonempty Note On/Off/cleanup, current docs/API attribution review | polish | TM-18 affected | done | CDC review02 at1210b64, cdc-verification.md | No endpoint; remaining hardware-model explanations owned02/03/04 |
+| V-09 | Candidate meets native gates and preserves scope/history/feature boundaries | Full prompt matrix, source/diff review, pure dependency tree, explicit scoped commits and complete row/bubble-up report | serious | Framework; arc quality contract | done | CDC review02 at1210b64, cdc-verification.md | Preserve restricted RT failures and authorized unchanged host retry |
 
 ## CDC pre-fix reproduction —2026-10-29
 
@@ -448,3 +449,22 @@ verification gaps are proposed evidence only. All 18/6 Arc14 rows remain open;
 TM-18 remains partial, and no next slice is initiated. Source and planning
 commits are separate; after the exact-path commits CC returns S mutation/index
 and W execution-note ownership to CDC. This is not acceptance or closure.
+
+## CDC review02 acceptance —2026-10-30
+
+All9 criteria done at1210b64870ff2b314fee7b41b8c41ede568d8804 after actual independent
+source/oracle inspection and full fresh native/host matrix; see cdc-verification.md
+for actual context, commands/results, source retention and row walk. CC final W
+receipt e1a9883 supersedes its first c361bb3 announcement before CDC edits. The
+five correction gaps are closed,1/5 corrections executed; no second correction.
+V-02/04/05/06 stayed accepted at382827d throughout: CC “allnineopen” prose did not
+reverse the criterion table or prior verdict. Original failures/retries remain.
+
+Post-return audit-read query: CC cannot attest to a pre-edit read of required
+audit03 TM08–14/TM18; no contemporaneous receipt exists. Prospective read on
+2026-10-30 covered99–160 and183–217 and reported no mismatch. Do not backdate or
+claim full manifest compliance. CDC independently read the full audit before
+issuing/reviewing and checked actual bodies/oracles; the process gap is retained
+in cdc-retrospective.md. No new runtime issue was discovered. Source/main clean,
+original audit untouched/untracked; scoped planning closeout only. Arc14 receives
+TM08–14 done and TM18 partial; all6 composition rows stay open, then prepare02.
