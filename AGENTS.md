@@ -22,14 +22,15 @@ rows done, with its historical2/5 corrections. Arc14/01 is accepted at1210b64,
 all nine V rows/1 correction; Arc14/02 at0d5259e, all ten C rows/3 corrections.
 Its active cdc-verification.md and cdc-retrospective.md record the outcome.
 Twelve findings TM01/02/03/06/07/08–14 are done; six findings and all six arc
-composition rows remain open. Prepare only03's exact expander APIs, weights,
-ports, saved forms and compatibility before issuing its prompt, then04,
+composition rows remain open. Slice03's exact expander APIs, weights, ports,
+saved forms and compatibility are settled in its issued prompt. Execute03, then04,
 composition, downstream reconciliation, fresh review and Duncan's musical witness.
-No CC source assignment is active during CDC design. Existing authoritye248ad5
+CC owns the serial Slice03 source implementation and allowed D execution notes;
+CDC resumes independent review only after stable explicit return. Existing authoritye248ad5
 supplies ordinary design authority; no new Operator reply is pending. Older
 sequencing/status paragraphs below are historical. Main is clean atcd3119c,
 unintegrated; no endpoint, push, release or Arc07/05 execution. Current project
-v3.59/Arc14v1.6 and the whole-Arc14 override govern.
+v3.59/Arc14v1.7 and the whole-Arc14 override govern.
 
 ## Current sequencing amendment — 2026-10-29
 

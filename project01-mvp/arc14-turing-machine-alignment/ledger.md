@@ -72,3 +72,11 @@ TM16mapping/goldens andTM17/18core proof are partialcontributions, not finalclos
 All6compositionrows remainopen; childcount notassembly/freshreview/Duncanwitness.
 Currenttwo-contributor convention governs oldCRCwording above. Nextonly03detailed
 expandercontracts thenimplementation; noArc07/05/main/endpoint/release inferred.
+
+## Slice03 issued — 2026-10-30
+
+[Faithful expanders](slice03-faithful-expanders/slice-plan.md) starts from accepted
+0d5259e with ten open E rows and0/5 corrections. Actual primary Pulses/Volts and
+saved/public compatibility choices are fixed before CC implementation. TM04/05
+remain open until independent acceptance, TM15/16/17/18 and all6 arc rows remain
+open. No new audit, endpoint action, main integration or future-slice execution.

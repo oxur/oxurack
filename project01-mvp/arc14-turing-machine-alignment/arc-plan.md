@@ -1,10 +1,11 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version1.6 —2026-10-30. Status: active; Slice01 accepted1210b64/all9V,
-Slice02 accepted0d5259e/all10C/3of5corrections. TM01/02/03/06/07/08–14 done
-(12/18); TM04/05/15/16/17/18 and all6arc composition rows open. Next prepareonly03
-faithfulexpanders with exactpublic/saved contracts beforeprompt. Arc07/05 remains
-outside this wholeArc14 endpoint. No currentCCassignment until03issued.
+Version 1.7 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
+Slice02 accepted0d5259e/all10C/3 corrections. Twelve findings are done;
+TM04/05/15/16/17/18 and all six arc composition rows remain open.
+Slice03 is issued with settled public/saved expander contracts. CC owns its serial
+implementation and permitted execution notes until explicit return. Arc07/05
+remains outside this whole-Arc14 endpoint.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -393,3 +394,17 @@ and a complete usable wiredrecipe beforeissuing. No approved obligation deferred
 at its firstchangedmeaning. ExistingwholeArc14 authority/endpoint/freshcomposition/
 Duncanwitness/mainintegration boundaries unchanged. Version1.6 also explicitlylabels
 initialpre-autonomous staffing paragraph historical; no criterion/rolequality change.
+
+## Slice03 issuance — 2026-10-30
+
+Accepted02 input0d5259e / planningab2795d. Next detailed assignment only:
+`arc14-turing-machine-alignment/slice03-faithful-expanders/cc-prompt.md`.
+Ten E rows open,0/5 corrections. CDC fixes seven clock-masked stages/four actual
+conjunctions, five strict finite weights/fixed /5 raw Volts, explicit downstream
+software note, all51ports/16canonical params and saved/default/old-loader policy
+before implementation. Old outputs/core mk2-v1/RNG remain unchanged. Known TM04/05
+reproduction and independent representative routed prefix are pinned in child
+plan/prompt. Ordinary CDC compatibility choice under e248ad5, no Operator reply
+implied. Serial CC gpt-6-luna/high owns S and only allowed D execution notes;
+CDC independently reviews stable return. No03 acceptance/all-finding or arc closure.
+Version1.7 records issuance, retaining original criteria and historical revisions.
