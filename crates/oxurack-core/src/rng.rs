@@ -4,7 +4,10 @@
 //! its instance name, ensuring reproducible randomness across runs.
 //!
 //! [`derive_seed`] produces a `u64` seed, while [`derive_module_rng`]
-//! goes one step further and returns a ready-to-use [`SmallRng`].
+//! goes one step further and returns a ready-to-use [`SmallRng`]. The derived
+//! seed is stable, but the generated stream is bounded by both the locked
+//! `rand` implementation version and target architecture; this helper does not
+//! promise cross-version or cross-architecture output equality.
 
 use rand::SeedableRng;
 use rand::rngs::SmallRng;
@@ -39,8 +42,9 @@ pub fn derive_seed(master_seed: u64, instance_name: &str) -> u64 {
 /// Derive a deterministic [`SmallRng`] for a module instance.
 ///
 /// Combines [`derive_seed`] with [`SmallRng::seed_from_u64`] to
-/// produce a fast, non-cryptographic RNG that is fully reproducible for the
-/// same `(master_seed, instance_name)` pair under the locked `rand` version.
+/// produce a fast, non-cryptographic RNG whose stream is reproducible for the
+/// same `(master_seed, instance_name)` pair, locked `rand` version, and target
+/// architecture.
 ///
 /// # Examples
 ///

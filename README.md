@@ -342,21 +342,68 @@ cargo run --locked -p oxurack --example turing-machine-midi -- \
   --scope-port tm_main.volts_note_valid
 ```
 
-For a live configuration edit, start the rack with the same fixture, then use
-its registered parameter interface and save the current configuration:
+For a complete live rehearsal, use `rack-live` with the same fixture. It starts
+paused at sample zero; wait for the ready banner and status before commands.
+Scope progress follows the sample clock, generated events are distinct from MIDI
+messages sent to an endpoint, and this recipe selects no endpoint:
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
   --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
-  --scope-port tm_main.volts --scope-port tm_main.volts_note
+  --scope-capacity 200000 \
+  --scope-port tm_main.register_bits \
+  --scope-port tm_main.inversion_probability \
+  --scope-port tm_main.pulse_2_4 --scope-port tm_main.pulse_stage_7 \
+  --scope-port tm_main.volts --scope-port tm_main.volts_note \
+  --scope-port tm_main.volts_note_valid --scope-port midi_main.gate
 ```
 
-At the prompt, use `watch on`, `play`, and then `pause` to capture a played
-session; set a weight with `set tm_main volts_weight_1 0`, inspect it with
-`get tm_main volts_weight_1`, and save with
-`save /tmp/turing-machine-expanders-live.ron`. Loading that file in a fresh
-finite run restarts module state from its initial seed while retaining the
-saved parameter values and cable routes:
+At the prompt, inspect the ready state, turn on the watch, and read the engine
+marker and first Volts weight. Unpatch the LFO from
+`tm_main.change_modulation`, set normal mode and `q=0`, then play. Use status
+sample progress while changing q to 1 and 0.5 to observe preserved, inverted,
+and fair-update behavior. Rewire the MIDI gate from `pulse_2_4` to
+`pulse_stage_7`, inspect Scope, then restore `pulse_2_4`. Exercise both forced
+write modes, inspect Scope, set the first Volts weight to 0, read it back, then
+attempt 1.1 and verify the rejected value remains 0. Pause, inspect status and
+Scope, and save the configuration and trace:
+
+```text
+watch on
+status
+get tm_main engine_version
+get tm_main volts_weight_1
+unpatch lfo_main bipolar_out tm_main change_modulation 0
+set tm_main write_mode normal
+set tm_main inversion_probability 0
+play
+set tm_main inversion_probability 1
+set tm_main inversion_probability 0.5
+unpatch tm_main pulse_2_4 midi_main gate 0
+patch tm_main pulse_stage_7 midi_main gate
+unpatch tm_main pulse_stage_7 midi_main gate 0
+patch tm_main pulse_2_4 midi_main gate
+set tm_main write_mode force_zero
+set tm_main write_mode force_one
+scope
+set tm_main volts_weight_1 0
+get tm_main volts_weight_1
+set tm_main volts_weight_1 1.1
+get tm_main volts_weight_1
+pause
+status
+scope
+save /tmp/turing-machine-expanders-live.ron
+scope-save /tmp/turing-machine-expanders-live.csv
+quit
+```
+
+Load the saved file in a fresh process and inspect restored routes and weights.
+It starts at sample zero from the configured seed; it does not resume the prior
+register, RNG position, phase, or pending MIDI. `rack-live` pause sends panic
+cleanup and drains active notes, while the facade's `stop()` alone preserves an
+active voice. This is a configured restart, not a checkpoint. For a bounded
+noninteractive trace, use the finite runner:
 
 ```bash
 cargo run --locked -p oxurack --example turing-machine-midi -- \

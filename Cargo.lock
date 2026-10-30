@@ -1191,7 +1191,6 @@ dependencies = [
  "oxurack-core",
  "pretty_assertions",
  "rand",
- "serde",
  "thiserror 2.0.18",
 ]
 

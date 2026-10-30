@@ -1,10 +1,10 @@
 # oxurack-mod-turingmachine
 
-A MIDI-domain port of the
+A MIDI-domain software model of the documented digital path of the
 [Music Thing Modular Turing Machine Mk2](https://musicthing.co.uk/pages/turing.html).
-Instead of voltages and analog shift registers, this crate applies the same
-shift-register randomisation, looping, and clock-division logic to MIDI note,
-velocity, gate, and CC streams.
+It applies seeded shift-register randomisation and looping to MIDI note,
+velocity, gate, and CC streams; it does not simulate analog voltages or claim
+complete electrical equivalence.
 
 The library is designed for two primary use cases:
 
@@ -12,8 +12,8 @@ The library is designed for two primary use cases:
 2. Live-coding / REPL experimentation with a minimal-ceremony API.
 
 The optional `rack` feature exposes `TuringMachineModule`, an ECS adapter for
-the same seeded software engine. The model is aligned to the documented Mk2
-main path and implements the documented Pulses stage/AND mapping. Its Volts
+the same seeded software engine. The model follows the documented Mk2 digital main path and models the Pulses
+stage/AND relationships; it does not model analog circuitry. Its Volts
 readout is a normalized software model; it does not claim measured electrical
 Volts-expander equivalence. It has six
 inputs (`clock`, `write_modulation`, `change_modulation`, `write_override`,
@@ -59,23 +59,23 @@ Each box is a struct re-exported at the crate root.
                               |
                               v
                    +---------------------+
-                   |   ShiftRegister     |  16-bit (two dual CD4015 ICs)
+                   |   ShiftRegister     |  16-bit software state
                    |   .clock(new_bit)   |
                    +---------------------+
                               ^
                               |
               +-------------------------------+
-              |  q-controlled feedback       |  CD4016 quad switch + TL072
-              |  normal / force-zero / one   |  comparator
+              |  q-controlled feedback       |  software model
+              |  normal / force-zero / one   |
               +-------------------------------+
                               ^
                               |
                    feedback_bit(length)
-                   physical selector            ALPS-SR8V, positions 0..=7
+                   physical selector            positions 0..=7
                               |
                               v
               +-------------------------------+
-              |   fixed dac_byte = bits 0..7  |  DAC0808 equivalent
+              |   fixed dac_byte = bits 0..7  |  digital readout
               +-------------------------------+
                /          |           \
               v           v            v
@@ -113,7 +113,7 @@ Each box is a struct re-exported at the crate root.
               StepOutputs::div2  StepOutputs::div4
 
               +-------------------------------+
-              |  rng.random() & 0x7F          |  2N3904 noise source
+              |  second RNG draw >> 57          |  software noise value
               +-------------------------------+
                               |
                               v
@@ -288,16 +288,26 @@ without `volts_weight_1` through `volts_weight_5` use the five default weights
 of 1.0; saving them writes all five. Older module versions reject the new
 weight names as unknown parameters.
 
-The engine's deterministic replay pins rand 0.10.1 Xoshiro256++. A seed is
-expanded into four little-endian 64-bit words by wrapping SplitMix64. The first
-draw's low 16 bits initialize the register. Each tick and move consumes exactly
-two draws: the top 24 bits of the first decide inversion using `floor(q * 2^24)`;
-the top seven bits of the second produce noise. Forced modes still consume the
-inversion draw before replacing the incoming bit. Reads, rejected updates, and
-reset consume no draws; reset preserves the stream. Identical replay is scoped
-to the same version, seed, finite ordered controls, and clock-event sequence.
-Cross-architecture evidence covers 64-bit arm64 and x86-64 on one physical host;
-it does not establish 32-bit or cross-host equivalence.
+The engine identifies its replay stream as `mk2-v1`. With the currently locked
+`rand` 0.10.1 dependency, that stream uses Xoshiro256++; the manifest's
+`rand = "0.10.1"` requirement permits compatible updates, so the lockfile is
+part of the replay environment. A seed is expanded into four little-endian
+64-bit words by wrapping SplitMix64. The first draw's low 16 bits initialize
+the register. Each tick and move consumes exactly two draws: the top 24 bits of
+the first decide inversion using `floor(q * 2^24)`; the top seven bits of the
+second produce noise. Forced modes still consume the inversion draw before
+replacing the incoming bit. Reads, rejected updates, and reset consume no
+draws; reset preserves the stream. Identical replay is scoped to the named
+engine version, dependency lock, seed, finite ordered controls, and clock-event
+sequence. Cross-architecture measurements cover 64-bit arm64 and x86-64 on one
+physical host; they do not establish 32-bit, cross-host, or whole-rack LFO
+equivalence. Rack Patch RON stores a configured restart, not register, RNG, or
+phase state; this crate exposes no `serde` engine serialization or checkpoint.
+For the seed-42 example below, the first four normal-mode steps begin with
+`register/DAC/noise` values `d13f/3f/7d`, `a27f/7f/65`, `44ff/ff/10`, and
+`89fe/fe/1a` (hexadecimal). These are fixed-width engine vectors; the measured
+cross-architecture result has the narrower host/target envelope described
+above.
 `mk2-core` is a std-only CSV consumer for the actual production engine:
 
 ```sh
@@ -365,15 +375,15 @@ each field with its type and the hardware jack it models.
 
 | Field              | Type             | Hardware equivalent                        | Description |
 |--------------------|------------------|--------------------------------------------|-------------|
-| `note`             | `Option<u8>`     | CV OUT (DAC0808 + TL074 output amp)        | Quantized MIDI note number (0--127). |
+| `note`             | `Option<u8>`     | CV OUT (digital low-byte readout)        | Quantized MIDI note number (0--127). |
 | `velocity`         | `Option<u8>`     | *(derived from DAC byte)*                  | MIDI velocity (1--127, never 0). |
-| `gate`             | `bool`           | Main pulse software readout | Newest register bit AND sampled clock-high. |
+| `gate`             | `bool`           | Main digital gate relationship | Newest register bit AND sampled clock-high. |
 | `scale_note`       | `Option<u8>`     | Software extension                         | Independently quantized MIDI note (may use a different scale). |
 | `pulses`           | `[bool; 6]`      | Software adjacent-bit AND pairs | `pulses[n] = bits[n] AND bits[n+1]` for n in 0..6; not physical PULSE outputs. |
-| `gates`            | `[bool; 8]`      | GATE1--GATE8 (CD4050 buffers)              | Individual gate outputs for shift register bits 0--7. |
+| `gates`            | `[bool; 8]`      | Software gate readout              | Individual gate values for shift register bits 0--7. |
 | `div2`             | `bool`           | 1/2 clock out (VCV addition)               | Fires every 2 master clocks. |
 | `div4`             | `bool`           | 1/4 clock out (VCV addition)               | Fires every 4 master clocks. |
-| `noise_cc`         | `u8`             | NOISE OUT (2N3904 transistor + TL074)      | Random CC value (0--127) each step. |
+| `noise_cc`         | `u8`             | NOISE OUT (software random value)      | Random CC value (0--127) each step. |
 | `register_bits`    | `u16`            | LED display                                | Raw shift register state. Bit 15 = oldest, bit 0 = newest. |
 | `length`           | `usize`          | LENGTH rotary readback                     | Active loop length at this step. |
 | `write_probability`| `f32`            | Legacy effective p alias | `max(0, 1-2q)` after held CV. |
@@ -390,20 +400,20 @@ For the complete mapping between hardware signals and this crate's types:
 
 | Hardware signal          | Hardware component             | MIDI equivalent in this crate       |
 |--------------------------|-------------------------------|--------------------------------------|
-| CV_OUT (0--5V, 8-bit DAC)| DAC0808 + TL074 output amp    | `StepOutputs::note` (quantized)      |
-| PULSE_OUT (newest bit AND clock) | CD4050 buffer BUFFER2F | `StepOutputs::gate`           |
-| NOISE_OUT (white noise)  | 2N3904 transistor + TL074     | `StepOutputs::noise_cc` (random u8)  |
-| LENGTH rotary            | ALPS-SR8V physical selector   | `MK2_LENGTHS` (eight physical values); legacy `LengthSelector` separately retains software length 10 |
-| WRITE knob               | TL072 comparator + CD4016     | Legacy software `WriteKnob` retains historical p semantics |
-| CV_IN (write mod)        | R22/R23 attenuverter          | Software compatibility method `TuringMachine::modulate_write()` |
-| RESET jack               | No reset jack in analyzed circuit | `TuringMachine::reset()` is software-only |
-| MOVE jack/button (VCV)   | Not on hardware; VCV addition | `TuringMachine::move_step()`         |
+| CV_OUT (fixed low-byte value)| digital low-byte readout    | `StepOutputs::note` (quantized)      |
+| PULSE_OUT (newest bit AND clock) | digital gate relationship | `StepOutputs::gate`           |
+| NOISE_OUT (bounded random value)  | software random value     | `StepOutputs::noise_cc` (random u8)  |
+| LENGTH rotary            | physical length selector   | `MK2_LENGTHS` (eight physical values); legacy `LengthSelector` separately retains software length 10 |
+| WRITE knob               | software feedback control     | Legacy software `WriteKnob` retains historical p semantics |
+| CV_IN (write mod)        | software modulation control          | Software compatibility method `TuringMachine::modulate_write()` |
+| RESET jack               | Software-only control | `TuringMachine::reset()` is software-only |
+| MOVE jack/button (VCV)   | Software extension | `TuringMachine::move_step()`         |
 | SCALE out (VCV)          | Software extension            | `StepOutputs::scale_note`            |
 | PULSE1--PULSE6 (software)| Software adjacent-bit AND pairs| `StepOutputs::pulses[0..5]`          |
 | Pulses stages 1--7       | Pulses expander AND gates      | `StepOutputs::pulses_mk2.stages`; register bits 0--6 masked by sampled clock |
 | Pulses 1&2, 2&4, 4&7, 1&2&4&7 | Pulses expander AND gates | `StepOutputs::pulses_mk2` conjunction fields |
 | Volts OUT               | Five weighted inputs/summing network | `StepOutputs::volts`; configured weight model and normalized software value with no measured-voltage claim |
-| GATE1--GATE8 (software)  | Individual low-byte bits       | `StepOutputs::gates[0..7]`           |
+| GATE1--GATE8 (software)  | Individual low-byte bit values       | `StepOutputs::gates[0..7]`           |
 | 1/2 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div2`                  |
 | 1/4 clock out (VCV)      | Not on hardware; VCV addition | `StepOutputs::div4`                  |
 
@@ -412,7 +422,7 @@ For the complete mapping between hardware signals and this crate's types:
 | Feature   | Default | Description |
 |-----------|---------|-------------|
 | `midi-io` | no      | Enables `MidiTuringMachine` wrapper backed by `midir` for real MIDI port I/O. |
-| `serde`   | no      | Enables `Serialize` / `Deserialize` on public types. |
+| `serde`   | —       | Not provided: the earlier advertised feature had no serialization implementation and was withdrawn. |
 
 ## License
 
