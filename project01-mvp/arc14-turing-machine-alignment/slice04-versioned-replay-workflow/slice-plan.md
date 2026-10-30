@@ -1,0 +1,140 @@
+# Arc14 / Slice04 — versioned replay and complete workflow
+
+Version1.0 —2026-10-30. Status: initial CC assignment issued; all eight F
+rows open,0/5 corrections. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
+CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements. Backend
+identities beyond requested settings unknown. Accepted input91844b3b478753bc42c4c7369e4b910b8d9de74b,
+Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. Fourteen findings done;
+TM15–18/all6arc rows open. Directive15 acknowledged against accepted095494e/e9a1fe9;
+its old staffing/pause wording is superseded by whole-arc authorization, not scope.
+
+## Usable result and boundaries
+
+Consumers get an honest feature surface, a runnable checked public quickstart,
+precise versioned replay/migration instructions and a tested corrected-instrument
+live/watch/edit/save/fresh/cleanup recipe. This completes already working01–03
+increments; it does not defer their first wiring or replace their oracles. Source
+is a reviewable implementation-branch candidate, never implicitly main/released.
+No algorithm, sound, public method, port, fixture, scheduler, MIDI duration,
+checkpoint, global RNG policy or module-catalog change. No new investigation.
+
+## Binding decisions under the approved arc plan
+
+- **Withdraw the unsupported TM serde feature**, optional dependency and claim;
+  do not invent serialized engine/readout/checkpoint semantics. Arc plan/audit
+  explicitly permit this choice. Crate stays0.2.0, engine marker mk2-v1. Preserve
+  core's real Patch RON serialization and every rack getter/save contract.
+  A consumer explicitly asking for TM/serde must now get an unknown-feature
+  resolution error; metadata exposes no serde feature/direct dependency.
+- Cargo manages the lock update: after removing the manifest entries, one offline
+  unlocked check may reconcile the removed TM dependency edge. Then inspect the
+  entire lock diff and use --locked gates. No dependency version/checksum update,
+  global serde removal or manual lock surgery. Existing optional rack/midi-io and
+  dependency-light default remain intact.
+- **Replay mk2-v1** retains rand0.10.1 named Xoshiro256++ with wrapping SplitMix64
+  expansion into four LE u64 words, first draw low16 initial register, exactly two
+  draws/tick or move, top24 decision versus floor(q*2^24), second top7 sampled
+  noise. Force still consumes decision; reads/rejections/reset draw none; reset
+  preserves stream. Fixed f32 arithmetic order/normalization is unchanged. Explain
+  version/seed/finite ordered controls and actual clock-event sequence. Document
+  the actual locked dependency, not a false exact-version manifest pin.
+- Rack derives the module seed through unchanged FNV domain
+  `oxurack.module-seed.v1\0`, LE master/UTF8-byte-length/name. Whole rack/LFO replay
+  additionally requires the same locked build/dependencies/platform; save is
+  configured seeded restart, not running register/RNG/phase/pending checkpoint.
+  Generic core SmallRng helper remains unchanged; clarify its version AND target
+  architecture limit in docs only. Do not substitute it for TM's named stream.
+- Fixed-width construction/goldens are distinct from measured runtime evidence:
+  fresh actual arm64 and Rosetta x86-64 execution on this one host, not32-bit,
+  cross-host or universal full-LFO playback. No portability deferral is selected:
+  the approved named algorithm/fixed mapping is implemented and verified, with
+  claims limited honestly to those contracts and measurements.
+- Preserve old unversioned rejection/manual migration, p→q one-step-only mapping,
+  old7/8→physical6/7 and explicit old10→8or12 choice, dual p+q rejection, old marked
+  missingweights→ones and older-loader rejection of new unknown weight fields.
+  Old13/70 and current15/78 traces keep their source/lock/date; no same-sound claim.
+- Finish current explanations: omit unnecessary exact electrical/part-number
+  claims (README still says DAC0808/0–5V although pinned primary names DAC0800).
+  Correct digital-clock/clock-mask/sample-noise diagram text while retaining useful
+  teaching, examples, tables and explicit software extensions. Preserve historical
+  analysis/audit bytes. Add a meaningful checked pure public doctest.
+- Ship the actual corrected musical-use command sequence in root README using
+  the existing expander fixture. Remove LFO CV before claiming q0/q1 locks; show
+  real pulse gate rewiring, ForceZero/One, Volts weight edit/rejection, watch,
+  played save/fresh and pause/quit cleanup. Wait for observed Scope/sample progress,
+  not a fixed wall delay. Default no endpoint; Duncan chooses any listening output.
+
+## Source-grounded pre-fix and representative checks
+
+TM15 independently reproduced on accepted91844b3 at
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc-pre04-current-xpcg63ag/`:
+enabled-serde consumer requires Serialize/Deserialize for Scale/StepOutputs,
+exit101/four E0277. All10 workspace manifests inspected, only facade dev request
+TM/rack, no TM/serde caller; TM src has no serde use. Lock has only the unused TM
+direct edge to remove; global serde remains used by core.
+TM16's original095494e SmallRng implementation conflicts with historical design
+709–711 across-platform claim; exact published rand0.10.1 small.rs1–128 explicitly
+selects128++ on16/32-bit and256++ on64-bit and disclaims portability. This is a
+source-contract reproduction, not an invented old cross-architecture experiment.
+TM17 old-law/tap/pulse/Volts escapes and independent repairs are in accepted02/03
+reviews; preserve integration comparisons as integration, not musical oracles.
+TM18 remaining component/noise diagram claims were checked against pinned XML;
+original direct example/CD4015 defects and repairs retain01/02 provenance.
+
+The checked public quickstart was compiled externally on91844b3: seed42,
+length16/q.5/mixedweights→firstd13f/DAC63/noise125/rawVolts.5; low read preserves
+word/raw and lowers gate. Full no-endpoint runbook rehearsal at
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-runbook-author-mosyem0b/`
+uses actual watch/controls/rewires/weight rejection/save/fresh,70/10 generated,
+sent0, full-register raw.5 before edit/.3 afterward and fresh376On55/79.
+First rehearsal j3_7aqpv missed16 force clocks under a fixed wall delay; preserved,
+replaced by actual sample-progress barriers, no source repair. Early nonexistent
+live_session/session_observation filename lookups were corrected using rg --files;
+actual integration homes are observations.rs and rack_live/control.rs. No skipped
+source obligation is hidden by those failed lookups.
+
+## Verification, ownership and artifacts
+
+[Eight-row ledger](ledger.md) and [initial prompt](cc-prompt.md) govern. All required
+native/feature/default/no-default/examples/lint/strictdocs/host gates run fresh at
+the final candidate; former serde positive gate becomes explicit feature-withdrawal
+negative plus metadata/real Patch round trip, not silently skipped. Fresh production
+architecture/literal/finite/live/save/fresh/MIDI cleanup proof complements retained
+component evidence at original source/date after applicability review. No generic
+verifier/test platform, redundant raw archive or product test-hook is required.
+
+Artifacts: none durable expected. CC records preflight/readback, actual commands/
+raw /tmp paths/results/retained evidence and failures in this ledger's execution
+notes and closing-report.md. No new artifact directory/copy without a concrete
+unmet need agreed with CDC. CDC owns W/index until serial handoff; CC then owns S
+and ONLY D ledger/slice-plan execution notes/closing-report. No simultaneous W
+writers. CDC receives explicit clean committed return before source review, authors
+cdc-verification.md and separate retrospective. Local exact-path --only commits
+authorized, narrow linked-index host escalation if needed. Original audit/main
+protected; no endpoint, merge/push/PR/deploy/notification or Arc07/05.
+
+## Exit and remaining arc gates
+
+All eight rows need independent CDC disposition, then close/bubble-up/retrospective.
+TM15/16/17/18 can close only with their full evidence walk; all6arc rows still need
+CDC assembly and a named fresh independent Sol/high context (did not implement or
+assemble) recorded before dispatch in arc plan. Duncan's corrected musical witness
+is separately reserved; tested runbook/template precedes request. Pending witness
+keeps A14-05/arc closure open while useful software/composition work continues.
+Downstream project/Arc07/Arc13-roadmap/Arc08 reconciliation remains CDC-owned, without
+executing successor work. Stop at Arc14; main integration/release remain separate.
+
+## Assignment history / author readiness
+
+- 2026-10-30: initial cc-prompt.md issued after accepted03;0/5 corrections.
+  Prompt271lines/SHA256978766638cbee5b5d4a7ff7fc063645d1b03f56b4a73a69fedddef36a73eab5f; exact issue commit supplied at dispatch, content immutable.
+
+CDC read current source/actual caller manifests/lock projection, relevant test
+helpers and accepted proofs, full author guide07/template and PM01–03 after README,
+CargoCG-B05/BS01–03 and RustDC08/09/17; prior relevant Rust/verification/testing
+guides remain applicable. Six-file doc/feature delta is coherent with headroom;
+required shared sections are bounded. Design has no unresolved behavior or new
+Operator question. Actual external consumer and full workflow rehearsal establish
+executable/falsifiable examples; source/reading/expected populations and retention
+limits are explicit. Normal compaction/recovery allowed; no invented prohibition.
+Readback is attestation, never substitute for implementation/independent review.

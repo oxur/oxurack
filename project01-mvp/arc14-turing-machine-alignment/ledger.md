@@ -96,3 +96,11 @@ and closeout complete. TM04/05 now done,14of18 total; TM15/16/17/18 remain open
 through04. All6 composition rows remain open; current native/host/real workflow
 proof is child acceptance, not CDC assembly/fresh review/Duncan musical witness.
 Preserve all prior source/date evidence and remaining downstream/integration gates.
+
+## Slice04 issued —2026-10-30
+
+[Final child](slice04-versioned-replay-workflow/slice-plan.md) starts from accepted
+91844b3/fe3bd1f with8open F rows/0of5 corrections. Defined feature withdrawal,
+precise versioned replay/current docs and tested complete workflow own remaining
+TM15–18. Four findings/all6arc rows stay open until applicable independent
+disposition; no higher-scale/Operator/main gate bypass from child implementation.

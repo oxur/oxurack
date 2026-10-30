@@ -8,9 +8,10 @@
 > strictdocs, fixed external API,4608 primary architecture rows, full15417/22025
 > played-save/continuation/fresh Scope populations and actual offline live proof.
 > Prior source/date evidence and historical15/78/earlier13/70 traces are preserved;
-> separate retrospectives include actual read/receipt/harness limits. Next only04
-> defined serde/replay/complete-workflow recipe, then assembly/downstream/fresh
-> independent review/Duncan corrected musical witness. Projectv3.60/Arc14v1.9;
+> separate retrospectives include actual read/receipt/harness limits. Current04issued
+> with8open F rows/0corrections for explicit serde withdrawal/precise replay/docs/
+> complete workflow; CC implementation then CDC review, assembly/downstream/fresh
+> independent review/Duncan corrected musical witness. Projectv3.61/Arc14v2.0;
 > whole-arc Two-Contributor authority unchanged. Arc07/P01–06 remain open, prior
 > arcs/P07 accepted, eleven-module denominator unchanged. Maincd3119c protected,
 > clean/unintegrated. No endpoint, merge/push/release or Arc07/05 execution.

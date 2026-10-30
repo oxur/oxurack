@@ -39,7 +39,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.60, 2026-10-30
+## Current direction — v3.61, 2026-10-30
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -64,8 +64,10 @@ date and applicability; old13/70 performances stay historical at1210b64. Separat
 retrospectives disclose read, proof, receipt and harness limits. Candidate is not
 integrated; actual two architectures on one host do not prove arbitrary playback.
 
-**Next:** Prepare only04's defined serde surface or explicit withdrawal, precise
-versioned replay and completed workflow/docs/migration recipe; then execute/review,
+**Current assignment:** [Arc14/04](arc14-turing-machine-alignment/slice04-versioned-replay-workflow/slice-plan.md)
+is issued with8open F rows/0of5 corrections: explicit unsupported-serde withdrawal,
+precise versioned replay, current docs/checked public example and tested complete
+workflow/migration. CC owns serial implementation, then CDC independently reviews;
 assemble all18 findings/all6arc rows, reconcile downstream and obtain a fresh
 independent composition review under approved settings. Duncan's new corrected
 musical witness remains required; prepare and test its actual commands before
@@ -1186,3 +1188,8 @@ all10E/1 correction. Fourteen findings done/four remain, all6arc rows open; reta
 actual prior proof and history. Next only04 detailed delivery then complete arc
 composition/reconciliation/fresh review/corrected Duncan witness; no successor or
 main integration inferred.
+
+Version History: **v3.61 —2026-10-30**, issue only final Arc14/04 child after
+accepted03: unsupported-serde withdrawal authorized by arc plan, precise replay/
+current explanations and tested full workflow. Four findings/all6arc rows open;
+fresh composition/Duncan witness/downstream/main boundaries remain.

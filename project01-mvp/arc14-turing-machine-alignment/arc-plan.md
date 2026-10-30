@@ -1,11 +1,12 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.9 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
+Version 2.0 — 2026-10-30. Status: active. Slice01 accepted1210b64/all9V;
 Slice02 accepted0d5259e/all10C/3 corrections; Slice03 accepted91844b3/all10E/
 1 correction. Fourteen findings done; TM15/16/17/18 and all six arc composition
-rows remain open. Prepare only04's defined serde/replay/complete-workflow recipe,
-then final assembly/fresh independent review/Duncan witness/downstream reconciliation.
-CDC owns planning and stable-source review. Arc07/05 is outside this endpoint.
+rows remain open. Slice04's defined serde/replay/complete-workflow recipe is issued;
+CC owns serial source and bounded D execution notes until explicit stable return.
+Final assembly/fresh independent review/Duncan witness/downstream reconciliation
+remain binding. Arc07/05 is outside this endpoint.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -436,3 +437,18 @@ withdrawal is permitted by this approved plan, current docs/replay/workflow and
 remaining migration/all-finding reconciliation stay binding. New corrected
 Duncan witness/fresh independent assembly/main integration remain distinct gates.
 Version1.9 records actual acceptance, preserving original scope/history.
+
+## Slice04 issuance —2026-10-30
+
+Next and final child only:
+`arc14-turing-machine-alignment/slice04-versioned-replay-workflow/cc-prompt.md`.
+Accepted input91844b3/fe3bd1f, eight F rows open,0/5 corrections. CDC chooses the
+approved explicit withdrawal of unsupported TMserde while preserving actual
+core Patch RON,0.2.0/mk2-v1/named RNG/ports/fixtures. Current docs/public doctest,
+precise replay/migration and a fully tested no-endpoint musical runbook complete
+already usable increments; no new engine/global policy/checkpoint/investigation.
+Source recon/pre-fix4E0277/primary attribution/public quickstart and complete
+progress-barrier rehearsal are in the child plan. Separate musical witness/fresh
+composition/downstream/main gates stay binding. Serial Luna/high CC owns S and
+only D execution notes; CDC independently reviews stable return. All14 done/4open
+finding and6open arc rows stay unchanged at issue. Version2.0 records issuance.

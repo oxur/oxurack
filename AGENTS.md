@@ -24,11 +24,12 @@ Its active cdc-verification.md and cdc-retrospective.md record the outcome.
 Fourteen findings TM01–14 are done. Arc14/03 is accepted91844b3/all10E/1 correction,
 with its active CDC review/retrospective and preserved f96 evidence. TM15–18 and
 all six arc composition rows remain open. CDC owns planning/stable-source review;
-next prepare only04's serde/replay/complete-workflow recipe, then implement/review,
+04's immutable serde/replay/complete-workflow packet is issued; CC owns serial
+source and only D execution notes until explicit clean return, then CDC reviews,
 assemble, reconcile downstream, obtain fresh independent review and Duncan's
 corrected musical witness. No Operator decision is pending. Existing authority
 e248ad5 supplies ordinary design choices; preserve original history/denominators.
-Current projectv3.60/Arc14v1.9 govern. Maincd3119c stays clean/protected/unintegrated;
+Current projectv3.61/Arc14v2.0 govern. Maincd3119c stays clean/protected/unintegrated;
 no endpoint, merge/push, release or Arc07/05 execution. Older status below is history.
 
 ## Current sequencing amendment — 2026-10-29
