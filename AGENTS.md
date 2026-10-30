@@ -1,5 +1,20 @@
 # Planning worktree
 
+## Active Arc14 execution override — 2026-10-29
+
+Duncan has now explicitly authorized the **entire Arc14**, addressing all18 audit
+findings, after completed/accepted Arc07/Slice02. Continue **Autonomous Mode /
+Two Contributors**, framework3.0.1: CDC `gpt-6.1-sol`/high, CC `gpt-6-luna`/high.
+Read the updated project plan and Arc14's canonical execution authorization before
+work. That record supersedes older Three-Contributor, human-relay and Slice02-only
+endpoint text below. Accepted source entry095494e/closeout e9a1fe9; no uncommitted
+tracked/index changes at handoff. Original untracked audit material is read-only
+input. CDC owns planning; CC owns source during each issued slice; serialize writes
+and verification. All18 findings,6 composition criteria, compatibility obligations,
+fresh composition and Duncan musical witness remain binding. No acceptance is
+inferred from this mode change. Stop at Arc14's endpoint; do not execute Arc07/05,
+merge/push, open MIDI endpoints or discard historical records.
+
 ## Current sequencing amendment — 2026-10-29
 
 Duncan explicitly requested Arc14 after Arc07/Slice02 acceptance and before

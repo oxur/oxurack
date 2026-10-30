@@ -1,7 +1,7 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 1.0 — 2026-10-29. Status: **planned; follows accepted Arc07/Slice02 and
-precedes Arc07/Slice05**. No implementation assignment is issued by this plan.
+Version 1.1 — 2026-10-29. Status: **active, preparing Slice01 on accepted095494e;
+precedes Arc07/Slice05**. Detailed implementation prompts remain to be authored.
 Authority: Duncan explicitly requested this arc and its insertion after the
 2026-10-28 audit discussion. Three-Contributor Workflow / Expedited Mode remain
 selected: Sofie/CDC owns architecture and the first slice; CRC independently
@@ -15,6 +15,101 @@ relays handoffs and owns integration unless explicitly delegated.
 | related | Arc07/06/03/04, Arc13 catalog and checkpoints, Arc08 final validation; original Arc06/10 Turing work |
 | delivery home | Existing `crates/oxurack-mod-turingmachine`, affected core/facade integration, rack-live and musical examples/docs on the implementation branch, then main |
 | evidence home | Existing audit remains in project artifacts; each issued slice uses its own `artifacts/` only for needed supporting evidence |
+
+## Autonomous execution authorization — 2026-10-29
+
+Duncan explicitly requested: “switch over to arc14 ... work through that entire
+thing, addressing all of the audit findings”, and required rereading the updated
+project plan. This extends the preceding **Autonomous / Two-Contributor** setup
+to **all of Arc14**, including its four delivery slices, in-scope corrections,
+independent reviews, local commits, composed verification, downstream plan
+reconciliation and CDC retrospectives. Stop at Arc14's authorized endpoint;
+do not implement Arc07/05 or another arc. Existing Operator/independent gates
+remain binding. This supersedes the preceding Slice02-only run boundary and the
+older Three-Contributor/human-relay staffing text, without weakening any finding,
+criterion, compatibility promise, historical record or original quality gate.
+
+| Responsibility | Continued explicit configuration | Ownership and authority |
+| --- | --- | --- |
+| CDC, existing assigned context `cdc_slice02`, now receiving Arc14 | OpenAI/Codex contributor tool `gpt-6.1-sol`, reasoning `high`; Duncan's established choice continues unchanged for this requested next arc | Design/prompt author, independent reviewer of CC source, planning/ledger owner, synthesis/retrospectives. |
+| CC, assigned by CDC per issued slice/correction | OpenAI/Codex contributor tool `gpt-6-luna`, reasoning `high`; same established choice, no fallback authorized | Source implementation/index, tests and proposed evidence; no self-acceptance. |
+
+The parent Sofie context handles dispatch and status, not an additional technical
+review role. Requested tool settings are known; unreported backend identities
+remain unknown. Do not silently substitute models/settings. At final composition,
+CDC assembles the real workflow evidence; a fresh independent review context
+using the approved CDC review configuration or Duncan must check that assembly.
+This is the Two-Contributor equivalent of the older CRC-assembly/CDC-composition
+role wording, preserving A14-06's independent higher-scale gate. Name the fresh
+context and separation-of-authorship purpose before dispatch; this is not a
+third ongoing contributor or another implementation line.
+
+Entry facts: Arc07/Slice02 accepted all five SO rows at source
+`095494e54f6bb7b62e40563c8abb681f6515bce7`, with active
+[CDC verification](../arc07-live-interface/slice02-session-observation/cdc-verification.md)
+and completed retrospective in planning commit
+`e9a1fe93a32df2684f49504b53b3273124afe645`. Source worktree
+`.worktrees/codex-oxurack-module-behavior-installation` is clean on
+`codex/oxurack-module-behavior-installation`; use that accepted branch lineage.
+Protected main is clean at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`.
+Planning worktree `.worktrees/planning`, branch `planning`, starts at e9a1fe9.
+Recheck roots/HEADs/dirty inputs after every handoff and context recovery.
+
+The separate writer's eac9f4e Arc14 plan/directive/roadmap amendment is committed;
+there are no other tracked/index changes at entry. The original audit directory
+`project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/` remains untracked.
+It is now authorized reading input for this arc; preserve its exact original
+content and provenance. Do not edit/stage unknown-owner audit outputs or perform
+cleanup. Capture input identities/read extents in existing records as needed.
+If concurrent unknown changes recur, protect them and settle ownership before
+mutating those shared paths. CDC may reconcile the previously held parent/status
+headers to the actual Slice02 acceptance and current Arc14 assignment.
+
+Mutation handoff: parent owns this initial authorization commit, then CDC owns
+planning/index. CC owns source/index during an issued implementation; source
+remains stable/read-only during CDC verification. Transfer any allowed CC
+planning-note interval explicitly and serially, then return it to CDC. No
+simultaneous mutable source/planning operations; use existing worktrees with this
+single-owner discipline, or justify isolation if genuinely necessary. Local
+explicit-path commits are authorized. No main merge, push, PR, publish, deploy,
+external notifications or MIDI endpoint operation. Local tests do not trigger
+remote CI; inspect automatic effects before any separately authorized action.
+
+Required backing contracts: current project direction v3.54 plus this adoption,
+directive15 and this full arc plan/18-ID ledger; all four original audit documents
+and their pinned primary references; current framework3.0.1, project-management,
+work-verification, Rust guidance and guide07/template before each new prompt.
+Acknowledge directive15 with actual accepted state. Preserve issued prompts and
+per-slice five-correction limits. Create each detailed slice only when next;
+new prompt paths must be reported in plain project-relative form as well as any
+clickable links. All substantive repairs belong to CC and need CDC verification.
+
+Resolve controls/aliases, MIDI policies, length mapping, timing, normalization,
+version/migration and portable RNG before the slice first changes that meaning.
+Consequential incompatibilities still require explicit CDC/Operator decisions;
+prepare the concrete proposal before asking, and continue independent ready work.
+Do not broaden routine diagnosis into a new investigation or defer an established
+finding out of Arc14 without an explicit amendment. No analogue/VCV speculation,
+new ontology, Arc13 checkpoints or unrelated hardening.
+
+Default runnable gates remain source/prompt appropriate pure/rack/MIDI/serde
+feature checks and real core/facade/graph integration, examples, workspace tests,
+lint/strict Clippy/docs/diff checks. Preserve restricted CoreMIDI failures and
+use the already authorized unchanged host-access retry. Every semantic change
+carries its compatibility, independent oracle and affected docs/tests in that
+slice. Retain unaffected evidence at its actual revision/date; preserve old
+musical traces and version newly changed expectations rather than rewriting past
+acceptance. Compose at one accepted candidate, walk all18 findings and all6 arc
+criteria, reconcile downstream obligations and complete retrospectives.
+
+Use `cdc-verification.md` for new slice review, retaining historical CRC records.
+At arc scale, attribute CDC assembly and the fresh independent composition gate
+explicitly in the existing two-contributor closing-report convention. No file is
+prefilled as accepted. A14-05's Duncan corrected musical witness remains a distinct
+Operator gate: prepare tested commands and expected reports before requesting it;
+a prior listening witness or synthetic sender cannot stand in for it. If that or
+another reserved decision remains pending, report the exact gap honestly rather
+than closing the arc by inference. Arc07/project/release remain separately open.
 
 ## Capability and reason for the interruption
 
@@ -209,3 +304,8 @@ closed and reopened. Main integration and release remain separately attributed.
   plan four runnable correction slices, independent oracles, explicit compatibility
   and a downstream reconciliation gate. All criteria start open; no source repair,
   new slice assignment or historical acceptance is claimed.
+
+- v1.1 —2026-10-29: Duncan explicitly authorizes the whole Arc14 in the continued
+  Two-Contributor Autonomous setup. Record accepted Slice02 entry, stable ownership,
+  role/configuration continuity, whole-arc endpoint and independent composition/
+  Operator witness gates. All18 findings and6 composition criteria remain open.

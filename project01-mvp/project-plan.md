@@ -3,12 +3,25 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc07/02 correction02 committed for assigned CDC review; Arc14 scheduled next, before Arc07/05; Arc09–12 and P-07 accepted; P-01–P-06 open |
+| status | active — Arc07/02 accepted095494e; Arc14 authorized for whole-arc Autonomous delivery before Arc07/05; Arc09–12 and P-07 accepted; P-01–P-06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
 | source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; implementation candidate `095494e` includes Slice02 correction02 after accepted live controls `e582aed`; SO-01/SO-02 accepted at `4e450c0`, slice not accepted or integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
+
+## Active execution authorization — 2026-10-29, Arc14
+
+Duncan now explicitly requests **the whole of Arc14 and all18 audit findings**,
+continuing Autonomous Mode/Two Contributors with CDC `gpt-6.1-sol`/high and CC
+`gpt-6-luna`/high. [Arc14's canonical preflight](arc14-turing-machine-alignment/arc-plan.md#autonomous-execution-authorization--2026-10-29)
+records model/ownership, compatibility, review and endpoint contracts. Arc07/02 is
+accepted at095494e with CDC closeout e9a1fe9; its prior pause has completed and is
+superseded by this new authorization. Execute Arc14/01→02→03→04 and arc composition,
+downstream reconciliation and retrospectives, then report at the Arc14 endpoint.
+Arc07/05 is not authorized for execution by this request. Preserve all original
+criteria and Operator musical-witness/integration/release gates; no merges/pushes.
+The older intake snapshots below are history where this active record differs.
 
 ## Current execution override — 2026-10-29
 
