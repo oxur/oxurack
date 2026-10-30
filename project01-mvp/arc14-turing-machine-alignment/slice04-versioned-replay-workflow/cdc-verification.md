@@ -1,6 +1,49 @@
 # Arc14 / Slice04 — independent CDC verification
 
-## Current verdict — review01, 2026-10-30
+## Current verdict — review02, 2026-10-30
+
+Stable CC correction01 source8e6055d522d8f58d4b13030010a6a02d2d6e42f4,
+planning8398b7cc7d85d3cd836fc6e0d7e4300c22810290; issued correction4eec8af/
+[iteration01](cc-prompt-iteration01.md), SHAe4d587f316532c9a670e207907d3c9eb1b8e4e8426baaf9a51cc9a9389c9232d.
+CDC Sol/high independently reviewed exact two-README diff after explicit clean
+ownershipreturn. Main/index/protected audit unchanged. Correction1/5 executed.
+Six accepted F01–05/F07 retain7e9b5ba/date and exact unchanged runtime/manifests/
+lock/lib/tests/fixtures/feature/architecture inputs. **F06/F08 still open only
+for one inconsistent finite-alternative patch path**, assigned correction02.
+
+Main-gate diagram now includes sampled clock, actionable eight phase waits,
+expected0/.5/.3/notes60/55, no-paste-all instruction, unusedpath/save-success and
+actual fresh interactive launch/commands are delivered. Independent fresh lint,
+strictfourpackage Clippy, warningdenying docs, pure/rack doctests1each, both example
+builds and diffcheck all0; exactargv/logs/results:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-correction01-gates-sez38s_y/`.
+Fresh complete literalphase/cables/get/Scope/save-success/invalid-no-watch driver
+`/tmp/oxurack-arc14-cdc04-correction01-live.py 8e6055d...` completed both processes0:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-independent-live-6xhkeakf/`.
+Played10634samples/85072signals/68MIDI; fresh960samples/7680signals/12MIDI;
+sent0/noendpoint/zerooverwrite. Actual whole-state witnesses zero+false gates7126,
+ffff/.5/note60 at9501, ffff/.3/note55 at9950; both pulse outputs high/low; rejected
+1.1 adds no ParameterChanged/successwatch, getter0. Fresh actualcables/restored
+marker/mode/weight/start0/376On55velocity79/cleanupverified. Driver initial
+IndentationError occurred before childstartup; fixed then ran, not productfailure.
+
+**Concrete remaining reproduction:** rootREADME save/fresh uses
+`/tmp/turing-machine-expanders-correction02.ron`, but bounded finite command529
+still loads `/tmp/turing-machine-expanders-live.ron`. Literal old command exits1/
+I/O NoSuchFile, zero stdout; same arguments with actual documented save exits0/
+9MIDIrows incl376On55/79 and full selectedsignals. Rawargv/exits/streams/hashes:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc14-cdc04-finite-path-k8mr_vj2/`.
+This is an existing promised user-command defect, not runtime change/new scope.
+Correction02 changes exactly that patchargument; no broader rewrite needed.
+
+CC's staleCSV/process0 failure and preflight/formatter harness failures remain
+excluded, rawhistory preserved under its actual directories; final CC receipt
+records10527played/852fresh after laterdoc edits, distinct from earlier10491
+progress and this independent run. Tempdirectory correction02-live is an attempt
+label within correction01, not budgetreset. No source repair by CDC, rawhistory
+rewrite, endpoint, newmodel or arc acceptance. All18/all6 still accounted for.
+
+## Historical verdict — review01, 2026-10-30
 
 CDC requested context gpt-6.1-sol/high independently reviewed clean candidate
 `7e9b5ba9a0c78a31df2a93278fa73ff4b37289f0`, parent accepted91844b3, against

@@ -1,7 +1,7 @@
 # Arc14 / Slice04 — versioned replay and complete workflow
 
-Version1.1 —2026-10-30. Status: CDC review01 accepts six F rows at7e9b5ba;
-F06/F08 open, correction01 issued,0/5 executed before dispatch. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
+Version1.2 —2026-10-30. Status: CDC review02 retains six F rows at7e9b5ba;
+F06/F08 open only for finitefilename; correction02 issued,1/5 executed before dispatch. Whole-Arc14 Two-Contributor authoritye248ad5 governs:
 CDC gpt-6.1-sol/high designs/reviews; CC gpt-6-luna/high implements. Backend
 identities beyond requested settings unknown. Accepted input91844b3b478753bc42c4c7369e4b910b8d9de74b,
 Slice03 planningfe3bd1f48e17029222813882ce9a898abfceec88. Fourteen findings done;
@@ -178,3 +178,11 @@ passes the full fresh process. Scope overwrite/sent counts remain zero. F06/F08
 are proposed corrected only; all row and arc disposition remains CDC-owned.
 No runtime/dependency proof was relabeled. CDC receives ownership only after the
 exact source and planning commits and clean status/index checks below.
+
+## Review02 amendment / correction02 —2026-10-30
+
+Source8e6055d/W8398b7c delivered clockdiagram/actionablephase/fresh fixes and
+independently green affectedgates, but boundedfinite alternative still namesold
+file. Version1.2 records one-line [correction02](cc-prompt-iteration02.md), explicit
+retention at7e9b5ba/8e6055d/date, freshliteralfinite/lint/diff checks. No newruntime
+scope/gate/model; count1→2of5 onlyonexecution, originalprompt/history preserved.
