@@ -222,7 +222,7 @@ default tree also showed no forbidden feature dependency.
 | V-06 | Recording/failing sender cases retain failed Note Off for retry, avoid phantom failed Note On, and preserve successful On after CC failure. |
 | V-07 | Public facade-to-real-MIDI save/replay/unload tests verify atomic invalid edits, nonempty exact replay, cleanup, and same-seed continuation. |
 | V-08 | Shipped recording-sender example runs through production wrapper; README and API docs updated; no endpoint opened. |
-| V-09 | Complete prompt matrix and compatibility hashes above; exact-path commit `382827d`; source diff check clean. Planning commit and parent review remain pending. |
+| V-09 | Complete prompt matrix and compatibility hashes above; exact-path source commit `382827d` and planning evidence commit `be098526d16d95178c9a28dcea88372ae6bdaa83`; source diff check clean. Independent CDC review remains pending. |
 
 These are CC attestations only. V-01 through V-09 remain **open** for independent
 CDC review; initial correction count remains 0/5. The Arc14 assignment and all
