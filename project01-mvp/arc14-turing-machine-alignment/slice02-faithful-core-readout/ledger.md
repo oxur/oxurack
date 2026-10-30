@@ -452,3 +452,112 @@ The previous closing report and implementation-validation receipt contain an uns
 Source1f5aae103bf20b60556790edc6b31e1403cb9320 and CCplanning4f9149af0cb7989321ae1e94714f5160ece46298 independently repinned/clean. C-01retained47b, C-05/C-07done1f5; other7open. Full current native matrix/host1101/0/3 and1536exact independent two-architecture CSVrows pass; literal public candidate/cleanup/weaktestcollision probe supplies the new concrete recipe. See sole active cdc-verification.md review02. Current correction02 remains existing bounded tests/docs/records, not new source architecture or audit. Budget1/5executed; next2/5. Earlier wrong63char hash/CRC words remain historical CCattestation pending explicit dated correction; no active CRC role or future'correction03/04' exists.
 
 Correction02 issued identity:166lines,SHA256b47ac86efeae9cca0c8d4dae9da964cf7605acfe5d681543a1d8e8e732d75b6b. Same explicitlyconfiguredCCcontext continues, source/indexhandoff follows packetcommit; not an execution verdict.
+
+## CC correction02 intake/readback — 2026-10-30
+
+I re-read the complete immutable correction02 assignment at
+`cc-prompt-iteration02.md` (166 lines; SHA-256
+`b47ac86efeae9cca0c8d4dae9da964cf7605acfe5d681543a1d8e8e732d75b6b`).
+The requested continuation is the existing explicitly configured gpt-6-luna/high
+CC context; actual backend identity beyond tool configuration is unknown. No
+fallback or other contributor is used. Live source S is the named
+`codex/oxurack-module-behavior-installation` worktree, clean at
+`1f5aae103bf20b60556790edc6b31e1403cb9320`; live planning W is at
+`f4ec20f251e61ea9983f43e6a307746d1c0d625d`, with the protected original audit
+directory as its only untracked item. Main remains protected at
+`cd3119ca7ca3884d4a6705904cb1dc42f9d87bad`. The prompt's lineage wording names
+prior planning `4f9149af` followed by the committed CDC review02/packet; live W's
+exact current identity is the dispatch pin `f4ec20f`, and I did not switch or
+reset it. Scope remains tests/docs/records only, limited to the six assigned
+source paths and the named D records; no endpoint, main, dependency, fixture,
+engine-body, CSV, push, or successor-slice action is authorized. This is
+execution 2/5; C-01 remains retained only at `47b8f9c`, C-05/C-07 at `1f5aae1`,
+and the other seven rows remain open pending CDC.
+
+**Required-record coverage.** The complete current slice plan, ledger, CDC
+verification (including historical review01 and current review02), closing
+report, and existing implementation-validation artifact were read in the
+continuing CC intake. The old endpoint assertion and dated withdrawal are
+preserved; correction02 adds dated evidence/errata rather than rewriting them.
+The correction01 prompt's retained proof obligations were re-read. The governing
+worktree's AGENTS, directive15, Arc14 authorization/target/verification/exit,
+full project ID ledger, active project-plan direction, and earlier framework,
+Autonomous Mode, engineering-methods guide07 intake/correction, work-verification
+retention, testing, and Rust guidance remain in this same CC context. I reloaded
+the project-management wayfinder and its existing-record/iteration and closing
+slices instructions. No unresolved scope or recipe conflict remained.
+
+**Source-cited contract readback.** `engine.rs`'s public getter comment still
+says selector positions 0..=8 (around 391); the canonical rejection test
+(1262–1300) ends with two tautological boolean `assert_ne!` checks, although the
+real product API and fixed short-register setup can distinguish the old
+keep/resample outputs from q=1. Replace those assertions only with the prompt's
+public reset/Force-bit construction, actual tick words, and exact mode-switch
+script. Do not alter engine behavior.
+
+`rack.rs`'s private `TuringMachineState` already holds base q, configured mode
+and version, separate held write/change/override values, and the engine's
+effective q/mode. The test-only `DeepObservation`/`deep_observation` (1690–1908)
+currently records base q and write modulation but omits held change/override,
+effective q/mode, and configured mode/version. The current non-finite test
+(2735–2800) uses same-default control/subject comparisons that do not distinguish
+loss of a prior override; extend the test observation and use the correction's
+reproduced seed/context and exact first/second clock words, independent invalid
+channels, simultaneous controls, threshold/clamp and recovery cases. No
+production accessor or state change is needed. The current decoder boundary
+test around 2515–2590 is not itself a public patch-load or actual spawn proof.
+
+The facade integration file's fixture, setup, public helpers, and current
+invalid-candidate test (`tests/turing_machine.rs` 1–240, 930–1097) establish
+`Oxurack::load_patch`, stopped/drained replacement, snapshot, Scope, sample time,
+registered getters, manual advancement and per-sample MIDI drain mechanics.
+Add the assigned real-load rejection matrix, unchanged-state and empty
+observation-cursor proof, then uninterrupted 1000-sample subject/control replay;
+add real spawn missing-marker/q-plus-p entity-count negatives and real public
+load/getter/snapshot manual migration cases. The current weak release witness in
+`tests/lifecycle.rs::edited_live_snapshot_restart_matches_independent_expected_trace_and_scope`
+(1088–1285) only checks any Note On and cleanup membership; replace with the
+prompt's independently reproduced ordered event vectors while preserving the
+configured Normal snapshot and full existing replay/Scope proof.
+
+The TM README affected passages (version migration, output table and RON
+parameter examples, around 225–360) currently say old position 10, present
+software adjacent pulses as physical CD4081 outputs, and use untyped marker
+shorthand. Root README's live example uses an LFO-modulated fixture for q/mode
+lock instructions without warning that effective q includes held CV; its replay
+claims need same locked build/dependencies/platform. Correct only the assigned
+passages: old position 6/length 10 with explicit 8/5 and 12/6 choices, six
+software pairs, executable `String(...)` marker/mode values, a no-LFO q/mode
+lock route, configured-vs-effective q, and the bounded replay claim. The six
+allowed source paths remain exactly those in correction02.
+
+This record precedes all correction02 S edits. No production code, fixture,
+dependency, CSV format, or architecture claim has been changed. The concrete
+precondition challenged during correction01 was already confirmed as the
+prescribed mechanism: public unpatch disconnects the cable-computed input, then
+the existing facade sample-and-hold path observes the direct value; it changes
+no binding observable expectation. CDC's review02 public probes supply the
+specified literal candidate and lifecycle vectors. The packet's W lineage is
+resolved as stated above and does not change any authority or require a reset.
+
+## CC correction02 execution and dated errata — 2026-10-30
+
+Correction02 source commit is `04995bf453bed72f66d1627502d7442824d207a9` (parent `1f5aae103bf20b60556790edc6b31e1403cb9320`). Requested CC configuration gpt-6-luna/high; actual backend identity beyond tool configuration is unknown. This is execution2/5. C-01 remains retained only at accepted `47b8f9c087d9d632a29886f7d589a90c0b06a733`; C-05/C-07 remain retained only at CDC-accepted `1f5aae103bf20b60556790edc6b31e1403cb9320`; C-02/C-03/C-04/C-06/C-08/C-09/C-10 are proposed complete and pending CDC review. No CC self-acceptance.
+
+Source changed only the six prompt-authorized paths: root README; TM README; engine getter documentation and test; rack test-only observation/helper/matrix; lifecycle exact event assertions; facade integration tests. Source commit is clean; no production engine/rack body, dependency, fixture, CSV format, endpoint, main, or other source path changed. The exact correction02 edits, final proposed ten-row walk, bounded supporting inventory, and Bubble-up to Arc14 “scope as delivered” are recorded in the closing report and append-only implementation-validation artifact.
+
+**Final-source validation receipt.** After the test-local type-complexity alias repair, the complete original matrix was rerun; no S changes followed. TM default130/rack154/midi-io139/serde130/all-features-all-targets163; core452 plus auxiliary groups5/9/2; graph68 plus doctest; facade all-target default/no-default suites; both example builds; `make lint`; strict rustdoc `RUSTDOCFLAGS=-D warnings cargo doc --locked --all-features --no-deps --workspace`; tree and diff check all passed. The separately required strict Clippy rerun passed with `cargo clippy --locked --all-features --all-targets -p oxurack-core -p oxurack-graph -p oxurack -p oxurack-mod-turingmachine -- -D warnings`. The no-default unused_mut and upstream `block 0.1.6` future-incompatibility notices remain unsuppressed. Final logs/argv are at `/tmp/arc14-slice02-correction02/final/`; strict Clippy logs are `/tmp/arc14-slice02-correction02/clippy-four-packages*.log`.
+
+The final restricted `make test` attempt exited2 because the four native `oxurack-rt` CoreMIDI tests could not initialize MIDI support: 146 passed, 4 failed, 3 ignored. The identical authorized host retry passed: 1,104 passed, 0 failed, 3 ignored across 612 test-result summaries, including doctests; `oxurack-rt` itself 150/0/3. Both logs are preserved at `/tmp/arc14-slice02-correction02/final/make-test-{restricted,host-retry}.log`; the failure remains reported, not counted as a pass.
+
+Focused final repaired tests passed: the actual q=1 old-law/script proof; non-finite held controls; finite clamp/threshold and override precedence; public spawn negative admission; public facade invalid-load/migration; and exact lifecycle pre-restart/cleanup vectors. Finite examples passed: validated-midi 32 stdout lines, hash `fda7773bb6b5c2f4c8cf6c25847999209ba225942aabdca503c71442763ebc1e`; 2,000-sample Turing MIDI 15 CSV lines, hash `a92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe`; LFO 10,000 samples 78 lines, hash `0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`. Actual no-output-flags `rack-live` opened no endpoint, performed set/Scope/play/watch/save/pause/unwatch/unload/load/Scope/play/fresh replay/pause/quit, and reports fresh sample zero, 399 signal records, 3 generated MIDI events, `sent=0`; stdout20 lines/hash `69d4ff7a2ea04eb45692fef74abce1a7186cf8f21c2a571f27e104666864292c`, stderr76 lines/hash `38540ae2656d413afdc92fd4b609281fb5305c1b7e1213556ab2ccdca281a60a`.
+
+Fresh ARM64 and x86_64/Rosetta `mk2-core` binaries yielded five byte-identical 64-step traces at length8 only: q0 `727d54c890afeb36e2c5470cb3423d6e9feb2a5bbedeabec1209c1426dd271b2`; q.5 `5029d0e8994c44f20f3c89681263befa2b71b9a8975087e9c8d6d31a638ef007`; q1 `7398dd40dbae91572efcc9463ff41232d8963eb4de64c991dc6a903d1e002731`; ForceOne `ed76d78bfee7e7f15f1715305f2dd5c668589349b6e24909fcd1aa379623c536`; ForceZero `ed77dc8b67a8a26fa30c840e28069279a035e51e93cbd6d0631998e08b413e9e`. This is not all lengths. Both architecture output sets, builds, and other receipts remain in `/tmp/arc14-slice02-correction02/`, without durable export guarantee.
+
+Failed/retried work is retained: earlier `--exact`/root-directory invocation selected zero tests and was corrected; rack finite baseline and invalid-NaN observation comparison assertions were repaired; facade test import/partial move was repaired; strict Clippy first found test `type_complexity`, repaired via local alias and rerun; restricted CoreMIDI test failure and identical host retry both retained. No failed attempt is silently counted green.
+
+### Dated correction01 identity and role erratum
+
+The immutable correction01 prompt is 237 lines, SHA-256 `4590f61387a2ab58d533bd25c182f9a73620d763b62e6cde00b4bc0d7951cc3` (64 characters). A prior final correction01 receipt/closeout accidentally omitted one `c` after `533bd`, transcribing 63 characters; the issued prompt and pre-edit intake had the correct identity. This correction preserves that historical transcription and does not rewrite the issued prompt. Earlier closeout wording that suggested an active CRC role or future “correction03/04” is withdrawn as unauthorized. The existing Arc14 plan names future **delivery slices03/04**; there is no active CRC role. Fresh independent composition remains CDC's responsibility under the approved model, and Duncan's musical witness remains pending. No witness or acceptance is claimed. Existing dated endpoint withdrawal remains in force; correction02 also had no endpoint action.
+
+**Bubble-up to Arc14 — scope as delivered.** Correction02 makes the identified evidence/docs gaps durable for C-02/C-03/C-04/C-06/C-08/C-09/C-10 without changing architecture or expanding scope. C-01/C-05/C-07 stay attributed only to their cited accepted revisions. CDC review and composition across all six Arc14 criteria and all 18 project IDs remain required; no Arc14 criterion closes by this CC proposal. Actual expander support remains later delivery scope; future delivery slices03/04 and fresh independent composition stay within the current Arc14 plan, with Duncan's musical witness pending. Supporting artifact inventory is exact in the closing report and appended artifact. No endpoint connection, notification, push, PR, merge, deployment, main edit, successor work or protected-audit mutation occurred.
