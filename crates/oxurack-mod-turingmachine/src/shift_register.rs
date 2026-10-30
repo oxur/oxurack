@@ -12,6 +12,8 @@ use std::num::NonZeroUsize;
 
 use rand::{Rng, RngExt};
 
+use crate::ValidationError;
+
 /// A 16-bit shift register modelling four chained CD4015 ICs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShiftRegister {
@@ -42,7 +44,16 @@ impl ShiftRegister {
     /// Returns the feedback bit — the bit at position `length - 1`.
     #[must_use]
     pub fn feedback_bit(&self, length: NonZeroUsize) -> bool {
-        (self.bits >> (length.get() - 1)) & 1 == 1
+        self.try_feedback_bit(length).unwrap_or(false)
+    }
+
+    /// Returns a feedback bit after checking the tap lies in the 16-bit register.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidTap`] when `length` exceeds 16.
+    pub fn try_feedback_bit(&self, length: NonZeroUsize) -> Result<bool, ValidationError> {
+        validate_tap(length)?;
+        Ok((self.bits >> (length.get() - 1)) & 1 == 1)
     }
 
     /// Returns the raw 16-bit contents of the register.
@@ -59,14 +70,34 @@ impl ShiftRegister {
     /// hardware behaviour.
     #[must_use]
     pub fn dac_byte(&self, length: NonZeroUsize) -> u8 {
-        ((self.bits >> length.get().saturating_sub(8)) & 0xFF) as u8
+        self.try_dac_byte(length).unwrap_or(0)
+    }
+
+    /// Returns the current DAC byte after checking the tap lies in the register.
+    ///
+    /// This preserves the existing moving-window semantics for valid lengths;
+    /// the fixed first-eight-stage DAC is handled by a later Arc14 slice.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidTap`] when `length` exceeds 16.
+    pub fn try_dac_byte(&self, length: NonZeroUsize) -> Result<u8, ValidationError> {
+        validate_tap(length)?;
+        Ok(((self.bits >> length.get().saturating_sub(8)) & 0xFF) as u8)
     }
 
     /// Returns the MSB (bit 7) of [`dac_byte`](Self::dac_byte), which
     /// drives the pulse output on the hardware.
     #[must_use]
     pub fn pulse_bit(&self, length: NonZeroUsize) -> bool {
-        (self.dac_byte(length) >> 7) & 1 == 1
+        self.try_pulse_bit(length).unwrap_or(false)
+    }
+
+    /// Returns the pulse bit after checking the tap lies in the register.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidTap`] when `length` exceeds 16.
+    pub fn try_pulse_bit(&self, length: NonZeroUsize) -> Result<bool, ValidationError> {
+        Ok((self.try_dac_byte(length)? >> 7) & 1 == 1)
     }
 
     /// Converts the register to an array of bools.
@@ -86,6 +117,16 @@ impl ShiftRegister {
     pub fn reset(&mut self) {
         self.bits = 0;
     }
+}
+
+fn validate_tap(length: NonZeroUsize) -> Result<(), ValidationError> {
+    if length.get() > 16 {
+        return Err(ValidationError::InvalidTap {
+            tap: length.get(),
+            max: 16,
+        });
+    }
+    Ok(())
 }
 
 impl Default for ShiftRegister {
@@ -238,5 +279,43 @@ mod tests {
         sr.clock(false);
         // All bits shifted left, bit 15 fell off, bit 0 = false
         assert_eq!(sr.bits(), 0xFFFE);
+    }
+
+    #[test]
+    fn checked_taps_cover_all_valid_lengths_and_reject_oversized_values() {
+        let sr = ShiftRegister { bits: 0xA5C3 };
+        for length in 1..=16 {
+            let tap = nz(length);
+            assert_eq!(
+                sr.try_feedback_bit(tap).unwrap(),
+                (sr.bits() >> (length - 1)) & 1 == 1
+            );
+            assert_eq!(
+                sr.try_dac_byte(tap).unwrap(),
+                ((sr.bits() >> length.saturating_sub(8)) & 0xFF) as u8
+            );
+            assert_eq!(
+                sr.try_pulse_bit(tap).unwrap(),
+                (sr.try_dac_byte(tap).unwrap() >> 7) & 1 == 1
+            );
+        }
+        for length in [17, 24, usize::MAX] {
+            let tap = nz(length);
+            assert!(matches!(
+                sr.try_feedback_bit(tap),
+                Err(ValidationError::InvalidTap { tap: got, max: 16 }) if got == length
+            ));
+            assert!(matches!(
+                sr.try_dac_byte(tap),
+                Err(ValidationError::InvalidTap { .. })
+            ));
+            assert!(matches!(
+                sr.try_pulse_bit(tap),
+                Err(ValidationError::InvalidTap { .. })
+            ));
+            assert!(!sr.feedback_bit(tap));
+            assert_eq!(sr.dac_byte(tap), 0);
+            assert!(!sr.pulse_bit(tap));
+        }
     }
 }

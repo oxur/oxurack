@@ -6,10 +6,14 @@
 #[derive(Debug, Clone, Default, PartialEq)]
 #[non_exhaustive]
 pub struct StepOutputs {
-    /// Quantized MIDI note number (0--127).
+    /// Quantized MIDI note number (0--127), including note 0.
+    ///
+    /// `None` means this sample has no note candidate. The DAC search is
+    /// restricted to the configured range and active scale.
     pub note: Option<u8>,
 
-    /// Velocity in the range 1--127, or `None` when the step is silent.
+    /// Velocity in the MIDI-safe range 1--127, or `None` when the step is
+    /// silent. Zero is reserved for Note Off by MIDI receivers.
     pub velocity: Option<u8>,
 
     /// Pulse / gate output for the current step.

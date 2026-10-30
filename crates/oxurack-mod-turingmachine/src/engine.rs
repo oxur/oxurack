@@ -13,6 +13,7 @@ use std::ops::RangeInclusive;
 use rand::rngs::SmallRng;
 use rand::{RngExt, SeedableRng};
 
+use crate::ValidationError;
 use crate::clock::ClockDivider;
 use crate::length::LengthSelector;
 use crate::outputs::StepOutputs;
@@ -123,12 +124,30 @@ impl TuringMachine {
 
     /// Sets the write-knob probability (0.0 = fully random, 1.0 = locked).
     pub fn set_write(&mut self, probability: f32) {
-        self.write_knob.set_probability(probability);
+        let _ = self.try_set_write(probability);
+    }
+
+    /// Sets the write probability after rejecting non-finite values.
+    ///
+    /// Finite values keep the legacy clamp to `[0.0, 1.0]`.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::NonFiniteProbability`] without mutation.
+    pub fn try_set_write(&mut self, probability: f32) -> Result<(), ValidationError> {
+        self.write_knob.try_set_probability(probability)
     }
 
     /// Adds an offset to the current write probability (result is clamped).
     pub fn modulate_write(&mut self, offset: f32) {
-        self.write_knob.modulate(offset);
+        let _ = self.try_modulate_write(offset);
+    }
+
+    /// Applies a finite write-probability modulation offset.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::NonFiniteProbability`] without mutation.
+    pub fn try_modulate_write(&mut self, offset: f32) -> Result<(), ValidationError> {
+        self.write_knob.try_modulate(offset)
     }
 
     /// Sets the length-selector rotary-switch position (0..=8).
@@ -143,27 +162,80 @@ impl TuringMachine {
 
     /// Replaces the main quantizer's scale.
     pub fn set_scale(&mut self, scale: Scale) {
-        self.quantizer.set_scale(scale);
+        let _ = self.try_set_scale(scale);
+    }
+
+    /// Replaces the main scale if its current root and range remain playable.
+    ///
+    /// # Errors
+    /// Returns a validation error without changing the quantizer.
+    pub fn try_set_scale(&mut self, scale: Scale) -> Result<(), ValidationError> {
+        self.quantizer.try_set_scale(scale)
     }
 
     /// Sets the main quantizer's root note (0 = C, …, 11 = B).
     pub fn set_root(&mut self, root: u8) {
-        self.quantizer.set_root(root);
+        let _ = self.try_set_root(root);
+    }
+
+    /// Sets the main quantizer root, retaining 0–11 clamping.
+    ///
+    /// # Errors
+    /// Returns a validation error without changing the quantizer.
+    pub fn try_set_root(&mut self, root: u8) -> Result<(), ValidationError> {
+        self.quantizer.try_set_root(root)
     }
 
     /// Sets the main quantizer's MIDI note output range.
     pub fn set_note_range(&mut self, range: RangeInclusive<u8>) {
-        self.quantizer.set_range(range);
+        let _ = self.try_set_note_range(range);
+    }
+
+    /// Sets the main quantizer's inclusive MIDI range.
+    ///
+    /// # Errors
+    /// Returns a validation error without changing the quantizer.
+    pub fn try_set_note_range(&mut self, range: RangeInclusive<u8>) -> Result<(), ValidationError> {
+        self.quantizer.try_set_range(range)
+    }
+
+    /// Atomically replaces the main scale, root, and MIDI note range.
+    ///
+    /// # Errors
+    /// Returns a validation error without changing the current quantizer.
+    pub fn try_set_quantization(
+        &mut self,
+        scale: Scale,
+        root: u8,
+        range: RangeInclusive<u8>,
+    ) -> Result<(), ValidationError> {
+        self.quantizer.try_configure(scale, root, range)
     }
 
     /// Replaces the scale-output quantizer's scale.
     pub fn set_scale_output_scale(&mut self, scale: Scale) {
-        self.scale_quantizer.set_scale(scale);
+        let _ = self.try_set_scale_output_scale(scale);
+    }
+
+    /// Replaces the secondary scale while preserving a playable configuration.
+    ///
+    /// # Errors
+    /// Returns a validation error without mutation.
+    pub fn try_set_scale_output_scale(&mut self, scale: Scale) -> Result<(), ValidationError> {
+        self.scale_quantizer.try_set_scale(scale)
     }
 
     /// Sets the scale-output quantizer's root note (0 = C, …, 11 = B).
     pub fn set_scale_output_root(&mut self, root: u8) {
-        self.scale_quantizer.set_root(root);
+        let _ = self.try_set_scale_output_root(root);
+    }
+
+    /// Sets the secondary root, retaining 0–11 clamping.
+    ///
+    /// # Errors
+    /// Returns a validation error without mutation.
+    pub fn try_set_scale_output_root(&mut self, root: u8) -> Result<(), ValidationError> {
+        self.scale_quantizer.try_set_root(root)
     }
 
     // -- Inspection -----------------------------------------------------------
@@ -537,7 +609,7 @@ mod tests {
         // invariants hold.
         assert!(outputs.note.is_some(), "note should be Some");
         assert!(outputs.velocity.is_some(), "velocity should be Some");
-        assert!(outputs.note.unwrap() >= 1, "MIDI note must be >= 1");
+        assert!(outputs.note.unwrap() <= 127, "MIDI note must be in range");
         assert!(outputs.velocity.unwrap() >= 1, "velocity must be >= 1");
         assert!(outputs.velocity.unwrap() <= 127, "velocity must be <= 127");
         assert_eq!(outputs.length, 16, "default length should be 16");
@@ -822,5 +894,58 @@ mod tests {
             outputs.length, 5,
             "outputs.length should reflect set_length value"
         );
+    }
+
+    #[test]
+    fn checked_probability_and_quantization_updates_are_atomic_and_do_not_advance_rng() {
+        let mut subject = TuringMachine::with_seed(42);
+        let mut control = TuringMachine::with_seed(42);
+        subject.set_scale(Scale::chromatic());
+        subject.set_note_range(61..=61);
+        control.set_scale(Scale::chromatic());
+        control.set_note_range(61..=61);
+        let before_probability = subject.write_probability();
+        let before_scale = subject.scale().clone();
+        let before_root = subject.root();
+        let before_range = subject.note_range();
+        for value in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert!(subject.try_set_write(value).is_err());
+            assert!(subject.try_modulate_write(value).is_err());
+            assert_eq!(subject.write_probability(), before_probability);
+            subject.set_write(value);
+            subject.modulate_write(value);
+            assert_eq!(subject.write_probability(), before_probability);
+        }
+        assert!(
+            subject
+                .try_set_note_range(RangeInclusive::new(72, 60))
+                .is_err()
+        );
+        assert!(subject.try_set_scale(Scale::major()).is_err());
+        assert!(
+            subject
+                .try_set_quantization(Scale::major(), 0, 61..=61)
+                .is_err()
+        );
+        subject.set_note_range(RangeInclusive::new(72, 60));
+        subject.set_note_range(61..=61);
+        assert_eq!(subject.scale(), &before_scale);
+        assert_eq!(subject.root(), before_root);
+        assert_eq!(subject.note_range(), before_range);
+
+        // No rejected operation consumed a random draw or advanced the engine.
+        assert_eq!(subject.tick(), control.tick());
+    }
+
+    #[test]
+    fn finite_probability_outliers_keep_the_historical_clamp() {
+        let mut tm = TuringMachine::with_seed(42);
+        tm.try_set_write(2.0).unwrap();
+        assert_eq!(tm.write_probability(), 1.0);
+        tm.try_set_write(-1.0).unwrap();
+        assert_eq!(tm.write_probability(), 0.0);
+        tm.try_set_write(0.5).unwrap();
+        tm.try_modulate_write(0.25).unwrap();
+        assert_eq!(tm.write_probability(), 0.75);
     }
 }

@@ -467,7 +467,7 @@ impl OxurackModule for TuringMachineModule {
     ) -> Result<Entity, CoreError> {
         let candidate = decode_spawn_parameters(context.instance_name(), parameters)?;
         let mut engine = TuringMachine::with_seed(context.instance_seed());
-        apply_candidate(&mut engine, &candidate);
+        apply_candidate(&mut engine, &candidate, context.instance_name())?;
 
         let module = spawn_module_entity(world, Self::KIND, context.instance_name());
         let ports = spawn_ports(world, module);
@@ -622,7 +622,12 @@ fn consume_turing_machine_inputs(
         let clock = gate_value(&values, state.ports.clock);
         let reset = gate_value(&values, state.ports.reset);
         let move_step = gate_value(&values, state.ports.move_step);
-        let modulation = bipolar_value(&values, state.ports.write_modulation).clamp(-1.0, 1.0);
+        let sampled_modulation = bipolar_value(&values, state.ports.write_modulation);
+        let modulation = if sampled_modulation.is_finite() {
+            sampled_modulation.clamp(-1.0, 1.0)
+        } else {
+            state.write_modulation
+        };
 
         let clock_edge = clock && !state.previous_clock;
         let reset_edge = reset && !state.previous_reset;
@@ -900,7 +905,60 @@ fn validate_candidate(instance_name: &str, candidate: &ConfigCandidate) -> Resul
             "must be in 0..=11",
         ));
     }
+    let main_root = effective_main_root(candidate);
+    crate::Quantizer::try_new(
+        engine_scale(&candidate.scale),
+        main_root,
+        candidate.note_min..=candidate.note_max,
+    )
+    .map_err(|error| {
+        let parameter = candidate
+            .note_range_parameter
+            .unwrap_or(if candidate.root_changed {
+                "root"
+            } else if candidate.scale_changed {
+                "scale"
+            } else {
+                "note_min"
+            });
+        invalid_parameter(instance_name, parameter, error.to_string())
+    })?;
+
+    let scale_output_root = effective_scale_output_root(candidate);
+    crate::Quantizer::try_new(
+        engine_scale(&candidate.scale_output_scale),
+        scale_output_root,
+        DEFAULT_NOTE_MIN..=DEFAULT_NOTE_MAX,
+    )
+    .map_err(|error| {
+        let parameter = if candidate.scale_output_root_changed {
+            "scale_output_root"
+        } else {
+            "scale_output_scale"
+        };
+        invalid_parameter(instance_name, parameter, error.to_string())
+    })?;
     Ok(())
+}
+
+fn effective_main_root(candidate: &ConfigCandidate) -> u8 {
+    if candidate.root_changed {
+        candidate.root
+    } else if candidate.scale_changed {
+        candidate.scale.root
+    } else {
+        candidate.root
+    }
+}
+
+fn effective_scale_output_root(candidate: &ConfigCandidate) -> u8 {
+    if candidate.scale_output_root_changed {
+        candidate.scale_output_root
+    } else if candidate.scale_output_scale_changed {
+        candidate.scale_output_scale.root
+    } else {
+        candidate.scale_output_root
+    }
 }
 
 fn validate_scale_spec(
@@ -1077,7 +1135,7 @@ fn set_parameter(
     let mut state = world
         .get_mut::<TuringMachineState>(entity)
         .ok_or_else(|| CoreError::UnknownModule(instance_name.clone()))?;
-    apply_candidate(&mut state.engine, &candidate);
+    apply_candidate(&mut state.engine, &candidate, &instance_name)?;
     if candidate.write_changed {
         state.write_base = candidate.write_probability;
     }
@@ -1087,7 +1145,31 @@ fn set_parameter(
     Ok(())
 }
 
-fn apply_candidate(engine: &mut TuringMachine, candidate: &ConfigCandidate) {
+fn apply_candidate(
+    engine: &mut TuringMachine,
+    candidate: &ConfigCandidate,
+    instance_name: &str,
+) -> Result<(), CoreError> {
+    // Commit scale, root, and range as one validated operation before applying
+    // the remaining candidate fields, which have already been validated.
+    engine
+        .try_set_quantization(
+            engine_scale(&candidate.scale),
+            effective_main_root(candidate),
+            candidate.note_min..=candidate.note_max,
+        )
+        .map_err(|error| {
+            let parameter = candidate
+                .note_range_parameter
+                .unwrap_or(if candidate.root_changed {
+                    "root"
+                } else if candidate.scale_changed {
+                    "scale"
+                } else {
+                    "note_min"
+                });
+            invalid_parameter(instance_name, parameter, error.to_string())
+        })?;
     if candidate.write_changed {
         engine.set_write(candidate.write_probability);
     }
@@ -1114,6 +1196,7 @@ fn apply_candidate(engine: &mut TuringMachine, candidate: &ConfigCandidate) {
     if candidate.scale_output_root_changed {
         engine.set_scale_output_root(candidate.scale_output_root);
     }
+    Ok(())
 }
 
 fn module_instance_name(world: &World, entity: Entity) -> Result<String, CoreError> {
@@ -1981,6 +2064,130 @@ mod tests {
             get_scale_output_root(&world, explicit).unwrap(),
             ParameterValue::Int(9)
         );
+    }
+
+    #[test]
+    fn empty_spawn_candidate_is_rejected_before_entities_are_created() {
+        let mut world = World::new();
+        let unrelated = world.spawn_empty().id();
+        let before = entity_counts(&mut world);
+        let error = TuringMachineModule::spawn(
+            &mut world,
+            "empty_candidate",
+            &parameters(&[
+                (
+                    "scale",
+                    ParameterValue::Scale(oxurack_core::Scale {
+                        root: 0,
+                        intervals: vec![0, 2, 4, 5, 7, 9, 11],
+                        name: Some("C major".to_owned()),
+                    }),
+                ),
+                ("note_min", ParameterValue::Int(61)),
+                ("note_max", ParameterValue::Int(61)),
+            ]),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            error,
+            CoreError::InvalidParameterValue { module, .. } if module == "empty_candidate"
+        ));
+        assert_eq!(entity_counts(&mut world), before);
+        assert!(world.get_entity(unrelated).is_ok());
+    }
+
+    #[test]
+    fn complete_scale_candidate_uses_its_embedded_root_and_publishes_note() {
+        let (mut app, entity) = app_with_tm(&[
+            ("note_min", ParameterValue::Int(61)),
+            ("note_max", ParameterValue::Int(61)),
+        ]);
+        app.update();
+
+        // C major under the old root 0 has no note in 61..=61. The complete
+        // candidate's embedded root 1 makes note 61 the valid scale root.
+        let scale = oxurack_core::Scale {
+            root: 1,
+            intervals: vec![0, 2, 4, 5, 7, 9, 11],
+            name: Some("Major at C sharp".to_owned()),
+        };
+        set_parameter(
+            app.world_mut(),
+            entity,
+            "scale",
+            ParameterValue::Scale(scale.clone()),
+        )
+        .unwrap();
+        assert_eq!(
+            get_root(app.world(), entity).unwrap(),
+            ParameterValue::Int(1)
+        );
+        assert_eq!(
+            get_scale(app.world(), entity).unwrap(),
+            ParameterValue::Scale(scale)
+        );
+
+        let clock = module_input(&app, entity, "clock");
+        set_input(&mut app, entity, clock, Value::Gate(true));
+        app.update();
+        app.update();
+        assert_eq!(output_value(&app, entity, "step"), Value::Gate(true));
+        assert_eq!(output_value(&app, entity, "note_valid"), Value::Gate(true));
+        assert_eq!(output_value(&app, entity, "note"), Value::Raw(61));
+    }
+
+    #[test]
+    fn non_finite_held_cv_preserves_prior_modulation_and_still_handles_clock_edge() {
+        let (mut subject, subject_entity) =
+            app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
+        let (mut control, control_entity) =
+            app_with_tm(&[("write_probability", ParameterValue::Float(0.5))]);
+        subject.update();
+        control.update();
+        let subject_modulation = module_input(&subject, subject_entity, "write_modulation");
+        let control_modulation = module_input(&control, control_entity, "write_modulation");
+        set_input(
+            &mut subject,
+            subject_entity,
+            subject_modulation,
+            Value::Bipolar(0.25),
+        );
+        set_input(
+            &mut control,
+            control_entity,
+            control_modulation,
+            Value::Bipolar(0.25),
+        );
+        subject.update();
+        control.update();
+        let subject_clock = module_input(&subject, subject_entity, "clock");
+        set_input(
+            &mut subject,
+            subject_entity,
+            subject_modulation,
+            Value::Bipolar(f32::NAN),
+        );
+        set_input(
+            &mut subject,
+            subject_entity,
+            subject_clock,
+            Value::Gate(true),
+        );
+        let control_clock = module_input(&control, control_entity, "clock");
+        set_input(
+            &mut control,
+            control_entity,
+            control_clock,
+            Value::Gate(true),
+        );
+        subject.update();
+        control.update();
+        let mut observed = deep_observation(subject.world(), subject_entity);
+        let expected = deep_observation(control.world(), control_entity);
+        observed.inputs = expected.inputs.clone(); // the CV intentionally differs (NaN versus held 0.25)
+        assert_eq!(observed, expected);
+        assert_eq!(observed.step_count, 1);
+        assert_eq!(observed.write_modulation, 0.25);
     }
 
     #[test]

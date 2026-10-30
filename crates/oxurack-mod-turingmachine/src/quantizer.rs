@@ -7,6 +7,8 @@
 
 use std::ops::RangeInclusive;
 
+use crate::ValidationError;
+
 // ---------------------------------------------------------------------------
 // Scale
 // ---------------------------------------------------------------------------
@@ -65,6 +67,7 @@ impl Scale {
     /// preferred. The result is clamped to the MIDI range 0–127.
     #[must_use]
     pub fn quantize(&self, raw_note: u8, root: u8) -> u8 {
+        let raw_note = raw_note.min(127);
         // Check raw_note itself first.
         if self.is_in_scale(raw_note, root) {
             return raw_note;
@@ -212,19 +215,97 @@ impl Quantizer {
         }
     }
 
+    /// Creates a quantizer only when its complete configuration is playable.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidRange`] for reversed or above-MIDI
+    /// bounds, and [`ValidationError::NoPlayableNote`] when no scale note lies
+    /// in the range.
+    pub fn try_new(
+        scale: Scale,
+        root: u8,
+        range: RangeInclusive<u8>,
+    ) -> Result<Self, ValidationError> {
+        let mut quantizer = Self::new(scale, root);
+        quantizer.try_configure(quantizer.scale.clone(), root, range)?;
+        Ok(quantizer)
+    }
+
+    /// Atomically replaces scale, root, and inclusive MIDI note range.
+    ///
+    /// `root` retains the legacy 0–11 clamping policy. The new configuration
+    /// is committed only when it contains at least one playable note.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidRange`] or
+    /// [`ValidationError::NoPlayableNote`] without changing the quantizer.
+    pub fn try_configure(
+        &mut self,
+        scale: Scale,
+        root: u8,
+        range: RangeInclusive<u8>,
+    ) -> Result<(), ValidationError> {
+        let start = *range.start();
+        let end = *range.end();
+        if start > end || end > 127 {
+            return Err(ValidationError::InvalidRange {
+                start,
+                end,
+                max: 127,
+            });
+        }
+        let root = root.min(11);
+        if !(start..=end).any(|note| scale.is_in_scale(note, root)) {
+            return Err(ValidationError::NoPlayableNote { start, end, root });
+        }
+
+        self.scale = scale;
+        self.root = root;
+        self.range = range;
+        Ok(())
+    }
+
+    /// Replaces the active scale if the resulting configuration is playable.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::NoPlayableNote`] without mutation when the
+    /// current root and range contain no note in `scale`.
+    pub fn try_set_scale(&mut self, scale: Scale) -> Result<(), ValidationError> {
+        self.try_configure(scale, self.root, self.range.clone())
+    }
+
+    /// Sets the root, retaining the legacy 0–11 clamping behavior.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::NoPlayableNote`] without mutation when the
+    /// clamped root leaves no scale note in the current range.
+    pub fn try_set_root(&mut self, root: u8) -> Result<(), ValidationError> {
+        self.try_configure(self.scale.clone(), root, self.range.clone())
+    }
+
+    /// Sets the inclusive MIDI range when it is valid and playable.
+    ///
+    /// # Errors
+    /// Returns [`ValidationError::InvalidRange`] for reversed or above-MIDI
+    /// bounds, or [`ValidationError::NoPlayableNote`] when no note in the
+    /// current scale/root lies in the range.
+    pub fn try_set_range(&mut self, range: RangeInclusive<u8>) -> Result<(), ValidationError> {
+        self.try_configure(self.scale.clone(), self.root, range)
+    }
+
     /// Replaces the active scale.
     pub fn set_scale(&mut self, scale: Scale) {
-        self.scale = scale;
+        let _ = self.try_set_scale(scale);
     }
 
     /// Sets the root note (0 = C, 1 = C#, …, 11 = B), clamped to 0–11.
     pub fn set_root(&mut self, root: u8) {
-        self.root = root.min(11);
+        let _ = self.try_set_root(root);
     }
 
     /// Sets the MIDI note output range.
     pub fn set_range(&mut self, range: RangeInclusive<u8>) {
-        self.range = range;
+        let _ = self.try_set_range(range);
     }
 
     /// Returns the active scale.
@@ -248,9 +329,11 @@ impl Quantizer {
     /// Converts a raw 8-bit DAC value to a scale-quantized MIDI note.
     ///
     /// 1. Linearly maps `dac` (0–255) into the configured pitch range.
-    /// 2. Quantizes the result to the nearest in-scale note.
-    /// 3. Clamps to the range and ensures the output is at least 1
-    ///    (MIDI note 0 is never produced).
+    /// 2. Selects the nearest note from the intersection of the MIDI range
+    ///    and active scale, preferring the lower note on ties.
+    ///
+    /// The configuration invariant guarantees that the intersection is not
+    /// empty. MIDI note zero is a valid note number.
     #[must_use]
     pub fn note_from_dac(&self, dac: u8) -> u8 {
         let lo = *self.range.start() as u16;
@@ -261,10 +344,18 @@ impl Quantizer {
         let raw = lo + (u16::from(dac) * span + 127) / 255;
         let raw = raw.min(127) as u8;
 
-        self.scale
-            .quantize(raw, self.root)
-            .clamp(*self.range.start(), *self.range.end())
-            .max(1)
+        let mut nearest = *self.range.start();
+        let mut nearest_distance = u8::MAX;
+        for note in self.range.clone() {
+            if self.scale.is_in_scale(note, self.root) {
+                let distance = note.abs_diff(raw);
+                if distance < nearest_distance {
+                    nearest = note;
+                    nearest_distance = distance;
+                }
+            }
+        }
+        nearest
     }
 
     /// Converts a raw 8-bit DAC value to a MIDI velocity (1–127).
@@ -295,7 +386,7 @@ mod tests {
 
         // With chromatic scale and full range, every note is valid.
         // The mapping should be approximately linear.
-        assert_eq!(q.note_from_dac(0), 1, "MIDI note 0 must never be output");
+        assert_eq!(q.note_from_dac(0), 0, "MIDI note 0 is a valid note");
         assert!(q.note_from_dac(255) <= 127);
 
         // Mid-range DAC should map near the middle of 0–127.
@@ -399,14 +490,13 @@ mod tests {
     }
 
     #[test]
-    fn test_note_from_dac_never_zero() {
-        // Even with range starting at 0, output must be >= 1.
+    fn test_note_from_dac_supports_zero() {
         let q = Quantizer {
             scale: Scale::chromatic(),
             root: 0,
             range: 0..=127,
         };
-        assert!(q.note_from_dac(0) >= 1);
+        assert_eq!(q.note_from_dac(0), 0);
     }
 
     #[test]
@@ -524,7 +614,7 @@ mod tests {
         // the top.
         let low = q.note_from_dac(0);
         let high = q.note_from_dac(255);
-        assert!(low >= 1, "note must be >= 1, got {low}");
+        assert_eq!(low, 0, "zero-only DAC endpoint is a valid MIDI note");
         assert!(high <= 127, "note must be <= 127, got {high}");
         // The full range should produce meaningful spread.
         assert!(
@@ -806,7 +896,7 @@ mod tests {
             range: 1..=12,
         };
         let note = q.note_from_dac(0);
-        assert!(note >= 1, "note must be >= 1, got {note}");
+        assert!(note >= 1, "range starts above zero, got {note}");
         assert!(note <= 12, "note must be <= 12, got {note}");
     }
 
@@ -896,5 +986,53 @@ mod tests {
         // All filtered out, so root (0) should be inserted.
         assert_eq!(scale.intervals(), &[0]);
         assert_eq!(scale.name(), "AllBad");
+    }
+
+    #[test]
+    fn checked_quantization_stays_in_scale_and_range_for_every_dac() {
+        let q = Quantizer::try_new(Scale::major(), 0, 61..=64).unwrap();
+        assert_eq!(q.note_from_dac(0), 62);
+        for dac in 0..=u8::MAX {
+            let note = q.note_from_dac(dac);
+            assert!((61..=64).contains(&note));
+            assert!(q.scale.is_in_scale(note, q.root));
+        }
+    }
+
+    #[test]
+    fn checked_configuration_rejects_invalid_candidates_without_mutation() {
+        let mut q = Quantizer::try_new(Scale::major(), 0, 60..=72).unwrap();
+        let before = q.clone();
+        assert!(matches!(
+            q.try_set_range(RangeInclusive::new(72, 60)),
+            Err(ValidationError::InvalidRange { .. })
+        ));
+        assert!(matches!(
+            q.try_set_range(200..=255),
+            Err(ValidationError::InvalidRange { .. })
+        ));
+        assert!(matches!(
+            q.try_configure(Scale::major(), 0, 61..=61),
+            Err(ValidationError::NoPlayableNote { .. })
+        ));
+        assert_eq!(q, before);
+
+        // Legacy invalid setters are safe no-ops and keep the same state.
+        q.set_range(RangeInclusive::new(72, 60));
+        q.set_scale(Scale::major());
+        assert_eq!(q, before);
+    }
+
+    #[test]
+    fn chromatic_single_note_zero_is_playable_and_raw_scale_input_is_bounded() {
+        let zero = Quantizer::try_new(Scale::chromatic(), 0, 0..=0).unwrap();
+        for dac in 0..=u8::MAX {
+            assert_eq!(zero.note_from_dac(dac), 0);
+            let velocity = zero.velocity_from_dac(dac);
+            assert!((1..=127).contains(&velocity));
+        }
+        let note = Scale::chromatic().quantize(255, 0);
+        assert!(note <= 127);
+        assert!(Scale::chromatic().is_in_scale(note, 0));
     }
 }

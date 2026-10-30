@@ -1,6 +1,5 @@
 mod clock;
 mod engine;
-#[cfg(feature = "midi-io")]
 mod error;
 mod length;
 #[cfg(feature = "midi-io")]
@@ -17,9 +16,10 @@ pub use clock::ClockDivider;
 pub use engine::TuringMachine;
 #[cfg(feature = "midi-io")]
 pub use error::Error;
+pub use error::ValidationError;
 pub use length::LengthSelector;
 #[cfg(feature = "midi-io")]
-pub use midi_io::MidiTuringMachine;
+pub use midi_io::{MidiSender, MidiTuringMachine};
 pub use outputs::StepOutputs;
 pub use quantizer::{Quantizer, Scale};
 #[cfg(feature = "rack")]

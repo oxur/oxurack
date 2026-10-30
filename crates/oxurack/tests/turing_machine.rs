@@ -13,7 +13,7 @@ use bevy_ecs::schedule::{InternedScheduleLabel, IntoScheduleConfigs};
 use bevy_time::TimeUpdateStrategy;
 use oxurack::{
     CoreError, Oxurack, ParameterSchema, ParameterValue, Patch, Port, PortSchema, SampleTime,
-    SimulationDriver, TickPhase, Value,
+    ScopeSelector, SimulationDriver, TickPhase, Value,
 };
 use oxurack_core::{
     CurrentValue, Module, OxurackModule, deserialize_patch, save_patch_to_file, spawn_module_entity,
@@ -24,6 +24,10 @@ use oxurack_mod_turingmachine::{Scale, StepOutputs, TuringMachine, TuringMachine
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/tests/fixtures/turing-machine.ron"
+);
+const MIDI_FIXTURE: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/examples/patches/turing-machine-midi.ron"
 );
 const CHILD_ENV: &str = "OXURACK_TURING_MACHINE_CHILD";
 static TEMP_PATCH_COUNTER: AtomicUsize = AtomicUsize::new(0);
@@ -638,4 +642,293 @@ fn fresh_process_replays_canonical_trace_twice() {
             "renaming primary must preserve secondary sample {sample}",
         );
     }
+}
+
+#[test]
+fn facade_note_zero_atomic_configuration_save_replay_and_cleanup() {
+    type MidiTrace = Vec<(u64, [u8; 3])>;
+
+    fn path(label: &str) -> std::path::PathBuf {
+        env::temp_dir().join(format!(
+            "oxurack_turing_machine_midi_{}_{}_{}.ron",
+            std::process::id(),
+            TEMP_PATCH_COUNTER.fetch_add(1, Ordering::Relaxed),
+            label,
+        ))
+    }
+
+    fn rack_from(path: &Path) -> Oxurack {
+        let mut rack = Oxurack::new();
+        rack.install::<ClockModule>();
+        rack.install::<TuringMachineModule>();
+        rack.install::<oxurack::MidiOutModule>();
+        rack.load_patch(path).unwrap();
+        rack.set_driver_mode(SimulationDriver::Manual).start();
+        rack
+    }
+
+    fn run(path: &Path, samples: u64) -> (MidiTrace, MidiTrace) {
+        let mut rack = rack_from(path);
+        let mut events = Vec::new();
+        for _ in 0..samples {
+            assert_eq!(rack.advance_samples(1).unwrap(), 1);
+            events.extend(
+                rack.drain_midi()
+                    .map(|event| (event.sample, event.message.to_bytes())),
+            );
+        }
+        rack.stop();
+        rack.unload_patch().unwrap();
+        let cleanup = rack
+            .drain_midi()
+            .map(|event| (event.sample, event.message.to_bytes()))
+            .collect();
+        (events, cleanup)
+    }
+
+    let source = path("source");
+    let saved = path("saved");
+    let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
+    patch.modules[0]
+        .parameters
+        .insert("bpm".into(), ParameterValue::Float(1000.0));
+    patch.modules[0]
+        .parameters
+        .insert("ppqn".into(), ParameterValue::Int(30));
+    let machine = patch
+        .modules
+        .iter_mut()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap();
+    machine.parameters.insert(
+        "scale".into(),
+        ParameterValue::Scale(oxurack::Scale::chromatic(0)),
+    );
+    machine
+        .parameters
+        .insert("note_min".into(), ParameterValue::Int(0));
+    machine
+        .parameters
+        .insert("note_max".into(), ParameterValue::Int(0));
+    save_patch_to_file(&patch, &source).unwrap();
+
+    let mut live = rack_from(&source);
+    let before = live.snapshot_patch().unwrap();
+    let invalid = oxurack::Scale::new(vec![1], 0, Some("no note zero".to_owned()));
+    assert!(
+        live.set_parameter("tm_main", "scale", ParameterValue::Scale(invalid),)
+            .is_err()
+    );
+    assert_eq!(live.snapshot_patch().unwrap(), before);
+    assert_eq!(
+        live.parameter("tm_main", "scale").unwrap(),
+        ParameterValue::Scale(oxurack::Scale::chromatic(0))
+    );
+    live.set_parameter("tm_main", "write_probability", ParameterValue::Float(0.25))
+        .unwrap();
+    live.save_patch(&saved).unwrap();
+    let persisted = deserialize_patch(&std::fs::read_to_string(&saved).unwrap()).unwrap();
+    assert_eq!(
+        persisted
+            .modules
+            .iter()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap()
+            .parameters
+            .get("write_probability"),
+        Some(&ParameterValue::Float(0.25))
+    );
+    live.stop();
+    live.unload_patch().unwrap();
+    let _ = live.drain_midi().count();
+
+    let (first, first_cleanup) = run(&saved, 24);
+    let (replay, replay_cleanup) = run(&saved, 24);
+    assert_eq!(first, replay, "saved public MIDI trace replays exactly");
+    assert!(
+        first
+            .iter()
+            .any(|(_, message)| { message[0] & 0xF0 == 0x90 && message[1] == 0 && message[2] > 0 }),
+        "MIDI note zero remains a valid note with nonzero velocity"
+    );
+    for cleanup in [&first_cleanup, &replay_cleanup] {
+        assert!(
+            cleanup
+                .iter()
+                .any(|(_, message)| *message == [0xB0, 123, 0])
+        );
+        assert!(
+            cleanup
+                .iter()
+                .any(|(_, message)| *message == [0xB0, 120, 0])
+        );
+    }
+
+    let _ = std::fs::remove_file(source);
+    let _ = std::fs::remove_file(saved);
+}
+
+#[test]
+fn facade_invalid_candidate_preserves_control_and_embedded_root_applies_atomically() {
+    fn path() -> std::path::PathBuf {
+        env::temp_dir().join(format!(
+            "oxurack_turing_machine_atomic_{}_{}.ron",
+            std::process::id(),
+            TEMP_PATCH_COUNTER.fetch_add(1, Ordering::Relaxed),
+        ))
+    }
+
+    fn rack_from(path: &Path) -> Oxurack {
+        let mut rack = Oxurack::new();
+        rack.install::<ClockModule>();
+        rack.install::<TuringMachineModule>();
+        rack.install::<oxurack::MidiOutModule>();
+        rack.load_patch(path).unwrap();
+        rack.configure_scope(&[ScopeSelector::new("tm_main", "note")], 256)
+            .unwrap();
+        rack.set_driver_mode(SimulationDriver::Manual).start();
+        rack
+    }
+
+    fn advance_and_drain(rack: &mut Oxurack, count: u64) -> Vec<(u64, [u8; 3])> {
+        let mut events = Vec::new();
+        for _ in 0..count {
+            assert_eq!(rack.advance_samples(1).unwrap(), 1);
+            events.extend(
+                rack.drain_midi()
+                    .map(|event| (event.sample, event.message.to_bytes())),
+            );
+        }
+        events
+    }
+
+    let input = path();
+    let mut patch = deserialize_patch(&std::fs::read_to_string(MIDI_FIXTURE).unwrap()).unwrap();
+    patch.modules[0]
+        .parameters
+        .insert("bpm".into(), ParameterValue::Float(1000.0));
+    patch.modules[0]
+        .parameters
+        .insert("ppqn".into(), ParameterValue::Int(30));
+    let machine = patch
+        .modules
+        .iter_mut()
+        .find(|module| module.instance_name == "tm_main")
+        .unwrap();
+    machine.parameters.insert(
+        "scale".into(),
+        ParameterValue::Scale(oxurack::Scale::chromatic(0)),
+    );
+    machine
+        .parameters
+        .insert("note_min".into(), ParameterValue::Int(61));
+    machine
+        .parameters
+        .insert("note_max".into(), ParameterValue::Int(61));
+    save_patch_to_file(&patch, &input).unwrap();
+
+    let mut subject = rack_from(&input);
+    let mut control = rack_from(&input);
+    let prefix_subject = advance_and_drain(&mut subject, 2);
+    let prefix_control = advance_and_drain(&mut control, 2);
+    assert_eq!(prefix_subject, prefix_control);
+    let before = subject.snapshot_patch().unwrap();
+    let before_scope: Vec<_> = subject.scope().unwrap().records().copied().collect();
+    let before_control = control.snapshot_patch().unwrap();
+    let invalid = oxurack::Scale::major(0);
+    assert!(
+        subject
+            .set_parameter("tm_main", "scale", ParameterValue::Scale(invalid))
+            .is_err()
+    );
+    assert_eq!(
+        subject.parameter("tm_main", "scale").unwrap(),
+        before
+            .modules
+            .iter()
+            .find(|module| module.instance_name == "tm_main")
+            .unwrap()
+            .parameters["scale"]
+    );
+    assert_eq!(subject.snapshot_patch().unwrap(), before);
+    assert_eq!(subject.snapshot_patch().unwrap(), before_control);
+    assert_eq!(subject.sample_time(), control.sample_time());
+    assert_eq!(
+        subject.drain_midi().count(),
+        0,
+        "rejected edit queues no MIDI"
+    );
+    assert_eq!(
+        subject
+            .scope()
+            .unwrap()
+            .records()
+            .copied()
+            .collect::<Vec<_>>(),
+        before_scope
+    );
+    assert_eq!(
+        subject
+            .scope()
+            .unwrap()
+            .records()
+            .copied()
+            .collect::<Vec<_>>(),
+        control
+            .scope()
+            .unwrap()
+            .records()
+            .copied()
+            .collect::<Vec<_>>()
+    );
+
+    // Both facades continue from identical seeded state after the rejected
+    // update. This compares the complete MIDI stream, not just the parameter.
+    let continuation_subject = advance_and_drain(&mut subject, 12);
+    let continuation_control = advance_and_drain(&mut control, 12);
+    assert_eq!(continuation_subject, continuation_control);
+    assert_eq!(subject.sample_time(), control.sample_time());
+
+    // At range61..=61, C major under root0 would be empty. A complete Scale
+    // candidate with embedded root1 is valid and promotes that root atomically.
+    let root_one_major = oxurack::Scale::major(1);
+    for rack in [&mut subject, &mut control] {
+        rack.set_parameter(
+            "tm_main",
+            "scale",
+            ParameterValue::Scale(root_one_major.clone()),
+        )
+        .unwrap();
+        assert_eq!(
+            rack.parameter("tm_main", "root").unwrap(),
+            ParameterValue::Int(1)
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "scale").unwrap(),
+            ParameterValue::Scale(root_one_major.clone())
+        );
+    }
+    let valid_subject = advance_and_drain(&mut subject, 24);
+    let valid_control = advance_and_drain(&mut control, 24);
+    assert_eq!(valid_subject, valid_control);
+    assert!(
+        valid_subject.iter().any(|(_, message)| {
+            message[0] & 0xF0 == 0x90 && message[1] == 61 && message[2] > 0
+        })
+    );
+    assert!(subject.scope().unwrap().records().any(|record| matches!(
+        record,
+        oxurack::ScopeRecord::Signal {
+            value: Value::Raw(61),
+            ..
+        }
+    )));
+
+    subject.stop();
+    control.stop();
+    subject.unload_patch().unwrap();
+    control.unload_patch().unwrap();
+    let _ = subject.drain_midi().count();
+    let _ = control.drain_midi().count();
+    let _ = std::fs::remove_file(input);
 }

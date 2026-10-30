@@ -1,4 +1,31 @@
+#[cfg(feature = "midi-io")]
 use std::fmt;
+
+use thiserror::Error as ThisError;
+
+/// A recoverable validation failure from a checked Turing Machine API.
+///
+/// This error is available in the pure standalone feature set and is
+/// independent of MIDI device I/O.
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq, Eq, ThisError)]
+pub enum ValidationError {
+    /// The inclusive MIDI note range is reversed or exceeds the MIDI limit.
+    #[error("invalid MIDI note range {start}..={end}; expected 0 <= start <= end <= {max}")]
+    InvalidRange { start: u8, end: u8, max: u8 },
+
+    /// The selected scale and root have no note in the inclusive MIDI range.
+    #[error("no playable note in MIDI range {start}..={end} for root {root}")]
+    NoPlayableNote { start: u8, end: u8, root: u8 },
+
+    /// A probability or modulation value was not finite.
+    #[error("{field} must be finite")]
+    NonFiniteProbability { field: &'static str },
+
+    /// A shift-register tap is longer than the register.
+    #[error("tap length {tap} exceeds the {max}-bit register")]
+    InvalidTap { tap: usize, max: usize },
+}
 
 /// Crate-level error type.
 ///

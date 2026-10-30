@@ -47,7 +47,7 @@ Each box is a struct re-exported at the crate root.
                               |
                               v
                    +---------------------+
-                   |   ShiftRegister     |  16-bit (four CD4015 ICs)
+                   |   ShiftRegister     |  16-bit (two dual CD4015 ICs)
                    |   .clock(new_bit)   |
                    +---------------------+
                               ^
@@ -178,45 +178,57 @@ fn main() {
 }
 ```
 
-## MIDI I/O example (feature-gated)
+## Validated MIDI sender example (feature-gated)
 
-Enable the `midi-io` feature to get `MidiTuringMachine`, which wraps the
-engine and a `midir` output connection. Each `tick()` sends Note On / Note
-Off and CC messages to a real MIDI port.
+Enable `midi-io` to use `MidiTuringMachine`, the production wrapper that
+converts engine ticks to Note On, Note Off, and optional CC messages. The
+shipped example runs that wrapper with a recording sender, so it can be
+executed and inspected without opening a MIDI endpoint:
 
 ```toml
 [dependencies]
 oxurack-mod-turingmachine = { path = "crates/oxurack-mod-turingmachine", features = ["midi-io"] }
 ```
 
-```rust
-use oxurack_mod_turingmachine::{TuringMachine, Scale};
-// MidiTuringMachine is only available with the "midi-io" feature.
-// use oxurack_mod_turingmachine::MidiTuringMachine;
-
-use std::thread;
-use std::time::Duration;
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let midi_out = midir::MidiOutput::new("oxurack-mod-turingmachine")?;
-    let ports = midi_out.ports();
-    let port = ports.first().expect("no MIDI output port found");
-    let conn = midi_out.connect(port, "tm-out")?;
-
-    let engine = TuringMachine::new();
-    // let mut mtm = MidiTuringMachine::new(engine, conn, 0); // channel 0
-
-    // mtm.route_noise_to_cc(1);   // modulation wheel
-
-    for _ in 0..64 {
-        // let out = mtm.tick()?;   // sends MIDI automatically
-        thread::sleep(Duration::from_millis(500));
-    }
-
-    // mtm.all_notes_off()?;        // clean up
-    Ok(())
-}
+```sh
+cargo run -p oxurack-mod-turingmachine --example validated-midi --features midi-io
 ```
+
+The example writes recorded MIDI bytes as hex to stdout and a short run
+diagnostic to stderr. Applications can construct the same wrapper with a
+`midir::MidiOutputConnection` for actual port I/O.
+
+```rust,no_run
+use oxurack_mod_turingmachine::{MidiTuringMachine, Scale, TuringMachine};
+
+let midi_out = midir::MidiOutput::new("oxurack-mod-turingmachine")?;
+let port = midi_out.ports().first().expect("no MIDI output port found").clone();
+let connection = midi_out.connect(&port, "tm-out")?;
+let mut engine = TuringMachine::with_seed(42);
+engine.try_set_quantization(Scale::major(), 0, 48..=72)?;
+let mut machine = MidiTuringMachine::new(engine, connection, 0);
+machine.tick()?;
+machine.all_notes_off()?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+## Validation and MIDI note semantics
+
+Checked configuration methods return the public `ValidationError` and leave
+the previous state intact when a range has no playable scale note or a
+probability is non-finite. Compatibility setters keep their signatures: an
+invalid update is a documented no-op, and `WriteKnob::new` falls back to 0.5
+for a non-finite constructor value. Finite probability values retain their
+historical clamp to 0.0--1.0.
+
+MIDI note 0 is a valid key number. `None` represents a missing note; velocity
+is always 1--127 when present because MIDI receivers commonly interpret
+velocity 0 as Note Off. The standalone sender wrapper records the original
+channel and note for each active voice. A failed Note Off preserves that pair
+for retry and aborts that tick before starting another note; a later channel
+change applies only to future messages. `all_notes_off` uses the same retryable
+release path. The remaining hardware and expander fidelity work is assigned to
+later Arc14 slices.
 
 ## Parameter reference
 

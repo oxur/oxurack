@@ -21,5 +21,9 @@ midi-io    = ["midir"]
 serde      = ["dep:serde"]
 rack       = ["dep:bevy_app", "dep:bevy_ecs", "dep:oxurack-core"]
 
+[[example]]
+name = "validated-midi"
+required-features = ["midi-io"]
+
 [dev-dependencies]
 pretty_assertions = "1"
