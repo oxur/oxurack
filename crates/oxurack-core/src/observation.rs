@@ -92,27 +92,40 @@ pub enum OwnedChange {
     },
     /// A note was created.
     NoteCreated {
+        /// Patch-local note identity.
         id: crate::NoteId,
+        /// Owned initial revision.
         revision: crate::NoteRevision,
+        /// Operation provenance.
         source: ChangeSource,
     },
     /// A note history was extended.
     NoteEdited {
+        /// Patch-local note identity.
         id: crate::NoteId,
+        /// Previously active revision.
         previous: crate::NoteRevision,
+        /// Newly appended revision.
         new: crate::NoteRevision,
+        /// Operation provenance.
         source: ChangeSource,
     },
     /// A note was tombstoned.
     NoteDeleted {
+        /// Patch-local note identity.
         id: crate::NoteId,
+        /// Previously active revision.
         previous: crate::NoteRevision,
+        /// Newly appended deletion revision.
         new: crate::NoteRevision,
+        /// Operation provenance.
         source: ChangeSource,
     },
     /// A note record was included in patch load.
     NoteLoaded {
+        /// Owned record and complete history.
         note: crate::NoteRecord,
+        /// Patch-load provenance.
         source: crate::PatchSource,
     },
 }

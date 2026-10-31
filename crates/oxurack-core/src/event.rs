@@ -45,18 +45,25 @@ pub struct MidiInReceived {
 pub enum CoreCommand {
     /// Add a rack note with an optional explicit author.
     AddNote {
+        /// Exact note text, including an empty string when intended.
         text: String,
+        /// Explicit author, or `None` for anonymous authorship.
         author: Option<String>,
     },
     /// Append a text revision to a rack note.
     EditNote {
+        /// Patch-local note identity.
         id: crate::NoteId,
+        /// Replacement text for the new revision.
         text: String,
+        /// Explicit author, or `None` for anonymous authorship.
         author: Option<String>,
     },
     /// Delete a rack note by appending a tombstone.
     DeleteNote {
+        /// Patch-local note identity.
         id: crate::NoteId,
+        /// Explicit author, or `None` for anonymous authorship.
         author: Option<String>,
     },
     /// Load a patch from the given file path.

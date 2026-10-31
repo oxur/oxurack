@@ -1681,6 +1681,122 @@ mod tests {
     }
 
     #[test]
+    fn public_note_handler_recovers_from_bad_lines_and_records_only_success() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        rack.set_label(
+            &oxurack::LabelTarget::Rack,
+            oxurack::LabelKind::Notes,
+            oxurack::LabelValue::Notes(vec!["legacy".into()]),
+        )
+        .unwrap();
+        let before = rack.snapshot_patch().unwrap();
+        let before_sample = rack.sample_time();
+        let mut cursor = rack.observe(oxurack::ObservationStart::Now).unwrap();
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut diagnostics = Vec::new();
+        let mut trace = Vec::new();
+
+        for line in [
+            "note edit 0 (\"x\", None)",
+            "note edit 18446744073709551616 (\"x\", None)",
+            "note add (\"bad\", Some(\" \"))",
+            "note add (\"new\", None) extra",
+            "note delete 1 None extra",
+            "note list extra",
+            "note edit 99 (\"x\", None)",
+        ] {
+            assert!(matches!(
+                handle_input_with_watch(
+                    &mut rack,
+                    &fixture,
+                    Input::Line(line.into()),
+                    &mut session,
+                    &mut trace,
+                    &mut diagnostics,
+                    &mut view,
+                )
+                .unwrap(),
+                InputAction::Continue
+            ));
+            assert_eq!(rack.snapshot_patch().unwrap(), before, "{line}");
+            assert_eq!(rack.sample_time(), before_sample, "{line}");
+            let page = rack
+                .read_observations(&mut cursor, NonZeroUsize::new(8).unwrap())
+                .unwrap();
+            assert!(page.records.is_empty(), "{line}: {page:?}");
+        }
+
+        assert!(matches!(
+            handle_input_with_watch(
+                &mut rack,
+                &fixture,
+                Input::Line("note add (\"\", None)".into()),
+                &mut session,
+                &mut trace,
+                &mut diagnostics,
+                &mut view,
+            )
+            .unwrap(),
+            InputAction::Continue
+        ));
+        let added = rack.notes().unwrap();
+        assert_eq!(added.last().unwrap().id, oxurack::NoteId(2));
+        assert_eq!(added.last().unwrap().revisions[0].text.as_deref(), Some(""));
+        let success = rack
+            .read_observations(&mut cursor, NonZeroUsize::new(8).unwrap())
+            .unwrap();
+        assert_eq!(success.records.len(), 2);
+        assert!(matches!(
+            &success.records[0].change,
+            oxurack::ObservationChange::Core(oxurack_core::OwnedChange::NoteCreated {
+                id: oxurack::NoteId(2),
+                source: oxurack::ChangeSource::Command,
+                ..
+            })
+        ));
+        assert!(matches!(
+            &success.records[1].change,
+            oxurack::ObservationChange::Core(oxurack_core::OwnedChange::LabelChanged {
+                kind: oxurack::LabelKind::Notes,
+                source: oxurack::ChangeSource::Command,
+                ..
+            })
+        ));
+        assert!(success.records[1].last_in_batch);
+
+        for line in ["note list", "note history 2", "status"] {
+            assert!(matches!(
+                handle_input_with_watch(
+                    &mut rack,
+                    &fixture,
+                    Input::Line(line.into()),
+                    &mut session,
+                    &mut trace,
+                    &mut diagnostics,
+                    &mut view,
+                )
+                .unwrap(),
+                InputAction::Continue
+            ));
+        }
+        let after_reads = rack
+            .read_observations(&mut cursor, NonZeroUsize::new(8).unwrap())
+            .unwrap();
+        assert!(after_reads.records.is_empty());
+        assert!(trace.is_empty());
+        let diagnostics = String::from_utf8(diagnostics).unwrap();
+        assert_eq!(diagnostics.matches("rack-live: note failed:").count(), 7);
+        assert!(diagnostics.contains("author must contain a non-whitespace character"));
+        assert!(
+            diagnostics.contains("note id=2 revision=1 deleted=false author=None text=Some(\"\")")
+        );
+        assert!(diagnostics.contains("version=1.1"));
+        assert!(diagnostics.lines().all(|line| !line.contains('\r')));
+    }
+
+    #[test]
     fn malformed_ron_is_recoverable_and_leaves_live_metadata_unchanged() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);

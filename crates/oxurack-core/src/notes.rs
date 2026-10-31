@@ -9,7 +9,10 @@ use crate::{ChangeSource, CoreError, LabelChanged, LabelKind, LabelValue, PatchH
 /// Stable, patch-local identity for a rack note.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
-pub struct NoteId(pub u64);
+pub struct NoteId(
+    /// Numeric patch-local identity.
+    pub u64,
+);
 
 impl NoteId {
     /// Returns the numeric note identity.
@@ -69,16 +72,25 @@ pub enum NoteError {
     RevisionExhausted(NoteId),
     /// The legacy representation cannot be migrated from this schema version.
     #[error("note migration is unsupported for patch version '{version}'")]
-    UnsupportedMigration { version: String },
+    UnsupportedMigration {
+        /// Legacy patch schema version that cannot be migrated.
+        version: String,
+    },
     /// A journal must use schema version 1.1.
     #[error("note journal requires patch version 1.1, got '{version}'")]
-    WrongJournalVersion { version: String },
+    WrongJournalVersion {
+        /// Schema version supplied with the journal.
+        version: String,
+    },
     /// Legacy notes and a journal both contain data.
     #[error("legacy notes and note journal cannot both contain data")]
     MixedRepresentations,
     /// The journal violates its serialized invariants.
     #[error("invalid note journal: {reason}")]
-    InvalidJournal { reason: String },
+    InvalidJournal {
+        /// Invariant that the journal violates.
+        reason: String,
+    },
 }
 
 /// One schema-version authority for the currently loaded patch.
@@ -275,6 +287,13 @@ pub(crate) enum NoteDelta {
 }
 
 /// Returns every note, including tombstones, for the active patch.
+///
+/// Legacy notes are returned with deterministic virtual IDs and do not migrate
+/// or emit messages.
+///
+/// # Errors
+///
+/// Returns [`CoreError::NoPatchLoaded`] when no patch is active.
 pub fn notes(world: &World) -> Result<Vec<NoteRecord>, CoreError> {
     require_patch(world)?;
     Ok(world
@@ -284,6 +303,11 @@ pub fn notes(world: &World) -> Result<Vec<NoteRecord>, CoreError> {
 }
 
 /// Returns the full revision history for one note.
+///
+/// # Errors
+///
+/// Returns [`CoreError::NoPatchLoaded`] without an active patch, or
+/// [`CoreError::Note`] containing [`NoteError::UnknownNote`] when `id` is absent.
 pub fn note_history(world: &World, id: NoteId) -> Result<Vec<NoteRevision>, CoreError> {
     let records = notes(world)?;
     records
@@ -294,6 +318,15 @@ pub fn note_history(world: &World, id: NoteId) -> Result<Vec<NoteRevision>, Core
 }
 
 /// Adds a note and returns its stable identity.
+///
+/// A successful write may migrate eligible legacy 1.0 notes; a failed write
+/// leaves the stored representation, version, and receipts unchanged.
+///
+/// # Errors
+///
+/// Returns [`CoreError::NoPatchLoaded`] without an active patch. Otherwise,
+/// [`CoreError::Note`] reports a blank explicit author, unsupported legacy
+/// migration, or exhausted note-ID counter.
 pub fn add_note(
     world: &mut World,
     text: &str,
@@ -338,6 +371,16 @@ pub fn add_note(
 }
 
 /// Appends a new text revision to an active note.
+///
+/// Equal text still creates a revision; `author` is retained exactly when
+/// supplied.
+///
+/// # Errors
+///
+/// Returns [`CoreError::NoPatchLoaded`] without an active patch. Otherwise,
+/// [`CoreError::Note`] reports a blank author, unsupported legacy migration,
+/// unknown or deleted ID, or exhausted revision counter. Errors do not publish
+/// a migration or receipt.
 pub fn edit_note(
     world: &mut World,
     id: NoteId,
@@ -349,6 +392,15 @@ pub fn edit_note(
 }
 
 /// Appends a deletion tombstone to an active note.
+///
+/// The note's earlier revisions remain available in its history.
+///
+/// # Errors
+///
+/// Returns [`CoreError::NoPatchLoaded`] without an active patch. Otherwise,
+/// [`CoreError::Note`] reports a blank author, unsupported legacy migration,
+/// unknown or deleted ID, or exhausted revision counter. Errors leave state and
+/// receipts unchanged.
 pub fn delete_note(
     world: &mut World,
     id: NoteId,
@@ -701,6 +753,58 @@ mod tests {
     use bevy_app::App;
     use std::collections::HashMap;
 
+    fn patch(version: &str, notes: Vec<String>, note_journal: Option<NoteJournal>) -> crate::Patch {
+        crate::Patch {
+            version: version.to_owned(),
+            master_seed: 42,
+            bpm: 120.0,
+            modules: Vec::new(),
+            cables: Vec::new(),
+            rack: Some(crate::RackConfig {
+                notes,
+                note_journal,
+                ..Default::default()
+            }),
+        }
+    }
+
+    fn two_note_journal() -> NoteJournal {
+        NoteJournal {
+            next_id: 3,
+            notes: vec![
+                NoteRecord {
+                    id: NoteId(1),
+                    revisions: vec![NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some(String::new()),
+                    }],
+                },
+                NoteRecord {
+                    id: NoteId(2),
+                    revisions: vec![
+                        NoteRevision {
+                            revision: 1,
+                            author: Some("Duncan".into()),
+                            text: Some("old".into()),
+                        },
+                        NoteRevision {
+                            revision: 2,
+                            author: None,
+                            text: None,
+                        },
+                    ],
+                },
+            ],
+        }
+    }
+
+    fn fresh_core_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(crate::CorePlugin);
+        app
+    }
+
     #[test]
     fn wire_projection_retains_duplicates_empty_strings_and_none_distinctions() {
         let legacy = NoteStore::legacy(vec!["same".into(), "same".into(), String::new()]);
@@ -905,14 +1009,10 @@ mod tests {
 
     #[test]
     fn exhausted_id_batch_is_atomic_but_existing_deletion_remains_possible() {
-        let mut app = App::new();
-        app.add_plugins(crate::CorePlugin);
-        app.world_mut().insert_resource(PatchHandle {
-            modules: HashMap::new(),
-        });
-        app.world_mut().resource_mut::<PatchVersion>().set("1.1");
-        app.world_mut().resource_mut::<crate::RackMeta>().notes =
-            NoteStore(NoteRepresentation::Journal(NoteJournal {
+        let source = patch(
+            "1.1",
+            Vec::new(),
+            Some(NoteJournal {
                 next_id: u64::MAX,
                 notes: vec![NoteRecord {
                     id: NoteId(1),
@@ -922,10 +1022,43 @@ mod tests {
                         text: Some("old".into()),
                     }],
                 }],
-            }));
+            }),
+        );
+        let wire = crate::serialize_patch(&source).unwrap();
+        let decoded = crate::deserialize_patch(&wire).unwrap();
+        let mut app = fresh_core_app();
+        app.world_mut()
+            .insert_resource(crate::ObservationStaging::default());
+        let registry = crate::ModuleRegistry::default();
+        let handle = crate::apply_patch_to_world(
+            &decoded,
+            &registry,
+            app.world_mut(),
+            crate::PatchSource::InMemory,
+        )
+        .unwrap();
+        app.world_mut().insert_resource(handle);
+        let _ = app
+            .world_mut()
+            .resource_mut::<crate::ObservationStaging>()
+            .take_packet();
+        let mut deleted_cursor = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<NoteDeleted>>()
+            .get_cursor_current();
+        let mut label_cursor = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<LabelChanged>>()
+            .get_cursor_current();
         let before = notes(app.world()).unwrap();
         assert!(matches!(
-            replace_notes(app.world_mut(), &["new".into()], ChangeSource::DirectApi),
+            crate::set_label_value(
+                app.world_mut(),
+                &crate::LabelTarget::Rack,
+                &LabelKind::Notes,
+                &LabelValue::Notes(vec!["new".into()]),
+                ChangeSource::DirectApi,
+            ),
             Err(CoreError::Note(NoteError::IdExhausted))
         ));
         assert_eq!(notes(app.world()).unwrap(), before);
@@ -933,7 +1066,753 @@ mod tests {
             add_note(app.world_mut(), "new", None, ChangeSource::DirectApi),
             Err(CoreError::Note(NoteError::IdExhausted))
         ));
+        assert_eq!(app.world().resource::<PatchVersion>().as_str(), "1.1");
+        assert!(
+            deleted_cursor
+                .read(
+                    app.world()
+                        .resource::<bevy_ecs::message::Messages<NoteDeleted>>()
+                )
+                .next()
+                .is_none()
+        );
+        assert!(
+            label_cursor
+                .read(
+                    app.world()
+                        .resource::<bevy_ecs::message::Messages<LabelChanged>>()
+                )
+                .next()
+                .is_none()
+        );
+        let (_, staged, failed) = app
+            .world_mut()
+            .resource_mut::<crate::ObservationStaging>()
+            .take_packet();
+        assert!(!failed);
+        assert!(staged.is_empty());
         delete_note(app.world_mut(), NoteId(1), None, ChangeSource::DirectApi).unwrap();
         assert_eq!(notes(app.world()).unwrap()[0].revisions[1].text, None);
+        let after_delete = notes(app.world()).unwrap();
+        let mut replacement_labels = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<LabelChanged>>()
+            .get_cursor_current();
+        let mut deleted_after_delete = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<NoteDeleted>>()
+            .get_cursor_current();
+        crate::set_label_value(
+            app.world_mut(),
+            &crate::LabelTarget::Rack,
+            &LabelKind::Notes,
+            &LabelValue::Notes(Vec::new()),
+            ChangeSource::DirectApi,
+        )
+        .unwrap();
+        assert_eq!(notes(app.world()).unwrap(), after_delete);
+        assert_eq!(
+            replacement_labels
+                .read(
+                    app.world()
+                        .resource::<bevy_ecs::message::Messages<LabelChanged>>()
+                )
+                .filter(|event| event.kind == LabelKind::Notes)
+                .count(),
+            1
+        );
+        assert_eq!(
+            deleted_after_delete
+                .read(
+                    app.world()
+                        .resource::<bevy_ecs::message::Messages<NoteDeleted>>()
+                )
+                .count(),
+            0
+        );
+        assert_eq!(
+            app.world()
+                .resource::<crate::RackMeta>()
+                .notes
+                .wire_fields()
+                .1
+                .unwrap()
+                .next_id,
+            u64::MAX
+        );
+    }
+
+    #[test]
+    fn public_ron_validate_and_apply_accept_complete_journal_and_preserve_legacy_wire() {
+        let source = patch("1.1", Vec::new(), Some(two_note_journal()));
+        let serialized = crate::serialize_patch(&source).unwrap();
+        let decoded = crate::deserialize_patch(&serialized).unwrap();
+        assert_eq!(decoded, source);
+
+        let mut app = fresh_core_app();
+        let registry = crate::ModuleRegistry::default();
+        crate::validate_patch(&decoded, &registry).unwrap();
+        let handle = crate::apply_patch_to_world(
+            &decoded,
+            &registry,
+            app.world_mut(),
+            crate::PatchSource::InMemory,
+        )
+        .unwrap();
+        app.world_mut().insert_resource(handle);
+        assert_eq!(app.world().resource::<PatchVersion>().as_str(), "1.1");
+        assert_eq!(notes(app.world()).unwrap(), two_note_journal().notes);
+        let loaded = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<NoteLoaded>>();
+        assert_eq!(loaded.len(), 2);
+
+        let legacy = patch(
+            "1.0",
+            vec!["same".into(), "same".into(), String::new()],
+            None,
+        );
+        let wire = crate::serialize_patch(&legacy).unwrap();
+        assert!(!wire.contains("note_journal"));
+        let decoded = crate::deserialize_patch(&wire).unwrap();
+        assert_eq!(decoded, legacy);
+        let mut legacy_app = fresh_core_app();
+        let registry = crate::ModuleRegistry::default();
+        let handle = crate::apply_patch_to_world(
+            &decoded,
+            &registry,
+            legacy_app.world_mut(),
+            crate::PatchSource::InMemory,
+        )
+        .unwrap();
+        legacy_app.world_mut().insert_resource(handle);
+        assert_eq!(
+            legacy_app.world().resource::<PatchVersion>().as_str(),
+            "1.0"
+        );
+        assert_eq!(
+            notes(legacy_app.world()).unwrap(),
+            vec![
+                NoteRecord {
+                    id: NoteId(1),
+                    revisions: vec![NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some("same".into())
+                    }]
+                },
+                NoteRecord {
+                    id: NoteId(2),
+                    revisions: vec![NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some("same".into())
+                    }]
+                },
+                NoteRecord {
+                    id: NoteId(3),
+                    revisions: vec![NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some(String::new())
+                    }]
+                },
+            ]
+        );
+        let (legacy_texts, journal) = legacy_app
+            .world()
+            .resource::<crate::RackMeta>()
+            .notes
+            .wire_fields();
+        assert_eq!(legacy_texts, ["same", "same", ""]);
+        assert_eq!(journal, None);
+        let mut saved = patch("1.0", Vec::new(), None);
+        saved.rack.as_mut().unwrap().notes = legacy_texts;
+        let saved_wire = crate::serialize_patch(&saved).unwrap();
+        assert!(!saved_wire.contains("note_journal"));
+        assert_eq!(
+            crate::deserialize_patch(&saved_wire)
+                .unwrap()
+                .rack
+                .unwrap()
+                .notes,
+            ["same", "same", ""]
+        );
+
+        let absent_rack = crate::Patch {
+            rack: None,
+            ..legacy
+        };
+        let mut empty_app = fresh_core_app();
+        let registry = crate::ModuleRegistry::default();
+        let handle = crate::apply_patch_to_world(
+            &absent_rack,
+            &registry,
+            empty_app.world_mut(),
+            crate::PatchSource::InMemory,
+        )
+        .unwrap();
+        empty_app.world_mut().insert_resource(handle);
+        assert!(notes(empty_app.world()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn public_candidate_matrix_roundtrips_then_rejects_before_world_mutation() {
+        type CandidateCase = (
+            &'static str,
+            String,
+            Vec<String>,
+            Option<NoteJournal>,
+            NoteError,
+        );
+
+        let valid = two_note_journal();
+        let mut cases: Vec<CandidateCase> = Vec::new();
+        let mixed = valid.clone();
+        cases.push((
+            "mixed",
+            "1.1".into(),
+            vec!["legacy".into()],
+            Some(mixed),
+            NoteError::MixedRepresentations,
+        ));
+        cases.push((
+            "wrong version",
+            "1.0".into(),
+            Vec::new(),
+            Some(valid.clone()),
+            NoteError::WrongJournalVersion {
+                version: "1.0".into(),
+            },
+        ));
+        let mut zero_id = valid.clone();
+        zero_id.notes[0].id = NoteId(0);
+        cases.push((
+            "zero id",
+            "1.1".into(),
+            Vec::new(),
+            Some(zero_id),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut duplicate_id = valid.clone();
+        duplicate_id.notes[1].id = NoteId(1);
+        cases.push((
+            "duplicate id",
+            "1.1".into(),
+            Vec::new(),
+            Some(duplicate_id),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut reverse_id = valid.clone();
+        reverse_id.notes.swap(0, 1);
+        cases.push((
+            "reversed ids",
+            "1.1".into(),
+            Vec::new(),
+            Some(reverse_id),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut zero_next = valid.clone();
+        zero_next.next_id = 0;
+        cases.push((
+            "zero next id",
+            "1.1".into(),
+            Vec::new(),
+            Some(zero_next),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut low_next = valid.clone();
+        low_next.next_id = 2;
+        cases.push((
+            "next id not greater",
+            "1.1".into(),
+            Vec::new(),
+            Some(low_next),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut no_revisions = valid.clone();
+        no_revisions.notes[0].revisions.clear();
+        cases.push((
+            "empty revisions",
+            "1.1".into(),
+            Vec::new(),
+            Some(no_revisions),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut starts_deleted = valid.clone();
+        starts_deleted.notes[0].revisions[0].text = None;
+        cases.push((
+            "initial tombstone",
+            "1.1".into(),
+            Vec::new(),
+            Some(starts_deleted),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut revision_zero = valid.clone();
+        revision_zero.notes[0].revisions[0].revision = 0;
+        cases.push((
+            "revision zero",
+            "1.1".into(),
+            Vec::new(),
+            Some(revision_zero),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut revision_gap = valid.clone();
+        revision_gap.notes[1].revisions[1].revision = 3;
+        cases.push((
+            "revision gap",
+            "1.1".into(),
+            Vec::new(),
+            Some(revision_gap),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut huge_revision = valid.clone();
+        huge_revision.notes[0].revisions.push(NoteRevision {
+            revision: u64::MAX,
+            author: None,
+            text: Some("far".into()),
+        });
+        cases.push((
+            "huge revision",
+            "1.1".into(),
+            Vec::new(),
+            Some(huge_revision),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut whitespace_author = valid.clone();
+        whitespace_author.notes[0].revisions[0].author = Some(" \t".into());
+        cases.push((
+            "blank author",
+            "1.1".into(),
+            Vec::new(),
+            Some(whitespace_author),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut nonfinal_deletion = valid.clone();
+        nonfinal_deletion.notes[1].revisions.insert(
+            1,
+            NoteRevision {
+                revision: 2,
+                author: None,
+                text: None,
+            },
+        );
+        nonfinal_deletion.notes[1].revisions[2].revision = 3;
+        cases.push((
+            "post deletion edit",
+            "1.1".into(),
+            Vec::new(),
+            Some(nonfinal_deletion),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+        let mut duplicate_revision = valid.clone();
+        duplicate_revision.notes[1].revisions[1].revision = 1;
+        cases.push((
+            "duplicate revision",
+            "1.1".into(),
+            Vec::new(),
+            Some(duplicate_revision),
+            NoteError::InvalidJournal {
+                reason: String::new(),
+            },
+        ));
+
+        for (name, version, legacy, journal, expected) in cases {
+            let candidate = patch(&version, legacy, journal);
+            let wire = crate::serialize_patch(&candidate).unwrap();
+            let decoded = crate::deserialize_patch(&wire).unwrap();
+            assert_eq!(
+                decoded, candidate,
+                "{name}: RON must deserialize before domain validation"
+            );
+            let mut app = fresh_core_app();
+            app.world_mut()
+                .resource_mut::<PatchVersion>()
+                .set("sentinel");
+            app.world_mut().resource_mut::<crate::RackMeta>().notes =
+                NoteStore::legacy(vec!["keep".into()]);
+            app.world_mut().insert_resource(PatchHandle {
+                modules: HashMap::new(),
+            });
+            let registry = crate::ModuleRegistry::default();
+            let before_notes = app.world().resource::<crate::RackMeta>().notes.clone();
+            let before_version = app.world().resource::<PatchVersion>().clone();
+            let result = crate::validate_patch(&decoded, &registry);
+            assert!(
+                matches!(&result, Err(crate::PatchError::Notes(actual)) if std::mem::discriminant(actual) == std::mem::discriminant(&expected)),
+                "{name}: {result:?}"
+            );
+            let apply = crate::apply_patch_to_world(
+                &decoded,
+                &registry,
+                app.world_mut(),
+                crate::PatchSource::InMemory,
+            );
+            assert!(
+                matches!(
+                    apply,
+                    Err(crate::CoreError::Patch(crate::PatchError::Notes(_)))
+                ),
+                "{name}: {apply:?}"
+            );
+            assert_eq!(
+                app.world().resource::<PatchVersion>(),
+                &before_version,
+                "{name}"
+            );
+            assert_eq!(
+                app.world().resource::<crate::RackMeta>().notes,
+                before_notes,
+                "{name}"
+            );
+            assert_eq!(
+                app.world().resource::<PatchHandle>().modules.len(),
+                0,
+                "{name}"
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<bevy_ecs::message::Messages<NoteLoaded>>()
+                    .len(),
+                0,
+                "{name}"
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<bevy_ecs::message::Messages<crate::PatchLoaded>>()
+                    .len(),
+                0,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn public_core_calls_preserve_literal_six_step_history_and_equal_edit() {
+        let mut app = fresh_core_app();
+        app.world_mut().insert_resource(PatchHandle {
+            modules: HashMap::new(),
+        });
+        app.world_mut().resource_mut::<crate::RackMeta>().notes =
+            vec!["same".into(), "same".into(), String::new()].into();
+        edit_note(
+            app.world_mut(),
+            NoteId(2),
+            "B",
+            Some("Duncan"),
+            ChangeSource::DirectApi,
+        )
+        .unwrap();
+        assert_eq!(
+            add_note(app.world_mut(), "C", None, ChangeSource::DirectApi).unwrap(),
+            NoteId(4)
+        );
+        delete_note(
+            app.world_mut(),
+            NoteId(1),
+            Some("Marjorie"),
+            ChangeSource::DirectApi,
+        )
+        .unwrap();
+        edit_note(
+            app.world_mut(),
+            NoteId(2),
+            "B",
+            None,
+            ChangeSource::DirectApi,
+        )
+        .unwrap();
+        crate::set_label_value(
+            app.world_mut(),
+            &crate::LabelTarget::Rack,
+            &crate::LabelKind::Notes,
+            &crate::LabelValue::Notes(vec!["B".into(), String::new()]),
+            ChangeSource::DirectApi,
+        )
+        .unwrap();
+        let expected = vec![
+            NoteRecord {
+                id: NoteId(1),
+                revisions: vec![
+                    NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some("same".into()),
+                    },
+                    NoteRevision {
+                        revision: 2,
+                        author: Some("Marjorie".into()),
+                        text: None,
+                    },
+                ],
+            },
+            NoteRecord {
+                id: NoteId(2),
+                revisions: vec![
+                    NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some("same".into()),
+                    },
+                    NoteRevision {
+                        revision: 2,
+                        author: Some("Duncan".into()),
+                        text: Some("B".into()),
+                    },
+                    NoteRevision {
+                        revision: 3,
+                        author: None,
+                        text: Some("B".into()),
+                    },
+                    NoteRevision {
+                        revision: 4,
+                        author: None,
+                        text: None,
+                    },
+                ],
+            },
+            NoteRecord {
+                id: NoteId(3),
+                revisions: vec![
+                    NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some(String::new()),
+                    },
+                    NoteRevision {
+                        revision: 2,
+                        author: None,
+                        text: None,
+                    },
+                ],
+            },
+            NoteRecord {
+                id: NoteId(4),
+                revisions: vec![
+                    NoteRevision {
+                        revision: 1,
+                        author: None,
+                        text: Some("C".into()),
+                    },
+                    NoteRevision {
+                        revision: 2,
+                        author: None,
+                        text: None,
+                    },
+                ],
+            },
+            NoteRecord {
+                id: NoteId(5),
+                revisions: vec![NoteRevision {
+                    revision: 1,
+                    author: None,
+                    text: Some("B".into()),
+                }],
+            },
+            NoteRecord {
+                id: NoteId(6),
+                revisions: vec![NoteRevision {
+                    revision: 1,
+                    author: None,
+                    text: Some(String::new()),
+                }],
+            },
+        ];
+        assert_eq!(notes(app.world()).unwrap(), expected);
+        let (legacy, journal) = app
+            .world()
+            .resource::<crate::RackMeta>()
+            .notes
+            .wire_fields();
+        assert!(legacy.is_empty());
+        let journal = journal.unwrap();
+        assert_eq!(journal.next_id, 7);
+        assert_eq!(journal.notes, expected);
+        assert_eq!(app.world().resource::<PatchVersion>().as_str(), "1.1");
+        assert_eq!(
+            app.world()
+                .resource::<crate::RackMeta>()
+                .notes
+                .active_texts(),
+            ["B", ""]
+        );
+    }
+
+    #[test]
+    fn arbitrary_legacy_version_reads_without_migration_and_rejects_all_note_writes() {
+        let legacy = patch("custom-v7", vec!["same".into(), String::new()], None);
+        let wire = crate::serialize_patch(&legacy).unwrap();
+        let decoded = crate::deserialize_patch(&wire).unwrap();
+        let mut app = fresh_core_app();
+        let registry = crate::ModuleRegistry::default();
+        let handle = crate::apply_patch_to_world(
+            &decoded,
+            &registry,
+            app.world_mut(),
+            crate::PatchSource::InMemory,
+        )
+        .unwrap();
+        app.world_mut().insert_resource(handle);
+        let before = app.world().resource::<crate::RackMeta>().notes.clone();
+        assert_eq!(notes(app.world()).unwrap()[0].id, NoteId(1));
+        assert_eq!(
+            note_history(app.world(), NoteId(2)).unwrap()[0]
+                .text
+                .as_deref(),
+            Some("")
+        );
+        assert_eq!(app.world().resource::<PatchVersion>().as_str(), "custom-v7");
+        assert!(matches!(
+            add_note(app.world_mut(), "x", None, ChangeSource::DirectApi),
+            Err(CoreError::Note(NoteError::UnsupportedMigration { .. }))
+        ));
+        assert!(matches!(
+            edit_note(
+                app.world_mut(),
+                NoteId(1),
+                "x",
+                None,
+                ChangeSource::DirectApi
+            ),
+            Err(CoreError::Note(NoteError::UnsupportedMigration { .. }))
+        ));
+        assert!(matches!(
+            delete_note(app.world_mut(), NoteId(1), None, ChangeSource::DirectApi),
+            Err(CoreError::Note(NoteError::UnsupportedMigration { .. }))
+        ));
+        assert_eq!(app.world().resource::<crate::RackMeta>().notes, before);
+        assert_eq!(app.world().resource::<PatchVersion>().as_str(), "custom-v7");
+
+        let empty = App::new();
+        assert!(matches!(
+            notes(empty.world()),
+            Err(CoreError::NoPatchLoaded)
+        ));
+    }
+
+    #[test]
+    fn public_command_dispatch_emits_one_note_and_label_pair_with_command_provenance() {
+        let mut app = fresh_core_app();
+        app.world_mut().insert_resource(PatchHandle {
+            modules: HashMap::new(),
+        });
+        app.world_mut().resource_mut::<crate::RackMeta>().notes = vec!["existing".into()].into();
+        app.world_mut()
+            .insert_resource(crate::ObservationStaging::default());
+        let mut created_a = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<NoteCreated>>()
+            .get_cursor_current();
+        let mut created_b = created_a.clone();
+        let mut labels_a = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<LabelChanged>>()
+            .get_cursor_current();
+        let mut labels_b = labels_a.clone();
+
+        crate::dispatch_core_command(
+            app.world_mut(),
+            &crate::CoreCommand::AddNote {
+                text: "from command".into(),
+                author: Some("Duncan".into()),
+            },
+        )
+        .unwrap();
+
+        let created = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<NoteCreated>>();
+        let created_a: Vec<_> = created_a.read(created).cloned().collect();
+        let created_b: Vec<_> = created_b.read(created).cloned().collect();
+        assert_eq!(created_a, created_b);
+        assert_eq!(created_a.len(), 1);
+        assert_eq!(created_a[0].id, NoteId(2));
+        assert_eq!(created_a[0].revision.revision, 1);
+        assert_eq!(created_a[0].revision.author.as_deref(), Some("Duncan"));
+        assert_eq!(created_a[0].revision.text.as_deref(), Some("from command"));
+        assert_eq!(created_a[0].source, ChangeSource::Command);
+
+        let labels = app
+            .world()
+            .resource::<bevy_ecs::message::Messages<LabelChanged>>();
+        let labels_a: Vec<_> = labels_a
+            .read(labels)
+            .filter(|event| event.kind == LabelKind::Notes)
+            .map(|event| {
+                (
+                    event.previous.clone(),
+                    event.new.clone(),
+                    event.source.clone(),
+                )
+            })
+            .collect();
+        let labels_b: Vec<_> = labels_b
+            .read(labels)
+            .filter(|event| event.kind == LabelKind::Notes)
+            .map(|event| {
+                (
+                    event.previous.clone(),
+                    event.new.clone(),
+                    event.source.clone(),
+                )
+            })
+            .collect();
+        assert_eq!(labels_a, labels_b);
+        assert_eq!(labels_a.len(), 1);
+        assert_eq!(
+            labels_a[0],
+            (
+                Some(crate::LabelValue::Notes(vec!["existing".into()])),
+                crate::LabelValue::Notes(vec!["existing".into(), "from command".into()]),
+                ChangeSource::Command,
+            )
+        );
+
+        let (_, staged, failed) = app
+            .world_mut()
+            .resource_mut::<crate::ObservationStaging>()
+            .take_packet();
+        assert!(!failed);
+        assert_eq!(staged.len(), 2);
+        assert!(matches!(
+            &staged[0].change,
+            crate::OwnedChange::NoteCreated {
+                id: NoteId(2),
+                source: ChangeSource::Command,
+                ..
+            }
+        ));
+        assert!(matches!(
+            &staged[1].change,
+            crate::OwnedChange::LabelChanged {
+                kind: LabelKind::Notes,
+                source: ChangeSource::Command,
+                ..
+            }
+        ));
     }
 }

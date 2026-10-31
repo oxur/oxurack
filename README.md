@@ -215,7 +215,10 @@ IDs are stable, nonzero decimal patch-local numbers. Authors are explicit
 tombstone. Listing includes deleted notes, while the rack Notes label shows
 only active text. A whole-list `label set rack notes [...]` remains supported
 and replaces journal notes by tombstoning active IDs and allocating fresh IDs,
-even when text is unchanged. Reads do not migrate data. The first successful
+even when text is unchanged. On a legacy patch, whole-list label writes retain
+the legacy list representation and its duplicate/empty-string behavior. Reads
+do not migrate data; their virtual IDs become persistent only after a
+successful per-note migration. The first successful
 per-note write to a legacy 1.0 patch migrates all legacy strings and saves as
 1.1; other legacy schema versions reject per-note writes. Older readers may
 ignore the optional journal when loading, and saving through one can discard
@@ -223,10 +226,17 @@ history, so keep the original file when round-tripping with older software.
 Notes are patch metadata, not a runtime checkpoint: edits do not advance or
 reset samples, drain MIDI, or clear Scope.
 
+Library compatibility: `RackMeta.notes` is now a `NoteStore`, so code that
+constructs legacy values can use `vec![...].into()` or
+`NoteStore::legacy(vec![...])`. `RackConfig` struct literals should set
+`note_journal: None` or use `..Default::default()`. `LabelValue::Notes`, the
+facade's legacy string-list API, and the legacy wire omission remain supported.
+
 To rehearse the save across two fresh processes without opening a MIDI output:
 
 ```bash
 NOTE_SESSION_DIR="$(mktemp -d)"
+cargo build --locked -p oxurack --examples
 target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-lfo.ron <<EOF
 label set rack notes ["alpha", "beta"]
 note list
@@ -239,6 +249,7 @@ quit
 EOF
 target/debug/examples/rack-live --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
 note list
+note history 1
 note history 2
 status
 quit
