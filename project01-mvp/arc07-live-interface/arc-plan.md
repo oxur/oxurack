@@ -1,10 +1,11 @@
 # Live interface
 
-Status: active —v3.2,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.3,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
-continued under unchanged CDC/CC settings and approved <=20min bounded RONcheck
-beforeprompt; detailed authorization below. No05sourceimplementation yet,
+continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
+within134seconds and supports the wire decision; detailed result below precedes
+the implementation prompt. No05sourceimplementation yet,
 no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
 
 ## Capability and dependencies
@@ -373,3 +374,40 @@ Same requestedsettings continue, no new modelapprovalquestion.06 actualPTYprobe
 stillrequiresseparate agreedbudget beforeissue. Mainmerge/push/endpoint/release
 not authorized by continuation or integrationquestion. Preserve all accepted
 session/API/MIDI/Scope/persistence/history and later03/04/controller/transport scope.
+
+## Completed bounded codec decision / Version3.3 —2026-10-31
+
+Authority recorded BEFORE probe in602c796ab4836a6e844b4e770ef9da861072090f; exact
+Operator question/reply above. One consumer started20:20:23.755UTC and stopped
+20:22:37.625UTC, **133.869seconds total**, including lock reconciliation/final
+locked execution, below20minute cap. Stop reason: wire decision supported; no
+further codec investigation. No productsource edit/newdependency/versionchange.
+
+Temporary root:
+`/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-arc07-slice05-codec-20261031-s0r8w4oj/`.
+Exact budget/start/stop/source/argv/exits/sourcehash/lockhash in budget.json;
+consumer Cargo.toml/src/main.rs/Cargo.lock, attempt1 and final locked stdout/stderr,
+seven actual RON roundtrip files and decision.json retained there only. Actual
+`cargo run --offline` pruned copiedworkspace lock, then `cargo run --locked
+--offline` passed0. Every resolved dependency version/source/checksum matches
+existing source lock subset; only extra package is disposable consumer itself.
+RON0.12.1/serde1.0.228; source95d5085, no workspace lock change.
+
+Seven forms roundtrip: no rack, empty legacy, duplicate+empty legacy strings,
+first-import journal, edited+tombstoned journal, syntactically mixed data and
+unchanged nonstandard-version legacy. Actual current oxurack_core::Patch legacy
+parse/prettyserialize bytes equal proposed optional-field representation with
+journal absent. AnonymousNone/namedSome author and emptySome(text)/deletionNone
+are distinct and survive. A temporary validator rejects11 malformed/version/
+mixed candidates; this is prototype wire validation, NOT implemented production
+API/lifecycle/atomicity acceptance. Current old reader parses1.1 but ignores
+unknown journal, so saving with oldbinary can losehistory: document unsupported
+old-reader roundtrip, not fictional automatic rejection.
+
+Decision for05 recipe: retain legacyVec and optional named note_journal using
+serde default/omitnone, explicit Option author/text, journal schema1.1 and an
+explicit candidate validator before commit. Do not depend on untaggedenum RON
+compatibility or assume serde itself rejects mixed forms. D4 domain semantics
+unchanged. Product preflight/NoteStore/public APIs/events/session/save/replay/
+negativecontrols/checkedcounter behavior still must be implemented and independently
+verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
