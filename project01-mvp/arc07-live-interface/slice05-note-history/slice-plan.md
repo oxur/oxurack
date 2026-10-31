@@ -1,6 +1,6 @@
 # Persistent note history — Slice05
 
-Status: open2026-10-31; all8 NH rows open,0/5 corrections executed. CDC owns W/index until explicit CC handoff. Source95d50851d07dd9cbcf0c2150c6dd03431db6a9ff clean; no implementation claimed.
+Status: changes required2026-10-31. Stable candidatea836cd8 reviewed: NH07 independentlydone, sevenopen;0/5 corrections executed, correction01issued. CDC owns W/index until explicit CC handoff. Initial source95d5085 remains accepted entry; notes candidate not fully accepted.
 
 ## Outcome and authority
 
@@ -95,3 +95,11 @@ The post-final-test-edit checks all passed except that no second workspace-wide 
 The literal two-process note exercise saved and freshly reloaded a 1.1 journal with IDs1–3, explicit/anonymous authors, multiline and empty text, and a tombstone. The second CLI reported `version=1.1`; a separate fresh offline 2000-sample playback retained2000 Scope signals, generated15 MIDI events, and sent0. The pre-existing 200/1000/2000 regression passed after adding equivalent authored changes and an independent expected journal; engine/RNG paths stayed untouched. The corrected README command containing a single RON newline escape was rerun after the final commit and produced the same multiline note/history/status, exit0.
 
 I return the exact source and planning evidence commit candidates to CDC with all8 NH rows still open, CC-attested/proposed-done only. No independent verification, row closure, retrospective, main integration, push, PR, release, endpoint action or new probe is claimed. I release exclusive S/index ownership now; W changes in this interval are limited to this slice's plan append, ledger and closing report. CDC may resume W ownership after validating the W commit.
+
+## Independent initial review / correction01 —2026-10-31
+
+CDC /root/cdc_slice02 independently reviewed clean a836cd80ee7448b1f0177fa022d0aa8fd0934750 and returnb070486. [Current verdict](cdc-verification.md): NH07done, NH01–06/NH08open. No runtime defect demonstrated; actual15malformed load cases/7badCRUD recovery and literal rehearsal work. Missing issued permanent public/typed/lifecycle checks and precise docs remain. Native current host1122/0/3; restrictedRT145/5/3 includes fourCoreMIDI and a separate equal-timestamp timing assertion, no cause inferred. Reviewer raw-byte comparison initially failed due existing unordered parameter-map serialization; corrected oracle/history retained.
+
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), predecessor initial898dd95. Reason: consolidate only issued proof/docs omissions with exact public routes and literal histories, no runtime redesign. Status issued,0executed/5 at issuance; this pass consumes1/5 upon execution. Reuse approved CC /root/cdc_slice02/arc07_slice05_cc requestedLuna/high; CDC Sol/high independent review. Original prompt unchanged. CC owns S/index plus only three D execution records during serial handoff; CDC resumes after clean explicit release.
+
+Guide07 readiness for01: actual17pathdiff/newnotes939+166lines/tests/CCrecords read; core apply signature and resource_scope, installedBevy0.18.1 MessageCursor/get_cursor_current/read and MidiOutputBuffer::events, bound knob and actual CLI handlers checked. Literal full histories and domain-invalid candidates predeclared; no consuming into_app/reuse trap. Tests/docs-only permitted paths and fresh versus independently retained a836 proof are explicit. New runtime failure requires source-grounded CDC reconciliation before runtime edit. Compaction/read recovery allowed; no new inquiry or Operator gate invented. Existing codec stopped,06PTY still gated, no main integration.

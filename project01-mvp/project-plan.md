@@ -70,7 +70,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.65, 2026-10-31
+## Current direction —v3.66, 2026-10-31
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -90,7 +90,7 @@ and completed retrospectives preserve earlier pending cutoffs/failures/retention
 Arcs09–12/P07 and Arc07/01–02 keep original acceptances; source is unintegrated.
 
 **Current next action:** resume Arc07/05 under the active continuation above,
-using directive14D4's approved note model. The explicitly approved codec check completed/stopped in133.869seconds, result2100872; no second probe. The eight-row [Slice05 open set](arc07-live-interface/slice05-note-history/slice-plan.md) and preserved initial prompt now deliver IDs/authorship/history/compatible wire through the real session. Execute/review05 under unchanged Sol/high CDC and Luna/high CC. No06PTY
+using directive14D4's approved note model. The explicitly approved codec check completed/stopped in133.869seconds, result2100872; no second probe. Slice05 candidatea836cd8 has working IDs/history/wire/session behavior; [independent review](arc07-live-interface/slice05-note-history/cdc-verification.md) accepts NH07 and leaves seven proof/doc rows open. Correction01 supplies only omitted issued public tests/docs under unchanged Sol/high CDC and Luna/high CC;0/5 corrections executed at issuance. No06PTY
 budget, whole-project, merge/push/endpoint/release authority is inferred.
 
 Full native1115/0/3 at7e9b5ba, restrictedRT146/4/3, actual two-ISA4608 and later
@@ -1247,3 +1247,7 @@ all original project/downstream obligations and source/date evidence.
 ## Version history —v3.65,2026-10-31
 
 Arc07/05 detailed initial eight-row assignment follows completed/stopped codec decision2100872. D4 single note truth, schema1.1 migration, atomic replacement, real commands/receipts/music preservation fixed before CC. Historical Arc14-only endpoint superseded by actualOct31 continuation;06 inquiry remains separately gated, no main integration/release authority. All project/arc/remaining module criteria retained.
+
+## Version history —v3.66,2026-10-31
+
+Arc07/05 independent initial review ofa836cd8 supports working runtime/current1122/0/3host gates, acceptsNH07, and issues bounded correction01 for seven remaining proof/docs rows. No runtime defect or new scope inferred; all retained Arc07 increments/order and higher-scale gates preserved,06 inquiry unbudgeted.

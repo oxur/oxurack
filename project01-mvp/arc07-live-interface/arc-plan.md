@@ -1,10 +1,10 @@
 # Live interface
 
-Status: active —v3.4,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.5,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Eight-row05 initial prompt is now issued; source95d5085 remains the accepted input, implementation/independent review pending,
+within134seconds and supports the wire decision. Eight-row05 candidatea836cd8 independently reviewed: NH07done, sevenopen; correction01 issued for omitted proof/docs,0/5 executed at issuance,
 no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
 
 ## Capability and dependencies
@@ -414,3 +414,7 @@ verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
 ## Slice05 initial issuance / Version3.4 —2026-10-31
 
 [Eight-row note-history slice](slice05-note-history/slice-plan.md) and [initial CC prompt](slice05-note-history/cc-prompt.md) now fix D4 runtime/wire/API/event/command/version/atomicity contracts from stable95d5085 and stopped codec result2100872. All8NHopen,0/5 corrections. CDC Sol/high authors/reviews; fresh CC Luna/high implements with serial ownership. ActualOct31 continuation supersedes older Arc14-only/no05 stop wording; no scope/gate waiver. BothArc07rows stayopen. No06PTYbudget/mainmerge/push/endpoint/release inferred.
+
+## Slice05 initial independent review / Version3.5 —2026-10-31
+
+[CDC review](slice05-note-history/cdc-verification.md) supports current a836cd8 runtime/native checks and acceptsNH07. Sevenrows remainopen for missing originally assigned permanent public matrix/typed receipts/lifecycle/actual-handler tests and docs. [Correction01](slice05-note-history/cc-prompt-iteration01.md) fixes only those proof/docs gaps; no runtime defect demonstrated. Current host1122/0/3; restrictedRT145/5/3 includes separate equal-timestamp observation.0/5 executed at issuance;1/5 upon CC execution. Both arc rows remainopen and06PTY needs separately agreed budget.
