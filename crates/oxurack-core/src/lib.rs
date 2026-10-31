@@ -40,6 +40,7 @@ pub mod error;
 pub mod event;
 pub mod label;
 pub mod module;
+pub mod notes;
 pub mod observation;
 pub mod parameter;
 pub mod port;
@@ -92,6 +93,10 @@ pub use label::{
 pub use module::{
     ModuleRegistration, ModuleRegistry, ModuleRemovalHook, ModuleSpawnContext, ModuleSpawner,
     OxurackModule, PortSchema,
+};
+pub use notes::{
+    NoteCreated, NoteDeleted, NoteEdited, NoteError, NoteId, NoteJournal, NoteLoaded, NoteRecord,
+    NoteRevision, NoteStore, PatchVersion, add_note, delete_note, edit_note, note_history, notes,
 };
 pub use parameter::{
     ParameterGetter, ParameterName, ParameterRegistry, ParameterSchema, ParameterSetter,
@@ -203,6 +208,11 @@ fn build_core_plugin(app: &mut App, schedule: impl ScheduleLabel + Clone) {
         .add_message::<CableDisconnected>()
         .add_message::<ParameterChanged>()
         .add_message::<LabelChanged>()
+        .add_message::<notes::NoteCreated>()
+        .add_message::<notes::NoteEdited>()
+        .add_message::<notes::NoteDeleted>()
+        .add_message::<notes::NoteLoaded>()
+        .init_resource::<notes::PatchVersion>()
         .init_resource::<RackMeta>()
         .init_resource::<DisplayNameFormatter>()
         .configure_sets(

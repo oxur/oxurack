@@ -509,7 +509,15 @@ impl super::Oxurack {
         if let Some(error) = self.observation.unavailable_error() {
             return Err(error);
         }
-        Ok(self.observation.current.clone())
+        Ok(self.loaded_identity.as_ref().map(|identity| {
+            identity.observation_info(
+                self.observation.lifetime,
+                self.app
+                    .world()
+                    .resource::<oxurack_core::PatchVersion>()
+                    .as_str(),
+            )
+        }))
     }
     /// Reports loaded membership independently of journal availability.
     #[must_use]

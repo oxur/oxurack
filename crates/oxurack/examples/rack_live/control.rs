@@ -451,8 +451,9 @@ where
         "help" if rest.is_empty() => {
             writeln!(
                 diagnostics,
-                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
+                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
+                 notes: note add (\"motif\", Some(\"Duncan\")); note edit 1 (\"new text\", None); note delete 1 Some(\"Marjorie\"); note history 1. IDs persist in patch schema 1.1; authors are explicit and may be None; empty text is valid; deletions retain tombstones. Full-list label replacement gets fresh IDs. Older readers may ignore journal history; saving with them can lose it.\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state"
             )?;
         }
@@ -534,8 +535,9 @@ where
             Ok(snapshot) => {
                 writeln!(
                     diagnostics,
-                    "patch={} origin={:?} last_save={:?} sample={} running={} global_bpm={}",
+                    "patch={} version={} origin={:?} last_save={:?} sample={} running={} global_bpm={}",
                     view.display_name.as_deref().unwrap_or("<unloaded>"),
+                    snapshot.version,
                     view.origin,
                     view.last_save,
                     rack.sample_time().completed_samples(),
@@ -767,6 +769,13 @@ where
             }
             Err(message) => writeln!(diagnostics, "rack-live: {message}")?,
         },
+        "note" => match handle_note(rack, rest) {
+            Ok(reply) => {
+                view.refresh(rack, None);
+                writeln!(diagnostics, "{reply}")?
+            }
+            Err(error) => writeln!(diagnostics, "rack-live: note failed: {error}")?,
+        },
         "label" => match handle_label(rack, rest) {
             Ok(reply) => {
                 view.refresh(rack, None);
@@ -872,6 +881,14 @@ fn observation_source(change: &oxurack::ObservationChange) -> String {
             | oxurack_core::OwnedChange::LabelChanged { source, .. },
         ) => Some(format!("{source:?}")),
         oxurack::ObservationChange::Core(oxurack_core::OwnedChange::PatchLoaded {
+            source, ..
+        }) => Some(format!("{source:?}")),
+        oxurack::ObservationChange::Core(
+            oxurack_core::OwnedChange::NoteCreated { source, .. }
+            | oxurack_core::OwnedChange::NoteEdited { source, .. }
+            | oxurack_core::OwnedChange::NoteDeleted { source, .. },
+        ) => Some(format!("{source:?}")),
+        oxurack::ObservationChange::Core(oxurack_core::OwnedChange::NoteLoaded {
             source, ..
         }) => Some(format!("{source:?}")),
         oxurack::ObservationChange::Reset { source }
@@ -984,6 +1001,83 @@ fn parse_unpatch(raw: &str) -> Result<(CableRoute<'_>, usize), &'static str> {
         .parse::<usize>()
         .map_err(|_| "occurrence must be a nonnegative integer")?;
     Ok((((parts[0], parts[1]), (parts[2], parts[3])), occurrence))
+}
+
+fn handle_note(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> {
+    let (operation, tail) = word(raw).ok_or("usage: note list|add|edit|delete|history")?;
+    match operation {
+        "list" if tail.is_empty() => {
+            let notes = rack.notes()?;
+            if notes.is_empty() {
+                return Ok("rack-live: no notes".to_owned());
+            }
+            Ok(notes
+                .iter()
+                .filter_map(|note| {
+                    note.revisions
+                        .last()
+                        .map(|revision| format_note_row(note.id.get(), revision))
+                })
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        "history" => {
+            let (id, extra) = note_id_tail(tail)?;
+            if !extra.is_empty() {
+                return Err(boxed("usage: note history ID"));
+            }
+            let history = rack.note_history(id)?;
+            Ok(history
+                .iter()
+                .map(|revision| format_note_row(id.get(), revision))
+                .collect::<Vec<_>>()
+                .join("\n"))
+        }
+        "add" => {
+            let (text, author) = ron::from_str::<(String, Option<String>)>(tail)?;
+            rack.execute_command(&CoreCommand::AddNote { text, author })?;
+            Ok("rack-live: note added; use note list for ID".to_owned())
+        }
+        "edit" => {
+            let (id, value) = note_id_tail(tail)?;
+            let (text, author) = ron::from_str::<(String, Option<String>)>(value)?;
+            rack.execute_command(&CoreCommand::EditNote { id, text, author })?;
+            Ok(format!("rack-live: note edited id={}", id.get()))
+        }
+        "delete" => {
+            let (id, value) = note_id_tail(tail)?;
+            let author = ron::from_str::<Option<String>>(value)?;
+            rack.execute_command(&CoreCommand::DeleteNote { id, author })?;
+            Ok(format!("rack-live: note deleted id={}", id.get()))
+        }
+        _ => Err(boxed(
+            "usage: note list | note add (TEXT, AUTHOR) | note edit ID (TEXT, AUTHOR) | note delete ID AUTHOR | note history ID",
+        )),
+    }
+}
+
+fn note_id_tail(raw: &str) -> Result<(oxurack::NoteId, &str), Box<dyn Error>> {
+    let (id, tail) = word(raw).ok_or("note ID is required")?;
+    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(boxed("note ID must be decimal digits"));
+    }
+    let id = id
+        .parse::<u64>()
+        .map_err(|_| boxed("note ID exceeds u64"))?;
+    if id == 0 {
+        return Err(boxed("note ID must be nonzero"));
+    }
+    Ok((oxurack::NoteId(id), tail))
+}
+
+fn format_note_row(id: u64, revision: &oxurack::NoteRevision) -> String {
+    format!(
+        "note id={id} revision={} deleted={} author={:?} text={:?}",
+        revision.revision,
+        revision.text.is_none(),
+        revision.author,
+        revision.text
+    )
 }
 
 fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> {
@@ -1569,6 +1663,21 @@ mod tests {
         assert_eq!(selectors[0].module, "lfo_main");
         assert_eq!(selectors[0].port, "bipolar_out");
         assert!(parse_scope_select("[(\"lfo_main\", \"bipolar_out\")] junk").is_err());
+    }
+
+    #[test]
+    fn note_grammar_uses_nonzero_decimal_ids_and_complete_ron_values() {
+        let (id, tail) = note_id_tail("12 (\"two lines\\ntext\", Some(\"Duncan\"))").unwrap();
+        assert_eq!(id.get(), 12);
+        let parsed: (String, Option<String>) = ron::from_str(tail).unwrap();
+        assert_eq!(
+            parsed,
+            ("two lines\ntext".to_owned(), Some("Duncan".to_owned()))
+        );
+        assert!(note_id_tail("0 None").is_err());
+        assert!(note_id_tail("18446744073709551616 None").is_err());
+        assert!(ron::from_str::<Option<String>>(note_id_tail("1 None extra").unwrap().1).is_err());
+        assert!(ron::from_str::<(String, Option<String>)>("(\"x\", Some(\" \")) extra").is_err());
     }
 
     #[test]
@@ -2557,6 +2666,11 @@ mod tests {
             "watch on",
             "label set rack description \"hello world\\nsecond line\"",
             "label set rack notes [\"alpha\", \"beta\"]",
+            "note edit 1 (\"alpha revised\\nsecond\", Some(\"Duncan\"))",
+            "note add (\"\", None)",
+            "note delete 2 Some(\"Marjorie\")",
+            "note history 1",
+            "note list",
             "label set rack tags [\"demo\", \"session\"]",
             "set clock_main bpm 90",
             "set tm_main inversion_probability 0.375",
@@ -2622,6 +2736,13 @@ mod tests {
             )
             .unwrap();
         control
+            .edit_note(oxurack::NoteId(1), "alpha revised\nsecond", Some("Duncan"))
+            .unwrap();
+        assert_eq!(control.add_note("", None).unwrap(), oxurack::NoteId(3));
+        control
+            .delete_note(oxurack::NoteId(2), Some("Marjorie"))
+            .unwrap();
+        control
             .set_label(
                 &oxurack::LabelTarget::Rack,
                 oxurack::LabelKind::Tags,
@@ -2674,6 +2795,15 @@ mod tests {
                 .unwrap()
                 .contains("completed_samples=200")
         );
+        assert_eq!(
+            subject.notes().unwrap()[0].revisions[1].text.as_deref(),
+            Some("alpha revised\nsecond")
+        );
+        assert_eq!(subject.notes().unwrap()[1].revisions[1].text, None);
+        assert_eq!(
+            subject.notes().unwrap()[2].revisions[0].text.as_deref(),
+            Some("")
+        );
         assert!(std::fs::read_to_string(&csv).unwrap().lines().count() > 200);
         assert_eq!(subject.sample_time().completed_samples(), 200);
         assert_eq!(control.sample_time().completed_samples(), 200);
@@ -2720,6 +2850,7 @@ mod tests {
             ParameterValue::Float(0.375)
         );
         let mut independent_patch = load_patch_from_file(&fixture).unwrap();
+        independent_patch.version = "1.1".to_owned();
         independent_patch
             .modules
             .iter_mut()
@@ -2743,7 +2874,50 @@ mod tests {
             .insert("inversion_probability".into(), ParameterValue::Float(0.375));
         independent_patch.rack = Some(oxurack_core::RackConfig {
             description: "hello world\nsecond line".to_owned(),
-            notes: vec!["alpha".to_owned(), "beta".to_owned()],
+            notes: Vec::new(),
+            note_journal: Some(oxurack::NoteJournal {
+                next_id: 4,
+                notes: vec![
+                    oxurack::NoteRecord {
+                        id: oxurack::NoteId(1),
+                        revisions: vec![
+                            oxurack::NoteRevision {
+                                revision: 1,
+                                author: None,
+                                text: Some("alpha".to_owned()),
+                            },
+                            oxurack::NoteRevision {
+                                revision: 2,
+                                author: Some("Duncan".to_owned()),
+                                text: Some("alpha revised\nsecond".to_owned()),
+                            },
+                        ],
+                    },
+                    oxurack::NoteRecord {
+                        id: oxurack::NoteId(2),
+                        revisions: vec![
+                            oxurack::NoteRevision {
+                                revision: 1,
+                                author: None,
+                                text: Some("beta".to_owned()),
+                            },
+                            oxurack::NoteRevision {
+                                revision: 2,
+                                author: Some("Marjorie".to_owned()),
+                                text: None,
+                            },
+                        ],
+                    },
+                    oxurack::NoteRecord {
+                        id: oxurack::NoteId(3),
+                        revisions: vec![oxurack::NoteRevision {
+                            revision: 1,
+                            author: None,
+                            text: Some(String::new()),
+                        }],
+                    },
+                ],
+            }),
             tags: vec!["demo".to_owned(), "session".to_owned()],
             ..oxurack_core::RackConfig::default()
         });

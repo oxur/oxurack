@@ -194,10 +194,15 @@ impl Oxurack {
         old_reason: Option<crate::UnloadReason>,
     ) {
         let old_sample = self.sample_time().completed_samples();
-        let old_info = self
-            .loaded_identity
-            .as_ref()
-            .map(|identity| identity.observation_info(self.observation.lifetime));
+        let old_info = self.loaded_identity.as_ref().map(|identity| {
+            identity.observation_info(
+                self.observation.lifetime,
+                self.app
+                    .world()
+                    .resource::<oxurack_core::PatchVersion>()
+                    .as_str(),
+            )
+        });
         if let Some(lifetime) = self.observation.next_lifetime() {
             let (emitted, staged, failure) = {
                 let mut staging = next
@@ -221,9 +226,14 @@ impl Oxurack {
             };
             self.observation
                 .publish_staged(lifetime, 0, prefix, staged, emitted, failure);
-            self.observation.current = identity
-                .as_ref()
-                .map(|loaded| loaded.observation_info(lifetime));
+            self.observation.current = identity.as_ref().map(|loaded| {
+                loaded.observation_info(
+                    lifetime,
+                    next.world()
+                        .resource::<oxurack_core::PatchVersion>()
+                        .as_str(),
+                )
+            });
         }
         let instance_tokens = next
             .world()

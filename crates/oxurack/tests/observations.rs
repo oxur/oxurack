@@ -67,7 +67,7 @@ fn actual_load_producers_publish_one_ordered_owned_batch() {
     assert!(rack.has_patch());
     assert_eq!(
         rack.patch_info().unwrap().unwrap().origin,
-        PatchOrigin::File(path)
+        PatchOrigin::File(path.clone())
     );
 
     let mut cursor = rack.observe(ObservationStart::OldestRetained).unwrap();
@@ -78,12 +78,12 @@ fn actual_load_producers_publish_one_ordered_owned_batch() {
     assert!(first.gap.is_none());
     assert!(!first.records.last().unwrap().last_in_batch);
     let second = rack
-        .read_observations(&mut cursor, NonZeroUsize::new(14).unwrap())
+        .read_observations(&mut cursor, NonZeroUsize::new(15).unwrap())
         .unwrap();
-    assert_eq!(second.records.len(), 14);
+    assert_eq!(second.records.len(), 15);
     assert!(second.gap.is_none());
     assert!(
-        !second.records[..13]
+        !second.records[..14]
             .iter()
             .any(|record| record.last_in_batch)
     );
@@ -95,7 +95,7 @@ fn actual_load_producers_publish_one_ordered_owned_batch() {
             && record.sample == 0)
     );
     assert_eq!(records.first().unwrap().sequence.get(), 1);
-    assert_eq!(records.last().unwrap().sequence.get(), 21);
+    assert_eq!(records.last().unwrap().sequence.get(), 22);
     assert!(matches!(
         records.last().unwrap().change,
         ObservationChange::Core(oxurack_core::OwnedChange::PatchLoaded {
@@ -126,6 +126,10 @@ fn actual_load_producers_publish_one_ordered_owned_batch() {
                 kind,
                 ..
             }) => format!("label:rack:{kind:?}"),
+            ObservationChange::Core(oxurack_core::OwnedChange::NoteLoaded {
+                note,
+                source: oxurack_core::PatchSource::File(_),
+            }) => format!("note-loaded:{}:{}", note.id.get(), note.revisions.len()),
             ObservationChange::Core(oxurack_core::OwnedChange::ParameterChanged {
                 module,
                 param,
@@ -164,10 +168,28 @@ fn actual_load_producers_publish_one_ordered_owned_batch() {
             "label:rack:DisplayName",
             "label:rack:Description",
             "label:rack:Tags",
+            "note-loaded:1:1",
             "label:rack:Notes",
             "loaded",
         ]
     );
+    assert!(matches!(
+        records.iter().find_map(|record| match &record.change {
+            ObservationChange::Core(oxurack_core::OwnedChange::NoteLoaded { note, source }) => {
+                Some((note, source))
+            }
+            _ => None,
+        }),
+        Some((note, oxurack_core::PatchSource::File(actual_path)))
+            if *note == (oxurack_core::NoteRecord {
+                id: oxurack_core::NoteId(1),
+                revisions: vec![oxurack_core::NoteRevision {
+                    revision: 1,
+                    author: None,
+                    text: Some("one".to_owned()),
+                }],
+            }) && actual_path == &path
+    ));
 
     let labels: Vec<_> = records
         .iter()
@@ -226,8 +248,8 @@ fn slow_cursor_reports_exact_eviction_gap_after_live_metadata_writes() {
         .read_observations(&mut slow, NonZeroUsize::new(1).unwrap())
         .unwrap();
     let gap = page.gap.unwrap();
-    assert_eq!((gap.from.get(), gap.to.get()), (22, 23));
-    assert_eq!(page.records[0].sequence.get(), 23);
+    assert_eq!((gap.from.get(), gap.to.get()), (23, 24));
+    assert_eq!(page.records[0].sequence.get(), 24);
 }
 
 #[test]

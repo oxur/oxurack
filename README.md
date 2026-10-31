@@ -199,6 +199,60 @@ scope-select [("lfo_main", "bipolar_out")]
 scope-select []
 ```
 
+For identity-bearing history, use the `note` commands instead of replacing the
+whole Notes label:
+
+```text
+note list
+note add ("motif with spaces", Some("Duncan"))
+note edit 1 ("revised motif", None)
+note delete 1 Some("Marjorie")
+note history 1
+```
+
+IDs are stable, nonzero decimal patch-local numbers. Authors are explicit
+(`None` means anonymous); empty text is valid, and deletion appends a retained
+tombstone. Listing includes deleted notes, while the rack Notes label shows
+only active text. A whole-list `label set rack notes [...]` remains supported
+and replaces journal notes by tombstoning active IDs and allocating fresh IDs,
+even when text is unchanged. Reads do not migrate data. The first successful
+per-note write to a legacy 1.0 patch migrates all legacy strings and saves as
+1.1; other legacy schema versions reject per-note writes. Older readers may
+ignore the optional journal when loading, and saving through one can discard
+history, so keep the original file when round-tripping with older software.
+Notes are patch metadata, not a runtime checkpoint: edits do not advance or
+reset samples, drain MIDI, or clear Scope.
+
+To rehearse the save across two fresh processes without opening a MIDI output:
+
+```bash
+NOTE_SESSION_DIR="$(mktemp -d)"
+target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-lfo.ron <<EOF
+label set rack notes ["alpha", "beta"]
+note list
+note edit 1 ("alpha revised\\nsecond", Some("Duncan"))
+note add ("", None)
+note delete 2 Some("Marjorie")
+note history 1
+save $NOTE_SESSION_DIR/notes.ron
+quit
+EOF
+target/debug/examples/rack-live --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
+note list
+note history 2
+status
+quit
+EOF
+target/debug/examples/turing-machine-midi --patch "$NOTE_SESSION_DIR/notes.ron" \
+  --samples 2000 --scope-view --scope-port lfo_main.bipolar_out
+```
+
+The first command seeds legacy IDs 1 and 2. After editing, adding, and
+deleting, the second process should show schema 1.1, ID 1's two revisions, ID
+2's tombstone, and ID 3's empty active text. The final finite run verifies that
+the saved metadata is readable by a fresh instrument process; it does not
+claim a hardware or listening witness.
+
 Targets are `rack`, `module NAME`, or `cable SRC_MODULE SRC_PORT DST_MODULE
 DST_PORT OCCURRENCE`, so dots inside names remain intact. A malformed RON value
 or unsupported target is reported as a recoverable command reply; it leaves the
@@ -542,12 +596,13 @@ module returns `UnknownModule`; a missing exact port returns the nested
 `CoreError::UnknownCable` with both endpoint tuples and the zero-based index.
 
 Cable occurrence order is present `CableOrder` first by ordinal, then absent
-orders, with `Entity` as the deterministic tie-break. Notes are replaced as a
-whole ordered list, preserving duplicates and empty strings. To append notes,
-read the current `LabelValue::Notes`, add the new string, then pass the full list
-to `set_label`. Reads and writes are synchronous between samples. Successful
-writes emit `LabelChanged`; they do not tick the rack or change parameters,
-cables, cable order, or MIDI output. The raw label APIs work with or without the
+orders, with `Entity` as the deterministic tie-break. Legacy notes remain
+replaceable as a whole ordered list, preserving duplicates and empty strings;
+identity-bearing notes use the `notes`, `note_history`, `add_note`, `edit_note`,
+and `delete_note` facade APIs. Reads and writes are synchronous between
+samples. Successful writes emit owned note receipts followed by one
+`LabelChanged`; they do not tick the rack or change parameters, cables, cable
+order, or MIDI output. The raw label APIs work with or without the
 default `graph` feature; graph queries additionally show the updated labels
 immediately when that feature is enabled.
 

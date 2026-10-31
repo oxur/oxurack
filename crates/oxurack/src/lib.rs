@@ -22,6 +22,7 @@ mod commands;
 mod handles;
 mod labels;
 mod lifecycle;
+mod notes;
 mod observation;
 mod persistence;
 mod queries;
@@ -34,6 +35,7 @@ pub use observation::{
     ObservationStart, ObservationTarget, PatchInfo, PatchOrigin, TagMatch, TagQueryError,
     UnloadReason,
 };
+pub use oxurack_core::{NoteError, NoteId, NoteJournal, NoteRecord, NoteRevision};
 pub use scope::{MidiDelivery, ScopeCapture, ScopeError, ScopeRecord, ScopeSelector};
 
 // ── Re-exports from oxurack-graph (feature-gated) ──────────────────

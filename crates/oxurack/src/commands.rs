@@ -175,6 +175,26 @@ impl Oxurack {
     /// [`CoreError::NotImplemented`].
     pub fn execute_command(&mut self, command: &CoreCommand) -> Result<(), CoreError> {
         let result = match command {
+            CoreCommand::AddNote { text, author } => oxurack_core::add_note(
+                self.app.world_mut(),
+                text,
+                author.as_deref(),
+                oxurack_core::ChangeSource::Command,
+            )
+            .map(|_| ()),
+            CoreCommand::EditNote { id, text, author } => oxurack_core::edit_note(
+                self.app.world_mut(),
+                *id,
+                text,
+                author.as_deref(),
+                oxurack_core::ChangeSource::Command,
+            ),
+            CoreCommand::DeleteNote { id, author } => oxurack_core::delete_note(
+                self.app.world_mut(),
+                *id,
+                author.as_deref(),
+                oxurack_core::ChangeSource::Command,
+            ),
             CoreCommand::LoadPatch(path) => crate::lifecycle::load_patch_with_source(
                 self,
                 path,

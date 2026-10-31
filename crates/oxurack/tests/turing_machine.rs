@@ -1178,6 +1178,7 @@ fn public_load_rejection_preserves_stopped_rack_and_manual_migrations_are_canoni
             display_name: "Correction02 rack".into(),
             description: "metadata preservation".into(),
             notes: vec!["seeded replay".into()],
+            note_journal: None,
             tags: vec!["offline".into()],
         });
         patch

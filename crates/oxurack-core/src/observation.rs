@@ -90,6 +90,31 @@ pub enum OwnedChange {
         cable_count: usize,
         label_count: usize,
     },
+    /// A note was created.
+    NoteCreated {
+        id: crate::NoteId,
+        revision: crate::NoteRevision,
+        source: ChangeSource,
+    },
+    /// A note history was extended.
+    NoteEdited {
+        id: crate::NoteId,
+        previous: crate::NoteRevision,
+        new: crate::NoteRevision,
+        source: ChangeSource,
+    },
+    /// A note was tombstoned.
+    NoteDeleted {
+        id: crate::NoteId,
+        previous: crate::NoteRevision,
+        new: crate::NoteRevision,
+        source: ChangeSource,
+    },
+    /// A note record was included in patch load.
+    NoteLoaded {
+        note: crate::NoteRecord,
+        source: crate::PatchSource,
+    },
 }
 
 /// A staged change and its one-based position in the producer stream.

@@ -10,6 +10,9 @@ use crate::{MergePolicy, TagError, ValueKind};
 #[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
+    /// A rack-note operation or validation error.
+    #[error("note error: {0}")]
+    Note(#[from] crate::NoteError),
     /// A whole-rack lifecycle operation requires a stopped rack.
     #[error("rack lifecycle operation requires a stopped rack")]
     LifecycleRequiresStopped,
@@ -184,6 +187,9 @@ pub enum CoreError {
 #[non_exhaustive]
 #[derive(Debug, thiserror::Error)]
 pub enum PatchError {
+    /// Rack note wire data failed schema or journal validation.
+    #[error("invalid notes: {0}")]
+    Notes(#[from] crate::NoteError),
     /// The live ECS state cannot be represented by a patch configuration.
     #[error("cannot snapshot current patch: {reason}")]
     UnsupportedSnapshot {

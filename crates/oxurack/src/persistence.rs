@@ -11,7 +11,6 @@ use oxurack_core::{
 };
 
 pub(super) struct LoadedIdentity {
-    version: String,
     master_seed: u64,
     bpm: f32,
     origin: crate::PatchOrigin,
@@ -20,18 +19,21 @@ pub(super) struct LoadedIdentity {
 impl LoadedIdentity {
     pub(super) fn from_patch(patch: &Patch, origin: crate::PatchOrigin) -> Self {
         Self {
-            version: patch.version.clone(),
             master_seed: patch.master_seed,
             bpm: patch.bpm,
             origin,
         }
     }
 
-    pub(super) fn observation_info(&self, lifetime: crate::LifetimeId) -> crate::PatchInfo {
+    pub(super) fn observation_info(
+        &self,
+        lifetime: crate::LifetimeId,
+        version: &str,
+    ) -> crate::PatchInfo {
         crate::PatchInfo {
             lifetime,
             origin: self.origin.clone(),
-            version: self.version.clone(),
+            version: version.to_owned(),
             master_seed: self.master_seed,
             bpm: self.bpm,
         }
@@ -294,7 +296,10 @@ impl super::Oxurack {
 
         let rack = world.get_resource::<RackMeta>().and_then(rack_config);
         let patch = Patch {
-            version: identity.version.clone(),
+            version: world
+                .resource::<oxurack_core::PatchVersion>()
+                .as_str()
+                .to_owned(),
             master_seed: identity.master_seed,
             bpm: identity.bpm,
             modules,
@@ -348,10 +353,12 @@ fn normalize_parameter_error(error: CoreError, instance_name: &str) -> CoreError
 }
 
 fn rack_config(meta: &RackMeta) -> Option<RackConfig> {
+    let (notes, note_journal) = meta.notes.wire_fields();
     let config = RackConfig {
         display_name: meta.display_name.clone(),
         description: meta.description.clone(),
-        notes: meta.notes.clone(),
+        notes,
+        note_journal,
         tags: meta
             .tags
             .iter()
@@ -361,6 +368,7 @@ fn rack_config(meta: &RackMeta) -> Option<RackConfig> {
     (!config.display_name.is_empty()
         || !config.description.is_empty()
         || !config.notes.is_empty()
+        || config.note_journal.is_some()
         || !config.tags.is_empty())
     .then_some(config)
 }
@@ -738,7 +746,7 @@ mod tests {
         let mut rack_meta = RackMeta {
             display_name: "Current rack".to_owned(),
             description: "Live metadata".to_owned(),
-            notes: vec!["first note".to_owned(), "second note".to_owned()],
+            notes: vec!["first note".to_owned(), "second note".to_owned()].into(),
             ..RackMeta::default()
         };
         rack_meta.tags = [

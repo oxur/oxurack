@@ -43,6 +43,22 @@ pub struct MidiInReceived {
 #[non_exhaustive]
 #[derive(Message, Debug, Clone)]
 pub enum CoreCommand {
+    /// Add a rack note with an optional explicit author.
+    AddNote {
+        text: String,
+        author: Option<String>,
+    },
+    /// Append a text revision to a rack note.
+    EditNote {
+        id: crate::NoteId,
+        text: String,
+        author: Option<String>,
+    },
+    /// Delete a rack note by appending a tombstone.
+    DeleteNote {
+        id: crate::NoteId,
+        author: Option<String>,
+    },
     /// Load a patch from the given file path.
     LoadPatch(PathBuf),
     /// Save the current patch to the given file path.
@@ -354,6 +370,15 @@ pub fn dispatch_core_command(
     command: &CoreCommand,
 ) -> Result<(), crate::CoreError> {
     match command {
+        CoreCommand::AddNote { text, author } => {
+            crate::add_note(world, text, author.as_deref(), ChangeSource::Command).map(|_| ())
+        }
+        CoreCommand::EditNote { id, text, author } => {
+            crate::edit_note(world, *id, text, author.as_deref(), ChangeSource::Command)
+        }
+        CoreCommand::DeleteNote { id, author } => {
+            crate::delete_note(world, *id, author.as_deref(), ChangeSource::Command)
+        }
         CoreCommand::Panic => Err(crate::CoreError::NotImplemented("Panic")),
         CoreCommand::SetBpm(_) => Err(crate::CoreError::NotImplemented("SetBpm")),
         CoreCommand::SetParameter {

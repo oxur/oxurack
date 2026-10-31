@@ -57,6 +57,9 @@ pub struct RackConfig {
     /// Free-form notes (one string per note).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
+    /// Optional persistent note history using patch schema 1.1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_journal: Option<crate::NoteJournal>,
     /// Rack-level tags (validated to [`Tag`](crate::Tag) at apply time).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
@@ -132,6 +135,10 @@ pub fn validate_patch(
     patch: &Patch,
     registry: &crate::ModuleRegistry,
 ) -> Result<(), crate::PatchError> {
+    if let Some(rack) = &patch.rack {
+        crate::notes::validate_config(&patch.version, &rack.notes, rack.note_journal.as_ref())
+            .map_err(crate::PatchError::Notes)?;
+    }
     // 0a. Reject non-finite BPM.
     if !(patch.bpm > 0.0 && patch.bpm.is_finite()) {
         return Err(crate::PatchError::InvalidBpm(patch.bpm));
@@ -540,6 +547,10 @@ pub fn apply_patch_to_world(
     // 1. Validate the patch against the registry.
     validate_patch(patch, registry)?;
 
+    world
+        .resource_mut::<crate::PatchVersion>()
+        .set(patch.version.clone());
+
     // Label emission counter — incremented at every LabelChanged emission
     // site, used to populate PatchLoaded.label_count.
     let mut label_count: usize = 0;
@@ -853,10 +864,14 @@ pub fn apply_patch_to_world(
             rack_tags.insert(tag);
         }
 
+        let note_store = crate::NoteStore::from_config(
+            rack_config.notes.clone(),
+            rack_config.note_journal.clone(),
+        )?;
         let rack_meta = crate::RackMeta {
             display_name: rack_config.display_name.clone(),
             description: rack_config.description.clone(),
-            notes: rack_config.notes.clone(),
+            notes: note_store.clone(),
             tags: rack_tags.clone(),
         };
         world.insert_resource(rack_meta);
@@ -915,20 +930,22 @@ pub fn apply_patch_to_world(
             label_count += 1;
         }
 
-        if !rack_config.notes.is_empty() {
+        crate::notes::emit_loaded(world, &note_store, source.clone());
+        let active_notes = note_store.active_texts();
+        if !active_notes.is_empty() {
             world.write_message(crate::LabelChanged {
                 entity: None,
                 instance_name: String::new(),
                 kind: crate::LabelKind::Notes,
                 previous: None,
-                new: crate::LabelValue::Notes(rack_config.notes.clone()),
+                new: crate::LabelValue::Notes(active_notes.clone()),
                 source: crate::ChangeSource::PatchLoad,
             });
             crate::observation::stage_label(
                 world,
                 crate::LogicalTarget::Rack,
                 crate::LabelKind::Notes,
-                crate::LabelValue::Notes(rack_config.notes.clone()),
+                crate::LabelValue::Notes(active_notes),
             );
             label_count += 1;
         }
@@ -3025,6 +3042,7 @@ mod tests {
                 display_name: "Berlin School".to_string(),
                 description: "A classic sequence patch".to_string(),
                 notes: vec!["Inspired by Tangerine Dream".to_string()],
+                note_journal: None,
                 tags: vec!["ambient".to_string(), "berlin".to_string()],
             }),
         };
@@ -3135,6 +3153,7 @@ mod tests {
                 display_name: "My Rack".to_string(),
                 description: "Test rack".to_string(),
                 notes: vec!["note1".to_string()],
+                note_journal: None,
                 tags: vec!["test".to_string()],
             }),
         };
@@ -3150,7 +3169,7 @@ mod tests {
         let meta = app.world().resource::<crate::RackMeta>();
         assert_eq!(meta.display_name, "My Rack");
         assert_eq!(meta.description, "Test rack");
-        assert_eq!(meta.notes, vec!["note1".to_string()]);
+        assert_eq!(meta.notes.active_texts(), vec!["note1".to_string()]);
         assert_eq!(meta.tags.len(), 1);
         assert_eq!(meta.tags.iter().next().unwrap().as_str(), "test");
     }
@@ -3172,7 +3191,7 @@ mod tests {
         let meta = app.world().resource::<crate::RackMeta>();
         assert!(meta.display_name.is_empty());
         assert!(meta.description.is_empty());
-        assert!(meta.notes.is_empty());
+        assert!(meta.notes.active_texts().is_empty());
         assert!(meta.tags.is_empty());
     }
 
@@ -3256,6 +3275,7 @@ mod tests {
                 display_name: "R".to_string(),
                 description: "D".to_string(),
                 notes: vec!["N".to_string()],
+                note_journal: None,
                 tags: vec!["t".to_string()],
             }),
         };

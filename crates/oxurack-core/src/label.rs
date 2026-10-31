@@ -92,7 +92,7 @@ pub struct RackMeta {
     /// Rack description.
     pub description: String,
     /// Free-form notes (one string per note).
-    pub notes: Vec<String>,
+    pub notes: crate::NoteStore,
     /// Rack-level tags.
     pub tags: BTreeSet<Tag>,
 }
@@ -239,7 +239,7 @@ pub fn label_value(
                 LabelKind::DisplayName => LabelValue::Text(meta.display_name.clone()),
                 LabelKind::Description => LabelValue::Text(meta.description.clone()),
                 LabelKind::Tags => LabelValue::Tags(meta.tags.clone()),
-                LabelKind::Notes => LabelValue::Notes(meta.notes.clone()),
+                LabelKind::Notes => LabelValue::Notes(meta.notes.active_texts()),
             })
         }
         ResolvedLabelTarget::Entity { entity, .. } => match kind {
@@ -270,6 +270,12 @@ pub fn set_label_value(
     validate_label_value(target, kind, value)?;
     let resolved = resolve_target(world, target)?;
 
+    if matches!(kind, LabelKind::Notes)
+        && let (LabelTarget::Rack, LabelValue::Notes(notes)) = (target, value)
+    {
+        return crate::notes::replace_notes(world, notes, source);
+    }
+
     let (entity, instance_name, previous) = match &resolved {
         ResolvedLabelTarget::Rack => {
             let meta = world.resource::<RackMeta>();
@@ -277,7 +283,7 @@ pub fn set_label_value(
                 LabelKind::DisplayName => LabelValue::Text(meta.display_name.clone()),
                 LabelKind::Description => LabelValue::Text(meta.description.clone()),
                 LabelKind::Tags => LabelValue::Tags(meta.tags.clone()),
-                LabelKind::Notes => LabelValue::Notes(meta.notes.clone()),
+                LabelKind::Notes => LabelValue::Notes(meta.notes.active_texts()),
             };
             (None, String::new(), Some(previous))
         }
@@ -312,7 +318,9 @@ pub fn set_label_value(
                     meta.description.clone_from(text)
                 }
                 (LabelKind::Tags, LabelValue::Tags(tags)) => meta.tags.clone_from(tags),
-                (LabelKind::Notes, LabelValue::Notes(notes)) => meta.notes.clone_from(notes),
+                (LabelKind::Notes, LabelValue::Notes(_)) => {
+                    unreachable!("notes branch delegated above")
+                }
                 _ => unreachable!("payload validated before mutation"),
             }
         }
