@@ -1,6 +1,6 @@
 # Persistent note history — Slice05
 
-Status: changes required2026-10-31. Stable candidatea836cd8 reviewed: NH07 independentlydone, sevenopen;0/5 corrections executed, correction01issued. CDC owns W/index until explicit CC handoff. Initial source95d5085 remains accepted entry; notes candidate not fully accepted.
+Status: accepted/closed2026-10-31; all8NHdone at9b593c218f4d03af252ec86216149f365d056e4c,1/5 corrections. CDC owns W/index; no current CC writer. Source clean/unintegrated; stop before separately unbudgeted06PTY.
 
 ## Outcome and authority
 
@@ -153,3 +153,9 @@ The shipped README two-process rehearsal was built and run literally in `/var/fo
 Workspace-wide chronology is intentionally not promoted: CC's single host `make test` retry and CDC's independent host/native receipts remain at their original named pins/dates in the ledger and `cdc-verification.md`; no second host/RT check was run. CDC's current host receipt at a836cd8 is1122/0/3 and its RT receipt is150/0/3, independently retained. CC's historical restricted attempt remains RT146/4/3 at its own earlier boundary. No full-workspace host acceptance is asserted at9b593c2. The existing workspace host and musical receipts are retained without claiming newly reproduced evidence.
 
 Correction01 consumes iteration1/5. NH-07 remains the only independently accepted row; NH-01–06 and NH-08 remain open. CC's current affected-check and runbook evidence is attested/proposed-done only. No criterion is closed and no CDC verdict or retrospective is authored here. CDC may resume S/index and W planning ownership at this stable candidate; no main integration, push, PR, endpoint, release, probe or06 PTY work was performed.
+
+## CDC close / slice-to-arc reconciliation —2026-10-31
+
+[Current signed verification](cdc-verification.md) accepts all8NH at9b593c2 after correction01; [CC closing report](closing-report.md) and [CDC retrospective](cdc-retrospective.md) complete the close-set. Immutable initial898dd95/SHA49cce792… and correction012aa4e567/SHA6888d86b… remain at their issued paths. Current independent fresh479core/69graph/254+252facade, both builds/lint/strictdocs and literal save/reload/freshplayback support acceptance; full native host1122/0/3 remains precisely at a836cd8 with test/doc-only applicability, restricted failures preserved.
+
+Delivered D4 identity/authorship/history/atomic compatibility through real commands and lifecycle. No silent drops/deferrals/new architecture or sequencing dependency. No durable supporting artifact added; temporary logs stay referenced in review. Arc07v3.6/projectv3.67 bubble up accepted05 but both arc rows/P01–06 stayopen. The next retained piece is06's actual terminal completion/editor; D5 requires a real stderr/stdout-separated PTY integration check with restoration/shutdown, and its budget is not agreed. STOP before that probe/prompt/implementation; no main integration/push/endpoint/release.

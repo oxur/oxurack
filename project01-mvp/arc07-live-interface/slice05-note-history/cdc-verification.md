@@ -1,8 +1,10 @@
 # CDC independent review — Slice05
 
+**Current: accepted2026-10-31, all8NHdone at9b593c218f4d03af252ec86216149f365d056e4c;1/5 corrections.** Initial review/failures below remain historical; final disposition is the correction01 section.
+
 2026-10-31. Author/verifier: /root/cdc_slice02, requested gpt-6.1-sol/high, actual backend beyond tool configuration unknown. Implementer /root/cdc_slice02/arc07_slice05_cc requested gpt-6-luna/high. Two Contributors/Autonomous; parent /root is transport. CDC wrote no product repairs. Reviewed immutable initial prompt898dd95/SHA49cce7921133823f37995d79b4cf2408a09a4c006d052c90724f9350055a2b9f against stable clean candidatea836cd80ee7448b1f0177fa022d0aa8fd0934750, CC planningb0704869a6ebf9962a84589b2eb2cc160b5cc95b.
 
-## Current verdict
+## Initial review — superseded by correction01 acceptance below
 
 **Changes required: NH-07 independently done; NH-01–06/NH-08 open.** Source behavior inspected/exercised so far is coherent; no runtime defect demonstrated. Missing assigned permanent public-route checks and API/user documentation prevent full acceptance. Initial native gates pass with the honest restricted-run caveats below. Correction01 supplies only already-issued proof/docs, no runtime redesign or new investigation;0/5 corrections executed at issuance,1/5 when CC executes it.
 
@@ -59,3 +61,43 @@ Retain NH07 and current native/runtime checks only after inspecting correction d
 CC report's use of parent95d means two-commit review BASELINE. Actual a836cd8 immediate parent is fd871c688d484b6616519ed036cefe1448fd5125; fd871c6's parent95d5085. CC ledger phrase 'stdout diagnostic-only' is imprecise: independently observed note replies on stderr and empty stdout while paused; finite stdout contains MIDI only. Preserve original return and this clarification, not another source repair for historical wording.
 
 CDC source95d→a83617paths reviewed, planning owns only this review/current status/prompt; maincd3119c protected, W original audit remains untracked/read-only. Both Arc07/project open rows stay open. No architecture change/new inquiry or successor implementation; completion/controller/transport scope remains. After bounded01 review/eligible05 closure, stop at the separately unbudgeted06 PTY gate.
+
+## Correction01 independent acceptance —2026-10-31
+
+Same CDC /root/cdc_slice02, requestedSol/high; actual backend beyond configuration unknown. CC requestedLuna/high, no substitute contributor. Reviewed immutable [correction01](cc-prompt-iteration01.md), issuance2aa4e567/SHA6888d86bd5ac03a17e1bd78bd035ea87527427fc2f4be08e889dd0bacb695f54, against clean source9b593c218f4d03af252ec86216149f365d056e4c (parenta836cd80). CC execution return2a1687cc, then report-only completiond30c2f41. CDC wrote no product/test repairs. All8 rows now **done**;1/5 corrections executed, no deferrals/no-ops or denominator change.
+
+Read the complete six-path diff: README, core notes/event/observation, facade notes and actual rack-live handler tests. Outside cfg(test), changes are doc comments and formatting only. A mechanical prefix comparison initially rejected four optional rustfmt trailing commas; inspected each difference and corrected that structural comparison's normalization. This was a reviewer-check limitation, not a runtime mismatch. No dependency, engine, RNG, fixture, MIDI buffer or lifecycle production edit occurred. The newly delivered public-boundary tests cover the original gaps; unchanged shared envelope/handle-invalidation mechanics remain exercised by the existing full integration suites rather than duplicated in another verifier.
+
+### Fresh independent reproduction at final source
+
+Sequential commands from S, after all source edits, all exit0. Logs and exact argv/exit/elapsed/source: `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-note-cdc-correction01-za7k14vi/`, results.json, populations.json and00–09.log.
+
+- `cargo test --locked -p oxurack-core --all-features`:463unit+5integration+9seeded+2doc=479passed;4summaries.
+- `cargo test --locked -p oxurack-graph`:68unit+1integration=69passed;3summaries including zero doctests.
+- `cargo test --locked -p oxurack --all-targets`:254passed/22summaries, lib73. Same command with `--no-default-features`:252passed/22summaries, lib71. Real note/CLI/lifecycle and full200/1000/2000 musical tests run in these populations, not zero-selected filters.
+- Both `cargo build --locked -p oxurack --examples` variants, `make lint`, `cargo clippy --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --all-targets -- -D warnings`, `RUSTDOCFLAGS='-D warnings' cargo doc --locked -p oxurack-core -p oxurack-graph -p oxurack --all-features --no-deps`, and `git diff --check`:0. Existing block0.1.6 future-incompatibility and no-default cables.rs unused_mut remain visible.
+- Extracted and executed the entire shipped README note block literally, including build, two fresh rack-live processes and fresh finite2000. All exit0; second process shows ID1's original plus Duncan multiline revision, ID2's Marjorie tombstone, ID3 anonymous empty text, schema1.1/next4/sample0. Saved current file `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.Ho9Est7vh0/notes.ron`, actual SHA90e6135f43f71ed17d12c83319286a7c88d456758e64dad2a80f4e269db3894f. MIDI stdout15rows/SHAa92c9648a5fe07f7b90cfe674c7d7ff9877fdd0e57972762dedb6be9ff3124fe; Scope2000signals/15generated/0sent/2015retained/0overwritten. literal-runbook.sh/stdout/stderr/root/results retained in the temporary log root above. No endpoint selected or musical witness inferred.
+- Additional actual public CLI schema1.1 WITHOUT journal: virtual reads and saves succeed, add/edit/delete each return UnsupportedMigration, complete minimal Patch before/after save bytes identical and no journal introduced. legacy-1.1 stdin/stdout/stderr and before/after RON in the same root. This supplements the permanent arbitrary-version regression at the representation/version boundary; no new codec inquiry or product edit.
+
+### Final row walk
+
+| Row | Independent disposition |
+| --- | --- |
+|NH01|done: real public RON roundtrip→validate→apply positive plus15 domain-invalid candidates; sentinel notes/version/handle and typed load records unchanged. Checked IDs/revisions, Someempty/None and author distinctions, schema/mixed rejection reviewed.|
+|NH02|done: permanent duplicate/empty/absent/custom-version legacy cases, virtual non-migrating reads and failed-first-write preservation; actual1.1-no-journal rejection/save check; fresh process retains migrated1.1 histories/counter. Legacy wire omission and old-reader data-loss limit documented.|
+|NH03|done: full literal six-step history/equal edit and exact next7/new IDs5–6; public-loaded nextMAX add/replacement atomic rejection, existing deletion and empty replacement behavior. Existing unknown/deleted/author precedence tests retained and rerun.|
+|NH04|done: two independent typed CRUD/Label/Loaded readers; independently paged owned cursors, direct/CoreCommand/queued provenance, failure consumes no ID/receipt; actual active/tombstone-only load ordering and label_count. Prior22record load oracle retains all original21 assertions.|
+|NH05|done: actual running/pending/drained candidate admission errors, complete typed Patch/PatchInfo/lifetime/notes/cables/Scope/bound knob rollback; exact MIDI vector retained through designated owner drain versus matched control. Restart/reset/removal/unload/reload preserve journal/version; full lifecycle integrations retain shared handle/cleanup contracts.|
+|NH06|done: actual handler seven failures→successful empty noteID2 and exact receipt pair; list/history/status recovery; complete shipped fresh-process rehearsal and precise source/wire compatibility guidance.|
+|NH07|done: original independent acceptancea836cd8 retained; both current feature suites again run full200pre/1000continuation/2000fresh music/Scope/reference/negative comparisons. No engine/RNG change.|
+|NH08|done: final current affected matrix/strict public docs/diff allgreen, CC return/row walk complete; prior workspace host evidence retained at actual pin/date with explicit applicability below.|
+
+### Retention, errata and verified bubble-up
+
+Retain CDC a836cd8/2026-10-31 full host1122/0/3 (RT150/0/3), restrictedRT145/5/3 including fourCoreMIDI failures and separate equal41/41 timing assertion. The latter has no established cause. Earlier CC146/4/3 and pre-late-test host150/0/3 remain historical at their original boundaries. The correction changes only tests/docs; no production/dependency/input change invalidates that broader evidence, while every affected package/feature/build/lint/doc/runbook gate was freshly reproduced on9b593c2. No broad make/host rerun or gate waiver was needed. CC's final test alias followed some CC facade/build receipts; CDC's matrix above is entirely after that alias. Do not relabel retained architecture/RT proof current.
+
+The immutable recipe wrongly attributed SilenceBatch::events to MidiOutputBuffer. CC exposed this; pinned source confirmed it; CDC prospectively authorized the same-path test-only control/drain oracle before repair. It compares nonempty complete event vectors at the designated owner drain, with intermediate pending/fault checks and no early subject drain. This is an author error, not a product bug or extra iteration. CC return's final 'Arc06/PTY' wording means **Arc07/Slice06**; scope/authority is unchanged. Its six-file inventory is the correction delta; the initial17-file delivery remains enumerated above/in the original return. These clarifications preserve original wording rather than manufacturing another repair for history.
+
+Verified [CC per-row walk/inventory/bubble-up](closing-report.md) against actual source and retained inputs: Slice05 delivers directive14D4's usable persistent note history through the real rack session, all8 rows accounted for. No scope/drop/deferred behavior or new structural arc dependency found; history and stream API limitations are explicit. Supporting-artifact inventory is **none**: only canonical slice documents/issued prompts, product code and temporary command receipts; no new maintained supporting archive or protected audit modification. [Retrospective](cdc-retrospective.md) is separate from this acceptance.
+
+Arc-plan/status now record accepted05; no resequencing/design change beyond the already authorized05→06→03→04 order. Both A07 composition rows and P01–06 remain open; prior acceptances/P07 retain original pins. Accepted source is clean/unintegrated on its existing branch, maincd3119c protected; main/source diverge2/19 (two main-only docs commits). No merge/push/PR/release/endpoint action. **Stop before06:** real Tab/edit/history/watch/redraw/terminal restoration needs separately agreed PTY budget before any probe or prompt/CC dispatch. No such budget is supplied by this closure.

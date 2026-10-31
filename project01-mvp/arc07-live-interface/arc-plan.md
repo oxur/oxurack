@@ -1,10 +1,10 @@
 # Live interface
 
-Status: active —v3.5,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.6,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Eight-row05 candidatea836cd8 independently reviewed: NH07done, sevenopen; correction01 issued for omitted proof/docs,0/5 executed at issuance,
+within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 proof/docs review; stop before separately unbudgeted06PTY,
 no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
 
 ## Capability and dependencies
@@ -88,15 +88,15 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | Execution order / slice | Product increment / inherited responsibilities | Dependency/state |
 | --- | --- | --- |
 | 1 — slice01-live-controls | Play/pause/reset, scalar live edits, Scope/save | CRC accepted e582aed; five LC rows done |
-| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | [Correction02 committed](slice02-session-observation/cc-prompt-iteration02.md) at095494e awaiting assigned CDC review; SO-01/02 CRC-accepted at4e450c0, three rows open |
-| Interruption — [Arc14](../arc14-turing-machine-alignment/arc-plan.md) | Correct the Turing instrument and resolve all 18 audit findings | After02 acceptance, before05; CDC owns next arc/first slice, then acceptance and downstream reconciliation |
-| 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | After02 and scheduled Arc14 acceptance/reconciliation, before rich-note claims/arc close; directive14 model/codec entry checks retained |
+| 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | All5SO accepted095494e/e9a1fe9; prior4e450c0 CRC proof retains original pin/date,2/5 corrections |
+| Interruption — [Arc14](../arc14-turing-machine-alignment/arc-plan.md) | Correct the Turing instrument and resolve all 18 audit findings | Completed/closed95d5085/all18findings/all6arcrows after fresh composition and actual corrected Operator witness; prior source/date retained |
+| 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | Accepted9b593c2/all8NH,1/5 corrections; [CDC verification](slice05-note-history/cdc-verification.md), stopped codec decision2100872; unintegrated |
 | 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | After02/05, before completed REPL claims/arc close; real PTY/stream integration probe before prompt |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
-IDs03/04 are retained; execution order is explicit.02 correction01 was reviewed;
-correction02 finishes existing requirements without changing acceptance scope.
+IDs03/04 are retained; execution order is explicit.01/02/05 are accepted at their
+recorded revisions; Arc14 interruption is complete.06 remains budget-gated.
 Do not create future placeholder directories.
 These increments deliver runnable capabilities, not separate planning/proof-only
 slices. No generic event service or asynchronous output owner is a prerequisite.
@@ -128,7 +128,7 @@ real completion is 06. Expanded/hierarchical tags and formatter persistence rema
 Arc05 external transport remains04. All re-enter before their capability claims
 and before Arc07 closure. Nothing is called delivered by naming its successor.
 
-### Workflow and handoff
+### Historical workflow and handoff — correction02 issuance
 
 CDC resolves architecture. CRC reviewed source4e450c0/planning4209ecb and
 [accepts SO-01/SO-02](slice02-session-observation/crc-verification.md), leaving
@@ -144,7 +144,11 @@ Directive15 acknowledgment remains pending until the receiving owner records it.
 The current autonomous closeout must first return at its approved endpoint; its
 role/model selection does not extend to Arc14.
 
-### Practical delivery constraints — framework 2.7.2
+### Current workflow and handoff —2026-10-31
+
+CDC accepted05 at9b593c2/all8NH/1of5 after clean CC handback and independent review. Same requestedSol/high CDC and Luna/high CC Two-Contributor settings; no current implementer or successor assignment. Prior scoped02/Arc14 endpoint wording immediately above is historical and superseded by actualOct31 continuation, now completed through05. Stop before06 until its separate realPTY budget is agreed. No source/main integration or external action is authorized.
+
+### Practical delivery constraints — retained scope
 
 The usable baseline is the existing Clock/LFO/TM/MIDI session with Scope. Extend
 it through the same rack-live entrypoint. Each remaining slice includes its
@@ -154,8 +158,8 @@ All current criteria and directive14 decisions remain binding.
 
 | Increment | Practical acceptance task / actual input |
 | --- | --- |
-|02 now | Run/edit/watch/save/reload a real session. Two SO claims accepted at4e450c0; finish three open rows through correction02; retain unaffected real proof, no design restart/general hardening. |
-|05 after Arc14 | Create/edit/delete and reload individual notes with IDs/authors/revisions through the actual session. Use accepted 02 label/lifetime/save APIs and directive14 D4; legacy compatibility belongs in this delivery, not a future cleanup phase. |
+|02 accepted | Run/edit/watch/save/reload a real session. All5SO accepted095494e/e9a1fe9,2of5 corrections; prior4e450c0 proof retained at source/date. |
+|05 accepted after Arc14 | All8NH accepted9b593c2/1of5. Real session note IDs/authors/revisions, legacy compatibility, typed/owned/lifecycle and fresh save/reload delivered; see child signed close. |
 |06 | Complete/edit commands while playback/watch continue, with MIDI-only stdout and restored terminal on exit. Reuse 02 grammar/session owner and 05 note commands; directive14 D5 determines the terminal feasibility decision before issue. |
 |03 | Map an actual MIDI control to a current parameter and persist/reload its selected configuration. Expanded tag/formatter obligations remain assigned here; do not require a general mapping language, universal controller database or redesign of the musical engines without a named use case/CDC decision. |
 |04 | Demonstrate distinct power and START/STOP/CONTINUE/clock behavior with the actual RT bridge and current MIDI owner. Preserve accepted facade lifecycle semantics; an unavailable endpoint is an explicit witness gap, not permission to invent success or block unrelated software. |
@@ -418,3 +422,7 @@ verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
 ## Slice05 initial independent review / Version3.5 —2026-10-31
 
 [CDC review](slice05-note-history/cdc-verification.md) supports current a836cd8 runtime/native checks and acceptsNH07. Sevenrows remainopen for missing originally assigned permanent public matrix/typed receipts/lifecycle/actual-handler tests and docs. [Correction01](slice05-note-history/cc-prompt-iteration01.md) fixes only those proof/docs gaps; no runtime defect demonstrated. Current host1122/0/3; restrictedRT145/5/3 includes separate equal-timestamp observation.0/5 executed at issuance;1/5 upon CC execution. Both arc rows remainopen and06PTY needs separately agreed budget.
+
+## Slice05 close / Version3.6 —2026-10-31
+
+[Slice05 CDC review](slice05-note-history/cdc-verification.md), [CC closeout](slice05-note-history/closing-report.md) and [retrospective](slice05-note-history/cdc-retrospective.md) close all8NH at9b593c2/1of5. Reconciled current execution table and labelled obsolete02 handoff history; actual accepted01/02, completed Arc14 and accepted05 retain exact evidence. Fresh affected479/69/254+252 plus strict/build/literal runbook are current; broad host1122/0/3 retained at a836cd8/date because production unchanged. No new structural scope/resequence/dependency or silent drops. Both arc rows stayopen for06,03,04 and fresh composition. No06PTY budget/probe/prompt, main merge/push/endpoint/release is inferred.

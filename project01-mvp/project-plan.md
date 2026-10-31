@@ -3,11 +3,11 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc14 closed95d5085/all6/all18; immediate Arc07/05 continued with approved bounded codec entry; Arc09–12/P07 and Arc07/01–02 accepted; P01–06 open |
+| status | active — Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; pause before separately unbudgeted06PTY; Arc09–12/P07 and Arc07/01–02 accepted; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `95d5085` includes Arc14/04, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; candidate not integrated |
+| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `9b593c2` includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; candidate not integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Active continuation authorization —2026-10-31
@@ -70,7 +70,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.66, 2026-10-31
+## Current direction —v3.67, 2026-10-31
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -89,15 +89,14 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02 keep original acceptances; source is unintegrated.
 
-**Current next action:** resume Arc07/05 under the active continuation above,
-using directive14D4's approved note model. The explicitly approved codec check completed/stopped in133.869seconds, result2100872; no second probe. Slice05 candidatea836cd8 has working IDs/history/wire/session behavior; [independent review](arc07-live-interface/slice05-note-history/cdc-verification.md) accepts NH07 and leaves seven proof/doc rows open. Correction01 supplies only omitted issued public tests/docs under unchanged Sol/high CDC and Luna/high CC;0/5 corrections executed at issuance. No06PTY
-budget, whole-project, merge/push/endpoint/release authority is inferred.
+**Current next action:** Arc07/05 is accepted/closed at9b593c2, all8NH/1of5,
+under the active continuation above; [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Real note identities/authorship/history, atomic legacy1.0→1.1 migration, typed/owned receipts, lifecycle and commands/save/fresh process are delivered. Approved codec result2100872 remains stopped after133.869seconds; correction01 supplied missing issued tests/docs without runtime redesign. Fresh final479core/69graph/254+252facade/build/lint/strictdocs/runbook pass; broader host1122/0/3 remains at unchanged productiona836cd8/date with explicit retention. **Pause before06**: directive14D5's real PTY/stream/restoration feasibility check needs a separately agreed budget before probe or prompt. No such approval, whole-project, merge/push/endpoint/release authority is inferred. Same Sol/high CDC and Luna/high CC settings remain the continuation configuration; no current CC writer.
 
 Full native1115/0/3 at7e9b5ba, restrictedRT146/4/3, actual two-ISA4608 and later
 strict/docs/current composition retain their actual source/date/limits. No
 source change or redundant software rerun accompanies Operator-attestation close.
 Main integration is separate Duncan/delegate work after acceptance/drift checks,
-not a numbered arc/slice; main/source diverge2/16 with two main-only docs commits.
+not a numbered arc/slice; current main/source diverge2/19 with two main-only docs commits (Arc14 closure snapshot was2/16).
 Arc08 final composition consumes an integrated candidate, not a fictional merged
 branch. Integration is not an invented prerequisite for valid candidate05 work.
 
@@ -109,7 +108,7 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
 | Accepted candidate — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
 | Accepted candidate — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; unintegrated candidate |
-| Resume — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | Arc14 accepted/reconciled; immediate05 continued with approved bounded RONcheck, accepted02 APIs/directive14D4.06 remains later with separate PTYbudget |
+| Accepted candidate — Arc07/05; next06 budget gate | Individual persistent notes now usable; next actual terminal completion/editing with watch | All8NH accepted9b593c2/1of5 after approved stopped RONcheck and bounded proof/docs correction.06 needs separately agreed PTY budget before probe/prompt |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
@@ -1251,3 +1250,7 @@ Arc07/05 detailed initial eight-row assignment follows completed/stopped codec d
 ## Version history —v3.66,2026-10-31
 
 Arc07/05 independent initial review ofa836cd8 supports working runtime/current1122/0/3host gates, acceptsNH07, and issues bounded correction01 for seven remaining proof/docs rows. No runtime defect or new scope inferred; all retained Arc07 increments/order and higher-scale gates preserved,06 inquiry unbudgeted.
+
+## Version history —v3.67,2026-10-31
+
+Arc07/05 closed all8NH at9b593c2 after independent correction01 review,1/5 corrections; usable D4 notes/session/save delivered, fresh affected gates/runbook green and broader a836 host proof explicitly retained. Arc07v3.6 reconciles actual accepted01/02/05 and completed Arc14 interruption; no scope/resequence change or dropped criteria. Both arc rows/P01–06 remainopen. Current main/source2/19 unintegrated; no merge authority. Stop before06's separately agreed PTY budget; proposed budget is not approval.

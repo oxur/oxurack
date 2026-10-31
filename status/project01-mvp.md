@@ -4,17 +4,20 @@
 > all18findings/all6arcrows done. Actual Duncan 'Tested; corrected instrument
 > accepted' supplies A14-05; exact question/attestation limits in [closeout](../project01-mvp/arc14-turing-machine-alignment/closing-report.md).
 > Fresh54da540 supplies software composition; source/date/failures remain intact.
-> Projectv3.66/Arc14v2.3/Arc07v3.5/Arc08v2.6 now resume immediate05 under unchanged
-> Sol/high CDC +Luna/high CC. Approved codec check completed/stopped133.869seconds,
-> result2100872. Candidate05a836cd8 independently reviewed: NH07done/sevenopen;
-> correction01 for missing issued proof/docs,0/5 executed at issuance. Current
-> host1122/0/3, actual CLI works; no runtime defect demonstrated. No second probe.
-> No06PTYbudget, wholeproject/mainmerge/push/endpoint/release authority inferred.
-> Mainintegration is separate Duncan/delegate postacceptance/drift work, not a
-> numbered slice or new05prerequisite. Maincd3119c protected; sourcea836cd8 candidate clean/unintegrated,
-> only originalaudit untracked/read-only. P01–06/bothArc07/08rows and original
-> coverage/timing/resources/soak/controller/release/11module gates remain.
-> Priorarcs/P07 retain original acceptances; older status below is historical.
+> Projectv3.67/Arc14v2.3/Arc07v3.6/Arc08v2.6: **Arc07/05 accepted9b593c2/all8NH**,
+> 1of5 corrections, [signed review](../project01-mvp/arc07-live-interface/slice05-note-history/cdc-verification.md),
+> [retro](../project01-mvp/arc07-live-interface/slice05-note-history/cdc-retrospective.md).
+> Usable note identity/history/atomic legacy migration and real save/reload delivered.
+> Fresh final479core/69graph/254+252facade/build/lint/strictdocs/runbook pass;
+> broader host1122/0/3 retained at a836cd8/date, restricted145/5/3 preserved.
+> Approved codec check2100872 stopped133.869seconds; no second inquiry.
+> STOP before06: separately agreed realPTY budget is still absent. Same
+> Sol/high CDC +Luna/high CC continuation settings, no current CC assignment.
+> Mainintegration remains separate Duncan/delegate work, no numbered slice;
+> maincd3119c/source9b593c2 clean/unintegrated and diverge2/19. No merge/push,
+> endpoint/release or whole-project authority. Only originalaudit untracked/read-only.
+> P01–06/bothArc07/08rows, remaining06/03/04 and original coverage/timing/resources/
+> soak/controller/release/11module gates retained; priorarcs/P07 keep original evidence.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 

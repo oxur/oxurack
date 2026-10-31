@@ -1,5 +1,7 @@
 # CC return — Arc07/Slice05 persistent note history
 
+> Current CDC disposition2026-10-31: accepted all8NH at9b593c2,1/5 corrections; [signed review](cdc-verification.md), [retrospective](cdc-retrospective.md). CC returns below preserve their original dates/status and are not rewritten as independent acceptance.
+
 Date: 2026-10-31. Disposition: source candidate returned for CDC review; proposed-done, not independently accepted. All eight NH rows remain open and no correction was executed.
 
 ## Candidate
@@ -89,3 +91,9 @@ Supporting-artifact inventory: no new durable artifact was created outside the c
 **Surprises and resequencing.** Correction01 confirmed that its outstanding work was missing durable public-route proof and documentation, not a demonstrated runtime defect. The issued recipe incorrectly named `MidiOutputBuffer::events()`; source inspection and CDC reconciliation replaced only that test oracle with non-draining pending-count/fault checks followed by full-vector comparison against a matched control at the designated drain. Strict Clippy also found one test-only type-complexity issue, repaired by a named alias. The only path extension was CDC's pre-edit authorization for the required `NoteLoaded` assertion in `crates/oxurack/tests/observations.rs`; it changed that test's derived sequence/gap counts by one and did not alter historical receipts. No additional correction or test expansion was undertaken.
 
 **Scope drops and integration boundary.** No in-scope Slice05 behavior, documentation or changed-code gate was silently dropped; the source diff is the six enumerated files, plus only CDC's explicitly authorized `observations.rs` test assertion at the prior candidate. CDC's independently reproduced host/native receipt remains exactly at source `a836cd8`, dated 2026-10-31: host1122/0/3 and RT150/0/3. CC's restricted `make test` RT146/4/3 and single authorized host-retry RT150/0/3 are retained at their earlier pre-correction/test-edit boundary in the ledger; no post-correction host retry or RT inquiry was performed, as directed, so NH-08 does not claim a new workspace-wide receipt at `9b593c2`. Arc06/PTY remains gated and untouched. Both relevant Arc07 closeout rows remain open for CDC disposition; no parent-arc acceptance or retrospective is claimed here.
+
+## CDC verified close and bubble-up —2026-10-31
+
+CDC independently accepts all8NH at9b593c218f4d03af252ec86216149f365d056e4c,1/5 corrections; full [row walk/commands/retention](cdc-verification.md). Final review verifies the CC proposed walk, actual source/runbook, complete assigned D4 scope and supporting-artifact inventory (none beyond canonical docs/product source/tmp receipts). The six-path inventory above describes correction01; initial implementation has17 paths, all retained in the earlier inventory. The phrase Arc06/PTY in the CC bubble-up is a naming typo for Arc07/Slice06, with no authority change.
+
+Arc07's usable persistent-note piece is delivered on the existing unintegrated candidate branch. No new structural arc scope/resequence/dependency is required; current arc/project/status headers are reconciled. Both A07rows remainopen for completion/controller/transport and composition. The separate06PTY budget remains unapproved; no successor probe/prompt/implementation, integration, push, PR, endpoint or release follows this close. [CDC retrospective](cdc-retrospective.md) records initial proof gaps, author/reviewer mistakes, qualified intake and proportionate retention separately from acceptance.

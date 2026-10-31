@@ -8,8 +8,8 @@ Implementation status and commit pointers are in the project backlog.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | — | No current CLI/REPL behavior certified |
-| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | — | Historical children remain unaccepted; future children planned only as needed |
+| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH | Partial running session/note capability certified; real completion/controller/transport and full composition remain |
+| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Remaining06/03/04 and complete residual/composition walk required; no child-only arc acceptance |
 
 ## Workflow transition — 2026-09-17
 
@@ -69,3 +69,7 @@ Arc14 formally closed602c796/95d5085 after actual corrected Operator acceptance.
 ## Slice05 review —2026-10-31
 
 Candidatea836cd8: NH07independentlydone, sevenopen; bounded proof/docs correction01 issued,0of5executed. See child CDC verdict. Both A07rows remainopen; no successor/integration authority inferred.
+
+## Slice05 independently closed —2026-10-31
+
+All8NHdone9b593c2/1of5, [signed review](slice05-note-history/cdc-verification.md), [closeout](slice05-note-history/closing-report.md), [retro](slice05-note-history/cdc-retrospective.md). D4 note identity/authorship/history/wire/atomicity/receipt/session lifecycle capability delivered and freshly rehearsed, unintegrated candidate. Both A07rows stayopen; actual completion06 still needs separately agreed PTY budget before probe/prompt, then retained03/04 and fresh composition. No new scope/sequence amendment, no silent drops or acceptance of those remaining pieces.
