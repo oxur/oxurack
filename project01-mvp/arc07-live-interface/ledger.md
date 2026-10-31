@@ -61,3 +61,7 @@ with their explicit probes, then retained controller/config03 and external trans
 All5 Slice02 SO rows are CDC-done at095494e/e9a1fe9; current child review is
 [slice02 CDC verification](slice02-session-observation/cdc-verification.md).
 Both A-07 rows remain open. Directive15 acknowledged; Arc14 now executes before05.
+
+## Immediate05 continuation —2026-10-31
+
+Arc14 formally closed602c796/95d5085 after actual corrected Operator acceptance. Codec decision2100872 completed/stopped133.869seconds. [Slice05](slice05-note-history/slice-plan.md) initial eight-row packet now issued, all8open/0of5, unchanged CDC Sol/high plusCCLuna/high. BothA-07 rows remainopen until full retained session/completion/controller/transport composition; previous statuses are dated history.

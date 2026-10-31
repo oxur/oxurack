@@ -1,11 +1,10 @@
 # Live interface
 
-Status: active —v3.3,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.4,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision; detailed result below precedes
-the implementation prompt. No05sourceimplementation yet,
+within134seconds and supports the wire decision. Eight-row05 initial prompt is now issued; source95d5085 remains the accepted input, implementation/independent review pending,
 no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
 
 ## Capability and dependencies
@@ -411,3 +410,7 @@ compatibility or assume serde itself rejects mixed forms. D4 domain semantics
 unchanged. Product preflight/NoteStore/public APIs/events/session/save/replay/
 negativecontrols/checkedcounter behavior still must be implemented and independently
 verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
+
+## Slice05 initial issuance / Version3.4 —2026-10-31
+
+[Eight-row note-history slice](slice05-note-history/slice-plan.md) and [initial CC prompt](slice05-note-history/cc-prompt.md) now fix D4 runtime/wire/API/event/command/version/atomicity contracts from stable95d5085 and stopped codec result2100872. All8NHopen,0/5 corrections. CDC Sol/high authors/reviews; fresh CC Luna/high implements with serial ownership. ActualOct31 continuation supersedes older Arc14-only/no05 stop wording; no scope/gate waiver. BothArc07rows stayopen. No06PTYbudget/mainmerge/push/endpoint/release inferred.

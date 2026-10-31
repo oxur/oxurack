@@ -4,10 +4,10 @@
 > all18findings/all6arcrows done. Actual Duncan 'Tested; corrected instrument
 > accepted' supplies A14-05; exact question/attestation limits in [closeout](../project01-mvp/arc14-turing-machine-alignment/closing-report.md).
 > Fresh54da540 supplies software composition; source/date/failures remain intact.
-> Projectv3.64/Arc14v2.3/Arc07v3.2/Arc08v2.6 now resume immediate05 under unchanged
-> Sol/high CDC +Luna/high CC. Exact approved <=20min-total one/tmp existinglocked
-> RON/serde legacy/new/mixed check precedes05prompt, no productedit/newdeps and
-> stoponcewiredecision. Closure record precedes probe; actualresult follows later.
+> Projectv3.65/Arc14v2.3/Arc07v3.4/Arc08v2.6 now resume immediate05 under unchanged
+> Sol/high CDC +Luna/high CC. Approved codec check completed/stopped133.869seconds,
+> result2100872. Eight-row05 initial prompt now issued; source95d5085 input,
+> implementation/CDC review pending,0/5 corrections. No second probe.
 > No06PTYbudget, wholeproject/mainmerge/push/endpoint/release authority inferred.
 > Mainintegration is separate Duncan/delegate postacceptance/drift work, not a
 > numbered slice or new05prerequisite. Maincd3119c/source95d5085 clean/unintegrated,
