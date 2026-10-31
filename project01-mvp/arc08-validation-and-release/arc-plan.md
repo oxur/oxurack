@@ -1,6 +1,6 @@
 # Validation and release
 
-Status: remaining validation/release work — v2.5, 2026-10-30. Slice01 restart
+Status: remaining validation/release work —v2.6, 2026-10-31. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.
 
@@ -174,3 +174,16 @@ fresh review was pending; now only actual Duncan corrected musical witness
 keeps A14-05/Arc14 open. Question delivered, no reply. No changes to this arc
 scope/interfaces/criteria/gates or future staffing/authority; both arc rows remain
 open. Stop at Arc14, no successor execution or main/release action inferred.
+
+## Arc14 formal close / Version2.6 —2026-10-31
+
+Arc14/all6/all18/37criteria accepted95d5085 with freshsoftware54da540 and actual
+Duncan corrected-test attestation; exactQ/A/unstatedmetadata limits preserved in
+closeout. Was humanwitnesspending, nowcomplete. This is not a namedroute/OS/lock
+measurement or finalcontroller/recording/physicaltiming/release certificate.
+All A08/P01–06 targets remainopen, unchanged95%/P99/10-50-100/24hsoak/11modules.
+ImmediateArc07/05 continues under its own currentboundedcodec authorization; no
+A08 investigation/hardening/release scheduled here. Mainintegration has no numbered
+slice; Duncan/explicitdelegate integrates acceptedcandidate with driftchecks,
+and final A08composition consumes that integratedcandidate. Question aboutwhere
+integration belongs did not authorize merge/push. No source or endpoint action.

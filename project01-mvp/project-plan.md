@@ -3,14 +3,45 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc07/02 accepted095494e; Arc14 authorized for whole-arc Autonomous delivery before Arc07/05; Arc09–12 and P-07 accepted; P-01–P-06 open |
+| status | active — Arc14 closed95d5085/all6/all18; immediate Arc07/05 continued with approved bounded codec entry; Arc09–12/P07 and Arc07/01–02 accepted; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
 | source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `95d5085` includes Arc14/04, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; candidate not integrated |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Active execution authorization — 2026-10-29, Arc14
+## Active continuation authorization —2026-10-31
+
+Duncan requests 'wrap up arc14 and continue onwards' and actually confirms
+'Tested; corrected instrument accepted' in response to the explicit corrected
+listening question recorded in Arc14 closeout. Arc14 closes all6/all18/37criteria
+at95d5085. Continue immediate **Arc07/Slice05** using unchanged Two-Contributor
+roles/settings: CDC gpt-6.1-sol/high, CC gpt-6-luna/high; no new model selection,
+fallback or third ongoing role. No whole-project/main-merge/release or06PTY-probe
+authority is inferred. Accepted candidate95d5085 is valid05 input; main integration
+is not a new prerequisite. Source/index and W writes remain serial.
+
+Before05 prompt, directive14D4 requires real legacy/new/mixed RON compatibility.
+Actual parent async question2026-10-31:
+
+> For Arc07/Slice05, approve the required legacy/new/mixed RON compatibility check: CDC uses one temporary consumer with the existing locked RON/serde dependencies, spends at most 20 minutes, and stops once the wire-format decision is supported; no product-source edits or new dependencies. This supplies the Slice05 implementation prompt.
+
+Actual Duncan reply:
+
+> Run the bounded check
+
+This is approved **at most20minutes total, including repairs**, one disposable
+/tmp consumer, existing locked RON/serde dependencies, no product-source edit/new
+dependency. Stop as soon as the wire-format decision is supported; if unresolved
+at the cap, surface it rather than extend. Record actual start/stop/cases/results
+in the existing design/slice record. After supported codec decision, prepare
+engineering-ready05 open-set/prompt and execute/independently review/close05 under
+these settings.06 PTY work still needs its separately agreed budget before issue.
+Main integration stays Duncan/explicitdelegate after acceptance with drift checks;
+there is no numbered integration slice and the integration question is no merge
+permission. Local scoped commits remain authorized; no push/endpoint/release.
+
+## Prior Arc14 execution authorization —2026-10-29 (completed scope)
 
 Duncan now explicitly requests **the whole of Arc14 and all18 audit findings**,
 continuing Autonomous Mode/Two Contributors with CDC `gpt-6.1-sol`/high and CC
@@ -39,7 +70,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction — v3.63, 2026-10-30
+## Current direction —v3.64, 2026-10-31
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -50,32 +81,28 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc07/02 retains accepted095494e/all5SO/e9a1fe9. All four
-Arc14 children are accepted:1210b64/0d5259e/91844b3/95d5085,37criteria,
-corrections1/5,3/5,1/5,2/5. **All18 software findings are done. Fresh independent
-composition54da540 accepts A14-01/02/03/04/06; A14-05 remains open solely for
-Duncan's actual corrected musical witness. Arc14 is not closed.** This replaces
-v3.62's pending-fresh-review state without treating an unanswered question as
-acceptance. [Actual report/template](arc14-turing-machine-alignment/closing-report.md)
-contains source/commands/retention/current raw proof and all18/all6 walks.
+**Current work:** Arc14 is formally accepted/closed2026-10-31 at95d5085:
+four children/37criteria,18findings,6arcrows done. Fresh54da540 independently
+accepted software composition; actual Duncan 'Tested; corrected instrument
+accepted' supplies its reserved corrected-listening gate, as Operator attestation
+with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-turing-machine-alignment/closing-report.md)
+and completed retrospectives preserve earlier pending cutoffs/failures/retention.
+Arcs09–12/P07 and Arc07/01–02 keep original acceptances; source is unintegrated.
 
-Current fresh composition includes26facade tests per featuremode, standalone/
-rack/MIDI133/158/142+doctests, frozen public consumer,2304native primary rows and
-complete actual final-candidate live/save/fresh/cleanup. Full native host1115/0/3,
-restrictedRT146/4/3 and two-ISA4608proof retain7e9b5ba/date; affected strictdocs/
-phases8e6055d/date, final finite/lint and composed95d5085runs are separate. Old
-source/lock/date traces and original physical witness remain historical. Five
-retrospectives and reconciled project/Arc07/Arc13-roadmap/Arc08 obligations are
-complete at this software-readiness cutoff. Source is an unintegrated candidate.
+**Current next action:** resume Arc07/05 under the active continuation above,
+using directive14D4's approved note model. Duncan explicitly approved the <=20min
+single temporary existing-locked RON/serde legacy/new/mixed check. Record before
+execution; no product edits/newdeps, stop once supported or surface at cap. Then
+prepare/execute/review05 under unchanged Sol/high CDC and Luna/high CC. No06PTY
+budget, whole-project, merge/push/endpoint/release authority is inferred.
 
-**Current next action:** Duncan's corrected listening question was delivered;
-no actual reply at this cutoff. CDC incorporates the actual report/remaining
-A14-05 disposition when received; the existing tested template names both first
-and fresh user-chosen output launches and audible sent/error reporting. All useful
-authorized software/review/reconciliation work is complete; stop at Arc14 with
-that gate open. No fake witness, blanket permission question, main integration,
-endpoint operation, release or Arc07/05 execution. Whole-Arc14 authoritye248ad5
-and ordinary design decisions remain recorded without extending this endpoint.
+Full native1115/0/3 at7e9b5ba, restrictedRT146/4/3, actual two-ISA4608 and later
+strict/docs/current composition retain their actual source/date/limits. No
+source change or redundant software rerun accompanies Operator-attestation close.
+Main integration is separate Duncan/delegate work after acceptance/drift checks,
+not a numbered arc/slice; main/source diverge2/16 with two main-only docs commits.
+Arc08 final composition consumes an integrated candidate, not a fictional merged
+branch. Integration is not an invented prerequisite for valid candidate05 work.
 
 ### Delivery roadmap and specific prerequisites
 
@@ -84,8 +111,8 @@ and ordinary design decisions remain recorded without extending this endpoint.
 | Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
 | Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
 | Accepted candidate — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
-| Current — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Accepted Arc07/02 source; 18-ID ledger, four runnable slices, compatibility before semantic changes; CDC assembly/fresh independent composition then downstream reconciliation |
-| Resume — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | After Arc14 acceptance/reconciliation by Operator priority; accepted 02 APIs and directive14 codec/terminal entry checks remain the actual technical inputs |
+| Accepted candidate — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; unintegrated candidate |
+| Resume — Arc07/05, then 06 | Edit individual persistent notes; then actual terminal completion/editing with watch | Arc14 accepted/reconciled; immediate05 continued with approved bounded RONcheck, accepted02 APIs/directive14D4.06 remains later with separate PTYbudget |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
@@ -1211,3 +1238,11 @@ at95d5085. Was pendingfreshreview; now A14-05 alone remains open for actual
 Duncan corrected listening. Final readiness/retrospective/downstream status
 reconciled; no formal arc closure, successor/integration/release action or new
 criterion. Existing physical/resource/controller/project gates unchanged.
+
+## Version history —v3.64, 2026-10-31
+
+Actual corrected Operator acceptance closes Arc14/all6; was A14-05pending, now
+closed95d5085 without inventing unstated witness metadata. Record immediate05
+continuation/unchangedroles and exact approved <=20min bounded codec Q/A before
+probe. No main merge/integration slice/release/06PTY authority inferred; retain
+all original project/downstream obligations and source/date evidence.

@@ -1,12 +1,13 @@
 # Arc14 — operational assembly and independent composition gate
 
-Assembled 2026-10-30 by CDC `/root/cdc_slice02`, requested `gpt-6.1-sol`/high.
-Actual backend identity beyond requested configuration is unknown. This is CDC's
-assembly, **not independent sign-off of her own work**. All four children and
-all18 software findings are accepted. Fresh independent report54da540 accepts
-A14-01/02/03/04/06; A14-05 remains open solely for Duncan's actual corrected
-musical witness. The question is delivered but unanswered at this cutoff.
-Arc14 is not closed. No main integration, release or successor is inferred.
+Assembled2026-10-30; formally closed2026-10-31 by CDC `/root/cdc_slice02`,
+requested gpt-6.1-sol/high. Actual backend beyond requested settings unknown.
+**Arc14 is accepted and closed at95d50851d07dd9cbcf0c2150c6dd03431db6a9ff:
+all four children/37criteria, all18 findings and all6 arc rows done.** Fresh
+independent composition54da540 accepted five rows and A14-05's software portion;
+Duncan's actual2026-10-31 corrected-test acceptance below supplies its reserved
+human gate. This is not main integration, project/release or physical timing
+acceptance. All earlier pending cutoffs/templates remain historical.
 
 ## Candidate, authority and capability
 
@@ -177,9 +178,11 @@ original temporary executions. Original untracked audit bytes/provenance remain
 read-only. [Arc retrospective](cdc-retrospective.md) will synthesize all four
 children and fresh review at the current evidence cutoff; it is not acceptance.
 
-## Duncan's corrected musical witness — request-ready template, not evidence
+## Historical corrected musical witness request template —2026-10-30
 
-The tested instructions are in the candidate root README, **Corrected-instrument
+The following template was pending at the2026-10-30 cutoff. Actual2026-10-31
+question/reply and evidence limits are recorded below; unspecified fields are
+not filled retrospectively. The tested instructions are in the candidate root README, **Corrected-instrument
 rehearsal**, starting near line345. Run from the exact implementation worktree
 above, verify HEAD95d5085 and lock SHA-256
 `63f29d1879074dedd7cf122ad7395210f9f9a326a232bf824105f5e6ede69302`.
@@ -500,3 +503,56 @@ cutoff. A14-05 stays OPEN solely that human gate: delivered async question has
 no reply, no fictional answer or elapsed-time approval. No formal arc closure,
 successor, main integration/release/endpoint action. Stop at Arc14; incorporate
 Duncan's actual report only when received under the same explicit gate.
+
+## Actual Operator witness and formal Arc14 acceptance —2026-10-31
+
+Trusted source: Duncan's actual reply to the parent context's async question,
+relayed verbatim to this CDC by `/root` on2026-10-31 (America/Chicago). This is
+**Operator attestation**, not agent-observed endpoint playback or a new raw log.
+The question identifies the corrected instrument and distinguishes earlier sound.
+
+Exact question:
+
+> Before I close Arc14: have you run the corrected-instrument listening rehearsal and confirmed its control changes, save/restart, and clean note release? The Arc14 plan’s A14-05 row still requires that actual witness; your earlier listening report predates these corrections. If tested, please include the MIDI output/instrument route and any problems.
+
+Exact reply:
+
+> Tested; corrected instrument accepted
+
+The affirmative tested/accepted reply in that question's context satisfies the
+reserved A14-05 corrected-listening gate, including its asked control changes,
+save/restart and clean note release. Duncan did not supply endpoint/instrument
+route, exact command/OS/architecture/lock/save hashes, logs, detailed observations
+or specific problems. Those metadata remain **unspecified**; no route is guessed,
+no problems-not-stated is converted to 'no problems', and no extra measurement
+is invented. Attribution attaches to the accepted95d5085 candidate/request context;
+it is not independent machine measurement of the user's runtime HEAD/lock.
+The old P07 witness/template and all prior pending reports remain unchanged.
+
+CDC combines that actual Operator gate with fresh independent report54da540's
+all18 software/37child/five-row composition acceptance: **A14-05 done; all6arc
+rows done; Arc14 accepted and closed.** No dropped/deferred/no-op finding or
+remediation remains. Current source/code/lock remain unchanged, so no redundant
+native rerun accompanies a planning-only attestation update. Earlier actual
+commands, failures, source/date retention and measurement limits still govern.
+
+### Final bubble-up and next boundary
+
+The project-roadmap corrected playable instrument capability is delivered on the
+accepted implementation branch; no additional arc/scope was discovered or lost.
+Four child/arc retrospectives are complete. Projectv3.64/Arc14v2.3 and downstream
+Arc07v3.2/Arc08v2.6 now record actual closure. P01–06/bothArc07/08 rows and original
+release/timing/resources/controller obligations remain open; P07/priorarcs retain
+original acceptance. Main integration is a separate Duncan/delegate action after
+acceptance with drift checks, no numbered integration slice; the integration
+question did not authorize a merge/push. Source/main diverge16/2 commits, including
+two main-only documentation commits, so integration is not a fast-forward.
+
+Duncan also requested 'wrap up arc14 and continue onwards'. Immediate next scope
+is Arc07/05 under existing CDC Sol/high and CC Luna/high settings. Its separately
+approved <=20-minute single temporary locked-RON/serde compatibility check is
+recorded in current project/Arc07 authorization **before execution**; no product
+edit/new dependency is authorized by that check. Once its wire decision is
+supported, prepare/deliver05 using directive14D4. Do not infer whole-project,
+main/release or06PTY-probe authority. No source merge or endpoint action was
+performed in closing Arc14. No new supporting artifact archive was created.

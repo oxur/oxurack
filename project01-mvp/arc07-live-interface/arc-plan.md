@@ -1,10 +1,11 @@
 # Live interface
 
-Status: active — v3.1, 2026-10-30. Slice01 CRC-accepted e582aed;
-Slice02 all5 SO rows CDC-accepted095494e with closeout e9a1fe9. Both arc rows
-remain open. Directive15 acknowledged; authorized Arc14 interrupts before05.
-The Slice02-only pause completed; whole-Arc14 authorization now applies there.
-No Arc07/05 execution is authorized. Prior dated handoffs remain history.
+Status: active —v3.2,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
+95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
+continued under unchanged CDC/CC settings and approved <=20min bounded RONcheck
+beforeprompt; detailed authorization below. No05sourceimplementation yet,
+no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
 
 ## Capability and dependencies
 
@@ -338,3 +339,37 @@ fresh review was pending; now only actual Duncan corrected musical witness
 keeps A14-05/Arc14 open. Question delivered, no reply. No changes to this arc
 scope/interfaces/criteria/gates or future staffing/authority; both arc rows remain
 open. Stop at Arc14, no successor execution or main/release action inferred.
+
+## Arc14 closed / immediate05 continuation —Version3.2,2026-10-31
+
+Actual Duncan corrected-test acceptance closes Arc14/all6/all18/37criteria on
+95d5085; exact question/reply/attestation limits in its closeout. Was05 delayed
+by Arc14; now priority prerequisite satisfied and 'continue onwards' authorizes
+immediate05 delivery under unchanged Sol/high CDC +Luna/high CC Two Contributors.
+Accepted candidate validinput; main integration is not a newly invented blocker.
+D4 note model remains fixed; detailed commands/wireexamples follow supportedcodec
+beforeprompt. BothArc07rows remainopen;05not yetimplemented. No scope loss.
+
+### Approved bounded RON compatibility check —recorded before execution
+
+Exact async question2026-10-31:
+
+> For Arc07/Slice05, approve the required legacy/new/mixed RON compatibility check: CDC uses one temporary consumer with the existing locked RON/serde dependencies, spends at most 20 minutes, and stops once the wire-format decision is supported; no product-source edits or new dependencies. This supplies the Slice05 implementation prompt.
+
+Exact Duncan reply:
+
+> Run the bounded check
+
+At most20minutes TOTAL includingrepairs, one temporary/tmp consumer with current
+lockedexistingRON/serde, no productsource edit/newdependencies. Purpose/consumer:
+establish D4's actual legacy/new/mixed optionaljournal/version RONwire compatibility
+for05 implementationprompt. Check real representability/roundtrip/omission and
+ambiguity/validation boundary rather than assume untaggedenum compatibility. Stop
+once wiredecision supported; ifcap reached unresolved, reportinstead ofextend.
+Record actualstart/stop/cases/results in existingdesign/slice record. No new
+framework/verifierplatform or lasting inquiryartifact required. Once supported,
+CDC prepares05open-set/recipe; CC implements, CDC independentlyreviews/closes.
+Same requestedsettings continue, no new modelapprovalquestion.06 actualPTYprobe
+stillrequiresseparate agreedbudget beforeissue. Mainmerge/push/endpoint/release
+not authorized by continuation or integrationquestion. Preserve all accepted
+session/API/MIDI/Scope/persistence/history and later03/04/controller/transport scope.

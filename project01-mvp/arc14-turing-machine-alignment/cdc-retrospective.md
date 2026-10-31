@@ -1,12 +1,12 @@
 # CDC retrospective — Arc14
 
-2026-10-30; author CDC `/root/cdc_slice02`, requested gpt-6.1-sol/high. Actual
-backend identity beyond requested tool settings is unknown. Evidence cutoff:
-four accepted children/37criteria, all18 software findings at95d5085, CDC operational
-assembly and fresh independent report54da540. **A14-01/02/03/04/06 are independently
-accepted; A14-05 remains open solely for Duncan's corrected listening witness.
-Arc14 is not closed.** CDC owns incorporating that actual report when received. This analysis does not replace the
-[composition report](closing-report.md) or independent/Operator acceptance.
+Closed2026-10-31; author CDC `/root/cdc_slice02`, requested Sol/high; actual
+backend beyond requested configuration unknown. Cutoff: accepted95d5085, four
+children/37criteria,18findings, fresh independent54da540 and actual Duncan
+corrected-test acceptance2026-10-31. **All6 arc rows done; Arc14 closed.** Exact
+question/reply and Operator-attestation limits are in the [closeout](closing-report.md).
+This analysis does not substitute for independent or Operator acceptance.
+Earlier pending-duty/cutoff sections below remain historical observations.
 
 ## Outcome and evidence examined
 
@@ -133,3 +133,20 @@ question is delivered and unanswered, so no formal arc closure is claimed.
 Re-enter this CDC record with actual source/endpoint/observations/acceptance when
 Duncan reports; otherwise stop at Arc14. P01–06/Arc07/08/release and main integration
 remain separate. No new framework change, broader inquiry or successor work.
+
+## Human gate received and retrospective completed —2026-10-31
+
+Duncan's actual reply 'Tested; corrected instrument accepted' answers the explicit
+corrected listening/control/save-restart/cleanrelease question. The parent relayed
+verbatim; current closeout records it as Operator attestation, with unspecified
+route/log/OS/lock/command/problem metadata kept unspecified. The earlier generic
+'looks great' was not fabricated into listening evidence; the later actual reply
+is the event closing A14-05. Fresh software composition and human judgment remain
+different evidence. No re-listening by an agent or new physics claim is invented.
+
+All pending Arc14 duties are now fulfilled: four child retrospectives, fresh
+composition, actual reserved witness, downstream reconciliation and this arc
+synthesis. No new finding/remediation/general investigation/framework change.
+Current accepted source is still an unintegrated branch, not main/released.
+Immediate next05 retains agreed codec entry and existing roles; main integration
+question supplies no merge authority and06 terminal probe remains separate.

@@ -1,19 +1,19 @@
 # project01-mvp — status
 
-> Current2026-10-30: all four Arc14 children/37criteria and18software findings
-> accepted at source95d5085. Fresh independent composition54da540 accepts
-> A14-01/02/03/04/06; **A14-05 remains open solely for Duncan's corrected musical
-> witness. Arc14 is not closed.** The delivered question has no actual reply.
-> [Report/template](../project01-mvp/arc14-turing-machine-alignment/closing-report.md)
-> records current exact tests/live/save/fresh/cleanup, original-source retention,
-> failures/limits,18ID/6row walks and reconciled downstream scope. All requested
-> useful software/review/retrospective work complete at this readiness cutoff.
-> Projectv3.63/Arc14v2.2, Arc07v3.1/Arc08v2.5 preserve P01–06 and bothArc07/08rows
-> open, original P07/priorarcs accepted,11modules/7remainingArc13/checkpoints and
-> allphysical/coverage/resources/soak/controller/release gates. Maincd3119c stays
-> clean/protected; sourcecandidate unintegrated, no active source/review writer.
-> Stop at Arc14 pending realwitness; no endpoint/main/push/PR/release or Arc07/05.
-> Older status below remains historical.
+> Current2026-10-31: **Arc14 accepted/closed95d5085**, all4children/37criteria,
+> all18findings/all6arcrows done. Actual Duncan 'Tested; corrected instrument
+> accepted' supplies A14-05; exact question/attestation limits in [closeout](../project01-mvp/arc14-turing-machine-alignment/closing-report.md).
+> Fresh54da540 supplies software composition; source/date/failures remain intact.
+> Projectv3.64/Arc14v2.3/Arc07v3.2/Arc08v2.6 now resume immediate05 under unchanged
+> Sol/high CDC +Luna/high CC. Exact approved <=20min-total one/tmp existinglocked
+> RON/serde legacy/new/mixed check precedes05prompt, no productedit/newdeps and
+> stoponcewiredecision. Closure record precedes probe; actualresult follows later.
+> No06PTYbudget, wholeproject/mainmerge/push/endpoint/release authority inferred.
+> Mainintegration is separate Duncan/delegate postacceptance/drift work, not a
+> numbered slice or new05prerequisite. Maincd3119c/source95d5085 clean/unintegrated,
+> only originalaudit untracked/read-only. P01–06/bothArc07/08rows and original
+> coverage/timing/resources/soak/controller/release/11module gates remain.
+> Priorarcs/P07 retain original acceptances; older status below is historical.
 
 ## Prior intake — 2026-10-29 (superseded snapshot)
 

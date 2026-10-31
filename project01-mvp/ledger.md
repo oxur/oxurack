@@ -162,3 +162,13 @@ all actual command/source/date/retention/limits and downstream gates. P01–06 s
 open, P07 and priorarcs retain originalsource/date/witness. No implicit project,
 main integration, release, successor or physical timing acceptance. StopArc14;
 CDC incorporates actual witness only when received.
+
+## Arc14 formal acceptance / current successor —2026-10-31
+
+Actual corrected-test reply closes remaining A14-05: all6arcrows/18findings/
+37childcriteria accepted95d5085. [Exact question/reply](arc14-turing-machine-alignment/closing-report.md)
+is Operator attestation, unstated metadata not invented. Fresh54da540 software
+judgment/previous acceptances remain. Supplies P01/02/04/05/06 support; P01–06
+stillopen and P07 originalwitness unchanged. No finalcontroller/physicaltiming/
+resource/release acceptance inferred. Immediate05 continuation/approved bounded
+codec budget recorded in project/Arc07 plan; no main integration action.

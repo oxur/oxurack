@@ -1,13 +1,13 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version 2.2 —2026-10-30. Status: software delivery and fresh independent
-composition complete at95d5085: four accepted children/37criteria, all18 software
-findings done, A14-01/02/03/04/06 accepted. **A14-05 remains open solely for
-Duncan's actual corrected musical witness; Arc14 is not closed.** Question
-was delivered, no reply at this cutoff. Source remains a clean unintegrated
-candidate; main protected, no Arc07/05 or other successor execution. Current
-report/retrospective and downstream records distinguish this readiness from
-formal closure/integration/release. Earlier dated states remain history.
+Version2.3 —2026-10-31. Status: **accepted and closed** at95d5085, all four
+children/37criteria, all18 findings/all6arc rows done. Fresh independent54da540
+supplies software composition; actual Duncan reply 'Tested; corrected instrument
+accepted' supplies reserved A14-05. Exact question/reply/attestation limits are
+in closing-report.md. Source remains clean/unintegrated, main protected. Earlier
+pending cutoffs remain history. Continued immediate Arc07/05 authority and its
+bounded RON check are in the current project/Arc07 records; no main/release or
+06PTY inquiry is implied.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -534,3 +534,15 @@ no witness is inferred from time or old playback. CDC owns incorporating actual
 witness when received. Stop at Arc14, no formal arc closure/Arc07 resumption or
 main integration/release. Reviewer's serial write interval ended cleanly; CDC
 planning ownership resumes at rest, source held stable with no active CC writer.
+
+## Formal close / Version2.3 —2026-10-31
+
+Was: five rows done, A14-05 pending actual listening. Now Duncan actually replies
+'Tested; corrected instrument accepted' to the explicit corrected-test question.
+[Closeout](closing-report.md) records the exact question/reply/date/relay and
+Operator-attestation strength; route/command/OS/lock/logs/problems remain unspecified.
+CDC closes A14-05/all6 on95d5085 with fresh software verdict54da540 intact. All18
+findings/37childcriteria and [retrospective](cdc-retrospective.md) complete; no
+scope/criterion loss or new source work. Project/downstream reconcile actual
+closure. Immediate05 is separately continued under unchanged roles and bounded
+codec authorization; this record does not merge/push or authorize release/06probe.
