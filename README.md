@@ -230,7 +230,7 @@ NOTE_SESSION_DIR="$(mktemp -d)"
 target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-lfo.ron <<EOF
 label set rack notes ["alpha", "beta"]
 note list
-note edit 1 ("alpha revised\\nsecond", Some("Duncan"))
+note edit 1 ("alpha revised\nsecond", Some("Duncan"))
 note add ("", None)
 note delete 2 Some("Marjorie")
 note history 1
