@@ -1284,3 +1284,48 @@ Executed workbench offline sections1–3,5–6 in fresh `/tmp/oxurack-d16-workbe
 **Retention and bubble-up.** Accepted source `9b593c2`'s independent core479/graph69/facade254+252, strict documentation, musical and runbook evidence retain their recorded source/date; this integration changed docs only and does not relabel those results. No endpoint witness, no section4 execution, and no 20-minute terminal check are claimed. This candidate composes the accepted persistent rack-note capability and live interface into the main documentation lineage; it does not close either Arc07 row or P01–P06. Arc07 completion/controller/transport work remains in its assigned order, with Slice06's PTY authorization usable only after CDC's independent review, promotion/push and any relevant CI result. No new numbered slice, runtime defect, scope reduction or resequencing was found.
 
 **Ownership.** Restricted-host worktree creation and merge metadata each denied ordinary writes; exact authorized retries succeeded with escalation, without lock deletion or unknown staging. Only the three authorized documentation paths were staged for the native merge commit. No root-main mutation, push, PR, endpoint lookup, release or PTY action occurred. CC proposes candidate `d361380` for CDC independent review and releases S/index and the single W project-plan writer slot; W's protected original audit remains untouched.
+
+## Directive16 workbench-guide repair — 2026-10-31
+
+CDC's independent review of the integration candidate found two documentation
+gaps in `docs/user-testing-workbench.md`: the fixture's LFO cable was described
+with the wrong sign and scale, and the shipped guide defaulted to a private
+integration worktree that a fresh `main` checkout will not have. The guide now
+defaults to `/Users/oubiwann/lab/oxur/oxurack` on branch `main`, and describes
+the fixture's exact `Affine(factor: -0.25, offset: 0.0)` cable as modulation of
+the Turing Machine's live inversion probability `q` (base `q=0.25`; legacy
+`write_probability=0.5`). The fixture source was checked directly. No runtime,
+test, or other documentation path changed.
+
+The current integration worktree was `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31`, branch `codex/main-integration-2026-10-31`,
+at pre-repair candidate `d36138073d7982e6a48c8baf834cf68a0d941acd`. This new
+worktree location is a recorded location deviation from Directive16's reuse
+recipe; the worktree was not deleted or recreated. Since the shipped guide now
+correctly targets promoted `main`, the offline replay below adapted only the
+execution checkout to that candidate worktree and recorded its branch and
+commit here. No candidate-only checkout instruction was added to the shipped
+guide.
+
+After the documentation edit, `cargo build --locked -p oxurack --example
+turing-machine-midi --example save-live-patch --example annotate-live-patch
+--example rewire-live-patch --example rack-session` passed. Offline workbench
+sections 1–3 and 5–6 then passed in fresh `/tmp/oxurack-d16-repair.BrMafX`;
+section 4 and endpoint playback were not run. Scope produced 78 MIDI rows,
+40,079 CSV lines, and 40,078 retained mixed records; LFO samples at 0/500/1000/
+1500/2000 were 0/+1/approximately 0/−1/approximately 0. Clock slow/normal/fast/
+wide produced 4/8/16/8 rising edges and 4/8/16/40 high samples. Fresh replay
+comparison was 0; the capacity-3 view retained 3, overwrote 10,075, spanned
+9997..=9999, and its trace comparison was 0. Annotate, rewire and rack-session
+examples completed; fresh session comparison was 0. `git diff --check` passed.
+The earlier unchanged host, runtime, lint and workspace receipts remain at
+their recorded revisions; no broad gate was repeated for these two prose/path
+corrections.
+
+The exact-path source commit is `5bca1aa` (`Correct promoted workbench
+guidance`), candidate parent `d361380`; only `docs/user-testing-workbench.md`
+changed. The ordinary linked-worktree index operation was denied creating
+`index.lock`; inspection confirmed the candidate path was the sole intended
+change, no index lock existed, and no unrelated path was staged. The authorized
+exact-path retry succeeded. This is a candidate return for CDC review, not an
+acceptance, promotion, push, terminal check, or Arc07/project closure. Root
+`main` and the original accepted source branch remain untouched.
