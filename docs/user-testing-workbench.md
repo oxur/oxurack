@@ -1,9 +1,7 @@
 # User testing: Clock, LFO, Scope and saved patches
 
-2026-10-31. Run from the dedicated integration candidate worktree
-`codex/main-integration-2026-10-31`; record its actual commit in your report.
-After CDC review and promotion, the same guide is available from the updated
-`main` checkout.
+2026-10-31. Run from the repository's `main` checkout and record its actual
+commit in your report.
 
 **You can test these now.** Clock drives the Turing Machine, LFO modulates it,
 and Scope captures signals and MIDI. The terminal Scope view appears when a run
@@ -23,10 +21,7 @@ a fresh temporary directory. Python 3 is used for small CSV summaries and copies
 ## 1. Prepare
 
 ```bash
-# Before promotion, use the candidate checkout:
-cd /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31
-# After promotion, use the updated main checkout instead:
-# cd /Users/oubiwann/lab/oxur/oxurack
+cd /Users/oubiwann/lab/oxur/oxurack
 git branch --show-current
 git rev-parse HEAD
 cargo build --locked -p oxurack \
@@ -38,8 +33,8 @@ git rev-parse HEAD > "$OXURACK_TRY_DIR/source.txt"
 cp crates/oxurack/examples/patches/turing-machine-lfo.ron "$OXURACK_TRY_DIR/original.ron"
 ```
 
-Expect branch `codex/main-integration-2026-10-31` before promotion or `main`
-after promotion, and a successful build. Record the actual commit in your report.
+Expect branch `main` and a successful build. Record the actual commit in your
+report.
 The commands below use the just-built
 binary, so Cargo messages do not obscure the Scope view. If you use a custom
 `CARGO_TARGET_DIR`, substitute its `debug/examples` directory for `./target/debug/examples`.
@@ -90,8 +85,11 @@ zero are normal. For a visual waveform, open `scope.csv` in your spreadsheet,
 filter to `record=signal`, `module=lfo_main`, `port=bipolar_out`, then create an
 XY scatter chart with lines: x=`sample`, y=`value`. You should see five sine cycles.
 Do not plot the mixed signal/MIDI rows as one series. Filter to
-`tm_main.change_modulation` for a separate view of modulation arriving at the TM;
-the cable scales the LFO by 0.5 and the rack's sample pipeline can shift timing.
+`tm_main.change_modulation` for a separate view of modulation arriving at the TM.
+The fixture's cable applies `Affine(factor: -0.25, offset: 0.0)`: it sends a
+negative quarter-scale LFO signal to the Turing Machine's live inversion
+probability `q`. The rack's sample pipeline can shift timing; `q`'s base value
+is 0.25, while the legacy `write_probability` view is 0.5.
 
 Useful feedback: can you identify the latest values, distinguish signals from
 MIDI, and understand what the retained window contains? What would make the view
