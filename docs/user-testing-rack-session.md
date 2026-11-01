@@ -28,9 +28,9 @@ find all ["demo", "session", "demo"]
 label get rack notes
 scope-select [("lfo_main", "bipolar_out")]
 scope-select [("missing", "out")]
-patch lfo_main bipolar_out tm_main write_modulation Some(Affine(factor: 0.25, offset: 0.0))
+patch lfo_main bipolar_out tm_main change_modulation Some(Affine(factor: 0.25, offset: 0.0))
 cables
-unpatch lfo_main bipolar_out tm_main write_modulation 1
+unpatch lfo_main bipolar_out tm_main change_modulation 1
 scope-select []
 scope-select [("lfo_main", "bipolar_out")]
 save /tmp/oxurack-live-edit.ron
