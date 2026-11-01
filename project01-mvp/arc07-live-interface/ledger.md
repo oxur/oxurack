@@ -73,3 +73,7 @@ Candidatea836cd8: NH07independentlydone, sevenopen; bounded proof/docs correctio
 ## Slice05 independently closed —2026-10-31
 
 All8NHdone9b593c2/1of5, [signed review](slice05-note-history/cdc-verification.md), [closeout](slice05-note-history/closing-report.md), [retro](slice05-note-history/cdc-retrospective.md). D4 note identity/authorship/history/wire/atomicity/receipt/session lifecycle capability delivered and freshly rehearsed, unintegrated candidate. Both A07rows stayopen; actual completion06 still needs separately agreed PTY budget before probe/prompt, then retained03/04 and fresh composition. No new scope/sequence amendment, no silent drops or acceptance of those remaining pieces.
+
+## Integrated availability / terminal feasibility return —2026-10-31
+
+Accepted01/02/05 plusArc14 now included in pushed main5bca1aa, prior source/date acceptance retained. Main integration16 independently reviewed; bothA07rows remainopen. Approved20minRustyline18.0.1 check stopped210.462s: neither public output mode meets strict stderr plus MIDI-onlystdout.06design/editor choice pending; no06prompt/implementation/fallback. Full outcome/limits in [arc-plan](arc-plan.md) and project execution record; no new scope drops or completion claim.

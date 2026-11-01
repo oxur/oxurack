@@ -1,13 +1,14 @@
 # Arc14 — Turing Machine behavioural alignment
 
-Version2.3 —2026-10-31. Status: **accepted and closed** at95d5085, all four
+Version2.4 —2026-10-31. Status: **accepted and closed** at95d5085, all four
 children/37criteria, all18 findings/all6arc rows done. Fresh independent54da540
 supplies software composition; actual Duncan reply 'Tested; corrected instrument
 accepted' supplies reserved A14-05. Exact question/reply/attestation limits are
-in closing-report.md. Source remains clean/unintegrated, main protected. Earlier
-pending cutoffs remain history. Continued immediate Arc07/05 authority and its
-bounded RON check are in the current project/Arc07 records; no main/release or
-06PTY inquiry is implied.
+in closing-report.md. All accepted implementation is now included in independently
+reviewed/pushed main5bca1aa under explicit later directive16; original acceptance
+and witness stay at95d5085/date. Earlier unintegrated/pending cutoffs remain history.
+Arc07/05 is accepted9b593c2; its later approved terminal check/design return is in
+the project/Arc07 records. No new arc acceptance, release or endpoint is implied.
 The staffing paragraph below is the preserved initial planning snapshot, superseded
 by the active Autonomous execution authorization.
 Authority: Duncan explicitly requested this arc and its insertion after the
@@ -546,3 +547,7 @@ findings/37childcriteria and [retrospective](cdc-retrospective.md) complete; no
 scope/criterion loss or new source work. Project/downstream reconcile actual
 closure. Immediate05 is separately continued under unchanged roles and bounded
 codec authorization; this record does not merge/push or authorize release/06probe.
+
+## Version2.4 — integrated availability,2026-10-31
+
+Explicit later Operator integration16 authority delivered all accepted work through9b in main/origin5bca1aa after independent docs/assembly review; no runtime difference from accepted9b. Availability updated only: all18/37/6 acceptance and actual corrected witness retain original95d/source/date. The later bounded terminal check does not amend Arc14 criteria/replay envelope or infer release/endpoint.

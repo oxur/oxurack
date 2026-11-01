@@ -1,10 +1,10 @@
 # Live interface
 
-Status: active —v3.7,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.8,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. Actual new Duncan [integration16](../cdc-directive16.md) authority delegates main merge/push FIRST, then approved20minPTY check; no06implementation/release/endpoint. Prior no-merge/no-budget cutoffs remainhistory.
+within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. [Integration16](../cdc-directive16.md) is complete/pushed main5bca1aa; approved20minPTY check stopped210.462s with Rustyline18.0.1 stderr incompatibility.06 editor/design remains unresolved; no06prompt/implementation/fallback/release/endpoint. Prior pre-integration/no-budget cutoffs remainhistory.
 
 ## Capability and dependencies
 
@@ -429,3 +429,11 @@ verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
 ## Explicit integration / bounded terminal approval —Version3.7,2026-10-31
 
 Actual Duncan instruction and [directive16](../cdc-directive16.md) supersede the prior unbudgeted06 stop only as follows: existing CC Luna/high assembles accepted9b593c2 with main's useful docs, CDC Sol/high independently reviews, rootmain fast-forward and normaloriginmain push/relevantCI result, THEN one/tmpRustyline18.0.1 PTY harness≤20minutes total including setup/compile/repairs. Stop once stream/redraw/exit/restoration decision supported or at cap; no extension/endpoint/06implementation. The check has not started. Both arc rows stayopen; this is unnumbered integration, no new child scope. Previous source/date acceptances remain intact.
+
+## Main integration and terminal design return —Version3.8,2026-10-31
+
+All accepted implementation through9b593c2 is integrated/pushed in main5bca1aa, independently reviewed, with both main-only useful docs retained/current. [Project directive16 execution/CDC review/decision](../project-plan.md) records candidate path I, source unchanged outside3docs, full make restricted146/4/3 and actual host1129/0/3 (RT150), independent whole offline guide/CLI/strict checks and remote0CI contexts. These are integration receipts, not full Arc07 composition or reassigned prior acceptance pins.
+
+The explicitly approved one/tmpRustyline18.0.1 PTY check started only after verifiedpush/hosted result and stopped after210.461919seconds of1200, decision-supported. Exact temporary root/budget/source/lock/harness hashes, three hostcases and restricted/harness-repair history are in the project record. Stdio contaminates separately captured MIDI stdout and ExternalPrinter returnsENOTTY; PreferTerm makes stdout pure but sends prompt/watch to/dev/tty even with separately redirected stderr empty. Actual completer/edit/history/watch and quit behavior worked in PreferTerm, but the strict stderr contract fails. Full termios restoration remains unproven; no library-restoration cause inferred. EOF/Ctrl-C/output-failure were unrun after decisive channel rejection. No product source/dependency/lock or endpoint changed.
+
+D5's preference is not permission to relax stream ownership. CDC holds06prompt/implementation: choose a supported output-owning editor under a separately agreed follow-up scope/budget, or obtain explicit Operator amendment to the channel contract. No automatic alternative-library investigation/extension, raw-fd redirect or output service. Working line-oriented05session remains available. Both A07rows open; later03/04/full composition unchanged. This unnumbered integration/probe does not consume/reset any child correction budget or create a future placeholder.

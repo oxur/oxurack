@@ -3,11 +3,11 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; authorized main integration/push then bounded20minPTY check; no06implementation; Arc09–12/P07 and Arc07/01–02 accepted; P01–06 open |
+| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; boundedPTY check stopped210.462s with stderr incompatibility,06 design pending; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` at `cd3119ca7ca3884d4a6705904cb1dc42f9d87bad` contains accepted Arc09–12 plus usage docs; accepted implementation candidate `9b593c2` includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; candidate not integrated |
+| source baseline | `main` and `origin/main` at `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c` now include reviewed integration16 (merge `d361380`, documentation follow-up `5bca1aa`), accepted Arc09–12 and all accepted implementation through `9b593c2`, which includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; all8 NH rows accepted `9b593c2`; integrated/pushed, original acceptance pins preserved |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Active integration and subsequent bounded terminal authorization —2026-10-31
@@ -74,7 +74,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.68, 2026-10-31
+## Current direction —v3.69, 2026-10-31
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -91,16 +91,16 @@ accepted software composition; actual Duncan 'Tested; corrected instrument
 accepted' supplies its reserved corrected-listening gate, as Operator attestation
 with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-turing-machine-alignment/closing-report.md)
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
-Arcs09–12/P07 and Arc07/01–02 keep original acceptances; source is unintegrated.
+Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** execute [authorized integration16](cdc-directive16.md), independently validate and pushmain, then the approved boundedPTY check; no06 implementation. Arc07/05 is accepted/closed at9b593c2, all8NH/1of5,
-under the active continuation above; [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Real note identities/authorship/history, atomic legacy1.0→1.1 migration, typed/owned receipts, lifecycle and commands/save/fresh process are delivered. Approved codec result2100872 remains stopped after133.869seconds; correction01 supplied missing issued tests/docs without runtime redesign. Fresh final479core/69graph/254+252facade/build/lint/strictdocs/runbook pass; broader host1122/0/3 remains at unchanged productiona836cd8/date with explicit retention. Earlier05-close pause is superseded by the actual integration/20minutePTY approval above; execution remains ordered push-before-check. No whole-project/endpoint/release/06implementation authority is inferred. Same Sol/high CDC and Luna/high CC settings remain the continuation configuration; no current CC writer.
+**Current next action:** main integration/push is complete at5bca1aa, independently accepted assembly in e5b9190; both useful main docs commits and all accepted9b code retained. The approved one/tmpRustyline18.0.1 check stopped after210.462seconds when the required stream decision was supported: Stdio contaminates MIDI stdout; PreferTerm keeps stdout clean but sends UI/watch to /dev/tty rather than stderr. No suitable public stderr-output configuration was found in this exact version. **Hold06 implementation/prompt** for a source-grounded editor/dependency choice preserving strict stderr, or an explicit Operator contract amendment; neither fallback nor another probe is authorized automatically. Normal quit was observed; full termios restoration remains unproven and EOF/Ctrl-C/output-failure cases were not run after decisive rejection. Full evidence and limits below/in Arc07v3.8.
+
+Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings; no current CC writer. No whole-project/release/endpoint/06implementation authority.
 
 Full native1115/0/3 at7e9b5ba, restrictedRT146/4/3, actual two-ISA4608 and later
 strict/docs/current composition retain their actual source/date/limits. No
 source change or redundant software rerun accompanies Operator-attestation close.
-Main integration is separate Duncan/delegate work after acceptance/drift checks,
-not a numbered arc/slice; current main/source diverge2/19 with two main-only docs commits (Arc14 closure snapshot was2/16).
+Main integration is the completed unnumbered delegated task16: main and origin/main equal5bca1aa, both main-only docs commits retained; original accepted source branch9b is an ancestor (main/accepted4/0), integration branch equalsmain. Prior2/19 and Arc14-close2/16 are historical snapshots.
 Arc08 final composition consumes an integrated candidate, not a fictional merged
 branch. Integration is not an invented prerequisite for valid candidate05 work.
 
@@ -109,10 +109,10 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | State / owner | Useful result and destination | Required input / next decision |
 | --- | --- | --- |
 | Accepted — Arcs 09–12 | Seeded Clock/TM/MIDI instrument, LFO/Scope and live Rust API/persistence; already on main cd3119c | Retain accepted evidence; no foundation rerun or rewrite as a prerequisite |
-| Accepted candidate — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Accepted source branch; incorporation into main remains an integration action |
-| Accepted candidate — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
-| Accepted candidate — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; unintegrated candidate |
-| Accepted candidate — Arc07/05; approved next06 decision check after push | Individual persistent notes now usable; next actual terminal completion/editing with watch | All8NH accepted9b593c2/1of5 after approved stopped RONcheck and bounded proof/docs correction.ActualOct31 approval supplies20minPTY check ONLY AFTER verified mainpush/relevantCI; no06implementation |
+| Integrated accepted — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Included in main5bca1aa; original acceptance e582aed retained |
+| Integrated accepted — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
+| Integrated accepted — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; included in main5bca1aa |
+| Integrated accepted — Arc07/05; next06 design return | Individual persistent notes now usable; next actual terminal completion/editing with watch | All8NH accepted9b593c2/1of5 after approved stopped RONcheck and bounded proof/docs correction.All included in main5bca1aa. ApprovedPTY check stopped210.462s: Rustyline18.0.1 stream contract fails; resolve dependency/design before any06prompt |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
@@ -1341,3 +1341,29 @@ Fresh independent final-I checks: entire offline workbench sections1–3/5–6 e
 Retain independent9b core479/graph69/facade254+252/music/architecture proof at original source/date because runtime is byte-identical. CC assembled-tree full make test host log derives1129passed/0failed/3ignored across37summaries, RT150/0/3; restrictedRT146/4/3 fourCoreMIDI errors remain separate, no extra timing failure in this run. Final5b changes only workbench prose/cwd, so no redundant broad host replay; current affected docs/strict checks above were freshly independently reproduced. No new artifact archive/platform or numbered slice; all Arc07/project rows remain at their prior dispositions. This gate accepts integration assembly ONLY, not full Arc07/project composition.
 
 Ready under actual Duncan authority for rootmain fast-forward to5bca1aa and normaloriginmain push after final drift/clean checks. Push/relevant hosted result and20minute terminal start are still pending at this record's cutoff; no success inferred. The approved terminal check cannot start early, does not authorize06implementation, and retains its20minute total/decision-or-cap stop.
+
+## Directive16 main push and terminal start —2026-10-31
+
+Independent candidate5bca1aa was accepted in e5b9190. Rootmain fast-forwardcd3119c→5bca1aa, then normal git push origin main exited0; git ls-remote and GitHub ref independently match full5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c. Postpush GitHub reports0workflows/0runs/0checks/0statuscontexts, no relevantCI running; aggregate pending with emptycontexts is not CIpass. No mirror/planning push/release/endpoint. Rootmain is now integrated; prior unintegrated cutoffs retain original dates.
+
+The authorized ONE/tmpRustyline18.0.1 terminal check starts now, actualUTC2026-11-01T00:57:43.819476+00:00, monotonic4701624.323819916; deadline4702824.323819916, total1200seconds including setup/compile/repairs. Root/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-terminal-probe-i2b6pxln/budget.json records source/authority/start/deadline. First terminal-specific inspection follows this start; stop as soon as decision supported or at cap, report unresolved cause. No product/dependency/lock edits, endpoint or06implementation.
+
+## Directive16 terminal decision / Version3.69 —2026-10-31
+
+Actual ONE/tmp check: startUTC2026-11-01T00:57:43.819476+00:00, monotonic4701624.323819916; harddeadline4702824.323819916; stopUTC2026-11-01T01:01:14.280395+00:00, monotonic4701834.785738791; elapsed210.461919seconds of1200. Setup/download/inspection/compile/repair included. Stopped decision-supported, no timeout extension or fallback. Temporary root `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-terminal-probe-i2b6pxln`; budget.json/results.json/harness.py/src/main.rs/Cargo.lock plus each case stdout/stderr/tty/receipt remain there. Temporary lock SHA2566f88b62dbaa0f68da0631843379c3e0c259dc06ad24c96a420fa95125ad8aba9; harness SHA256b9ab9e777fe9ed2872b217d6d6a7df406677d6aef12771106c3b6ef04f7047f2; Rust source SHA2564aa54d7f5f13ca4c653fd05edf2184300bde9895e39f2e062c2571283b3648d2. No new durable supporting archive or product dependency/lock/source changes.
+
+Primary exact18.0.1 source under ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustyline-18.0.1: config.rs345–359 exposes Stdio(default) and PreferTerm; tty/unix.rs1398–1414 selects stdin/stdout or opens/dev/tty and falls back to stdio, no stderr selector; lib.rs613–630 constructs the internal terminal through Config, not a public injected writer; tty/unix.rs1522–1541 ExternalPrinter requires input/outputTTY. These are inspected code paths, not API assumptions or a claim about other versions/libraries.
+
+Temporary consumer used exact rustyline=18.0.1, one locked20-package dependency set and no product crates. `cargo fetch --manifest-path TEMP/Cargo.toml` (host network) and `cargo build --locked --manifest-path ...` passed. Owned completer snapshot, bounded history4, partial `pla` before watch then Tab→`play`, left/right/backspace→`abc`, Up-history→`abc`, `quit`; one synthetic stdout row0|903C64, no MIDI endpoint. Three realPTY host cases, stdin controllingPTY and stdout separatepipe:
+
+| Mode / stderr | Actual observations |
+| --- | --- |
+| Stdio / TTY | stdout contains sentinel PLUS editor prompt/ANSI; ExternalPrinter ENOTTY; no watch redraw; accepted play/abc/abc/quit, exit0. Fails MIDI-only stdout. |
+| PreferTerm / sameTTY | stdout exactly sentinel; ExternalPrinter succeeds; prompt/watch visible on controllingTTY, partial buffer survives watch and completion; accepted play/abc/abc/quit, exit0. Stdout purity alone does not establish stderr routing. |
+| PreferTerm / separatepipe | stdout exactly sentinel, stderrpipe EMPTY while prompt/watch appear on controllingTTY. Thus UI bypasses stderr redirection; fails the strict current human-output channel. Same accepted commands/exit0. |
+
+The first restricted attempt is separately retained in *.restricted-first files: all modes emitted editor stdout/ENOTTY; PreferTerm's open failure errno was not captured, so no exact sandbox cause is invented. That harness also queried termios after child exit and got ENOTTY: invalid restoration evidence. The next host run used a repaired measurement AFTER Editor drop while the child remained alive briefly, and explicitly recorded /dev/tty openOk. This was not a byte-identical retry. Full termios snapshots still did not match in those host observations; no flag-level cause was established, so restoration remains **unproven**, not a diagnosed Rustyline bug. Quit and owned watch-thread join completed; EOF/Ctrl-C/output-failure were **not run** once stream incompatibility settled the decision. No stronger lifecycle claim or06gate closure.
+
+**Decision and next owner:** CDC rejects issuing06 on Rustyline18.0.1's current public modes under the strict stderr/MIDI-stdout contract. Keep the working line protocol. Recommend preserving that boundary and selecting an editor with supported output ownership; any next investigation needs its own explicit bounded agreement. Alternatively Duncan may explicitly amend the presentation-channel requirement, but this check does not do so. No new editor investigated, no descriptor redirection/service workaround, no06directory/prompt/CCdispatch or implementation.
+
+Integration is complete: normaloriginmainpush5bca1aa verified by git ls-remote and GitHub ref; both immediate and later hosted checks show0runs/0checkruns,0workflows/statuscontexts, no relevantCI pending. Aggregatepending/emptycontexts is not aCIpass. Original accepted S9b and additional integration I5b retained, clean; W owns only planning records, protected originalaudit untouched. Both Arc07/08rows and P01–06 remainopen, P07/priorarc evidence unchanged. No planningbranch push/release/endpoint. This completion records delivery+design finding, not full project acceptance.

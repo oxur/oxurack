@@ -1,8 +1,9 @@
 # Validation and release
 
-Status: remaining validation/release work —v2.6, 2026-10-31. Slice01 restart
+Status: remaining validation/release work —v2.7, 2026-10-31. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.
+Integrated input main/origin5bca1aa is now available through explicit later integration16; accepted source/date proofs remain unchanged. No Arc08 execution or release is inferred; all retained gates below stayopen.
 
 ## Current delivery plan — v2.3, 2026-10-15
 
@@ -187,3 +188,7 @@ A08 investigation/hardening/release scheduled here. Mainintegration has no numbe
 slice; Duncan/explicitdelegate integrates acceptedcandidate with driftchecks,
 and final A08composition consumes that integratedcandidate. Question aboutwhere
 integration belongs did not authorize merge/push. No source or endpoint action.
+
+## Integrated input receipt —Version2.7,2026-10-31
+
+[Project integration16 record](../project-plan.md) verifies normalmainpush5bca1aa incorporating accepted Arc07/01–02/05 and Arc14 with useful main-only docs, no runtime change beyond accepted9b. This supplies an integrated input, not final composition/coverage/physicaltiming/resource/soak/controller/recording/release acceptance. All A08/P01–06 criteria stayopen. Later06terminal decision rejects Rustyline18.0.1 under current stderr contract; no investigation/implementation/release is assigned to Arc08 by this availability update.

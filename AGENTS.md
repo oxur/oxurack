@@ -1,8 +1,8 @@
 # Planning worktree
 
-## Active integration override —2026-10-31
+## Current integration/probe endpoint —2026-10-31
 
-New actual Duncan authority: "before the check, is all the latest merged into main? Let's get that merged and pushed, and then I approve the 20-minute terminal check". Projectv3.68/[directive16](project01-mvp/cdc-directive16.md) governs current task: existing CC Luna/high assembles dedicated integration candidate from accepted9b593c2 and fetchedmaincd3119c, CDC Sol/high independently reviews, then rootmain fast-forward and normaloriginmain push. Existing model settings unchanged, source/W ownership serial. No orphanplanning merge/force/mirror/release/endpoint/06implementation. AFTER successful remote push/relevant triggeredCI terminal, one/tmpRustyline18.0.1 PTY check≤20minutes including setup/repairs, stop once decision-supported or cap; no extension. Old no-integration/no-PTY-approval statements below are dated history superseded for this task. Originalaudit protected/read-only; no current PTY probe started. CC W writes only project-plan execution append during assigned interval.
+Projectv3.69/Arc07v3.8/Arc14v2.4/Arc08v2.7: actual Duncan directive16 merge/push then20minterminal authorization is completed. Main and origin/main are5bca1aa, accepted integration reviewed independently; original source branch9b and additional integration worktreeI5b retained/clean. The approved one/tmpRustyline18.0.1 check stopped after210.462s of1200 with decisive strict-stderr incompatibility (Stdio pollutesstdout; PreferTerm bypassesstderr via/devtty). No further probe/fallback/06prompt/implementation is authorized. Full termios restoration remains unproven; EOF/Ctrl-C/output-failure unrun after decision. Same Sol/high CDC/Luna/high CC settings, no currentCCwriter. CDC owns W/index through finalrecord then releases allownership. Protected originalaudit staysuntracked/read-only. No planningpush/release/endpoint. Older no-main/no-budget statuses below are historical cutoffs superseded only by actual16scope, which is now complete.
 
 ## Active continuation —2026-10-31
 
