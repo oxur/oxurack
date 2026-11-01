@@ -1,5 +1,9 @@
 # Planning worktree
 
+## Active integration override —2026-10-31
+
+New actual Duncan authority: "before the check, is all the latest merged into main? Let's get that merged and pushed, and then I approve the 20-minute terminal check". Projectv3.68/[directive16](project01-mvp/cdc-directive16.md) governs current task: existing CC Luna/high assembles dedicated integration candidate from accepted9b593c2 and fetchedmaincd3119c, CDC Sol/high independently reviews, then rootmain fast-forward and normaloriginmain push. Existing model settings unchanged, source/W ownership serial. No orphanplanning merge/force/mirror/release/endpoint/06implementation. AFTER successful remote push/relevant triggeredCI terminal, one/tmpRustyline18.0.1 PTY check≤20minutes including setup/repairs, stop once decision-supported or cap; no extension. Old no-integration/no-PTY-approval statements below are dated history superseded for this task. Originalaudit protected/read-only; no current PTY probe started. CC W writes only project-plan execution append during assigned interval.
+
 ## Active continuation —2026-10-31
 
 Duncan actually replied 'Tested; corrected instrument accepted' to the explicit

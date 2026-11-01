@@ -1,11 +1,10 @@
 # Live interface
 
-Status: active —v3.6,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.7,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 proof/docs review; stop before separately unbudgeted06PTY,
-no06PTYbudget or mainmerge/release inferred. Prior dated handoffs remainhistory.
+within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. Actual new Duncan [integration16](../cdc-directive16.md) authority delegates main merge/push FIRST, then approved20minPTY check; no06implementation/release/endpoint. Prior no-merge/no-budget cutoffs remainhistory.
 
 ## Capability and dependencies
 
@@ -426,3 +425,7 @@ verified in05. No new inquiry/artifact platform, permanent archive or06PTYprobe.
 ## Slice05 close / Version3.6 —2026-10-31
 
 [Slice05 CDC review](slice05-note-history/cdc-verification.md), [CC closeout](slice05-note-history/closing-report.md) and [retrospective](slice05-note-history/cdc-retrospective.md) close all8NH at9b593c2/1of5. Reconciled current execution table and labelled obsolete02 handoff history; actual accepted01/02, completed Arc14 and accepted05 retain exact evidence. Fresh affected479/69/254+252 plus strict/build/literal runbook are current; broad host1122/0/3 retained at a836cd8/date because production unchanged. No new structural scope/resequence/dependency or silent drops. Both arc rows stayopen for06,03,04 and fresh composition. No06PTY budget/probe/prompt, main merge/push/endpoint/release is inferred.
+
+## Explicit integration / bounded terminal approval —Version3.7,2026-10-31
+
+Actual Duncan instruction and [directive16](../cdc-directive16.md) supersede the prior unbudgeted06 stop only as follows: existing CC Luna/high assembles accepted9b593c2 with main's useful docs, CDC Sol/high independently reviews, rootmain fast-forward and normaloriginmain push/relevantCI result, THEN one/tmpRustyline18.0.1 PTY harness≤20minutes total including setup/compile/repairs. Stop once stream/redraw/exit/restoration decision supported or at cap; no extension/endpoint/06implementation. The check has not started. Both arc rows stayopen; this is unnumbered integration, no new child scope. Previous source/date acceptances remain intact.

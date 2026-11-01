@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Active2026-10-31: actual Duncan now delegates main integration/push through accepted9b593c2, then approves the bounded20min terminal check. Projectv3.68/Arc07v3.7 and [directive16](../project01-mvp/cdc-directive16.md) govern: independent assembly review before rootmain promotion/normaloriginpush; check starts only after successfulpush/relevantCI terminal. No06implementation/release/endpoint. Prior05-close unbudgeted/no-merge statements below are historical cutoffs. NoPTY investigation started.
+
 > Current2026-10-31: **Arc14 accepted/closed95d5085**, all4children/37criteria,
 > all18findings/all6arcrows done. Actual Duncan 'Tested; corrected instrument
 > accepted' supplies A14-05; exact question/attestation limits in [closeout](../project01-mvp/arc14-turing-machine-alignment/closing-report.md).
