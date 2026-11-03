@@ -31,5 +31,5 @@ All findings remain CC proposed, not independent verification. Original timer re
 ## Stable handback
 
 - I source commits: `269d867442702445ff7cce3eba5f344206dc5912` (isolated PoC) and `276492e36b83e0c093ae4bf50586b2d0c9c966f6` (explicit cleanup verdict/README follow-up); branch `codex/reedline-integration-poc`, working tree clean.
-- W planning commit: pending.
-- Immutable timer check at `2026-11-03T02:47:12Z`: 2617.47 seconds remained until `2026-11-03T03:30:48.084733Z`; no reset or extension. This preserves more than the requested 1200 seconds for independent review.
+- W planning commit: `c331a863c700ac505366ddb83bf513e3ea7d8e3a`; only the enumerated slice plan, ledger, closeout, and `artifacts/reedline-poc/` evidence were committed. The older Turing-machine deep-dive artifact remains untracked and untouched.
+- Immutable timer check at `2026-11-03T02:48:26Z`: 2542.92 seconds remained until `2026-11-03T03:30:48.084733Z`; no reset or extension. This preserves more than the requested 1200 seconds for independent review.
