@@ -1,6 +1,12 @@
 # Planning worktree
 
-## Current integration/probe endpoint —2026-10-31
+## Current REPL baseline —2026-11-02
+
+Projectv3.70/Arc07v3.9: **Reedline is Duncan's selected baseline for all REPL work.** Generic editor selection is resolved. Do not promote Rustyline from legacy drafts or old directives into a current choice. The completed Rustyline investigation remains historical and is not Reedline evidence.06 stream separation/watch redraw/bounded shutdown/terminal restoration remain unverified; no new probe budget,06prompt/implementation or push is authorized. IssuedD14/D16/draft/evidence remain verbatim. Existing source/main5bca1aa and accepted rows are unchanged; originalaudit remains protected/untracked/read-only.
+
+Duncan reports Reedline already used by oxur, LFE's xrepl and cayrn, planned for Lykn, and possible for fangorn/treebeard. Preserve those distinctions as Operator reports, not audited repository facts. When authorized,06 is Reedline integration proof with reuse of applicable existing patterns; do not reopen library selection or initiate an external repository audit.
+
+## Historical integration/probe endpoint —2026-10-31
 
 Projectv3.69/Arc07v3.8/Arc14v2.4/Arc08v2.7: actual Duncan directive16 merge/push then20minterminal authorization is completed. Main and origin/main are5bca1aa, accepted integration reviewed independently; original source branch9b and additional integration worktreeI5b retained/clean. The approved one/tmpRustyline18.0.1 check stopped after210.462s of1200 with decisive strict-stderr incompatibility (Stdio pollutesstdout; PreferTerm bypassesstderr via/devtty). No further probe/fallback/06prompt/implementation is authorized. Full termios restoration remains unproven; EOF/Ctrl-C/output-failure unrun after decision. Same Sol/high CDC/Luna/high CC settings, no currentCCwriter. CDC owns W/index through finalrecord then releases allownership. Protected originalaudit staysuntracked/read-only. No planningpush/release/endpoint. Older no-main/no-budget statuses below are historical cutoffs superseded only by actual16scope, which is now complete.
 

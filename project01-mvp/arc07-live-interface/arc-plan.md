@@ -1,10 +1,10 @@
 # Live interface
 
-Status: active —v3.8,2026-10-31. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.9,2026-11-02. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. [Integration16](../cdc-directive16.md) is complete/pushed main5bca1aa; approved20minPTY check stopped210.462s with Rustyline18.0.1 stderr incompatibility.06 editor/design remains unresolved; no06prompt/implementation/fallback/release/endpoint. Prior pre-integration/no-budget cutoffs remainhistory.
+within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. [Integration16](../cdc-directive16.md) is complete/pushed main5bca1aa; the Rustyline check is historical. Operator selected Reedline for all REPL work Nov2; generic editor selection is resolved.06 stream/redraw/shutdown/restoration integration proof remains unverified; no new probe budget/06prompt/implementation/release/endpoint. Prior pre-integration/no-budget cutoffs remainhistory.
 
 ## Capability and dependencies
 
@@ -90,7 +90,7 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | All5SO accepted095494e/e9a1fe9; prior4e450c0 CRC proof retains original pin/date,2/5 corrections |
 | Interruption — [Arc14](../arc14-turing-machine-alignment/arc-plan.md) | Correct the Turing instrument and resolve all 18 audit findings | Completed/closed95d5085/all18findings/all6arcrows after fresh composition and actual corrected Operator witness; prior source/date retained |
 | 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | Accepted9b593c2/all8NH,1/5 corrections; [CDC verification](slice05-note-history/cdc-verification.md), stopped codec decision2100872; unintegrated |
-| 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | After02/05, before completed REPL claims/arc close; real PTY/stream integration probe before prompt |
+| 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | Reedline is Operator-selected Nov2; after02/05, before completed REPL claims/arc close. Actual stream/redraw/shutdown/restoration proof is unverified; no new probe budget or implementation authorized |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
@@ -437,3 +437,9 @@ All accepted implementation through9b593c2 is integrated/pushed in main5bca1aa, 
 The explicitly approved one/tmpRustyline18.0.1 PTY check started only after verifiedpush/hosted result and stopped after210.461919seconds of1200, decision-supported. Exact temporary root/budget/source/lock/harness hashes, three hostcases and restricted/harness-repair history are in the project record. Stdio contaminates separately captured MIDI stdout and ExternalPrinter returnsENOTTY; PreferTerm makes stdout pure but sends prompt/watch to/dev/tty even with separately redirected stderr empty. Actual completer/edit/history/watch and quit behavior worked in PreferTerm, but the strict stderr contract fails. Full termios restoration remains unproven; no library-restoration cause inferred. EOF/Ctrl-C/output-failure were unrun after decisive channel rejection. No product source/dependency/lock or endpoint changed.
 
 D5's preference is not permission to relax stream ownership. CDC holds06prompt/implementation: choose a supported output-owning editor under a separately agreed follow-up scope/budget, or obtain explicit Operator amendment to the channel contract. No automatic alternative-library investigation/extension, raw-fd redirect or output service. Working line-oriented05session remains available. Both A07rows open; later03/04/full composition unchanged. This unnumbered integration/probe does not consume/reset any child correction budget or create a future placeholder.
+
+## Version3.9 — Reedline baseline correction,2026-11-02
+
+Duncan explicitly corrects the planning drift: Reedline is his selected baseline for all REPL work; generic editor selection is resolved. The prior Rustyline preference came from the April18 catalog draft (3c7fedf0,line234), was elevated by CDC in directive14 (42b00f5,Oct14,lines316–329), then propagated into directive16/probe without evidence of an Operator-requested switch. CDC owns that failure to verify preference. Preserve all issued directives, draft and evidence verbatim; the Rustyline results are historical, not applicable to Reedline.
+
+Use Reedline as the baseline while retaining06's strict stream ownership, actual completion/edit/history/watch redraw, bounded shutdown and terminal-restoration requirements. These integration claims remain unverified. No new research/probe budget,06directory/prompt/implementation or push is authorized by this correction. Both arc rows stay open; accepted05 and integrated main5bca1aa are unchanged.

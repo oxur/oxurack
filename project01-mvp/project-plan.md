@@ -3,14 +3,20 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; boundedPTY check stopped210.462s with stderr incompatibility,06 design pending; P01–06 open |
+| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; Reedline selected for REPL work;06 integration proof unverified, no new probe or implementation authorized; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
 | source baseline | `main` and `origin/main` at `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c` now include reviewed integration16 (merge `d361380`, documentation follow-up `5bca1aa`), accepted Arc09–12 and all accepted implementation through `9b593c2`, which includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; all8 NH rows accepted `9b593c2`; integrated/pushed, original acceptance pins preserved |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Active integration and subsequent bounded terminal authorization —2026-10-31
+## Active REPL baseline correction —2026-11-02
+
+Duncan: "I never wanted to use Rustyline ... reedline is my preference for all REPL work — how did Rustyline become part of consideration?" **Reedline is the Operator-selected baseline for all REPL work.** Generic editor selection is resolved; do not reopen it from a legacy draft or substitute Rustyline. The completed Rustyline investigation remains historical and is not evidence about Reedline. Slice06 still needs actual stream separation, completion/edit/history/watch redraw, bounded shutdown and terminal-restoration integration proof. That proof is unverified; this preference correction grants no new probe budget, Slice06 prompt/implementation or push authority.
+
+Duncan also reports an established Reedline ecosystem standard: oxur, LFE's xrepl and cayrn already use it; Lykn is planned to use it; fangorn/treebeard may use it. These are current Operator reports, not an independent repository audit. When authorized, Slice06 should reuse applicable existing Reedline patterns and prove their integration here; it is not a library-selection task. No external repository audit or new probe is authorized by this clarification.
+
+## Historical integration and subsequent bounded terminal authorization —2026-10-31
 
 Actual Duncan: "before the check, is all the latest merged into main? Let's get that merged and pushed, and then I approve the 20-minute terminal check". [Directive16](cdc-directive16.md) is the finite current CC integration assignment; it supersedes earlier no-merge/push/no-approved-PTY cutoffs only for this task. Same Sol/high CDC +Luna/high CC, serial ownership. Integrate accepted9b593c2 and both useful main docs commits on a dedicated integration branch; CDC independently gates the assembly, then rootmain fast-forward and normaloriginmain push. No planning merge/force/mirror/release/endpoint/06implementation. Liveoriginmain=cd3119c,2/19 divergence; GitHub reports0workflows/runs/checks/statuscontexts/hooks beforepush, recheck afterpush. Then approved one/tmpRustyline18.0.1 PTY check≤20minutes total including setup/repairs; stop decision-supported or cap and report unresolved cause, no extension. Check cannot precede successfulpush/relevantCI terminal. No current PTY start/time charged yet.
 
@@ -74,7 +80,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.69, 2026-10-31
+## Current direction —v3.70, 2026-11-02
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -93,7 +99,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** main integration/push is complete at5bca1aa, independently accepted assembly in e5b9190; both useful main docs commits and all accepted9b code retained. The approved one/tmpRustyline18.0.1 check stopped after210.462seconds when the required stream decision was supported: Stdio contaminates MIDI stdout; PreferTerm keeps stdout clean but sends UI/watch to /dev/tty rather than stderr. No suitable public stderr-output configuration was found in this exact version. **Hold06 implementation/prompt** for a source-grounded editor/dependency choice preserving strict stderr, or an explicit Operator contract amendment; neither fallback nor another probe is authorized automatically. Normal quit was observed; full termios restoration remains unproven and EOF/Ctrl-C/output-failure cases were not run after decisive rejection. Full evidence and limits below/in Arc07v3.8.
+**Current next action:** use **Reedline**, Duncan's selected REPL baseline, when Slice06 is authorized. The library-selection decision is resolved. Its required stderr/MIDI-stdout separation, watch redraw, bounded reader shutdown and terminal restoration remain unverified; no new probe budget or06prompt/implementation is inferred. Keep the working line protocol and stream contract. The Rustyline18.0.1 investigation is historical and nonapplicable to Reedline; do not transfer its failures or partial successes. Main integration/push remains complete at5bca1aa, with prior accepted evidence unchanged.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings; no current CC writer. No whole-project/release/endpoint/06implementation authority.
 
@@ -112,7 +118,7 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Integrated accepted — Arc07/01 | Interactive play/pause/edit/status/Scope/save at e582aed | Included in main5bca1aa; original acceptance e582aed retained |
 | Integrated accepted — [Arc07/02](arc07-live-interface/arc-plan.md) | Edit/reload/inspect the playing session and watch ordered changes through rack-live | All5 SO rows accepted095494e/e9a1fe9; directive14 D1–D3 and2/5 correction history retained |
 | Integrated accepted — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; included in main5bca1aa |
-| Integrated accepted — Arc07/05; next06 design return | Individual persistent notes now usable; next actual terminal completion/editing with watch | All8NH accepted9b593c2/1of5 after approved stopped RONcheck and bounded proof/docs correction.All included in main5bca1aa. ApprovedPTY check stopped210.462s: Rustyline18.0.1 stream contract fails; resolve dependency/design before any06prompt |
+| Integrated accepted — Arc07/05; next06 design return | Individual persistent notes now usable; next actual terminal completion/editing with watch | All8NH accepted9b593c2/1of5 after approved stopped RONcheck and bounded proof/docs correction.All included in main5bca1aa. Operator selected Reedline Nov2; generic editor selection resolved. Reedline stream/redraw/shutdown/restoration proof remains unverified; no new probe budget/06implementation |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
@@ -1367,3 +1373,9 @@ The first restricted attempt is separately retained in *.restricted-first files:
 **Decision and next owner:** CDC rejects issuing06 on Rustyline18.0.1's current public modes under the strict stderr/MIDI-stdout contract. Keep the working line protocol. Recommend preserving that boundary and selecting an editor with supported output ownership; any next investigation needs its own explicit bounded agreement. Alternatively Duncan may explicitly amend the presentation-channel requirement, but this check does not do so. No new editor investigated, no descriptor redirection/service workaround, no06directory/prompt/CCdispatch or implementation.
 
 Integration is complete: normaloriginmainpush5bca1aa verified by git ls-remote and GitHub ref; both immediate and later hosted checks show0runs/0checkruns,0workflows/statuscontexts, no relevantCI pending. Aggregatepending/emptycontexts is not aCIpass. Original accepted S9b and additional integration I5b retained, clean; W owns only planning records, protected originalaudit untouched. Both Arc07/08rows and P01–06 remainopen, P07/priorarc evidence unchanged. No planningbranch push/release/endpoint. This completion records delivery+design finding, not full project acceptance.
+
+## Version3.70 — Operator REPL preference correction,2026-11-02
+
+Reedline is Duncan's selected baseline for all REPL work. The earlier generic editor-selection/design return is superseded only on library choice; all component-neutral06 stream/redraw/shutdown/restoration obligations remain unverified, and no new probe or implementation is authorized. Issued directives14/16, legacy draft and all investigation evidence are preserved verbatim.
+
+Provenance/accountability: the April18 draft `artifacts/0009-module-catalog-and-build-order-v2.md:234` (commit3c7fedf0) named a rustyline-based prompt. Directive14:316–329 (commit42b00f5,Oct14) elevated Rustyline to preferred integration; CDC propagated that choice into directive16 and the completed probe. There is no evidence of an Operator-requested switch. This was planning drift: CDC failed to verify the legacy library choice against Duncan's preference. The active selection is now explicit here and in Arc07/status/AGENTS so the draft cannot silently reselect it. No source, acceptance, integration or investigation record is rewritten as Reedline proof.

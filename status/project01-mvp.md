@@ -1,7 +1,7 @@
 # project01-mvp — status
 
-> Current2026-10-31: **main/origin5bca1aa integrated and pushed**, including all accepted9b work and both useful main docs commits. Independent integration gate recorded; no configured hostedCI runs/checks (empty contexts are not aCIpass).
-> Projectv3.69/Arc07v3.8/Arc14v2.4/Arc08v2.7. Approved one/tmpRustyline18.0.1 check completed/stopped210.462s of1200: default mode contaminates stdout; terminal mode bypasses stderr.06 editor/design choice pending; no prompt/implementation/fallback/extension. Full termios restoration unproven; EOF/Ctrl-C/output-failure unrun after decisive rejection. Working notes/session remains available; accepted source/date proofs retained. BothArc07/08rows/P01–06open. No planningpush/release/endpoint; protected audit untouched. Prior unintegrated/unbudgeted cutoffs below are history.
+> Current2026-11-02: **Reedline is the Operator-selected REPL baseline** (Projectv3.70/Arc07v3.9). Generic editor selection is resolved. The Rustyline investigation is historical and not Reedline evidence; legacy draft→D14→D16 propagation was CDC planning drift, with no evidence of an Operator-requested switch.
+> Main5bca1aa remains integrated/pushed; accepted source/date proofs are unchanged.06 still needs unverified stream separation, watch redraw, bounded shutdown and terminal restoration. No new probe budget/06prompt/implementation/push is authorized. BothArc07/08rows/P01–06open; protected audit untouched. Issued directives/draft/evidence remain verbatim.
 
 > Historical05-close cutoff2026-10-31: **Arc14 accepted/closed95d5085**, all4children/37criteria,
 > all18findings/all6arcrows done. Actual Duncan 'Tested; corrected instrument
