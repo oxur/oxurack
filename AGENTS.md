@@ -1,5 +1,9 @@
 # Planning worktree
 
+## Current authorized research —2026-11-02
+
+Projectv3.71/Arc07v3.10 authorize ONLY Arc07/07 Reedline integration research before06, one shared5400second timer start4878208.7603835/deadline4883608.7603835; budget.json at /tmp/oxurack-reedline-research-20261102-df0rhu0q. All authoring/intake/setup/compile/repairs/experiments/independent review count. Stop early decision-supported or at cap; no reset/extension. Same Sol6.1/high CDC +fresh Luna6/high CC fork_none, serial ownership in07 plan. Main5b/S9b protected, research source only tools/reedline-poc on dedicated codex branch in reusableI. No production06/conditional second slice/merge/push/endpoint. This authorization supersedes no-new-probe cutoffs below only for07.
+
 ## Current REPL baseline —2026-11-02
 
 Projectv3.70/Arc07v3.9: **Reedline is Duncan's selected baseline for all REPL work.** Generic editor selection is resolved. Do not promote Rustyline from legacy drafts or old directives into a current choice. The completed Rustyline investigation remains historical and is not Reedline evidence.06 stream separation/watch redraw/bounded shutdown/terminal restoration remain unverified; no new probe budget,06prompt/implementation or push is authorized. IssuedD14/D16/draft/evidence remain verbatim. Existing source/main5bca1aa and accepted rows are unchanged; originalaudit remains protected/untracked/read-only.

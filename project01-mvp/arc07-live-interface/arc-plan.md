@@ -1,10 +1,16 @@
 # Live interface
 
-Status: active —v3.9,2026-11-02. Slice01 accepted e582aed; Slice02 all5SO
+Status: active —v3.10,2026-11-02. Single approved research07 now precedes06 under the active authorization below. Slice01 accepted e582aed; Slice02 all5SO
 accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
 95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
 continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
 within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. [Integration16](../cdc-directive16.md) is complete/pushed main5bca1aa; the Rustyline check is historical. Operator selected Reedline for all REPL work Nov2; generic editor selection is resolved.06 stream/redraw/shutdown/restoration integration proof remains unverified; no new probe budget/06prompt/implementation/release/endpoint. Prior pre-integration/no-budget cutoffs remainhistory.
+
+## Reedline research authorization —2026-11-02
+
+Duncan approved ONE dedicated Reedline integration/PoC research slice, now [Arc07/07](slice07-reedline-integration-research/slice-plan.md), before06. Purpose: runnable actual rack/controller PoC, focused real-PTY/queue/output experiments and an independently checked decision on integration limits and whether a separate timing-isolation proposal is needed. Conditional second slice is NOT authorized. Reedline remains selected; no production06 implementation, merge/push/endpoint or runtime redesign. Main5bca1aa and accepted9b remain protected.
+
+One shared5400second budget already started2026-11-03T02:00:48.084733Z (Nov2local), monotonic4878208.7603835, harddeadline4883608.7603835 /03:30:48.084733Z; immutable /tmp/oxurack-reedline-research-20261102-df0rhu0q/budget.json. Includes planning/intake/setup/compile/repairs/experiments/independent review; never reset/extend. Stop early decision-supported, at cap report unresolved; any re-entry needs Operator authority. Same Autonomous Two Contributors Sol6.1/high CDC +fresh Luna6/high CC (fork_none, stale-task recovery), serial source/planning ownership; current prompt/ledger in07. Research acceptance does not close06/arc/project criteria. This explicit authorization supersedes the prior no-new-probe cutoff only within07's finite scope.
 
 ## Capability and dependencies
 
@@ -90,6 +96,7 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | All5SO accepted095494e/e9a1fe9; prior4e450c0 CRC proof retains original pin/date,2/5 corrections |
 | Interruption — [Arc14](../arc14-turing-machine-alignment/arc-plan.md) | Correct the Turing instrument and resolve all 18 audit findings | Completed/closed95d5085/all18findings/all6arcrows after fresh composition and actual corrected Operator witness; prior source/date retained |
 | 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | Accepted9b593c2/all8NH,1/5 corrections; [CDC verification](slice05-note-history/cdc-verification.md), stopped codec decision2100872; unintegrated |
+| Research before06 — [slice07-reedline-integration-research](slice07-reedline-integration-research/slice-plan.md) | Runnable Reedline/rack PoC and focused real-PTY/backpressure/lifecycle decision evidence | Authorized ONE5400second total research slice Nov2;0/5 corrections. No production06 or conditional timing-isolation slice |
 | 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | Reedline is Operator-selected Nov2; after02/05, before completed REPL claims/arc close. Actual stream/redraw/shutdown/restoration proof is unverified; no new probe budget or implementation authorized |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
@@ -443,3 +450,7 @@ D5's preference is not permission to relax stream ownership. CDC holds06prompt/i
 Duncan explicitly corrects the planning drift: Reedline is his selected baseline for all REPL work; generic editor selection is resolved. The prior Rustyline preference came from the April18 catalog draft (3c7fedf0,line234), was elevated by CDC in directive14 (42b00f5,Oct14,lines316–329), then propagated into directive16/probe without evidence of an Operator-requested switch. CDC owns that failure to verify preference. Preserve all issued directives, draft and evidence verbatim; the Rustyline results are historical, not applicable to Reedline.
 
 Use Reedline as the baseline while retaining06's strict stream ownership, actual completion/edit/history/watch redraw, bounded shutdown and terminal-restoration requirements. These integration claims remain unverified. No new research/probe budget,06directory/prompt/implementation or push is authorized by this correction. Both arc rows stay open; accepted05 and integrated main5bca1aa are unchanged.
+
+## Version3.10 — single approved research increment,2026-11-02
+
+Duncan approved07 before06, preserving existing IDs and all scope. Research asks integration/output/queue questions using actual controller paths; its runnable isolated PoC/tests and independent findings do not claim production completion or measured hardware jitter. One shared90minute budget includes all planning/execution/review; no reset, extension, second slice or06 implementation. Existing arc ledger denominator remains two composition rows, both open.

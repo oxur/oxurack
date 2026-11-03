@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Active research2026-11-02: Projectv3.71/Arc07v3.10 authorize ONE [Reedline integration research07](../project01-mvp/arc07-live-interface/slice07-reedline-integration-research/slice-plan.md) before06. Original shared5400second deadline4883608.7603835 includes planning through independent review; stop decision-supported or cap, no reset/extension. Runnable isolated PoC/PTY/queue evidence only; Reedline selected. No production06, conditional timing-isolation slice, push or endpoint. Prior no-probe cutoff below is superseded only for07; main/accepted evidence unchanged.
+
 > Current2026-11-02: **Reedline is the Operator-selected REPL baseline** (Projectv3.70/Arc07v3.9). Generic editor selection is resolved. The Rustyline investigation is historical and not Reedline evidence; legacy draft→D14→D16 propagation was CDC planning drift, with no evidence of an Operator-requested switch.
 > Main5bca1aa remains integrated/pushed; accepted source/date proofs are unchanged.06 still needs unverified stream separation, watch redraw, bounded shutdown and terminal restoration. No new probe budget/06prompt/implementation/push is authorized. BothArc07/08rows/P01–06open; protected audit untouched. Issued directives/draft/evidence remain verbatim.
 

@@ -10,6 +10,12 @@
 | source baseline | `main` and `origin/main` at `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c` now include reviewed integration16 (merge `d361380`, documentation follow-up `5bca1aa`), accepted Arc09–12 and all accepted implementation through `9b593c2`, which includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; all8 NH rows accepted `9b593c2`; integrated/pushed, original acceptance pins preserved |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
+## Active Reedline research authorization —2026-11-02
+
+Duncan approved ONE dedicated Reedline integration/PoC research slice, now [Arc07/07](arc07-live-interface/slice07-reedline-integration-research/slice-plan.md), before06. Purpose: runnable actual rack/controller PoC, focused real-PTY/queue/output experiments and an independently checked decision on integration limits and whether a separate timing-isolation proposal is needed. Conditional second slice is NOT authorized. Reedline remains selected; no production06 implementation, merge/push/endpoint or runtime redesign. Main5bca1aa and accepted9b remain protected.
+
+One shared5400second budget already started2026-11-03T02:00:48.084733Z (Nov2local), monotonic4878208.7603835, harddeadline4883608.7603835 /03:30:48.084733Z; immutable /tmp/oxurack-reedline-research-20261102-df0rhu0q/budget.json. Includes planning/intake/setup/compile/repairs/experiments/independent review; never reset/extend. Stop early decision-supported, at cap report unresolved; any re-entry needs Operator authority. Same Autonomous Two Contributors Sol6.1/high CDC +fresh Luna6/high CC (fork_none, stale-task recovery), serial source/planning ownership; current prompt/ledger in07. Research acceptance does not close06/arc/project criteria. This explicit authorization supersedes the prior no-new-probe cutoff only within07's finite scope.
+
 ## Active REPL baseline correction —2026-11-02
 
 Duncan: "I never wanted to use Rustyline ... reedline is my preference for all REPL work — how did Rustyline become part of consideration?" **Reedline is the Operator-selected baseline for all REPL work.** Generic editor selection is resolved; do not reopen it from a legacy draft or substitute Rustyline. The completed Rustyline investigation remains historical and is not evidence about Reedline. Slice06 still needs actual stream separation, completion/edit/history/watch redraw, bounded shutdown and terminal-restoration integration proof. That proof is unverified; this preference correction grants no new probe budget, Slice06 prompt/implementation or push authority.
@@ -80,7 +86,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.70, 2026-11-02
+## Current direction —v3.71, 2026-11-02
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -99,7 +105,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** use **Reedline**, Duncan's selected REPL baseline, when Slice06 is authorized. The library-selection decision is resolved. Its required stderr/MIDI-stdout separation, watch redraw, bounded reader shutdown and terminal restoration remain unverified; no new probe budget or06prompt/implementation is inferred. Keep the working line protocol and stream contract. The Rustyline18.0.1 investigation is historical and nonapplicable to Reedline; do not transfer its failures or partial successes. Main integration/push remains complete at5bca1aa, with prior accepted evidence unchanged.
+**Current next action:** execute only authorized [Arc07/07 Reedline integration research](arc07-live-interface/slice07-reedline-integration-research/slice-plan.md) under the original shared90minute deadline. Deliver isolated runnable PoC/tests and independent decision evidence; stop early decision-supported or at cap. Generic editor selection is resolved.06 production completion/redraw/shutdown/restoration remains unverified; conditional timing-isolation work and06 implementation need new authority. Rustyline evidence stays historical/nonapplicable; main5b integration and prior acceptances unchanged.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings; no current CC writer. No whole-project/release/endpoint/06implementation authority.
 
@@ -1379,3 +1385,7 @@ Integration is complete: normaloriginmainpush5bca1aa verified by git ls-remote a
 Reedline is Duncan's selected baseline for all REPL work. The earlier generic editor-selection/design return is superseded only on library choice; all component-neutral06 stream/redraw/shutdown/restoration obligations remain unverified, and no new probe or implementation is authorized. Issued directives14/16, legacy draft and all investigation evidence are preserved verbatim.
 
 Provenance/accountability: the April18 draft `artifacts/0009-module-catalog-and-build-order-v2.md:234` (commit3c7fedf0) named a rustyline-based prompt. Directive14:316–329 (commit42b00f5,Oct14) elevated Rustyline to preferred integration; CDC propagated that choice into directive16 and the completed probe. There is no evidence of an Operator-requested switch. This was planning drift: CDC failed to verify the legacy library choice against Duncan's preference. The active selection is now explicit here and in Arc07/status/AGENTS so the draft cannot silently reselect it. No source, acceptance, integration or investigation record is rewritten as Reedline proof.
+
+## Version3.71 — approved Reedline research,2026-11-02
+
+Operator-approved single bounded research increment07 is inserted before reserved06 without renumbering03/04/05/06. Runnable isolated PoC and durable focused integration tests make this a justified research slice; no placeholder/arc or conditional second slice. Shared5400second timer includes authoring/review and cannot reset. See active authorization and07 open set for exact ownership, questions, hypotheses, stop/re-entry and ledger.
