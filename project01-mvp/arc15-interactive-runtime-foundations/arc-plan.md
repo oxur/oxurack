@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.3,2026-11-03; OptionA approved,01 concrete recipe preparing |
+| status | active — v1.4,2026-11-03;01 initial packet issued, all10IC/all7arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -24,7 +24,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: finish concrete framedIPC/delivery-ack/credit/cancel/terminalguard/signal recipe and ordinaryquit/EOF/CtrlC/owner-error cleanup before01 open set/dispatch. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
+Current action: D1/D2 concrete01 contract is now recorded in [Slice01 plan](slice01-reliable-interactive-commands/slice-plan.md); complete open-set issue/freshCC dispatch, then independent review. Ordinaryquit/EOF/CtrlC/owner-error cleanup remains01, D3tracepressure02/D4expandedfault03. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
 
 ## Authority and reason for this arc
 
@@ -111,6 +111,12 @@ Do not silently choose session-wide O_NONBLOCK on inherited stderr: it changes i
 
 **What remains useful/held:** existing main5b instrument and accepted research7f are unchanged and usable. SourceX is prepared/clean; canonical source/read contracts and candidate D1 outcome/admission design can be completed once the transport/lifecycle choice is settled, without opening another investigation. Dependent01 raw-editor implementation and CC dispatch are held;02/03/fresh composition remain required later. Duncan owns the decision via parent coordination, then CDC resumes authoring under the same selected roles without another model question.
 
+## D1/D2 initial implementation contract —2026-11-03
+
+The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves current-slice policy:32 retainedfrontendtickets,8192byteinput/16384replytext/131072frame caps, <=8commands then<=1due sample, separatecontrolcancel/ACK, actualpaintbarrier/parentreceipt beforecreditrelease and2000msunacknowledged-publication failure. Existing facadeopaque64slotIDs/outcomes/publicAPI unchanged; synchronousqueries needdistinctprivatefrontendcorrelation, neverforgedfacadeIDs. Executingatomiccommandsfinish/retaintruthfulresult;cancelbeforeeverynextcommand/sample andcancelonlyunstartedtail. Protectederrors/results nevercoalesce; explicitwatchpresentationgap+recoverysnapshot separatefromcanonicaljournal.
+
+ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
+
 ## Ownership transfer and return to Arc07
 
 Was: Arc07/06 owned all terminal stream/redraw/shutdown integration after a feasibility probe. Now, on Duncan's foundation priority, **Arc15 owns production editor/rack/output ownership, protected result delivery/admission, trace policy and coordinated failure lifecycle**. Existing directive14/16, issued prompts and accepted07 research remain verbatim historical authority/evidence; this explicit amendment changes current ownership rather than retroactively changing them.
@@ -134,3 +140,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.2 —2026-11-03: actual released0.52.1 writer/break/paint source exposes D2 stalled-write/join boundary. Record focused Operator architecture options and recommend supervised editor process, with exact failed-editor versus graceful-join distinction and no assumed OS interruptibility.01 unissued/all7arcrowsopen; no source changes or new experiment, authoring pauses dependent work pending decision.
 
 - v1.3 —2026-11-03: actualDuncan approves supervisededitorprocess OptionA and renewswholeArc15 Autonomousexecution. PriorD2architecturehold historical; CDCconcretesD1/D2before01issue, selectedroles/settings unchanged. All3deliveries/7arcrows/freshcomposition/retrospectives remainrequired; no guarantee weakening or nextArc07/main/push/endpointscope.
+
+- v1.4 —2026-11-03: D1/D2 concreted in01 plan/ledger/prompt, all10ICopen/0of5, freshLuna/high CC assignedserialX/Wnotesownership afterissue. PinnedpaintACKbarrier,32retainedslots/bytebounds,ownedprocess/terminalguard/cancel andordinarycleanup recipe; realPTY/core/native/feature/doc gates, no source changes byCDC.02D3/03D4retained.
