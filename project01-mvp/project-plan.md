@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; Reedline research07 accepted7f0ab22/all8RR; Arc15 foundations prioritized/planned before Arc07/06; whole Arc15 authorized;01 held on source-backed D2 editor/output architecture choice; P01–06 open |
+| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; Reedline research07 accepted7f0ab22/all8RR; Arc15 foundations prioritized/planned before Arc07/06; whole Arc15 authorized; supervised editor OptionA approved;01 recipe preparing; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
@@ -96,7 +96,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.75, 2026-11-02
+## Current direction —v3.76, 2026-11-02
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -115,7 +115,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** whole Arc15 remains authorized, but01 is unissued and held for Duncan's [D2 source-backed editor/output choice](arc15-interactive-runtime-foundations/arc-plan.md#d2-decision-request--stalled-stderr-and-editor-ownership2026-11-03). Inspected released Reedline0.52.1 paints through hardcoded buffered stderr; break polling cannot interrupt a write already stalled in the OS. CDC recommends a supervised local editor helper with bounded IPC, actual reap and parent-held terminal restoration, while retaining the rack/Session/native sender owner and strict streams. Alternatives are a controlled dependency/backend adaptation or an explicit narrowing of stalled-sink cleanup guarantees. None is silently selected; no new experiment or CC dispatch. After the actual decision, CDC resolves D1/D2 and issues only01, then continues through allArc15 gates and stops before Arc07/06.
+**Current next action:** Duncan explicitly approved the supervised editor-process OptionA and renewed whole-Arc15 Autonomous execution: “Let's go with the supervised editor process — that sounds like a good approach (says the Erlang guy). Go ahead and continue through Arc15 in the same Autonomous Mode :-D”. [Canonical decision/ownership](arc15-interactive-runtime-foundations/arc-plan.md#d2-option-a-approved-2026-11-03). CDC now finishes D1/D2 framedIPC/ack-credit/terminalguard/cancel recipe, issues01 to fresh selectedLuna/high CC, independently reviews/closes each of thethree slices and obtains fresh arccomposition/retrospectives/bubble-up. STOPafterArc15 beforeArc07/06. PriorD2hold resolved, not a reason for another architecture/model question. Strictstreams/single rackMIDIowner/protecteddelivery/restoration remainbinding; forcedhelpertermination is reportedfailure/recovery. No source/mainmerge/push/PR/endpoint/release or newinvestigation.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings; no current CC writer. No whole-project/release/endpoint/06implementation authority.
 
@@ -1420,3 +1420,7 @@ Duncan explicitly says “awesome — go ahead and dive in, same Autonomous Mode
 ## Version3.75 — D2 source-backed architecture decision,2026-11-03
 
 Arc15 authoring identifies a genuine released0.52.1 stalled-paint cancellation boundary; actual package source and explicit options/recommendation live inArc15v1.2. Wholearc remainsauthorized,01 unissued/all7rowsopen, cleanXfrommain5b; pause dependent raw-editor work for Duncan decision rather than invent interruptible blockingwrites or narrowapprovedguarantees. No source/probe/CCdispatch/merge/push/endpoint, same selected roles.
+
+## Version3.76 — supervised editor OptionA approved,2026-11-03
+
+Actual Duncan approves OptionA supervisededitorprocess and renewswholeArc15 Autonomousexecution under unchangedselectedroles. PriorD2hold historical; concreteD1/D2authoring→01freshCC→independentreviews/remaining02/03/freshcomposition/retrospectives, thenstopbeforeArc07/06. Arc15v1.3canonicalapproval preservesstrictstreams/ownership/typedretention and explicitforced-recovery semantics; no newinquiry/modelgate/merge/push/endpointauthority.

@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current D2 decision hold —2026-11-03
+## Current supervised-editor continuation —2026-11-03
+
+Actual Duncan explicitly approves supervisededitorprocess OptionA and sayscontinuewholeArc15 sameAutonomousMode. Projectv3.76/Arc15v1.3canonicalapproval supersedespriorD2pendinghold; do notreopenAoraskmodelsagain. CDC Sol6.1/high ownsW/index authoring/stablereview; freshCCLuna6/high fork_none soleXwriteronlyduringserialissuedassignment+specifiedWnotes. Xclean5b dedicatedbranch, main5b/S9b/I7fprotected; auditsoleuntrackedread-only. ResolveconcreteD1/D2thenissue01, independentlyreview/closeall3+freshcomposition/retrospectives/bubble-up; STOPbeforeArc07/06. ChildUIstderr/parentMIDIstdout/singlerackSessionMIDIowner/ownedboundedIPC/protectedoutcomecredits/cancel/parentterminalrestore; forcedterminationexplicitfailure/recoverynotgracefulsuccess. No globalfdredirect/inheritedO_NONBLOCK, PoC/mainmerge/push/PR/endpoint/release/Arc07work/newinvestigation. Closedresearchbudgetnotreset/newcap.
+
+## Historical D2 decision hold —2026-11-03
 
 Projectv3.75/Arc15v1.2: wholearc execution remainsauthorized, but01raw-editor integration/prompt/CCdispatch are held for actualDuncan architecturechoice. Canonical Arc15plan D2decisionrequest source-cites releasedReedline0.52.1 hardcoded blockingstderr and break-between-paints limitation; recommends supervised editorhelper withboundedIPC/reap/parentterminalrestore, alternatives dependencybackendadaptation or explicitguarantee amendment. No optionapprovedbysilence. Xclean5b/noCC/sourceedit/experiment; sameSol/high CDC+Luna/high CC. CDCreleasesW/index afterexactdecisionpacketcommit; rootpresentstoDuncan. Preserveall7openrows/main5b/S9b/I7f/audit; no fallbackprobe, mainmutation/push/endpoint/Arc07work.
 

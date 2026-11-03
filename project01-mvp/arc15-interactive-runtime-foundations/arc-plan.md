@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.2,2026-11-03; whole-arc authorized,01 held for Operator D2 architecture decision |
+| status | active — v1.3,2026-11-03; OptionA approved,01 concrete recipe preparing |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -17,6 +17,14 @@ Compact preflight: R=/Users/oubiwann/lab/oxur/oxurack, protected main5bca1aa2d76
 Same approved settings: CDC /root/cdc_slice02 gpt-6.1-sol/high; fresh CC gpt-6-luna/high with fork_none, no fallback, actual backend beyond settings unknown. CDC authors contracts/prompts and independently reviews CC; cdc-verification.md holds each active slice verdict, separate retrospective. Fresh approved Sol/high context or Duncan must gate CDC's arc assembly, with assignment/attribution recorded before review. No self-certification. No new model/budget question for unchanged selected roles.
 
 Current action: complete full applicable author intake, resolve D1/D2 against actual source/API and failure paths before01 packet; resolve D3/D4 before code consuming them. Source limitations cannot be hidden by cancellation flags or relaxed guarantees; actual required Operator decision pauses affected work with evidence/options. All seven arc rows remain open; no slice issued/CC dispatched by this preflight itself. Each later assignment includes complete intake manifest, concrete source recipe, discriminating tests, exact preservation/native/feature/lint/strictdocs/build gates and truthful restricted/authorized-host retries. Preserve all prior prompt/evidence bytes and original acceptance source/date.
+
+## D2 Option A approved —2026-11-03
+
+Actual Duncan: **“Let's go with the supervised editor process — that sounds like a good approach (says the Erlang guy). Go ahead and continue through Arc15 in the same Autonomous Mode :-D”**. OptionA is approved; do not reopen it. The prior pending hold below is history. Resume the entire Arc15 under unchanged CDC Sol6.1/high +freshCCLuna6/high fork_none, independent slice reviews/freshcomposition/retrospectives/bubble-up, then STOPbeforeArc07/06. Parent coordinates only; source/W/index ownership remains serial.
+
+X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
+
+Current action: finish concrete framedIPC/delivery-ack/credit/cancel/terminalguard/signal recipe and ordinaryquit/EOF/CtrlC/owner-error cleanup before01 open set/dispatch. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
 
 ## Authority and reason for this arc
 
@@ -68,7 +76,7 @@ CDC owns these source-grounded design resolutions; CC must not improvise them. R
 
 ## D2 decision request — stalled stderr and editor ownership,2026-11-03
 
-**Current hold:** no01 open set/prompt or CC has been issued. All seven arc rows remain open. SourceX remains clean5bca1aa. Whole-arc execution remains authorized, but dependent raw-editor implementation waits for Duncan's architecture choice below. This is the first concrete consequential gate surfaced during authoring, not a new investigation or an excuse to substitute a weaker guarantee.
+**Historical pending hold, resolved by the OptionA approval above:** no01 open set/prompt or CC had been issued. All seven arc rows remain open. SourceX remains clean5bca1aa. Whole-arc execution remains authorized, but dependent raw-editor implementation waits for Duncan's architecture choice below. This is the first concrete consequential gate surfaced during authoring, not a new investigation or an excuse to substitute a weaker guarantee.
 
 ### Inspected facts and exact scope
 
@@ -124,3 +132,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.1 —2026-11-03: actual Duncan authorizes whole-Arc15 Autonomous execution under unchanged selected roles. Dedicated clean X frommain5b created; source/W ownership serial, all3slices/7arcrows and freshcomposition/retrospectives in scope, stopbeforeArc07/06. D1–D4 and strict behavioral gates preserved; prior planning-only authority historical.
 
 - v1.2 —2026-11-03: actual released0.52.1 writer/break/paint source exposes D2 stalled-write/join boundary. Record focused Operator architecture options and recommend supervised editor process, with exact failed-editor versus graceful-join distinction and no assumed OS interruptibility.01 unissued/all7arcrowsopen; no source changes or new experiment, authoring pauses dependent work pending decision.
+
+- v1.3 —2026-11-03: actualDuncan approves supervisededitorprocess OptionA and renewswholeArc15 Autonomousexecution. PriorD2architecturehold historical; CDCconcretesD1/D2before01issue, selectedroles/settings unchanged. All3deliveries/7arcrows/freshcomposition/retrospectives remainrequired; no guarantee weakening or nextArc07/main/push/endpointscope.
