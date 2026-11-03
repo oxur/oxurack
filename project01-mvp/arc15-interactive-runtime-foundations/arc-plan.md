@@ -3,16 +3,26 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | planned — v1.0,2026-11-02local/Nov3UTC; priority approved, implementation unissued |
+| status | active — v1.1,2026-11-03; whole-arc execution authorized,01 contract preparing |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
+
+## Autonomous execution authorization —2026-11-03
+
+Actual Duncan: **“awesome — go ahead and dive in, same Autonomous Mode :-D”**. This explicitly authorizes the entire Arc15: all three usable delivery slices, corrections (five per slice), independent slice review, fresh independent arc composition, retrospectives and project bubble-up. STOP at Arc15 endpoint before Arc07/06. The prior planning-only cutoff is superseded for this scope; existing strict streams/delivery/restoration/ownership and Operator gates remain binding. Closed90minute research is historical, not reset or an implementation cap. Routine assigned native/feature/host/PT Y regression checks are authorized; no unbounded investigation or library-selection tangent. No main edit/merge/push/PR/release/endpoint/Arc07 implementation.
+
+Compact preflight: R=/Users/oubiwann/lab/oxur/oxurack, protected main5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c clean. New X=R/.worktrees/codex-arc15-interactive-runtime-foundations, branch codex/arc15-interactive-runtime-foundations, created clean from that exact main (no PoC merge). Protected S9b593c2 and I/research7f0ab22 retained clean. W=R/.worktrees/planning, branchplanning, entryfa4c215, sole existing untracked original audit read-only/untouched. CDC owns W/index and X preparation until issued CC handoff; CC later solely owns source/index plus explicitly allowed W execution notes; review holds source stable. Exact-path local commits only; unknown dirty/staged paths protected and reconciled before mutation. Parent is coordination/status transport only.
+
+Same approved settings: CDC /root/cdc_slice02 gpt-6.1-sol/high; fresh CC gpt-6-luna/high with fork_none, no fallback, actual backend beyond settings unknown. CDC authors contracts/prompts and independently reviews CC; cdc-verification.md holds each active slice verdict, separate retrospective. Fresh approved Sol/high context or Duncan must gate CDC's arc assembly, with assignment/attribution recorded before review. No self-certification. No new model/budget question for unchanged selected roles.
+
+Current action: complete full applicable author intake, resolve D1/D2 against actual source/API and failure paths before01 packet; resolve D3/D4 before code consuming them. Source limitations cannot be hidden by cancellation flags or relaxed guarantees; actual required Operator decision pauses affected work with evidence/options. All seven arc rows remain open; no slice issued/CC dispatched by this preflight itself. Each later assignment includes complete intake manifest, concrete source recipe, discriminating tests, exact preservation/native/feature/lint/strictdocs/build gates and truthful restricted/authorized-host retries. Preserve all prior prompt/evidence bytes and original acceptance source/date.
 
 ## Authority and reason for this arc
 
 Operator approval excerpt relayed by parent Nov2: **“Those 5 bullets sound perfect... I think we should do this before we do anything else ... foundational.”** Duncan approved prioritizing the five recommendations below and asked whether they warrant an arc. This coherent production capability spans delivery, output ownership and failure lifecycle; three usable increments preserve review headroom. It is not a research/validation activity arc or a rewrite of accepted musical engines.
 
-This turn authorizes PLANNING ONLY: this plan/open composition ledger, project/status and Arc07 ownership/re-entry reconciliation. No slice directories/open sets/CC prompts, source edits, contributor dispatch, PoC merge, push, endpoint, new experiment or investigation. Implementation authority is not inferred from priority approval. Existing selected Two-Contributor settings remain CDC gpt-6.1-sol/high and CC gpt-6-luna/high; actual backend beyond tool settings unknown, no fallback. Parent coordinates only. A later execution decision can continue these settings without another model-selection question. Before any implementation, CDC resolves the named design gates, validates the actual baseline and issues only the next complete slice packet on a dedicated nondefault source branch, with serial source/planning/index ownership.
+The prior planning turn authorized PLANNING ONLY: this plan/open composition ledger, project/status and Arc07 ownership/re-entry reconciliation. No slice directories/open sets/CC prompts, source edits, contributor dispatch, PoC merge, push, endpoint, new experiment or investigation. Implementation authority is not inferred from priority approval. Existing selected Two-Contributor settings remain CDC gpt-6.1-sol/high and CC gpt-6-luna/high; actual backend beyond tool settings unknown, no fallback. Parent coordinates only. A later execution decision can continue these settings without another model-selection question. Before any implementation, CDC resolves the named design gates, validates the actual baseline and issues only the next complete slice packet on a dedicated nondefault source branch, with serial source/planning/index ownership.
 
 ## Capability and boundaries
 
@@ -37,7 +47,7 @@ Production baseline main5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c remains separat
 
 ## Three usable delivery increments — outlines only
 
-No slice directory or detailed assignment is created on this planning-only turn. CDC sizes and prepares just the next slice after the execution/design gates; each future slice has its own five-correction cap and actual affected native/feature/host/doc gates.
+The planning-only turn created no slice directory or detailed assignment. Execution now opens only the next detailed slice after its design gates. CDC sizes and prepares just the next slice after the execution/design gates; each future slice has its own five-correction cap and actual affected native/feature/host/doc gates.
 
 | Order / intended slice | Usable result, preservation and verification | Inputs / boundary |
 | --- | --- | --- |
@@ -73,3 +83,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 ## Version history
 
 - v1.0 —2026-11-02local/Nov3UTC: Duncan prioritizes all five foundation recommendations surfaced by accepted Arc07/07. Next available arc15 verified against actual tree (highest existing14;13 retained roadmap ID). Three usable production increments and seven open composition criteria created, no slice/open-set/source work. Projectv3.73/Arc07v3.12 record the explicit ownership move and re-entry; prior research/acceptance stays intact.
+
+- v1.1 —2026-11-03: actual Duncan authorizes whole-Arc15 Autonomous execution under unchanged selected roles. Dedicated clean X frommain5b created; source/W ownership serial, all3slices/7arcrows and freshcomposition/retrospectives in scope, stopbeforeArc07/06. D1–D4 and strict behavioral gates preserved; prior planning-only authority historical.

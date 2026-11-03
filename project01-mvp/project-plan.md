@@ -3,14 +3,18 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; Reedline research07 accepted7f0ab22/all8RR; Arc15 foundations prioritized/planned before Arc07/06; planning-only authority, implementation unissued; P01–06 open |
+| status | active — main5bca1aa integrated/pushed; Arc07/05 accepted9b593c2/all8NH; Arc14 closed95d5085/all6/all18; Reedline research07 accepted7f0ab22/all8RR; Arc15 foundations prioritized/planned before Arc07/06; whole Arc15 execution authorized;01 contract preparing; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
 | source baseline | `main` and `origin/main` at `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c` now include reviewed integration16 (merge `d361380`, documentation follow-up `5bca1aa`), accepted Arc09–12 and all accepted implementation through `9b593c2`, which includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; all8 NH rows accepted `9b593c2`; integrated/pushed, original acceptance pins preserved |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current foundation priority —2026-11-02local/Nov3UTC
+## Autonomous execution authorization —2026-11-03
+
+Actual Duncan: **“awesome — go ahead and dive in, same Autonomous Mode :-D”**. Execute the entire Arc15, allthree usable slices/sevenarcrows, corrections, independent slice reviews, fresh independent arc composition, retrospectives and project bubble-up; STOP before Arc07/06. Prior planning-only cutoff is superseded within this arc. Same selected Sol6.1/high CDC +freshLuna6/high CC; parent coordination only. Canonical [Arc15 preflight](arc15-interactive-runtime-foundations/arc-plan.md#autonomous-execution-authorization--2026-11-03) records exact worktrees/ownership/reading/gates: dedicatedXfrommain5b, protectedmain/S9b/I7f, serialW/sourceownership. D1/D2resolvebefore01prompt,D3/D4beforedependentcode; no weakened delivery/restoration or invented blocking-writeinterruptibility. No mainmutation/merge/push/PR/release/endpoint/Arc07implementation or unbounded inquiry. Closedresearchbudget notreset/notimplementationcap.
+
+## Prior foundation planning priority —2026-11-02local/Nov3UTC
 
 Duncan approves the five recommendations from accepted Arc07/07: “Those 5 bullets sound perfect... I think we should do this before we do anything else ... foundational.” The supplied approval excerpt establishes priority; this turn is **planning only**. [Arc15 interactive runtime foundations](arc15-interactive-runtime-foundations/arc-plan.md) owns production terminal/rack/output ownership, typed protected outcome delivery and bounded admission, explicit trace/backpressure policy, and coordinated MIDI/editor/terminal cleanup. It precedes Arc07/06→03→04; no accepted child is renumbered or reopened.
 
@@ -92,7 +96,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.73, 2026-11-02
+## Current direction —v3.74, 2026-11-02
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -111,7 +115,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** prioritize [Arc15 foundations](arc15-interactive-runtime-foundations/arc-plan.md), now planned in three usable production increments after accepted [Arc07/07 research](arc07-live-interface/slice07-reedline-integration-research/cdc-verification.md). This turn stops after plan/ledger/status commit and ownership release; no slice open set or execution is issued. Before later implementation CDC resolves the concrete delivery/credit, CtrlC/join and trace/backpressure decisions, preserving strict streams and existing MIDI ownership. Research7f0ab22/all8RR/2of5 supplies observations, not production cleanup acceptance; its closedstderr/CtrlC failures and display loss remain visible Arc15 inputs. After independently accepted Arc15 seams, Arc07/06 completes the full grammar/snapshot/edit/history UX, then03controller/config and04transport. No second timing inquiry or global realtime redesign is silently selected.
+**Current next action:** prioritize [Arc15 foundations](arc15-interactive-runtime-foundations/arc-plan.md), now planned in three usable production increments after accepted [Arc07/07 research](arc07-live-interface/slice07-reedline-integration-research/cdc-verification.md). Actual2026-11-03 Duncan whole-Arc15 authorization now supersedes the prior planning-only cutoff: prepare/execute/review all three slices and independently compose/close Arc15, then stop before Arc07/06. Before later implementation CDC resolves the concrete delivery/credit, CtrlC/join and trace/backpressure decisions, preserving strict streams and existing MIDI ownership. Research7f0ab22/all8RR/2of5 supplies observations, not production cleanup acceptance; its closedstderr/CtrlC failures and display loss remain visible Arc15 inputs. After independently accepted Arc15 seams, Arc07/06 completes the full grammar/snapshot/edit/history UX, then03controller/config and04transport. No second timing inquiry or global realtime redesign is silently selected.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings; no current CC writer. No whole-project/release/endpoint/06implementation authority.
 
@@ -1408,3 +1412,7 @@ Arc07/07 all8RR independently accepted7f0ab22,2/5 corrections; executable PoC an
 ## Version3.73 — interactive foundations prioritized,2026-11-02local/Nov3UTC
 
 Duncan approves all five recommendations surfaced by accepted Arc07/07 and prioritizes them before other work. Create next available Arc15 with three usable production increments/seven open composition rows; this is planning only. Move production terminal/rack/output ownership, protected typed delivery/admission, trace policy and coordinated failure lifecycle into Arc15; retain full06 completion/edit/history/snapshot UX,03controller/config,04transport and Arc08/13/project obligations. Active roadmap/Arc07 rows are corrected rather than leaving accepted research0/5 or integrated05 labelled unintegrated. Same chosen role settings, no CC/source/probe/merge/push/endpoint authority or new model-selection gate. Research7f0ab22 and main5bca1aa remain separate; prior evidence and issued directives/prompts are preserved.
+
+## Version3.74 — whole Arc15 execution authorized,2026-11-03
+
+Duncan explicitly says “awesome — go ahead and dive in, same Autonomous Mode :-D”. Allthree Arc15 deliveries/sevenarcrows, corrections/reviews/freshcomposition/retrospectives/bubble-up authorized; dedicatedXfrommain5b, unchangedSol/high CDC+freshLuna/high CC, serialownership. No main/PoCmerge/push/endpoint/Arc07implementation; stopatArc15. D1–D4 resolved beforedependentprompts, no guard weakening or invented OS-writeinterruptibility. Closedresearchtimer notreset/notnewimplementationcap.

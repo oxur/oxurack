@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current foundation planning —2026-11-02local/Nov3UTC
+## Current Arc15 execution —2026-11-03
+
+Actual Duncan “awesome — go ahead and dive in, same Autonomous Mode :-D” authorizes whole Arc15 under Projectv3.74/Arc15v1.1/Arc07v3.13. Allthree usable slices/sevenarcrows, independent reviews/freshcomposition/retrospectives/bubble-up; STOPbeforeArc07/06. Same CDC Sol6.1/high +freshCCLuna6/high fork_none, no fallback/modelquestion; parentcoordinationonly. X=.worktrees/codex-arc15-interactive-runtime-foundations dedicatedbranchfrommain5b; main5b/S9b/I7fprotectedclean. CDCownsW/index duringauthoring/stablereview; CCsoleXwriteronlyduringserialissuedassignment+namedWnotesinterval. ResolveD1/D2before01prompt andD3/D4beforedependentcode; neverrelaxstrictstreams/delivery/restoration orfakeinterruptibility. Closed90minresearchnotreset/newcap. No mainmutation/merge/push/PR/release/endpoint/Arc07implementation/newunbounded inquiry. Protectedoriginalauditsoleuntrackedread-only. Canonicalpreflight inArc15plan governs; prior planning-only cutoffsupersededonlyforthisarc.
+
+## Historical foundation planning —2026-11-02local/Nov3UTC
 
 Projectv3.73/Arc07v3.12/Arc15v1.0: Duncan prioritizes five production foundations before Arc07/06→03→04. This turn authorizes PLANNING ONLY: new arc15-interactive-runtime-foundations/arc-plan.md +openledger and project/Arc07/status ownership reconciliation. No slice directories/open sets/prompts, CC dispatch, source edits, PoC merge, push, endpoints or new experiments/investigations. Research07 remains accepted7f0ab22/all8RR/2of5; main5bca1aa/acceptedS9b protected and distinct. Arc15 owns runtime rendering/output/admission/trace/lifecycle seams;06 retains full completion/edit/history/snapshot/live-watch UX. Resolve named decisions before later implementation authority/packets; same selected CDC Sol6.1/high +CC Luna6/high, no redundant model question. CDC owns W/index only through this exact-path planning commit then releases; parent no concurrent mutation. Original audit remains protected soleuntracked/read-only. Older STOP/authority records retain dated scope, superseded only for this planning action.
 
