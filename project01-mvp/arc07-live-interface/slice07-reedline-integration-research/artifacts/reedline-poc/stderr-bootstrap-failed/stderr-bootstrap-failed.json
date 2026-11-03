@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+    "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "/tmp/reedline-stderr-baseline.metrics"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+  "term": "dumb",
+  "dimensions": [
+    24,
+    100
+  ],
+  "stderr_pipe_check": true,
+  "stderr_pressure": false,
+  "stderr_prefill_bytes": 0,
+  "stderr_prefill_eagain": false,
+  "stderr_bytes_before_release": 198,
+  "stderr_pipe_full_before_release": false,
+  "stderr_hold_ms": 759.906,
+  "spawn_marker_seen": true,
+  "samples_during_hold_start": null,
+  "samples_during_hold_end": null,
+  "sample_delta_during_hold": 0,
+  "editor_prompt_after_release": true,
+  "prompt_after_release_ms": 0.023,
+  "parameter_change_seen_after_release": false,
+  "status_seen": false,
+  "returncode": 1,
+  "timed_out_killed": false,
+  "stdout_bytes": 0,
+  "stdout_empty": true,
+  "stdout_nonempty_rows": 0,
+  "stdout_rows_are_trace_or_empty": true,
+  "stdout_non_trace_rows": [],
+  "stderr_child_bytes_after_prefill": 375,
+  "stderr_child_preview": "owner result: Some(\"autoplay research stimulus: controller did not continue during autoplay setup\")\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25hError: LiveFailure { causes: [FailureCause { stage: \"autoplay research stimulus\", error: Custom { kind: Other, error: \"controller did not continue during autoplay setup\" } }] }\n",
+  "tty_bytes": 8,
+  "termios_changed_at_start": true,
+  "post_editor_join_marker_seen_while_child_alive": false,
+  "termios_restored_after_editor_join_while_child_alive": false,
+  "termios_restored_after_exit": true,
+  "metrics": "{\"kind\":\"editor_spawned\",\"guard_ms\":0}\n{\"kind\":\"post_editor_join\",\"linger_ms\":150}\n{\"kind\":\"final\",\"data\":{\"owner_ok\":false,\"editor_joined\":true,\"join_ms\":164,\"editor_worker_result\":Some(Ok(())),\"editor_exit\":Some((\"ExternalBreak\", true, Some(\"\"))),\"owner_cancel_final\":true,\"break_flag_final\":false,\"elapsed_ms\":165,\"samples_start\":0,\"samples_end\":0,\"owner_turns\":0,\"owner_gap_us_max\":0,\"scheduled_mutation_requested_sample\":300,\"scheduled_mutation_actual_sample\":null,\"admitted_commands\":0,\"recorded_midi_events\":0,\"recorded_midi_bytes\":0,\"ui_queue_full_attempts\":0,\"ui_dropped_lines\":0,\"ui_dropped_bytes\":0,\"ui_disconnected\":false,\"command_queue_full_attempts\":0,\"progress_queue_drops\":0}}\n{\"kind\":\"flood_audit\",\"requested\":0,\"admitted\":0,\"unadmitted\":0,\"overflow\":0,\"replies\":[]}\n"
+}

@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+    "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "/tmp/reedline-guard-control-metrics.json"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+  "guard_ms": 250,
+  "term": "dumb",
+  "dimensions": [
+    24,
+    100
+  ],
+  "prompt_ready": true,
+  "prompt_ms": 269.711,
+  "guard_window_terminal_bytes": 0,
+  "editor_spawn_marker_seen": true,
+  "guard_spawn_marker_seen": true,
+  "prompt_after_editor_spawn_ms": 256.587,
+  "guard_ms_before_prompt_wait": 250,
+  "play_seen": true,
+  "watch_seen": true,
+  "partial_sta_held_ms": 350.637,
+  "max_sample_before_partial": 26,
+  "max_sample_during_partial": 198,
+  "status_seen": true,
+  "returncode": 0,
+  "timed_out_killed": false,
+  "terminal_bytes": 5231,
+  "stdout_bytes": 0,
+  "stdout_preview": "",
+  "tty_preview": "\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> play\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\r                                                                                \rrack-live: playing from sample 0\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> watch on\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\r                                                                                \rrack-live: observation watch on\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> sta\u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> status\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> \u001b[?25h\r                                                                                \rpatch=crates/oxurack/examples/patches/turing-machine-lfo.ron version=1.0 origin=Some(File(\"crates/oxurack/examples/patches/turing-machine-lfo.ron\")) last_save=None sample=226 running=true global_bpm=120\r\n\r                                                                                \rglobal BPM is patch metadata and differs from a Clock module's audible bpm parameter\r\n\r                                                                                \rmodule=clock_main kind=clock\r\n\r                                                                                \r  bpm=120\r\n\r                                                                                \r  ppqn=4\r\n\r                                                                                \r  pulse_width_ms=1\r\n\r                                                                                \rmodule=lfo_main kind=lfo\r\n\r                                                                                \r  frequency_hz=0.5\r\n\r                                                                                \r  phase_offset=0\r\n\r                                                                                \r  pulse_width=0.5\r\n\r                                                                                \r  waveform=sine\r\n\r                                                                                \rmodule=midi_main kind=midi_out\r\n\r                                                                                \r  channel=0\r\n\r                                                                                \r  noise_cc=-1\r\n\r                                                                                \r  ",
+  "termios_changed_at_start": true,
+  "termios_restored_after_exit": true,
+  "termios_after_error": null,
+  "elapsed_ms": 831.938,
+  "metrics": "{\"kind\":\"editor_spawned\",\"guard_ms\":250}\n{\"kind\":\"stderr_guard\",\"state\":\"released\"}\n{\"kind\":\"progress\",\"elapsed_us\":50342,\"sample\":26}\n{\"kind\":\"progress\",\"elapsed_us\":101308,\"sample\":55}\n{\"kind\":\"progress\",\"elapsed_us\":151336,\"sample\":84}\n{\"kind\":\"progress\",\"elapsed_us\":201675,\"sample\":113}\n{\"kind\":\"progress\",\"elapsed_us\":252606,\"sample\":142}\n{\"kind\":\"progress\",\"elapsed_us\":302920,\"sample\":170}\n{\"kind\":\"progress\",\"elapsed_us\":353163,\"sample\":198}\n{\"kind\":\"progress\",\"elapsed_us\":403343,\"sample\":226}\n{\"kind\":\"final\",\"data\":{\"owner_ok\":true,\"editor_joined\":true,\"join_ms\":6,\"editor_worker_result\":Some(Ok(())),\"editor_exit\":Some((\"ExternalBreak\", true, Some(\"\"))),\"owner_cancel_final\":true,\"break_flag_final\":false,\"elapsed_ms\":442,\"samples_start\":0,\"samples_end\":244,\"owner_turns\":491,\"owner_gap_us_max\":2785,\"admitted_commands\":4,\"recorded_midi_events\":0,\"recorded_midi_bytes\":0,\"ui_queue_full_attempts\":1,\"ui_dropped_lines\":1,\"ui_dropped_bytes\":20,\"ui_disconnected\":false,\"command_queue_full_attempts\":0,\"progress_queue_drops\":0}}\n"
+}

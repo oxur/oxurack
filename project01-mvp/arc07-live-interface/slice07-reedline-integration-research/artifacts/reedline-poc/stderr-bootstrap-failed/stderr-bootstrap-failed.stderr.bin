@@ -1,0 +1,2 @@
+owner result: Some("autoplay research stimulus: controller did not continue during autoplay setup")
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25hError: LiveFailure { causes: [FailureCause { stage: "autoplay research stimulus", error: Custom { kind: Other, error: "controller did not continue during autoplay setup" } }] }

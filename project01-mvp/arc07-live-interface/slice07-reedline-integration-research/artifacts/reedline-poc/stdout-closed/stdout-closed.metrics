@@ -1,0 +1,15 @@
+{"kind":"editor_spawned","guard_ms":0}
+{"kind":"progress","elapsed_us":50253,"sample":10}
+{"kind":"progress","elapsed_us":100858,"sample":43}
+{"kind":"progress","elapsed_us":152001,"sample":76}
+{"kind":"progress","elapsed_us":203144,"sample":110}
+{"kind":"progress","elapsed_us":253174,"sample":143}
+{"kind":"progress","elapsed_us":303488,"sample":175}
+{"kind":"progress","elapsed_us":353712,"sample":207}
+{"kind":"progress","elapsed_us":404709,"sample":239}
+{"kind":"progress","elapsed_us":454997,"sample":270}
+{"kind":"progress","elapsed_us":506096,"sample":302}
+{"kind":"progress","elapsed_us":556920,"sample":334}
+{"kind":"progress","elapsed_us":606994,"sample":365}
+{"kind":"post_editor_join","linger_ms":150}
+{"kind":"final","data":{"owner_ok":false,"editor_joined":true,"join_ms":165,"editor_worker_result":Some(Ok(())),"editor_exit":Some(("ExternalBreak", true, Some("sta"))),"owner_cancel_final":true,"break_flag_final":false,"elapsed_ms":791,"samples_start":0,"samples_end":0,"owner_turns":0,"owner_gap_us_max":0,"scheduled_mutation_requested_sample":null,"scheduled_mutation_actual_sample":null,"admitted_commands":3,"recorded_midi_events":4,"recorded_midi_bytes":12,"ui_queue_full_attempts":0,"ui_dropped_lines":0,"ui_dropped_bytes":0,"ui_disconnected":false,"command_queue_full_attempts":0,"progress_queue_drops":0}}
