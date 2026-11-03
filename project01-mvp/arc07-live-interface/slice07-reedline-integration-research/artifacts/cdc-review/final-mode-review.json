@@ -1,0 +1,45 @@
+{
+  "final-surface": {
+    "argv": [
+      "python3",
+      "tools/reedline-poc/pty_probe.py",
+      "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+      "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+      "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/final-surface.metrics",
+      "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/final-surface",
+      "--surface-checks"
+    ],
+    "source": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "harness_exit": 0,
+    "jsonl_records": 60
+  },
+  "surface_negative_predicates": {
+    "completion_selected_lowercase_parameter": true,
+    "completion_command_result": true,
+    "arrow_backspace_corrected_status": true,
+    "history_10_commands_all_returned": true,
+    "history_oldest_retained_is_third_of_ten": true,
+    "paused_before_module_removal": true,
+    "module_removed": true,
+    "stale_removed_module_not_suggested": true,
+    "missing_menu": true
+  },
+  "final-flood": {
+    "argv": [
+      "python3",
+      "tools/reedline-poc/pty_probe.py",
+      "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+      "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+      "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/final-flood.metrics",
+      "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/final-flood",
+      "--flood-check"
+    ],
+    "source": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "harness_exit": 0,
+    "jsonl_records": 20
+  },
+  "flood_negative_predicates": {
+    "wrong_order": true,
+    "zero_midi": true
+  }
+}

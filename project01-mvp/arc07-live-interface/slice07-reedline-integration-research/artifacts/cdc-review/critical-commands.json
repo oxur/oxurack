@@ -1,0 +1,47 @@
+{
+  "source": "b68877d1760a1d0ab62371611190538ba27021da",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+  "host_access": "require_escalated actual invocation; private PTY/recording sender only",
+  "cases": {
+    "watch": {
+      "argv": [
+        "python3",
+        "tools/reedline-poc/pty_probe.py",
+        "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+        "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/watch.metrics",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/watch",
+        "--scheduled-watch-check",
+        "--partial-ms",
+        "800"
+      ],
+      "harness_exit": 0
+    },
+    "closed-stderr": {
+      "argv": [
+        "python3",
+        "tools/reedline-poc/pty_probe.py",
+        "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+        "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/closed-stderr.metrics",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/closed-stderr",
+        "--stderr-pipe-check",
+        "--close-stderr-immediately"
+      ],
+      "harness_exit": 1
+    },
+    "ctrlc": {
+      "argv": [
+        "python3",
+        "tools/reedline-poc/pty_probe.py",
+        "tools/reedline-poc/target/debug/oxurack-reedline-poc",
+        "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/ctrlc.metrics",
+        "/tmp/oxurack-reedline-research-20261102-df0rhu0q/cdc-review/ctrlc",
+        "--exit-signal",
+        "ctrl-c"
+      ],
+      "harness_exit": 1
+    }
+  }
+}

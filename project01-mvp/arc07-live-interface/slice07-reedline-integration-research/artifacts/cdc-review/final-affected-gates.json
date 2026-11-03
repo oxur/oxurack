@@ -1,0 +1,24 @@
+{
+  "source": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+  "checks": [
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "import ast,pathlib; ast.parse(pathlib.Path('tools/reedline-poc/pty_probe.py').read_text())"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "5bca1aa..HEAD"
+      ],
+      "exit": 0
+    }
+  ],
+  "retained_native_source": "b68877d1760a1d0ab62371611190538ba27021da",
+  "reason": "Only Python mode verdict predicates changed; Rust/manifest/lock/controller/cancellation paths identical."
+}

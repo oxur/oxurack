@@ -1,0 +1,17 @@
+{
+  "main": {
+    "root": "/Users/oubiwann/lab/oxur/oxurack",
+    "head": "5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c",
+    "status_porcelain": ""
+  },
+  "accepted_source": {
+    "root": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-oxurack-module-behavior-installation",
+    "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+    "status_porcelain": ""
+  },
+  "research_source": {
+    "root": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "status_porcelain": ""
+  }
+}

@@ -8,7 +8,7 @@ Implementation status and commit pointers are in the project backlog.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH | Partial running session/note capability certified; real completion/controller/transport and full composition remain |
+| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH; research07 7f0ab22/all8RR | Partial running session/note capability certified; real completion/controller/transport and full composition remain |
 | A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Remaining06/03/04 and complete residual/composition walk required; no child-only arc acceptance |
 
 ## Workflow transition — 2026-09-17
@@ -77,3 +77,7 @@ All8NHdone9b593c2/1of5, [signed review](slice05-note-history/cdc-verification.md
 ## Integrated availability / terminal feasibility return —2026-10-31
 
 Accepted01/02/05 plusArc14 now included in pushed main5bca1aa, prior source/date acceptance retained. Main integration16 independently reviewed; bothA07rows remainopen. Approved20minRustyline18.0.1 check stopped210.462s: neither public output mode meets strict stderr plus MIDI-onlystdout.06design/editor choice pending; no06prompt/implementation/fallback. Full outcome/limits in [arc-plan](arc-plan.md) and project execution record; no new scope drops or completion claim.
+
+## Research07 child reconciliation —2026-11-02local/Nov3UTC
+
+All8RR independently accepted7f0ab22/2of5 as bounded research, [signed review](slice07-reedline-integration-research/cdc-verification.md). BothA07rows stayopen:06 production output policy/cleanup/completion integration,03controller/config,04transport and fresh full composition still required. Research supplies actual ownership/watch/edit/snapshot proof plus measured negative shutdown/output findings; it does not fulfill those production/composition rows. Original90minute budget ended early decision-supported, no secondresearch/06implementation/endpoint/push authority. Main5bca1aa and accepted9b unchanged.

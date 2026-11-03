@@ -1,3 +1,9 @@
+# Current CDC research disposition —2026-11-02local/Nov3UTC
+
+**Accepted/closed as research: all8RR at7f0ab22,2/5 corrections.** [Signed independent review](cdc-verification.md) and [retrospective](cdc-retrospective.md) govern. Runnable PoC is in I/tools/reedline-poc/ on codex/reedline-integration-poc; main5bca1aa remains protected. Research supports ownership separation and actual livewatch/edit/completion, while CtrlC-only and closedstderr remain failed cleanup capabilities, lossy display policy unresolved and stdout synchronous/timing-sensitive. No production06/secondresearch/merge/push/endpoint authority.
+
+The author report below is preserved historical proposed evidence, with later corrections/independent dispositions explicit. Closedstderr afterexit termios differed in authorruns but equaledbaseline in CDC run; no universal restoration conclusion or upstreamcause is assigned. Exact commands/pins/retention and current mode results are in signed review; original reports/bytes remain.
+
 # Arc07 Slice07 Reedline integration research — CC proposed closeout
 
 **Disposition:** author-complete, proposed evidence only, pending CDC independent review. This closes the bounded research execution, not the production Slice06 acceptance criteria. The immutable timer from `2026-11-03T02:00:48.084733Z` remains the only budget; no reset or extension occurred. Stable commit IDs and final remaining time are recorded after commits in this file.
@@ -58,3 +64,7 @@ The corrected source-scoped gates passed: format,52 isolated tests, Clippy with 
 The existing surface mode now gates every named completion/edit/history/lifecycle boolean and the actual completion-menu marker; its fresh capture passed all. The worker-flood mode now has a dedicated audit oracle instead of inheriting intentionally false ordinary watch/partial predicates: fresh capture admitted/audited exactly128 replies in the specified alternating order, advanced samples0→496 and recorded6 MIDI events/18 bytes. Both captures had valid JSONL, split streams, joined cleanup, exit0 and aggregate pass. Small direct predicate checks rejected a false surface field, missing marker, reversed flood order and zero MIDI evidence. Ordinary successful modes require child exit0; the expected closed-stdout error remains code1 under its specific BrokenPipe/cancel/partial/cleanup predicate.
 
 Only the Python PTY harness changed. Syntax and source diff checks passed; prior b688 Rust gates and critical0/1/1 receipts remain at their original pins. CDC's independent closed-stderr capture with post-exit termios equality and CC's earlier differing observation remain distinct runs. All8 RR remain proposed/open pending CDC review; lossy UI output and absence of hardware timing guarantees remain limitations.
+
+## CDC bubble-up and endpoint
+
+All8researchrows done, executable7f0ab22; finalsurface/flood independently0/pass, b688criticalnominal0/pass and closedstderr/CtrlC1/failedcapability retained atactualsource/date. Native52tests/fmt/Clippy/build pass atb688, applicableunchangedRust; finalPythononlysyntax/diff/modes fresh. Main5bca1aa/S9b593c2 unchanged; no main integration ofPoC. BothArc07 composition rows/P01–06open. ParentProjectv3.72/Arc07v3.11/status reconcile this research outcome; production06 remains held for explicit authorized design/implementation, not editor selection. Conditional timing-isolation work needs new Operator authority. Original shared90min budget not extended; actual closure checkpoint and receipt manifest are in CDCartifacts.

@@ -1,12 +1,8 @@
 # Live interface
 
-Status: active —v3.10,2026-11-02. Single approved research07 now precedes06 under the active authorization below. Slice01 accepted e582aed; Slice02 all5SO
-accepted095494e/e9a1fe9. BothArc07rows remainopen. Arc14 is now accepted/closed
-95d5085/all6/all18 after actual corrected Operator witness. Immediate05 is
-continued under unchanged CDC/CC settings. Approved bounded RONcheck completed
-within134seconds and supports the wire decision. Slice05 all8NH accepted9b593c2/1of5 after independent correction01 review. [Integration16](../cdc-directive16.md) is complete/pushed main5bca1aa; the Rustyline check is historical. Operator selected Reedline for all REPL work Nov2; generic editor selection is resolved.06 stream/redraw/shutdown/restoration integration proof remains unverified; no new probe budget/06prompt/implementation/release/endpoint. Prior pre-integration/no-budget cutoffs remainhistory.
+Status: active —v3.11,2026-11-02local/Nov3UTC. Accepted01e582aed/02 095494e/05 9b593c2 and research07 all8RR7f0ab22 (2/5 corrections). BothArc07 composition rows remain open. Arc14 closed95d5085/all6/all18; main5bca1aa integrated/pushed and unchanged. Reedline remains selected. Research supports actual worker/owner separation, live watch/edit/completion and owned snapshots; production06 command/error output-loss policy, coordinated CtrlC shutdown and closedstderr cleanup remain unresolved. Synchronous MIDI-only stdout is owner-sensitive under injected delay; no hardwarejitter claim. Research stopped early under original90minute budget. No further investigation, conditional second slice,06prompt/implementation, merge/push/release or endpoint is authorized.
 
-## Reedline research authorization —2026-11-02
+## Completed Reedline research authorization —2026-11-02
 
 Duncan approved ONE dedicated Reedline integration/PoC research slice, now [Arc07/07](slice07-reedline-integration-research/slice-plan.md), before06. Purpose: runnable actual rack/controller PoC, focused real-PTY/queue/output experiments and an independently checked decision on integration limits and whether a separate timing-isolation proposal is needed. Conditional second slice is NOT authorized. Reedline remains selected; no production06 implementation, merge/push/endpoint or runtime redesign. Main5bca1aa and accepted9b remain protected.
 
@@ -454,3 +450,7 @@ Use Reedline as the baseline while retaining06's strict stream ownership, actual
 ## Version3.10 — single approved research increment,2026-11-02
 
 Duncan approved07 before06, preserving existing IDs and all scope. Research asks integration/output/queue questions using actual controller paths; its runnable isolated PoC/tests and independent findings do not claim production completion or measured hardware jitter. One shared90minute budget includes all planning/execution/review; no reset, extension, second slice or06 implementation. Existing arc ledger denominator remains two composition rows, both open.
+
+## Version3.11 — accepted research07 and held06
+
+All8RR independently done7f0ab22/2of5; [review](slice07-reedline-integration-research/cdc-verification.md), [closeout](slice07-reedline-integration-research/closing-report.md), [retro](slice07-reedline-integration-research/cdc-retrospective.md). Actual negative capabilities remain: CtrlC-only prototype cancel-line did not shutdown before watchdog; closedstderr101 lacked joinedcleanup, with variable postexit termios across runs. UI losses include unknown classes/gap notices; no command/error reply-loss policy is accepted. Current synchronous trace writer remains pressure-sensitive. Reedline remains the selected baseline; any further06 design/implementation or conditional timing inquiry needs actual new authority. Bothcompositionrows and remaining06/03/04 scope preserved; no source/main integration ofPoC.

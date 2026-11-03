@@ -1,0 +1,8 @@
+{
+  "start_utc": "2026-11-03T02:00:48.084733+00:00",
+  "start_monotonic": 4878208.7603835,
+  "deadline_monotonic": 4883608.7603835,
+  "deadline_utc": "2026-11-03T03:30:48.084733+00:00",
+  "budget_seconds": 5400,
+  "scope": "Approved single Reedline integration/PoC research slice; includes setup, source inspection, compile, repairs, experiments and review; no automatic extension, second slice, production integration, push or endpoint."
+}

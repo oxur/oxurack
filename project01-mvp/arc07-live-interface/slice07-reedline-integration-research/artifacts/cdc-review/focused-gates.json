@@ -1,0 +1,97 @@
+[
+  {
+    "name": "fmt",
+    "argv": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "tools/reedline-poc/Cargo.toml",
+      "--check"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:57.733964+00:00",
+    "elapsed_seconds": 0.07306779082864523,
+    "exit": 0
+  },
+  {
+    "name": "test",
+    "argv": [
+      "cargo",
+      "test",
+      "--quiet",
+      "--manifest-path",
+      "tools/reedline-poc/Cargo.toml",
+      "--locked",
+      "--offline"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:57.807222+00:00",
+    "elapsed_seconds": 0.7822592500597239,
+    "exit": 0
+  },
+  {
+    "name": "clippy",
+    "argv": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "tools/reedline-poc/Cargo.toml",
+      "--all-targets",
+      "--locked",
+      "--offline",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:58.589549+00:00",
+    "elapsed_seconds": 0.18910104129463434,
+    "exit": 0
+  },
+  {
+    "name": "build",
+    "argv": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "tools/reedline-poc/Cargo.toml",
+      "--locked",
+      "--offline"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:58.778701+00:00",
+    "elapsed_seconds": 0.14782029204070568,
+    "exit": 0
+  },
+  {
+    "name": "python-syntax",
+    "argv": [
+      "python3",
+      "-c",
+      "import ast,pathlib; ast.parse(pathlib.Path('tools/reedline-poc/pty_probe.py').read_text()); print('syntax OK')"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:58.926558+00:00",
+    "elapsed_seconds": 0.02979400008916855,
+    "exit": 0
+  },
+  {
+    "name": "diff-check",
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "5bca1aa..HEAD"
+    ],
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "source": "b68877d1760a1d0ab62371611190538ba27021da",
+    "started_utc": "2026-11-03T03:01:58.956392+00:00",
+    "elapsed_seconds": 0.017356165684759617,
+    "exit": 0
+  }
+]

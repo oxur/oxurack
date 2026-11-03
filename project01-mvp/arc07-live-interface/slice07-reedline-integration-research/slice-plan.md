@@ -1,8 +1,8 @@
 # Reedline integration research
 
-Status: open, v1.1,2026-11-02. Research delivery, not production Slice06.
+Status: accepted/closed research, v1.2,2026-11-02local/Nov3UTC. All8RR independently accepted7f0ab22,2/5 corrections. Research delivery, not production Slice06.
 
-Current assignment: cc-prompt-iteration01.md, prospective exact Reedline0.52.1 amendment BEFORE I source edits/experiments. Initial0.46 reconnaissance below is retained historical input, not an executed result. Original timer/deadline unchanged.0/5 corrections executed.
+Historical preimplementation assignment: cc-prompt-iteration01.md, prospective exact Reedline0.52.1 amendment BEFORE I source edits/experiments. Initial0.46 reconnaissance below is retained historical input, not an executed result. Original timer/deadline unchanged.0/5 corrections executed.
 
 ## Authority, question and endpoint
 
@@ -138,3 +138,13 @@ The bounded repair will make a required-surface-field tuple explicit, require `I
 ## Correction02 execution — 2026-11-03 (second executed correction, 2/5)
 
 Only `tools/reedline-poc/pty_probe.py` changed. The existing `--surface-checks` mode now requires all eight recorded behavior booleans and the menu marker `INVERSION_PROBABILITY`; the existing `--flood-check` uses its actual play observation, 128-entry audit/count/order oracle, positive progress and MIDI evidence, and common split-stream/cleanup/JSON predicates instead of ordinary watch/partial requirements. Ordinary successful modes require child exit0; expected closed-stdout exit1 remains a separate predicate. Fresh surface and flood captures each exited0 with their mode predicates and aggregate true; metrics were valid 59/59 and20/20 rows. Full captures and sensitivity checks are recorded at `artifacts/reedline-poc-correction02/correction-record.md`. Scoped checks: Python syntax PASS, source diff-check PASS. No runtime/README/Rust edits, no new mode, no critical lifecycle reruns. CDC's b688 closed-stderr after-exit termios equality and CC's prior inequality are retained as distinct observations. All8 RR remain proposed/open.
+
+## Version1.2 — CDC research acceptance and stop
+
+Final7f0ab22 all8RR independently done; [signed verification](cdc-verification.md), [retrospective](cdc-retrospective.md). Source initial269d867/276492e, correction01b68877d and Python-only correction027f0ab22 retained; planning issue0135088/amendment1a5ac5d/corrections4dab92a/6edb7a4 and CCreturns3f7db937/b9a8a938/cae9d700 preserve actual chronology. Iteration01 is preimplementation version amendment, not an executed correction; total2/5. CDC did not repair source. Full original/corrective manifests independently verified0mismatches.
+
+Decision: editor-owned Reedline0.52.1 plus short owned snapshots and nonblocking diagnostics admission is viable under measured conditions. Production06 still must resolve command/error display loss, explicit CtrlC/globalshutdown policy and closedstderr bounded cleanup. Synchronous MIDI-only stdout remains owner-sensitive under injected delay; no hardwarejitter claim or automatic timing-isolation slice. Stop early decision-supported, original5400s includes closure; final checkpoint in CDCartifacts. No further research/prod06/push/endpoint authorized.
+
+Correction02 intake erratum: its sentence tying worker flood to --command-flood-count was inaccurate; actual --flood-check configures the existing worker128getter environment stimulus directly. Actual source, fresh128-entry audit and mode-specific predicate govern, not that intake sentence. Preserve the sentence as history. Independent closedstderr afterexit equality and author mismatch are distinct observations; cause remains unassigned.
+
+CDC owns W through exact closeout then releases all ownership; I stable7f0ab22, rootmain5bca1aa and acceptedS9b593c2 unchanged. BothArc07rows and P01–06 remainopen. No nextslice directory/prompt is issued.

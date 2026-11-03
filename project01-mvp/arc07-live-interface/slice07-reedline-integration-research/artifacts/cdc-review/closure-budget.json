@@ -1,0 +1,10 @@
+{
+  "closure_checkpoint_utc": "2026-11-03T03:09:14.830632+00:00",
+  "monotonic": 4882315.471024791,
+  "elapsed_including_planning_intake_setup_experiments_repairs_review_and_closeout_seconds": 4106.7106412909925,
+  "remaining_seconds": 1293.2893587090075,
+  "deadline_utc": "2026-11-03T03:30:48.084733+00:00",
+  "deadline_monotonic": 4883608.7603835,
+  "budget_seconds": 5400,
+  "status": "Research accepted; all experiments stopped; exact-path closure commit/state check follow under unchanged deadline. No timer reset/extension."
+}

@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current authorized research —2026-11-02
+## Current endpoint —2026-11-02local/Nov3UTC
+
+Projectv3.72/Arc07v3.11: one approved Reedline research07 is accepted/closed7f0ab22/all8RR/2of5 under unchanged90minute timer. No current CC writer; CDC releases W/index after final closure commit. PoC exists only on codex/reedline-integration-poc in I/tools/reedline-poc; main5bca1aa and acceptedS9b remain unchanged/protected. Research acceptance includes explicit negative CtrlC-only/closedstderr cleanup results and unresolved display-loss policy/synchronous stdout sensitivity; it is NOT production06 acceptance. STOP: no further probe, second timing-isolation slice,06prompt/implementation, merge/push/endpoint/release without actual new authority. Reedline selection is settled. Protected originalaudit remains sole untracked/read-only path. Historical authorization/stop records below retain their dates.
+
+## Historical research authorization —2026-11-02
 
 Projectv3.71/Arc07v3.10 authorize ONLY Arc07/07 Reedline integration research before06, one shared5400second timer start4878208.7603835/deadline4883608.7603835; budget.json at /tmp/oxurack-reedline-research-20261102-df0rhu0q. All authoring/intake/setup/compile/repairs/experiments/independent review count. Stop early decision-supported or at cap; no reset/extension. Same Sol6.1/high CDC +fresh Luna6/high CC fork_none, serial ownership in07 plan. Main5b/S9b protected, research source only tools/reedline-poc on dedicated codex branch in reusableI. No production06/conditional second slice/merge/push/endpoint. This authorization supersedes no-new-probe cutoffs below only for07.
 
