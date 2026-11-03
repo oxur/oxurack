@@ -33,3 +33,21 @@ All findings remain CC proposed, not independent verification. Original timer re
 - I source commits: `269d867442702445ff7cce3eba5f344206dc5912` (isolated PoC) and `276492e36b83e0c093ae4bf50586b2d0c9c966f6` (explicit cleanup verdict/README follow-up); branch `codex/reedline-integration-poc`, working tree clean.
 - W planning commit: `c331a863c700ac505366ddb83bf513e3ea7d8e3a`; only the enumerated slice plan, ledger, closeout, and `artifacts/reedline-poc/` evidence were committed. The older Turing-machine deep-dive artifact remains untracked and untouched.
 - Immutable timer check at `2026-11-03T02:48:26Z`: 2542.92 seconds remained until `2026-11-03T03:30:48.084733Z`; no reset or extension. This preserves more than the requested 1200 seconds for independent review.
+
+
+## Correction01 addendum — proposed, pending CDC
+
+Correction01 repairs probe truthfulness and corrects the guarded-run attribution; it does not repair the two observed cleanup capabilities. The fresh scheduled-watch nominal passes with valid JSONL, separate join/linger timing, actual joined-editor marker, and full termios equality after join while the child remained alive. Fresh closed-stderr capture still exits101 before join/final metrics, has unequal termios, and returns nonzero with `cleanup_capability_pass=false`; cause remains unassigned. Fresh Ctrl-C-alone sends no quit, waits at most4s after signal, then watchdog-kills the still-live child (-9), with no join marker or termios equality; it also returns nonzero. Both are captured failures, not accepted regression passes. See the appended execution note, correction record and receipt hashes for exact commands and bytes.
+
+Erratum: the retained `prompt-guard-control` file was guarded (`guard_ms=250` and first80ms terminal bytes zero); its256.587ms prompt observation follows guard release. Available unguarded observations are `surface-final` and `ctrlc-final` (0.012ms/0.011ms) from distinct runs. These values measure harness observation latency only; they are not editor-start-to-paint latency or a paired performance comparison. Historical raw bytes remain unchanged.
+
+The corrected source-scoped gates passed: format,52 isolated tests, Clippy with warnings denied, build, Python syntax, and I diff-check. Capability failures above are independent and remain visible. All8 RR rows remain proposed/open pending CDC review; this addendum does not accept any production06 criterion.
+
+
+## Correction01 stable return — 2026-11-03 03:00:55Z
+
+- I/source commit: `b68877d1760a1d0ab62371611190538ba27021da`, branch `codex/reedline-integration-poc`, clean after commit. Changes are limited to `tools/reedline-poc/`.
+- W/planning work starts from `4dab92adf0095a8174739dc946bbdcabde288842`, branch `planning`; this correction changes only this slice's `slice-plan.md`, `ledger.md`, `closing-report.md`, and `artifacts/reedline-poc-correction01/`. The pre-existing `project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/` remains untouched.
+- Correction01 captured fresh nominal success plus closed-stderr and Ctrl-C-alone capability failures, all in raw receipts with checksums. Exact findings and scoped gates appear in the correction record. Historical records/receipts are not rewritten. All RR-01 through RR-08 remain CC proposed/open for CDC.
+- Timer check: UTC `2026-11-03T03:00:55Z`; monotonic `4881803.164337166`; deadline remains `4883608.7603835` / `03:30:48.084733Z`; about 1805.60 seconds remained. No reset or extension.
+- W commit identifier is the stable planning commit produced for this correction and is reported in the final handback message; source commit above is fixed. Ownership returns to CDC now for independent reproduction/review. No further CC edits or experiments follow.
