@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.11,2026-11-02local/Nov3UTC. Accepted01e582aed/02 095494e/05 9b593c2 and research07 all8RR7f0ab22 (2/5 corrections). BothArc07 composition rows remain open. Arc14 closed95d5085/all6/all18; main5bca1aa integrated/pushed and unchanged. Reedline remains selected. Research supports actual worker/owner separation, live watch/edit/completion and owned snapshots; production06 command/error output-loss policy, coordinated CtrlC shutdown and closedstderr cleanup remain unresolved. Synchronous MIDI-only stdout is owner-sensitive under injected delay; no hardwarejitter claim. Research stopped early under original90minute budget. No further investigation, conditional second slice,06prompt/implementation, merge/push/release or endpoint is authorized.
+Status: active —v3.12,2026-11-02local/Nov3UTC. Accepted01e582aed/02 095494e/05 9b593c2 and research07 all8RR7f0ab22 (2/5 corrections). BothArc07 composition rows remain open. Arc14 closed95d5085/all6/all18; main5bca1aa integrated/pushed and unchanged. Reedline remains selected. Research supports actual worker/owner separation, live watch/edit/completion and owned snapshots; production command/error output-loss policy, coordinated CtrlC shutdown and closedstderr cleanup remain unresolved and are now assigned to Arc15. Synchronous MIDI-only stdout is owner-sensitive under injected delay; no hardwarejitter claim. Research stopped early under original90minute budget. Duncan now prioritizes [Arc15 foundations](../arc15-interactive-runtime-foundations/arc-plan.md) before06; this turn plans that production capability only. No06prompt/implementation, new investigation, CC dispatch, PoC merge, push/release or endpoint is authorized.
 
 ## Completed Reedline research authorization —2026-11-02
 
@@ -14,14 +14,14 @@ A CLI/REPL and controller mapping let a musician load, inspect and change a runn
 
 Dependencies: arc04 navigation, arc05 runtime operations and usable arc06 modules.
 
-## Document-backed slice breakdown
+## Historical migration layout
 
 No historical slice document to move here. Candidate work remains at arc level until selected.
 
 Slice numbering records the historical order within this arc. Foundation precedes
 dependent work; an existing document is not a newly issued assignment.
 
-## Remaining work and boundaries
+## Historical migration boundaries
 
 Outline only: patch load/save CLI and clock selection; REPL parser/commands/completion/watch; nanoKONTROL2 or generic MIDI-CC configuration; tag queries and user configuration where selected. No dedicated legacy slice document exists; plan slices when this arc is near.
 
@@ -91,17 +91,18 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | 1 — slice01-live-controls | Play/pause/reset, scalar live edits, Scope/save | CRC accepted e582aed; five LC rows done |
 | 2 — slice02-session-observation | Interactive lifecycle/topology/current metadata editing, exact tag queries and bounded ordered watch across replacement; actual unload receipt and runtime common-order proof | All5SO accepted095494e/e9a1fe9; prior4e450c0 CRC proof retains original pin/date,2/5 corrections |
 | Interruption — [Arc14](../arc14-turing-machine-alignment/arc-plan.md) | Correct the Turing instrument and resolve all 18 audit findings | Completed/closed95d5085/all18findings/all6arcrows after fresh composition and actual corrected Operator witness; prior source/date retained |
-| 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | Accepted9b593c2/all8NH,1/5 corrections; [CDC verification](slice05-note-history/cdc-verification.md), stopped codec decision2100872; unintegrated |
-| Research before06 — [slice07-reedline-integration-research](slice07-reedline-integration-research/slice-plan.md) | Runnable Reedline/rack PoC and focused real-PTY/backpressure/lifecycle decision evidence | Authorized ONE5400second total research slice Nov2;0/5 corrections. No production06 or conditional timing-isolation slice |
-| 4 — slice06-terminal-completion | Actual Tab completion, line/history editing and watch-safe terminal presentation | Reedline is Operator-selected Nov2; after02/05, before completed REPL claims/arc close. Actual stream/redraw/shutdown/restoration proof is unverified; no new probe budget or implementation authorized |
+| 3 — slice05-note-history | Persistent per-note IDs, CRUD, explicit authorship and retained revisions; legacy/new notes compatibility | Accepted9b593c2/all8NH,1/5 corrections; [CDC verification](slice05-note-history/cdc-verification.md), stopped codec decision2100872; integrated in main5bca1aa |
+| Accepted research — [slice07-reedline-integration-research](slice07-reedline-integration-research/slice-plan.md) | Runnable Reedline/rack PoC and bounded real-PTY/backpressure/lifecycle decision evidence | Accepted7f0ab22/all8RR,2/5 corrections, stopped within original5400s; research branch only, not production acceptance |
+| Priority interruption — [Arc15](../arc15-interactive-runtime-foundations/arc-plan.md) | Production editor/rack/output ownership, typed protected outcomes/admission, trace policy and coordinated lifecycle | Planned v1.0 on actual Duncan foundation priority; seven arc rows open. No slice packet/source work issued on planning-only turn |
+| 4 — slice06-terminal-completion | Full grammar/verb/module/port/parameter/ID Tab candidates, mutation-refreshed owned snapshots, line/history editing and live-watch UX | After accepted Arc15 runtime seams and02/05 APIs; independently validate complete06 UX without duplicating ownership/queues/lifecycle. Reedline selected; implementation unissued |
 | 5 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 6 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
 IDs03/04 are retained; execution order is explicit.01/02/05 are accepted at their
-recorded revisions; Arc14 interruption is complete.06 remains budget-gated.
+recorded revisions; Arc14 interruption is complete and07 research accepted. Arc15 now precedes06; no new library-selection or automatic second probe is required. Any genuinely new investigation needs its own agreed scope/budget.
 Do not create future placeholder directories.
 These increments deliver runnable capabilities, not separate planning/proof-only
-slices. No generic event service or asynchronous output owner is a prerequisite.
+slices. A generic event service/global runtime rewrite remains unselected. The previously blanket “no asynchronous output owner prerequisite” wording is superseded only by Arc15’s explicitly selected typed delivery and bounded trace/output policy; a native MIDI sender ownership transfer is not selected.
 Catalog-specific enums/convenience forms, port labels, CableKind/knob edges and
 exact checkpoints remain Arc13 before those public vocabulary claims. Full GUI/
 TUI remains unselected. Both arc rows remain open until all retained scope composes.
@@ -146,37 +147,38 @@ Directive15 acknowledgment remains pending until the receiving owner records it.
 The current autonomous closeout must first return at its approved endpoint; its
 role/model selection does not extend to Arc14.
 
-### Current workflow and handoff —2026-10-31
+### Historical workflow and handoff —2026-10-31
 
 CDC accepted05 at9b593c2/all8NH/1of5 after clean CC handback and independent review. Same requestedSol/high CDC and Luna/high CC Two-Contributor settings; no current implementer or successor assignment. Prior scoped02/Arc14 endpoint wording immediately above is historical and superseded by actualOct31 continuation, now completed through05. Stop before06 until its separate realPTY budget is agreed. No source/main integration or external action is authorized.
+
+### Current workflow and handoff —2026-11-02local/Nov3UTC
+
+Duncan prioritizes the five foundations. [Arc15](../arc15-interactive-runtime-foundations/arc-plan.md) owns production runtime integration; only its plan/ledger and current reconciliation are authorized this turn. All8RR research remain accepted7f0ab22/2of5,05accepted9b593c2 is on main5bca1aa. No current CC assignment, future slice directory or new experiment. Same CDC Sol6.1/high +CC Luna6/high settings, serial ownership when execution is later assigned. Before06 detail, consume accepted Arc15 editor/output/admission/cleanup seams; retain06 full completion/edit/history/snapshot/live-watch UX and03/04. Failed research capabilities become Arc15 delivery obligations, not a repeated unbudgeted feasibility check or false production acceptance.
 
 ### Practical delivery constraints — retained scope
 
 The usable baseline is the existing Clock/LFO/TM/MIDI session with Scope. Extend
 it through the same rack-live entrypoint. Each remaining slice includes its
 public wiring, executable commands, user documentation and behavior tests; no
-separate infrastructure/readiness/evidence arc is needed to use that increment.
-All current criteria and directive14 decisions remain binding.
+activity-only infrastructure/readiness/evidence arc is needed. Arc15 is instead the explicitly approved production capability interruption, with runnable commands and validation in each increment.
+All retained criteria remain binding; current explicit preference/ownership/sequencing amendments supersede only their named directive14 decisions, whose issued text stays preserved.
 
 | Increment | Practical acceptance task / actual input |
 | --- | --- |
 |02 accepted | Run/edit/watch/save/reload a real session. All5SO accepted095494e/e9a1fe9,2of5 corrections; prior4e450c0 proof retained at source/date. |
 |05 accepted after Arc14 | All8NH accepted9b593c2/1of5. Real session note IDs/authors/revisions, legacy compatibility, typed/owned/lifecycle and fresh save/reload delivered; see child signed close. |
-|06 | Complete/edit commands while playback/watch continue, with MIDI-only stdout and restored terminal on exit. Reuse 02 grammar/session owner and 05 note commands; directive14 D5 determines the terminal feasibility decision before issue. |
+|06 | Complete/edit the full current grammar while playback/watch continue, consuming accepted Arc15 ownership/delivery/cleanup seams and02/05 grammar/metadata. Verify all candidate categories, refresh after mutation/load/removal, bounded history/arrow/backspace and live partial/watch UX. D5’s library preference was superseded by Operator Reedline selection; accepted07 supplies evidence, Arc15 owns remaining production failures. |
 |03 | Map an actual MIDI control to a current parameter and persist/reload its selected configuration. Expanded tag/formatter obligations remain assigned here; do not require a general mapping language, universal controller database or redesign of the musical engines without a named use case/CDC decision. |
 |04 | Demonstrate distinct power and START/STOP/CONTINUE/clock behavior with the actual RT bridge and current MIDI owner. Preserve accepted facade lifecycle semantics; an unavailable endpoint is an explicit witness gap, not permission to invent success or block unrelated software. |
 
-Approved order is 02 → Arc14 → 05 → 06 → 03 → 04 (directive15); Arc14 is a
-separate scheduled interruption, not a new Arc07 child. Final arc composition exercises the
+Was:02→Arc14→05→06→03→04 (directive15). Current priority after accepted07 research is **Arc15→Arc07/06→03→04**. Arc15 and completed Arc14 are separate interruptions, not new Arc07 children. Final arc composition exercises the
 assembled session/controller/transport workflow; reuse suitable fixtures and
 unchanged independent receipts while running required composition checks.
 Existing finite runners, standalone APIs, deterministic replay, typed events,
 Scope boundaries and note cleanup are positive preservation requirements.
-Native output remains opt-in; no asynchronous sender or full TUI becomes an
-implicit prerequisite.
+Native output remains opt-in; rack/Session/native MIDI sender stay with the rack owner. Arc15 may select a narrowly bounded trace/output mechanism, not a full TUI or global realtime runtime.
 
-The note codec and terminal probes have distinct consumers:05 schema compatibility
-and 06 dependency/stream/shutdown design. Before running an investigation, agree
+Completed note codec and terminal research had distinct consumers:05 schema compatibility and terminal design. Current remaining production stream/shutdown/delivery mechanisms belong Arc15; full06 UX consumes its accepted seams. Before running an investigation, agree
 usefulness, applicability, concrete budget and stop/re-entry with Duncan; do not
 interpret the word "probe" as open-ended authority. Keep its result in the existing
 slice/design record and stop when the needed decision is possible. No new probe,
@@ -454,3 +456,7 @@ Duncan approved07 before06, preserving existing IDs and all scope. Research asks
 ## Version3.11 — accepted research07 and held06
 
 All8RR independently done7f0ab22/2of5; [review](slice07-reedline-integration-research/cdc-verification.md), [closeout](slice07-reedline-integration-research/closing-report.md), [retro](slice07-reedline-integration-research/cdc-retrospective.md). Actual negative capabilities remain: CtrlC-only prototype cancel-line did not shutdown before watchdog; closedstderr101 lacked joinedcleanup, with variable postexit termios across runs. UI losses include unknown classes/gap notices; no command/error reply-loss policy is accepted. Current synchronous trace writer remains pressure-sensitive. Reedline remains the selected baseline; any further06 design/implementation or conditional timing inquiry needs actual new authority. Bothcompositionrows and remaining06/03/04 scope preserved; no source/main integration ofPoC.
+
+## Version3.12 — foundation ownership and current reconciliation
+
+2026-11-02local/Nov3UTC: actual Duncan approves prioritizing the five foundations from07 research. Move production terminal/output/admission/trace/lifecycle seams to [Arc15](../arc15-interactive-runtime-foundations/arc-plan.md), planning-only now; retain06 full completion vocabulary/edit/history/refreshed snapshots/live-watch UX and03/04 scope. Was06budget-gated and researchauthorized0/5; now researchaccepted7f0ab22/2of5,05integratedmain5bca1aa, Arc15precedes06. Remove blanket output-owner exclusion only for selected finite Arc15 policy, without moving native MIDI ownership or claiming hardwaretiming. No source/open-set/CC/inquiry authority, no dropped child/arc/project/release criterion; issuedD14/D16/prompts and all dated history remain verbatim.

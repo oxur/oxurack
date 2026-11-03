@@ -180,3 +180,7 @@ All8NH independently done9b593c218f4d03af252ec86216149f365d056e4c,1of5 correctio
 ## Delegated main integration / terminal decision —2026-10-31
 
 Main and origin/main now5bca1aa, independently reviewed integration of accepted9b plus both useful main docs commits. Normalpush succeeded; hosted0workflows/runs/checks/contexts is noCIjob, not CIpass. The approved20minPTY check stopped210.462s after rejecting Rustyline18.0.1's public stdout/devtty modes for the strict stderr contract.06design pending; no implementation/fallback/extension/release/endpoint. BothA07/08rows and P01–06 remainopen; P07/prioracceptances retain originalpins. See [current project decision](project-plan.md) and [Arc07 design return](arc07-live-interface/arc-plan.md).
+
+## Arc15 priority/ownership amendment —2026-11-02local/Nov3UTC
+
+Duncan approves prioritizing the five foundations surfaced by accepted Arc07/07. [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) now owns production terminal/output/admission/trace/lifecycle delivery before Arc07/06→03→04, with seven open composition rows. P-01 still covers the eight inherited capabilities, now composed with this foundation input; P-01–P-06 remainopen, P-07/priorarcacceptance unchanged. Arc07 retains complete06UX/controller/config/transport; Arc08 physical timing/resources/coverage/soak/musical/release and Arc13 catalog/checkpoint obligations are not moved or weakened. Planning only, no CC/source/PoC merge/push/endpoint or new investigation authorized; candidate/accepted/integrated/released states remain distinct.

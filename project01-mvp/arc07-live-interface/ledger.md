@@ -81,3 +81,7 @@ Accepted01/02/05 plusArc14 now included in pushed main5bca1aa, prior source/date
 ## Research07 child reconciliation —2026-11-02local/Nov3UTC
 
 All8RR independently accepted7f0ab22/2of5 as bounded research, [signed review](slice07-reedline-integration-research/cdc-verification.md). BothA07rows stayopen:06 production output policy/cleanup/completion integration,03controller/config,04transport and fresh full composition still required. Research supplies actual ownership/watch/edit/snapshot proof plus measured negative shutdown/output findings; it does not fulfill those production/composition rows. Original90minute budget ended early decision-supported, no secondresearch/06implementation/endpoint/push authority. Main5bca1aa and accepted9b unchanged.
+
+## Foundation priority/ownership amendment —2026-11-02local/Nov3UTC
+
+Duncan prioritizes all five recommendations from accepted07 research. [Arc15](../arc15-interactive-runtime-foundations/arc-plan.md) and its seven open rows own production rendering/rack/output ownership, typed protected outcomes/admission, explicit trace policy and coordinated fault lifecycle. Arc07/06 retains full completion/edit/history/snapshot/live-watch UX using accepted Arc15 seams;03controller/config and04transport unchanged. BothA07rows stayopen; their final workflow consumes Arc15 and retained children. This turn is planning only; no implementation/prompt/new experiment or integration is issued. Existing all8RR7f0ab22/2of5, all8NH9b593c2 and main5bca1aa evidence remain distinct and unchanged.

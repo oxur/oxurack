@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current endpoint —2026-11-02local/Nov3UTC
+## Current foundation planning —2026-11-02local/Nov3UTC
+
+Projectv3.73/Arc07v3.12/Arc15v1.0: Duncan prioritizes five production foundations before Arc07/06→03→04. This turn authorizes PLANNING ONLY: new arc15-interactive-runtime-foundations/arc-plan.md +openledger and project/Arc07/status ownership reconciliation. No slice directories/open sets/prompts, CC dispatch, source edits, PoC merge, push, endpoints or new experiments/investigations. Research07 remains accepted7f0ab22/all8RR/2of5; main5bca1aa/acceptedS9b protected and distinct. Arc15 owns runtime rendering/output/admission/trace/lifecycle seams;06 retains full completion/edit/history/snapshot/live-watch UX. Resolve named decisions before later implementation authority/packets; same selected CDC Sol6.1/high +CC Luna6/high, no redundant model question. CDC owns W/index only through this exact-path planning commit then releases; parent no concurrent mutation. Original audit remains protected soleuntracked/read-only. Older STOP/authority records retain dated scope, superseded only for this planning action.
+
+## Historical research endpoint —2026-11-02local/Nov3UTC
 
 Projectv3.72/Arc07v3.11: one approved Reedline research07 is accepted/closed7f0ab22/all8RR/2of5 under unchanged90minute timer. No current CC writer; CDC releases W/index after final closure commit. PoC exists only on codex/reedline-integration-poc in I/tools/reedline-poc; main5bca1aa and acceptedS9b remain unchanged/protected. Research acceptance includes explicit negative CtrlC-only/closedstderr cleanup results and unresolved display-loss policy/synchronous stdout sensitivity; it is NOT production06 acceptance. STOP: no further probe, second timing-isolation slice,06prompt/implementation, merge/push/endpoint/release without actual new authority. Reedline selection is settled. Protected originalaudit remains sole untracked/read-only path. Historical authorization/stop records below retain their dates.
 
