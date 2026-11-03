@@ -1,0 +1,10 @@
+{
+  "verified_acceptance_commit": "aca3157599dcf1523d98bc8e30e40a374ebec84f",
+  "verified_acceptance_commit_time": "2026-11-02T21:09:34-06:00",
+  "post_acceptance_check_utc": "2026-11-03T03:09:57.018083+00:00",
+  "monotonic": 4882357.643651583,
+  "total_elapsed_through_successful_acceptance_commit_and_clean_state_check_seconds": 4148.883268083446,
+  "remaining_original_budget_seconds": 1251.1167319165543,
+  "deadline_monotonic": 4883608.7603835,
+  "scope": "No further investigation. Research8/8accepted, source7f0ab22/main5b/accepted9bclean; Wsoleprotecteduntracked. This finalbudgetreceipt local commit follows; no ownership retained afterward."
+}
