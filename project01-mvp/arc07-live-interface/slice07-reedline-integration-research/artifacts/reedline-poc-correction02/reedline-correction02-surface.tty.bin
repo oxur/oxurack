@@ -1,0 +1,125 @@
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> play[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                rack-live: playing from sample 0
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> watch on[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                rack-live: observation watch on
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> set tm_main inversion_probability 0.5[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                tm_main.inversion_probability=0.5
+                                                                                seq=34 batch=3 last=true lifetime=1 sample=99 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.5), source: Command })
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> sta[?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> status[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                patch=crates/oxurack/examples/patches/turing-machine-lfo.ron version=1.0 origin=Some(File("crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=341 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=120
+                                                                                  ppqn=4
+                                                                                  pulse_width_ms=1
+                                                                                module=lfo_main kind=lfo
+                                                                                  frequency_hz=0.5
+                                                                                  phase_offset=0
+                                                                                  pulse_width=0.5
+                                                                                  waveform=sine
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+
+[22;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31| get tm_main inv[24;1H[J>INVERSION_PROBABILITY [?25h[0m[?25l[22;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main inversion_probability [?25h[0m[?25l[22;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main inversion_probability [?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                [UI gap: 1 lines dropped]
+                                                                                tm_main.inversion_probability=0.5
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> status[?25h[Jus
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                patch=crates/oxurack/examples/patches/turing-machine-lfo.ron version=1.0 origin=Some(File("crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=604 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=120
+                                                                                  ppqn=4
+                                                                                  pulse_width_ms=1
+                                                                                module=lfo_main kind=lfo
+                                                                                  frequency_hz=0.5
+                                                                                  phase_offset=0
+                                                                                  pulse_width=0.5
+                                                                                  waveform=sine
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get clock_main bpm[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                [UI gap: 2 lines dropped]
+                                                                                clock_main.bpm=120
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main inversion_probability[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                tm_main.inversion_probability=0.5
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get lfo_main frequency_hz[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                lfo_main.frequency_hz=0.5
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main length[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                tm_main.length=8
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get clock_main ppqn[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                clock_main.ppqn=4
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main note_min[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                tm_main.note_min=48
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get tm_main note_max[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                tm_main.note_max=72
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get lfo_main waveform[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                lfo_main.waveform=sine
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get midi_main channel[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                midi_main.channel=0
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get midi_main noise_cc[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                midi_main.noise_cc=-1
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> get lfo_main frequency_hz[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> pause[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                rack-live: paused at sample 1459
+                                                                                seq=35 batch=4 last=true lifetime=1 sample=1459 source=- change=RunningChanged { previous: true, running: false }
+                                                                                seq=36 batch=5 last=true lifetime=1 sample=1459 source=Command change=Reset { source: Command }
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> remove lfo_main[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h                                                                                rack-live: removed lfo_main
+                                                                                seq=37 batch=6 last=false lifetime=1 sample=1459 source=DirectApi change=Core(CableDisconnected { cable: ObservedCable { id: ObservationCableId(2), source: ("lfo_main", "bipolar_out"), target: ("tm_main", "change_modulation"), occurrence: 0, transform: Some(Affine { factor: -0.25, offset: 0.0 }) }, source: DirectApi })
+                                                                                seq=38 batch=6 last=true lifetime=1 sample=1459 source=- change=Core(ModuleRemoved { module: "lfo_main", kind: ModuleKind("lfo") })
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H
+[23;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31| remove lfo[24;1H[JNO RECORDS FOUND[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> quit[?25h[J
+[0m[?25l[24;1H[24;1H[J~/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31> [?25h

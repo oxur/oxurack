@@ -51,3 +51,10 @@ The corrected source-scoped gates passed: format,52 isolated tests, Clippy with 
 - Correction01 captured fresh nominal success plus closed-stderr and Ctrl-C-alone capability failures, all in raw receipts with checksums. Exact findings and scoped gates appear in the correction record. Historical records/receipts are not rewritten. All RR-01 through RR-08 remain CC proposed/open for CDC.
 - Timer check: UTC `2026-11-03T03:00:55Z`; monotonic `4881803.164337166`; deadline remains `4883608.7603835` / `03:30:48.084733Z`; about 1805.60 seconds remained. No reset or extension.
 - W commit identifier is the stable planning commit produced for this correction and is reported in the final handback message; source commit above is fixed. Ownership returns to CDC now for independent reproduction/review. No further CC edits or experiments follow.
+
+
+## Correction02 addendum — proposed, pending CDC
+
+The existing surface mode now gates every named completion/edit/history/lifecycle boolean and the actual completion-menu marker; its fresh capture passed all. The worker-flood mode now has a dedicated audit oracle instead of inheriting intentionally false ordinary watch/partial predicates: fresh capture admitted/audited exactly128 replies in the specified alternating order, advanced samples0→496 and recorded6 MIDI events/18 bytes. Both captures had valid JSONL, split streams, joined cleanup, exit0 and aggregate pass. Small direct predicate checks rejected a false surface field, missing marker, reversed flood order and zero MIDI evidence. Ordinary successful modes require child exit0; the expected closed-stdout error remains code1 under its specific BrokenPipe/cancel/partial/cleanup predicate.
+
+Only the Python PTY harness changed. Syntax and source diff checks passed; prior b688 Rust gates and critical0/1/1 receipts remain at their original pins. CDC's independent closed-stderr capture with post-exit termios equality and CC's earlier differing observation remain distinct runs. All8 RR remain proposed/open pending CDC review; lossy UI output and absence of hardware timing guarantees remain limitations.
