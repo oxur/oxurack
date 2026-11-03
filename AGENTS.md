@@ -1,5 +1,9 @@
 # Planning worktree
 
+## Current D2 decision hold —2026-11-03
+
+Projectv3.75/Arc15v1.2: wholearc execution remainsauthorized, but01raw-editor integration/prompt/CCdispatch are held for actualDuncan architecturechoice. Canonical Arc15plan D2decisionrequest source-cites releasedReedline0.52.1 hardcoded blockingstderr and break-between-paints limitation; recommends supervised editorhelper withboundedIPC/reap/parentterminalrestore, alternatives dependencybackendadaptation or explicitguarantee amendment. No optionapprovedbysilence. Xclean5b/noCC/sourceedit/experiment; sameSol/high CDC+Luna/high CC. CDCreleasesW/index afterexactdecisionpacketcommit; rootpresentstoDuncan. Preserveall7openrows/main5b/S9b/I7f/audit; no fallbackprobe, mainmutation/push/endpoint/Arc07work.
+
 ## Current Arc15 execution —2026-11-03
 
 Actual Duncan “awesome — go ahead and dive in, same Autonomous Mode :-D” authorizes whole Arc15 under Projectv3.74/Arc15v1.1/Arc07v3.13. Allthree usable slices/sevenarcrows, independent reviews/freshcomposition/retrospectives/bubble-up; STOPbeforeArc07/06. Same CDC Sol6.1/high +freshCCLuna6/high fork_none, no fallback/modelquestion; parentcoordinationonly. X=.worktrees/codex-arc15-interactive-runtime-foundations dedicatedbranchfrommain5b; main5b/S9b/I7fprotectedclean. CDCownsW/index duringauthoring/stablereview; CCsoleXwriteronlyduringserialissuedassignment+namedWnotesinterval. ResolveD1/D2before01prompt andD3/D4beforedependentcode; neverrelaxstrictstreams/delivery/restoration orfakeinterruptibility. Closed90minresearchnotreset/newcap. No mainmutation/merge/push/PR/release/endpoint/Arc07implementation/newunbounded inquiry. Protectedoriginalauditsoleuntrackedread-only. Canonicalpreflight inArc15plan governs; prior planning-only cutoffsupersededonlyforthisarc.
