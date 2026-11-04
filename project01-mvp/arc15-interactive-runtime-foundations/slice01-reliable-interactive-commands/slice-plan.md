@@ -370,3 +370,358 @@ acceptance. Current prompt SHA256
 e67b51bdbf42b07ca7938ede8e415f59616b2468e8aba05df350368efc022b58;
 planning issue commit is reported at dispatch. No additional runtime case or product
 edit was used for these final structural checks.
+
+### Correction02 execution intake and source-cited readback — 2026-11-03
+
+Assignment identity and preserved authority: read the complete immutable
+`cc-prompt-iteration02.md` in source chunks 1–120, 121–250, and 251–341;
+verified its SHA256 against the issue (`e67b51bdbf42b07ca7938ede8e415f59616b2468e8aba05df350368efc022b58`), and matched it to this active correction02 contract and issue commit
+`32ed1cc255fa3f4c52b5b0932e3abc1fd1ee0b88`. Read the complete current slice
+plan and ledger, the complete current independent CDC verification, and relevant
+arc/project planning authority and worktree instructions. Revalidated X at
+`9f91203134eaa570761e39ce53c942fc2f19869f`, branch
+`codex/arc15-interactive-runtime-foundations`, clean tracked/index. Revalidated
+W at the issue commit on `planning`; its only status entry is the protected
+untracked original Turing Machine audit directory. All 17 retained artifact
+paths were present and their recorded byte counts and SHA256 values matched;
+read the actual native receipt population and all six IC08 observations,
+including failed permission/runtime attempts, rather than treating the
+inventory or acceptance disposition as execution evidence.
+
+Direct source readback before correction02 edits: read `rack-live.rs` 1–220
+and 180–391, plus README live-rack/runbook sections 204–385. Read the complete
+`supervisor.rs` in bounded successive ranges through line 862, `protocol.rs`
+1–431, relevant `editor.rs` worker/TTY ranges (1–500, 517–814, 863–1148,
+1371 onward), and `control.rs` owner loop, handler, watch, note/label, cleanup
+and test ranges (1–710, 711–765, 1091–2025, 2504 onward, 4300–4512).
+Read `playback.rs` owner/session ranges 1–168 and 444–540. Recovered the
+specific source/API extents noted in the iteration02 manifest, including
+pinned nix `0.30.1` terminal APIs, ctrlc `3.5.1`, and Reedline `0.52.1` paint
+and signal APIs. Current source hashes before edits: control
+`5dff6e5bcf0d23cfd2e925c3a8d8fef2f927cbecdb13e025cc0b043a95333898`, supervisor
+`0ade87d14811274d87e932ff55aea68bf499f11ddfa3dbe8f1f1c99422c342fb`, editor
+`a335a585239eebb6be7d5e1b07e2db0e9e478dac4a6a9b21e6282d459baf728a`, protocol
+`52691ad5ab6e7351defad0d5a90e56d18356161f5a563b3cfa47b374d22782ce`.
+
+Required implementation guidance was reloaded before work: iteration
+preservation/execution and pre-edit intake from project-management guides
+02/03; the implementation-prompt guide's intake, source verification, design,
+and test-oracle rules; work-verification and testing entrypoints; and Rust
+ownership, error, concurrency, CLI output, restoration, and version-pinned API
+guides named in the current manifest. The accepted rows remain IC03, IC06, and
+IC09 at the immutable9f revision. This correction executes F01–F06 only;
+IC08's lifecycle failure remains open and is not accepted here. The first
+required runtime action is the old9f production-loop negative control for
+F01: with a dirty paused session and watch/result ACKs held, an actual framed
+Cancel must produce note-off, reset, and Session.finish MIDI cleanup within
+1250ms, before the prescribed1500ms ACK drain. This initial control must run
+before changing owner ordering, and its actual failure, if any, remains in the
+receipt. Afterward the repair must route urgent cancellation through common
+owner cleanup before UI/watch ACK waits, then preserve cleanup watch pages via
+the child transport. F02–F06 retain the exact input-only TCSANOW/TCIFLUSH/
+TCSANOW/full-state restoration, bounded/fallible output, child-owned failure
+rendering, per-kind queue/write budgets, real handshake/parser predicates and
+failed-paint oracle in the issued prompt. No output flush, inherited file
+flags, new production hook, architecture/library change, or extra scenario is
+authorized. CDC independent acceptance is pending after exact-path return.
+
+#### Correction02 F01 original-ordering negative control — 2026-11-03
+
+Before editing production ordering, added a `#[cfg(test)]` only supervisor
+constructor at X `crates/oxurack/examples/rack_live/supervisor.rs` and a
+real-handler test at `.../control.rs`. The constructor uses two actual
+`UnixStream::pair`s and an owned `sh -c 'read token'` child with piped stdin;
+the peer sends `InitialCredits` as after the production handshake. No terminal
+guard or production hook is involved. The control prepares an active recorded
+MIDI voice through the real rack/session sample path, stops the rack, then uses
+the production `run_supervised` owner on the test thread. Its peer submits real
+requests `watch on` and `set tm_main inversion_probability 0.5`, waits until it
+has received both protected results and an actual WatchPage, withholds their
+ACKs, then writes a framed Cancel and timestamps completion of that frame. The
+observer reads only the shared recording sender and allows1250ms from that
+timestamp; only afterward does it release the held ACKs. The peer ACKs final
+cleanup watch pages and writes the fixed `token` line after Shutdown so the
+owned helper can be reaped normally.
+
+Preserved harness setup attempts, not product findings: first build failed
+because `Oxurack`/Bevy App and `Box<dyn Error>` cannot cross `thread::spawn`;
+the repair leaves rack/session/error on the test thread and puts only the
+shared sender observer and peer IO on threads. First compiled run failed before
+owner startup with `UnknownModule { module: "lfo_main" }` because the fast MIDI
+fixture was passed a Scope selector; corrected this test's setup to
+`build_rack(&fixture, false)`. The next run lacked the peer's initial-credit
+grant and reached the five-second release-channel timeout without submitting
+requests; the test-only constructor was then aligned with production's
+post-handshake InitialCredits. These three failures are harness/setup history,
+not product runtime evidence.
+
+Prescribed original-ordering result: command
+`cargo test -p oxurack --example rack-live supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks -- --nocapture`
+on X baseline `9f91203134eaa570761e39ce53c942fc2f19869f`, with only the test
+seam/test additions (control SHA256
+`634817182c56bf9b9d88d37fabbaff23a13728a7a03bba3d0d373eef9c4689ec`,
+supervisor SHA256
+`097a05f16d110a4348ac48184e6e9ec8ea2320e257da6cba25bf6c542779bbf7`). Cargo
+compiled; one test failed in1.30s at the expected assertion:
+`rack and Session MIDI cleanup did not reach the sender within 1250ms of framed Cancel`.
+The peer's Cancel precondition proves both protected outcomes and a WatchPage
+had actually arrived while ACKs were held. Peer result and `run_supervised`
+result were both successful after ACK release; only the deadline assertion
+failed. Source path at that revision: `run_supervised` lines around480–544
+conditioned `finish_owner` on `!watch_pending`, while `watch_pending` remained
+true after framed Cancel; trace records the repair hypothesis and actual
+post-failure source change separately below. No production owner-ordering
+change preceded this negative control.
+
+#### Correction02 F01 repair and exact retest — 2026-11-03
+
+Changed only after preserving the failing control. `control.rs` now shares
+`finish_owner_core` for rack stop/reset, drained output delivery, playback
+Session finish, and MIDI trace flush. The legacy `finish_owner` calls this core
+and retains its diagnostics/watch flush behavior. In `run_supervised`, any
+stopping condition first sends StopAdmission, then runs the common owner core
+immediately even while a watch page or paint result is unacknowledged. The
+owner next reads final watch pages from the real SessionView cursor and
+publishes them on the child transport, one pending page at a time. This
+preserves final cleanup journal records and removes the supervised
+`io::sink()` watch drain.
+
+Fresh same-test receipt after the repair:
+`cargo test -p oxurack --example rack-live supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks -- --nocapture`
+compiled and passed1/1 in0.06s (68 filtered). The peer had already received
+both protected results and a WatchPage, retained those ACKs, and sent framed
+Cancel. The observer saw the matching NoteOff and two CC123/two CC120 messages
+in the shared RecordingSender within1250ms; only then were ACKs released. The
+peer acknowledged final cleanup pages and sent the fixed child stdin token;
+owner and peer both completed normally and the rack was stopped on return.
+This proves the actual real-handler/owner cleanup boundary in the controlled
+fixture. It does not establish the separate real-terminal recovery case.
+Post-repair files: control SHA256
+`dc2758425b88f13268ad93afe2f4887608bd76b3cead63f910010ace8bef5cae`, supervisor
+SHA256 `097a05f16d110a4348ac48184e6e9ec8ea2320e257da6cba25bf6c542779bbf7`.
+
+#### Correction02 F02 input-only terminal restore and hosted case — 2026-11-03
+
+`TerminalGuard::restore_and_verify` now attempts all four required actions in
+order after actual helper reap: TCSANOW saved state, nix0.30.1 `tcflush(stdin,
+TCIFLUSH)`, TCSANOW saved state again, then full `tcgetattr` equality. Each
+failed stage is retained in the returned error; `restored` is true only when
+the complete sequence succeeds. Drop retries that same best-effort sequence.
+Reap cleanup independently attempts terminal restoration and each owned path
+removal, and combines stage-specific failures instead of skipping path cleanup
+after restore error. Path removal is idempotent only after a complete recorded
+success. No output queue, pipe input, MIDI, TCOFLUSH/TCSAFLUSH, descriptor flags,
+or reader behavior is touched. Pinned nix `0.30.1` source was read at
+`sys/termios.rs` FlushArg 377–384 and `tcflush(AsFd, FlushArg)` 897–902.
+
+Focused production-loop regression after the F02 source edit:
+`cargo test -p oxurack --example rack-live supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks -- --nocapture`
+passed1/1 in0.06s (68 filtered). An intermediate rerun exposed only a test
+peer bug: after its one-shot release sender closed, the peer treated a
+subsequent `TryRecvError::Disconnected` as a fixture failure. The peer now
+treats closed release notification as already released; no product behavior
+was inferred from that failed fixture attempt.
+
+The first actual-host driver attempt is separately retained at
+`artifacts/cc-iteration02/critical-terminal-host.jsonl` (SHA256
+`994afc81b32e2edf2813bdbabc4d71fa411bdce47227954f03dbfbda7c69a485`). It failed
+before help/cancel stimulus: macOS `ps` rejected the unsupported `sid` output
+field, and the readiness suffix matcher did not strip Reedline's ANSI cursor
+sequence. Host14511/rack14512 had SID/PGID/foreground PGID14511 and rack was
+not session leader. Its bounded harness cleanup released the PTY reader and
+used external SIGKILL on rack (status-9); it is a harness failure, not a
+recovery witness. The helper PID was not captured before this early harness
+failure; its post-cleanup helper scan was empty, so no helper reap claim is
+made for that attempt. Shell `ps` probe was restricted separately and is not
+the elevated in-script receipt.
+
+The corrected, single critical foreground run is recorded at
+`artifacts/cc-iteration02/critical-terminal-host-attempt02.jsonl` (SHA256
+`4fbfcc82dce871b5536cb1cdc223ee8fec8d2179808d5e80765dbc1a344a70e4`); driver
+SHA256 `c4392ba068f07617856f3a77636df375ecfd697be341390ba34a316d3c36752d`.
+Its normal example binary was explicitly rebuilt with
+`cargo build --locked -p oxurack --example rack-live` from dirty source based
+on9f and its actual SHA256 is `4535eb3692e58dea5575f639dedb0bc7225c07647e5a444579f4b968eb73eec7`.
+The first build reported two private-helper dead-code warnings; cfg-gating
+those helpers for the existing test/non-Unix frontend removed both without
+suppression. The fresh normal binary build then succeeded (only dependency
+future-incompatibility notice for block0.1.6).
+
+In the corrected actual-host run, host14653 had SID/PGID14653; rack14654 and
+helper14655 had SID/PGID14653; `tcgetpgrp` was14653; rack was not session
+leader. Baseline full termios was captured before rack spawn. With master
+unread, observed TIOCOUTQ was1024 both before and after the hold (reported as
+this host's observed count only). After explicit SIGINT to rack PID only,
+existing cleanup removed/reaped the helper and owned directory. The post-reap
+150ms hook gave a parent-live witness: rack still alive, helper absent,
+directory absent and complete master termios exactly equal. Rack then exited1
+after1681.2ms; final termios remained exactly equal, no external reader
+release/kill was used, and stdout MIDI trace was empty. This is the prescribed
+supported foreground-host result; the self-session-leader failure remains a
+separate explicitly failing OS boundary and was not retried.
+
+Correction02 current source identity at that run: X HEAD9f with the preceding
+F01/F02 dirty edits (not pristine9f); current `control.rs` SHA256
+`11c206f441b668936cf0b3cb53f846fff9238d49e1808e8b3749acb0e4e5af00`,
+`supervisor.rs` SHA256
+`46292b7dd19a7bcf5ba5e02503eb5b37a99e536ed0648db3856c8a4c45a980cf`.
+No unchanged native workspace gate was repeated. IC08 overall remains CDC-open
+until independent disposition; this assignment reports only its supported
+foreground critical result.
+
+#### Correction02 F03 source-guided prior-oracle reconciliation — 2026-11-03
+
+Before changing the existing `bounded_reply_writer_rejects_overflow_without_truncating_success`
+assertion in `control.rs`, re-read its current body. Its boundary-write oracle
+expects exactly `MAX_REPLY_TEXT` bytes after a successful exact-limit write;
+its old overflow oracle also expected those bytes to remain after a following
+write failed. The issued F03 contract now explicitly requires discarding
+partial display bytes and returning a private typed `ReplyTooLarge` marker so
+the controller can replace the result with a small Error. I will retain the
+exact-limit success assertion, retain the explicit overflow failure, and
+change only the post-failure buffer oracle to empty plus typed marker. The
+new real-handler tests separately verify no partial publication and unchanged
+model values/notes; this is an explicit contract refinement, not a weakened
+prior oracle.
+
+#### Correction02 F04–F06 implementation and current verification — 2026-11-03
+
+F04 completed with bounded UTF8-byte error/startup messages, fallible child
+stderr paths, post-child spawn-failure classification into the existing
+supervised failure convention, one absolute three-second startup deadline,
+child Fatal reporting over bounded control IPC, and an owned SIGINT state.
+The final SIGINT path separates stop/interrupted from parent Shutdown: it sets
+stop-admission plus an urgent Cancel without writing/locking a mailbox; the TTY
+leaves `read_line` once, keeps its callback servicing any pending paint/watch
+ACK work, and waits for parent Shutdown without admitting another command.
+Before this repair, a controlled child-SIGINT check observed Cancel then data
+socket EOF before the fixture parent sent Shutdown; `interrupt` had set
+`shutdown=true`. That failure and the fixture's external SIGKILL cleanup are
+retained as a real initial-pass lifecycle defect, not a passing oracle. After
+the repair, the same oracle observes Cancel, confirms no Request for the
+unsubmitted partial `status`, sends parent Shutdown, then observes helper
+exit0 and full termios equality.
+
+F04 compile/history: the first full example run after the initial editor delta
+failed two existing note-handler assertions. Its origin was confirmed in
+source: `boxed()` represented ordinary syntax/domain rejections as
+`io::Error`, while the F03 writer-failure route propagated every `io::Error`.
+Introduced a private displayable `MessageError` for command-message errors,
+preserving actual presentation-writer `io::Error` and F03 typed marker
+propagation; all36 control tests then passed. The initial strict clippy pass
+also found `is_err()` followed by `unwrap_err()` in child Fatal reporting; it
+was repaired as a borrowed `if let Err` branch. Strict clippy then passed.
+Ordinary filesystem/domain command failures remain recoverable where existing
+handlers map them to ReplyStatus::Error/Rejected; fatal propagation is limited
+to frontend/render/transport/owner failure.
+
+F05 implementation uses typed per-class data outbox slots:32 protected FIFO
+frames including a current protected partial, one pending watch, one
+coalescing snapshot, one bounded notice, and at most one immutable current
+non-protected frame (36 total). A started snapshot remains byte-identical
+while a newer snapshot coalesces into its pending slot. `take_events` pumps
+control first and shares one 65536-byte data read+write remainder across both
+data pump calls; write/read slices are clipped before each syscall and
+publication tags are emitted only after complete protected writes. Initial
+test compilation found an unclosed delimiter, then borrow-checking rejected
+inspecting the mutable active slot; both were repaired with the finite
+per-frame writer. A first expanded queue test had a mistaken test assertion
+expecting generation2 to be first despite retaining already-started generation1;
+the repaired exact order is `[1,2]`. Pair tests now pass for 32 FIFO
+protected outcomes, rejected33rd, latest pending snapshot, watch/notice
+slots, a started immutable snapshot plus all remaining slots at envelope36,
+and the production shared-budget method preventing read/second-call progress
+after the first write exhausts the budget. Protocol tests exercise the actual
+validator used by startup for version1 success and version0/2, wrong PID and
+wrong mode rejection; decoder accepts an exact `MAX_DATA_FRAME` payload;
+credit code rejects ACK0/future and retains idempotent old replay.
+
+F06 adds an actual helper failed-paint case using private PTY input and a
+separate stderr pipe. After Ready/Hello, initial credits, rendered readiness,
+and actual Request1, the pipe reader is closed before Protected1. The helper
+reports Cancel and Fatal over IPC, exits1 (not panic101 or signal), sends no
+PaintAck1, writes no stdout, and returns to full termios equality. A child
+SIGINT fixture with partial `status` separately proves urgent Cancel, no
+submission/IPC EOF before the parent Shutdown, graceful helper exit0 and full
+termios equality. README now states the pinned Reedline0.52.1/Rust1.95
+requirement, strict streams, handshake/readiness and32-credit semantics,
+publication/paint/human-read distinctions, bounded failed-session behavior,
+and whole-session Ctrl-C cleanup while preserving existing instrument and
+save/restart examples.
+
+Final normal-binary positive runtime receipt on formatted source: rebuilt
+`cargo build --locked -p oxurack --example rack-live`; binary SHA256
+`3616f124953b7f12cce2dd3b901833a27a21759cf947660358b7ef55bb20cc6b`.
+The import driver invoked the prescribed existing finite functions while
+excluding only the prohibited repeat of the self-session-leader blocked-output
+case. Results: pipe final unterminated `status` and12/12 ordered8192-byte
+requests across the64KiB pump; 64/64 alternating pipe commands; final watch
+mutation delivered before EOF; public set/note/save then fresh-process read;
+TTY getter via existing module/parameter completion; empty Ctrl-D; partial
+Ctrl-C no mutation; parent-live post-reap termios equality with helper absent
+and157.9ms observed parent linger; sample300 watch ParameterChanged plus
+partial `sta` redraw/status0.5 and4 strict nonempty MIDI rows; controlled
+32/33 credit/paint ACK flow; failed-paint/no-ACK exit1; child SIGINT urgent
+Cancel/parent-Shutdown exit0. All passed.
+
+The one final supported foreground-host critical run (separate terminal host,
+unchanged `critical-terminal-host.py`) passed against binary SHA above. Receipt
+`artifacts/cc-iteration02/critical-terminal-host-attempt03.jsonl`, SHA256
+`7a8271b94b926cc543d8b508bff2fbbb34de749c2e79428c0540c8a02d531ad4`;
+host PID/SID/PGID20298, rack20299, helper20300, rack not session leader, actual
+foreground PGID20298. TIOCOUTQ observed1024 before/after only on this host.
+After direct parent SIGINT while unread, parent exited1 in1684.1ms, helper and
+owned directory were absent, full master termios matched exactly, and the
+150ms hook observed the parent alive after reap/restore. No external drain or
+kill. This remains separate from the earlier self-session-leader OS boundary
+failure; no rerun or universal kernel conclusion is claimed.
+
+#### Correction02 final candidate freshness and return identity — 2026-11-03
+
+The strict-clippy repair after attempt03 changed only the frontend error
+branch from `is_err()` plus `unwrap_err()` to a borrowed `if let Err(error)`;
+strict clippy had identified it, and the final default/no-default all-targets,
+doc tests, builds, lints, docs and affected runtime suite were rerun afterward.
+Final X tracked/index scope before commit is exactly seven modified allowed
+paths: `README.md`, `crates/oxurack/examples/rack-live.rs`,
+`crates/oxurack/examples/rack_live/{control.rs,editor.rs,protocol.rs,supervisor.rs,pty_regression.py}`.
+No manifest/lock, library, fixtures or unrelated paths changed. Current source
+diff SHA256 (binary git diff) is
+`03c58e0ae617ca12310127529669566b3c8217d88cdb725661508132c373af6c`; per-file
+SHA256 values are in the final commit/return record. Rustfmt's pre-check did
+report formatting differences; scoped Rust files were formatted, then
+`cargo fmt --all -- --check` and `git diff --check` both passed. The pre-rustfmt
+working-source byte hash was not captured contemporaneously; no pre-format
+identity is inferred. The final current-source hash and final binary hash are
+the ones tied to the affected runtime receipts.
+
+After default/no-default example builds and MIDI example build, rebuilt the
+normal default binary. Its SHA256 is
+`bd809c934d21057c225d0c0921c06ee3da3b99a7cff007be609ab388fdd2f728`. The final
+finite affected runtime receipt is
+`artifacts/cc-iteration02/final-positive-runtime.md`. The final supported
+foreground-host critical rerun was against this same binary and is retained as
+`artifacts/cc-iteration02/critical-terminal-host-attempt04.jsonl`, SHA256
+`bc679b7fe96ddb1263e939554d1ab8ad4ce3f357eaab28b01e4ad8717baa3cf2`. Its
+host21954, rack21955, helper21956 share SID/PGID/foreground21954; rack is not
+session leader. With unread PTY and observed TIOCOUTQ1024 stable on this host,
+parent-only SIGINT led to helper/path absence, exact full termios restoration,
+parent-live post-reap witness, then rack exit1 at1670.8ms. No external read or
+kill. This final successful supported host rerun does not erase the earlier
+session-leader boundary failure and does not imply a universal OS property.
+
+Final gate inventory and exits are in
+`artifacts/cc-iteration02/final-gates.md`. Default and no-default all-targets,
+doc tests, both rack-live builds, Turing MIDI example build, make lint, strict
+workspace clippy, warnings-as-errors rustdoc, format, Python syntax and diff
+checks all passed. The known no-default test `cables.rs:414 unused_mut` and
+upstream `block v0.1.6` future-incompat notice remain visible. Unchanged
+independent core/graph/workspace/native proof was retained at9f as instructed;
+no `make test`, endpoint, or source-expansion gate was run.
+
+No row was accepted by CC. The exact ten-row proposed evidence walk is appended
+to the ledger; current candidate dispositions remain for independent CDC
+review. IC08 retains its original session-leader failure and prior ambiguous
+observations in their original artifacts; this correction's separate-host
+success is a supported recovery result only. The final CC delivery is the
+source commit plus W execution-record commit; CDC acceptance remains pending.
