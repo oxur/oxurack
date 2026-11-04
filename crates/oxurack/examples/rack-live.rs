@@ -1,5 +1,7 @@
 use std::error::Error;
 use std::io::{self, BufWriter, Write};
+#[cfg(unix)]
+use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -12,10 +14,36 @@ use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
 
+#[cfg(unix)]
+#[derive(Debug)]
+struct SupervisedRunFailure(Box<dyn Error>);
+
+#[cfg(unix)]
+impl std::fmt::Display for SupervisedRunFailure {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(formatter)
+    }
+}
+
+#[cfg(unix)]
+impl Error for SupervisedRunFailure {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(self.0.as_ref())
+    }
+}
+
 #[path = "rack_live/control.rs"]
 mod control;
 #[path = "rack_live/input.rs"]
 mod input;
+#[path = "rack_live/protocol.rs"]
+mod protocol;
+#[cfg(unix)]
+#[path = "rack_live/supervisor.rs"]
+mod supervisor;
+#[cfg(unix)]
+#[path = "rack_live/editor.rs"]
+mod editor;
 #[cfg(test)]
 #[path = "turing_machine_midi/oracle.rs"]
 mod oracle;
@@ -38,7 +66,7 @@ struct Cli {
     /// RON patch to load.
     #[arg(
         long,
-        required_unless_present = "list_outputs",
+        required_unless_present_any = ["list_outputs", "editor_worker"],
         conflicts_with = "list_outputs"
     )]
     patch: Option<PathBuf>,
@@ -68,6 +96,12 @@ struct Cli {
         conflicts_with = "list_outputs"
     )]
     scope_capacity: Option<usize>,
+    /// Hidden supervised editor helper mode.
+    #[arg(long, hide = true, requires = "editor_mode", conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity"])]
+    editor_worker: Option<PathBuf>,
+    /// Hidden supervised editor frontend selection.
+    #[arg(long, hide = true, value_enum, requires = "editor_worker")]
+    editor_mode: Option<protocol::FrontendMode>,
 }
 
 fn nonempty(value: &str) -> Result<String, String> {
@@ -145,6 +179,14 @@ impl playback::MidiSender for NativeSender {
 }
 
 fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+    #[cfg(unix)]
+    if let Some(directory) = &cli.editor_worker {
+        return editor::run_worker(directory, cli.editor_mode.ok_or("--editor-mode is required")?);
+    }
+    #[cfg(not(unix))]
+    if cli.editor_worker.is_some() {
+        return Err("the supervised editor helper is available only on Unix".into());
+    }
     if cli.list_outputs {
         return list_outputs();
     }
@@ -169,51 +211,82 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     };
     let stdout = io::stdout();
     let mut trace = BufWriter::new(stdout.lock());
-    let stderr = io::stderr();
-    let mut diagnostics = BufWriter::new(stderr.lock());
-    writeln!(
-        diagnostics,
-        "rack-live: paused at sample 0; enter help for commands"
-    )?;
+    let mut startup_message = "rack-live: paused at sample 0; enter help for commands".to_owned();
     if let Some((_, selected, name)) = &native_sender {
-        writeln!(
-            diagnostics,
-            "rack-live: connected to MIDI output {selected}|{name}"
-        )?;
+        use std::fmt::Write as _;
+        writeln!(startup_message, "rack-live: connected to MIDI output {selected}|{name}")?;
     }
-    diagnostics.flush()?;
-    let reader = input::Reader::spawn(io::stdin());
-
-    let result = if let Some((sender, _, _)) = native_sender {
-        let mut session = playback::Session::new(sender);
-        control::run(
-            &mut rack,
-            patch,
-            Some(&mut session),
-            &mut trace,
-            &mut diagnostics,
-            reader.receiver(),
-            &cancellation,
-        )
-    } else {
-        control::run::<NativeSender, _, _>(
-            &mut rack,
-            patch,
-            None,
-            &mut trace,
-            &mut diagnostics,
-            reader.receiver(),
-            &cancellation,
-        )
-    };
-    let reader_result = reader.shutdown();
-    control::combine_results(result, reader_result)
+    #[cfg(unix)]
+    {
+        let mode = if io::stdin().is_terminal() { protocol::FrontendMode::Tty } else { protocol::FrontendMode::Pipe };
+        let mut supervisor = supervisor::ChildSupervisor::spawn(mode).map_err(io::Error::other)?;
+        let result = if let Some((sender, _, _)) = native_sender {
+            let mut session = playback::Session::new(sender);
+            control::run_supervised(
+                &mut rack,
+                patch,
+                Some(&mut session),
+                &mut trace,
+                &startup_message,
+                &cancellation,
+                &mut supervisor,
+            )
+        } else {
+            control::run_supervised::<NativeSender, _>(
+                &mut rack,
+                patch,
+                None,
+                &mut trace,
+                &startup_message,
+                &cancellation,
+                &mut supervisor,
+            )
+        };
+        result.map_err(|error| Box::new(SupervisedRunFailure(error)) as Box<dyn Error>)
+    }
+    #[cfg(not(unix))]
+    {
+        let stderr = io::stderr();
+        let mut diagnostics = BufWriter::new(stderr.lock());
+        write!(diagnostics, "{startup_message}")?;
+        diagnostics.flush()?;
+        let reader = input::Reader::spawn(io::stdin());
+        let result = if let Some((sender, _, _)) = native_sender {
+            let mut session = playback::Session::new(sender);
+            control::run(
+                &mut rack,
+                patch,
+                Some(&mut session),
+                &mut trace,
+                &mut diagnostics,
+                reader.receiver(),
+                &cancellation,
+            )
+        } else {
+            control::run::<NativeSender, _, _>(
+                &mut rack,
+                patch,
+                None,
+                &mut trace,
+                &mut diagnostics,
+                reader.receiver(),
+                &cancellation,
+            )
+        };
+        let reader_result = reader.shutdown();
+        control::combine_results(result, reader_result)
+    }
 }
 
 fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
+            #[cfg(unix)]
+            if error.downcast_ref::<SupervisedRunFailure>().is_none() {
+                eprintln!("rack-live: {error}");
+            }
+            #[cfg(not(unix))]
             eprintln!("rack-live: {error}");
             ExitCode::FAILURE
         }

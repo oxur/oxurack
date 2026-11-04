@@ -1,33 +1,50 @@
-use std::io::{self, Read};
+#[cfg(any(test, not(unix)))]
+use std::io;
+#[cfg(any(test, not(unix)))]
+use std::io::Read;
+#[cfg(any(test, not(unix)))]
 use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
+#[cfg(any(test, not(unix)))]
 use std::thread::{self, JoinHandle};
+#[cfg(any(test, not(unix)))]
 use std::{error::Error, fmt};
 
 /// Prevent unbounded terminal input from growing the owner's queue payload.
+#[cfg(any(test, not(unix)))]
 const LINE_LIMIT: usize = 8192;
 /// Bounds read-call buffering while keeping normal terminal lines inexpensive.
+#[cfg(any(test, not(unix)))]
 const READ_CHUNK: usize = 512;
 /// Give a completed EOF/error reader time to return before allowing only a
 /// terminal-stdin-blocked reader to detach after owner cleanup.
+#[cfg(any(test, not(unix)))]
 const READER_JOIN_GRACE: std::time::Duration = std::time::Duration::from_millis(20);
 /// Poll the thread completion flag within the short shutdown grace interval.
+#[cfg(any(test, not(unix)))]
 const JOIN_POLL: std::time::Duration = std::time::Duration::from_millis(1);
+#[cfg(any(test, not(unix)))]
 pub(super) const INPUT_CAPACITY: usize = 32;
 
 #[derive(Debug)]
 pub(super) enum Input {
     Line(String),
+    #[cfg(any(test, not(unix)))]
     RejectedLine(&'static str),
+    #[cfg(any(test, not(unix)))]
     Eof,
+    #[cfg(any(test, not(unix)))]
     ReadError(io::Error),
+    #[cfg(any(test, not(unix)))]
     Disconnected,
 }
 
+#[cfg(any(test, not(unix)))]
 pub(super) struct Reader {
     receiver: Receiver<Input>,
     handle: Option<JoinHandle<()>>,
 }
 
+#[cfg(any(test, not(unix)))]
 impl Reader {
     pub(super) fn spawn(reader: impl Read + Send + 'static) -> Self {
         let (sender, receiver) = sync_channel(INPUT_CAPACITY);
@@ -63,16 +80,20 @@ impl Reader {
 }
 
 #[derive(Debug)]
+#[cfg(any(test, not(unix)))]
 struct ReaderPanicked(String);
 
+#[cfg(any(test, not(unix)))]
 impl fmt::Display for ReaderPanicked {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(formatter, "stdin reader worker panicked: {}", self.0)
     }
 }
 
+#[cfg(any(test, not(unix)))]
 impl Error for ReaderPanicked {}
 
+#[cfg(any(test, not(unix)))]
 fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
     if let Some(message) = payload.downcast_ref::<String>() {
         message.clone()
@@ -83,6 +104,7 @@ fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
     }
 }
 
+#[cfg(any(test, not(unix)))]
 fn read_input(mut reader: impl Read, sender: SyncSender<Input>) {
     let mut chunk = [0; READ_CHUNK];
     let mut line = Vec::with_capacity(LINE_LIMIT);
@@ -125,6 +147,7 @@ fn read_input(mut reader: impl Read, sender: SyncSender<Input>) {
     }
 }
 
+#[cfg(any(test, not(unix)))]
 fn deliver_line(
     sender: &SyncSender<Input>,
     bytes: &[u8],
