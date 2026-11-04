@@ -1,10 +1,7 @@
 # Arc15 — composition ledger
 
 Opened2026-11-02local/Nov3UTC; whole Arc15 authorized under approvedA.
-01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5, each with signed
-independent review/retrospective and exact fresh/retained source/date evidence.
-All7 arc composition rows remain open;03/D4 runtime supported/correction03 README-only issued,
-CS01–07 supported/CS08 literal substrate open;2/5 executed,3/5 on execution; fresh independent arc assembly still required. Research7f separate; main5b unchanged. No criterion dropped.
+All3 children independently accepted:01 at48b5655/all10/3of5;02 atae13d66/all8/1of5;03 atbcb56c5/all8/3of5. All26 child rows done; all7 arc composition rows OPEN pending the named fresh review. [Operational assembly](closing-report.md), [review assignment](composition-review-prompt.md), [synthesis](cdc-retrospective.md). Main5b/sourceX/research7f remain distinct; no criterion dropped.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

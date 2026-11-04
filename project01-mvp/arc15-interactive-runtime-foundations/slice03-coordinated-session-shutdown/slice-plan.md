@@ -1,7 +1,8 @@
 # Coordinated session shutdown
 
-Status: OPEN v1.3,2026-11-04 local;CS01–07 supported/CS08 doc substrate open, all7 arc rows open;2/5 executed, correction03 becomes3/5 on execution.
-Current assignment [iteration03](cc-prompt-iteration03.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
+Status: CLOSED v1.4,2026-11-04 local; all8 CS rows accepted at bcb56c5/current-retained source scopes;3/5 corrections executed. All7 arc rows remain open for fresh composition.
+Final issued [iteration03](cc-prompt-iteration03.md), [independent acceptance](cdc-verification.md), [retrospective](cdc-retrospective.md). CC close report retains its actual proposed-return cutoff/authorship.
+
 Immutable issued prompt SHA256 `953648a0228390bbc6a502fcf5d284f173e9ccddd0ceea0374a995263e8e0843`.
 Input accepted02 ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca,01 accepted48b5655.
 No03 implementation/acceptance follows merely from this open set.
@@ -830,3 +831,7 @@ proposal, dated CC closing report and new `artifacts/cc-iteration03/`, plus the
 pre-existing untouched untracked audit. After the W `--only` commit and final
 status check, CC explicitly releases X/W/index ownership to CDC. No runtime
 source, test, manifest, main, endpoint, Arc07/06 or unrelated work changed.
+
+## Version1.4 — independent close and bubble-up,2026-11-04
+
+All8 CS accepted bcb56c5. Current README-only proof and retained9fa runtime/0a native source-date evidence are explicit in signed review. No dropped criterion, no product repair by CDC. The three corrections resolved whole-turn/EOF defects and proof gaps, stop-tail accounting, and literal regular-file stream recipe;3/5, no reset. D4 implementation now supported. This slice completes all26 Arc15 child rows (10IC+8BT+8CS) but does not close any of7 arc rows: CDC assembles operational workflow and a named fresh approved Sol/high context independently gates composition. Retrospective preserves clips/fixture errors/late-edit and receipt limits. Continue only authorized Arc15 composition/retro/bubble-up, STOP before Arc07/06/main actions. Main5b/S9b/I7f/originalaudit protected; no source/PoC integration, push, endpoint or physical timing claim.

@@ -1,0 +1,72 @@
+{
+  "source_head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "binary_sha256": "8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817",
+  "shell_recipe_output": "At the rack-live prompt, paste this save command:\nsave /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ/session.ron\n__REHEARSAL_DIR__/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ\n",
+  "rehearsal_directory": "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ",
+  "save_command_pasted_verbatim": "save /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ/session.ron",
+  "live_display_argv": "target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-midi.ron --trace-capacity 4096 >\"$REHEARSAL_DIR/live-midi.txt\"",
+  "fresh_display_argv": "target/debug/examples/rack-live --patch \"$REHEARSAL_DIR/session.ron\" --trace-capacity 4096 >\"$REHEARSAL_DIR/fresh-midi.txt\"",
+  "actual_live_argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "crates/oxurack/examples/patches/turing-machine-midi.ron",
+    "--trace-capacity",
+    "4096"
+  ],
+  "actual_fresh_argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ/session.ron",
+    "--trace-capacity",
+    "4096"
+  ],
+  "stdout_fd_substrate_live": {
+    "stdin_is_tty": true,
+    "stdout_is_regular": true,
+    "stdout_is_tty": false,
+    "stderr_is_tty": true,
+    "stdout_mode": "0o644"
+  },
+  "stdout_fd_substrate_fresh": {
+    "stdin_is_tty": true,
+    "stdout_is_regular": true,
+    "stdout_is_tty": false,
+    "stderr_is_tty": true,
+    "stdout_mode": "0o644"
+  },
+  "stdin_stderr_were_same_actual_pty": true,
+  "live_pid_exit": [
+    10891,
+    0
+  ],
+  "fresh_pid_exit": [
+    10894,
+    0
+  ],
+  "live_status_samples": [
+    30,
+    51
+  ],
+  "partial_sta_survived_existing_sample300_watch_fixture": true,
+  "saved_patch_exists_bytes": 3797,
+  "live_trace_regular_mode": "0o644",
+  "live_trace_bytes_sha256_rows": [
+    2285,
+    "4ef36516f829498febd51fda0820c4443079ca760ead42171304773f44f195a2",
+    180
+  ],
+  "fresh_trace_regular_mode": "0o644",
+  "fresh_trace_bytes_sha256_rows": [
+    0,
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    0
+  ],
+  "full_termios_baseline_live": "[11010, 3, 19200, 1483, 9600, 9600, [b'\\x04', b'\\xff', b'\\xff', b'\\x7f', b'\\x17', b'\\x15', b'\\x12', b'\\xff', b'\\x03', b'\\x1c', b'\\x1a', b'\\x19', b'\\x11', b'\\x13', b'\\x16', b'\\x0f', b'\\x01', b'\\x00', b'\\x14', b'\\xff']]",
+  "full_termios_after_live": "[11010, 3, 19200, 1483, 9600, 9600, [b'\\x04', b'\\xff', b'\\xff', b'\\x7f', b'\\x17', b'\\x15', b'\\x12', b'\\xff', b'\\x03', b'\\x1c', b'\\x1a', b'\\x19', b'\\x11', b'\\x13', b'\\x16', b'\\x0f', b'\\x01', b'\\x00', b'\\x14', b'\\xff']]",
+  "full_termios_baseline_fresh": "[11010, 3, 19200, 1483, 9600, 9600, [b'\\x04', b'\\xff', b'\\xff', b'\\x7f', b'\\x17', b'\\x15', b'\\x12', b'\\xff', b'\\x03', b'\\x1c', b'\\x1a', b'\\x19', b'\\x11', b'\\x13', b'\\x16', b'\\x0f', b'\\x01', b'\\x00', b'\\x14', b'\\xff']]",
+  "full_termios_after_fresh": "[11010, 3, 19200, 1483, 9600, 9600, [b'\\x04', b'\\xff', b'\\xff', b'\\x7f', b'\\x17', b'\\x15', b'\\x12', b'\\xff', b'\\x03', b'\\x1c', b'\\x1a', b'\\x19', b'\\x11', b'\\x13', b'\\x16', b'\\x0f', b'\\x01', b'\\x00', b'\\x14', b'\\xff']]",
+  "full_termios_restored_after_each_process": true,
+  "fresh_terminal_contains_saved_values": true,
+  "native_output_requested": false,
+  "fixture_note": "Reused the existing positive workflow sample300 debug fixture solely to make the watch redraw while sta is held deterministic; it is not part of the documented command or shell redirection."
+}

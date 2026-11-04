@@ -1,0 +1,40 @@
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 0; enter help for commands
+                                                                                rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> get clock_main bpm[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                clock_main.bpm=1000
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> get tm_main inversion_probability[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                tm_main.inversion_probability=0.5
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> note list[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                note id=1 revision=1 deleted=false author=Some("Duncan") text=Some("foundation witness")
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> status[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                patch=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ/session.ron version=1.1 origin=Some(File("/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.evkD1Bf0vZ/session.ron")) last_save=None sample=0 running=false global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=1000
+                                                                                  ppqn=30
+                                                                                  pulse_width_ms=1
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+                                                                                  write_mode=normal
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> quit[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h                                                                                rack-live: command completed
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h

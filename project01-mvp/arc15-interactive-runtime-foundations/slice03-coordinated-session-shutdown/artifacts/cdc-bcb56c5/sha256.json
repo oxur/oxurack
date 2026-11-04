@@ -1,0 +1,13 @@
+{
+  "README.md": "691226c969f7e74283bce3f9fa93dff359a036b4e97ea0b233080d03aa746a14",
+  "build.log": "353f6036110d443f6fc0c0d380e101018fe4547573dd011efc61944d48ce91ab",
+  "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "lint.log": "fd877ac3c7ed4af70d5af0cdc4ac8af049bc6f86308e9b77a6900ddd165a5928",
+  "literal-fresh-midi.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "literal-fresh-terminal.bin": "57d191242a73b6e63ed2432115875dcff39dfcbe0fcdd4654f59cd172a6854c1",
+  "literal-live-midi.txt": "4ef36516f829498febd51fda0820c4443079ca760ead42171304773f44f195a2",
+  "literal-live-terminal.bin": "840fd03e453e4ec81ef61c5204d1bb4d6e3646bd596063bf29155d48200184db",
+  "literal-regularfile-pty-smoke.py": "b2a4f9591684bfd819a33d0654651dac5cc9e75037bfa260916c891fba3189f1",
+  "literal-smoke-result.json": "873b5bf9dcc4d0da28912e45e178188e10566df51510414bbe6c62002d88f9eb",
+  "literal-smoke.log": "873b5bf9dcc4d0da28912e45e178188e10566df51510414bbe6c62002d88f9eb"
+}
