@@ -1,4 +1,5 @@
 use std::collections::{BTreeSet, VecDeque};
+use std::fmt;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::os::fd::AsFd;
@@ -20,8 +21,8 @@ use reedline::{
 
 use super::protocol::{
     ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
-    MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REPLY_TEXT, PROTOCOL_VERSION, RETAINED_OUTCOMES,
-    encode_frame,
+    MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REASON, MAX_REPLY_TEXT, PROTOCOL_VERSION,
+    RETAINED_OUTCOMES, bounded_format, bounded_text, encode_frame,
 };
 
 const IPC_POLL: Duration = Duration::from_millis(10);
@@ -203,6 +204,7 @@ impl ChildCreditBook {
 #[derive(Default)]
 struct UrgentState {
     stop_admission: AtomicBool,
+    interrupted: AtomicBool,
     shutdown: AtomicBool,
     failure: Mutex<Option<String>>,
     immediate_cancel: Mutex<Option<String>>,
@@ -210,13 +212,23 @@ struct UrgentState {
 }
 
 impl UrgentState {
-    fn fail(&self, message: String) {
+    fn fail(&self, message: fmt::Arguments<'_>) {
         self.stop_admission.store(true, Ordering::Release);
         self.shutdown.store(true, Ordering::Release);
         if let Ok(mut failure) = self.failure.lock()
             && failure.is_none()
         {
-            *failure = Some(message);
+            *failure = Some(bounded_format(message, MAX_REASON));
+        }
+    }
+
+    fn interrupt(&self) {
+        self.stop_admission.store(true, Ordering::Release);
+        self.interrupted.store(true, Ordering::Release);
+        if let Ok(mut cancel) = self.immediate_cancel.lock()
+            && cancel.is_none()
+        {
+            *cancel = Some("frontend_sigint".to_owned());
         }
     }
 
@@ -382,7 +394,7 @@ impl ChildIo {
                     },
                 );
                 if let Err(error) = &result {
-                    worker_urgent.fail(error.to_string());
+                    worker_urgent.fail(format_args!("{error}"));
                 }
                 result
             })?;
@@ -437,6 +449,22 @@ impl ChildIo {
         {
             *cancel = Some(reason);
         }
+    }
+
+    fn report_fatal(&self, reason: fmt::Arguments<'_>) -> io::Result<()> {
+        let reason = bounded_format(reason, MAX_REASON);
+        self.controls
+            .try_send(ControlMessage::Fatal { reason })
+            .map_err(|error| match error {
+                TrySendError::Full(_) => io::Error::new(
+                    io::ErrorKind::WouldBlock,
+                    "child fatal control queue is full",
+                ),
+                TrySendError::Disconnected(_) => io::Error::new(
+                    io::ErrorKind::BrokenPipe,
+                    "child fatal control queue is disconnected",
+                ),
+            })
     }
 
     fn stop_and_join(&mut self) -> io::Result<()> {
@@ -559,7 +587,7 @@ fn io_worker(
                     break;
                 }
                 Err(TrySendError::Disconnected(_)) => {
-                    urgent.fail("frontend stopped receiving parent outcomes".to_owned());
+                    urgent.fail(format_args!("frontend stopped receiving parent outcomes"));
                     shutdown = true;
                     break;
                 }
@@ -570,7 +598,9 @@ fn io_worker(
                 Ok(()) => {}
                 Err(TrySendError::Full(message)) => pending_watch = Some(message),
                 Err(TrySendError::Disconnected(_)) => {
-                    urgent.fail("frontend stopped receiving the pending watch page".to_owned());
+                    urgent.fail(format_args!(
+                        "frontend stopped receiving the pending watch page"
+                    ));
                     shutdown = true;
                 }
             }
@@ -696,7 +726,7 @@ fn io_worker(
                             urgent.shutdown.store(true, Ordering::Release);
                         }
                         ControlMessage::Fatal { reason } => {
-                            urgent.fail(reason);
+                            urgent.fail(format_args!("{reason}"));
                             shutdown = true;
                         }
                         ControlMessage::Hello { .. }
@@ -857,7 +887,7 @@ fn flush_outbox(stream: &mut UnixStream, outbox: &mut VecDeque<PendingFrame>) ->
 }
 
 fn bounded_reason(reason: &str) -> String {
-    reason.chars().take(1024).collect()
+    bounded_text(reason, MAX_REASON)
 }
 
 pub(super) fn run_worker(
@@ -869,12 +899,34 @@ pub(super) fn run_worker(
         return Err("editor worker path is not a directory".into());
     }
     let mut io = ChildIo::connect(directory, mode)?;
+    let interrupt = Arc::clone(&io.urgent);
+    if let Err(error) = ctrlc::try_set_handler(move || interrupt.interrupt()) {
+        io.cancel("frontend_signal_setup_error");
+        let _ = io.report_fatal(format_args!(
+            "could not install frontend SIGINT handler: {error}"
+        ));
+        let worker_result = io.stop_and_join();
+        return match worker_result {
+            Ok(()) => Err(Box::new(error)),
+            Err(worker) => Err(Box::new(io::Error::other(bounded_format(
+                format_args!(
+                    "could not install frontend SIGINT handler: {error}; IPC cleanup failed: {worker}"
+                ),
+                MAX_REASON,
+            )))),
+        };
+    }
     let frontend_result = match mode {
         FrontendMode::Tty => run_tty(&mut io),
         FrontendMode::Pipe => run_pipe(&mut io),
     };
-    if frontend_result.is_err() {
+    if let Err(error) = &frontend_result {
         io.cancel("frontend_error");
+        if io.urgent.failure().is_none()
+            && let Err(report_error) = io.report_fatal(format_args!("{error}"))
+        {
+            let _ = report_error;
+        }
     }
     let worker_result = io.stop_and_join();
     let unresolved = io
@@ -883,20 +935,25 @@ pub(super) fn run_worker(
         .map_or(RETAINED_OUTCOMES, |credits| credits.unresolved());
     let worker_result = match (worker_result, unresolved) {
         (Ok(()), 0) => Ok(()),
-        (Ok(()), count) => Err(io::Error::other(format!(
-            "{count} submitted request IDs had unknown delivery at frontend shutdown"
+        (Ok(()), count) => Err(io::Error::other(bounded_format(
+            format_args!("{count} submitted request IDs had unknown delivery at frontend shutdown"),
+            MAX_REASON,
         ))),
         (Err(error), 0) => Err(error),
-        (Err(error), count) => Err(io::Error::other(format!(
-            "{error}; {count} submitted request IDs had unknown delivery at frontend shutdown"
+        (Err(error), count) => Err(io::Error::other(bounded_format(
+            format_args!(
+                "{error}; {count} submitted request IDs had unknown delivery at frontend shutdown"
+            ),
+            MAX_REASON,
         ))),
     };
     match (frontend_result, worker_result) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(error), Ok(())) => Err(error),
         (Ok(()), Err(error)) => Err(Box::new(error)),
-        (Err(frontend), Err(worker)) => Err(Box::new(io::Error::other(format!(
-            "{frontend}; IPC worker cleanup failed: {worker}"
+        (Err(frontend), Err(worker)) => Err(Box::new(io::Error::other(bounded_format(
+            format_args!("{frontend}; IPC worker cleanup failed: {worker}"),
+            MAX_REASON,
         )))),
     }
 }
@@ -1190,8 +1247,8 @@ impl TtyCallback {
                 )) => *pending = Some(line),
                 Ok(Admission::Stopped(_)) => self
                     .urgent
-                    .fail("editor stopped with an unsubmitted line".to_owned()),
-                Err(error) => self.urgent.fail(error.to_string()),
+                    .fail(format_args!("editor stopped with an unsubmitted line")),
+                Err(error) => self.urgent.fail(format_args!("{error}")),
             }
         }
         if self.urgent.failure().is_some() || self.urgent.shutdown.load(Ordering::Acquire) {
@@ -1218,7 +1275,7 @@ impl TtyCallback {
                 Err(TrySendError::Full(_)) => return,
                 Err(TrySendError::Disconnected(_)) => {
                     self.urgent
-                        .fail("child IPC worker stopped before paint ACK".to_owned());
+                        .fail(format_args!("child IPC worker stopped before paint ACK"));
                     self.failed = true;
                     return;
                 }
@@ -1230,7 +1287,7 @@ impl TtyCallback {
                 Err(TrySendError::Full(_)) => return,
                 Err(TrySendError::Disconnected(_)) => {
                     self.urgent
-                        .fail("child IPC worker stopped before watch ACK".to_owned());
+                        .fail(format_args!("child IPC worker stopped before watch ACK"));
                     self.failed = true;
                     return;
                 }
@@ -1378,7 +1435,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let signal = Arc::clone(&break_signal);
     let credits = Arc::clone(&io.credits);
     let urgent = Arc::clone(&io.urgent);
-    let mut callback = TtyCallback {
+    let callback = Arc::new(Mutex::new(TtyCallback {
         sender,
         requests: io.requests.clone(),
         events: std::mem::replace(&mut io.events, mpsc::sync_channel(IO_QUEUE).1),
@@ -1396,7 +1453,8 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         failed: false,
         completion_state: Arc::clone(&completion_state),
         snapshot_slot: Arc::clone(&io.snapshot),
-    };
+    }));
+    let idle_callback = Arc::clone(&callback);
     let callback_tx = shutdown_tx.clone();
     let mut keybindings = default_emacs_keybindings();
     keybindings.add_binding(
@@ -1424,10 +1482,12 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         .with_external_printer(printer)
         .with_poll_interval(EDITOR_POLL)
         .with_idle_callback(Box::new(move || {
-            callback.idle();
-            if callback.failed {
-                let _ = callback_tx.try_send(());
-                signal.store(true, Ordering::Release);
+            if let Ok(mut callback) = idle_callback.lock() {
+                callback.idle();
+                if callback.failed {
+                    let _ = callback_tx.try_send(());
+                    signal.store(true, Ordering::Release);
+                }
             }
         }));
     let mut editor = editor;
@@ -1445,7 +1505,10 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         if shutdown_rx.try_recv().is_ok() {
             ending = true;
         }
-        if urgent.shutdown.load(Ordering::Acquire) || urgent.failure().is_some() {
+        if urgent.shutdown.load(Ordering::Acquire)
+            || urgent.interrupted.load(Ordering::Acquire)
+            || urgent.failure().is_some()
+        {
             break_signal.store(true, Ordering::Release);
         }
         if break_signal.load(Ordering::Acquire) {
@@ -1496,6 +1559,21 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         let _ = shutdown_rx.try_recv();
+    }
+    while urgent.interrupted.load(Ordering::Acquire)
+        && !urgent.shutdown.load(Ordering::Acquire)
+        && urgent.failure().is_none()
+    {
+        if let Ok(mut callback) = callback.lock() {
+            callback.idle();
+            if callback.failed {
+                return Err("TTY callback failed while awaiting parent shutdown".into());
+            }
+        }
+        thread::sleep(EDITOR_POLL);
+    }
+    if let Some(message) = urgent.failure() {
+        return Err(message.into());
     }
     Ok(())
 }

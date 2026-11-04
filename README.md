@@ -215,6 +215,22 @@ cargo run --locked -p oxurack --example rack-live -- \
   --scope-port tm_main.inversion_probability --scope-capacity 100000
 ```
 
+The Unix editor uses Reedline 0.52.1 and requires Rust 1.95 or newer. Its
+streams are strict: stdout contains only complete sample-indexed MIDI rows;
+prompts, startup notices, command replies, and watch pages belong to the
+frontend's stderr sink. A helper must complete the version, process-ID, and
+mode handshake before the parent admits commands. The frontend becomes ready
+only after it receives the initial 32 credits. While those credits are in use,
+the prompt reports busy and keeps one unsubmitted edited line locally; a
+painted result returns its credit through a separate ACK. A protected/write
+completion means the parent published a complete frame, and a paint ACK means
+the frontend rendered it to its sink. Neither proves that a person read it.
+The bounded IPC and presentation limits fail the session explicitly when a
+reply cannot be represented or delivered; an executed mutation is reported
+as completed with an error when only its presentation fails. Such a failure
+exits unsuccessfully and does not turn forced child recovery into graceful
+quit.
+
 Scope capture is always enabled for a loaded patch. With no `--scope-port`, the
 bounded capture records MIDI events only; specify one or more exact scalar ports
 to also capture their values. `--scope-capacity` works independently. The old
@@ -229,7 +245,8 @@ command does; `scope-save PATH` creates a new CSV without replacing an existing
 file. Configuration saves do not include engine phase. The TTY frontend keeps
 at most 32 unacknowledged command results; while that window is full, Enter
 leaves the edited line in place until a result has been painted and its credit
-returned. Ctrl-C cancels an unsubmitted partial line. Piped commands retain
+returned. Ctrl-C ends the whole session, discards the unsubmitted partial line,
+and performs MIDI, editor, and terminal cleanup. Piped commands retain
 their order through EOF, including a final valid line without a newline.
 Keep terminal output readable while using the TTY interface: replies and watch
 pages are delivered there, and a stalled display can delay their

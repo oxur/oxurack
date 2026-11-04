@@ -11,6 +11,55 @@ pub(super) const MAX_REPLY_TEXT: usize = 16_384;
 pub(super) const MAX_REASON: usize = 1_024;
 pub(super) const RETAINED_OUTCOMES: usize = 32;
 
+const TRUNCATION_MARKER: &str = "…";
+
+struct BoundedFormatter {
+    value: String,
+    limit: usize,
+    truncated: bool,
+}
+
+impl fmt::Write for BoundedFormatter {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        let content_limit = self.limit.saturating_sub(TRUNCATION_MARKER.len());
+        let remaining = content_limit.saturating_sub(self.value.len());
+        if text.len() <= remaining {
+            self.value.push_str(text);
+            return Ok(());
+        }
+        let mut end = remaining.min(text.len());
+        while !text.is_char_boundary(end) {
+            end -= 1;
+        }
+        self.value.push_str(&text[..end]);
+        self.truncated = true;
+        Err(fmt::Error)
+    }
+}
+
+impl BoundedFormatter {
+    fn finish(mut self) -> String {
+        if self.truncated {
+            self.value.push_str(TRUNCATION_MARKER);
+        }
+        self.value
+    }
+}
+
+pub(super) fn bounded_format(arguments: fmt::Arguments<'_>, limit: usize) -> String {
+    let mut formatter = BoundedFormatter {
+        value: String::new(),
+        limit,
+        truncated: false,
+    };
+    let _ = fmt::write(&mut formatter, arguments);
+    formatter.finish()
+}
+
+pub(super) fn bounded_text(text: &str, limit: usize) -> String {
+    bounded_format(format_args!("{text}"), limit)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub(super) struct FrontendRequestId(pub(super) u64);
@@ -370,6 +419,25 @@ mod tests {
         assert!(
             matches!(unsupported, DataMessage::Ready { version, .. } if version != PROTOCOL_VERSION)
         );
+
+        let empty = DataMessage::Notice {
+            text: String::new(),
+        };
+        let base_len = encode_frame(&empty, MAX_DATA_FRAME).unwrap().len() - 4;
+        let exact = DataMessage::Notice {
+            text: "x".repeat(MAX_DATA_FRAME - base_len),
+        };
+        let frame = encode_frame(&exact, MAX_DATA_FRAME).unwrap();
+        assert_eq!(
+            u32::from_be_bytes(frame[..4].try_into().unwrap()) as usize,
+            MAX_DATA_FRAME
+        );
+        assert_eq!(
+            FrameDecoder::new(MAX_DATA_FRAME)
+                .push::<DataMessage>(&frame)
+                .unwrap(),
+            vec![exact]
+        );
     }
 
     #[test]
@@ -408,6 +476,7 @@ mod tests {
         assert!(credits.acknowledge(FrontendRequestId(34)).is_err());
         let never_published = FrontendRequestId(33);
         assert!(credits.acknowledge(never_published).is_err());
+        assert!(credits.acknowledge(FrontendRequestId(0)).is_err());
     }
 
     #[test]

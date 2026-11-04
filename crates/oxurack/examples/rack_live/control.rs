@@ -20,7 +20,8 @@ use super::protocol::RETAINED_OUTCOMES;
 use super::protocol::ReplyStatus;
 #[cfg(any(unix, test))]
 use super::protocol::{
-    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REPLY_TEXT, OutcomeCredits,
+    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REASON, MAX_REPLY_TEXT,
+    OutcomeCredits, bounded_format, bounded_text,
 };
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent};
@@ -112,6 +113,40 @@ struct BoundedReply {
     bytes: Vec<u8>,
 }
 
+pub(super) fn bounded_startup_message(output: Option<(usize, &str)>) -> String {
+    match output {
+        Some((index, name)) => bounded_format(
+            format_args!(
+                "rack-live: paused at sample 0; enter help for commands\nrack-live: connected to MIDI output {index}|{name}"
+            ),
+            MAX_REPLY_TEXT,
+        ),
+        None => bounded_text(
+            "rack-live: paused at sample 0; enter help for commands",
+            MAX_REPLY_TEXT,
+        ),
+    }
+}
+
+#[derive(Debug)]
+struct ReplyTooLarge;
+
+impl fmt::Display for ReplyTooLarge {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("command reply exceeds the 16384-byte presentation limit")
+    }
+}
+
+impl Error for ReplyTooLarge {}
+
+fn is_reply_too_large(error: &(dyn Error + 'static)) -> bool {
+    error.downcast_ref::<ReplyTooLarge>().is_some()
+        || error
+            .downcast_ref::<io::Error>()
+            .and_then(io::Error::get_ref)
+            .is_some_and(|source| source.downcast_ref::<ReplyTooLarge>().is_some())
+}
+
 #[cfg(any(unix, test))]
 impl BoundedReply {
     fn new() -> Self {
@@ -129,10 +164,8 @@ impl BoundedReply {
 impl Write for BoundedReply {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         if self.bytes.len().saturating_add(bytes.len()) > MAX_REPLY_TEXT {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "command reply exceeds 16384 bytes",
-            ));
+            self.bytes.clear();
+            return Err(io::Error::new(io::ErrorKind::InvalidData, ReplyTooLarge));
         }
         self.bytes.extend_from_slice(bytes);
         Ok(bytes.len())
@@ -168,6 +201,7 @@ where
     let mut failure = LiveFailure::default();
     let mut stopping = false;
     let mut child_already_exited = false;
+    let mut child_reported_fatal = false;
     let mut owner_cleaned = false;
     let mut stop_admission_sent = false;
     let mut ack_drain_deadline = None;
@@ -182,7 +216,7 @@ where
         == Some("300");
     let mut completion_generation = 1u64;
     if let Err(error) = supervisor.send_data(&DataMessage::Notice {
-        text: startup_message.chars().take(MAX_REPLY_TEXT).collect(),
+        text: bounded_text(startup_message, MAX_REPLY_TEXT),
     }) {
         failure.push("startup notice", boxed(error.to_string()));
         stopping = true;
@@ -294,6 +328,7 @@ where
                 ParentEvent::Shutdown => stopping = true,
                 ParentEvent::Fatal(reason) => {
                     failure.push("editor frontend", boxed(reason));
+                    child_reported_fatal = true;
                     stopping = true;
                 }
                 ParentEvent::Request { id, line } => {
@@ -359,14 +394,31 @@ where
                                     exit,
                                 )
                             }
-                            Err(error) => {
-                                failure.push("owner command", boxed(error.to_string()));
+                            Err(error) if is_reply_too_large(error.as_ref()) => {
+                                let message = ReplyTooLarge.to_string();
+                                failure.push("command presentation", boxed(message.clone()));
                                 (
                                     DataMessage::Protected {
                                         id,
                                         status: ReplyStatus::Error,
                                         disposition: ExecutionDisposition::Completed,
-                                        text: format!("rack-live: command failed: {error}"),
+                                        text: format!("rack-live: {message}; session stopped"),
+                                    },
+                                    true,
+                                )
+                            }
+                            Err(error) => {
+                                let text = bounded_format(
+                                    format_args!("rack-live: command failed: {error}"),
+                                    MAX_REPLY_TEXT,
+                                );
+                                failure.push("owner command", error);
+                                (
+                                    DataMessage::Protected {
+                                        id,
+                                        status: ReplyStatus::Error,
+                                        disposition: ExecutionDisposition::Completed,
+                                        text,
                                     },
                                     true,
                                 )
@@ -483,7 +535,11 @@ where
         if stopping && ack_drain_deadline.is_none() && (credits.len() > 0 || watch_pending) {
             ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN);
         }
-        if stopping && !owner_cleaned && !watch_pending {
+        if stopping && !owner_cleaned {
+            finish_owner_core(rack, &mut session, trace, &mut failure);
+            owner_cleaned = true;
+        }
+        if stopping && owner_cleaned && !watch_pending {
             match take_watch_page(rack, &mut view) {
                 Ok(Some(page)) => {
                     let message = DataMessage::WatchPage {
@@ -502,28 +558,9 @@ where
                         }
                     }
                 }
-                Ok(None) => {
-                    finish_owner(
-                        rack,
-                        &mut session,
-                        trace,
-                        &mut io::sink(),
-                        &mut view,
-                        &mut failure,
-                    );
-                    owner_cleaned = true;
-                }
+                Ok(None) => {}
                 Err(error) => {
                     failure.push("final watch page", error);
-                    finish_owner(
-                        rack,
-                        &mut session,
-                        trace,
-                        &mut io::sink(),
-                        &mut view,
-                        &mut failure,
-                    );
-                    owner_cleaned = true;
                 }
             }
         }
@@ -551,14 +588,19 @@ where
     }
 
     if !owner_cleaned {
-        finish_owner(
-            rack,
-            &mut session,
-            trace,
-            &mut io::sink(),
-            &mut view,
-            &mut failure,
-        );
+        finish_owner_core(rack, &mut session, trace, &mut failure);
+    }
+
+    if !failure.is_empty() && !child_reported_fatal && !child_already_exited && !forced_recovery {
+        let reason = bounded_format(format_args!("{failure}"), MAX_REASON);
+        if let Err(error) =
+            supervisor.send_control(super::protocol::ControlMessage::Fatal { reason })
+        {
+            failure.push(
+                "editor failure report",
+                boxed(bounded_format(format_args!("{error}"), MAX_REASON)),
+            );
+        }
     }
 
     if forced_recovery {
@@ -708,6 +750,7 @@ fn fit_snapshot_budget(mut message: DataMessage) -> DataMessage {
     message
 }
 
+#[cfg(any(test, not(unix)))]
 fn finish_owner<S, W, E>(
     rack: &mut Oxurack,
     session: &mut Option<&mut playback::Session<S>>,
@@ -720,25 +763,16 @@ fn finish_owner<S, W, E>(
     W: Write,
     E: Write,
 {
-    rack.stop();
-    if let Err(error) = rack.reset() {
-        failure.push("shutdown reset", boxed(error.to_string()));
-    }
-    if let Err(error) = deliver_drained(rack, session, trace) {
-        failure.push("shutdown MIDI delivery", error);
-    }
-    if let Some(session) = session {
-        for error in session.finish().to_vec() {
-            failure.push("MIDI session finish", boxed(error.clone()));
-            if let Err(diagnostic_error) = writeln!(
-                diagnostics,
-                "rack-live: MIDI shutdown cleanup failed: {error}"
-            ) {
-                failure.push(
-                    "MIDI cleanup diagnostic write",
-                    boxed(diagnostic_error.to_string()),
-                );
-            }
+    let cleanup_errors = finish_owner_core(rack, session, trace, failure);
+    for error in cleanup_errors {
+        if let Err(diagnostic_error) = writeln!(
+            diagnostics,
+            "rack-live: MIDI shutdown cleanup failed: {error}"
+        ) {
+            failure.push(
+                "MIDI cleanup diagnostic write",
+                boxed(diagnostic_error.to_string()),
+            );
         }
     }
     for _ in 0..32 {
@@ -747,12 +781,39 @@ fn finish_owner<S, W, E>(
             break;
         }
     }
-    if let Err(error) = trace.flush() {
-        failure.push("MIDI trace flush", boxed(error.to_string()));
-    }
     if let Err(error) = diagnostics.flush() {
         failure.push("diagnostic flush", boxed(error.to_string()));
     }
+}
+
+fn finish_owner_core<S, W>(
+    rack: &mut Oxurack,
+    session: &mut Option<&mut playback::Session<S>>,
+    trace: &mut W,
+    failure: &mut LiveFailure,
+) -> Vec<String>
+where
+    S: playback::MidiSender,
+    W: Write,
+{
+    rack.stop();
+    if let Err(error) = rack.reset() {
+        failure.push("shutdown reset", boxed(error.to_string()));
+    }
+    if let Err(error) = deliver_drained(rack, session, trace) {
+        failure.push("shutdown MIDI delivery", error);
+    }
+    let mut cleanup_errors = Vec::new();
+    if let Some(session) = session {
+        for error in session.finish().to_vec() {
+            failure.push("MIDI session finish", boxed(error.clone()));
+            cleanup_errors.push(error);
+        }
+    }
+    if let Err(error) = trace.flush() {
+        failure.push("MIDI trace flush", boxed(error.to_string()));
+    }
+    cleanup_errors
 }
 
 #[derive(Default, Debug)]
@@ -1545,20 +1606,24 @@ where
                 writeln!(diagnostics, "rack-live: {message}")?
             }
         },
-        "note" => match handle_note(rack, rest) {
-            Ok(reply) => {
+        "note" => match handle_note(rack, rest, diagnostics) {
+            Ok(()) => {
                 view.refresh(rack, None);
-                writeln!(diagnostics, "{reply}")?
+            }
+            Err(error) if is_reply_too_large(error.as_ref()) || error.is::<io::Error>() => {
+                return Err(error);
             }
             Err(error) => {
                 status = ReplyStatus::Rejected;
                 writeln!(diagnostics, "rack-live: note failed: {error}")?
             }
         },
-        "label" => match handle_label(rack, rest) {
-            Ok(reply) => {
+        "label" => match handle_label(rack, rest, diagnostics) {
+            Ok(()) => {
                 view.refresh(rack, None);
-                writeln!(diagnostics, "{reply}")?
+            }
+            Err(error) if is_reply_too_large(error.as_ref()) || error.is::<io::Error>() => {
+                return Err(error);
             }
             Err(error) => {
                 status = ReplyStatus::Rejected;
@@ -1623,6 +1688,7 @@ where
     }
 }
 
+#[cfg(any(test, not(unix)))]
 fn flush_watch<E: Write>(
     rack: &Oxurack,
     watch: &mut SessionView,
@@ -1641,6 +1707,24 @@ pub(super) struct WatchPage {
     pub(super) omitted: Option<(u64, u64)>,
     pub(super) text: String,
 }
+
+#[derive(Debug)]
+struct WatchPageTooLarge {
+    from: u64,
+    through: u64,
+}
+
+impl fmt::Display for WatchPageTooLarge {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "watch page [{},{}) exceeds the 16384-byte presentation limit; use watch off, reduce oversized metadata, then inspect current state or start a new watch",
+            self.from, self.through
+        )
+    }
+}
+
+impl Error for WatchPageTooLarge {}
 
 pub(super) fn take_watch_page(
     rack: &Oxurack,
@@ -1673,41 +1757,41 @@ pub(super) fn take_watch_page(
         .records
         .last()
         .map_or(from, |record| record.sequence.get().saturating_add(1));
-    let mut text = String::new();
-    if let Some((gap_from, gap_to)) = omitted {
-        use std::fmt::Write as _;
-        writeln!(
-            &mut text,
-            "watch gap=[{gap_from},{gap_to}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now"
-        )?;
-    }
-    for record in page.records {
-        use std::fmt::Write as _;
-        let source = observation_source(&record.change);
-        writeln!(
-            &mut text,
-            "seq={} batch={} last={} lifetime={} sample={} source={} change={:?}",
-            record.sequence.get(),
-            record.batch.get(),
-            record.last_in_batch,
-            record.lifetime.get(),
-            record.sample,
-            source,
-            record.change
-        )?;
-    }
-    if text.len() > MAX_REPLY_TEXT {
-        let mut boundary = MAX_REPLY_TEXT;
-        while !text.is_char_boundary(boundary) {
-            boundary -= 1;
+    let mut text = BoundedReply::new();
+    let rendered = (|| -> io::Result<()> {
+        if let Some((gap_from, gap_to)) = omitted {
+            writeln!(
+                text,
+                "watch gap=[{gap_from},{gap_to}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now"
+            )?;
         }
-        text.truncate(boundary);
+        for record in page.records {
+            let source = observation_source(&record.change);
+            writeln!(
+                text,
+                "seq={} batch={} last={} lifetime={} sample={} source={} change={:?}",
+                record.sequence.get(),
+                record.batch.get(),
+                record.last_in_batch,
+                record.lifetime.get(),
+                record.sample,
+                source,
+                record.change
+            )?;
+        }
+        Ok(())
+    })();
+    if let Err(error) = rendered {
+        if is_reply_too_large(&error) {
+            return Err(Box::new(WatchPageTooLarge { from, through }));
+        }
+        return Err(Box::new(error));
     }
     Ok(Some(WatchPage {
         from,
         through,
         omitted,
-        text,
+        text: text.into_text(),
     }))
 }
 
@@ -1842,23 +1926,25 @@ fn parse_unpatch(raw: &str) -> Result<(CableRoute<'_>, usize), &'static str> {
     Ok((((parts[0], parts[1]), (parts[2], parts[3])), occurrence))
 }
 
-fn handle_note(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> {
+fn handle_note<W: Write>(
+    rack: &mut Oxurack,
+    raw: &str,
+    output: &mut W,
+) -> Result<(), Box<dyn Error>> {
     let (operation, tail) = word(raw).ok_or("usage: note list|add|edit|delete|history")?;
     match operation {
         "list" if tail.is_empty() => {
             let notes = rack.notes()?;
             if notes.is_empty() {
-                return Ok("rack-live: no notes".to_owned());
+                writeln!(output, "rack-live: no notes")?;
+                return Ok(());
             }
-            Ok(notes
-                .iter()
-                .filter_map(|note| {
-                    note.revisions
-                        .last()
-                        .map(|revision| format_note_row(note.id.get(), revision))
-                })
-                .collect::<Vec<_>>()
-                .join("\n"))
+            for note in &notes {
+                if let Some(revision) = note.revisions.last() {
+                    write_note_row(output, note.id.get(), revision)?;
+                }
+            }
+            Ok(())
         }
         "history" => {
             let (id, extra) = note_id_tail(tail)?;
@@ -1866,28 +1952,30 @@ fn handle_note(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> 
                 return Err(boxed("usage: note history ID"));
             }
             let history = rack.note_history(id)?;
-            Ok(history
-                .iter()
-                .map(|revision| format_note_row(id.get(), revision))
-                .collect::<Vec<_>>()
-                .join("\n"))
+            for revision in &history {
+                write_note_row(output, id.get(), revision)?;
+            }
+            Ok(())
         }
         "add" => {
             let (text, author) = ron::from_str::<(String, Option<String>)>(tail)?;
             rack.execute_command(&CoreCommand::AddNote { text, author })?;
-            Ok("rack-live: note added; use note list for ID".to_owned())
+            writeln!(output, "rack-live: note added; use note list for ID")?;
+            Ok(())
         }
         "edit" => {
             let (id, value) = note_id_tail(tail)?;
             let (text, author) = ron::from_str::<(String, Option<String>)>(value)?;
             rack.execute_command(&CoreCommand::EditNote { id, text, author })?;
-            Ok(format!("rack-live: note edited id={}", id.get()))
+            writeln!(output, "rack-live: note edited id={}", id.get())?;
+            Ok(())
         }
         "delete" => {
             let (id, value) = note_id_tail(tail)?;
             let author = ron::from_str::<Option<String>>(value)?;
             rack.execute_command(&CoreCommand::DeleteNote { id, author })?;
-            Ok(format!("rack-live: note deleted id={}", id.get()))
+            writeln!(output, "rack-live: note deleted id={}", id.get())?;
+            Ok(())
         }
         _ => Err(boxed(
             "usage: note list | note add (TEXT, AUTHOR) | note edit ID (TEXT, AUTHOR) | note delete ID AUTHOR | note history ID",
@@ -1909,8 +1997,13 @@ fn note_id_tail(raw: &str) -> Result<(oxurack::NoteId, &str), Box<dyn Error>> {
     Ok((oxurack::NoteId(id), tail))
 }
 
-fn format_note_row(id: u64, revision: &oxurack::NoteRevision) -> String {
-    format!(
+fn write_note_row<W: Write>(
+    output: &mut W,
+    id: u64,
+    revision: &oxurack::NoteRevision,
+) -> io::Result<()> {
+    writeln!(
+        output,
         "note id={id} revision={} deleted={} author={:?} text={:?}",
         revision.revision,
         revision.text.is_none(),
@@ -1919,7 +2012,11 @@ fn format_note_row(id: u64, revision: &oxurack::NoteRevision) -> String {
     )
 }
 
-fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>> {
+fn handle_label<W: Write>(
+    rack: &mut Oxurack,
+    raw: &str,
+    output: &mut W,
+) -> Result<(), Box<dyn Error>> {
     let (operation, mut tail) =
         word(raw).ok_or("usage: label get|set|clear TARGET FIELD [VALUE]")?;
     let (target_kind, next) = word(tail).ok_or("label target is required")?;
@@ -1964,7 +2061,10 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
         }
     };
     match operation {
-        "get" if value_tail.is_empty() => Ok(format!("{:?}", rack.label(&target, kind)?)),
+        "get" if value_tail.is_empty() => {
+            writeln!(output, "{:?}", rack.label(&target, kind)?)?;
+            Ok(())
+        }
         "clear" if value_tail.is_empty() => {
             let value = match kind {
                 oxurack::LabelKind::Tags => oxurack::LabelValue::Tags(Default::default()),
@@ -1976,7 +2076,8 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
                 kind,
                 value,
             })?;
-            Ok("rack-live: label cleared".to_owned())
+            writeln!(output, "rack-live: label cleared")?;
+            Ok(())
         }
         "set" if !value_tail.is_empty() => {
             let value = match kind {
@@ -2000,7 +2101,8 @@ fn handle_label(rack: &mut Oxurack, raw: &str) -> Result<String, Box<dyn Error>>
                 kind,
                 value,
             })?;
-            Ok("rack-live: label updated".to_owned())
+            writeln!(output, "rack-live: label updated")?;
+            Ok(())
         }
         _ => Err(boxed("usage: label get|set|clear TARGET FIELD [RON_VALUE]")),
     }
@@ -2154,13 +2256,25 @@ fn save_scope(rack: &Oxurack, path: &Path) -> io::Result<()> {
     file.flush()
 }
 
+#[derive(Debug)]
+struct MessageError(String);
+
+impl fmt::Display for MessageError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl Error for MessageError {}
+
 fn boxed(message: impl Into<String>) -> Box<dyn Error> {
-    Box::new(io::Error::other(message.into()))
+    Box::new(MessageError(message.into()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Read;
     use std::sync::atomic::AtomicU64;
     use std::sync::{Arc, Condvar, Mutex, mpsc};
     use std::thread;
@@ -2200,6 +2314,304 @@ mod tests {
                 .unwrap();
         }
         rack
+    }
+
+    fn bounded_command(
+        rack: &mut Oxurack,
+        patch: &Path,
+        line: &str,
+        view: &mut SessionView,
+    ) -> (Result<CommandResult, Box<dyn Error>>, BoundedReply) {
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut trace = Vec::new();
+        let mut reply = BoundedReply::new();
+        let result = handle_input_with_watch_typed(
+            rack,
+            patch,
+            Input::Line(line.to_owned()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            view,
+        );
+        (result, reply)
+    }
+
+    #[cfg(unix)]
+    fn read_test_frames<T: for<'de> serde::Deserialize<'de>>(
+        stream: &mut std::os::unix::net::UnixStream,
+        decoder: &mut super::super::protocol::FrameDecoder,
+    ) -> io::Result<Vec<T>> {
+        let mut frames = Vec::new();
+        let mut buffer = [0u8; 8192];
+        loop {
+            match stream.read(&mut buffer) {
+                Ok(0) => return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "peer closed")),
+                Ok(count) => frames.extend(
+                    decoder
+                        .push(&buffer[..count])
+                        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?,
+                ),
+                Err(error)
+                    if matches!(
+                        error.kind(),
+                        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                    ) =>
+                {
+                    break;
+                }
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(frames)
+    }
+
+    #[cfg(unix)]
+    fn write_test_frame<T: serde::Serialize>(
+        stream: &mut std::os::unix::net::UnixStream,
+        message: &T,
+        maximum: usize,
+    ) -> io::Result<()> {
+        let frame = super::super::protocol::encode_frame(message, maximum)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        stream.write_all(&frame)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks() {
+        use super::super::protocol::{
+            ControlMessage, DataMessage, MAX_CONTROL_FRAME, MAX_DATA_FRAME,
+        };
+
+        let fixture = fast_midi_fixture();
+        let mut rack = build_rack(&fixture, false);
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let mut session = playback::Session::new(RecordingSender {
+            sent: Arc::clone(&sent),
+        });
+        let mut session_ref = Some(&mut session);
+        let mut trace = Vec::new();
+        rack.start();
+        for _ in 0..252 {
+            tick_once(&mut rack, &mut session_ref, &mut trace).unwrap();
+            if sent
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|message| message[0] & 0xf0 == 0x90)
+            {
+                break;
+            }
+        }
+        rack.stop();
+        drop(session_ref);
+        let before_cancel = sent.lock().unwrap().clone();
+        let (note_status, note) = before_cancel
+            .iter()
+            .rev()
+            .find(|message| message[0] & 0xf0 == 0x90)
+            .map(|message| (message[0] & 0xf0, message[1]))
+            .expect("fast MIDI fixture should leave one note active in the Session");
+        assert_eq!(note_status, 0x90);
+        assert!(
+            !before_cancel
+                .iter()
+                .rev()
+                .take_while(|message| message[1] == note)
+                .any(|message| message[0] & 0xf0 == 0x80)
+        );
+
+        let (mut supervisor, mut peer_data, mut peer_control, mut child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        peer_data
+            .set_read_timeout(Some(Duration::from_millis(2)))
+            .unwrap();
+        peer_control
+            .set_read_timeout(Some(Duration::from_millis(2)))
+            .unwrap();
+        let (cancel_tx, cancel_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        let peer = thread::spawn(move || {
+            let mut data_decoder = super::super::protocol::FrameDecoder::new(MAX_DATA_FRAME);
+            let mut control_decoder = super::super::protocol::FrameDecoder::new(MAX_CONTROL_FRAME);
+            let mut held_paints = Vec::new();
+            let mut held_watches = 0usize;
+            let mut requests_sent = false;
+            let mut cancel_sent = false;
+            let mut released = false;
+            let mut deadline = Instant::now() + Duration::from_secs(8);
+            loop {
+                if Instant::now() >= deadline {
+                    return Err("test peer timed out".to_owned());
+                }
+                match release_rx.try_recv() {
+                    Ok(()) => {
+                        released = true;
+                        deadline = Instant::now() + Duration::from_secs(5);
+                        thread::sleep(Duration::from_millis(5));
+                        for id in held_paints.drain(..) {
+                            write_test_frame(
+                                &mut peer_control,
+                                &ControlMessage::PaintAck { id },
+                                MAX_CONTROL_FRAME,
+                            )
+                            .map_err(|error| error.to_string())?;
+                        }
+                        for _ in 0..held_watches {
+                            write_test_frame(
+                                &mut peer_control,
+                                &ControlMessage::WatchAck,
+                                MAX_CONTROL_FRAME,
+                            )
+                            .map_err(|error| error.to_string())?;
+                        }
+                        held_watches = 0;
+                    }
+                    Err(mpsc::TryRecvError::Empty) => {}
+                    Err(mpsc::TryRecvError::Disconnected) => released = true,
+                }
+
+                for message in read_test_frames::<DataMessage>(&mut peer_data, &mut data_decoder)
+                    .map_err(|error| error.to_string())?
+                {
+                    match message {
+                        DataMessage::Protected { id, .. } => {
+                            if released {
+                                thread::sleep(Duration::from_millis(2));
+                                write_test_frame(
+                                    &mut peer_control,
+                                    &ControlMessage::PaintAck { id },
+                                    MAX_CONTROL_FRAME,
+                                )
+                                .map_err(|error| error.to_string())?;
+                            } else {
+                                held_paints.push(id);
+                            }
+                        }
+                        DataMessage::WatchPage { .. } => {
+                            if released {
+                                write_test_frame(
+                                    &mut peer_control,
+                                    &ControlMessage::WatchAck,
+                                    MAX_CONTROL_FRAME,
+                                )
+                                .map_err(|error| error.to_string())?;
+                            } else {
+                                held_watches += 1;
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+
+                for message in
+                    read_test_frames::<ControlMessage>(&mut peer_control, &mut control_decoder)
+                        .map_err(|error| error.to_string())?
+                {
+                    match message {
+                        ControlMessage::InitialCredits { .. } if !requests_sent => {
+                            write_test_frame(
+                                &mut peer_data,
+                                &DataMessage::Request {
+                                    id: FrontendRequestId(1),
+                                    line: "watch on".to_owned(),
+                                },
+                                MAX_DATA_FRAME,
+                            )
+                            .map_err(|error| error.to_string())?;
+                            write_test_frame(
+                                &mut peer_data,
+                                &DataMessage::Request {
+                                    id: FrontendRequestId(2),
+                                    line: "set tm_main inversion_probability 0.5".to_owned(),
+                                },
+                                MAX_DATA_FRAME,
+                            )
+                            .map_err(|error| error.to_string())?;
+                            requests_sent = true;
+                        }
+                        ControlMessage::Shutdown => {
+                            child_stdin
+                                .write_all(b"token\n")
+                                .map_err(|error| error.to_string())?;
+                            child_stdin.flush().map_err(|error| error.to_string())?;
+                            return Ok(());
+                        }
+                        _ => {}
+                    }
+                }
+
+                if !cancel_sent
+                    && held_paints.iter().any(|id| id.0 == 1)
+                    && held_paints.iter().any(|id| id.0 == 2)
+                    && held_watches > 0
+                {
+                    write_test_frame(
+                        &mut peer_control,
+                        &ControlMessage::Cancel {
+                            reason: "test_parent_cancel".to_owned(),
+                        },
+                        MAX_CONTROL_FRAME,
+                    )
+                    .map_err(|error| error.to_string())?;
+                    cancel_tx
+                        .send(Instant::now())
+                        .map_err(|error| error.to_string())?;
+                    cancel_sent = true;
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+
+        let cancellation = AtomicBool::new(false);
+        let observed_sender = Arc::clone(&sent);
+        let observer = thread::spawn(move || {
+            let cancel_at = cancel_rx.recv_timeout(Duration::from_secs(5)).ok();
+            let timely_cleanup = cancel_at.is_some_and(|cancel_at| {
+                let deadline = cancel_at + Duration::from_millis(1250);
+                loop {
+                    let messages = observed_sender.lock().unwrap();
+                    let note_off = messages
+                        .iter()
+                        .any(|message| message[0] & 0xf0 == 0x80 && message[1] == note);
+                    let reset_pairs = messages.iter().filter(|message| message[1] == 123).count()
+                        >= 2
+                        && messages.iter().filter(|message| message[1] == 120).count() >= 2;
+                    drop(messages);
+                    if note_off && reset_pairs {
+                        break true;
+                    }
+                    if Instant::now() >= deadline {
+                        break false;
+                    }
+                    thread::sleep(Duration::from_millis(2));
+                }
+            });
+            release_tx.send(()).unwrap();
+            timely_cleanup
+        });
+        let result = run_supervised::<RecordingSender, _>(
+            &mut rack,
+            &fixture,
+            Some(&mut session),
+            &mut trace,
+            "test startup",
+            &cancellation,
+            &mut supervisor,
+        );
+        let timely_cleanup = observer.join().unwrap();
+        let peer_result = peer.join().unwrap();
+        let _ = std::fs::remove_file(fixture);
+
+        assert!(peer_result.is_ok(), "test peer failed: {peer_result:?}");
+        assert!(result.is_ok(), "supervised owner failed: {result:?}");
+        assert!(!rack.is_running());
+        assert!(
+            timely_cleanup,
+            "rack and Session MIDI cleanup did not reach the sender within 1250ms of framed Cancel"
+        );
     }
 
     #[test]
@@ -2417,11 +2829,112 @@ mod tests {
             MAX_REPLY_TEXT
         );
         assert_eq!(reply.bytes.len(), MAX_REPLY_TEXT);
-        assert_eq!(
-            reply.write(b"x").unwrap_err().kind(),
-            io::ErrorKind::InvalidData
+        let overflow = reply.write(b"x").unwrap_err();
+        assert_eq!(overflow.kind(), io::ErrorKind::InvalidData);
+        assert!(is_reply_too_large(&overflow));
+        assert!(reply.bytes.is_empty());
+    }
+
+    #[test]
+    fn typed_note_label_and_watch_presentations_fail_bounded_without_partial_success() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, false);
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut note_ids = Vec::new();
+        for index in 0..3 {
+            let value = format!("note-{index}-{}", "x".repeat(6990));
+            let line = format!("note add ({value:?}, None)");
+            let (result, reply) = bounded_command(&mut rack, &fixture, &line, &mut view);
+            assert_eq!(result.unwrap().status, ReplyStatus::Ok);
+            assert!(reply.bytes.len() < MAX_REPLY_TEXT);
+            note_ids.push(rack.notes().unwrap().last().unwrap().id);
+        }
+        let history_id = note_ids[0];
+        for revision in 1..3 {
+            let value = format!("revision-{revision}-{}", "y".repeat(6990));
+            let line = format!("note edit {} ({value:?}, None)", history_id.get());
+            let (result, _) = bounded_command(&mut rack, &fixture, &line, &mut view);
+            assert_eq!(result.unwrap().status, ReplyStatus::Ok);
+        }
+
+        let (list_result, list_reply) =
+            bounded_command(&mut rack, &fixture, "note list", &mut view);
+        let list_error = match list_result {
+            Err(error) => error,
+            Ok(_) => panic!("oversized note list unexpectedly succeeded"),
+        };
+        assert!(is_reply_too_large(list_error.as_ref()));
+        assert!(
+            list_reply.bytes.is_empty(),
+            "oversized list retained partial bytes"
         );
-        assert_eq!(reply.bytes.len(), MAX_REPLY_TEXT);
+        let (history_result, history_reply) = bounded_command(
+            &mut rack,
+            &fixture,
+            &format!("note history {}", history_id.get()),
+            &mut view,
+        );
+        let history_error = match history_result {
+            Err(error) => error,
+            Ok(_) => panic!("oversized note history unexpectedly succeeded"),
+        };
+        assert!(is_reply_too_large(history_error.as_ref()));
+        assert!(
+            history_reply.bytes.is_empty(),
+            "oversized history retained partial bytes"
+        );
+        let stored_history = rack.note_history(history_id).unwrap();
+        assert_eq!(stored_history.len(), 3);
+        assert_eq!(stored_history[0].text.as_deref().unwrap().len(), 6997);
+        assert_eq!(stored_history[2].text.as_deref().unwrap().len(), 7001);
+        assert_eq!(rack.notes().unwrap().len(), 3);
+
+        let label_value = "z".repeat(MAX_REPLY_TEXT + 100);
+        rack.execute_command(&CoreCommand::SetLabel {
+            target: oxurack::LabelTarget::Rack,
+            kind: oxurack::LabelKind::Description,
+            value: oxurack::LabelValue::Text(label_value.clone()),
+        })
+        .unwrap();
+        let (label_result, label_reply) =
+            bounded_command(&mut rack, &fixture, "label get rack description", &mut view);
+        let label_error = match label_result {
+            Err(error) => error,
+            Ok(_) => panic!("oversized label unexpectedly succeeded"),
+        };
+        assert!(is_reply_too_large(label_error.as_ref()));
+        assert!(
+            label_reply.bytes.is_empty(),
+            "oversized label retained partial bytes"
+        );
+        assert_eq!(
+            rack.label(&oxurack::LabelTarget::Rack, oxurack::LabelKind::Description)
+                .unwrap(),
+            Some(oxurack::LabelValue::Text(label_value))
+        );
+
+        let (watch_result, _) = bounded_command(&mut rack, &fixture, "watch on", &mut view);
+        assert_eq!(watch_result.unwrap().status, ReplyStatus::Ok);
+        for index in 0..20 {
+            let value = format!("{index}-{}", "w".repeat(900));
+            let line = format!("label set rack description {value:?}");
+            let (result, _) = bounded_command(&mut rack, &fixture, &line, &mut view);
+            assert_eq!(result.unwrap().status, ReplyStatus::Ok);
+        }
+        let watch_error = match take_watch_page(&rack, &mut view) {
+            Err(error) => error,
+            Ok(_) => panic!("oversized watch page unexpectedly succeeded"),
+        };
+        let too_large = watch_error
+            .downcast_ref::<WatchPageTooLarge>()
+            .expect("watch overflow returns a typed range error");
+        assert!(too_large.through > too_large.from);
+        assert!(
+            watch_error
+                .to_string()
+                .contains(&format!("[{},{})", too_large.from, too_large.through))
+        );
+        assert!(watch_error.to_string().contains("use watch off"));
     }
 
     #[test]

@@ -214,14 +214,11 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     };
     let stdout = io::stdout();
     let mut trace = BufWriter::new(stdout.lock());
-    let mut startup_message = "rack-live: paused at sample 0; enter help for commands".to_owned();
-    if let Some((_, selected, name)) = &native_sender {
-        use std::fmt::Write as _;
-        writeln!(
-            startup_message,
-            "rack-live: connected to MIDI output {selected}|{name}"
-        )?;
-    }
+    let startup_message = control::bounded_startup_message(
+        native_sender
+            .as_ref()
+            .map(|(_, selected, name)| (*selected, name.as_str())),
+    );
     #[cfg(unix)]
     {
         let mode = if io::stdin().is_terminal() {
@@ -229,7 +226,13 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         } else {
             protocol::FrontendMode::Pipe
         };
-        let mut supervisor = supervisor::ChildSupervisor::spawn(mode).map_err(io::Error::other)?;
+        let mut supervisor = match supervisor::ChildSupervisor::spawn(mode) {
+            Ok(supervisor) => supervisor,
+            Err(supervisor::SpawnFailure::BeforeChild(error)) => return Err(Box::new(error)),
+            Err(supervisor::SpawnFailure::AfterChild(error)) => {
+                return Err(Box::new(SupervisedRunFailure(Box::new(error))));
+            }
+        };
         let result = if let Some((sender, _, _)) = native_sender {
             let mut session = playback::Session::new(sender);
             control::run_supervised(
@@ -289,15 +292,24 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> ExitCode {
-    match run(Cli::parse()) {
+    let cli = Cli::parse();
+    #[cfg(unix)]
+    let editor_worker = cli.editor_worker.is_some();
+    match run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             #[cfg(unix)]
-            if error.downcast_ref::<SupervisedRunFailure>().is_none() {
-                eprintln!("rack-live: {error}");
+            if !editor_worker && error.downcast_ref::<SupervisedRunFailure>().is_none() {
+                let mut stderr = io::stderr().lock();
+                let _ = writeln!(stderr, "rack-live: {error}");
+                let _ = stderr.flush();
             }
             #[cfg(not(unix))]
-            eprintln!("rack-live: {error}");
+            {
+                let mut stderr = io::stderr().lock();
+                let _ = writeln!(stderr, "rack-live: {error}");
+                let _ = stderr.flush();
+            }
             ExitCode::FAILURE
         }
     }

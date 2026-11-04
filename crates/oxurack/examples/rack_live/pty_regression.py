@@ -618,6 +618,246 @@ def run_controlled_full_book_tty() -> None:
             print(f"controlled TTY helper required external test SIGKILL; actual_reap_status={process.poll()!r}; wait_timeout={cleanup_unreaped}; attempt_failed")
 
 
+def run_failed_paint_has_no_ack() -> None:
+    directory = pathlib.Path("/tmp") / f"oxurack-ui-{os.getpid()}-{time.monotonic_ns()}"
+    directory.mkdir(mode=0o700)
+    data_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    control_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    data_listener.bind(str(directory / "d"))
+    control_listener.bind(str(directory / "c"))
+    data_listener.listen(1)
+    control_listener.listen(1)
+    data_listener.settimeout(3)
+    control_listener.settimeout(3)
+
+    master, slave = pty.openpty()
+    baseline = termios.tcgetattr(master)
+
+    def attach_controlling_terminal() -> None:
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    env = base_env()
+    env["TERM"] = "dumb"
+    process = subprocess.Popen(
+        [str(BINARY), "--editor-worker", str(directory), "--editor-mode", "tty"],
+        stdin=slave,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        close_fds=True,
+        preexec_fn=attach_controlling_terminal,
+    )
+    os.close(slave)
+    os.set_blocking(master, False)
+    assert process.stdout is not None and process.stderr is not None
+    os.set_blocking(process.stdout.fileno(), False)
+    os.set_blocking(process.stderr.fileno(), False)
+    terminal = bytearray()
+    trace = bytearray()
+    data = None
+    control = None
+    stderr_open = True
+    external_cleanup = False
+    try:
+        data, _ = data_listener.accept()
+        control, _ = control_listener.accept()
+        data_reader = FrameReader(data)
+        control_reader = FrameReader(control)
+        ready = data_reader.require_frame("Ready")
+        hello = control_reader.require_frame("Hello")
+        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Hello: {hello!r}")
+        send_frame(control, {"type": "initial_credits", "count": 32})
+
+        def pump(timeout: float = 0.02) -> None:
+            sources = [master, process.stdout]
+            if stderr_open:
+                sources.append(process.stderr)
+            ready_sources, _, _ = select.select(sources, [], [], timeout)
+            for source in ready_sources:
+                try:
+                    if source is master:
+                        chunk = os.read(master, 65_536)
+                        terminal.extend(chunk)
+                    elif source is process.stdout:
+                        chunk = os.read(process.stdout.fileno(), 65_536)
+                        trace.extend(chunk)
+                    else:
+                        chunk = os.read(process.stderr.fileno(), 65_536)
+                        terminal.extend(chunk)
+                except BlockingIOError:
+                    continue
+
+        prompt_deadline = time.monotonic() + WATCHDOG
+        while time.monotonic() < prompt_deadline:
+            pump()
+            if ANSI.sub(b"", bytes(terminal)).endswith(b"[ready]> "):
+                break
+            require(process.poll() is None, f"failed-paint helper exited before Ready prompt: {process.returncode}")
+        else:
+            raise AssertionError(f"failed-paint helper did not render the initial prompt: {bytes(terminal[-500:])!r}")
+
+        os.write(master, b"status\r")
+        request = None
+        request_deadline = time.monotonic() + WATCHDOG
+        while time.monotonic() < request_deadline and request is None:
+            request = data_reader.receive(0.02)
+            pump(0)
+        require(request == {"type": "request", "id": 1, "line": "status"}, f"failed-paint fixture did not admit actual Request 1: {request!r}")
+
+        # The sink is deliberately broken only after Ready and Request 1; the
+        # child must fail that presentation and must not acknowledge it.
+        process.stderr.close()
+        stderr_open = False
+        send_frame(data, {
+            "type": "protected",
+            "id": 1,
+            "status": "ok",
+            "disposition": "completed",
+            "text": "rack-live: controlled failed-paint outcome",
+        })
+        control_messages: list[dict[str, object]] = []
+        exit_deadline = time.monotonic() + 3.0
+        while process.poll() is None and time.monotonic() < exit_deadline:
+            try:
+                message = control_reader.receive(0.02)
+            except AssertionError as error:
+                if "IPC EOF" in str(error):
+                    message = None
+                else:
+                    raise
+            if message is not None:
+                control_messages.append(message)
+            pump(0)
+        require(process.poll() is not None, "failed-paint helper did not exit within 3 seconds")
+        returncode = process.wait(timeout=0.1)
+        require(returncode == 1, f"failed-paint helper should exit 1, not panic/signal: {returncode}; controls={control_messages!r}")
+        require(not any(message == {"type": "paint_ack", "id": 1} for message in control_messages), f"failed paint incorrectly produced PaintAck 1: {control_messages!r}")
+        require(bytes(trace) == b"", f"failed-paint helper wrote to stdout: {bytes(trace[:256])!r}")
+        require(termios.tcgetattr(master) == baseline, "failed-paint helper did not restore full termios state")
+        print(f"controlled failed paint: Ready/Hello and Request1 observed; stderr reader closed before Protected1; helper exit={returncode}; PaintAck1 absent; stdout empty; full termios equality=True; control_frames={control_messages!r}")
+    finally:
+        if process.poll() is None:
+            external_cleanup = True
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+        if data is not None:
+            data.close()
+        if control is not None:
+            control.close()
+        data_listener.close()
+        control_listener.close()
+        if process.poll() is not None:
+            (directory / "d").unlink(missing_ok=True)
+            (directory / "c").unlink(missing_ok=True)
+            directory.rmdir()
+        os.close(master)
+        if external_cleanup:
+            print(f"failed-paint helper required external test SIGKILL; actual_reap_status={process.poll()!r}; attempt_failed")
+
+
+def run_child_sigint_uses_urgent_cancel() -> None:
+    directory = pathlib.Path("/tmp") / f"oxurack-ui-{os.getpid()}-{time.monotonic_ns()}"
+    directory.mkdir(mode=0o700)
+    data_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    control_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    data_listener.bind(str(directory / "d"))
+    control_listener.bind(str(directory / "c"))
+    data_listener.listen(1)
+    control_listener.listen(1)
+    data_listener.settimeout(3)
+    control_listener.settimeout(3)
+    master, slave = pty.openpty()
+    baseline = termios.tcgetattr(master)
+
+    def attach_controlling_terminal() -> None:
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    env = base_env()
+    env["TERM"] = "dumb"
+    process = subprocess.Popen(
+        [str(BINARY), "--editor-worker", str(directory), "--editor-mode", "tty"],
+        stdin=slave,
+        stdout=subprocess.PIPE,
+        stderr=slave,
+        env=env,
+        close_fds=True,
+        preexec_fn=attach_controlling_terminal,
+    )
+    os.close(slave)
+    os.set_blocking(master, False)
+    assert process.stdout is not None
+    os.set_blocking(process.stdout.fileno(), False)
+    terminal = bytearray()
+    trace = bytearray()
+    data = None
+    control = None
+    external_cleanup = False
+    try:
+        data, _ = data_listener.accept()
+        control, _ = control_listener.accept()
+        data_reader = FrameReader(data)
+        control_reader = FrameReader(control)
+        ready = data_reader.require_frame("SIGINT Ready")
+        hello = control_reader.require_frame("SIGINT Hello")
+        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Hello: {hello!r}")
+        send_frame(control, {"type": "initial_credits", "count": 32})
+        run = PtyRun.__new__(PtyRun)
+        run.master = master
+        run.process = process
+        run.terminal = terminal
+        run.trace = trace
+        run.wait_prompt()
+        os.write(master, b"status")
+        os.kill(process.pid, signal.SIGINT)
+        cancel = control_reader.require_frame("child SIGINT urgent Cancel")
+        require(cancel == {"type": "cancel", "reason": "frontend_sigint"}, f"child SIGINT did not use its persistent urgent cancel: {cancel!r}")
+        require_no_ipc_frame(data_reader, 0.15, "child SIGINT discarded the unsubmitted partial line")
+        send_frame(control, {"type": "shutdown"})
+        deadline = time.monotonic() + WATCHDOG
+        while process.poll() is None and time.monotonic() < deadline:
+            run.pump(0.02)
+        require(process.poll() is not None, "SIGINT-controlled helper did not exit before watchdog")
+        run.pump(0.05)
+        require(process.returncode == 0, f"SIGINT-controlled helper exit was not graceful after parent Shutdown: {process.returncode}")
+        require(bytes(trace) == b"", f"SIGINT-controlled helper wrote to stdout: {bytes(trace[:256])!r}")
+        require(termios.tcgetattr(master) == baseline, "SIGINT-controlled helper did not restore the full termios state")
+        print("controlled child SIGINT: Ready/Hello established, partial line discarded, urgent Cancel observed before parent Shutdown, helper exit=0, stdout empty, full termios equality=True")
+    finally:
+        if process.poll() is None:
+            external_cleanup = True
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                pass
+        if data is not None:
+            data.close()
+        if control is not None:
+            control.close()
+        data_listener.close()
+        control_listener.close()
+        if process.poll() is not None:
+            (directory / "d").unlink(missing_ok=True)
+            (directory / "c").unlink(missing_ok=True)
+            directory.rmdir()
+        os.close(master)
+        if external_cleanup:
+            print(f"SIGINT helper required external test SIGKILL; actual_reap_status={process.poll()!r}; attempt_failed")
+
+
 def main() -> None:
     require(BINARY.is_file(), f"build rack-live first: {BINARY} is missing")
     run_pipe_cases()
@@ -628,6 +868,8 @@ def main() -> None:
     run_blocked_frontend_recovery()
     run_sample_fixture()
     run_controlled_full_book_tty()
+    run_failed_paint_has_no_ack()
+    run_child_sigint_uses_urgent_cancel()
     print("rack-live supervised editor PTY regressions passed")
 
 

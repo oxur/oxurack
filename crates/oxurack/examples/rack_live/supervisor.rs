@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nix::sys::termios::{self, SetArg, Termios};
+use nix::sys::termios::{self, FlushArg, SetArg, Termios};
 
 use super::protocol::{
     ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
@@ -20,7 +20,9 @@ use super::protocol::{
 const STARTUP_LIMIT: Duration = Duration::from_secs(3);
 const GRACEFUL_LIMIT: Duration = Duration::from_millis(1_000);
 const KILL_REAP_LIMIT: Duration = Duration::from_millis(500);
-const DATA_OUTBOX_LIMIT: usize = RETAINED_OUTCOMES + 2;
+#[cfg(test)]
+const DATA_ENVELOPE_LIMIT: usize = RETAINED_OUTCOMES + 4;
+const DATA_INBOX_LIMIT: usize = RETAINED_OUTCOMES + 4;
 const CONTROL_OUTBOX_LIMIT: usize = 64;
 const READ_BYTES_PER_TURN: usize = 64 * 1024;
 const CONTROL_FRAMES_PER_TURN: usize = 64;
@@ -42,29 +44,100 @@ impl std::fmt::Display for SupervisorFailure {
 impl std::error::Error for SupervisorFailure {}
 
 #[derive(Debug)]
+pub(super) enum SpawnFailure {
+    BeforeChild(SupervisorFailure),
+    AfterChild(SupervisorFailure),
+}
+
+impl std::fmt::Display for SpawnFailure {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BeforeChild(error) | Self::AfterChild(error) => error.fmt(formatter),
+        }
+    }
+}
+
+impl std::error::Error for SpawnFailure {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::BeforeChild(error) | Self::AfterChild(error) => Some(error),
+        }
+    }
+}
+
+#[derive(Debug)]
 struct SocketPump<T> {
     stream: UnixStream,
     decoder: FrameDecoder,
     maximum: usize,
-    queue_limit: usize,
+    receive_limit: usize,
+    protected_limit: usize,
     incoming: VecDeque<T>,
-    outgoing: VecDeque<(Vec<u8>, usize, Option<FrontendRequestId>)>,
+    protected_outgoing: VecDeque<PendingFrame>,
+    pending_watch: Option<PendingFrame>,
+    pending_snapshot: Option<PendingFrame>,
+    pending_notice: Option<PendingFrame>,
+    active_non_protected: Option<PendingFrame>,
     completed_tags: VecDeque<FrontendRequestId>,
+}
+
+#[derive(Debug)]
+struct PendingFrame {
+    frame: Vec<u8>,
+    offset: usize,
+    tag: Option<FrontendRequestId>,
+}
+
+fn write_pending(
+    stream: &mut UnixStream,
+    pending: &mut PendingFrame,
+    budget: usize,
+) -> io::Result<usize> {
+    let remaining = pending.frame.len() - pending.offset;
+    let count_limit = remaining.min(budget);
+    loop {
+        match stream.write(&pending.frame[pending.offset..pending.offset + count_limit]) {
+            Ok(count) => {
+                pending.offset += count;
+                return Ok(count);
+            }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum OutgoingClass {
+    Protected,
+    Watch,
+    Snapshot,
+    Notice,
 }
 
 impl<T> SocketPump<T>
 where
     T: for<'de> serde::Deserialize<'de> + serde::Serialize,
 {
-    fn new(stream: UnixStream, maximum: usize, queue_limit: usize) -> io::Result<Self> {
+    fn new(
+        stream: UnixStream,
+        maximum: usize,
+        receive_limit: usize,
+        protected_limit: usize,
+    ) -> io::Result<Self> {
         stream.set_nonblocking(true)?;
         Ok(Self {
             stream,
             decoder: FrameDecoder::new(maximum),
             maximum,
-            queue_limit,
+            receive_limit,
+            protected_limit,
             incoming: VecDeque::new(),
-            outgoing: VecDeque::new(),
+            protected_outgoing: VecDeque::new(),
+            pending_watch: None,
+            pending_snapshot: None,
+            pending_notice: None,
+            active_non_protected: None,
             completed_tags: VecDeque::new(),
         })
     }
@@ -74,56 +147,137 @@ where
         value: &T,
         tag: Option<FrontendRequestId>,
     ) -> Result<(), SupervisorFailure> {
-        if self.outgoing.len() >= self.queue_limit {
+        self.enqueue_class(value, tag, OutgoingClass::Protected)
+    }
+
+    fn enqueue_class(
+        &mut self,
+        value: &T,
+        tag: Option<FrontendRequestId>,
+        class: OutgoingClass,
+    ) -> Result<(), SupervisorFailure> {
+        if matches!(class, OutgoingClass::Protected)
+            && self.protected_outgoing.len() >= self.protected_limit
+        {
             return Err(SupervisorFailure {
                 stage: "IPC queue",
-                message: "bounded socket outbox is full".to_owned(),
+                message: "bounded protected socket outbox is full".to_owned(),
             });
         }
         let frame = encode_frame(value, self.maximum).map_err(|error| SupervisorFailure {
             stage: "IPC encode",
             message: error.to_string(),
         })?;
-        self.outgoing.push_back((frame, 0, tag));
+        let pending = PendingFrame {
+            frame,
+            offset: 0,
+            tag,
+        };
+        match class {
+            OutgoingClass::Protected => self.protected_outgoing.push_back(pending),
+            OutgoingClass::Watch => {
+                if self.pending_watch.is_some() {
+                    return Err(SupervisorFailure {
+                        stage: "IPC queue",
+                        message: "a watch page is already pending publication".to_owned(),
+                    });
+                }
+                self.pending_watch = Some(pending);
+            }
+            OutgoingClass::Snapshot => self.pending_snapshot = Some(pending),
+            OutgoingClass::Notice => self.pending_notice = Some(pending),
+        }
         Ok(())
     }
 
-    fn pump_write(&mut self) -> io::Result<usize> {
+    fn pump_write(&mut self, budget: usize) -> io::Result<usize> {
         let mut written = 0;
-        while let Some((frame, offset, tag)) = self.outgoing.front_mut() {
-            match self.stream.write(&frame[*offset..]) {
-                Ok(0) => {
+        while written < budget {
+            if self.active_non_protected.is_some() {
+                let count = match write_pending(
+                    &mut self.stream,
+                    self.active_non_protected.as_mut().expect("checked above"),
+                    budget - written,
+                ) {
+                    Ok(count) => count,
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                    Err(error) => return Err(error),
+                };
+                if count == 0 {
                     return Err(io::Error::new(
                         io::ErrorKind::WriteZero,
                         "IPC write returned zero",
                     ));
                 }
-                Ok(count) => {
-                    *offset += count;
-                    written += count;
-                    if *offset == frame.len() {
-                        if let Some(tag) = tag.take() {
-                            self.completed_tags.push_back(tag);
-                        }
-                        self.outgoing.pop_front();
-                    }
-                    if written >= READ_BYTES_PER_TURN {
-                        break;
-                    }
+                written += count;
+                if self
+                    .active_non_protected
+                    .as_ref()
+                    .is_some_and(|frame| frame.offset == frame.frame.len())
+                    && let Some(mut frame) = self.active_non_protected.take()
+                    && let Some(tag) = frame.tag.take()
+                {
+                    self.completed_tags.push_back(tag);
                 }
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
-                Err(error) => return Err(error),
+                if self
+                    .active_non_protected
+                    .as_ref()
+                    .is_none_or(|frame| frame.offset == frame.frame.len())
+                {
+                    self.active_non_protected = None;
+                }
+                continue;
+            }
+            if !self.protected_outgoing.is_empty() {
+                let count = match write_pending(
+                    &mut self.stream,
+                    self.protected_outgoing.front_mut().expect("checked above"),
+                    budget - written,
+                ) {
+                    Ok(count) => count,
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                    Err(error) => return Err(error),
+                };
+                if count == 0 {
+                    return Err(io::Error::new(
+                        io::ErrorKind::WriteZero,
+                        "IPC write returned zero",
+                    ));
+                }
+                written += count;
+                if self
+                    .protected_outgoing
+                    .front()
+                    .is_some_and(|frame| frame.offset == frame.frame.len())
+                    && let Some(mut frame) = self.protected_outgoing.pop_front()
+                    && let Some(tag) = frame.tag.take()
+                {
+                    self.completed_tags.push_back(tag);
+                }
+                continue;
+            }
+            {
+                self.active_non_protected = self
+                    .pending_watch
+                    .take()
+                    .or_else(|| self.pending_snapshot.take())
+                    .or_else(|| self.pending_notice.take());
+            }
+            if self.active_non_protected.is_none() {
+                break;
             }
         }
         Ok(written)
     }
 
-    fn pump_read(&mut self) -> io::Result<(usize, bool)> {
+    fn pump_read(&mut self, budget: usize) -> io::Result<(usize, bool)> {
         let mut read_total = 0;
         let mut bytes = [0u8; 8_192];
-        while read_total < READ_BYTES_PER_TURN {
-            match self.stream.read(&mut bytes) {
+        while read_total < budget {
+            let count_limit = bytes.len().min(budget - read_total);
+            match self.stream.read(&mut bytes[..count_limit]) {
                 Ok(0) => {
                     self.decoder.finish().map_err(frame_io_error)?;
                     return Err(io::Error::new(
@@ -135,7 +289,7 @@ where
                     read_total += count;
                     let decoded: Vec<T> =
                         self.decoder.push(&bytes[..count]).map_err(frame_io_error)?;
-                    if self.incoming.len() + decoded.len() > self.queue_limit {
+                    if self.incoming.len() + decoded.len() > self.receive_limit {
                         return Err(io::Error::new(
                             io::ErrorKind::InvalidData,
                             "IPC receive queue is full",
@@ -161,6 +315,15 @@ where
         self.incoming.len()
     }
 
+    #[cfg(test)]
+    fn outgoing_envelopes(&self) -> usize {
+        self.protected_outgoing.len()
+            + usize::from(self.pending_watch.is_some())
+            + usize::from(self.pending_snapshot.is_some())
+            + usize::from(self.pending_notice.is_some())
+            + usize::from(self.active_non_protected.is_some())
+    }
+
     fn take_completed_tags(&mut self) -> impl Iterator<Item = FrontendRequestId> + '_ {
         self.completed_tags.drain(..)
     }
@@ -168,6 +331,16 @@ where
 
 fn frame_io_error(error: impl std::fmt::Display) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+}
+
+fn valid_handshake(
+    version: u16,
+    process_id: u32,
+    mode: FrontendMode,
+    expected_process_id: u32,
+    expected_mode: FrontendMode,
+) -> bool {
+    version == PROTOCOL_VERSION && process_id == expected_process_id && mode == expected_mode
 }
 
 pub(super) enum ParentEvent {
@@ -204,31 +377,39 @@ impl TerminalGuard {
     }
 
     pub(super) fn restore_and_verify(&mut self) -> Result<(), SupervisorFailure> {
-        termios::tcsetattr(io::stdin(), SetArg::TCSANOW, &self.saved).map_err(|error| {
-            SupervisorFailure {
-                stage: "terminal restore",
-                message: error.to_string(),
-            }
-        })?;
-        let actual = termios::tcgetattr(io::stdin()).map_err(|error| SupervisorFailure {
-            stage: "terminal verify",
-            message: error.to_string(),
-        })?;
-        if actual != self.saved {
-            return Err(SupervisorFailure {
-                stage: "terminal verify",
-                message: "full termios state differs from the captured baseline".to_owned(),
-            });
+        let mut errors = Vec::new();
+        if let Err(error) = termios::tcsetattr(io::stdin(), SetArg::TCSANOW, &self.saved) {
+            errors.push(format!("initial terminal restore: {error}"));
         }
-        self.restored = true;
-        Ok(())
+        if let Err(error) = termios::tcflush(io::stdin(), FlushArg::TCIFLUSH) {
+            errors.push(format!("canceled terminal input flush: {error}"));
+        }
+        if let Err(error) = termios::tcsetattr(io::stdin(), SetArg::TCSANOW, &self.saved) {
+            errors.push(format!("terminal restore after input flush: {error}"));
+        }
+        match termios::tcgetattr(io::stdin()) {
+            Ok(actual) if actual == self.saved => {}
+            Ok(_) => {
+                errors.push("full termios state differs from the captured baseline".to_owned())
+            }
+            Err(error) => errors.push(format!("terminal verify: {error}")),
+        }
+        if errors.is_empty() {
+            self.restored = true;
+            Ok(())
+        } else {
+            Err(SupervisorFailure {
+                stage: "terminal restore/verify",
+                message: errors.join("; "),
+            })
+        }
     }
 }
 
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
         if !self.restored {
-            let _ = termios::tcsetattr(io::stdin(), SetArg::TCSANOW, &self.saved);
+            let _ = self.restore_and_verify();
         }
     }
 }
@@ -242,6 +423,7 @@ pub(super) struct ChildSupervisor {
     child_exit: Option<ExitStatus>,
     forced_kill: bool,
     graceful: bool,
+    paths_removed: bool,
     deferred_controls: VecDeque<ParentEvent>,
     published_ids: VecDeque<FrontendRequestId>,
     eof_control_seen: bool,
@@ -249,203 +431,290 @@ pub(super) struct ChildSupervisor {
 }
 
 impl ChildSupervisor {
-    pub(super) fn spawn(mode: FrontendMode) -> Result<Self, SupervisorFailure> {
+    #[cfg(test)]
+    pub(super) fn test_with_peer()
+    -> Result<(Self, UnixStream, UnixStream, std::process::ChildStdin), Box<dyn std::error::Error>>
+    {
         let directory = create_private_directory()?;
-        let data_path = directory.join("d");
-        let control_path = directory.join("c");
-        let data_listener = match UnixListener::bind(&data_path) {
-            Ok(listener) => listener,
-            Err(error) => {
-                remove_private_directory(&directory);
-                return Err(failure("data socket bind", error));
-            }
-        };
-        let control_listener = match UnixListener::bind(&control_path) {
-            Ok(listener) => listener,
-            Err(error) => {
-                remove_private_directory(&directory);
-                return Err(failure("control socket bind", error));
-            }
-        };
-        if let Err(error) = data_listener.set_nonblocking(true) {
-            remove_private_directory(&directory);
-            return Err(failure("data socket", error));
-        }
-        if let Err(error) = control_listener.set_nonblocking(true) {
-            remove_private_directory(&directory);
-            return Err(failure("control socket", error));
-        }
-        let terminal = if mode == FrontendMode::Tty {
-            match TerminalGuard::capture() {
-                Ok(terminal) => Some(terminal),
-                Err(error) => {
-                    remove_private_directory(&directory);
-                    return Err(error);
-                }
-            }
-        } else {
-            None
-        };
-        let executable = match std::env::current_exe() {
-            Ok(executable) => executable,
-            Err(error) => {
-                remove_private_directory(&directory);
-                return Err(failure("current executable", error));
-            }
-        };
-        let mut command = Command::new(executable);
-        command
-            .arg("--editor-worker")
-            .arg(&directory)
-            .arg("--editor-mode")
-            .arg(match mode {
-                FrontendMode::Tty => "tty",
-                FrontendMode::Pipe => "pipe",
-            })
-            .stdin(Stdio::inherit())
-            .stdout(Stdio::inherit())
-            .stderr(Stdio::inherit());
-        if mode == FrontendMode::Tty {
-            command.env("TERM", "dumb");
-        }
-        let mut child = match command.spawn() {
-            Ok(child) => child,
-            Err(error) => {
-                remove_private_directory(&directory);
-                return Err(failure("editor spawn", error));
-            }
-        };
-        let deadline = Instant::now() + STARTUP_LIMIT;
-        let mut data_stream = None;
-        let mut control_stream = None;
-        while Instant::now() < deadline && (data_stream.is_none() || control_stream.is_none()) {
-            if data_stream.is_none() {
-                match data_listener.accept() {
-                    Ok((stream, _)) => data_stream = Some(stream),
-                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
-                    Err(error) => return fail_child("data accept", error, &mut child, &directory),
-                }
-            }
-            if control_stream.is_none() {
-                match control_listener.accept() {
-                    Ok((stream, _)) => control_stream = Some(stream),
-                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
-                    Err(error) => {
-                        return fail_child("control accept", error, &mut child, &directory);
-                    }
-                }
-            }
-            if data_stream.is_none() || control_stream.is_none() {
-                thread::sleep(Duration::from_millis(5));
-            }
-        }
-        let Some(data_stream) = data_stream else {
-            return fail_child(
-                "startup deadline",
-                "child did not connect data socket",
-                &mut child,
-                &directory,
-            );
-        };
-        let Some(control_stream) = control_stream else {
-            return fail_child(
-                "startup deadline",
-                "child did not connect control socket",
-                &mut child,
-                &directory,
-            );
-        };
-        let data = match SocketPump::new(data_stream, MAX_DATA_FRAME, DATA_OUTBOX_LIMIT) {
-            Ok(pump) => pump,
-            Err(error) => return fail_child("data socket setup", error, &mut child, &directory),
-        };
-        let control = match SocketPump::new(control_stream, MAX_CONTROL_FRAME, CONTROL_OUTBOX_LIMIT)
-        {
-            Ok(pump) => pump,
-            Err(error) => return fail_child("control socket setup", error, &mut child, &directory),
-        };
+        fs::write(directory.join("d"), b"")?;
+        fs::write(directory.join("c"), b"")?;
+        let (data, peer_data) = UnixStream::pair()?;
+        let (control, peer_control) = UnixStream::pair()?;
+        let mut child = Command::new("sh")
+            .arg("-c")
+            .arg("read token")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let child_stdin = child.stdin.take().ok_or("test child stdin was not piped")?;
         let mut supervisor = Self {
             child,
-            data,
-            control,
+            data: SocketPump::new(data, MAX_DATA_FRAME, DATA_INBOX_LIMIT, RETAINED_OUTCOMES)?,
+            control: SocketPump::new(
+                control,
+                MAX_CONTROL_FRAME,
+                CONTROL_OUTBOX_LIMIT,
+                CONTROL_OUTBOX_LIMIT,
+            )?,
             directory,
-            terminal,
+            terminal: None,
             child_exit: None,
             forced_kill: false,
             graceful: false,
+            paths_removed: false,
             deferred_controls: VecDeque::new(),
             published_ids: VecDeque::new(),
             eof_control_seen: false,
             eof_data_drained: false,
         };
-        let handshake_deadline = Instant::now() + STARTUP_LIMIT;
-        let mut data_ready = false;
-        let mut control_ready = false;
-        while Instant::now() < handshake_deadline && (!data_ready || !control_ready) {
-            supervisor.pump_control()?;
-            supervisor.pump_data()?;
-            while let Some(message) = supervisor.data.pop() {
-                match message {
-                    DataMessage::Ready {
-                        version,
-                        process_id,
-                        mode: child_mode,
-                    } if version == PROTOCOL_VERSION
-                        && process_id == supervisor.child.id()
-                        && child_mode == mode =>
-                    {
-                        data_ready = true
-                    }
-                    _ => {
-                        return Err(SupervisorFailure {
-                            stage: "editor handshake",
-                            message: "invalid data-channel identity/version/mode".to_owned(),
-                        });
-                    }
-                }
-            }
-            while let Some(message) = supervisor.control.pop() {
-                match message {
-                    ControlMessage::Hello {
-                        version,
-                        process_id,
-                        mode: child_mode,
-                    } if version == PROTOCOL_VERSION
-                        && process_id == supervisor.child.id()
-                        && child_mode == mode =>
-                    {
-                        control_ready = true
-                    }
-                    _ => {
-                        return Err(SupervisorFailure {
-                            stage: "editor handshake",
-                            message: "invalid control-channel identity/version/mode".to_owned(),
-                        });
-                    }
-                }
-            }
-            if !data_ready || !control_ready {
-                thread::sleep(Duration::from_millis(2));
-            }
-        }
-        if !data_ready || !control_ready {
-            return Err(SupervisorFailure {
-                stage: "editor handshake",
-                message: "child handshake deadline exceeded".to_owned(),
-            });
-        }
         supervisor.send_control(ControlMessage::InitialCredits {
             count: RETAINED_OUTCOMES as u8,
         })?;
-        Ok(supervisor)
+        Ok((supervisor, peer_data, peer_control, child_stdin))
+    }
+
+    pub(super) fn spawn(mode: FrontendMode) -> Result<Self, SpawnFailure> {
+        let mut child_started = false;
+        let result = (|| -> Result<Self, SupervisorFailure> {
+            let directory = create_private_directory()?;
+            let data_path = directory.join("d");
+            let control_path = directory.join("c");
+            let data_listener = match UnixListener::bind(&data_path) {
+                Ok(listener) => listener,
+                Err(error) => {
+                    remove_private_directory(&directory);
+                    return Err(failure("data socket bind", error));
+                }
+            };
+            let control_listener = match UnixListener::bind(&control_path) {
+                Ok(listener) => listener,
+                Err(error) => {
+                    remove_private_directory(&directory);
+                    return Err(failure("control socket bind", error));
+                }
+            };
+            if let Err(error) = data_listener.set_nonblocking(true) {
+                remove_private_directory(&directory);
+                return Err(failure("data socket", error));
+            }
+            if let Err(error) = control_listener.set_nonblocking(true) {
+                remove_private_directory(&directory);
+                return Err(failure("control socket", error));
+            }
+            let terminal = if mode == FrontendMode::Tty {
+                match TerminalGuard::capture() {
+                    Ok(terminal) => Some(terminal),
+                    Err(error) => {
+                        remove_private_directory(&directory);
+                        return Err(error);
+                    }
+                }
+            } else {
+                None
+            };
+            let executable = match std::env::current_exe() {
+                Ok(executable) => executable,
+                Err(error) => {
+                    remove_private_directory(&directory);
+                    return Err(failure("current executable", error));
+                }
+            };
+            let mut command = Command::new(executable);
+            command
+                .arg("--editor-worker")
+                .arg(&directory)
+                .arg("--editor-mode")
+                .arg(match mode {
+                    FrontendMode::Tty => "tty",
+                    FrontendMode::Pipe => "pipe",
+                })
+                .stdin(Stdio::inherit())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit());
+            if mode == FrontendMode::Tty {
+                command.env("TERM", "dumb");
+            }
+            let mut child = match command.spawn() {
+                Ok(child) => child,
+                Err(error) => {
+                    remove_private_directory(&directory);
+                    return Err(failure("editor spawn", error));
+                }
+            };
+            child_started = true;
+            let deadline = Instant::now() + STARTUP_LIMIT;
+            let mut data_stream = None;
+            let mut control_stream = None;
+            while Instant::now() < deadline && (data_stream.is_none() || control_stream.is_none()) {
+                if data_stream.is_none() {
+                    match data_listener.accept() {
+                        Ok((stream, _)) => data_stream = Some(stream),
+                        Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+                        Err(error) => {
+                            return fail_child("data accept", error, &mut child, &directory);
+                        }
+                    }
+                }
+                if control_stream.is_none() {
+                    match control_listener.accept() {
+                        Ok((stream, _)) => control_stream = Some(stream),
+                        Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+                        Err(error) => {
+                            return fail_child("control accept", error, &mut child, &directory);
+                        }
+                    }
+                }
+                if data_stream.is_none() || control_stream.is_none() {
+                    thread::sleep(Duration::from_millis(5));
+                }
+            }
+            let Some(data_stream) = data_stream else {
+                return fail_child(
+                    "startup deadline",
+                    "child did not connect data socket",
+                    &mut child,
+                    &directory,
+                );
+            };
+            let Some(control_stream) = control_stream else {
+                return fail_child(
+                    "startup deadline",
+                    "child did not connect control socket",
+                    &mut child,
+                    &directory,
+                );
+            };
+            let data = match SocketPump::new(
+                data_stream,
+                MAX_DATA_FRAME,
+                DATA_INBOX_LIMIT,
+                RETAINED_OUTCOMES,
+            ) {
+                Ok(pump) => pump,
+                Err(error) => {
+                    return fail_child("data socket setup", error, &mut child, &directory);
+                }
+            };
+            let control = match SocketPump::new(
+                control_stream,
+                MAX_CONTROL_FRAME,
+                CONTROL_OUTBOX_LIMIT,
+                CONTROL_OUTBOX_LIMIT,
+            ) {
+                Ok(pump) => pump,
+                Err(error) => {
+                    return fail_child("control socket setup", error, &mut child, &directory);
+                }
+            };
+            let mut supervisor = Self {
+                child,
+                data,
+                control,
+                directory,
+                terminal,
+                child_exit: None,
+                forced_kill: false,
+                graceful: false,
+                paths_removed: false,
+                deferred_controls: VecDeque::new(),
+                published_ids: VecDeque::new(),
+                eof_control_seen: false,
+                eof_data_drained: false,
+            };
+            let mut data_ready = false;
+            let mut control_ready = false;
+            while Instant::now() < deadline && (!data_ready || !control_ready) {
+                supervisor.pump_control()?;
+                supervisor.pump_data()?;
+                while let Some(message) = supervisor.data.pop() {
+                    match message {
+                        DataMessage::Ready {
+                            version,
+                            process_id,
+                            mode: child_mode,
+                        } if valid_handshake(
+                            version,
+                            process_id,
+                            child_mode,
+                            supervisor.child.id(),
+                            mode,
+                        ) =>
+                        {
+                            data_ready = true
+                        }
+                        _ => {
+                            return Err(SupervisorFailure {
+                                stage: "editor handshake",
+                                message: "invalid data-channel identity/version/mode".to_owned(),
+                            });
+                        }
+                    }
+                }
+                while let Some(message) = supervisor.control.pop() {
+                    match message {
+                        ControlMessage::Hello {
+                            version,
+                            process_id,
+                            mode: child_mode,
+                        } if valid_handshake(
+                            version,
+                            process_id,
+                            child_mode,
+                            supervisor.child.id(),
+                            mode,
+                        ) =>
+                        {
+                            control_ready = true
+                        }
+                        _ => {
+                            return Err(SupervisorFailure {
+                                stage: "editor handshake",
+                                message: "invalid control-channel identity/version/mode".to_owned(),
+                            });
+                        }
+                    }
+                }
+                if !data_ready || !control_ready {
+                    thread::sleep(Duration::from_millis(2));
+                }
+            }
+            if !data_ready || !control_ready {
+                return Err(SupervisorFailure {
+                    stage: "editor handshake",
+                    message: "child handshake deadline exceeded".to_owned(),
+                });
+            }
+            supervisor.send_control(ControlMessage::InitialCredits {
+                count: RETAINED_OUTCOMES as u8,
+            })?;
+            Ok(supervisor)
+        })();
+        result.map_err(|error| {
+            if child_started {
+                SpawnFailure::AfterChild(error)
+            } else {
+                SpawnFailure::BeforeChild(error)
+            }
+        })
     }
 
     pub(super) fn send_data(&mut self, message: &DataMessage) -> Result<(), SupervisorFailure> {
-        let tag = match message {
-            DataMessage::Protected { id, .. } => Some(*id),
-            _ => None,
+        let (tag, class) = match message {
+            DataMessage::Protected { id, .. } => (Some(*id), OutgoingClass::Protected),
+            DataMessage::WatchPage { .. } => (None, OutgoingClass::Watch),
+            DataMessage::Snapshot { .. } => (None, OutgoingClass::Snapshot),
+            DataMessage::Notice { .. } => (None, OutgoingClass::Notice),
+            DataMessage::Ready { .. }
+            | DataMessage::Request { .. }
+            | DataMessage::InputRejected { .. } => {
+                return Err(SupervisorFailure {
+                    stage: "IPC queue",
+                    message: "child-only data message cannot be sent by the parent".to_owned(),
+                });
+            }
         };
-        self.data.enqueue(message, tag)
+        self.data.enqueue_class(message, tag, class)
     }
 
     pub(super) fn send_control(
@@ -457,23 +726,31 @@ impl ChildSupervisor {
 
     pub(super) fn pump_control(&mut self) -> Result<(), SupervisorFailure> {
         self.control
-            .pump_write()
+            .pump_write(READ_BYTES_PER_TURN)
             .map_err(|error| failure("control write", error))?;
         self.control
-            .pump_read()
+            .pump_read(READ_BYTES_PER_TURN)
             .map_err(|error| failure("control read", error))?;
         Ok(())
     }
 
     pub(super) fn pump_data(&mut self) -> Result<bool, SupervisorFailure> {
-        self.data
-            .pump_write()
-            .map_err(|error| failure("data write", error))?;
-        self.published_ids.extend(self.data.take_completed_tags());
-        let (_, drained) = self
+        let mut budget = READ_BYTES_PER_TURN;
+        self.pump_data_with_budget(&mut budget)
+    }
+
+    fn pump_data_with_budget(&mut self, budget: &mut usize) -> Result<bool, SupervisorFailure> {
+        let written = self
             .data
-            .pump_read()
+            .pump_write(*budget)
+            .map_err(|error| failure("data write", error))?;
+        *budget -= written;
+        self.published_ids.extend(self.data.take_completed_tags());
+        let (read, drained) = self
+            .data
+            .pump_read(*budget)
             .map_err(|error| failure("data read", error))?;
+        *budget -= read;
         if self.eof_control_seen && drained {
             self.eof_data_drained = true;
         }
@@ -488,8 +765,9 @@ impl ChildSupervisor {
         &mut self,
         max_requests: usize,
     ) -> Result<Vec<ParentEvent>, SupervisorFailure> {
-        self.pump_data()?;
         self.pump_control()?;
+        let mut data_budget = READ_BYTES_PER_TURN;
+        self.pump_data_with_budget(&mut data_budget)?;
         let mut control_events = Vec::new();
         for _ in 0..CONTROL_FRAMES_PER_TURN {
             let Some(message) = self.control.pop() else {
@@ -515,7 +793,7 @@ impl ChildSupervisor {
                 }
             });
         }
-        self.pump_data()?;
+        self.pump_data_with_budget(&mut data_budget)?;
         let mut events = Vec::new();
         for _ in 0..max_requests {
             let Some(message) = self.data.pop() else {
@@ -612,19 +890,17 @@ impl ChildSupervisor {
         while Instant::now() < deadline {
             if self.child_status()?.is_some() {
                 self.graceful = true;
-                self.restore_terminal()?;
-                self.remove_owned_paths()?;
+                self.cleanup_after_reap()?;
                 return Ok(true);
             }
-            let _ = self.control.pump_write();
+            let _ = self.control.pump_write(READ_BYTES_PER_TURN);
             if let Err(error) = self.pump_data() {
                 if error.stage == "data read"
                     && error.message == "IPC peer closed"
                     && self.wait_for_exit(KILL_REAP_LIMIT)?
                 {
                     self.graceful = true;
-                    self.restore_terminal()?;
-                    self.remove_owned_paths()?;
+                    self.cleanup_after_reap()?;
                     return Ok(true);
                 }
                 return Err(error);
@@ -635,16 +911,14 @@ impl ChildSupervisor {
                     && self.wait_for_exit(KILL_REAP_LIMIT)?
                 {
                     self.graceful = true;
-                    self.restore_terminal()?;
-                    self.remove_owned_paths()?;
+                    self.cleanup_after_reap()?;
                     return Ok(true);
                 }
                 return Err(error);
             }
             if self.child_status()?.is_some() {
                 self.graceful = true;
-                self.restore_terminal()?;
-                self.remove_owned_paths()?;
+                self.cleanup_after_reap()?;
                 return Ok(true);
             }
             thread::sleep(Duration::from_millis(5));
@@ -666,9 +940,7 @@ impl ChildSupervisor {
                 message: "child remained unreaped after kill deadline".to_owned(),
             });
         }
-        self.restore_terminal()?;
-        self.remove_owned_paths()?;
-        Ok(())
+        self.cleanup_after_reap()
     }
 
     fn wait_for_exit(&mut self, limit: Duration) -> Result<bool, SupervisorFailure> {
@@ -696,12 +968,26 @@ impl ChildSupervisor {
                 message: "cannot remove IPC paths before actual child reap".to_owned(),
             });
         }
-        fs::remove_file(self.directory.join("d"))
-            .map_err(|error| failure("remove data socket", error))?;
-        fs::remove_file(self.directory.join("c"))
-            .map_err(|error| failure("remove control socket", error))?;
-        fs::remove_dir(&self.directory)
-            .map_err(|error| failure("remove private directory", error))?;
+        if self.paths_removed {
+            return Ok(());
+        }
+        let mut errors = Vec::new();
+        if let Err(error) = fs::remove_file(self.directory.join("d")) {
+            errors.push(format!("remove data socket: {error}"));
+        }
+        if let Err(error) = fs::remove_file(self.directory.join("c")) {
+            errors.push(format!("remove control socket: {error}"));
+        }
+        if let Err(error) = fs::remove_dir(&self.directory) {
+            errors.push(format!("remove private directory: {error}"));
+        }
+        if !errors.is_empty() {
+            return Err(SupervisorFailure {
+                stage: "owned path cleanup",
+                message: errors.join("; "),
+            });
+        }
+        self.paths_removed = true;
         #[cfg(debug_assertions)]
         if std::env::var("OXURACK_RACK_LIVE_TEST_POST_REAP_MS")
             .ok()
@@ -711,6 +997,20 @@ impl ChildSupervisor {
             thread::sleep(Duration::from_millis(150));
         }
         Ok(())
+    }
+
+    fn cleanup_after_reap(&mut self) -> Result<(), SupervisorFailure> {
+        let terminal = self.restore_terminal();
+        let paths = self.remove_owned_paths();
+        match (terminal, paths) {
+            (Ok(()), Ok(())) => Ok(()),
+            (Err(error), Ok(())) => Err(error),
+            (Ok(()), Err(error)) => Err(error),
+            (Err(terminal), Err(paths)) => Err(SupervisorFailure {
+                stage: "editor cleanup after reap",
+                message: format!("{}; {}", terminal, paths),
+            }),
+        }
     }
 }
 
@@ -723,8 +1023,7 @@ impl Drop for ChildSupervisor {
             self.forced_kill |= killed;
         }
         if self.child_exit.is_some() {
-            let _ = self.restore_terminal();
-            let _ = self.remove_owned_paths();
+            let _ = self.cleanup_after_reap();
         }
     }
 }
@@ -828,6 +1127,40 @@ mod tests {
     }
 
     #[test]
+    fn production_handshake_predicate_accepts_only_expected_identity_version_and_mode() {
+        assert!(valid_handshake(
+            1,
+            42,
+            FrontendMode::Tty,
+            42,
+            FrontendMode::Tty
+        ));
+        for version in [0, 2] {
+            assert!(!valid_handshake(
+                version,
+                42,
+                FrontendMode::Tty,
+                42,
+                FrontendMode::Tty
+            ));
+        }
+        assert!(!valid_handshake(
+            1,
+            43,
+            FrontendMode::Tty,
+            42,
+            FrontendMode::Tty
+        ));
+        assert!(!valid_handshake(
+            1,
+            42,
+            FrontendMode::Pipe,
+            42,
+            FrontendMode::Tty
+        ));
+    }
+
+    #[test]
     fn forced_reap_records_the_actual_helper_kill_status() {
         let directory = create_private_directory().unwrap();
         fs::write(directory.join("d"), []).unwrap();
@@ -837,13 +1170,21 @@ mod tests {
         let (control, _control_peer) = UnixStream::pair().unwrap();
         let mut supervisor = ChildSupervisor {
             child,
-            data: SocketPump::new(data, MAX_DATA_FRAME, DATA_OUTBOX_LIMIT).unwrap(),
-            control: SocketPump::new(control, MAX_CONTROL_FRAME, CONTROL_OUTBOX_LIMIT).unwrap(),
+            data: SocketPump::new(data, MAX_DATA_FRAME, DATA_INBOX_LIMIT, RETAINED_OUTCOMES)
+                .unwrap(),
+            control: SocketPump::new(
+                control,
+                MAX_CONTROL_FRAME,
+                CONTROL_OUTBOX_LIMIT,
+                CONTROL_OUTBOX_LIMIT,
+            )
+            .unwrap(),
             directory: directory.clone(),
             terminal: None,
             child_exit: None,
             forced_kill: false,
             graceful: false,
+            paths_removed: false,
             deferred_controls: VecDeque::new(),
             published_ids: VecDeque::new(),
             eof_control_seen: false,
@@ -858,5 +1199,305 @@ mod tests {
         assert!(supervisor.reap_summary().contains("forced_kill=true"));
         assert!(supervisor.reap_summary().contains("helper_signal=Some(9)"));
         assert!(!directory.exists());
+    }
+
+    #[test]
+    fn typed_data_outbox_keeps_all_protected_and_only_latest_pending_snapshot() {
+        let (stream, mut peer) = UnixStream::pair().unwrap();
+        peer.set_nonblocking(true).unwrap();
+        let mut pump =
+            SocketPump::new(stream, MAX_DATA_FRAME, DATA_INBOX_LIMIT, RETAINED_OUTCOMES).unwrap();
+        for raw_id in 1..=RETAINED_OUTCOMES as u64 {
+            pump.enqueue_class(
+                &DataMessage::Protected {
+                    id: FrontendRequestId(raw_id),
+                    status: super::super::protocol::ReplyStatus::Ok,
+                    disposition: super::super::protocol::ExecutionDisposition::Completed,
+                    text: format!("outcome {raw_id}"),
+                },
+                Some(FrontendRequestId(raw_id)),
+                OutgoingClass::Protected,
+            )
+            .unwrap();
+        }
+        for generation in 1..=3 {
+            pump.enqueue_class(
+                &DataMessage::Snapshot {
+                    generation,
+                    commands: vec![format!("command-{generation}")],
+                    modules: Vec::new(),
+                    parameters: Vec::new(),
+                    truncated: false,
+                },
+                None,
+                OutgoingClass::Snapshot,
+            )
+            .unwrap();
+        }
+        pump.enqueue_class(
+            &DataMessage::WatchPage {
+                from: 2,
+                through: 3,
+                omitted: None,
+                text: "watch page".to_owned(),
+            },
+            None,
+            OutgoingClass::Watch,
+        )
+        .unwrap();
+        pump.enqueue_class(
+            &DataMessage::Notice {
+                text: "bounded startup".to_owned(),
+            },
+            None,
+            OutgoingClass::Notice,
+        )
+        .unwrap();
+        assert_eq!(pump.outgoing_envelopes(), RETAINED_OUTCOMES + 3);
+        assert!(pump.outgoing_envelopes() <= DATA_ENVELOPE_LIMIT);
+        let overflow = pump.enqueue_class(
+            &DataMessage::Protected {
+                id: FrontendRequestId(33),
+                status: super::super::protocol::ReplyStatus::Ok,
+                disposition: super::super::protocol::ExecutionDisposition::Completed,
+                text: "must not enter".to_owned(),
+            },
+            Some(FrontendRequestId(33)),
+            OutgoingClass::Protected,
+        );
+        assert!(overflow.is_err());
+
+        pump.pump_write(READ_BYTES_PER_TURN).unwrap();
+        let tags: Vec<_> = pump.take_completed_tags().collect();
+        assert_eq!(
+            tags,
+            (1..=RETAINED_OUTCOMES as u64)
+                .map(FrontendRequestId)
+                .collect::<Vec<_>>()
+        );
+        let mut wire = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            match peer.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(count) => wire.extend_from_slice(&chunk[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("peer read failed: {error}"),
+            }
+        }
+        let messages: Vec<DataMessage> = FrameDecoder::new(MAX_DATA_FRAME).push(&wire).unwrap();
+        let protected: Vec<_> = messages
+            .iter()
+            .filter_map(|message| match message {
+                DataMessage::Protected { id, .. } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(protected, tags);
+        assert!(
+            messages
+                .iter()
+                .any(|message| matches!(message, DataMessage::Snapshot { generation: 3, .. }))
+        );
+        assert!(!messages.iter().any(|message| matches!(
+            message,
+            DataMessage::Snapshot {
+                generation: 1 | 2,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn partial_snapshot_is_immutable_and_shared_data_budget_stops_second_pump() {
+        let (stream, mut peer) = UnixStream::pair().unwrap();
+        peer.set_nonblocking(true).unwrap();
+        let mut pump =
+            SocketPump::new(stream, MAX_DATA_FRAME, DATA_INBOX_LIMIT, RETAINED_OUTCOMES).unwrap();
+        let snapshot = |generation| DataMessage::Snapshot {
+            generation,
+            commands: vec![format!("command-{generation}")],
+            modules: Vec::new(),
+            parameters: Vec::new(),
+            truncated: false,
+        };
+        pump.enqueue_class(&snapshot(1), None, OutgoingClass::Snapshot)
+            .unwrap();
+
+        // Production shares this remaining count across each data write/read
+        // operation and both calls in one owner turn.
+        let mut remaining = 1;
+        let written = pump.pump_write(remaining).unwrap();
+        remaining -= written;
+        assert_eq!(written, 1);
+        assert_eq!(remaining, 0);
+        for raw_id in 1..=RETAINED_OUTCOMES as u64 {
+            pump.enqueue_class(
+                &DataMessage::Protected {
+                    id: FrontendRequestId(raw_id),
+                    status: super::super::protocol::ReplyStatus::Ok,
+                    disposition: super::super::protocol::ExecutionDisposition::Completed,
+                    text: format!("outcome {raw_id}"),
+                },
+                Some(FrontendRequestId(raw_id)),
+                OutgoingClass::Protected,
+            )
+            .unwrap();
+        }
+        pump.enqueue_class(
+            &DataMessage::WatchPage {
+                from: 4,
+                through: 5,
+                omitted: None,
+                text: "watch".to_owned(),
+            },
+            None,
+            OutgoingClass::Watch,
+        )
+        .unwrap();
+        pump.enqueue_class(&snapshot(2), None, OutgoingClass::Snapshot)
+            .unwrap();
+        pump.enqueue_class(
+            &DataMessage::Notice {
+                text: "notice".to_owned(),
+            },
+            None,
+            OutgoingClass::Notice,
+        )
+        .unwrap();
+        assert_eq!(pump.outgoing_envelopes(), DATA_ENVELOPE_LIMIT);
+        let overflow = pump.enqueue_class(
+            &DataMessage::Protected {
+                id: FrontendRequestId(33),
+                status: super::super::protocol::ReplyStatus::Ok,
+                disposition: super::super::protocol::ExecutionDisposition::Completed,
+                text: "must not enter".to_owned(),
+            },
+            Some(FrontendRequestId(33)),
+            OutgoingClass::Protected,
+        );
+        assert!(overflow.is_err());
+        let (read, drained) = pump.pump_read(remaining).unwrap();
+        remaining -= read;
+        assert_eq!(read, 0);
+        assert!(!drained);
+        let second_call = pump.pump_write(remaining).unwrap();
+        remaining -= second_call;
+        assert_eq!(second_call, 0);
+        assert_eq!(remaining, 0);
+
+        pump.pump_write(READ_BYTES_PER_TURN).unwrap();
+        let mut wire = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            match peer.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(count) => wire.extend_from_slice(&chunk[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("peer read failed: {error}"),
+            }
+        }
+        let tags: Vec<_> = pump.take_completed_tags().collect();
+        assert_eq!(
+            tags,
+            (1..=RETAINED_OUTCOMES as u64)
+                .map(FrontendRequestId)
+                .collect::<Vec<_>>()
+        );
+        let messages: Vec<DataMessage> = FrameDecoder::new(MAX_DATA_FRAME).push(&wire).unwrap();
+        assert!(matches!(
+            messages.first(),
+            Some(DataMessage::Snapshot { generation: 1, .. })
+        ));
+        let protected: Vec<_> = messages
+            .iter()
+            .filter_map(|message| match message {
+                DataMessage::Protected { id, .. } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            protected,
+            (1..=RETAINED_OUTCOMES as u64)
+                .map(FrontendRequestId)
+                .collect::<Vec<_>>()
+        );
+        let snapshots: Vec<_> = messages
+            .iter()
+            .filter_map(|message| match message {
+                DataMessage::Snapshot { generation, .. } => Some(*generation),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(snapshots, vec![1, 2]);
+        assert_eq!(messages.len(), DATA_ENVELOPE_LIMIT);
+    }
+
+    #[test]
+    fn supervised_data_turn_shares_budget_across_write_then_read() {
+        use super::super::protocol::{ExecutionDisposition, ReplyStatus};
+
+        let (mut supervisor, mut peer_data, _peer_control, mut child_stdin) =
+            ChildSupervisor::test_with_peer().unwrap();
+        peer_data.set_nonblocking(true).unwrap();
+        let id = FrontendRequestId(1);
+        supervisor
+            .send_data(&DataMessage::Protected {
+                id,
+                status: ReplyStatus::Ok,
+                disposition: ExecutionDisposition::Completed,
+                text: "bounded test outcome".to_owned(),
+            })
+            .unwrap();
+        let incoming = encode_frame(
+            &DataMessage::Request {
+                id,
+                line: "status".to_owned(),
+            },
+            MAX_DATA_FRAME,
+        )
+        .unwrap();
+        peer_data.write_all(&incoming).unwrap();
+
+        let mut budget = 1;
+        supervisor.pump_data_with_budget(&mut budget).unwrap();
+        assert_eq!(budget, 0);
+        assert!(supervisor.take_published_ids().is_empty());
+        assert_eq!(
+            supervisor.data.pending(),
+            0,
+            "the write used the shared turn budget before the read"
+        );
+        let mut outbound = [0u8; 8];
+        assert_eq!(peer_data.read(&mut outbound).unwrap(), 1);
+
+        supervisor.pump_data_with_budget(&mut budget).unwrap();
+        assert_eq!(budget, 0);
+        assert_eq!(
+            supervisor.data.pending(),
+            0,
+            "an exhausted second data pump made no progress"
+        );
+        assert_eq!(
+            peer_data.read(&mut outbound).unwrap_err().kind(),
+            io::ErrorKind::WouldBlock
+        );
+
+        budget = READ_BYTES_PER_TURN;
+        supervisor.pump_data_with_budget(&mut budget).unwrap();
+        assert!(budget < READ_BYTES_PER_TURN);
+        assert_eq!(supervisor.take_published_ids(), vec![id]);
+        assert!(
+            matches!(supervisor.data.pop(), Some(DataMessage::Request { id: received, line }) if received == id && line == "status")
+        );
+
+        child_stdin.write_all(b"token\n").unwrap();
+        drop(child_stdin);
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while supervisor.child_status().unwrap().is_none() && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(2));
+        }
+        supervisor.force_reap().unwrap();
+        assert!(supervisor.child_exit.is_some());
     }
 }
