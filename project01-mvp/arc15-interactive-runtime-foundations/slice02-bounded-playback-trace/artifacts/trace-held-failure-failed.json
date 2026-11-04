@@ -1,0 +1,24 @@
+{
+  "failure": "AssertionError(\"editor child exit/reap status absent from failure report: '[busy; edit retained]> [busy; edit retained]> rack-live: bounded trace service: oldest committed trace row exceeded 500ms observed-service deadline; forced trace recovery: forced trace helper recovery; signal: 9 (SIGKILL); trace accounting: trace capacity=4096 reserved=0 committed_rows=70 stdout_write_acked_rows=0 queued_not_inflight_rows=69 in_flight_unknown_rows=1 high_water=70 generated=70 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=0 failure=oldest committed trace row exceeded 500ms observed-service deadline last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(9))) paths_removed=true'\")",
+  "exit_at_capture": 1,
+  "rack_pid": 52979,
+  "children_seen": [
+    [
+      52980,
+      52979,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-52979-1"
+    ],
+    [
+      52981,
+      52979,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-52979-1 --editor-mode tty"
+    ]
+  ],
+  "foreground_pgid": 52978,
+  "termios_full_equal_at_capture": true,
+  "terminal_tail": "> quit\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\r                                                                                \rrack-live: command completed\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25hrack-live: bounded trace service: oldest committed trace row exceeded 500ms observed-service deadline; forced trace recovery: forced trace helper recovery; signal: 9 (SIGKILL); trace accounting: trace capacity=4096 reserved=0 committed_rows=70 stdout_write_acked_rows=0 queued_not_inflight_rows=69 in_flight_unknown_rows=1 high_water=70 generated=70 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=0 failure=oldest committed trace row exceeded 500ms observed-service deadline last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(9))) paths_removed=true\r\n",
+  "prefill_bytes": 65536,
+  "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e",
+  "terminal_bytes": 9653,
+  "terminal_sha256": "e32e5374ae5bf7a79d99f68d9a27b1c834c39e3786b5d1d70e10a58cde9d6b95"
+}

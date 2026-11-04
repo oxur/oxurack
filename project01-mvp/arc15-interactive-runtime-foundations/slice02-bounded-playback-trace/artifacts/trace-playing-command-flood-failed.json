@@ -1,0 +1,24 @@
+{
+  "failure": "AssertionError('playing 64-command burst completed 31/64 status outcomes')",
+  "exit_at_capture": null,
+  "rack_pid": 55057,
+  "children_seen": [
+    [
+      55058,
+      55057,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-55057-1"
+    ],
+    [
+      55059,
+      55057,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-55057-1 --editor-mode tty"
+    ]
+  ],
+  "foreground_pgid": 55056,
+  "termios_full_equal_at_capture": false,
+  "terminal_tail": "                                       \r  volts_weight_1=1\r\n\r                                                                                \r  volts_weight_2=1\r\n\r                                                                                \r  volts_weight_3=1\r\n\r                                                                                \r  volts_weight_4=1\r\n\r                                                                                \r  volts_weight_5=1\r\n\r                                                                                \r  write_mode=normal\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> statusstatusstatusstatusstatus\u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> statusstatusstatusstatusstatus\u001b[?25h\r                                                                                \rrack-live: unknown command or extra arguments; enter help\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> statusstatusstatusstatusstatus\u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> statusstatusstatusstatusstatus\u001b[?25h",
+  "prefill_bytes": 0,
+  "prefill_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "terminal_bytes": 123801,
+  "terminal_sha256": "2ab25afc4dbca228db801524b0b4717b82bb01b5997bbb6fe97fdce8fe15eadc"
+}

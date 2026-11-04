@@ -1,0 +1,15 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: useless use of `format!`
+   --> crates/oxurack/examples/rack_live/trace.rs:679:32
+    |
+679 |                   self.core.fail(format!(
+    |  ________________________________^
+680 | |                     "oldest committed trace row exceeded 500ms observed-service deadline"
+681 | |                 ));
+    | |_________________^ help: consider using `.to_string()`: `"oldest committed trace row exceeded 500ms observed-service deadline".to_string()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#useless_format
+    = note: `-D clippy::useless-format` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::useless_format)]`
+
+error: could not compile `oxurack` (example "rack-live") due to 1 previous error

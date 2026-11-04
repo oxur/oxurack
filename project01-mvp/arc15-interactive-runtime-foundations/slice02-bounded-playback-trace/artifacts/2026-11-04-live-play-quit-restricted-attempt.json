@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-04 America/Chicago",
+  "argv": [
+    "target/debug/examples/rack-live",
+    "--patch",
+    "crates/oxurack/examples/patches/turing-machine-lfo.ron"
+  ],
+  "tool_permission_mode": "default restricted workspace-write sandbox; no escalation",
+  "harness": "inline Python PTY: openpty, setsid/TIOCSCTTY, stdin=PTY slave, stdout=PIPE, stderr=PTY slave; waited for [ready]> before play/quit",
+  "phase": "product exited before [ready]>; no commands sent; no child/trace/terminal-restoration witness",
+  "product_exit": 1,
+  "captured_stdout_bytes": 0,
+  "captured_stderr_on_terminal": "rack-live: Operation not permitted (os error 1)\\r\\n",
+  "result": "failed setup; no runtime success claim"
+}

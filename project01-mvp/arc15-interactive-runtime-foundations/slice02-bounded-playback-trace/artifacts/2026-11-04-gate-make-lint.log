@@ -1,0 +1,529 @@
+[1;34mRunning linter checks...[0m
+[1;36m• Running clippy...[0m
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+[1;32m✓ Clippy passed[0m
+[1;36m• Checking code formatting...[0m
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:1:
+ use std::error::Error;
++#[cfg(not(unix))]
++use std::io::BufWriter;
+ #[cfg(unix)]
+ use std::io::IsTerminal;
+ use std::io::{self, Write};
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:5:
+-#[cfg(not(unix))]
+-use std::io::BufWriter;
+ use std::path::PathBuf;
+ use std::process::ExitCode;
+ use std::sync::Arc;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:57:
+ mod playback;
+ #[path = "rack_live/protocol.rs"]
+ mod protocol;
+-#[path = "rack_live/trace.rs"]
+-mod trace;
+ #[cfg(unix)]
+ #[path = "rack_live/supervisor.rs"]
+ mod supervisor;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:65:
++#[path = "rack_live/trace.rs"]
++mod trace;
+ #[path = "turing_machine_midi/workbench.rs"]
+ mod workbench;
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:419:
+             Cli::try_parse_from(["rack-live", "--patch", "x", "--scope-capacity", "1"]).is_ok()
+         );
+         for value in ["1", "65536"] {
+-            assert!(Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value]).is_ok());
++            assert!(
++                Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value])
++                    .is_ok()
++            );
+         }
+         for value in ["0", "65537", "many"] {
+-            assert!(Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value]).is_err());
++            assert!(
++                Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value])
++                    .is_err()
++            );
+         }
+-        assert!(Cli::try_parse_from(["rack-live", "--list-outputs", "--trace-capacity", "1"]).is_err());
++        assert!(
++            Cli::try_parse_from(["rack-live", "--list-outputs", "--trace-capacity", "1"]).is_err()
++        );
+         assert!(
+             Cli::try_parse_from([
+                 "rack-live",
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:543:
+             finish_owner_core(rack, &mut session, trace, &mut failure);
+             owner_cleaned = true;
+             trace.begin_stop(Instant::now());
+-            trace_drain_deadline = Some(Instant::now() + super::trace::ProcessTrace::drain_deadline());
++            trace_drain_deadline =
++                Some(Instant::now() + super::trace::ProcessTrace::drain_deadline());
+         }
+         if stopping && owner_cleaned && !watch_pending {
+             match take_watch_page(rack, &mut view) {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:570:
+                 }
+             }
+         }
+-        if stopping && credits.len() == 0 && !watch_pending && (trace.is_drained() || trace_forced) {
++        if stopping && credits.len() == 0 && !watch_pending && (trace.is_drained() || trace_forced)
++        {
+             break;
+         }
+         if stopping
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:581:
+             if let Err(error) = trace.force_reap() {
+                 failure.push("forced trace recovery", error);
+             } else {
+-                failure.push("forced trace recovery", boxed("trace helper forced reap completed"));
++                failure.push(
++                    "forced trace recovery",
++                    boxed("trace helper forced reap completed"),
++                );
+             }
+             trace_forced = true;
+         }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4187:
+         assert_eq!(trace.native_succeeded, 1);
+         assert_eq!(trace.native_unsent, 2);
+         assert_eq!(trace.omitted, 2);
+-        assert_eq!(sent.lock().unwrap().as_slice(), &[events[0].message.to_bytes()]);
++        assert_eq!(
++            sent.lock().unwrap().as_slice(),
++            &[events[0].message.to_bytes()]
++        );
+         let sent_scope = rack
+             .scope()
+             .unwrap()
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4194:
+             .records()
+-            .filter(|record| matches!(
+-                record,
+-                oxurack::ScopeRecord::Midi { delivery: MidiDelivery::Sent, .. }
+-            ))
++            .filter(|record| {
++                matches!(
++                    record,
++                    oxurack::ScopeRecord::Midi {
++                        delivery: MidiDelivery::Sent,
++                        ..
++                    }
++                )
++            })
+             .count();
+         let generated_scope = rack
+             .scope()
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4202:
+             .unwrap()
+             .records()
+-            .filter(|record| matches!(
+-                record,
+-                oxurack::ScopeRecord::Midi { delivery: MidiDelivery::Generated, .. }
+-            ))
++            .filter(|record| {
++                matches!(
++                    record,
++                    oxurack::ScopeRecord::Midi {
++                        delivery: MidiDelivery::Generated,
++                        ..
++                    }
++                )
++            })
+             .count();
+         assert_eq!(generated_scope, 3);
+         assert_eq!(sent_scope, 1);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4225:
+             capacity: 1,
+             ..RecordingTrace::default()
+         };
+-        assert!(deliver_events(
+-            &mut rack,
+-            &mut rejected_session,
+-            &mut rejected_trace,
+-            events.clone(),
+-            DrainPurpose::Performance,
+-        )
+-        .is_err());
++        assert!(
++            deliver_events(
++                &mut rack,
++                &mut rejected_session,
++                &mut rejected_trace,
++                events.clone(),
++                DrainPurpose::Performance,
++            )
++            .is_err()
++        );
+         assert!(rejected_sent.lock().unwrap().is_empty());
+         assert!(rejected_trace.rows.is_empty());
+         assert_eq!(rejected_trace.reserved, 0);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4250:
+             fail_admission: true,
+             ..RecordingTrace::default()
+         };
+-        assert!(deliver_events(
+-            &mut rack,
+-            &mut cleanup_session,
+-            &mut cleanup_trace,
+-            events.clone(),
+-            DrainPurpose::Cleanup,
+-        )
+-        .is_err());
+-        assert_eq!(cleanup_sent.lock().unwrap().as_slice(), events.iter().map(|event| event.message.to_bytes()).collect::<Vec<_>>());
++        assert!(
++            deliver_events(
++                &mut rack,
++                &mut cleanup_session,
++                &mut cleanup_trace,
++                events.clone(),
++                DrainPurpose::Cleanup,
++            )
++            .is_err()
++        );
++        assert_eq!(
++            cleanup_sent.lock().unwrap().as_slice(),
++            events
++                .iter()
++                .map(|event| event.message.to_bytes())
++                .collect::<Vec<_>>()
++        );
+         assert!(cleanup_trace.rows.is_empty());
+         assert_eq!(cleanup_trace.native_attempted, 3);
+         assert_eq!(cleanup_trace.native_succeeded, 3);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4276:
+             capacity: 3,
+             ..RecordingTrace::default()
+         };
+-        assert!(deliver_events(
+-            &mut rack,
+-            &mut cleanup_failure_session,
+-            &mut cleanup_failure_trace,
+-            events.clone(),
+-            DrainPurpose::Cleanup,
+-        )
+-        .is_err());
++        assert!(
++            deliver_events(
++                &mut rack,
++                &mut cleanup_failure_session,
++                &mut cleanup_failure_trace,
++                events.clone(),
++                DrainPurpose::Cleanup,
++            )
++            .is_err()
++        );
+         assert_eq!(cleanup_failure_trace.native_attempted, 3);
+         assert_eq!(cleanup_failure_trace.native_succeeded, 2);
+         assert_eq!(cleanup_failure_trace.native_unsent, 1);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4319:
+         let first_finish = sent.lock().unwrap().clone();
+         assert!(first_finish.len() >= 4);
+         assert!(first_finish.contains(&[0x80, event.message.data1, 0]));
+-        assert_eq!(&first_finish[first_finish.len() - 2..], &[[0xB0, 123, 0], [0xB0, 120, 0]]);
++        assert_eq!(
++            &first_finish[first_finish.len() - 2..],
++            &[[0xB0, 123, 0], [0xB0, 120, 0]]
++        );
+ 
+         let _ = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
+         assert_eq!(sent.lock().unwrap().len(), first_finish.len());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:44:
+ 
+     fn commit_reserved(&mut self, event: MidiOutputEvent) -> Result<(), Box<dyn Error>> {
+         let [status, data1, data2] = event.message.to_bytes();
+-        writeln!(self, "{}|{status:02X} {data1:02X} {data2:02X}", event.sample)?;
++        writeln!(
++            self,
++            "{}|{status:02X} {data1:02X} {data2:02X}",
++            event.sample
++        )?;
+         Ok(())
+     }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:250:
+             let Some((expected_first, expected_last, count)) = self.inflight else {
+                 return Err("trace ACK arrived with no in-flight batch".to_owned());
+             };
+-            if (first, last) != (expected_first, expected_last) || count != (last - first + 1) as usize {
++            if (first, last) != (expected_first, expected_last)
++                || count != (last - first + 1) as usize
++            {
+                 return Err(format!(
+                     "trace ACK range {first}..={last} does not match in-flight {expected_first}..={expected_last}"
+                 ));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:286:
+                 self.native_succeeded,
+                 self.native_unsent,
+                 self.trace_omitted,
+-                self.failure.as_ref().map_or_else(String::new, |failure| format!(" failure={failure}")),
++                self.failure
++                    .as_ref()
++                    .map_or_else(String::new, |failure| format!(" failure={failure}")),
+             )
+         }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:365:
+                         match child.try_wait() {
+                             Ok(Some(status)) => {
+                                 remove_private_directory(&directory);
+-                                return Err(format!("trace helper exited during startup: {status}").into());
++                                return Err(format!(
++                                    "trace helper exited during startup: {status}"
++                                )
++                                .into());
+                             }
+                             Err(error) => {
+                                 return Err(startup_failure(&mut child, &directory, error));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:388:
+                 Err(error) => return Err(startup_failure(&mut child, &directory, error)),
+             };
+             match message {
+-                ChildMessage::Ready { version, process_id }
+-                    if version == VERSION && process_id == child.id() => {}
++                ChildMessage::Ready {
++                    version,
++                    process_id,
++                } if version == VERSION && process_id == child.id() => {}
+                 _ => {
+                     return Err(startup_failure(
+                         &mut child,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:424:
+         }
+ 
+         fn schedule_batch(&mut self) -> Result<(), String> {
+-            if self.core.inflight.is_some() || self.core.rows.is_empty() || self.core.outgoing.is_some() {
++            if self.core.inflight.is_some()
++                || self.core.rows.is_empty()
++                || self.core.outgoing.is_some()
++            {
+                 return Ok(());
+             }
+             let count = self.core.rows.len().min(MAX_ROWS);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:431:
+             let first = self.core.rows.front().expect("nonempty trace queue").row.id;
+-            let last = self.core.rows.get(count - 1).expect("bounded trace range").row.id;
++            let last = self
++                .core
++                .rows
++                .get(count - 1)
++                .expect("bounded trace range")
++                .row
++                .id;
+             let rows = self
+                 .core
+                 .rows
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:437:
+                 .take(count)
+                 .map(|retained| retained.row)
+                 .collect::<Vec<_>>();
+-            let frame = super::super::protocol::encode_frame(
+-                &ParentMessage::Batch { rows },
+-                MAX_FRAME,
+-            )
+-            .map_err(|error| error.to_string())?;
++            let frame =
++                super::super::protocol::encode_frame(&ParentMessage::Batch { rows }, MAX_FRAME)
++                    .map_err(|error| error.to_string())?;
+             self.core.inflight = Some((first, last, count));
+             self.core.outgoing = Some(PendingFrame {
+                 bytes: frame,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:461:
+                 && self.core.outgoing.is_none()
+                 && !self.shutdown_sent
+             {
+-                let frame = super::super::protocol::encode_frame(
+-                    &ParentMessage::Shutdown,
+-                    MAX_CONTROL,
+-                )
+-                .map_err(|error| error.to_string())?;
++                let frame =
++                    super::super::protocol::encode_frame(&ParentMessage::Shutdown, MAX_CONTROL)
++                        .map_err(|error| error.to_string())?;
+                 self.core.outgoing = Some(PendingFrame {
+                     bytes: frame,
+                     offset: 0,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:487:
+                 ChildMessage::Failure { message } if message.len() <= MAX_CONTROL => {
+                     Err(format!("trace helper write failed: {message}"))
+                 }
+-                ChildMessage::Failure { .. } => Err("trace helper error exceeds 4096 bytes".to_owned()),
+-                ChildMessage::Ready { .. } => Err("unexpected trace helper handshake message".to_owned()),
++                ChildMessage::Failure { .. } => {
++                    Err("trace helper error exceeds 4096 bytes".to_owned())
++                }
++                ChildMessage::Ready { .. } => {
++                    Err("unexpected trace helper handshake message".to_owned())
++                }
+             }
+         }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:511:
+                     }
+                     Ok(count) => {
+                         *budget -= count;
+-                        let messages: Vec<ChildMessage> = self.decoder
++                        let messages: Vec<ChildMessage> = self
++                            .decoder
+                             .push(&buffer[..count])
+                             .map_err(|error| format!("invalid trace IPC frame: {error}"))?;
+                         for message in messages {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:535:
+                 if available == 0 {
+                     return Ok(());
+                 }
+-                match self.stream.write(&frame.bytes[frame.offset..frame.offset + available]) {
++                match self
++                    .stream
++                    .write(&frame.bytes[frame.offset..frame.offset + available])
++                {
+                     Ok(0) => return Err("trace IPC write returned zero".to_owned()),
+                     Ok(count) => {
+                         frame.offset += count;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:542:
+                         *budget -= count;
+                         self.outgoing_sent += count;
+                         if frame.offset == frame.bytes.len() {
+-                            let completed = self.core.outgoing.take().expect("outgoing frame exists");
++                            let completed =
++                                self.core.outgoing.take().expect("outgoing frame exists");
+                             if completed.shutdown {
+                                 self.shutdown_sent = true;
+                                 self.shutdown_sent_at = Some(Instant::now());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:590:
+ 
+         fn remove_owned_directory(&mut self) -> io::Result<()> {
+             if self.child_exit.is_none() {
+-                return Err(io::Error::other("cannot remove trace IPC path before actual child reap"));
++                return Err(io::Error::other(
++                    "cannot remove trace IPC path before actual child reap",
++                ));
+             }
+             if self.paths_removed {
+                 return Ok(());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:607:
+         }
+ 
+         pub(super) fn deadline_expired(&self, now: Instant) -> bool {
+-            self.core.oldest_age(now).is_some_and(|age| age >= STALL_LIMIT)
++            self.core
++                .oldest_age(now)
++                .is_some_and(|age| age >= STALL_LIMIT)
+         }
+-
+     }
+ 
+     impl TraceSink for ProcessTrace {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:616:
+         fn reserve_batch(&mut self, count: usize) -> Result<(), Box<dyn Error>> {
+-            self.core.reserve(count).map_err(io::Error::other).map_err(Into::into)
++            self.core
++                .reserve(count)
++                .map_err(io::Error::other)
++                .map_err(Into::into)
+         }
+ 
+         fn commit_reserved(&mut self, event: MidiOutputEvent) -> Result<(), Box<dyn Error>> {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:621:
+-            self.core.commit(event).map_err(io::Error::other).map_err(Into::into)
++            self.core
++                .commit(event)
++                .map_err(io::Error::other)
++                .map_err(Into::into)
+         }
+ 
+         fn release_unused(&mut self) {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:639:
+             if let Err(message) = self.observe_exit() {
+                 self.core.fail(message);
+             }
+-            if self.core.failure.is_none()
+-                && self.deadline_expired(now)
+-            {
++            if self.core.failure.is_none() && self.deadline_expired(now) {
+                 self.core.fail(format!(
+                     "oldest committed trace row exceeded 500ms observed-service deadline; {}",
+                     self.status()
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:780:
+ 
+     fn create_private_directory() -> io::Result<PathBuf> {
+         let nonce = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
+-        let path = PathBuf::from("/tmp").join(format!("oxurack-trace-{}-{nonce}", std::process::id()));
++        let path =
++            PathBuf::from("/tmp").join(format!("oxurack-trace-{}-{nonce}", std::process::id()));
+         if path.as_os_str().len() > 70 {
+-            return Err(io::Error::other("trace socket directory path exceeds safe limit"));
++            return Err(io::Error::other(
++                "trace socket directory path exceeds safe limit",
++            ));
+         }
+         let mut builder = fs::DirBuilder::new();
+         builder.mode(0o700);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:812:
+         Ok(())
+     }
+ 
+-    fn startup_failure(
+-        child: &mut Child,
+-        directory: &Path,
+-        cause: impl Display,
+-    ) -> Box<dyn Error> {
++    fn startup_failure(child: &mut Child, directory: &Path, cause: impl Display) -> Box<dyn Error> {
+         let mut detail = cause.to_string();
+         if let Err(error) = terminate_and_reap(child) {
+             detail.push_str(&format!("; trace helper cleanup failed: {error}"));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:907:
+                     for row in &rows {
+                         if let Err(error) = render_row(&mut stdout, *row) {
+                             let message = format!("stdout write failed: {error}");
+-                            let bounded = super::super::protocol::bounded_text(&message, MAX_CONTROL);
+-                            let _ = send_child(&mut stream, &ChildMessage::Failure { message: bounded });
++                            let bounded =
++                                super::super::protocol::bounded_text(&message, MAX_CONTROL);
++                            let _ = send_child(
++                                &mut stream,
++                                &ChildMessage::Failure { message: bounded },
++                            );
+                             return Err(Box::new(error));
+                         }
+                     }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:915:
+                     if let Err(error) = stdout.flush() {
+                         let message = format!("stdout flush failed: {error}");
+                         let bounded = super::super::protocol::bounded_text(&message, MAX_CONTROL);
+-                        let _ = send_child(&mut stream, &ChildMessage::Failure { message: bounded });
++                        let _ =
++                            send_child(&mut stream, &ChildMessage::Failure { message: bounded });
+                         return Err(Box::new(error));
+                     }
+                     send_child(&mut stream, &ChildMessage::Ack { first, last })?;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:998:
+             assert!(core.reserve(1).is_err());
+ 
+             let first_count = core.rows.len().min(MAX_ROWS);
+-            let first: Vec<_> = core.rows.iter().take(first_count).map(|item| item.row).collect();
++            let first: Vec<_> = core
++                .rows
++                .iter()
++                .take(first_count)
++                .map(|item| item.row)
++                .collect();
+             let mut expected = Some(1);
+             assert_eq!(validate_rows(&first, &mut expected).unwrap(), (1, 64));
+-            assert!(validate_rows(&core.rows.iter().map(|item| item.row).collect::<Vec<_>>(), &mut Some(1)).is_err());
++            assert!(
++                validate_rows(
++                    &core.rows.iter().map(|item| item.row).collect::<Vec<_>>(),
++                    &mut Some(1)
++                )
++                .is_err()
++            );
+ 
+             core.inflight = Some((1, 64, 64));
+             core.validate_ack(1, 64).unwrap();
+make: *** [lint] Error 1

@@ -1,0 +1,33 @@
+{"case": "released-failed", "children_seen": [[47539, 47537, "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-47537-1"], [47540, 47537, "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-47537-1 --editor-mode tty"]], "exit_at_capture": null, "failure": "CalledProcessError(1, ['ps', '-p', '47536,47537,47539,47540', '-o', 'pid=,ppid=,sid=,pgid=,tpgid=,command='])", "foreground_pgid": 47536, "prefill_bytes": 65536, "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e", "rack_pid": 47537, "terminal_tail": "\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n", "termios_full_equal_at_capture": false}
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 275, in run_released_before_deadline
+    play_started = run.set_fast_clock_and_play()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 163, in set_fast_clock_and_play
+    self.metadata = process_metadata([self.process.pid, self.rack_pid, *(row[0] for row in rows)])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 39, in process_metadata
+    result = subprocess.run(
+             ^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ps', '-p', '47536,47537,47539,47540', '-o', 'pid=,ppid=,sid=,pgid=,tpgid=,command=']' returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 369, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 362, in main
+    run_released_before_deadline()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 304, in run_released_before_deadline
+    run.close()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 231, in close
+    self.process.wait(timeout=2)
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1262, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/subprocess.py", line 1989, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/Library/Frameworks/Python.framework/Versions/3.11/bin/python3', '-c', '\nimport os, subprocess, sys\npid_fd = int(sys.argv[1])\nchild = subprocess.Popen(sys.argv[2:], stdin=0, stdout=1, stderr=2, close_fds=True)\nos.write(pid_fd, (str(child.pid) + "\\n").encode())\nos.close(pid_fd)\nraise SystemExit(child.wait())\n', '8', '/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live', '--patch', '/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron']' timed out after 2 seconds

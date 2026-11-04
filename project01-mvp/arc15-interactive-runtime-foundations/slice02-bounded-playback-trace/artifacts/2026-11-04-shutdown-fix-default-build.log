@@ -1,0 +1,42 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:349:29
+    |
+349 | ...                   terminate_and_reap(&mut child);
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+    = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+    |
+349 |                             let _ = terminate_and_reap(&mut child);
+    |                             +++++++
+
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:360:25
+    |
+360 |                         terminate_and_reap(&mut child);
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+360 |                         let _ = terminate_and_reap(&mut child);
+    |                         +++++++
+
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:373:21
+    |
+373 |                     terminate_and_reap(&mut child);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+373 |                     let _ = terminate_and_reap(&mut child);
+    |                     +++++++
+
+warning: `oxurack` (example "rack-live") generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

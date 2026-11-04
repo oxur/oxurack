@@ -1,0 +1,22 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: using `write!()` with a format string that ends in a single newline
+   --> crates/oxurack/examples/rack_live/trace.rs:891:9
+    |
+891 | /         write!(
+892 | |             output,
+893 | |             "{}|{:02X} {:02X} {:02X}\n",
+894 | |             row.sample, row.status, row.data1, row.data2
+895 | |         )
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#write_with_newline
+    = note: `-D clippy::write-with-newline` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::write_with_newline)]`
+help: use `writeln!` instead
+    |
+891 ~         writeln!(
+892 |             output,
+893 ~             "{}|{:02X} {:02X} {:02X}",
+    |
+
+error: could not compile `oxurack` (example "rack-live") due to 1 previous error

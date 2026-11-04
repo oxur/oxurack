@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-04 America/Chicago",
+  "corrects": "2026-11-04-live-nonempty-play-quit.json",
+  "correction": "The prior harness process scan falsely matched its own shell command because the command text contained the substring --trace-worker. Do not interpret its helpers_after_parent_wait list as a live product helper.",
+  "exact_child_pids_observed_before_shutdown": {
+    "trace": 45550,
+    "editor": 45551,
+    "parent": 45549
+  },
+  "verification_argv": [
+    "ps",
+    "-p",
+    "45550,45551",
+    "-o",
+    "pid=,ppid=,command="
+  ],
+  "verification_permission_mode": "authorized host-access execution; restricted mode had returned EPERM for process inspection",
+  "verification_stdout": "empty: both recorded helper PIDs absent after parent wait",
+  "product_facts_retained_from_original_attempt": {
+    "exit": 0,
+    "status_samples": [
+      85,
+      148
+    ],
+    "stdout_rows": 84,
+    "stdout_midi_shape": true,
+    "full_termios_equal": true
+  },
+  "binary_sha256": "ecda1354dcdcd9efbe73ef1b25a92374a83bcca08a03efc7402209daad7659d3",
+  "source_timing": "This product run preceded later trace-core ACK replay and u64-boundary refinements; it is representative runtime evidence for the shutdown EOF fix, not verification of the later final candidate."
+}

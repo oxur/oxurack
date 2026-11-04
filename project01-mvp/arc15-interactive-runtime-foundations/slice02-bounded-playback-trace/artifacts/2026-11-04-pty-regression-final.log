@@ -1,0 +1,19 @@
+pipe EOF: final unterminated status delivered; 12/12 ordered 8192-byte requests completed across the 64 KiB pump; stdout empty
+pipe burst: 64/64 alternating help/status lines from one 384-byte write completed in order; stdout empty
+pipe watch: final ParameterChanged then cleanup Reset reached the child watch sink before EOF; stdout empty
+pipe persistence: public set + authored note + save, then fresh process get + note list; exit=0; stdout empty
+TTY: valid `get tm_main inversion_probability` completed via owned module/parameter menu; protected getter and quit reached terminal; exit=0; stdout empty
+TTY EOF: empty-buffer Ctrl-D exited cleanly; stdout empty
+TTY interrupt: Ctrl-C with an unsubmitted set command exited cleanly without mutation; stdout empty
+cleanup witness: helper pid=51671 absent after reap; parent pid=51669 alive after socket-directory removal; full master termios equality=True; parent linger after cleanup=152.5ms; exit=0
+supported foreground host attempt failed: AssertionError: unread-output parent cancellation did not return nonzero: status=None
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1139, in <module>
+    main()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1127, in main
+    run_foreground_host_recovery()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 337, in run_foreground_host_recovery
+    require(code == 0, f"supported foreground host recovery child exited {code}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: supported foreground host recovery child exited 1

@@ -1,0 +1,62 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: constant `GRACEFUL_LIMIT` is never used
+  --> crates/oxurack/examples/rack_live/trace.rs:85:11
+   |
+85 |     const GRACEFUL_LIMIT: Duration = Duration::from_millis(1_000);
+   |           ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated functions `drain_deadline_expired` and `graceful_deadline_expired` are never used
+   --> crates/oxurack/examples/rack_live/trace.rs:556:23
+    |
+304 |     impl ProcessTrace {
+    |     ----------------- associated functions in this implementation
+...
+556 |         pub(super) fn drain_deadline_expired(started: Instant, now: Instant) -> bool {
+    |                       ^^^^^^^^^^^^^^^^^^^^^^
+...
+560 |         pub(super) fn graceful_deadline_expired(started: Instant, now: Instant) -> bool {
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:340:29
+    |
+340 | ...                   terminate_and_reap(&mut child);
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+    = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+    |
+340 |                             let _ = terminate_and_reap(&mut child);
+    |                             +++++++
+
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:351:25
+    |
+351 |                         terminate_and_reap(&mut child);
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+351 |                         let _ = terminate_and_reap(&mut child);
+    |                         +++++++
+
+warning: unused `Result` that must be used
+   --> crates/oxurack/examples/rack_live/trace.rs:364:21
+    |
+364 |                     terminate_and_reap(&mut child);
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this `Result` may be an `Err` variant, which should be handled
+help: use `let _ = ...` to ignore the resulting value
+    |
+364 |                     let _ = terminate_and_reap(&mut child);
+    |                     +++++++
+
+warning: `oxurack` (example "rack-live") generated 5 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.75s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

@@ -1,0 +1,13 @@
+{
+  "failure": "AssertionError(\"missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Operation not permitted (os error 1)\\\\r\\\\n'\")",
+  "exit_at_capture": 1,
+  "rack_pid": 49194,
+  "children_seen": [],
+  "foreground_pgid": 49193,
+  "termios_full_equal_at_capture": true,
+  "terminal_tail": "rack-live: Operation not permitted (os error 1)\r\n",
+  "prefill_bytes": 65536,
+  "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e",
+  "terminal_bytes": 49,
+  "terminal_sha256": "e16d5ba7fc947d0ceba374d6765eca8de5085be918024342ee5528e7c1e08d6a"
+}

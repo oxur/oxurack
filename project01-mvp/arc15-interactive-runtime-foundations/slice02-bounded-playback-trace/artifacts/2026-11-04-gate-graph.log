@@ -1,0 +1,88 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (target/debug/deps/oxurack_graph-0b6c25f41d25c5f4)
+
+running 68 tests
+test tests::test_cable_info_serde_roundtrip ... ok
+test tests::module_removed_keeps_a_newer_same_name_mapping ... ok
+test tests::test_cable_disconnected_removes_edge ... ok
+test tests::test_compatible_inputs_finds_matching_kind ... ok
+test tests::test_cables_sorted_by_endpoints ... ok
+test tests::test_cable_info_resolves_ports_and_modules ... ok
+test tests::dispatched_core_cable_commands_refresh_explicit_graph_owner ... ok
+test tests::test_cycle_error_display ... ok
+test tests::test_cables_returns_all ... ok
+test tests::cable_lists_sort_endpoint_prefix_then_ordinals_and_entity_fallback ... ok
+test tests::test_compatible_inputs_excludes_mismatched_kind ... ok
+test tests::test_cable_connected_adds_edge ... ok
+test tests::test_cycles_empty_graph ... ok
+test tests::test_compatible_inputs_includes_same_module ... ok
+test tests::test_compatible_inputs_unknown_port ... ok
+test tests::test_cycles_acyclic_graph ... ok
+test tests::test_cycles_finds_self_loop ... ok
+test tests::test_cycles_finds_two_node_cycle ... ok
+test tests::test_cycles_multiple_disjoint ... ok
+test tests::test_dangling_modules_all_connected ... ok
+test tests::test_dangling_ports_empty_graph ... ok
+test tests::test_dangling_modules_finds_isolated ... ok
+test tests::test_dangling_modules_empty_graph ... ok
+test tests::test_dangling_ports_all_wired ... ok
+test tests::test_dangling_ports_finds_unwired_input ... ok
+test tests::test_dangling_ports_finds_unwired_output ... ok
+test tests::test_downstream_closure_diamond ... ok
+test tests::test_downstream_closure_isolated ... ok
+test tests::test_downstream_of_returns_target_modules ... ok
+test tests::test_downstream_closure_linear_chain ... ok
+test tests::test_module_added_adds_node ... ok
+test tests::test_incoming_cables ... ok
+test tests::test_module_info_serde_roundtrip ... ok
+test tests::test_module_by_name_resolves ... ok
+test tests::test_module_info_falls_back_to_formatter ... ok
+test tests::test_module_by_name_returns_none_for_missing ... ok
+test tests::test_module_info_resolves_display_name_from_component ... ok
+test tests::test_module_info_no_tags_when_absent ... ok
+test tests::test_module_info_resolves_description ... ok
+test tests::test_module_info_description_none_when_absent ... ok
+test tests::test_module_info_resolves_tags ... ok
+test tests::test_module_kinds_histogram ... ok
+test tests::test_modules_of_kind_filters ... ok
+test tests::test_module_removed_cleans_incident_edges ... ok
+test tests::test_parameter_info_serde_roundtrip ... ok
+test tests::test_module_removed_removes_node ... ok
+test tests::test_modules_returns_all ... ok
+test tests::test_modules_empty_for_empty_graph ... ok
+test tests::test_modules_sorted_by_instance_name ... ok
+test tests::test_neighborhoods_empty_for_isolated_module ... ok
+test tests::test_port_info_serde_roundtrip ... ok
+test tests::test_outgoing_cables ... ok
+test tests::test_parameters_of_current_none_when_getter_missing ... ok
+test tests::test_rack_graph_empty_on_init ... ok
+test tests::test_parameters_of_includes_current_value ... ok
+test tests::test_parameters_of_empty_for_unknown_entity ... ok
+test tests::test_parameters_of_returns_schema ... ok
+test tests::test_parameters_of_sorted_by_name ... ok
+test tests::test_ports_of_returns_empty_for_unknown_module ... ok
+test tests::test_topological_order_empty_graph ... ok
+test tests::test_topological_order_returns_cycle_error ... ok
+test tests::test_topological_order_linear_chain ... ok
+test tests::test_topological_order_diamond ... ok
+test tests::test_ports_of_returns_inputs_and_outputs ... ok
+test tests::test_two_modules_added ... ok
+test tests::test_upstream_closure_unknown_entity ... ok
+test tests::test_upstream_closure_linear_chain ... ok
+test tests::test_upstream_of_returns_source_modules ... ok
+
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/patch_load_populates_graph.rs (target/debug/deps/patch_load_populates_graph-1e3cc1a61f2a6713)
+
+running 1 test
+test test_patch_load_populates_graph ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests oxurack_graph
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
