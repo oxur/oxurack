@@ -1,0 +1,1 @@
+The reused strict cleanup helper labels one elapsed field seconds_since_parent_sigint. In automatic-stall attempt02 no signal or quit was sent; that field measures since the post-status hold-observation origin. Preserve original receipt bytes; do not interpret that label as evidence of a signal. The script body and quit_or_cancel_sent=false state the actual stimulus.

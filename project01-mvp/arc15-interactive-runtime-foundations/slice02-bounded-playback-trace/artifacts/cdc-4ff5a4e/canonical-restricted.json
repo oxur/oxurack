@@ -1,0 +1,11 @@
+{
+  "name": "canonical-restricted",
+  "argv": [
+    "python3",
+    "crates/oxurack/examples/rack_live/pty_regression.py"
+  ],
+  "exit": 1,
+  "seconds": 0.45951862540096045,
+  "log": "/tmp/oxurack-arc15-cdc-s02-4ff5a4e-20261104/canonical-restricted.log",
+  "sha256": "5b4f049c6bebdf8af01986abab7f11dbede4ff669ae8884bca807c40e8fd4399"
+}

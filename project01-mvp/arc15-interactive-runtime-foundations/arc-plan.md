@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.9,2026-11-03;01 accepted48b5655/all10/3of5;02 issued/eight BT open/0of5; all seven arc rows open |
+| status | active — v1.10,2026-11-04;01 accepted48b5655/all10/3of5;02 reviewed4ff/three done/five open/correction01 issued; all seven arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -26,7 +26,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: Slice01 remains independently [accepted](slice01-reliable-interactive-commands/cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local) at48b5655/all10/3of5 with separate retrospective. D3 is now resolved in the [02 packet](slice02-bounded-playback-trace/cc-prompt.md#binding-d3-contract); [eight BT rows](slice02-bounded-playback-trace/ledger.md) open,0/5 corrections. CDC issues the concrete usable increment to fresh selected Luna/high fork_none CC with serial X/W-notes ownership. No current02 acceptance; all seven arc rows remain open. Continue02 then03/D4 and fresh independent composition/retrospectives; STOP before Arc07/06. Main5b/S9b/I7f/audit remain protected; no merge/push/endpoint/release/inquiry.
+Current action:01 remains accepted48b5655/all10/3of5. Independent [02 review](slice02-bounded-playback-trace/cdc-verification.md#current-review-at4ff5a4e-2026-11-04-local) supports BT02/06/07 at4ff5a4e; five rows/all seven arc rows open. [Correction01](slice02-bounded-playback-trace/cc-prompt-iteration01.md) fixes publication/ACK phase, bounded startup/error retention, trace-before-editor recovery and finite existing oracles;0/5 executed,1/5 on execution. Same selected Sol/high CDC and SAME resumed Luna/high CC with serial X/02-record ownership. No public high-water metric, new inquiry or Operator decision. Continue02 closure then03/D4/fresh composition/retrospectives, STOP before Arc07/06/main actions.
 
 ## Authority and reason for this arc
 
@@ -118,6 +118,24 @@ Do not silently choose session-wide O_NONBLOCK on inherited stderr: it changes i
 The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves current-slice policy:32 retainedfrontendtickets,8192byteinput/16384replytext/131072frame caps, <=8commands then<=1due sample, separatecontrolcancel/ACK, actualpaintbarrier/parentreceipt beforecreditrelease and2000msunacknowledged-publication failure. Existing facadeopaque64slotIDs/outcomes/publicAPI unchanged; synchronousqueries needdistinctprivatefrontendcorrelation, neverforgedfacadeIDs. Executingatomiccommandsfinish/retaintruthfulresult;cancelbeforeeverynextcommand/sample andcancelonlyunstartedtail. Protectederrors/results nevercoalesce; explicitwatchpresentationgap+recoverysnapshot separatefromcanonicaljournal.
 
 ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
+
+## Current Slice02 correction01 —2026-11-04 local
+
+[Independent4ff review](slice02-bounded-playback-trace/cdc-verification.md)
+reproduces479core/69graph/283+281facade, fullhost1129/0/3, strict/build/docs and
+actual canonical/pressure workflows, retaining restricted failures. Strong
+combined watch/partial/parent-SIGINT and no-quit automatic-stall checks pass;
+first pre-prompt EAGAIN remains cause-unassigned. Three BT rows supported/five
+open, no02 or arc acceptance.
+
+The finite [correction](slice02-bounded-playback-trace/cc-prompt-iteration01.md)
+separates prepared/publication/ACK state, defines bounded stale no-op handling,
+uses one absolute startup budget/retains cleanup errors, enforces one drain
+epoch and trace finalization before editor restore, and completes the assigned
+wire/writer/permanent oracles. No public credit high-water accessor is needed.
+Same CC resumes serially after issue;0/5 becomes1/5 on execution. Exact source/
+date evidence retention and fresh affected gates remain explicit.03/D4 and
+fresh arc gate remain required; main5b/S9b/I7f/audit protected.
 
 ## D3 resolved / Slice02 initial issue —2026-11-03
 
@@ -249,3 +267,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.8 —2026-11-03: independent01 closes48b5655/all10/3of5 with exact current canonical proof/retrospective and source/date native retention. Four delivery/cfg/verifier defects resolved, historical OS/intake/failure limits remain. Three-slice shape unchanged;02 D3 now next, all seven arc rows open, no main/next-arc action.
 
 - v1.9 —2026-11-03: D3 resolved against accepted48b; concrete02 open set/initial prompt issued with eight BT rows/0of5 and fresh selected Luna/high serial assignment. Reservation/native-prefix/cleanup, finite byte-helper policy and actual pressure/gate oracles fixed before code.01/all seven arc rows retain their actual status; no next-arc/main action.
+
+- v1.10 —2026-11-04: independent02 review at4ff supports three BT rows/five open; correction01 issues F01–F04 under unchanged approved scope/settings,0/5→1/5 on execution. Actual independent native/pressure/combined/automatic evidence preserved, no high-water instrumentation or new inquiry. All seven arc rows and remaining03/fresh gate/endpoint retained.

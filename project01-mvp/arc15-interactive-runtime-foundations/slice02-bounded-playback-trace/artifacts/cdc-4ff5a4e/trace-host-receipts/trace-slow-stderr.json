@@ -1,0 +1,84 @@
+{
+  "exit": 0,
+  "expected_exit": 0,
+  "rack_pid": 58449,
+  "rack_pid_gone": true,
+  "foreground_pgid": 58448,
+  "process_metadata_before_exit": [
+    {
+      "pid": 58448,
+      "ppid": 58352,
+      "sid": 58448,
+      "pgid": 58448,
+      "tpgid": 58448,
+      "command": "/Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -c \\012import os, subprocess, sys\\012pid_fd = int(sys.argv[1])\\012child = subprocess.Popen(sys.argv[2:], stdin=0, stdout=1, stderr=2, close_fds=True)\\012os.write(pid_fd, (str(child.pid) + \"\\n\").encode())\\012os.close(pid_fd)\\012raise SystemExit(child.wait())\\012 8 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 58449,
+      "ppid": 58448,
+      "sid": 58448,
+      "pgid": 58448,
+      "tpgid": 58448,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 58450,
+      "ppid": 58449,
+      "sid": 58448,
+      "pgid": 58448,
+      "tpgid": 58448,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-58449-1"
+    },
+    {
+      "pid": 58451,
+      "ppid": 58449,
+      "sid": 58448,
+      "pgid": 58448,
+      "tpgid": 58448,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-58449-1 --editor-mode tty"
+    }
+  ],
+  "children_seen": [
+    [
+      58450,
+      58449,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-58449-1"
+    ],
+    [
+      58451,
+      58449,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-58449-1 --editor-mode tty"
+    ]
+  ],
+  "remaining_recorded_child_pids": [],
+  "termios_full_equal": true,
+  "terminal_tail": "name: Some(\"Chromatic\") })\r\n\r                                                                                \r  volts_weight_1=1\r\n\r                                                                                \r  volts_weight_2=1\r\n\r                                                                                \r  volts_weight_3=1\r\n\r                                                                                \r  volts_weight_4=1\r\n\r                                                                                \r  volts_weight_5=1\r\n\r                                                                                \r  write_mode=normal\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> quit\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\r                                                                                \rrack-live: command completed\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h",
+  "trace_failure_witness": null,
+  "stdout_bytes": 2733,
+  "stdout_sha256": "3568375707a04f7c6a1acd2aff92ea752ac64f760c3f7486592dc31901570398",
+  "stderr_hold_seconds": 0.25000312458723783,
+  "stderr_hold_stdout_reader_active": true,
+  "queued_status_commands": 8,
+  "observed_status_outcomes": 8,
+  "sample_witnesses": [
+    23,
+    314
+  ],
+  "sample_elapsed_seconds": [
+    0.04439104162156582,
+    0.044933415949344635
+  ],
+  "product_trace_rows": 214,
+  "parent_live_cleanup_witness": {
+    "parent_pid": 58449,
+    "parent_alive_at_witness": true,
+    "trace_and_editor_helper_pids_reaped": [
+      58450,
+      58451
+    ],
+    "full_termios_equal_while_parent_alive": true,
+    "elapsed_after_shutdown_request_seconds": 0.2661475408822298
+  },
+  "terminal_bytes": 37841,
+  "terminal_sha256": "7a22be0cc73ed9fba1af4a92240ac74f1dc30f705c04cab4c0ddca0aa2ba8b12"
+}

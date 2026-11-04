@@ -1,0 +1,7 @@
+{
+  "failure": "AssertionError(\"missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Resource temporarily unavailable (os error 35)\\\\r\\\\n'\")",
+  "rack_pid": 58848,
+  "rack_state_at_failure": "",
+  "exit_at_capture": 1,
+  "terminal_tail": "rack-live: Resource temporarily unavailable (os error 35)\r\n"
+}

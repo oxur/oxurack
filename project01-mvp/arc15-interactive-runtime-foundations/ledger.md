@@ -1,6 +1,6 @@
 # Arc15 — composition ledger
 
-Opened2026-11-02local/Nov3UTC; whole Arc15 authorized under approvedA. Slice01 independently accepted48b5655/all10/3of5, with signed review/retrospective and exact current/retained evidence. All seven arc composition rows remain open;02 D3 resolved/initial packet issued with eight BT open/0of5,03/fresh independent arc composition still required. Research7f remains separate and main5b unchanged. No criterion or historical failed witness dropped.
+Opened2026-11-02local/Nov3UTC; whole Arc15 authorized under approvedA. Slice01 independently accepted48b5655/all10/3of5, with signed review/retrospective and exact current/retained evidence. All seven arc composition rows remain open;02 independent4ff review supports three BT/five open, correction01 issued0/5→1/5 on execution,03/fresh independent arc composition still required. Research7f remains separate and main5b unchanged. No criterion or historical failed witness dropped.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

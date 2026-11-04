@@ -1,0 +1,12 @@
+{"exit_at_capture": 1, "failure": "AssertionError(\"missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Resource temporarily unavailable (os error 35)\\\\r\\\\n'\")", "rack_pid": 58848, "rack_state_at_failure": "", "terminal_tail": "rack-live: Resource temporarily unavailable (os error 35)\r\n"}
+Traceback (most recent call last):
+  File "/tmp/oxurack-arc15-cdc-s02-4ff5a4e-20261104/automatic-stall.py", line 24, in <module>
+    start=run.set_fast_clock_and_play(drain_stdout=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 206, in set_fast_clock_and_play
+    self.wait_prompt(drain_stdout=drain_stdout)
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 200, in wait_prompt
+    self.wait_for(b"[ready]> ", drain_stdout=drain_stdout)
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 194, in wait_for
+    raise AssertionError(
+AssertionError: missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Resource temporarily unavailable (os error 35)\r\n'

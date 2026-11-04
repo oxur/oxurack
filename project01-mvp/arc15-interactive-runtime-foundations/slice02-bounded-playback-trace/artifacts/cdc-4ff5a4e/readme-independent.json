@@ -1,0 +1,16 @@
+{
+  "source": "4ff5a4e3136c6c4146d7262c09048c7de49ca908",
+  "literal_script_sha256": "53c8bbf161711ffd2539e65669cc658994410c64888a7abdc4017be68622f5a2",
+  "literal_shell_exit": 0,
+  "checked_shell": "bash -e",
+  "checked_shell_exit": 0,
+  "both_processes_exit0": true,
+  "saved_path": "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.9hM3GufJ4S/live.ron",
+  "saved_file_sha256": "d26fe6008d7bd70100450b08003a7a1da036500dee945349b693e1f4da2624ee",
+  "midi_rows": 10,
+  "fresh_values": [
+    "clock_main.bpm=1000",
+    "tm_main.inversion_probability=0.375"
+  ],
+  "projection_erratum": "TMPDIR override did not determine mktemp destination on this substrate; initial private subdirectory search returned no files, corrected using actual saved-path line. Product save/fresh load succeeded."
+}

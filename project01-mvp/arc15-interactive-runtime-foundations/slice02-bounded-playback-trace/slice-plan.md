@@ -1,8 +1,8 @@
 # Bounded playback trace
 
-Status: OPEN v1.0,2026-11-03 local. Eight BT rows open,0/5 corrections executed.
-Current assignment: [cc-prompt.md](cc-prompt.md), initial implementation, not acceptance.
-Immutable prompt SHA256 `56d915ad0be103fa217623fea60096d9b039c6e23ee70f04007e5114247cabe6`.
+Status: OPEN v1.1,2026-11-04 local. Independent4ff5a4e review supports BT02/06/07; five rows/all seven arc rows open.0/5 corrections executed,1/5 on correction01 execution.
+Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), finite F01–F04 repair, not acceptance.
+Immutable current prompt SHA256 `58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb`. Initial prompt/return/artifacts remain immutable historical inputs.
 
 ## Authority and useful increment
 
@@ -32,6 +32,45 @@ main5bca1aa, accepted S9b593c2, research I7f0ab22 and the sole untracked origina
 audit. No main/PoC merge, push/PR/release/endpoint, Arc07 work, new dependency,
 library selection, FD redirection/inherited O_NONBLOCK or raw-worker detachment.
 Complete02 then03/fresh arc composition/retrospectives; STOP before Arc07/06.
+
+## Current correction01 —2026-11-04 local
+
+[Signed independent review](cdc-verification.md#current-review-at4ff5a4e-2026-11-04-local)
+reproduces current native/feature/strict/build/runtime gates and strong combined/
+automatic-stop witnesses. Three rows done/five open at4ff5a4e; source clean,
+CC return86993ae. No actual Operator/model/architecture question pending.
+The [correction](cc-prompt-iteration01.md) fixes prepared-versus-published ACK
+eligibility/stale handling, one absolute startup budget/readiness and retained
+cleanup errors, one post-owner-cleanup stop epoch/trace-before-editor recovery,
+and the finite already-issued permanent protocol/writer/automatic/combined/state
+oracles. No new public credit high-water metric or investigation.
+
+Same selected CDC Sol/high and SAME resumed CC Luna/high (initial fork_none),
+serial source/W execution ownership on issue. Retain current4ff/date core/graph/
+RT/workspace proof with actual unchanged-input rationale; fresh affected example/
+feature/docs/lint/build/real scripts after last edit. Parent stderr suppression,
+actual paint, native prefix/cleanup and all original musical/Scope denominators
+remain. No source repair by CDC. Stop whole arc before Arc07/06/main actions.
+
+Initial CC created cc-return.md instead of the named closing-report path; retain
+that attestation/path rather than rewrite history. Allow its dated correction
+append/current pointer now; canonical close set waits for actual closure. Its
+phrase maximum five rows means five correction PASSES, not five acceptance rows.
+The initial108 artifacts/raw whitespace remain original; current independent61
+originals plus README are [retained](artifacts/cdc-4ff5a4e/README.md).
+
+Author readiness: guide07/template/PM intake and correction contract applied;
+current Work-verification05 fully refreshed. Actual4ff full trace1077/Python587,
+719-line control diff/main/README and real held-ACK test2476–2715/helper APIs
+loaded without clipping. Recipes use actual PendingFrame.range, framed reader,
+TraceSink, shell ChildStdin and existing parent-live hook; no nonexistent PID
+accessor, Rack Send bound or post-exit editor self-report. Negative controls
+against4ff behavior, shared source methods and actual successful CDC workflows
+are prescribed, with mechanical pre-test refactor qualified honestly. All
+consequential current-slice choices resolved; bounded packet/recovery headroom,
+readback and exact allowed paths are explicit. This is author self-review, not
+new implementation acceptance. Initial author clock-read clip remains recorded
+below; no backdated completeness or new source iteration is invented.
 
 ## D3 resolved for this delivery
 
@@ -121,7 +160,8 @@ This is CDC author self-review, not independent implementation acceptance.
 
 | Date | Assignment | Source | Reason/status | Corrections |
 | --- | --- | --- | --- | --- |
-|2026-11-03|cc-prompt.md|48b565529a8e6282b6ad5befe8e12c3601538bb7|Initial02 issued after readiness; fresh selected CC assigned, serial ownership on dispatch|0/5|
+|2026-11-03|cc-prompt.md|48b565529a8e6282b6ad5befe8e12c3601538bb7|Initial02 returned4ff5a4e/86993ae; independently changes-required, current native/pressure proof retained|0/5|
+|2026-11-04|cc-prompt-iteration01.md|4ff5a4e3136c6c4146d7262c09048c7de49ca908|F01–F04; same CC resumed serially after issue; BT02/06/07 retain4ff/date|0/5 before execution;1/5 on execution|
 
 ## CC execution notes
 
