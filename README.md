@@ -465,22 +465,26 @@ checks. That harness records its prefill separately, restores blocking mode
 before product spawn, and keeps a separate controlling-session host so the
 rack process is not the session leader.
 
-For an interactive no-device rehearsal, start the same `rack-live` command in
-a terminal. Build the example, then create a unique save location in a separate
-shell:
+For an interactive no-device rehearsal, use one shell for both launches and
+keep it open while you work. Build the example, create a unique save directory,
+and print the concrete command to paste into the REPL:
 
 ```bash
 cargo build --locked -p oxurack --example rack-live
-mktemp -d
+REHEARSAL_DIR="$(mktemp -d)"
+printf 'At the rack-live prompt, paste this save command:\nsave %s/session.ron\n' "$REHEARSAL_DIR"
 ```
 
-Copy the printed absolute directory path. Launch the built example directly
-with no native MIDI endpoint:
+Launch the built example directly, with no native MIDI endpoint. The shell
+redirects only stdout to a new regular text file for the sample-indexed MIDI
+trace; stderr stays on the terminal so the interactive editor and its replies
+remain visible. Do not combine the streams with `2>&1`.
 
 ```bash
 target/debug/examples/rack-live \
   --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
-  --trace-capacity 4096
+  --trace-capacity 4096 \
+  >"$REHEARSAL_DIR/live-midi.txt"
 ```
 
 At the prompt, enter `set clock_main bpm 1000`, `set clock_main ppqn 30`,
@@ -488,23 +492,27 @@ At the prompt, enter `set clock_main bpm 1000`, `set clock_main ppqn 30`,
 twice; the sample numbers should increase. Then type `sta` without pressing
 Enter and wait for the watch redraw. The prompt should still show the incomplete
 `sta`; append `tus` and press Enter. The resulting status should show
-`inversion_probability=0.5`. Enter `pause`,
-`note add ("foundation witness", Some("Duncan"))`, and save to the concrete
-absolute path you copied, for example
-`/tmp/tmp.A1b2C3/session.ron`. The REPL does not expand shell variables, so
-paste the actual path. Finish with `quit`.
+`inversion_probability=0.5`. Enter `pause` and
+`note add ("foundation witness", Some("Duncan"))`. Paste the exact `save ...`
+command printed by the shell, then finish with `quit`.
 
-Start a fresh process using that same path:
+After the first process exits, start a fresh process from the same shell and
+redirect its stdout to a different new trace file:
 
 ```bash
 target/debug/examples/rack-live \
-  --patch /tmp/tmp.A1b2C3/session.ron \
-  --trace-capacity 4096
+  --patch "$REHEARSAL_DIR/session.ron" \
+  --trace-capacity 4096 \
+  >"$REHEARSAL_DIR/fresh-midi.txt"
 ```
 
 Run `get clock_main bpm`, `get tm_main inversion_probability`, `note list`,
 and `status`, then `quit`. The saved BPM, q value, and authored note should be
-present; the fresh rack starts at sample zero. Omit `--output-name` and
+present; the fresh rack starts at sample zero, so its MIDI trace file should be
+empty. After both processes exit, `wc -l "$REHEARSAL_DIR/live-midi.txt"
+"$REHEARSAL_DIR/fresh-midi.txt"` shows the nonempty live trace and empty fresh
+trace. The REPL does not expand shell variables, which is why you paste the
+concrete save command printed before launch. Omit `--output-name` and
 `--output-index` to keep this workflow free of a native MIDI endpoint. A
 renderer-health expiry exits with status 1 after cleanup; do not interpret that
 recovery as a successful graceful quit.
