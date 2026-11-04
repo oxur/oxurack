@@ -38,8 +38,6 @@ const COMMANDS_PER_TURN: usize = 8;
 #[cfg(unix)]
 const PROTECTED_ACK_LIMIT: Duration = Duration::from_secs(2);
 #[cfg(unix)]
-const SHUTDOWN_ACK_DRAIN: Duration = Duration::from_millis(1_500);
-#[cfg(unix)]
 const COMPLETION_ITEMS: usize = 64;
 #[cfg(unix)]
 const COMPLETION_TOKEN_CHARS: usize = 128;
@@ -202,8 +200,7 @@ where
     let mut child_reported_fatal = false;
     let mut owner_cleaned = false;
     let mut stop_admission_sent = false;
-    let mut ack_drain_deadline = None;
-    let mut trace_drain_deadline = None;
+    let mut stop_drain_deadline = None;
     let mut trace_forced = false;
     let mut forced_recovery = false;
     let mut watch_pending = false;
@@ -536,14 +533,11 @@ where
             }
             stop_admission_sent = true;
         }
-        if stopping && ack_drain_deadline.is_none() && (credits.len() > 0 || watch_pending) {
-            ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN);
-        }
         if stopping && !owner_cleaned {
             finish_owner_core(rack, &mut session, trace, &mut failure);
             owner_cleaned = true;
             trace.begin_stop(Instant::now());
-            trace_drain_deadline =
+            stop_drain_deadline =
                 Some(Instant::now() + super::trace::ProcessTrace::drain_deadline());
         }
         if stopping && owner_cleaned && !watch_pending {
@@ -560,9 +554,6 @@ where
                         stopping = true;
                     } else {
                         watch_pending = true;
-                        if ack_drain_deadline.is_none() {
-                            ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN);
-                        }
                     }
                 }
                 Ok(None) => {}
@@ -575,25 +566,36 @@ where
         {
             break;
         }
-        if stopping
-            && !trace_forced
-            && trace_drain_deadline.is_some_and(|end| Instant::now() >= end)
+        if stopping && !trace_forced && stop_drain_deadline.is_some_and(|end| Instant::now() >= end)
         {
-            trace.record_trace_omitted(0);
-            if let Err(error) = trace.force_reap() {
-                failure.push("forced trace recovery", error);
-            } else {
-                failure.push(
-                    "forced trace recovery",
-                    boxed("trace helper forced reap completed"),
-                );
+            if !trace.is_drained() {
+                if let Err(error) = trace.force_reap() {
+                    failure.push("forced trace recovery", error);
+                } else {
+                    failure.push(
+                        "forced trace recovery",
+                        boxed("trace helper forced reap completed"),
+                    );
+                }
             }
             trace_forced = true;
         }
         if stopping
             && (credits.len() > 0 || watch_pending)
-            && ack_drain_deadline.is_some_and(|end| Instant::now() >= end)
+            && stop_drain_deadline.is_some_and(|end| Instant::now() >= end)
         {
+            // Trace finalization is ordered before every forced editor cleanup,
+            // including when UI debt and trace pressure expire in the same turn.
+            if !trace_forced && !trace.is_drained() {
+                if let Err(error) = trace.force_reap() {
+                    failure.push("forced trace recovery", error);
+                } else {
+                    failure.push(
+                        "forced trace recovery",
+                        boxed("trace helper forced reap completed"),
+                    );
+                }
+            }
             failure.push("protected outcome delivery", boxed(format!("{} retained protected outcomes ({} fully published) remained unacknowledged after the 1500ms shutdown drain", credits.len(), published.len())));
             if watch_pending {
                 failure.push("watch delivery", boxed("one ordered watch page remained unacknowledged after the 1500ms shutdown drain"));
@@ -2516,7 +2518,7 @@ mod tests {
                 .any(|message| message[0] & 0xf0 == 0x80)
         );
 
-        let (mut supervisor, mut peer_data, mut peer_control, mut child_stdin) =
+        let (mut supervisor, mut peer_data, mut peer_control, child_stdin) =
             super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
         peer_data
             .set_read_timeout(Some(Duration::from_millis(2)))
@@ -2533,16 +2535,13 @@ mod tests {
             let mut held_watches = 0usize;
             let mut requests_sent = false;
             let mut cancel_sent = false;
-            let mut released = false;
-            let mut deadline = Instant::now() + Duration::from_secs(8);
+            let deadline = Instant::now() + Duration::from_secs(8);
             loop {
                 if Instant::now() >= deadline {
                     return Err("test peer timed out".to_owned());
                 }
                 match release_rx.try_recv() {
                     Ok(()) => {
-                        released = true;
-                        deadline = Instant::now() + Duration::from_secs(5);
                         thread::sleep(Duration::from_millis(5));
                         for id in held_paints.drain(..) {
                             write_test_frame(
@@ -2560,10 +2559,12 @@ mod tests {
                             )
                             .map_err(|error| error.to_string())?;
                         }
-                        held_watches = 0;
+                        return Ok(());
                     }
                     Err(mpsc::TryRecvError::Empty) => {}
-                    Err(mpsc::TryRecvError::Disconnected) => released = true,
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        return Err("test release channel disconnected".to_owned());
+                    }
                 }
 
                 for message in read_test_frames::<DataMessage>(&mut peer_data, &mut data_decoder)
@@ -2571,29 +2572,10 @@ mod tests {
                 {
                     match message {
                         DataMessage::Protected { id, .. } => {
-                            if released {
-                                thread::sleep(Duration::from_millis(2));
-                                write_test_frame(
-                                    &mut peer_control,
-                                    &ControlMessage::PaintAck { id },
-                                    MAX_CONTROL_FRAME,
-                                )
-                                .map_err(|error| error.to_string())?;
-                            } else {
-                                held_paints.push(id);
-                            }
+                            held_paints.push(id);
                         }
                         DataMessage::WatchPage { .. } => {
-                            if released {
-                                write_test_frame(
-                                    &mut peer_control,
-                                    &ControlMessage::WatchAck,
-                                    MAX_CONTROL_FRAME,
-                                )
-                                .map_err(|error| error.to_string())?;
-                            } else {
-                                held_watches += 1;
-                            }
+                            held_watches += 1;
                         }
                         _ => {}
                     }
@@ -2626,10 +2608,6 @@ mod tests {
                             requests_sent = true;
                         }
                         ControlMessage::Shutdown => {
-                            child_stdin
-                                .write_all(b"token\n")
-                                .map_err(|error| error.to_string())?;
-                            child_stdin.flush().map_err(|error| error.to_string())?;
                             return Ok(());
                         }
                         _ => {}
@@ -2682,9 +2660,23 @@ mod tests {
                     thread::sleep(Duration::from_millis(2));
                 }
             });
+            if let Some(cancel_at) = cancel_at {
+                let release_at = cancel_at + Duration::from_millis(1_900);
+                if Instant::now() < release_at {
+                    thread::sleep(release_at - Instant::now());
+                }
+            }
             release_tx.send(()).unwrap();
             timely_cleanup
         });
+        let trace_witness = Arc::new(Mutex::new(None));
+        let mut trace = OrderedShutdownTrace {
+            child_stdin: Some(child_stdin),
+            sent: Arc::clone(&sent),
+            witness: Arc::clone(&trace_witness),
+            delayed: false,
+            force_calls: 0,
+        };
         let result = run_supervised::<RecordingSender, _>(
             &mut rack,
             &fixture,
@@ -2702,7 +2694,10 @@ mod tests {
         let _ = std::fs::remove_file(fixture);
 
         assert!(peer_result.is_ok(), "test peer failed: {peer_result:?}");
-        assert!(result.is_ok(), "supervised owner failed: {result:?}");
+        assert!(
+            result.is_err(),
+            "held shutdown debt must fail bounded recovery"
+        );
         assert!(
             repeated_finish_errors.is_empty(),
             "repeating Session::finish after owner cleanup must remain idempotent"
@@ -2716,6 +2711,17 @@ mod tests {
             timely_cleanup,
             "rack and Session MIDI cleanup did not reach the sender within 1250ms of framed Cancel"
         );
+        assert_eq!(
+            trace.force_calls, 1,
+            "trace finalization must precede editor force"
+        );
+        assert_eq!(
+            *trace_witness.lock().unwrap(),
+            Some((true, true)),
+            "native cleanup must precede trace force while the editor child is alive"
+        );
+        assert!(supervisor.child_status().unwrap().is_some());
+        assert!(supervisor.reap_summary().contains("forced_kill=true"));
     }
 
     #[test]
@@ -3263,6 +3269,57 @@ mod tests {
         native_unsent: usize,
         omitted: usize,
         high_water: usize,
+    }
+
+    struct OrderedShutdownTrace {
+        child_stdin: Option<std::process::ChildStdin>,
+        sent: Arc<Mutex<Vec<[u8; 3]>>>,
+        witness: Arc<Mutex<Option<(bool, bool)>>>,
+        delayed: bool,
+        force_calls: usize,
+    }
+
+    impl TraceSink for OrderedShutdownTrace {
+        fn reserve_batch(&mut self, _count: usize) -> Result<(), Box<dyn Error>> {
+            Ok(())
+        }
+
+        fn commit_reserved(&mut self, _event: MidiOutputEvent) -> Result<(), Box<dyn Error>> {
+            Ok(())
+        }
+
+        fn release_unused(&mut self) {}
+
+        fn flush_batch(&mut self) -> Result<(), Box<dyn Error>> {
+            if !self.delayed {
+                self.delayed = true;
+                thread::sleep(Duration::from_millis(200));
+            }
+            Ok(())
+        }
+
+        fn is_drained(&self) -> bool {
+            false
+        }
+
+        fn force_reap(&mut self) -> Result<(), Box<dyn Error>> {
+            self.force_calls += 1;
+            let messages = self.sent.lock().unwrap();
+            let cleanup_preceded_trace = messages.iter().any(|message| message[0] & 0xf0 == 0x80)
+                && messages.iter().filter(|message| message[1] == 123).count() >= 2
+                && messages.iter().filter(|message| message[1] == 120).count() >= 2;
+            drop(messages);
+            let child_alive = self
+                .child_stdin
+                .as_mut()
+                .is_some_and(|stdin| stdin.write_all(b"x").is_ok());
+            *self.witness.lock().unwrap() = Some((cleanup_preceded_trace, child_alive));
+            Err(boxed("intentional trace force/reap ordering witness"))
+        }
+
+        fn status(&self) -> String {
+            "ordering test trace remains unACKed".to_owned()
+        }
     }
 
     impl TraceSink for RecordingTrace {

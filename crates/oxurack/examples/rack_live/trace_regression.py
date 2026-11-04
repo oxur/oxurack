@@ -17,12 +17,20 @@ import sys
 import termios
 import time
 
+sys.dont_write_bytecode = True
+
 from pty_regression import ANSI, WATCHDOG, base_env, process_rows, require
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 BINARY = ROOT / "target/debug/examples/rack-live"
 PATCH = ROOT / "crates/oxurack/examples/patches/turing-machine-midi.ron"
+SOURCE_HEAD = subprocess.run(
+    ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+).stdout.strip()
+SOURCE_DIRTY = bool(subprocess.run(
+    ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True
+).stdout.strip())
 MIDI_ROW = re.compile(rb"[0-9]+\|[0-9A-Fa-f]{2}(?: [0-9A-Fa-f]{2}){2}\n")
 RECEIPTS = pathlib.Path(os.environ.get("OXURACK_TRACE_RECEIPT_DIR", "/tmp"))
 HOST_CODE = r"""
@@ -56,6 +64,20 @@ def process_metadata(pids: list[int], foreground_pgid: int) -> list[dict[str, ob
                 "command": fields[3],
             })
     return rows
+
+
+def process_state(pid: int) -> str:
+    result = subprocess.run(
+        ["ps", "-p", str(pid), "-o", "stat="],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout.strip()
+
+
+def process_is_live(state: str) -> bool:
+    return bool(state) and state[0] not in "ZEX"
 
 
 def trace_failure_witness(terminal: bytes) -> dict[str, object]:
@@ -251,15 +273,23 @@ class TraceRun:
         helper_pids = {pid for pid, _, _ in self.children}
         while time.monotonic() < deadline and self.process.poll() is None:
             live = {pid for pid, _, _ in process_rows()}
-            if self.rack_pid in live and helper_pids.isdisjoint(live):
+            state_before = process_state(self.rack_pid) if self.rack_pid in live else ""
+            if process_is_live(state_before) and helper_pids.isdisjoint(live):
                 restored = termios.tcgetattr(self.master) == self.baseline
-                if restored:
+                state_after = process_state(self.rack_pid)
+                if restored and process_is_live(state_after):
                     self.parent_live_cleanup_witness = {
                         "parent_pid": self.rack_pid,
-                        "parent_alive_at_witness": True,
+                        "parent_state_before_termios": state_before,
+                        "parent_state_after_termios": state_after,
                         "trace_and_editor_helper_pids_reaped": sorted(helper_pids),
                         "full_termios_equal_while_parent_alive": True,
-                        "elapsed_after_shutdown_request_seconds": time.monotonic() - self.shutdown_started,
+                        "termios_read_bracketed_by_live_parent": True,
+                        "foreground_pgid": self.foreground_pgid,
+                        "rack_session_and_group_metadata": self.metadata[
+                            next(i for i, item in enumerate(self.metadata) if item["pid"] == self.rack_pid)
+                        ],
+                        "elapsed_since_observation_origin_seconds": time.monotonic() - self.shutdown_started,
                     }
                     return self.parent_live_cleanup_witness
             self.pump(0.005, drain_stdout=False)
@@ -331,6 +361,8 @@ class TraceRun:
 
 def save_receipt(name: str, report: dict[str, object], stdout: bytes, terminal: bytes = b"") -> None:
     RECEIPTS.mkdir(parents=True, exist_ok=True)
+    report.setdefault("source_head", SOURCE_HEAD)
+    report.setdefault("source_worktree_dirty_at_run", SOURCE_DIRTY)
     (RECEIPTS / f"trace-{name}.stdout.bin").write_bytes(stdout)
     (RECEIPTS / f"trace-{name}.terminal.bin").write_bytes(terminal)
     report["terminal_bytes"] = len(terminal)
@@ -413,12 +445,24 @@ def run_held_pipe_failure() -> None:
         second_at = time.monotonic() - play_started
         require(second > first, f"sample did not advance while stdout stayed full: {first} -> {second}")
         require(second_at < 0.5, "sample witnesses arrived outside the 500ms observed-service interval")
-        run.send("quit")
+        # No quit, EOF, cancellation, or signal follows these playing witnesses.
         run.shutdown_started = time.monotonic()
         cleanup_witness = run.await_parent_live_cleanup()
         report = run.finish(drain_stdout=False, expected_exit=1)
         no_read_before_exit = len(run.stdout) == 0
         require(no_read_before_exit, "failure oracle drained stdout before actual parent exit")
+        failure = report["trace_failure_witness"]
+        require(
+            "oldest committed trace row exceeded 500ms observed-service deadline"
+            in failure["summary"],
+            "held stdout did not fail through the automatic oldest-row deadline",
+        )
+        require(
+            failure["counts"]["stdout_write_acked_rows"] == 0
+            and failure["counts"]["in_flight_unknown_rows"] >= 1,
+            f"held trace accounting did not preserve the unknown write prefix: {failure!r}",
+        )
+        require(failure["paths_removed"], "trace helper paths were not removed after reap")
         # Drain only after parent and both recorded children have actually exited.
         run.pump(0.05, drain_stdout=True)
         require(bytes(run.stdout) == bytes(run.prefilled), "held failure wrote beyond the known full-pipe prefill")
@@ -436,6 +480,57 @@ def run_held_pipe_failure() -> None:
         save_receipt("held-failure", report, bytes(run.stdout), bytes(run.terminal))
     except BaseException as error:
         save_failure("held-failure", run, error)
+        raise
+    finally:
+        run.close()
+
+
+def run_combined_watch_partial_parent_sigint() -> None:
+    run = TraceRun(prefill=True)
+    try:
+        play_started = run.set_fast_clock_and_play(drain_stdout=False)
+        run.send("watch on")
+        run.wait_for(b"observation watch on", drain_stdout=False)
+        os.write(run.master, b"sta")
+        deadline = time.monotonic() + 0.25
+        while time.monotonic() < deadline:
+            run.pump(0.005, drain_stdout=False)
+            plain = ANSI.sub(b"", run.terminal).replace(b"\x1b7", b"").replace(b"\x1b8", b"")
+            if plain.endswith(b"> sta"):
+                break
+        else:
+            raise AssertionError("partial sta was not painted before parent SIGINT")
+        partial_painted_at = len(run.terminal)
+        elapsed = time.monotonic() - play_started
+        require(elapsed < 0.45, "combined setup missed the pre-stall cancellation interval")
+        run.shutdown_started = time.monotonic()
+        os.kill(run.rack_pid, signal.SIGINT)
+        cleanup_witness = run.await_parent_live_cleanup()
+        report = run.finish(drain_stdout=False, expected_exit=1)
+        require(len(run.stdout) == 0, "combined oracle drained stdout before actual exit")
+        terminal_after_partial = ANSI.sub(b"", bytes(run.terminal[partial_painted_at:]))
+        require(b"change=Reset" in terminal_after_partial, "cleanup Reset was not rendered after partial input")
+        require(
+            b"watch page remained unacknowledged" not in terminal_after_partial,
+            "final watch ACK debt remained after cancellation",
+        )
+        run.pump(0.05, drain_stdout=True)
+        require(bytes(run.stdout) == bytes(run.prefilled), "combined route wrote beyond the held stdout prefill")
+        report.update({
+            "scope": "combined held stdout, painted partial sta, watch, and direct parent SIGINT",
+            "partial_input": "sta",
+            "partial_painted_before_signal": True,
+            "parent_sigint_seconds_after_play": elapsed,
+            "reset_watch_after_partial": True,
+            "stdout_unread_through_exit": True,
+            "prefill_bytes": len(run.prefilled),
+            "prefill_sha256": hashlib.sha256(run.prefilled).hexdigest(),
+            "parent_live_cleanup_witness": cleanup_witness,
+            "binary_sha256": hashlib.sha256(BINARY.read_bytes()).hexdigest(),
+        })
+        save_receipt("combined-watch-cancel", report, bytes(run.stdout), bytes(run.terminal))
+    except BaseException as error:
+        save_failure("combined-watch-cancel", run, error)
         raise
     finally:
         run.close()
@@ -577,6 +672,7 @@ def main() -> int:
     require(BINARY.is_file(), f"build the default rack-live example first: {BINARY}")
     run_released_before_deadline()
     run_held_pipe_failure()
+    run_combined_watch_partial_parent_sigint()
     run_closed_reader_failure()
     run_slow_stderr_control()
     run_playing_command_flood()

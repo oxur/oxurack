@@ -139,7 +139,6 @@ mod unix {
         inflight: Option<(u64, u64, usize)>,
         outgoing: Option<PendingFrame>,
         last_acked: u64,
-        last_acked_range: Option<(u64, u64)>,
         high_water: usize,
         generated: u64,
         native_attempted: u64,
@@ -162,7 +161,6 @@ mod unix {
                 inflight: None,
                 outgoing: None,
                 last_acked: 0,
-                last_acked_range: None,
                 high_water: 0,
                 generated: 0,
                 native_attempted: 0,
@@ -240,16 +238,12 @@ mod unix {
             Ok(())
         }
 
-        fn validate_ack(&mut self, first: u64, last: u64) -> Result<(), String> {
+        fn validate_ack(&mut self, first: u64, last: u64) -> Result<bool, String> {
             if first == 0 || first > last || last - first >= MAX_ROWS as u64 {
                 return Err("trace ACK has an invalid range".to_owned());
             }
             if last <= self.last_acked {
-                return if self.last_acked_range == Some((first, last)) {
-                    Ok(())
-                } else {
-                    Err("trace ACK replay does not match the last acknowledged range".to_owned())
-                };
+                return Ok(false);
             }
             let Some((expected_first, expected_last, count)) = self.inflight else {
                 return Err("trace ACK arrived with no in-flight batch".to_owned());
@@ -270,10 +264,9 @@ mod unix {
                 }
             }
             self.last_acked = last;
-            self.last_acked_range = Some((first, last));
             self.acked_total += count as u64;
             self.inflight = None;
-            Ok(())
+            Ok(true)
         }
 
         fn status(&self) -> String {
@@ -329,19 +322,16 @@ mod unix {
             let listener = match UnixListener::bind(&socket_path) {
                 Ok(listener) => listener,
                 Err(error) => {
-                    remove_private_directory(&directory);
-                    return Err(error.into());
+                    return Err(startup_setup_failure(&directory, error));
                 }
             };
             if let Err(error) = listener.set_nonblocking(true) {
-                remove_private_directory(&directory);
-                return Err(error.into());
+                return Err(startup_setup_failure(&directory, error));
             }
             let executable = match std::env::current_exe() {
                 Ok(executable) => executable,
                 Err(error) => {
-                    remove_private_directory(&directory);
-                    return Err(error.into());
+                    return Err(startup_setup_failure(&directory, error));
                 }
             };
             let mut child = match Command::new(executable)
@@ -354,8 +344,7 @@ mod unix {
             {
                 Ok(child) => child,
                 Err(error) => {
-                    remove_private_directory(&directory);
-                    return Err(error.into());
+                    return Err(startup_setup_failure(&directory, error));
                 }
             };
             let deadline = Instant::now() + STARTUP_LIMIT;
@@ -372,11 +361,11 @@ mod unix {
                         }
                         match child.try_wait() {
                             Ok(Some(status)) => {
-                                remove_private_directory(&directory);
-                                return Err(format!(
-                                    "trace helper exited during startup: {status}"
-                                )
-                                .into());
+                                return Err(startup_failure(
+                                    &mut child,
+                                    &directory,
+                                    format!("trace helper exited during startup: {status}"),
+                                ));
                             }
                             Err(error) => {
                                 return Err(startup_failure(&mut child, &directory, error));
@@ -390,37 +379,21 @@ mod unix {
                     }
                 }
             };
-            if let Err(error) = stream.set_read_timeout(Some(STARTUP_LIMIT)) {
+            let mut decoder = super::super::protocol::FrameDecoder::new(MAX_CONTROL);
+            if let Err(error) = stream.set_nonblocking(true) {
                 return Err(startup_failure(&mut child, &directory, error));
             }
-            let mut decoder = super::super::protocol::FrameDecoder::new(MAX_CONTROL);
-            let message = match read_startup(&mut stream, &mut decoder) {
+            let message = match read_startup_until(&mut stream, &mut decoder, deadline) {
                 Ok(message) => message,
                 Err(error) => return Err(startup_failure(&mut child, &directory, error)),
             };
-            match message {
-                ChildMessage::Ready {
-                    version,
-                    process_id,
-                } if version == VERSION && process_id == child.id() => {}
-                _ => {
-                    return Err(startup_failure(
-                        &mut child,
-                        &directory,
-                        "trace helper sent an invalid version/PID handshake",
-                    ));
-                }
-            }
-            if let Err(error) = stream.set_read_timeout(None) {
-                return Err(startup_failure(&mut child, &directory, error));
-            }
-            if let Err(error) = stream.set_nonblocking(true) {
+            if let Err(error) = validate_ready(message, child.id()) {
                 return Err(startup_failure(&mut child, &directory, error));
             }
             Ok(Self {
                 core: Core::new(capacity),
                 stream,
-                decoder: super::super::protocol::FrameDecoder::new(MAX_CONTROL),
+                decoder,
                 child,
                 directory,
                 outgoing_sent: 0,
@@ -462,7 +435,6 @@ mod unix {
             let frame =
                 super::super::protocol::encode_frame(&ParentMessage::Batch { rows }, MAX_FRAME)
                     .map_err(|error| error.to_string())?;
-            self.core.inflight = Some((first, last, count));
             self.core.outgoing = Some(PendingFrame {
                 bytes: frame,
                 offset: 0,
@@ -498,8 +470,9 @@ mod unix {
         fn process_message(&mut self, message: ChildMessage) -> Result<(), String> {
             match message {
                 ChildMessage::Ack { first, last } => {
-                    self.core.validate_ack(first, last)?;
-                    self.outgoing_sent = 0;
+                    if self.core.validate_ack(first, last)? {
+                        self.outgoing_sent = 0;
+                    }
                     Ok(())
                 }
                 ChildMessage::Failure { message } if message.len() <= MAX_CONTROL => {
@@ -575,7 +548,7 @@ mod unix {
                                 self.shutdown_sent_at = Some(Instant::now());
                             }
                             if completed.range.is_some() {
-                                // The rows remain retained until the matching ACK.
+                                self.core.inflight = completed.range;
                             }
                             return Ok(());
                         }
@@ -628,11 +601,6 @@ mod unix {
             fs::remove_dir(&self.directory)?;
             self.paths_removed = true;
             Ok(())
-        }
-
-        pub fn request_stop(&mut self, now: Instant) {
-            self.shutdown_requested = true;
-            self.begin_stop(now);
         }
 
         pub(super) fn deadline_expired(&self, now: Instant) -> bool {
@@ -792,23 +760,52 @@ mod unix {
         }
     }
 
-    fn read_startup(
+    fn read_startup_until(
         stream: &mut UnixStream,
         decoder: &mut super::super::protocol::FrameDecoder,
+        deadline: Instant,
     ) -> Result<ChildMessage, Box<dyn Error>> {
         let mut bytes = [0_u8; 4096];
         loop {
-            let count = stream.read(&mut bytes)?;
-            if count == 0 {
-                return Err("trace helper closed before Ready".into());
+            let now = Instant::now();
+            if now >= deadline {
+                return Err("trace helper startup exceeded its absolute deadline".into());
             }
-            let messages: Vec<ChildMessage> = decoder.push(&bytes[..count])?;
-            if messages.len() > 1 {
-                return Err("trace helper sent multiple startup frames".into());
+            match stream.read(&mut bytes) {
+                Ok(0) => {
+                    decoder
+                        .finish()
+                        .map_err(|error| format!("trace helper startup EOF: {error}"))?;
+                    return Err("trace helper closed before Ready".into());
+                }
+                Ok(count) => {
+                    let messages: Vec<ChildMessage> = decoder.push(&bytes[..count])?;
+                    if messages.len() > 1 {
+                        return Err("trace helper sent multiple startup frames".into());
+                    }
+                    if let Some(message) = messages.into_iter().next() {
+                        return Ok(message);
+                    }
+                }
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    if !remaining.is_zero() {
+                        thread::sleep(Duration::from_millis(2).min(remaining));
+                    }
+                }
+                Err(error) => return Err(error.into()),
             }
-            if let Some(message) = messages.into_iter().next() {
-                return Ok(message);
-            }
+        }
+    }
+
+    fn validate_ready(message: ChildMessage, expected_process_id: u32) -> Result<(), &'static str> {
+        match message {
+            ChildMessage::Ready {
+                version,
+                process_id,
+            } if version == VERSION && process_id == expected_process_id => Ok(()),
+            _ => Err("trace helper sent an invalid version/PID handshake"),
         }
     }
 
@@ -827,9 +824,34 @@ mod unix {
         Ok(path)
     }
 
-    fn remove_private_directory(directory: &Path) {
-        let _ = fs::remove_file(directory.join("t"));
-        let _ = fs::remove_dir(directory);
+    fn remove_private_directory(directory: &Path) -> io::Result<()> {
+        let mut errors = Vec::new();
+        if let Err(error) = fs::remove_file(directory.join("t"))
+            && error.kind() != io::ErrorKind::NotFound
+        {
+            errors.push(format!("trace socket cleanup failed: {error}"));
+        }
+        if let Err(error) = fs::remove_dir(directory)
+            && error.kind() != io::ErrorKind::NotFound
+        {
+            errors.push(format!("trace directory cleanup failed: {error}"));
+        }
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(io::Error::other(errors.join("; ")))
+        }
+    }
+
+    fn startup_setup_failure(directory: &Path, cause: impl Display) -> Box<dyn Error> {
+        let primary = cause.to_string();
+        match remove_private_directory(directory) {
+            Ok(()) => io::Error::other(primary).into(),
+            Err(cleanup) => io::Error::other(format!(
+                "{primary}; trace startup path cleanup failed: {cleanup}"
+            ))
+            .into(),
+        }
     }
 
     fn terminate_and_reap(child: &mut Child) -> io::Result<()> {
@@ -895,6 +917,30 @@ mod unix {
         )
     }
 
+    fn write_batch_and_ack(
+        output: &mut impl Write,
+        stream: &mut UnixStream,
+        rows: &[TraceRow],
+        first: u64,
+        last: u64,
+    ) -> Result<(), Box<dyn Error>> {
+        for row in rows {
+            if let Err(error) = render_row(output, *row) {
+                let message = format!("stdout write failed: {error}");
+                let bounded = super::super::protocol::bounded_text(&message, MAX_CONTROL);
+                let _ = send_child(stream, &ChildMessage::Failure { message: bounded });
+                return Err(Box::new(error));
+            }
+        }
+        if let Err(error) = output.flush() {
+            let message = format!("stdout flush failed: {error}");
+            let bounded = super::super::protocol::bounded_text(&message, MAX_CONTROL);
+            let _ = send_child(stream, &ChildMessage::Failure { message: bounded });
+            return Err(Box::new(error));
+        }
+        send_child(stream, &ChildMessage::Ack { first, last })
+    }
+
     fn validate_rows(
         rows: &[TraceRow],
         expected_id: &mut Option<u64>,
@@ -937,26 +983,7 @@ mod unix {
                 ParentMessage::Batch { rows } => {
                     let (first, last) = validate_rows(&rows, &mut expected_id)?;
                     let mut stdout = io::stdout().lock();
-                    for row in &rows {
-                        if let Err(error) = render_row(&mut stdout, *row) {
-                            let message = format!("stdout write failed: {error}");
-                            let bounded =
-                                super::super::protocol::bounded_text(&message, MAX_CONTROL);
-                            let _ = send_child(
-                                &mut stream,
-                                &ChildMessage::Failure { message: bounded },
-                            );
-                            return Err(Box::new(error));
-                        }
-                    }
-                    if let Err(error) = stdout.flush() {
-                        let message = format!("stdout flush failed: {error}");
-                        let bounded = super::super::protocol::bounded_text(&message, MAX_CONTROL);
-                        let _ =
-                            send_child(&mut stream, &ChildMessage::Failure { message: bounded });
-                        return Err(Box::new(error));
-                    }
-                    send_child(&mut stream, &ChildMessage::Ack { first, last })?;
+                    write_batch_and_ack(&mut stdout, &mut stream, &rows, first, last)?;
                 }
             }
         }
@@ -965,6 +992,7 @@ mod unix {
     #[cfg(test)]
     mod tests {
         use super::*;
+        use std::os::unix::net::UnixStream;
 
         fn row(sample: u64, status: u8, data1: u8, data2: u8) -> TraceRow {
             TraceRow {
@@ -974,6 +1002,400 @@ mod unix {
                 data1,
                 data2,
             }
+        }
+
+        struct ControlledWriter {
+            bytes: Vec<u8>,
+            limit: Option<usize>,
+            fail_flush: bool,
+        }
+
+        impl Write for ControlledWriter {
+            fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+                if self.limit.is_some_and(|limit| self.bytes.len() >= limit) {
+                    return Err(io::Error::other("injected prefix write failure"));
+                }
+                let count = self.limit.map_or(bytes.len(), |limit| {
+                    bytes.len().min(limit - self.bytes.len())
+                });
+                self.bytes.extend_from_slice(&bytes[..count]);
+                Ok(count)
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                if self.fail_flush {
+                    Err(io::Error::other("injected flush failure"))
+                } else {
+                    Ok(())
+                }
+            }
+        }
+
+        fn read_child_frame(stream: &mut UnixStream) -> ChildMessage {
+            let mut header = [0_u8; 4];
+            stream.read_exact(&mut header).unwrap();
+            let length = u32::from_be_bytes(header) as usize;
+            let mut payload = vec![0; length];
+            stream.read_exact(&mut payload).unwrap();
+            serde_json::from_slice(&payload).unwrap()
+        }
+
+        fn process_trace_pair() -> (ProcessTrace, UnixStream) {
+            process_trace_pair_with_capacity(4)
+        }
+
+        fn process_trace_pair_with_capacity(capacity: usize) -> (ProcessTrace, UnixStream) {
+            let directory = create_private_directory().unwrap();
+            fs::write(directory.join("t"), []).unwrap();
+            let child = Command::new("sh")
+                .arg("-c")
+                .arg("read token")
+                .stdin(Stdio::piped())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap();
+            let (stream, peer) = UnixStream::pair().unwrap();
+            stream.set_nonblocking(true).unwrap();
+            (
+                ProcessTrace {
+                    core: Core::new(capacity),
+                    stream,
+                    decoder: super::super::super::protocol::FrameDecoder::new(MAX_CONTROL),
+                    child,
+                    directory,
+                    outgoing_sent: 0,
+                    shutdown_requested: false,
+                    shutdown_sent: false,
+                    shutdown_sent_at: None,
+                    child_exit: None,
+                    paths_removed: false,
+                },
+                peer,
+            )
+        }
+
+        #[test]
+        fn startup_trickle_must_not_extend_one_absolute_deadline() {
+            let (mut reader, mut writer) = UnixStream::pair().unwrap();
+            reader.set_nonblocking(true).unwrap();
+            let frame = super::super::super::protocol::encode_frame(
+                &ChildMessage::Ready {
+                    version: VERSION,
+                    process_id: 7,
+                },
+                MAX_CONTROL,
+            )
+            .unwrap();
+            let writer_thread = thread::spawn(move || {
+                for byte in frame {
+                    if writer.write_all(&[byte]).is_err() {
+                        break;
+                    }
+                    thread::sleep(Duration::from_millis(10));
+                }
+            });
+            let started = Instant::now();
+            let mut decoder = super::super::super::protocol::FrameDecoder::new(MAX_CONTROL);
+            let result = read_startup_until(
+                &mut reader,
+                &mut decoder,
+                started + Duration::from_millis(80),
+            );
+            let elapsed = started.elapsed();
+            writer_thread.join().unwrap();
+
+            assert!(
+                elapsed < Duration::from_millis(150),
+                "startup trickle outlived its absolute budget: {elapsed:?}; result={result:?}"
+            );
+            assert!(result.is_err(), "partial Ready must time out");
+        }
+
+        #[test]
+        fn startup_reader_services_would_block_and_fragmented_ready() {
+            let (mut reader, mut writer) = UnixStream::pair().unwrap();
+            reader.set_nonblocking(true).unwrap();
+            let frame = super::super::super::protocol::encode_frame(
+                &ChildMessage::Ready {
+                    version: VERSION,
+                    process_id: 17,
+                },
+                MAX_CONTROL,
+            )
+            .unwrap();
+            let writer_thread = thread::spawn(move || {
+                thread::sleep(Duration::from_millis(15));
+                for chunk in frame.chunks(3) {
+                    writer.write_all(chunk).unwrap();
+                    thread::sleep(Duration::from_millis(2));
+                }
+            });
+            let mut decoder = super::super::super::protocol::FrameDecoder::new(MAX_CONTROL);
+            let message = read_startup_until(
+                &mut reader,
+                &mut decoder,
+                Instant::now() + Duration::from_millis(500),
+            )
+            .unwrap();
+            writer_thread.join().unwrap();
+            validate_ready(message, 17).unwrap();
+
+            assert!(
+                validate_ready(
+                    ChildMessage::Ready {
+                        version: VERSION + 1,
+                        process_id: 17,
+                    },
+                    17,
+                )
+                .is_err()
+            );
+            assert!(
+                validate_ready(
+                    ChildMessage::Ready {
+                        version: VERSION,
+                        process_id: 18,
+                    },
+                    17,
+                )
+                .is_err()
+            );
+        }
+
+        #[test]
+        fn startup_reader_rejects_truncated_eof() {
+            let (mut reader, mut writer) = UnixStream::pair().unwrap();
+            reader.set_nonblocking(true).unwrap();
+            writer.write_all(&[0, 0]).unwrap();
+            drop(writer);
+            let mut decoder = super::super::super::protocol::FrameDecoder::new(MAX_CONTROL);
+            let error = read_startup_until(
+                &mut reader,
+                &mut decoder,
+                Instant::now() + Duration::from_millis(100),
+            )
+            .unwrap_err();
+            assert!(error.to_string().contains("truncated frame"));
+        }
+
+        #[test]
+        fn ack_for_prepared_but_partially_written_batch_does_not_release_rows() {
+            let (mut trace, mut peer) = process_trace_pair();
+            trace.core.reserve(1).unwrap();
+            trace.core.commit_row(row(7, 0x90, 60, 90)).unwrap();
+            trace.schedule_batch().unwrap();
+
+            let mut budget = 1;
+            trace.write_available(&mut budget).unwrap();
+            assert_eq!(budget, 0);
+            assert_eq!(trace.core.outgoing.as_ref().unwrap().offset, 1);
+            let ack = super::super::super::protocol::encode_frame(
+                &ChildMessage::Ack { first: 1, last: 1 },
+                MAX_CONTROL,
+            )
+            .unwrap();
+            peer.write_all(&ack).unwrap();
+
+            let result = trace.service(Instant::now());
+            assert!(result.is_err(), "a prepared range is not ACK-eligible");
+            assert_eq!(trace.core.rows.len(), 1);
+            assert_eq!(trace.core.acked_total, 0);
+            assert_eq!(trace.core.inflight, None);
+            assert!(trace.core.failure.is_some());
+        }
+
+        #[test]
+        fn published_ack_retires_once_and_stale_prefix_is_a_noop() {
+            let (mut trace, mut peer) = process_trace_pair();
+            for id in 1..=2 {
+                trace.core.reserve(1).unwrap();
+                trace.core.commit_row(row(id, 0x90, 60, 90)).unwrap();
+                trace.schedule_batch().unwrap();
+                let mut budget = IPC_TURN;
+                trace.write_available(&mut budget).unwrap();
+                let ParentMessage::Batch { rows } = read_frame(&mut peer).unwrap() else {
+                    panic!("expected a batch frame");
+                };
+                assert_eq!(rows.len(), 1);
+                send_child(
+                    &mut peer,
+                    &ChildMessage::Ack {
+                        first: id,
+                        last: id,
+                    },
+                )
+                .unwrap();
+                trace.service(Instant::now()).unwrap();
+                assert!(trace.core.rows.is_empty());
+                assert_eq!(trace.core.acked_total, id);
+            }
+
+            send_child(&mut peer, &ChildMessage::Ack { first: 1, last: 1 }).unwrap();
+            trace.service(Instant::now()).unwrap();
+            assert_eq!(trace.core.acked_total, 2);
+            assert!(trace.core.rows.is_empty());
+
+            trace.core.reserve(1).unwrap();
+            trace.core.commit_row(row(3, 0x90, 61, 90)).unwrap();
+            trace.schedule_batch().unwrap();
+            let mut budget = 1;
+            trace.write_available(&mut budget).unwrap();
+            let sent_before_stale = trace.outgoing_sent;
+            let offset_before_stale = trace.core.outgoing.as_ref().unwrap().offset;
+            trace
+                .process_message(ChildMessage::Ack { first: 1, last: 1 })
+                .unwrap();
+            assert_eq!(trace.outgoing_sent, sent_before_stale);
+            assert_eq!(
+                trace.core.outgoing.as_ref().unwrap().offset,
+                offset_before_stale
+            );
+            budget = IPC_TURN;
+            trace.write_available(&mut budget).unwrap();
+            let ParentMessage::Batch { rows } = read_frame(&mut peer).unwrap() else {
+                panic!("expected a batch frame");
+            };
+            assert_eq!(rows[0].id, 3);
+            send_child(&mut peer, &ChildMessage::Ack { first: 2, last: 3 }).unwrap();
+            assert!(trace.service(Instant::now()).is_err());
+            assert_eq!(trace.core.rows.len(), 1);
+            assert_eq!(trace.core.acked_total, 2);
+            drop(trace);
+
+            let (mut future, mut future_peer) = process_trace_pair();
+            send_child(&mut future_peer, &ChildMessage::Ack { first: 3, last: 4 }).unwrap();
+            assert!(future.service(Instant::now()).is_err());
+            assert_eq!(future.core.acked_total, 0);
+            assert!(future.core.rows.is_empty());
+        }
+
+        #[test]
+        fn actual_service_splits_sixty_five_retained_rows_in_id_order() {
+            let (mut trace, mut peer) = process_trace_pair_with_capacity(65);
+            trace.core.reserve(65).unwrap();
+            for id in 1..=65 {
+                trace
+                    .core
+                    .commit_row(row(66 - id, 0x90, 60, id as u8))
+                    .unwrap();
+            }
+
+            trace.service(Instant::now()).unwrap();
+            let ParentMessage::Batch { rows: first } = read_frame(&mut peer).unwrap() else {
+                panic!("expected first batch");
+            };
+            assert_eq!(first.len(), 64);
+            assert_eq!(first.first().unwrap().id, 1);
+            assert_eq!(first.last().unwrap().id, 64);
+            assert_eq!(first.first().unwrap().sample, 65);
+            assert_eq!(first.last().unwrap().sample, 2);
+            let mut expected_id = Some(1);
+            assert_eq!(validate_rows(&first, &mut expected_id).unwrap(), (1, 64));
+
+            send_child(&mut peer, &ChildMessage::Ack { first: 1, last: 64 }).unwrap();
+            trace.service(Instant::now()).unwrap();
+            let ParentMessage::Batch { rows: second } = read_frame(&mut peer).unwrap() else {
+                panic!("expected second batch");
+            };
+            assert_eq!(second.len(), 1);
+            assert_eq!((second[0].id, second[0].sample), (65, 1));
+            assert_eq!(validate_rows(&second, &mut expected_id).unwrap(), (65, 65));
+            send_child(
+                &mut peer,
+                &ChildMessage::Ack {
+                    first: 65,
+                    last: 65,
+                },
+            )
+            .unwrap();
+            trace.service(Instant::now()).unwrap();
+            assert!(trace.core.rows.is_empty());
+            assert_eq!(trace.core.acked_total, 65);
+
+            let invalid = (1..=65)
+                .map(|id| row(id, 0x90, 60, id as u8))
+                .collect::<Vec<_>>();
+            let mut expected = Some(1);
+            let invalid_wire = super::super::super::protocol::encode_frame(
+                &ParentMessage::Batch {
+                    rows: invalid.clone(),
+                },
+                MAX_FRAME,
+            )
+            .unwrap();
+            let (mut worker_reader, mut wire_peer) = UnixStream::pair().unwrap();
+            wire_peer.write_all(&invalid_wire).unwrap();
+            let ParentMessage::Batch { rows } = read_frame(&mut worker_reader).unwrap() else {
+                panic!("expected invalid batch frame");
+            };
+            assert_eq!(rows.len(), 65);
+            assert!(validate_rows(&rows, &mut expected).is_err());
+        }
+
+        #[test]
+        fn actual_service_rejects_malformed_oversized_and_truncated_control_input() {
+            let (mut malformed, mut malformed_peer) = process_trace_pair();
+            malformed_peer.write_all(&[0, 0, 0, 1, b'{']).unwrap();
+            assert!(malformed.service(Instant::now()).is_err());
+            assert!(malformed.core.rows.is_empty());
+
+            let (mut oversized, mut oversized_peer) = process_trace_pair();
+            oversized_peer
+                .write_all(&((MAX_CONTROL + 1) as u32).to_be_bytes())
+                .unwrap();
+            assert!(oversized.service(Instant::now()).is_err());
+            assert!(oversized.core.rows.is_empty());
+
+            let (mut truncated, mut truncated_peer) = process_trace_pair();
+            truncated_peer.write_all(&[0, 0]).unwrap();
+            drop(truncated_peer);
+            assert!(truncated.service(Instant::now()).is_err());
+            assert!(truncated.core.rows.is_empty());
+        }
+
+        #[test]
+        fn worker_batch_writer_never_acks_partial_write_or_flush_failure() {
+            let rows = [row(10, 0x90, 60, 90), row(9, 0x80, 60, 0)];
+            let mut prefix = ControlledWriter {
+                bytes: Vec::new(),
+                limit: Some(2),
+                fail_flush: false,
+            };
+            let (mut child, mut peer) = UnixStream::pair().unwrap();
+            assert!(write_batch_and_ack(&mut prefix, &mut child, &rows, 1, 2).is_err());
+            assert_eq!(prefix.bytes, b"10");
+            assert!(matches!(
+                read_child_frame(&mut peer),
+                ChildMessage::Failure { message } if message.contains("stdout write failed")
+            ));
+            peer.set_nonblocking(true).unwrap();
+            let mut unexpected = [0_u8; 16];
+            assert_eq!(
+                peer.read(&mut unexpected).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock,
+                "no ACK follows the failed prefix write"
+            );
+
+            let mut flush_failure = ControlledWriter {
+                bytes: Vec::new(),
+                limit: None,
+                fail_flush: true,
+            };
+            let (mut child, mut peer) = UnixStream::pair().unwrap();
+            assert!(write_batch_and_ack(&mut flush_failure, &mut child, &rows, 1, 2).is_err());
+            assert_eq!(flush_failure.bytes, b"10|90 3C 5A\n9|80 3C 00\n");
+            assert!(matches!(
+                read_child_frame(&mut peer),
+                ChildMessage::Failure { message } if message.contains("stdout flush failed")
+            ));
+            peer.set_nonblocking(true).unwrap();
+            let mut unexpected = [0_u8; 16];
+            assert_eq!(
+                peer.read(&mut unexpected).unwrap_err().kind(),
+                io::ErrorKind::WouldBlock,
+                "no ACK follows the failed flush"
+            );
         }
 
         #[test]
@@ -1022,7 +1444,7 @@ mod unix {
             core.validate_ack(1, 2).unwrap();
             assert_eq!(core.acked_total, 2);
             assert!(core.validate_ack(3, 4).is_err());
-            assert!(core.validate_ack(1, 1).is_err());
+            assert!(!core.validate_ack(1, 1).unwrap());
         }
 
         #[test]
