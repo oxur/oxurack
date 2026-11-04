@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.7,2026-11-03;01 candidate80a2a28 has five done/five open child rows; all seven arc rows open; correction03 current |
+| status | active — v1.8,2026-11-03;01 accepted48b5655/all10/3of5;02 D3 design next, unissued; all seven arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -26,7 +26,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: execute [Slice01 correction03](slice01-reliable-interactive-commands/cc-prompt-iteration03.md) from independently reviewed80a2a28. IC01/03/04/06/07 done; five child/all seven arc rows open. Correction02 executed2/5;03 becomes3/5 on execution. Current [dated contract](slice01-reliable-interactive-commands/slice-plan.md#current-correction03-contract) binds actual paint-only ACKs, child-owned final failure reporting, shared non-Unix formatter visibility and canonical supported-host verifier wiring. Native and current positive/recovery proof retains exact source/date; old failures remain failures. Same roles/serial ownership, no new inquiry or guarantee/model change. Independently close all three/fresh composition/retrospectives/bubble-up, STOP before Arc07/06. No protected source/audit mutation, main/PoC merge/push/PR/release/endpoint or Arc07 implementation.
+Current action: Slice01 is independently [accepted](slice01-reliable-interactive-commands/cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local) at48b5655/all10/3of5, with [retrospective](slice01-reliable-interactive-commands/cdc-retrospective.md). Complete local closure/bubble-up, then CDC resolves D3 against actual accepted source and issues only02. No current CC writer or02 directory/prompt; same Sol/high CDC and selected Luna/high CC, fresh context permitted for the new delivery with serial ownership. All seven arc rows remain open,03/D4 and fresh independent composition/retrospective still required. Historical session-leader failure is preserved opt-in; current supported-host recovery/actual paint/Fatal routes pass. Retain precise source/date/native proof, no universal OS or trace-pressure claim. STOP after Arc15 before Arc07/06; no main/PoC merge/push/endpoint/release/new inquiry.
 
 ## Authority and reason for this arc
 
@@ -119,7 +119,23 @@ The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves curr
 
 ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
 
+## Current D1/D2 accepted01 outcome —2026-11-03
+
+All10 IC rows close at48b5655/3of5 after independent source/gates/canonical
+runtime. Parent rack/Session/native ownership, helper-only stderr, actual
+paint/write ACKs,32 credits/36 envelopes/64KiB turn, explicit bounded overflow,
+ordinary owner cleanup before UI wait and full terminal restore are delivered.
+ExternalBreak/error is terminal, healthy owned failure renders in the helper,
+shared non-Unix definitions are now visible (Windows execution unmeasured).
+The supported default measures a separate foreground terminal host; old
+self-session-leader failure is explicit opt-in/unrun here, not repaired by fiat.
+Native/timing limits remain stated.02 D3 must now choose concrete trace
+backpressure/cancellation before its prompt;03 D4/full lifecycle/fresh arc
+composition remain. Child acceptance closes no arc row.
+
 ## Current D1/D2 correction03 —2026-11-03
+
+Historical correction03 contract before its accepted return; current outcome above governs status.
 
 Independent80a2a28 review supports five child rows and leaves IC02/05/08/09/10
 open, all seven arc rows open. [Correction03](slice01-reliable-interactive-commands/cc-prompt-iteration03.md)
@@ -201,3 +217,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.6 —2026-11-03: independent9f91203 review accepts IC03/06/09 and leaves seven child/all seven arc rows open; correction02 consolidates source-backed lifecycle/presentation/transport/proof repairs. Native/public positives and failed IC08 controls retained at actual source/binary/substrate; explicit input-only PENDIN correction and full-state test, no output flush or weakened recovery. Same authority/settings/endpoint;1/5 executed before dispatch.
 
 - v1.7 —2026-11-03: independent80a review supports five child rows and issues correction03 for paint-barrier/Fatal/cfg/default-verifier defects and precise existing proof. All seven arc rows remain open,2/5 executed before dispatch. Same approvedA/models/scope/endpoint; original positive/failed evidence and native retention preserved.
+
+- v1.8 —2026-11-03: independent01 closes48b5655/all10/3of5 with exact current canonical proof/retrospective and source/date native retention. Four delivery/cfg/verifier defects resolved, historical OS/intake/failure limits remain. Three-slice shape unchanged;02 D3 now next, all seven arc rows open, no main/next-arc action.

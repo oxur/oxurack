@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1139, in <module>
+    main()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1122, in main
+    run_pipe_cases()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 162, in run_pipe_cases
+    require(final_line.returncode == 0, f"unterminated final pipe line exited {final_line.returncode}: {final_line.stderr[-1000:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: unterminated final pipe line exited 1: b'rack-live: data socket bind: Operation not permitted (os error 1)\n'

@@ -1,6 +1,6 @@
 # Arc15 — composition ledger
 
-Opened2026-11-02local/Nov3UTC as planning-only; whole Arc15 is now authorized under approved OptionA. Independent80a2a28 review supports IC01/03/04/06/07; five child/all seven arc rows open, no child or composition acceptance. Correction03 current,2/5 executed/3/5 on execution. Actual current native/runtime/recovery positives and four bounded delivery/cfg/verifier findings are retained in the signed child review. Research7f0ab22 is an input at its original source/date, not a production merge. No criterion or failed receipt dropped.
+Opened2026-11-02local/Nov3UTC; whole Arc15 authorized under approvedA. Slice01 independently accepted48b5655/all10/3of5, with signed review/retrospective and exact current/retained evidence. All seven arc composition rows remain open;02 D3 design next/unissued,03/fresh independent arc composition still required. Research7f remains separate and main5b unchanged. No criterion or historical failed witness dropped.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

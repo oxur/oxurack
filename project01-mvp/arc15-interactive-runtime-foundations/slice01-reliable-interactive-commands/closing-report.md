@@ -1,3 +1,49 @@
+# Arc15/01 — accepted reliable interactive commands
+
+## Current acceptance and slice-to-arc bubble-up —2026-11-03 local
+
+CC implemented candidate48b565529a8e6282b6ad5befe8e12c3601538bb7 and returned
+planningf7dd322bf3ed42c0b9ab6f1c8316196e1541ea25. CDC independently accepts
+all10 IC rows,3/5 corrections; [signed current proof](cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local),
+[complete ledger](ledger.md) and [separate retrospective](cdc-retrospective.md).
+The CC reports below remain original proposed-return history, superseded only
+for acceptance by that CDC verdict. No new implementer return is invented.
+
+**Delivered:** the actual rack-live instrument now has exclusive editor/helper
+rendering, typed protected results/errors,32-credit admission, owned snapshots/
+watch/partial editing, ordinary coordinated MIDI/editor/terminal cleanup and
+an executable supported default regression. Existing commands/notes/save/fresh
+process/line/musical/Scope behavior remains. Exact current affected gates and
+runtime pass; unchanged native proof stays at9f/date with explicit rationale.
+Source is accepted on its feature branch; main5b and other protected worktrees
+are unchanged, with no endpoint or merge/push/release.
+
+**What the arc learned:** supervised process choice, actual paint-only ACK and
+child error routes, shared formatter cfg, supported-host/OS-exit boundaries,
+input-only PENDIN restoration and real final watch coverage needed concrete
+source/test refinements. Arc-plan current body/history now reflects them.
+The three-delivery decomposition is unchanged; D3 trace policy and D4 full
+failure matrix still require source-grounded decisions before dependent code.
+
+**Silent-drop check:** all10 rows accounted for, no deferral/no-op/drop. The
+old session-leader failure/oracle remains explicit opt-in and unrun at this
+candidate, not a green capability; no universal OS guarantee. Synchronous
+stdout/native/file pacing is not fixed here; full completion/history UX stays
+Arc07/06, controller/config03 and transport04 remain there, Arc08 physical/
+resource/soak/release and Arc13 catalog/checkpoints retain their owners. All
+seven Arc15 composition rows stay open; fresh arc-scale independent review
+is still required. CDC next resolves D3/prepares only02 under existing whole-
+Arc15 authority, then03/composition/retrospective; STOP before Arc07/06.
+
+New CDC evidence: [14 original files plus inventory/index](artifacts/cdc-48b5655/README.md).
+Older CDC/CC artifact inventories remain at their actual source/date. The
+intake extent qualification and prospective read-only recovery are recorded
+in the slice plan/current verdict/retrospective, without backdating.
+
+---
+
+## Historical CC proposed returns
+
 # Arc15/01 correction01 — CC proposed return
 
 Date: 2026-11-03. Implementer: `/root/cdc_slice02/arc15_slice01_cc`, configured `gpt-6-luna/high`; actual backend identity beyond settings is unknown. Current issued prompt: `cc-prompt-iteration01.md`, SHA256 `a78146ef422ae966af8791ff6c8afdf9121fe67536152dd89526345dd12398b0`. Executed correction count: 1/5. Candidate X commit: `9f91203` (`Implement supervised rack-live frontend`) on `codex/arc15-interactive-runtime-foundations`. Current normal binary SHA256: `ac40ed150cd198da69e23ad3a9c1e6a9f0c46e7f5018ef913350fecd6f0fc145`.

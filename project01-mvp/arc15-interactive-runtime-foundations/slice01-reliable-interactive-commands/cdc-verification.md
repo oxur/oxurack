@@ -1,11 +1,137 @@
 # CDC verification — Arc15/01
 
-Status: OPEN; changes required at80a2a28. IC01/03/04/06/07 independently done; IC02/05/08/09/10 open. No slice or arc acceptance.
+Status: ACCEPTED at48b5655,2026-11-03 local. All10 IC rows done;3/5 corrections executed. All seven arc composition rows remain open. Source is accepted on its dedicated branch, not integrated into main.
 Author: /root/cdc_slice02, independent CDC in the selected Two-Contributor
 Autonomous arrangement, gpt-6.1-sol/high selected. Implementer:
 /root/cdc_slice02/arc15_slice01_cc, gpt-6-luna/high, initially fork_none.
 Actual backend identity beyond configured settings is unknown. Parent/root is
 coordination transport, not an additional technical reviewer.
+
+<a id="current-independent-review-at-48b5655-2026-11-03-local"></a>
+
+## Current independent acceptance at48b5655 —2026-11-03 local
+
+Independent CDC /root/cdc_slice02 accepts candidate
+48b565529a8e6282b6ad5befe8e12c3601538bb7, CC return planning
+f7dd322bf3ed42c0b9ab6f1c8316196e1541ea25, current immutable correction03
+SHA2568abf3509532475731f36f8348912c5155d81d61a9691064365dfa0b54effd569.
+The configured implementer/reviewer and actual authors above are unchanged;
+parent only coordinates. Correction03 executed3/5. CDC repaired no product
+source and independently checked the exact five-file delta/file hashes and
+committed diff SHA256e9f2c50c116c9960376951fb663f2b321f3ba7e85551b061ac26ddc5d181926b.
+All five roots/branches/HEADs/empty indexes/clean tracked states were revalidated;
+main5bca1aa, S9b593c2, I7f0ab22 and the protected original audit are unchanged.
+No endpoint, merge/push/PR/release or next-arc execution occurred.
+
+### Current reproduction and applicable retained proof
+
+[14 original files/inventory and complete interpretation](artifacts/cdc-48b5655/README.md)
+retain fresh independent command/result logs. From X all pass: facade all-targets
+276 default/274 no-default across22 populations each, doctests1+3, both live
+builds/MIDI build, make lint, strict workspace all-feature/all-target Clippy,
+warning-denying docs, Python AST syntax and diff check. Normal rebuilt binary
+SHA25679754c06187993a798133aa39060b280660f6b33f75fa90f17e5f8eb279616b6
+matches the return. Existing unused_mut and block0.1.6 remain unsuppressed.
+
+The EXACT shipped `python3 crates/oxurack/examples/rack_live/pty_regression.py`
+first fails restricted AF_UNIX bind before case1; unchanged authorized actual
+host run exits0. It covers every normal/default case and both repaired error
+paths: public final line/large lines/64-command population, ParameterChanged
+THEN cleanup Reset, authored note/set/save/fresh process, current completion,
+empty Ctrl-D/partial Ctrl-C, parent-live/full-state cleanup, sample300 partial
+repaint/status with four nonempty strict MIDI rows, actual32/33 credit flow,
+failed paint exit1/no ACK, retained Protected1 visible BEFORE ACK after child
+SIGINT plus repeated raw Ctrl-C, and healthy final Fatal displayed with
+exit1/full state/stdout0. Source inspection confirms stderr-only cursor
+matcher changes; stdout's all-byte predicate is unchanged. Count-only pipe
+burst checks are supplemented by real handler/peer ID and payload-order tests.
+
+Supported hosted recovery is reproduced by the shipped default, not only a W
+artifact: host/rack/helper36610/36611/36612 share measured session/foreground/
+PGID36610, rack is not session leader, full baseline precedes rack startup,
+observed unread queue1024→1024. Parent-only SIGINT leads to full equality while
+rack lives after actual helper reap, then rack exit1 at1698.7ms INCLUDING150ms
+hook; no PTY drain or external kill. Ordinary post-reap linger156.7ms is a
+separate observation. No physical MIDI/jitter or human-perception claim follows.
+
+Core479/graph69/workspace1129/0/3 and restricted RT146/4/3 stay at9f and their
+original date. Their library/RT/module/manifest/lock/features/fixture inputs
+are unchanged. Current changes do not relabel them fresh. The full80a
+supervisor/protocol/transport review and accepted claims retain original
+attribution where unchanged; affected current source/CLI/example claims above
+are freshly reproduced. Nonempty1000 continuation/2000 fresh/Scope/negative
+controls and21+22 canonical observation assertions are unchanged and current
+all-targets pass; no row population or old literal was weakened.
+
+### Findings resolved and intake qualification
+
+R01: shared formatter/caps/BoundedReply and impls are now unconditional; only
+Unix transport remains gated. This fixes the concrete source reachability
+defect without a fake cfg flag or target/dependency installation. No Windows
+cross-build is claimed. R02: no idle callback runs outside the actual painter;
+interrupt stops admission without forcing a break. Every ExternalBreak/error
+is terminal, no new read_line/callback for its staged batch. Normal key-return
+reentry uses pinned paint-before-key-dispatch, not initial prompt painting as
+proof. The real helper marker-before-ACK test passes; original80a failed
+witness stays preserved. R03: only helper main fallibly renders its bounded
+error after run_worker/editor/IPC cleanup; parent post-child fallback stays
+silent. Healthy Fatal and broken-paint tests both pass with honest exit states.
+R04: canonical default uses measured foreground host, old session-leader oracle
+is explicit opt-in; no failure is ignored or golden-pinned as success.
+The held-ACK Session repeat emits no additional messages; independent public
+cursor verifies exact20-record overflow range; final public watch asserts Reset
+ordering. All are actual current production/test routes, not a new framework.
+
+CC's pre-edit correction03 receipt names engine1086–1123, short of the required
+1086–1200. Independent review found that gap after return. In a READ-ONLY
+follow-up CC prospectively loaded1086–1123,1124–1162,1163–1200 and explicitly
+confirmed the prior complete extent was unavailable. Its source-cited order is
+callback→break check/return→repaint/external paint→input→key dispatch. No
+source/W/index mutation or runtime test occurred in this follow-up. This
+recovers the current knowledge gap; it does NOT backdate pre-edit compliance or
+prove attention/comprehension. CDC independently read the complete pinned loop,
+inspected actual terminal branches and reproduced behavior. No new source
+iteration/count reset is invented. Retrospective records this process failure
+and reviewer mitigation separately from acceptance.
+
+### Complete ten-row walk
+
+| Row | Status | Current independent basis |
+| --- | --- | --- |
+| IC-01 | done | Actual parent rack/Session/MIDI versus helper input/render ownership, strict streams and post-child diagnostic routes inspected and reproduced |
+| IC-02 | done | Real typed outcomes/ordinary domain-filesystem errors, actual write/paint ACK including interruption, failed paint no ACK, final healthy Fatal; no human-receipt promise |
+| IC-03 | done | Actual32/33 IDs/retention/exact returned credits/replay/future boundaries, real handler payload/order and urgent full-book cancel; no source queue/ontology change |
+| IC-04 | done | Same parser/max/handshake negatives, bounded construction and explicit truthful overflow, exact20 interval, typed36 envelopes/current partial and shared data budget |
+| IC-05 | done | Actual final mutation→cleanup Reset and unchanged21+22/gap payloads; canonical journal separate from coalesced presentation; common actual-paint ACK barrier fixed |
+| IC-06 | done | Owned current completion/removal snapshot and actual sample300 change/partial sta repaint/getter with nonempty strict MIDI |
+| IC-07 | done | Ordinary quit/pipe EOF/TTY EOF/Ctrl-C/error cleanup, actual RecordingSession before held ACK and idempotent repeat, actual reap/full state while parent lives/after exit |
+| IC-08 | done | Supported default unread-output recovery/full state/nonzero and failed-paint unknown/noACK reproduced. Historical session-leader boundary remains opt-in/unrun here; no universal OS/graceful guarantee |
+| IC-09 | done | Current public note/edit/save/fresh process and old meaningful music/Scope/facade/feature assertions; shared non-Unix definitions repaired, cross-target execution unclaimed |
+| IC-10 | done | Exact current docs/default wiring, fresh-vs-retained pins, all failed attempts/intake qualification/permission history, immutable prompts and artifact inventory reconciled |
+
+### Slice-to-arc check and verdict
+
+All10 rows done, no deferral/no-op/drop. The first usable increment assigned by
+the arc is delivered: existing commands plus protected bounded editor delivery,
+ordinary owned cleanup and an executable supported default regression. The
+historical self-session-leader failure remains at its actual source/date and
+current explicit opt-in oracle; it is not declared repaired or universally
+supported. That limit is consistent with approvedA's declared supported OS
+behavior and criterion IC08's explicit failure boundary, not a silent amendment.
+Synchronously pressured stdout/native/file work is NOT fixed/claimed here;
+D3 trace policy belongs02 and D4 expanded matrix03, including raw-key+stalled
+paint without a pending protected result. Full completion/history UX remains
+Arc07/06. No arc row closes from child acceptance. Update the arc/project active
+status and retrospective, then prepare ONLY02 after concrete D3 resolution.
+
+Signed independently: /root/cdc_slice02, CDC,2026-11-03 local.
+
+---
+
+## Historical independent review at80a2a28
+
+The following open verdict remains source/date-specific history, superseded only
+by the current acceptance above. Its original negative witnesses stay intact.
 
 <a id="current-independent-review-at-80a2a28-2026-11-03-local"></a>
 

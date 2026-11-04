@@ -1,6 +1,6 @@
 # Reliable interactive commands
 
-Status: open v1.3,2026-11-03 local. Independent80a2a28 review accepts IC01/03/04/06/07; IC02/05/08/09/10 and all seven arc rows remain open. Correction02 executed2/5; current cc-prompt-iteration03.md becomes3/5 only on execution. No slice acceptance. Prior prompts/verdicts/source-date receipts remain preserved.
+Status: CLOSED/ACCEPTED v1.4,2026-11-03 local at48b565529a8e6282b6ad5befe8e12c3601538bb7. All10 IC rows done,3/5 corrections executed. All seven arc rows remain open; next02 is unissued pending concrete D3. Source is accepted on its dedicated branch, not main. Prior issued prompts/failed attempts/source-date evidence preserved.
 
 ## Authority, scope and ownership
 
@@ -10,7 +10,29 @@ X=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-fo
 
 Deliver existingcommands over supervisedTTYReedline or headlesspipedfrontend, protectedtypedoutcomes, boundedadmission and ownedwatch/snapshots, with safeordinaryquit/EOF/CtrlC/owner-error cleanup immediately. Keep rack/App/Session/nativeMIDIsender in parentowner; userinterface is childstderr, stdoutMIDIonly. Fullcompletioninventory/edit/historyUX remainsArc07/06. Tracepressure policy belongs02; fullfaultmatrix03. Neither allows known unsafeordinaryshutdown or raw-worker detachment in01.
 
+## Current closure and continuation —2026-11-03 local
+
+[Independent CDC acceptance](cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local)
+closes all10 IC rows at48b5655,3/5 executed, after CC planning returnf7dd322.
+Fresh276/274 facade/doc/build/lint/strict/syntax/diff and the EXACT supported
+default canonical runtime pass on binary79754c06…. Original native479/69/
+1129/0/3 and restrictedRT146/4/3 retain9f/date applicability; current affected
+proof is [preserved](artifacts/cdc-48b5655/README.md). The explicit historical
+self-session-leader boundary is opt-in/unrun here, not claimed repaired or
+universally supported. Full state/unread-output recovery passes on the measured
+separate-host substrate, within already approvedA/IC08 limits.
+
+[Retrospective](cdc-retrospective.md) is separate from acceptance. Source X stays
+clean/read-only; CDC owns W/index and02 authoring, no current implementer writer.
+Same approved Sol/high CDC and Luna/high CC settings; a fresh fork_none CC may
+own only the next issued02 interval for headroom. Main5b/S9b/I7f/audit remain
+protected. Close/bubble-up then resolve D3 and issue only the next usable02
+increment;03/fresh independent composition/arc retrospective remain required.
+STOP after Arc15 before Arc07/06. No main/PoC merge/push/endpoint/release/inquiry.
+
 ## Current correction03 contract
+
+Historical correction03 assignment after its independently accepted return; current closure above governs status, unchanged constraints remain.
 
 Recorded2026-11-03 local after CC return X80a2a28/W8dceb27 and independent
 [source/runtime review](cdc-verification.md#current-independent-review-at-80a2a28-2026-11-03-local).
@@ -940,3 +962,25 @@ This is CC implementation evidence only. All ten current-candidate IC rows and
 all seven Arc rows remain open for CDC disposition. Whole Arc15 authorization
 continues after eligible01 independent review; no row or slice is accepted by
 this receipt.
+
+
+## Correction03 read-only intake recovery after return —2026-11-03 local
+
+CDC found the receipt's1086–1123 extent short of required1086–1200. CC then
+read the pinned source prospectively over1086–1123,1124–1162,1163–1200, and
+explicitly reported: "The prior full1086–1200 load was NOT available"; the
+missing extent was loaded now. Its returned ordering was callback, immediate
+ExternalBreak check/return, repaint/external printer, input collection, key
+dispatch. No source/index/W mutation or runtime/test work in that follow-up.
+This is not backdated pre-edit compliance or another source iteration. CDC's
+complete source/reproduction and the preserved process gap govern closure.
+
+## Version1.4 —2026-11-03 local
+
+Independent48b acceptance closes all10 with3/5 corrections. Exact canonical
+supported command, full-state recovery, actual paint/error routes, shared
+fallback definitions and all old preservation gates are supported; historical
+failures/limits/intake gap stay explicit. No source repair by CDC, no arc closure
+from child acceptance.02 D3 design next, under unchanged whole-Arc15 authority.
+
+Closure structural check: original blank EOF lines in exactly the two new raw facade logs trigger cached whitespace exit2; bytes/hashes remain preserved. Scoped cached check excludes only those witnesses, all Markdown/source checks remain unmodified. No product gate waiver.

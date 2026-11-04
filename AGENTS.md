@@ -1,6 +1,24 @@
 # Planning worktree
 
-## Current correction03 continuation —2026-11-03
+## Current accepted01 / next02 authoring —2026-11-03
+
+Project v3.80 / Arc15 v1.8: Slice01 independently accepted48b5655/all10/3of5,
+with signed CDC review and separate retrospective. Main5b/S9b/I7f/original audit
+stay protected; candidate is not merged. All seven arc rows remain open.
+CDC /root/cdc_slice02 gpt-6.1-sol/high owns W/index and stable-source02 authoring;
+no current CC writer. Same selected CC gpt-6-luna/high may use a fresh fork_none
+context for the next delivery after its concrete D3/open-set/prompt; no model
+question, fallback, parallel source writer or pre-issued02 assignment.
+
+Actual whole-Arc15/approvedA authority continues: independently deliver02 and03,
+fresh independent composition/retrospectives/bubble-up; STOP before Arc07/06.
+Retain all failures/source-date/native proof and the prospective intake extent
+qualification. No main/PoC merge/push/PR/release/endpoint, next-arc implementation,
+new inquiry/dependency/library selection or inherited FD workaround. Closed
+research budget stays closed, not an implementation cap. Serialize source/W
+ownership on the next explicit handoff; root coordinates only.
+
+## Historical correction03 continuation —2026-11-03
 
 Project v3.79 / Arc15 v1.7: whole Arc15 remains authorized under actual approved
 supervised editor OptionA. Same CDC /root/cdc_slice02 gpt-6.1-sol/high and SAME
