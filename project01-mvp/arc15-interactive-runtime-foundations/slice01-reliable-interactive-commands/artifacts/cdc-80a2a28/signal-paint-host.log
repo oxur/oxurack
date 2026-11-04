@@ -1,0 +1,8 @@
+{"source": "80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2", "binary_sha256": "bd809c934d21057c225d0c0921c06ee3da3b99a7cff007be609ab388fdd2f728", "event": "retained-result-after-interrupt", "acked": true, "marker_observed": false, "controls": [{"type": "paint_ack", "id": 1}]}
+Traceback (most recent call last):
+  File "/tmp/oxurack-arc15-cdc-c02-20261103/signal-paint.py", line 48, in <module>
+    m.run_cdc_signal_paint()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py [CDC signal-paint derivative]", line 98, in run_cdc_signal_paint
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 33, in require
+    raise AssertionError(message)
+AssertionError: actual PaintAck1 arrived without rendering its retained result after interrupt

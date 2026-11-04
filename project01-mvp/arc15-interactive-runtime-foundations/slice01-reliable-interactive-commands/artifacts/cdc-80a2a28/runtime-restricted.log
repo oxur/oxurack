@@ -1,0 +1,11 @@
+{"source": "80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2", "binary_sha256": "bd809c934d21057c225d0c0921c06ee3da3b99a7cff007be609ab388fdd2f728", "script_sha256": "62961dd1a4faa47fc478ff69315fe8118ab4494538c8a63eb74c27d90e493471"}
+BEGIN run_pipe_cases
+Traceback (most recent call last):
+  File "/tmp/oxurack-arc15-cdc-c02-20261103/runtime.py", line 8, in <module>
+    start=time.monotonic();print("BEGIN "+name,flush=True);getattr(m,name)();print(json.dumps({"case":name,"result":"pass","seconds":time.monotonic()-start}),flush=True)
+                                                           ^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 160, in run_pipe_cases
+    require(final_line.returncode == 0, f"unterminated final pipe line exited {final_line.returncode}: {final_line.stderr[-1000:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 33, in require
+    raise AssertionError(message)
+AssertionError: unterminated final pipe line exited 1: b'rack-live: data socket bind: Operation not permitted (os error 1)\n'

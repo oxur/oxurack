@@ -1,11 +1,122 @@
 # CDC verification — Arc15/01
 
-Status: OPEN; changes required. IC03/IC06/IC09 independently done at9f91203; seven rows open. No slice acceptance.
+Status: OPEN; changes required at80a2a28. IC01/03/04/06/07 independently done; IC02/05/08/09/10 open. No slice or arc acceptance.
 Author: /root/cdc_slice02, independent CDC in the selected Two-Contributor
 Autonomous arrangement, gpt-6.1-sol/high selected. Implementer:
 /root/cdc_slice02/arc15_slice01_cc, gpt-6-luna/high, initially fork_none.
 Actual backend identity beyond configured settings is unknown. Parent/root is
 coordination transport, not an additional technical reviewer.
+
+<a id="current-independent-review-at-80a2a28-2026-11-03-local"></a>
+
+## Current independent review at80a2a28 —2026-11-03 local
+
+Candidate80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2, CC planning return
+8dceb27c07195543f6f38c1971eaa607aae12655, current correction02 issued at
+32ed1cc/SHA e67b51bd…. Correction02 executed2/5; no reset. CDC has revalidated
+all five roots/branches/HEADs/empty indexes and tracked cleanliness. Main5bca1aa,
+accepted S9b593c2 and research I7f0ab22 remain unchanged; original audit is W's
+sole unrelated untracked path. CDC owns W/index, X is stable/read-only, and no
+CDC product repair occurred. Selected roles/actual authors above remain; CC
+proposed return is not acceptance, parent is coordination only.
+
+### Reproduced evidence and retention
+
+[24 original files and exact interpretation](artifacts/cdc-80a2a28/README.md)
+retain fresh gate logs, actual host/restricted results, failure scripts and
+complete measurements with hashes. Fresh from X: facade all-targets276 default/
+274 no-default including example74 each, doctests1+3, both rack builds, MIDI
+build, make lint, strict all-feature/all-target Clippy, warning-denying docs,
+normal rebuild and diff checks all pass. Current executable SHA256
+bd809c934d21057c225d0c0921c06ee3da3b99a7cff007be609ab388fdd2f728 matches the
+CC return. Existing unused_mut/block0.1.6 notices remain visible. No endpoint.
+
+All nine prescribed positive/helper functions pass independently on that binary:
+pipe/final line/large lines/burst, note/edit/save/fresh process, TTY completion,
+empty Ctrl-D/partial raw Ctrl-C, parent-live full-state/reap (150.5ms linger),
+sample300 real change/repaint/four nonempty strict MIDI rows, 32/33 retained
+credits, failed paint exit1/noACK, child direct SIGINT followed by Shutdown.
+Restricted pipe startup failed AF_UNIX bind EPERM; actual unchanged authorized
+host retry exited0. Counts alone in the64-line pipe check are not proof of
+per-ID ordering; actual handler and controlled-peer tests supply that claim.
+The public final watch additionally independently shows ParameterChanged at
+byte184 then cleanup Reset DirectApi at410, EOF0/stdout0 (446 bytes retained).
+
+Supported unread-output recovery independently passes: host25454/rack25455/
+helper25456 share measured SID/PGID/foreground25454, rack is not session leader,
+full baseline predates startup. Queue count1024 stays unread. Parent-only SIGINT,
+actual helper absence/reap path, full termios equality while rack lives, then
+exit1 at1675.779ms including150ms hook; no external drain/kill. Restricted
+attempt failed specifically at process inspection (`ps` EPERM), not automatic
+approval review; its launched rack PID25414 was later confirmed absent. The
+original self-session-leader failures remain at their original9f source/date;
+this control is not their rerun, a captured kernel stack or universal OS claim.
+IC08's required supported default verifier remains unshipped below.
+
+Unchanged library/RT/module sources, manifests/lock/features and fixtures are
+confirmed by the exact seven-path delta. Independently reproduced native
+core479/graph69/workspace1129/0/3 and restricted RT146/4/3 remain retained at9f
+and original date. Musical1000/2000/negative/Scope and observation21+22 assertions
+are unchanged and their current actual all-target tests pass. Current selected
+example behavior is freshly checked; non-Unix preservation is reopened by the
+new cfg regression rather than silently inheriting IC09's prior acceptance.
+
+Source review read the full current supervisor1–1503/protocol1–500, complete
+main/README/editor diffs, actual editor worker/callback/TTY dependencies, every
+changed controller hunk and its required handler/cleanup/test bodies, current
+Python additions and old retained paths. No output clip was accepted as a full
+read. Current guide07 intake/readiness/correction and full author template were
+refreshed before the next assignment. Intake claims remain attestation; source
+and real behavior, not the readback alone, govern this verdict.
+
+### Binding findings
+
+| ID | Actual current source/evidence | Required bounded correction |
+| --- | --- | --- |
+| R01 | control.rs116 bounded_startup_message and1729 take_watch_page are unconditional, while helper/cap imports and BoundedReply/new/Write are cfg(any(unix,test)) | Make shared bounded presentation definitions visible to the retained non-Unix normal fallback; preserve Unix-only transport imports. This is a source compile-reachability finding, not a claimed Windows build (target unavailable) |
+| R02 | editor.rs1563–1575 invokes TtyCallback::idle outside Reedline's paint loop after interrupt. Actual Request1 + child SIGINT + repeated raw Ctrl-C + Protected1 yields PaintAck1 with unique text absent from drained TTY; owned shutdown/full-state checks complete before assertion failure | Keep cancellation/admission stop separate from final Shutdown; service all ACK-producing callbacks only through the actual paint loop until parent Shutdown. No manual callback ACK or final-break reentry that bypasses painting |
+| R03 | Parent Fatal goes only into urgent.failure; helper main suppresses every error diagnostic. A healthy controlled helper receives unique Fatal then exits1/full-state/stdout0 without rendering its reason | Bounded fallible child-owned final error reporting after editor/worker cleanup; never parent fallback, panic, or reporting before cancel |
+| R04 | Product Python main still calls the known self-session-leader blocked-output case; supported-host pass exists only as a W artifact | Default canonical regression must run the supported terminal-host case; preserve old body/failure as explicitly named opt-in boundary, not ignore/golden pass. Capture/assert all identities and guard cleanup from postspawn metadata failures |
+
+R02 and R03 are actual runtime failures on the exact final binary. Their
+restricted bind failures and actual host assertions remain distinct. R01 is
+static compile reachability, not a test-harness permission failure. R04 is
+assigned verifier wiring, not a new product architecture. Source causes and
+finite fixes are known; no new investigation or Operator decision is required.
+Finish the already-issued small proof obligations too: permanent final-watch
+Reset order, repeated Session.finish idempotence on the actual held-ACK fixture,
+and exact20-record overflow range through an independent public cursor. Existing
+runtime/source behavior for those checks is supported; do not fabricate a new
+runtime defect or expand the original populations.
+
+### Ten-row current independent walk
+
+| Row | Status | Actual basis / remaining work |
+| --- | --- | --- |
+| IC-01 | done | Actual Unix parent/helper ownership, strict stdout, no child App/MIDI and post-child parent-diagnostic classification inspected/reproduced; non-Unix preservation separately open IC09 |
+| IC-02 | open | R02 false paint ACK and R03 missing healthy Fatal rendering; successful/failed ordinary write paths pass |
+| IC-03 | done | Exact32 reservation/retention,33 rejection/no ID mutation, returned-credit/replay/future semantics and actual handler/peer ordering pass. This does not accept IC02's false render acknowledgment |
+| IC-04 | done | Actual frame/max/ACK/handshake predicates, bounded query/watch construction, typed explicit overflow,36-envelope storage/current partial and shared read+write turn budget inspected and reproduced |
+| IC-05 | open | Canonical journal/gap and public final cleanup Reset pass, but R02's same out-of-painter callback can also release a watch ACK; repair its common delivery boundary |
+| IC-06 | done | Actual owned completion/removal refresh, sample300 partial repaint/status and nonempty strict MIDI pass on current binary |
+| IC-07 | done | Ordinary pipe/TTY quit/EOF/Ctrl-C, common recording Session cleanup before held ACK, actual reap/full state while parent alive and after exit pass; retained outcome delivery remains IC02/05 |
+| IC-08 | open | Supported hosted recovery passes with precise limits, but R04 leaves canonical default regression on the old known failing substrate; retain old failure without treating it as success |
+| IC-09 | open | Existing music/API/notes/Scope/fresh-process assertions and native feature proof remain supported; R01 breaks retained non-Unix normal-build fallback |
+| IC-10 | open | Fresh gates pass; R04/current docs/proof assertions and final corrected receipts/closeout still required |
+
+Signed independently: /root/cdc_slice02, CDC,2026-11-03 local. Five rows done/
+five open, all seven arc composition rows open. No slice close or retrospective
+acceptance is inferred. Next bounded assignment is correction03;2/5 executed,
+3/5 only on its execution. Preserve this result/negative controls and all prior
+prompts; verify the next actual delta and affected claims independently.
+
+---
+
+## Historical independent review at9f91203
+
+The following dated verdict retains its original source/evidence. It is not the
+current-candidate verdict above; unchanged claims may be retained only with the
+stated applicability rationale.
 
 <a id="current-independent-review-at-9f91203-2026-11-03-local"></a>
 

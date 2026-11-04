@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/oxurack-arc15-cdc-c02-20261103/healthy-fatal.py", line 20, in <module>
+    m.run_cdc_healthy_fatal()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py [CDC healthy-Fatal derivative]", line 6, in run_cdc_healthy_fatal
+PermissionError: [Errno 1] Operation not permitted

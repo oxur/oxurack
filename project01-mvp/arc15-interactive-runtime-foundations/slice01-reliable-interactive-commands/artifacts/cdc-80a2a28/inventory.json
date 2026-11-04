@@ -1,0 +1,127 @@
+{
+  "author": "/root/cdc_slice02",
+  "source": "80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2",
+  "original_count": 24,
+  "files": [
+    {
+      "file": "gates.py",
+      "bytes": 1836,
+      "sha256": "50857145607fc438c0359270909a9ce4cc35e660d5227c390954f2d38c865393"
+    },
+    {
+      "file": "gates.jsonl",
+      "bytes": 4546,
+      "sha256": "958c6ea6f70cb8b3477b585d12a88cd4a8fa1a11208e64a77da61ef09c640449"
+    },
+    {
+      "file": "facade-default.log",
+      "bytes": 27500,
+      "sha256": "9d961e9687a47f60794e399c223ce43244b12f0741bffa893ac1aebbdcd344d5"
+    },
+    {
+      "file": "facade-no-default.log",
+      "bytes": 27808,
+      "sha256": "cc5a5698f022eb6aaef2d9c8dd39a9d94027a21dfdf65a50d6433e220b4bb224"
+    },
+    {
+      "file": "doctests.log",
+      "bytes": 981,
+      "sha256": "514f4e6804f45318d92020d3afc49857855f2902c9028c3c6b38cc66aaaead4b"
+    },
+    {
+      "file": "rack-no-default.log",
+      "bytes": 315,
+      "sha256": "826547744d0f44b80054169bef64acbd5a38013d2036814859c6358747549ccb"
+    },
+    {
+      "file": "midi-build.log",
+      "bytes": 315,
+      "sha256": "7d66d2a2499771ad8099b6330a577bd453ee1e5df899cdb12ba4aadc5ad1fd43"
+    },
+    {
+      "file": "lint.log",
+      "bytes": 491,
+      "sha256": "bf9b769a5a08c1452d61acaf520581da2d969caa13035e989d44bd049b44ed66"
+    },
+    {
+      "file": "strict-clippy.log",
+      "bytes": 315,
+      "sha256": "449d58948a145f4c26dd47a35813cb4966576d75331a69c15f9fe3b87d6d28cb"
+    },
+    {
+      "file": "strict-docs.log",
+      "bytes": 464,
+      "sha256": "78c226bc92cf766ed8cac4ffb78e63a16314b09eee969de5ef00a867017e2dd6"
+    },
+    {
+      "file": "rack-default-final.log",
+      "bytes": 315,
+      "sha256": "7d66d2a2499771ad8099b6330a577bd453ee1e5df899cdb12ba4aadc5ad1fd43"
+    },
+    {
+      "file": "diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "runtime.py",
+      "bytes": 1022,
+      "sha256": "ae411b4f133adce0fb92ae8e9b61f226b16710f0a385172985f742ae18fbb025"
+    },
+    {
+      "file": "runtime-restricted.log",
+      "bytes": 1248,
+      "sha256": "56f05dbb6a1cb9208b0f86220cc7fb84c66aeedb02e9141aa8e51d9337f9768c"
+    },
+    {
+      "file": "runtime-host.log",
+      "bytes": 3189,
+      "sha256": "8307f1230ad51bfd804319dec3d839fcb5db1f3067321d5d87d1f41c4fd94cba"
+    },
+    {
+      "file": "signal-paint.py",
+      "bytes": 2945,
+      "sha256": "ed308422ce890614a4626848a99c6ab6b40e6a1fd05faf84d8f2dd4be2d7a760"
+    },
+    {
+      "file": "signal-paint-restricted.log",
+      "bytes": 410,
+      "sha256": "398641c5afc1aa25f68ceed91938e6e79177ec9285498f5e06626708c7ca5a9b"
+    },
+    {
+      "file": "signal-paint-host.log",
+      "bytes": 930,
+      "sha256": "0124c2ebccfb7b8aa84617d0b12415d9320cad66f3e9abc3842c085e4f0232e9"
+    },
+    {
+      "file": "healthy-fatal.py",
+      "bytes": 1663,
+      "sha256": "4711258f661b7222e4a983578e667c9c37ef13fa9209e296092377f63df0e315"
+    },
+    {
+      "file": "healthy-fatal-restricted.log",
+      "bytes": 414,
+      "sha256": "2d48f842e0183a4eccfd0899a141afbded76f37d7186e6a2345594eb8260434c"
+    },
+    {
+      "file": "healthy-fatal-host.log",
+      "bytes": 917,
+      "sha256": "557b70d3cc49c610fc11a48612fc9fb490ba55e1c8762c1f9ae90862cd92ba13"
+    },
+    {
+      "file": "critical-restricted.jsonl",
+      "bytes": 791,
+      "sha256": "dd94508562911daea88a6a4ad71f4d3f7147285269e1b179e3805c9ffe0dd454"
+    },
+    {
+      "file": "critical-host.jsonl",
+      "bytes": 5061,
+      "sha256": "471ca8c6032b74827a6402d35fe736be8685ef63348129105e5464ea4f95b5a1"
+    },
+    {
+      "file": "final-watch.stderr",
+      "bytes": 446,
+      "sha256": "682d586667272e72a4993f3292b6d97f9f2c51012ad015a9cc7b4e2c90a849c3"
+    }
+  ]
+}

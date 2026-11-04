@@ -1,0 +1,9 @@
+rack-live: paused at sample 0; enter help for commands
+rack-live: observation watch on
+
+tm_main.inversion_probability=0.75
+
+seq=33 batch=2 last=true lifetime=1 sample=0 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.75), source: Command })
+
+seq=34 batch=3 last=true lifetime=1 sample=0 source=DirectApi change=Reset { source: DirectApi }
+

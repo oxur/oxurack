@@ -1,6 +1,6 @@
 # Reliable interactive commands
 
-Status: open v1.2,2026-11-03 local. Independent review of source9f91203134eaa570761e39ce53c942fc2f19869f accepts IC03/IC06/IC09; seven rows and all seven arc rows remain open. Correction01 executed1/5; current cc-prompt-iteration02.md becomes2/5 only on execution. No slice acceptance. Issued initial/correction01 prompts and prior source/date evidence stay preserved.
+Status: open v1.3,2026-11-03 local. Independent80a2a28 review accepts IC01/03/04/06/07; IC02/05/08/09/10 and all seven arc rows remain open. Correction02 executed2/5; current cc-prompt-iteration03.md becomes3/5 only on execution. No slice acceptance. Prior prompts/verdicts/source-date receipts remain preserved.
 
 ## Authority, scope and ownership
 
@@ -10,7 +10,59 @@ X=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-fo
 
 Deliver existingcommands over supervisedTTYReedline or headlesspipedfrontend, protectedtypedoutcomes, boundedadmission and ownedwatch/snapshots, with safeordinaryquit/EOF/CtrlC/owner-error cleanup immediately. Keep rack/App/Session/nativeMIDIsender in parentowner; userinterface is childstderr, stdoutMIDIonly. Fullcompletioninventory/edit/historyUX remainsArc07/06. Tracepressure policy belongs02; fullfaultmatrix03. Neither allows known unsafeordinaryshutdown or raw-worker detachment in01.
 
+## Current correction03 contract
+
+Recorded2026-11-03 local after CC return X80a2a28/W8dceb27 and independent
+[source/runtime review](cdc-verification.md#current-independent-review-at-80a2a28-2026-11-03-local).
+Current immutable assignment: [cc-prompt-iteration03.md](cc-prompt-iteration03.md),
+SHA256 `8abf3509532475731f36f8348912c5155d81d61a9691064365dfa0b54effd569`. Correction02 executed2/5;03 becomes3/5 on execution. Whole Arc15/
+approved OptionA and same CDC Sol/high +same resumed CC Luna/high remain; no
+architecture/model/Operator gate is reopened. CDC owns W/index through issue;
+then CC solely owns X/source/index and this slice's named execution records/new
+CC artifacts. CDC originals stay read-only. Parent coordinates only.
+
+Five current rows done/five open. The [24 original CDC files](artifacts/cdc-80a2a28/README.md)
+retain fresh276/274 facade, all affected static/build/docs and nine positive
+runtime functions, plus supported unread-output recovery/full state at1675.779ms
+including150ms witness. Native/core/graph/workspace proof remains at9f/date with
+unchanged-source rationale. Original session-leader failures remain historical;
+no failed cleanup becomes a pass and no unmeasured OS cause is invented.
+
+Four finite repairs: shared non-Unix formatter definitions must be visible;
+all ACK-producing callbacks stay inside actual Reedline paint cycles until
+parent Shutdown, even after interrupt/repeated key events; healthy final owned
+failure is bounded/fallibly rendered by the CHILD after editor/worker cleanup,
+never parent fallback; canonical default PTY verifier uses the already working
+separate terminal host, with the original self-session-leader failure named
+opt-in. Capture/assert actual host/rack/helper foreground identities and full
+baseline, guard postspawn metadata cleanup. No new API/dependency/debug hook,
+inquiry, universal renderer or lossless-forever promise.
+
+Complete already-issued proof in place: final public watch ParameterChanged
+then Reset; repeat Session.finish without messages on the actual held-ACK
+fixture; exact20-record overflow interval via a second independent public Now
+cursor. These are evidence gaps, not invented runtime defects. No original
+population/literal/negative-control reduction. Shared32-credit/36-envelope/
+64KiB/full-termios/order rules remain. Correction03 allows only README, main,
+control, editor and canonical Python; supervisor/protocol and native code stay
+read-only. Fresh affected gates +one canonical supported default runtime after
+last functional edit, native retention at9f/date; no broad unchanged host cycle.
+
+Author readiness: actual80a source/changed callers and both real negative helper
+routes inspected/reproduced; diagnosis changed from flags to the actual
+paint-boundary transition. Concrete run_tty/main/cfg/default-harness recipe,
+ordered ACK and healthy-fatal oracles, full-state host preservation and exact
+paths are in the prompt. Guide07 full load from prior authoring retained,
+intake/readiness/corrections275–474 and full template refreshed; Rust
+CA01–10/EH01–03/OB17/CLI27/43 apply to real ownership/cancellation/reporting.
+The bounded manifest distinguishes current sections/data from old history,
+fits the same CC with normal recovery, and requires actual readback before
+edits. Added links/row denominator/prompt hashes/diff/index are checked before
+issue. This self-review is not independent implementation acceptance.
+
 ## Current correction02 contract
+
+Historical correction02 contract after its returned candidate; unchanged constraints remain binding except the current explicit refinements above.
 
 Recorded2026-11-03 local after independent source/runtime review at9f91203 and
 CC return planningdd29dfa. Current implementation assignment is
@@ -725,3 +777,12 @@ review. IC08 retains its original session-leader failure and prior ambiguous
 observations in their original artifacts; this correction's separate-host
 success is a supported recovery result only. The final CC delivery is the
 source commit plus W execution-record commit; CDC acceptance remains pending.
+
+
+## Version1.3 —2026-11-03
+
+Independent80a review supports five rows and identifies four bounded delivery/cfg/verifier repairs, plus finishing already-issued precise assertions. Correction03 issued without changing approvedA, scope, models, five-correction cap or endpoint. Prior failures/receipts/prompts remain history. No CDC product repair.
+
+Correction03 issue check note: the initial cached whitespace check reported original blank EOF lines in exactly three byte-preserved raw witnesses (facade-default.log, facade-no-default.log, final-watch.stderr). They remain unchanged under the SHA inventory; the scoped check excludes only those witnesses and checks all other staged content. Source diff checks remain green. No raw evidence normalization or product gate waiver.
+
+Correction03 paint interaction readiness: pinned engine1086–1200 was reloaded before issue. Callback precedes ExternalBreak check and paint; therefore every ExternalBreak/error is terminal with no callback/read_line reentry for staged IDs. Only ordinary key-return reentry can use the paint-before-key-dispatch justification. Initial prompt painting never establishes old-result delivery. Cancellation itself disables admission without requesting a nonterminal break. This bounds the already-reported ACK repair; no new hook/epoch framework/runtime family.

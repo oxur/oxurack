@@ -1,0 +1,31 @@
+{"source": "80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2", "binary_sha256": "bd809c934d21057c225d0c0921c06ee3da3b99a7cff007be609ab388fdd2f728", "script_sha256": "62961dd1a4faa47fc478ff69315fe8118ab4494538c8a63eb74c27d90e493471"}
+BEGIN run_pipe_cases
+pipe EOF: final unterminated status delivered; 12/12 ordered 8192-byte requests completed across the 64 KiB pump; stdout empty
+pipe burst: 64/64 alternating help/status lines from one 384-byte write completed in order; stdout empty
+pipe watch: final parameter mutation reached the child watch sink before EOF cleanup; stdout empty
+{"case": "run_pipe_cases", "result": "pass", "seconds": 1.3962303744629025}
+BEGIN run_note_save_fresh_load
+pipe persistence: public set + authored note + save, then fresh process get + note list; exit=0; stdout empty
+{"case": "run_note_save_fresh_load", "result": "pass", "seconds": 0.23261854238808155}
+BEGIN run_ordinary_tty_and_completion
+TTY: valid `get tm_main inversion_probability` completed via owned module/parameter menu; protected getter and quit reached terminal; exit=0; stdout empty
+{"case": "run_ordinary_tty_and_completion", "result": "pass", "seconds": 0.33573275059461594}
+BEGIN run_partial_eof_and_interrupt
+TTY EOF: empty-buffer Ctrl-D exited cleanly; stdout empty
+TTY interrupt: Ctrl-C with an unsubmitted set command exited cleanly without mutation; stdout empty
+{"case": "run_partial_eof_and_interrupt", "result": "pass", "seconds": 0.2751454170793295}
+BEGIN run_reap_restore_witness
+cleanup witness: helper pid=25053 absent after reap; parent pid=25052 alive after socket-directory removal; full master termios equality=True; parent linger after cleanup=150.5ms; exit=0
+{"case": "run_reap_restore_witness", "result": "pass", "seconds": 0.37079349998384714}
+BEGIN run_sample_fixture
+sample fixture: watch carried ParameterChanged at sample=300; redraw retained `sta`; completed status showed 0.5; stdout=4 strict MIDI rows; exit=0
+{"case": "run_sample_fixture", "result": "pass", "seconds": 1.0466030845418572}
+BEGIN run_controlled_full_book_tty
+controlled TTY helper: 32 ordered requests; busy line 33 retained without ID advance; paint ACK alone did not release credit; parent ACK enabled exactly one retry; full-book Ctrl-C cancelled partial line; 32 remaining outcomes ACKed; helper exit=0; stdout empty; full termios equality=True
+{"case": "run_controlled_full_book_tty", "result": "pass", "seconds": 3.5008645839989185}
+BEGIN run_failed_paint_has_no_ack
+controlled failed paint: Ready/Hello and Request1 observed; stderr reader closed before Protected1; helper exit=1; PaintAck1 absent; stdout empty; full termios equality=True; control_frames=[{'type': 'cancel', 'reason': 'editor_error: Broken pipe (os error 32)'}, {'type': 'fatal', 'reason': 'Broken pipe (os error 32)'}]
+{"case": "run_failed_paint_has_no_ack", "result": "pass", "seconds": 0.10146887507289648}
+BEGIN run_child_sigint_uses_urgent_cancel
+controlled child SIGINT: Ready/Hello established, partial line discarded, urgent Cancel observed before parent Shutdown, helper exit=0, stdout empty, full termios equality=True
+{"case": "run_child_sigint_uses_urgent_cancel", "result": "pass", "seconds": 0.23369820974767208}

@@ -1,6 +1,29 @@
 # Planning worktree
 
-## Current supervised-editor continuation —2026-11-03
+## Current correction03 continuation —2026-11-03
+
+Project v3.79 / Arc15 v1.7: whole Arc15 remains authorized under actual approved
+supervised editor OptionA. Same CDC /root/cdc_slice02 gpt-6.1-sol/high and SAME
+CC /root/cdc_slice02/arc15_slice01_cc gpt-6-luna/high (initially fork_none);
+parent coordinates only. No new architecture/model question.
+
+Stable X80a2a28 on codex/arc15-interactive-runtime-foundations, planning return
+8dceb27. Independent current rows IC01/03/04/06/07 done; five child/all seven arc
+rows open. Current packet project01-mvp/arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt-iteration03.md;
+2/5 executed,3/5 on execution. CDC owns W/index through issue, then same CC owns
+X/index and only named Slice01 execution records serially. No mutable-source
+review or concurrent W writer; CDC evidence/verdict/prompts are read-only to CC.
+
+Finite repairs keep ACK inside actual paint, render bounded final errors only
+in the child after cleanup, restore non-Unix shared definitions, and ship the
+supported hosted default verifier with the old failure opt-in. Preserve all
+passing cleanup/transport/music/native proof at actual source/date. Finish all
+three slices/fresh independent composition/retrospectives/bubble-up, STOP before
+Arc07/06. Main5b/S9b/I7f/original audit protected. No main/PoC merge, push/PR/
+endpoint/release, Arc07 implementation, dependency, inquiry, FD redirect/flag
+change or raw detach. Closed research timer is not reset/an implementation cap.
+
+## Historical correction02 continuation —2026-11-03
 
 Project v3.78 / Arc15 v1.6: whole Arc15 remains authorized under Duncan's approved supervised editor Option A. Same CDC /root/cdc_slice02 gpt-6.1-sol/high and same CC /root/cdc_slice02/arc15_slice01_cc gpt-6-luna/high (initially fork_none); parent coordinates only. No new model/architecture question.
 
