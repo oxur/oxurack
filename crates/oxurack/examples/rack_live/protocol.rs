@@ -93,6 +93,7 @@ pub(super) enum ControlMessage {
     PaintAck {
         id: FrontendRequestId,
     },
+    WatchAck,
     Cancel {
         reason: String,
     },
@@ -221,9 +222,11 @@ impl OutcomeCredits {
         if self.slots.len() == RETAINED_OUTCOMES {
             return Err(FrameError("all protected outcome credits are retained"));
         }
-        let id = FrontendRequestId(self.next_id.checked_add(1).ok_or(FrameError(
-            "frontend request identifier exhausted",
-        ))?);
+        let id = FrontendRequestId(
+            self.next_id
+                .checked_add(1)
+                .ok_or(FrameError("frontend request identifier exhausted"))?,
+        );
         self.slots.insert(
             id,
             RetainedOutcome {
@@ -244,7 +247,9 @@ impl OutcomeCredits {
     pub(super) fn admit_expected(&mut self, expected: FrontendRequestId) -> Result<(), FrameError> {
         let reserved = self.admit()?;
         if reserved != expected {
-            return Err(FrameError("child request identifier did not match parent reservation"));
+            return Err(FrameError(
+                "child request identifier did not match parent reservation",
+            ));
         }
         Ok(())
     }
@@ -335,28 +340,36 @@ mod tests {
 
     #[test]
     fn decoder_rejects_zero_oversize_truncated_invalid_json_and_version() {
-        assert!(FrameDecoder::new(MAX_DATA_FRAME)
-            .push::<DataMessage>(&0u32.to_be_bytes())
-            .is_err());
-        assert!(FrameDecoder::new(MAX_DATA_FRAME)
-            .push::<DataMessage>(&((MAX_DATA_FRAME + 1) as u32).to_be_bytes())
-            .is_err());
+        assert!(
+            FrameDecoder::new(MAX_DATA_FRAME)
+                .push::<DataMessage>(&0u32.to_be_bytes())
+                .is_err()
+        );
+        assert!(
+            FrameDecoder::new(MAX_DATA_FRAME)
+                .push::<DataMessage>(&((MAX_DATA_FRAME + 1) as u32).to_be_bytes())
+                .is_err()
+        );
 
         let mut truncated = FrameDecoder::new(MAX_DATA_FRAME);
         truncated.push::<DataMessage>(&[0, 0, 0, 4, b'{']).unwrap();
         assert!(truncated.finish().is_err());
 
         let invalid = [0, 0, 0, 1, 0xff];
-        assert!(FrameDecoder::new(MAX_DATA_FRAME)
-            .push::<DataMessage>(&invalid)
-            .is_err());
+        assert!(
+            FrameDecoder::new(MAX_DATA_FRAME)
+                .push::<DataMessage>(&invalid)
+                .is_err()
+        );
 
         let unsupported = DataMessage::Ready {
             version: PROTOCOL_VERSION + 1,
             process_id: 1,
             mode: FrontendMode::Pipe,
         };
-        assert!(matches!(unsupported, DataMessage::Ready { version, .. } if version != PROTOCOL_VERSION));
+        assert!(
+            matches!(unsupported, DataMessage::Ready { version, .. } if version != PROTOCOL_VERSION)
+        );
     }
 
     #[test]
@@ -381,10 +394,16 @@ mod tests {
                 .unwrap();
         }
         let first = admitted[0];
-        assert!(credits.acknowledge(first).is_err(), "retention alone is not publication");
+        assert!(
+            credits.acknowledge(first).is_err(),
+            "retention alone is not publication"
+        );
         credits.mark_published(first).unwrap();
         assert!(credits.acknowledge(first).unwrap());
-        assert!(!credits.acknowledge(first).unwrap(), "a replay must be harmless and must not release another slot");
+        assert!(
+            !credits.acknowledge(first).unwrap(),
+            "a replay must be harmless and must not release another slot"
+        );
         assert_eq!(credits.admit().unwrap(), FrontendRequestId(33));
         assert!(credits.acknowledge(FrontendRequestId(34)).is_err());
         let never_published = FrontendRequestId(33);
@@ -403,6 +422,10 @@ mod tests {
             text: "x".repeat(MAX_REPLY_TEXT + 1),
         };
         assert!(credits.retain(oversized).is_err());
-        assert_eq!(credits.len(), 1, "failed retention must keep its reservation");
+        assert_eq!(
+            credits.len(),
+            1,
+            "failed retention must keep its reservation"
+        );
     }
 }

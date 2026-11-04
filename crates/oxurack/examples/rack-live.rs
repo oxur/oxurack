@@ -1,7 +1,7 @@
 use std::error::Error;
-use std::io::{self, BufWriter, Write};
 #[cfg(unix)]
 use std::io::IsTerminal;
+use std::io::{self, BufWriter, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -34,16 +34,11 @@ impl Error for SupervisedRunFailure {
 
 #[path = "rack_live/control.rs"]
 mod control;
-#[path = "rack_live/input.rs"]
-mod input;
-#[path = "rack_live/protocol.rs"]
-mod protocol;
-#[cfg(unix)]
-#[path = "rack_live/supervisor.rs"]
-mod supervisor;
 #[cfg(unix)]
 #[path = "rack_live/editor.rs"]
 mod editor;
+#[path = "rack_live/input.rs"]
+mod input;
 #[cfg(test)]
 #[path = "turing_machine_midi/oracle.rs"]
 mod oracle;
@@ -56,6 +51,11 @@ mod oracle;
 )]
 #[path = "turing_machine_midi/playback.rs"]
 mod playback;
+#[path = "rack_live/protocol.rs"]
+mod protocol;
+#[cfg(unix)]
+#[path = "rack_live/supervisor.rs"]
+mod supervisor;
 #[path = "turing_machine_midi/workbench.rs"]
 mod workbench;
 
@@ -181,7 +181,10 @@ impl playback::MidiSender for NativeSender {
 fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     #[cfg(unix)]
     if let Some(directory) = &cli.editor_worker {
-        return editor::run_worker(directory, cli.editor_mode.ok_or("--editor-mode is required")?);
+        return editor::run_worker(
+            directory,
+            cli.editor_mode.ok_or("--editor-mode is required")?,
+        );
     }
     #[cfg(not(unix))]
     if cli.editor_worker.is_some() {
@@ -214,11 +217,18 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     let mut startup_message = "rack-live: paused at sample 0; enter help for commands".to_owned();
     if let Some((_, selected, name)) = &native_sender {
         use std::fmt::Write as _;
-        writeln!(startup_message, "rack-live: connected to MIDI output {selected}|{name}")?;
+        writeln!(
+            startup_message,
+            "rack-live: connected to MIDI output {selected}|{name}"
+        )?;
     }
     #[cfg(unix)]
     {
-        let mode = if io::stdin().is_terminal() { protocol::FrontendMode::Tty } else { protocol::FrontendMode::Pipe };
+        let mode = if io::stdin().is_terminal() {
+            protocol::FrontendMode::Tty
+        } else {
+            protocol::FrontendMode::Pipe
+        };
         let mut supervisor = supervisor::ChildSupervisor::spawn(mode).map_err(io::Error::other)?;
         let result = if let Some((sender, _, _)) = native_sender {
             let mut session = playback::Session::new(sender);

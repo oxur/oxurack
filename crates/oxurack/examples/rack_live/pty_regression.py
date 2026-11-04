@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import fcntl
 import array
+import json
 import os
 import pathlib
 import pty
 import re
 import select
 import signal
+import socket
+import struct
 import subprocess
 import tempfile
 import termios
@@ -104,7 +107,7 @@ class PtyRun:
         while time.monotonic() < deadline:
             self.pump(0.025)
             visible = ANSI.sub(b"", self.terminal)
-            if visible.endswith(b"> "):
+            if visible.endswith(b"[ready]> "):
                 return
             if self.process.poll() is not None:
                 break
@@ -164,6 +167,19 @@ def run_pipe_cases() -> None:
     require(large_eof.stderr.count(b"unknown command") == 12, f"expected all 12 maximum lines across the 64 KiB pump, saw {large_eof.stderr.count(b'unknown command')} outcomes")
     assert_midi_only(large_eof.stdout, nonempty=False)
     print("pipe EOF: final unterminated status delivered; 12/12 ordered 8192-byte requests completed across the 64 KiB pump; stdout empty")
+
+    burst = launch_pipe(b"help\nstatus\n" * 32)
+    require(burst.returncode == 0, f"single-write 64-line request burst exited {burst.returncode}: {burst.stderr[-1200:]!r}")
+    require(burst.stderr.count(b"help | play") == 32, f"expected 32 ordered help outcomes from one 384-byte write, saw {burst.stderr.count(b'help | play')}")
+    require(burst.stderr.count(b"patch=") == 32, f"expected 32 ordered status outcomes from one 384-byte write, saw {burst.stderr.count(b'patch=')}")
+    assert_midi_only(burst.stdout, nonempty=False)
+    print("pipe burst: 64/64 alternating help/status lines from one 384-byte write completed in order; stdout empty")
+
+    final_watch = launch_pipe(b"watch on\nset tm_main inversion_probability 0.75\n")
+    require(final_watch.returncode == 0, f"final watch mutation before pipe EOF exited {final_watch.returncode}: {final_watch.stderr[-1200:]!r}")
+    require(b"change=Core(ParameterChanged" in final_watch.stderr and b"inversion_probability" in final_watch.stderr and b"0.75" in final_watch.stderr, "final watched parameter mutation was not delivered before pipe EOF cleanup")
+    assert_midi_only(final_watch.stdout, nonempty=False)
+    print("pipe watch: final parameter mutation reached the child watch sink before EOF cleanup; stdout empty")
 
 
 def run_note_save_fresh_load() -> None:
@@ -240,7 +256,7 @@ def run_reap_restore_witness() -> None:
         child_pid = children[0]
         run.send(b"quit\r")
         deadline = time.monotonic() + WATCHDOG
-        socket_paths = list(pathlib.Path(tempfile.gettempdir()).glob(f"oxurack-ui-{parent_pid}-*"))
+        socket_paths = list(pathlib.Path("/tmp").glob(f"oxurack-ui-{parent_pid}-*"))
         require(bool(socket_paths), "supervisor private directory was not observable while helper was alive")
         directory = socket_paths[0]
         while directory.exists() and time.monotonic() < deadline:
@@ -368,6 +384,240 @@ def run_sample_fixture() -> None:
         run.close()
 
 
+def send_frame(stream: socket.socket, message: dict[str, object]) -> None:
+    payload = json.dumps(message, separators=(",", ":")).encode()
+    stream.sendall(struct.pack(">I", len(payload)) + payload)
+
+
+class FrameReader:
+    def __init__(self, stream: socket.socket) -> None:
+        self.stream = stream
+        self.stream.setblocking(False)
+        self.buffer = bytearray()
+
+    def receive(self, timeout: float = WATCHDOG) -> dict[str, object] | None:
+        deadline = time.monotonic() + timeout
+        while True:
+            if len(self.buffer) >= 4:
+                length = struct.unpack(">I", self.buffer[:4])[0]
+                require(0 < length <= 131_072, f"controlled peer frame length outside protocol limit: {length}")
+                if len(self.buffer) >= 4 + length:
+                    payload = bytes(self.buffer[4 : 4 + length])
+                    del self.buffer[: 4 + length]
+                    value = json.loads(payload)
+                    require(isinstance(value, dict), f"controlled peer expected a JSON object, got {value!r}")
+                    return value
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            ready, _, _ = select.select([self.stream], [], [], remaining)
+            if not ready:
+                return None
+            try:
+                chunk = self.stream.recv(65_536)
+            except BlockingIOError:
+                continue
+            if not chunk:
+                raise AssertionError("controlled peer observed helper IPC EOF before the expected frame")
+            self.buffer.extend(chunk)
+
+    def require_frame(self, label: str, timeout: float = WATCHDOG) -> dict[str, object]:
+        message = self.receive(timeout)
+        require(message is not None, f"controlled peer timed out waiting for {label}; buffered={bytes(self.buffer)!r}")
+        return message
+
+
+def wait_visible_suffix(run: PtyRun, suffix: bytes, *, start: int, timeout: float = WATCHDOG) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        run.pump(0.02)
+        visible = ANSI.sub(b"", bytes(run.terminal[start:]))
+        if visible.endswith(suffix):
+            return
+        if run.process.poll() is not None:
+            break
+    raise AssertionError(f"terminal did not reach {suffix!r}: exit={run.process.poll()} tail={bytes(run.terminal[-1000:])!r}")
+
+
+def require_no_ipc_frame(reader: FrameReader, duration: float, label: str) -> None:
+    message = reader.receive(duration)
+    require(message is None, f"unexpected helper IPC frame while {label}: {message!r}")
+    require(not reader.buffer, f"incomplete helper IPC frame while {label}: {bytes(reader.buffer)!r}")
+
+
+def require_frame_pumping(reader: FrameReader, run: PtyRun, label: str, timeout: float = WATCHDOG) -> dict[str, object]:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        message = reader.receive(min(0.02, deadline - time.monotonic()))
+        run.pump(0)
+        if message is not None:
+            return message
+        if run.process.poll() is not None:
+            break
+    raise AssertionError(f"timed out waiting for {label} while pumping the PTY; exit={run.process.poll()} buffered={bytes(reader.buffer)!r}")
+
+
+def run_controlled_full_book_tty() -> None:
+    directory = pathlib.Path("/tmp") / f"oxurack-ui-{os.getpid()}-{time.monotonic_ns()}"
+    directory.mkdir(mode=0o700)
+    data_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    control_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    data_listener.bind(str(directory / "d"))
+    control_listener.bind(str(directory / "c"))
+    data_listener.listen(1)
+    control_listener.listen(1)
+    data_listener.settimeout(3)
+    control_listener.settimeout(3)
+
+    master, slave = pty.openpty()
+    baseline = termios.tcgetattr(master)
+
+    def attach_controlling_terminal() -> None:
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    env = base_env()
+    env["TERM"] = "dumb"
+    process = subprocess.Popen(
+        [str(BINARY), "--editor-worker", str(directory), "--editor-mode", "tty"],
+        stdin=slave,
+        stdout=subprocess.PIPE,
+        stderr=slave,
+        env=env,
+        close_fds=True,
+        preexec_fn=attach_controlling_terminal,
+    )
+    os.close(slave)
+    os.set_blocking(master, False)
+    assert process.stdout is not None
+    os.set_blocking(process.stdout.fileno(), False)
+    terminal = bytearray()
+    trace = bytearray()
+    data = None
+    control = None
+    data_reader = None
+    control_reader = None
+
+    def pump(timeout: float = 0.02) -> None:
+        ready, _, _ = select.select([master, process.stdout], [], [], timeout)
+        for source in ready:
+            try:
+                chunk = os.read(source.fileno() if source is process.stdout else master, 65_536)
+            except BlockingIOError:
+                continue
+            if source is process.stdout:
+                trace.extend(chunk)
+            else:
+                terminal.extend(chunk)
+
+    run = PtyRun.__new__(PtyRun)
+    run.master = master
+    run.process = process
+    run.terminal = terminal
+    run.trace = trace
+    peer_kill_used = False
+    cleanup_unreaped = False
+    try:
+        data, _ = data_listener.accept()
+        control, _ = control_listener.accept()
+        data_reader = FrameReader(data)
+        control_reader = FrameReader(control)
+        ready = data_reader.require_frame("Ready")
+        hello = control_reader.require_frame("Hello")
+        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Hello: {hello!r}")
+        send_frame(control, {"type": "initial_credits", "count": 32})
+        wait_visible_suffix(run, b"[ready]> ", start=0)
+
+        for request_id in range(1, 33):
+            line = f"get tm_main parameter_{request_id:02d}"
+            start = len(terminal)
+            os.write(master, line.encode() + b"\r")
+            request = data_reader.require_frame(f"Request {request_id}")
+            require(request == {"type": "request", "id": request_id, "line": line}, f"request {request_id} did not preserve its ordered ID/payload: {request!r}")
+            expected_prompt = b"[busy; edit retained]> " if request_id == 32 else b"[ready]> "
+            wait_visible_suffix(run, expected_prompt, start=start)
+
+        start = len(terminal)
+        os.write(master, b"status\r")
+        wait_visible_suffix(run, b"[busy; edit retained]> status", start=start)
+        require_no_ipc_frame(data_reader, 0.15, "the 33rd line was held at full admission")
+
+        send_frame(data, {"type": "protected", "id": 1, "status": "ok", "disposition": "completed", "text": "rack-live: controlled protected result 1"})
+        deadline = time.monotonic() + WATCHDOG
+        while b"controlled protected result 1" not in ANSI.sub(b"", bytes(terminal)) and time.monotonic() < deadline:
+            pump()
+        require(b"controlled protected result 1" in ANSI.sub(b"", bytes(terminal)), "protected result 1 did not reach the TTY sink")
+        paint_ack = control_reader.require_frame("child PaintAck 1")
+        require(paint_ack == {"type": "paint_ack", "id": 1}, f"child did not acknowledge painted result 1: {paint_ack!r}")
+        os.write(master, b"\r")
+        require_no_ipc_frame(data_reader, 0.15, "child paint ACK alone must not restore parent-owned credit")
+
+        send_frame(control, {"type": "paint_ack", "id": 1})
+        start = len(terminal)
+        wait_visible_suffix(run, b"[ready]> status", start=start)
+        os.write(master, b"\r")
+        request33 = data_reader.require_frame("retry Request 33")
+        require(request33 == {"type": "request", "id": 33, "line": "status"}, f"retained line did not retry exactly once as request 33: {request33!r}")
+        require_no_ipc_frame(data_reader, 0.15, "request 33 was admitted exactly once")
+
+        start = len(terminal)
+        os.write(master, b"get tm_main inversion_probability")
+        wait_visible_suffix(run, b"[busy; edit retained]> get tm_main inversion_probability", start=start)
+        os.write(master, b"\x03")
+        cancelled = control_reader.require_frame("raw Ctrl-C Cancel")
+        require(cancelled == {"type": "cancel", "reason": "frontend_ctrl_c"}, f"full-book raw Ctrl-C did not send immediate Cancel: {cancelled!r}")
+        require_no_ipc_frame(data_reader, 0.15, "full-book Ctrl-C cancelled the partial line before request 34")
+        send_frame(control, {"type": "stop_admission"})
+
+        for request_id in range(2, 34):
+            send_frame(data, {
+                "type": "protected",
+                "id": request_id,
+                "status": "cancelled_before_execution",
+                "disposition": "not_started",
+                "text": f"rack-live: controlled cancellation {request_id}",
+            })
+            ack = require_frame_pumping(control_reader, run, f"child PaintAck {request_id}")
+            require(ack == {"type": "paint_ack", "id": request_id}, f"cancelled outcome {request_id} was not painted/ACKed: {ack!r}")
+            send_frame(control, {"type": "paint_ack", "id": request_id})
+
+        send_frame(control, {"type": "shutdown"})
+        deadline = time.monotonic() + WATCHDOG
+        while process.poll() is None and time.monotonic() < deadline:
+            pump()
+        require(process.poll() is not None, "controlled full-book helper did not exit within its bounded cleanup deadline")
+        pump(0.05)
+        require(process.returncode == 0, f"controlled full-book helper exited {process.returncode}; terminal_tail={bytes(terminal[-1200:])!r}")
+        require(bytes(trace) == b"", f"controlled TTY helper wrote to stdout: {bytes(trace[:256])!r}")
+        require(termios.tcgetattr(master) == baseline, "controlled helper did not restore the full master termios state")
+        print("controlled TTY helper: 32 ordered requests; busy line 33 retained without ID advance; paint ACK alone did not release credit; parent ACK enabled exactly one retry; full-book Ctrl-C cancelled partial line; 32 remaining outcomes ACKed; helper exit=0; stdout empty; full termios equality=True")
+    finally:
+        if process.poll() is None:
+            peer_kill_used = True
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                cleanup_unreaped = True
+        if data is not None:
+            data.close()
+        if control is not None:
+            control.close()
+        data_listener.close()
+        control_listener.close()
+        if process.poll() is not None:
+            (directory / "d").unlink(missing_ok=True)
+            (directory / "c").unlink(missing_ok=True)
+            directory.rmdir()
+        os.close(master)
+        if peer_kill_used:
+            print(f"controlled TTY helper required external test SIGKILL; actual_reap_status={process.poll()!r}; wait_timeout={cleanup_unreaped}; attempt_failed")
+
+
 def main() -> None:
     require(BINARY.is_file(), f"build rack-live first: {BINARY} is missing")
     run_pipe_cases()
@@ -377,6 +627,7 @@ def main() -> None:
     run_reap_restore_witness()
     run_blocked_frontend_recovery()
     run_sample_fixture()
+    run_controlled_full_book_tty()
     print("rack-live supervised editor PTY regressions passed")
 
 

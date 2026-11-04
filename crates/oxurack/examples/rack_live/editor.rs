@@ -5,16 +5,21 @@ use std::os::fd::AsFd;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
 use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError, TrySendError};
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
-use reedline::{ColumnarMenu, CompletionResult, Completer, DefaultPrompt, Emacs, ExternalPrinter, FileBackedHistory, KeyCode, KeyModifiers, MenuBuilder, Reedline, ReedlineEvent, ReedlineMenu, Signal, Span, Suggestion, default_emacs_keybindings};
+use reedline::{
+    ColumnarMenu, Completer, CompletionResult, DefaultPrompt, DefaultPromptSegment, EditMode,
+    Emacs, ExternalPrinter, FileBackedHistory, KeyCode, KeyModifiers, MenuBuilder, Prompt,
+    PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu, ReedlineRawEvent,
+    Signal, Span, Suggestion, default_emacs_keybindings,
+};
 
 use super::protocol::{
-    ControlMessage, DataMessage, FrontendMode, FrontendRequestId, FrameDecoder, MAX_CONTROL_FRAME,
+    ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
     MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REPLY_TEXT, PROTOCOL_VERSION, RETAINED_OUTCOMES,
     encode_frame,
 };
@@ -37,17 +42,26 @@ struct LiveCompleter(Arc<Mutex<CompletionSnapshot>>);
 
 impl Completer for LiveCompleter {
     fn complete(&mut self, line: &str, pos: usize) -> CompletionResult {
-        let Some(prefix) = line.get(..pos) else { return CompletionResult::fresh(Vec::new()) };
-        let start = prefix.rfind(char::is_whitespace).map_or(0, |index| index + 1);
+        let Some(prefix) = line.get(..pos) else {
+            return CompletionResult::fresh(Vec::new());
+        };
+        let start = prefix
+            .rfind(char::is_whitespace)
+            .map_or(0, |index| index + 1);
         let token = &prefix[start..];
         let prior: Vec<_> = prefix[..start].split_whitespace().collect();
-        let snapshot = self.0.lock().map_or_else(|_| CompletionSnapshot::default(), |snapshot| snapshot.clone());
+        let snapshot = self.0.lock().map_or_else(
+            |_| CompletionSnapshot::default(),
+            |snapshot| snapshot.clone(),
+        );
         let candidates = match prior.as_slice() {
             [] => snapshot.commands.clone(),
             ["remove"] | ["get"] | ["set"] => snapshot.modules.clone(),
             ["get", module] | ["set", module] => {
                 let parameter_prefix = format!("{module}.");
-                snapshot.parameters.iter()
+                snapshot
+                    .parameters
+                    .iter()
                     .filter_map(|candidate| candidate.strip_prefix(&parameter_prefix))
                     .map(str::to_owned)
                     .collect()
@@ -67,18 +81,249 @@ impl Completer for LiveCompleter {
 
 enum WorkerEvent {
     Message(DataMessage),
-    StopAdmission,
-    Shutdown,
-    Failure(String),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum FrontendPayload {
+    Line(String),
+    Rejected(String),
+}
+
+#[derive(Debug)]
+struct FrontendRequest {
+    id: FrontendRequestId,
+    payload: FrontendPayload,
+}
+
+#[derive(Debug)]
+enum Admission {
+    Submitted,
+    Full(FrontendPayload),
+    NotReady(FrontendPayload),
+    Stopped(FrontendPayload),
+}
+
+#[derive(Default)]
+struct ChildCreditBook {
+    initialized: bool,
+    stopped: bool,
+    next_id: u64,
+    active: BTreeSet<FrontendRequestId>,
+    repaint: Option<Arc<dyn Fn() + Send + Sync>>,
+}
+
+impl ChildCreditBook {
+    fn initialize(&mut self, count: u8) -> io::Result<Option<Arc<dyn Fn() + Send + Sync>>> {
+        if self.initialized || usize::from(count) != RETAINED_OUTCOMES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid initial frontend credit grant",
+            ));
+        }
+        self.initialized = true;
+        Ok(self.repaint.clone())
+    }
+
+    fn try_submit(
+        &mut self,
+        requests: &SyncSender<FrontendRequest>,
+        payload: FrontendPayload,
+    ) -> io::Result<Admission> {
+        if self.stopped {
+            return Ok(Admission::Stopped(payload));
+        }
+        if !self.initialized {
+            return Ok(Admission::NotReady(payload));
+        }
+        if self.active.len() == RETAINED_OUTCOMES {
+            return Ok(Admission::Full(payload));
+        }
+        let id = FrontendRequestId(
+            self.next_id
+                .checked_add(1)
+                .ok_or_else(|| io::Error::other("frontend request identifier exhausted"))?,
+        );
+        let request = FrontendRequest { id, payload };
+        match requests.try_send(request) {
+            Ok(()) => {
+                self.active.insert(id);
+                self.next_id = id.0;
+                Ok(Admission::Submitted)
+            }
+            Err(TrySendError::Full(request)) => Ok(Admission::Full(request.payload)),
+            Err(TrySendError::Disconnected(request)) => Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                format!(
+                    "child IPC worker stopped before request {} admission",
+                    request.id.0
+                ),
+            )),
+        }
+    }
+
+    fn acknowledge(&mut self, id: FrontendRequestId) -> io::Result<()> {
+        if !self.active.remove(&id) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "parent acknowledged an unknown frontend request",
+            ));
+        }
+        Ok(())
+    }
+
+    fn install_repaint(&mut self, repaint: Arc<dyn Fn() + Send + Sync>) {
+        self.repaint = Some(repaint);
+    }
+
+    fn repaint_after_unlock(&self) -> Option<Arc<dyn Fn() + Send + Sync>> {
+        self.repaint.clone()
+    }
+
+    fn is_ready(&self) -> bool {
+        self.initialized && !self.stopped
+    }
+
+    fn is_full(&self) -> bool {
+        self.active.len() == RETAINED_OUTCOMES
+    }
+
+    fn unresolved(&self) -> usize {
+        self.active.len()
+    }
+
+    fn stop(&mut self) -> Option<Arc<dyn Fn() + Send + Sync>> {
+        if self.stopped {
+            return None;
+        }
+        self.stopped = true;
+        self.repaint.clone()
+    }
+}
+
+#[derive(Default)]
+struct UrgentState {
+    stop_admission: AtomicBool,
+    shutdown: AtomicBool,
+    failure: Mutex<Option<String>>,
+    immediate_cancel: Mutex<Option<String>>,
+    ordered_eof: AtomicBool,
+}
+
+impl UrgentState {
+    fn fail(&self, message: String) {
+        self.stop_admission.store(true, Ordering::Release);
+        self.shutdown.store(true, Ordering::Release);
+        if let Ok(mut failure) = self.failure.lock()
+            && failure.is_none()
+        {
+            *failure = Some(message);
+        }
+    }
+
+    fn failure(&self) -> Option<String> {
+        self.failure.lock().ok().and_then(|failure| failure.clone())
+    }
+}
+
+struct CreditAwareEmacs {
+    inner: Emacs,
+    credits: Arc<Mutex<ChildCreditBook>>,
+}
+
+impl EditMode for CreditAwareEmacs {
+    fn parse_event(&mut self, event: ReedlineRawEvent) -> ReedlineEvent {
+        let parsed = self.inner.parse_event(event);
+        let full = self
+            .credits
+            .lock()
+            .map_or(true, |credits| !credits.is_ready() || credits.is_full());
+        gate_submit_event(parsed, full)
+    }
+
+    fn edit_mode(&self) -> PromptEditMode {
+        self.inner.edit_mode()
+    }
+}
+
+fn gate_submit_event(event: ReedlineEvent, full: bool) -> ReedlineEvent {
+    if !full {
+        return event;
+    }
+    match event {
+        ReedlineEvent::Enter | ReedlineEvent::Submit | ReedlineEvent::SubmitOrNewline => {
+            ReedlineEvent::None
+        }
+        ReedlineEvent::Multiple(events) => ReedlineEvent::Multiple(
+            events
+                .into_iter()
+                .map(|event| gate_submit_event(event, true))
+                .collect(),
+        ),
+        ReedlineEvent::UntilFound(events) => ReedlineEvent::UntilFound(
+            events
+                .into_iter()
+                .map(|event| gate_submit_event(event, true))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+struct CreditPrompt {
+    base: DefaultPrompt,
+    credits: Arc<Mutex<ChildCreditBook>>,
+}
+
+impl Prompt for CreditPrompt {
+    fn render_prompt_left(&self) -> std::borrow::Cow<'_, str> {
+        self.base.render_prompt_left()
+    }
+    fn render_prompt_right(&self) -> std::borrow::Cow<'_, str> {
+        self.base.render_prompt_right()
+    }
+    fn render_prompt_indicator(&self, _mode: PromptEditMode) -> std::borrow::Cow<'_, str> {
+        if self
+            .credits
+            .lock()
+            .is_ok_and(|credits| credits.is_ready() && !credits.is_full())
+        {
+            "[ready]> ".into()
+        } else {
+            "[busy; edit retained]> ".into()
+        }
+    }
+    fn render_prompt_multiline_indicator(&self) -> std::borrow::Cow<'_, str> {
+        self.base.render_prompt_multiline_indicator()
+    }
+    fn render_prompt_history_search_indicator(
+        &self,
+        search: PromptHistorySearch,
+    ) -> std::borrow::Cow<'_, str> {
+        self.base.render_prompt_history_search_indicator(search)
+    }
 }
 
 struct ChildIo {
-    requests: SyncSender<Result<String, String>>,
+    requests: SyncSender<FrontendRequest>,
     controls: SyncSender<ControlMessage>,
     events: Receiver<WorkerEvent>,
+    watches: Receiver<DataMessage>,
+    snapshot: Arc<Mutex<Option<DataMessage>>>,
     notices: Receiver<String>,
-    stop: Arc<AtomicBool>,
-    handle: Option<JoinHandle<()>>,
+    credits: Arc<Mutex<ChildCreditBook>>,
+    urgent: Arc<UrgentState>,
+    handle: Option<JoinHandle<io::Result<()>>>,
+}
+
+struct IoWorkerChannels {
+    requests: Receiver<FrontendRequest>,
+    controls: Receiver<ControlMessage>,
+    events: SyncSender<WorkerEvent>,
+    watches: SyncSender<DataMessage>,
+    snapshot: Arc<Mutex<Option<DataMessage>>>,
+    notices: SyncSender<String>,
+    credits: Arc<Mutex<ChildCreditBook>>,
+    urgent: Arc<UrgentState>,
 }
 
 impl ChildIo {
@@ -108,67 +353,129 @@ impl ChildIo {
         data.set_nonblocking(true)?;
         control.set_nonblocking(true)?;
 
-        let (request_tx, request_rx) = mpsc::sync_channel(1);
+        let (request_tx, request_rx) = mpsc::sync_channel(RETAINED_OUTCOMES);
         let (control_tx, control_rx) = mpsc::sync_channel(64);
         let (event_tx, event_rx) = mpsc::sync_channel(IO_QUEUE);
+        let (watch_tx, watch_rx) = mpsc::sync_channel(1);
+        let snapshot = Arc::new(Mutex::new(None));
+        let worker_snapshot = Arc::clone(&snapshot);
         let (notice_tx, notice_rx) = mpsc::sync_channel(1);
-        let stop = Arc::new(AtomicBool::new(false));
-        let worker_stop = Arc::clone(&stop);
+        let credits = Arc::new(Mutex::new(ChildCreditBook::default()));
+        let urgent = Arc::new(UrgentState::default());
+        let worker_credits = Arc::clone(&credits);
+        let worker_urgent = Arc::clone(&urgent);
         let handle = thread::Builder::new()
             .name("rack-live-child-ipc".to_owned())
             .spawn(move || {
-                if let Err(error) = io_worker(
+                let result = io_worker(
                     data,
                     control,
-                    request_rx,
-                    control_rx,
-                    event_tx.clone(),
-                    notice_tx,
-                    worker_stop,
-                ) {
-                    let _ = event_tx.try_send(WorkerEvent::Failure(error.to_string()));
+                    IoWorkerChannels {
+                        requests: request_rx,
+                        controls: control_rx,
+                        events: event_tx.clone(),
+                        watches: watch_tx,
+                        snapshot: worker_snapshot,
+                        notices: notice_tx,
+                        credits: worker_credits,
+                        urgent: worker_urgent.clone(),
+                    },
+                );
+                if let Err(error) = &result {
+                    worker_urgent.fail(error.to_string());
                 }
+                result
             })?;
         Ok(Self {
             requests: request_tx,
             controls: control_tx,
             events: event_rx,
+            watches: watch_rx,
+            snapshot,
             notices: notice_rx,
-            stop,
+            credits,
+            urgent,
             handle: Some(handle),
         })
     }
 
-    fn submit(&self, line: String) -> io::Result<()> {
-        if line.len() > MAX_INPUT_LINE {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "input line exceeds 8192 bytes"));
+    fn try_submit(&self, payload: FrontendPayload) -> io::Result<Admission> {
+        if matches!(&payload, FrontendPayload::Line(line) if line.len() > MAX_INPUT_LINE) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "input line exceeds 8192 bytes",
+            ));
         }
-        self.requests
-            .send(Ok(line))
-            .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "child IPC worker stopped"))
+        if matches!(&payload, FrontendPayload::Rejected(reason) if reason.len() > 1024) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "input rejection reason exceeds 1024 bytes",
+            ));
+        }
+        try_submit_locked(&self.credits, &self.requests, payload)
     }
 
-    fn reject(&self, reason: &str) -> io::Result<()> {
-        self.requests
-            .send(Err(bounded_reason(reason)))
-            .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "child IPC worker stopped"))
+    fn stop_admission(&self) {
+        self.urgent.stop_admission.store(true, Ordering::Release);
+        let repaint = self
+            .credits
+            .lock()
+            .ok()
+            .and_then(|mut credits| credits.stop());
+        if let Some(repaint) = repaint {
+            repaint();
+        }
     }
 
-    fn cancel(&self, reason: &str) -> io::Result<()> {
-        self.controls
-            .send(ControlMessage::Cancel { reason: bounded_reason(reason) })
-            .map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "child IPC worker stopped"))
+    fn cancel(&self, reason: &str) {
+        self.stop_admission();
+        let reason = bounded_reason(reason);
+        if reason == "frontend_eof" {
+            self.urgent.ordered_eof.store(true, Ordering::Release);
+        } else if let Ok(mut cancel) = self.urgent.immediate_cancel.lock()
+            && cancel.is_none()
+        {
+            *cancel = Some(reason);
+        }
     }
 
     fn stop_and_join(&mut self) -> io::Result<()> {
-        self.stop.store(true, Ordering::Release);
+        drop(std::mem::replace(
+            &mut self.events,
+            mpsc::sync_channel(IO_QUEUE).1,
+        ));
+        drop(std::mem::replace(
+            &mut self.watches,
+            mpsc::sync_channel(1).1,
+        ));
+        self.urgent.shutdown.store(true, Ordering::Release);
+        self.stop_admission();
         if let Some(handle) = self.handle.take() {
             handle
                 .join()
-                .map_err(|_| io::Error::other("child IPC worker panicked"))?;
+                .map_err(|_| io::Error::other("child IPC worker panicked"))??;
         }
         Ok(())
     }
+}
+
+fn try_submit_locked(
+    book: &Arc<Mutex<ChildCreditBook>>,
+    requests: &SyncSender<FrontendRequest>,
+    payload: FrontendPayload,
+) -> io::Result<Admission> {
+    let mut credits = book
+        .lock()
+        .map_err(|_| io::Error::other("child credit book poisoned"))?;
+    let admission = credits.try_submit(requests, payload)?;
+    let repaint = matches!(&admission, Admission::Submitted)
+        .then(|| credits.repaint_after_unlock())
+        .flatten();
+    drop(credits);
+    if let Some(repaint) = repaint {
+        repaint();
+    }
+    Ok(admission)
 }
 
 impl Drop for ChildIo {
@@ -210,132 +517,196 @@ struct PendingFrame {
 fn io_worker(
     mut data: UnixStream,
     mut control: UnixStream,
-    requests: Receiver<Result<String, String>>,
-    controls: Receiver<ControlMessage>,
-    events: SyncSender<WorkerEvent>,
-    notices: SyncSender<String>,
-    stop: Arc<AtomicBool>,
+    channels: IoWorkerChannels,
 ) -> io::Result<()> {
+    let IoWorkerChannels {
+        requests,
+        controls,
+        events,
+        watches,
+        snapshot,
+        notices,
+        credits,
+        urgent,
+    } = channels;
     let mut data_decoder = FrameDecoder::new(MAX_DATA_FRAME);
     let mut control_decoder = FrameDecoder::new(MAX_CONTROL_FRAME);
     let mut data_out = VecDeque::<PendingFrame>::new();
     let mut control_out = VecDeque::<PendingFrame>::new();
-    let mut pending_ui = VecDeque::<DataMessage>::with_capacity(IO_QUEUE);
-    let mut pending_request: Option<Result<String, String>> = None;
+    let mut pending_protected = VecDeque::<DataMessage>::with_capacity(IO_QUEUE);
+    let mut pending_watch: Option<DataMessage> = None;
+    let mut pending_request: Option<FrontendRequest> = None;
     let mut pending_cancel: Option<ControlMessage> = None;
-    let mut credits = 0usize;
-    let mut next_id = 1u64;
     let mut outstanding = BTreeSet::new();
     let mut credits_initialized = false;
     let mut shutdown = false;
-    let mut shutdown_sent = false;
-    let mut frontend_cancelled = false;
     let mut read_buf = [0u8; 8_192];
 
     loop {
-        if stop.load(Ordering::Acquire) {
+        if urgent.shutdown.load(Ordering::Acquire) {
             shutdown = true;
         }
-        while pending_ui.front().is_some() {
-            match events.try_send(WorkerEvent::Message(pending_ui.pop_front().unwrap())) {
+        if urgent.stop_admission.load(Ordering::Acquire)
+            && let Ok(mut book) = credits.lock()
+        {
+            let _ = book.stop();
+        }
+        while pending_protected.front().is_some() {
+            match events.try_send(WorkerEvent::Message(pending_protected.pop_front().unwrap())) {
                 Ok(()) => {}
-                Err(TrySendError::Full(event)) => {
-                    if let WorkerEvent::Message(message) = event {
-                        pending_ui.push_front(message);
-                    }
+                Err(TrySendError::Full(WorkerEvent::Message(message))) => {
+                    pending_protected.push_front(message);
                     break;
                 }
                 Err(TrySendError::Disconnected(_)) => {
-                    stop.store(true, Ordering::Release);
+                    urgent.fail("frontend stopped receiving parent outcomes".to_owned());
                     shutdown = true;
                     break;
                 }
             }
         }
-        while let Ok(command) = controls.try_recv() {
-            if let ControlMessage::Cancel { ref reason } = command {
-                if reason == "frontend_eof" {
-                    pending_cancel = Some(command);
-                } else {
-                    frontend_cancelled = true;
-                    pending_request = None;
-                    while requests.try_recv().is_ok() {}
-                    queue_frame(&mut control_out, &command, MAX_CONTROL_FRAME)?;
+        if let Some(message) = pending_watch.take() {
+            match watches.try_send(message) {
+                Ok(()) => {}
+                Err(TrySendError::Full(message)) => pending_watch = Some(message),
+                Err(TrySendError::Disconnected(_)) => {
+                    urgent.fail("frontend stopped receiving the pending watch page".to_owned());
+                    shutdown = true;
                 }
-            } else {
-                queue_frame(&mut control_out, &command, MAX_CONTROL_FRAME)?;
             }
         }
-        if pending_request.is_none() && credits > 0 && !frontend_cancelled {
+        let immediate_cancel = urgent
+            .immediate_cancel
+            .lock()
+            .ok()
+            .and_then(|mut cancel| cancel.take());
+        if let Some(reason) = immediate_cancel {
+            queue_frame(
+                &mut control_out,
+                &ControlMessage::Cancel { reason },
+                MAX_CONTROL_FRAME,
+            )?;
+        }
+        if urgent.ordered_eof.swap(false, Ordering::AcqRel) && pending_cancel.is_none() {
+            pending_cancel = Some(ControlMessage::Cancel {
+                reason: "frontend_eof".to_owned(),
+            });
+        }
+        while let Ok(command) = controls.try_recv() {
+            queue_frame(&mut control_out, &command, MAX_CONTROL_FRAME)?;
+        }
+        if pending_request.is_none() {
             match requests.try_recv() {
-                Ok(line) => pending_request = Some(line),
+                Ok(request) => pending_request = Some(request),
                 Err(TryRecvError::Empty) => {}
                 Err(TryRecvError::Disconnected) => {}
             }
         }
-        if let Some(line) = pending_request.take() {
-            if credits > 0 {
-                let id = FrontendRequestId(next_id);
-                next_id = next_id.checked_add(1).ok_or_else(|| io::Error::other("frontend request identifier exhausted"))?;
-                let message = match line {
-                    Ok(line) => DataMessage::Request { id, line },
-                    Err(reason) => DataMessage::InputRejected { id, reason },
-                };
-                queue_frame(&mut data_out, &message, MAX_DATA_FRAME)?;
-                credits -= 1;
-                outstanding.insert(id);
-            } else {
-                pending_request = Some(line);
-            }
+        if let Some(request) = pending_request.take() {
+            let message = match request.payload {
+                FrontendPayload::Line(line) => DataMessage::Request {
+                    id: request.id,
+                    line,
+                },
+                FrontendPayload::Rejected(reason) => DataMessage::InputRejected {
+                    id: request.id,
+                    reason,
+                },
+            };
+            queue_frame(&mut data_out, &message, MAX_DATA_FRAME)?;
+            outstanding.insert(request.id);
         }
         flush_outbox(&mut control, &mut control_out)?;
         flush_outbox(&mut data, &mut data_out)?;
         if pending_cancel.is_some() && pending_request.is_none() && data_out.is_empty() {
             match requests.try_recv() {
-                Ok(line) => pending_request = Some(line),
+                Ok(request) => pending_request = Some(request),
                 Err(TryRecvError::Empty | TryRecvError::Disconnected) => {
-                    queue_frame(&mut control_out, &pending_cancel.take().unwrap(), MAX_CONTROL_FRAME)?;
+                    queue_frame(
+                        &mut control_out,
+                        &pending_cancel.take().unwrap(),
+                        MAX_CONTROL_FRAME,
+                    )?;
                 }
             }
         }
 
         match control.read(&mut read_buf) {
-            Ok(0) if !shutdown => return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "parent control socket closed")),
+            Ok(0) if !shutdown => {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "parent control socket closed",
+                ));
+            }
             Ok(count) => {
                 for message in control_decoder
                     .push::<ControlMessage>(&read_buf[..count])
-                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?
+                    .map_err(|error| {
+                        io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+                    })?
                 {
                     match message {
-                        ControlMessage::InitialCredits { count } if !credits_initialized && usize::from(count) == RETAINED_OUTCOMES => {
-                            credits = usize::from(count);
+                        ControlMessage::InitialCredits { count } if !credits_initialized => {
+                            let repaint = credits
+                                .lock()
+                                .map_err(|_| io::Error::other("child credit book poisoned"))?
+                                .initialize(count)?;
                             credits_initialized = true;
-                        }
-                        ControlMessage::PaintAck { id } if outstanding.remove(&id) => {
-                            credits += 1;
-                            if credits > RETAINED_OUTCOMES {
-                                return Err(io::Error::new(io::ErrorKind::InvalidData, "parent over-issued frontend credit"));
+                            if let Some(repaint) = repaint {
+                                repaint();
                             }
                         }
-                        ControlMessage::PaintAck { .. } => return Err(io::Error::new(io::ErrorKind::InvalidData, "parent acknowledged an unknown frontend request")),
+                        ControlMessage::PaintAck { id } if outstanding.remove(&id) => {
+                            let repaint = {
+                                let mut book = credits
+                                    .lock()
+                                    .map_err(|_| io::Error::other("child credit book poisoned"))?;
+                                book.acknowledge(id)?;
+                                book.repaint_after_unlock()
+                            };
+                            if let Some(repaint) = repaint {
+                                repaint();
+                            }
+                        }
+                        ControlMessage::PaintAck { .. } => {
+                            return Err(io::Error::new(
+                                io::ErrorKind::InvalidData,
+                                "parent acknowledged an unknown frontend request",
+                            ));
+                        }
                         ControlMessage::Cancel { reason } => {
-                            pending_request = None;
+                            urgent.stop_admission.store(true, Ordering::Release);
+                            if let Ok(mut book) = credits.lock() {
+                                let _ = book.stop();
+                            }
                             let _ = reason;
                         }
                         ControlMessage::StopAdmission => {
-                            frontend_cancelled = true;
-                            pending_request = None;
-                            while requests.try_recv().is_ok() {}
-                            events.send(WorkerEvent::StopAdmission).map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "UI event receiver stopped"))?;
-                        }
-                        ControlMessage::Shutdown | ControlMessage::Fatal { .. } => {
-                            shutdown = true;
-                            if !shutdown_sent {
-                                events.send(WorkerEvent::Shutdown).map_err(|_| io::Error::new(io::ErrorKind::BrokenPipe, "UI event receiver stopped"))?;
-                                shutdown_sent = true;
+                            urgent.stop_admission.store(true, Ordering::Release);
+                            if let Ok(mut book) = credits.lock() {
+                                let _ = book.stop();
                             }
                         }
-                        ControlMessage::Hello { .. } | ControlMessage::InitialCredits { .. } => return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid control-channel message")),
+                        ControlMessage::Shutdown => {
+                            urgent.stop_admission.store(true, Ordering::Release);
+                            if let Ok(mut book) = credits.lock() {
+                                let _ = book.stop();
+                            }
+                            shutdown = true;
+                            urgent.shutdown.store(true, Ordering::Release);
+                        }
+                        ControlMessage::Fatal { reason } => {
+                            urgent.fail(reason);
+                            shutdown = true;
+                        }
+                        ControlMessage::Hello { .. }
+                        | ControlMessage::InitialCredits { .. }
+                        | ControlMessage::WatchAck => {
+                            return Err(io::Error::new(
+                                io::ErrorKind::InvalidData,
+                                "invalid control-channel message",
+                            ));
+                        }
                     }
                 }
             }
@@ -344,26 +715,83 @@ fn io_worker(
             Err(error) => return Err(error),
         }
         match data.read(&mut read_buf) {
-            Ok(0) if !shutdown => return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "parent data socket closed")),
+            Ok(0) if !shutdown => {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "parent data socket closed",
+                ));
+            }
             Ok(count) => {
                 for message in data_decoder
                     .push::<DataMessage>(&read_buf[..count])
-                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?
+                    .map_err(|error| {
+                        io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+                    })?
                 {
                     match message {
-                    DataMessage::Notice { text } if text.len() <= MAX_REPLY_TEXT => {
-                        notices.try_send(text).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("startup notice channel unavailable: {error}")))?;
-                    }
-                    DataMessage::Protected { ref text, .. } if text.len() <= MAX_REPLY_TEXT => pending_ui.push_back(message),
-                    DataMessage::InputRejected { ref reason, .. } if reason.len() <= 1024 => pending_ui.push_back(message),
-                        DataMessage::WatchPage { ref text, .. } if text.len() <= MAX_REPLY_TEXT => pending_ui.push_back(message),
-                        DataMessage::Snapshot { ref commands, ref modules, ref parameters, .. }
-                            if commands.len() <= 64 && modules.len() <= 32 && parameters.len() <= 64
-                                && commands.iter().chain(modules).chain(parameters).map(String::len).sum::<usize>() <= MAX_REPLY_TEXT => pending_ui.push_back(message),
-                    _ => return Err(io::Error::new(io::ErrorKind::InvalidData, "unexpected or oversized parent data message")),
-                    }
-                    if pending_ui.len() > IO_QUEUE {
-                        return Err(io::Error::new(io::ErrorKind::InvalidData, "child UI retention queue exceeded capacity"));
+                        DataMessage::Notice { text } if text.len() <= MAX_REPLY_TEXT => {
+                            notices.try_send(text).map_err(|error| {
+                                io::Error::new(
+                                    io::ErrorKind::InvalidData,
+                                    format!("startup notice channel unavailable: {error}"),
+                                )
+                            })?;
+                        }
+                        DataMessage::Protected { ref text, .. } if text.len() <= MAX_REPLY_TEXT => {
+                            if pending_protected.len() == RETAINED_OUTCOMES {
+                                return Err(io::Error::new(
+                                    io::ErrorKind::InvalidData,
+                                    "protected outcome retention exceeded 32",
+                                ));
+                            }
+                            pending_protected.push_back(message);
+                        }
+                        DataMessage::WatchPage { ref text, .. } if text.len() <= MAX_REPLY_TEXT => {
+                            if pending_watch.replace(message).is_some() {
+                                return Err(io::Error::new(
+                                    io::ErrorKind::InvalidData,
+                                    "parent sent a second watch page before watch ACK",
+                                ));
+                            }
+                        }
+                        DataMessage::Snapshot { .. } => {
+                            if serde_json::to_vec(&message)
+                                .map_err(|error| {
+                                    io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+                                })?
+                                .len()
+                                > MAX_REPLY_TEXT
+                            {
+                                return Err(io::Error::new(
+                                    io::ErrorKind::InvalidData,
+                                    "completion snapshot exceeds 16384 serialized bytes",
+                                ));
+                            }
+                            let mut slot = snapshot.lock().map_err(|_| {
+                                io::Error::other("completion snapshot slot poisoned")
+                            })?;
+                            let newer = match (slot.as_ref(), &message) {
+                                (
+                                    Some(DataMessage::Snapshot {
+                                        generation: old, ..
+                                    }),
+                                    DataMessage::Snapshot {
+                                        generation: new, ..
+                                    },
+                                ) => new >= old,
+                                (None, DataMessage::Snapshot { .. }) => true,
+                                _ => false,
+                            };
+                            if newer {
+                                *slot = Some(message);
+                            }
+                        }
+                        _ => {
+                            return Err(io::Error::new(
+                                io::ErrorKind::InvalidData,
+                                "unexpected or oversized parent data message",
+                            ));
+                        }
                     }
                 }
             }
@@ -371,7 +799,12 @@ fn io_worker(
             Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
             Err(error) => return Err(error),
         }
-        if shutdown && pending_ui.is_empty() && data_out.is_empty() && control_out.is_empty() {
+        if shutdown
+            && pending_protected.is_empty()
+            && pending_watch.is_none()
+            && data_out.is_empty()
+            && control_out.is_empty()
+        {
             return Ok(());
         }
         thread::sleep(IPC_POLL);
@@ -384,7 +817,10 @@ fn queue_frame<T: serde::Serialize>(
     maximum: usize,
 ) -> io::Result<()> {
     if outbox.len() >= RETAINED_OUTCOMES + 2 {
-        return Err(io::Error::new(io::ErrorKind::WouldBlock, "child IPC outbox is full"));
+        return Err(io::Error::new(
+            io::ErrorKind::WouldBlock,
+            "child IPC outbox is full",
+        ));
     }
     let frame = encode_frame(value, maximum)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?;
@@ -395,9 +831,16 @@ fn queue_frame<T: serde::Serialize>(
 fn flush_outbox(stream: &mut UnixStream, outbox: &mut VecDeque<PendingFrame>) -> io::Result<()> {
     let mut written = 0usize;
     while written < 64 * 1024 {
-        let Some(front) = outbox.front_mut() else { break };
+        let Some(front) = outbox.front_mut() else {
+            break;
+        };
         match stream.write(&front.frame[front.offset..]) {
-            Ok(0) => return Err(io::Error::new(io::ErrorKind::WriteZero, "child IPC write returned zero")),
+            Ok(0) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::WriteZero,
+                    "child IPC write returned zero",
+                ));
+            }
             Ok(count) => {
                 written += count;
                 front.offset += count;
@@ -417,26 +860,57 @@ fn bounded_reason(reason: &str) -> String {
     reason.chars().take(1024).collect()
 }
 
-pub(super) fn run_worker(directory: &Path, mode: FrontendMode) -> Result<(), Box<dyn std::error::Error>> {
+pub(super) fn run_worker(
+    directory: &Path,
+    mode: FrontendMode,
+) -> Result<(), Box<dyn std::error::Error>> {
     let metadata = fs::metadata(directory)?;
     if !metadata.is_dir() {
         return Err("editor worker path is not a directory".into());
     }
     let mut io = ChildIo::connect(directory, mode)?;
-    match mode {
+    let frontend_result = match mode {
         FrontendMode::Tty => run_tty(&mut io),
         FrontendMode::Pipe => run_pipe(&mut io),
+    };
+    if frontend_result.is_err() {
+        io.cancel("frontend_error");
+    }
+    let worker_result = io.stop_and_join();
+    let unresolved = io
+        .credits
+        .lock()
+        .map_or(RETAINED_OUTCOMES, |credits| credits.unresolved());
+    let worker_result = match (worker_result, unresolved) {
+        (Ok(()), 0) => Ok(()),
+        (Ok(()), count) => Err(io::Error::other(format!(
+            "{count} submitted request IDs had unknown delivery at frontend shutdown"
+        ))),
+        (Err(error), 0) => Err(error),
+        (Err(error), count) => Err(io::Error::other(format!(
+            "{error}; {count} submitted request IDs had unknown delivery at frontend shutdown"
+        ))),
+    };
+    match (frontend_result, worker_result) {
+        (Ok(()), Ok(())) => Ok(()),
+        (Err(error), Ok(())) => Err(error),
+        (Ok(()), Err(error)) => Err(Box::new(error)),
+        (Err(frontend), Err(worker)) => Err(Box::new(io::Error::other(format!(
+            "{frontend}; IPC worker cleanup failed: {worker}"
+        )))),
     }
 }
 
 fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
-    let mut line = Vec::with_capacity(MAX_INPUT_LINE);
-    let mut oversized = false;
     let stdin = std::io::stdin();
     let mut stdout = io::stderr().lock();
-    let mut ended = false;
+    let mut input_eof = false;
+    let mut admission_stopped = false;
+    let mut end_sent = false;
+    let mut pending_payload = None;
     let mut ack_pending = VecDeque::new();
-    let mut input = [0; LINE_READ];
+    let mut watch_ack_pending = false;
+    let mut parser = PipeInput::new();
     loop {
         while let Ok(text) = ipc.notices.try_recv() {
             writeln!(stdout, "{text}")?;
@@ -445,112 +919,284 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         while let Ok(event) = ipc.events.try_recv() {
             match event {
                 WorkerEvent::Message(message) => match message {
-                    DataMessage::Notice { .. } => return Err("startup notice entered the protected outcome queue".into()),
+                    DataMessage::Notice { .. } => {
+                        return Err("startup notice entered the protected outcome queue".into());
+                    }
                     DataMessage::Protected { id, text, .. } => {
                         if text.len() > MAX_REPLY_TEXT {
                             return Err("protected reply exceeds 16384 bytes".into());
                         }
                         writeln!(stdout, "{text}")?;
                         stdout.flush()?;
-                        if id.0 != 0 {
-                            ack_pending.push_back(id);
-                        }
+                        ack_pending.push_back(id);
                     }
-                    DataMessage::WatchPage { text, .. } => {
-                        writeln!(stdout, "{text}")?;
-                        stdout.flush()?;
+                    DataMessage::Request { .. }
+                    | DataMessage::InputRejected { .. }
+                    | DataMessage::Ready { .. }
+                    | DataMessage::WatchPage { .. }
+                    | DataMessage::Snapshot { .. } => {
+                        return Err(
+                            "unexpected parent data message in protected outcome queue".into()
+                        );
                     }
-                    DataMessage::Snapshot { .. } => {}
-                    DataMessage::Request { .. } | DataMessage::InputRejected { .. } | DataMessage::Ready { .. } => return Err("unexpected parent data message".into()),
                 },
-                WorkerEvent::Failure(message) => return Err(message.into()),
-                WorkerEvent::Shutdown => {
-                    while let Some(id) = ack_pending.pop_front() {
-                        ipc.controls.send(ControlMessage::PaintAck { id })?;
-                    }
-                    ipc.stop_and_join()?;
-                    return Ok(());
-                }
-                WorkerEvent::StopAdmission => ended = true,
             }
         }
-        while let Some(id) = ack_pending.pop_front() {
-            ipc.controls.send(ControlMessage::PaintAck { id })?;
-        }
-        if ended {
-            thread::sleep(EDITOR_POLL);
-            continue;
-        }
-        let mut fds = [PollFd::new(stdin.as_fd(), PollFlags::POLLIN | PollFlags::POLLHUP)];
-        if poll(&mut fds, PollTimeout::from(20u16)).is_err() {
-            continue;
-        }
-        if fds[0].revents().is_some_and(|flags| flags.intersects(PollFlags::POLLIN | PollFlags::POLLHUP)) {
-            match (&stdin).read(&mut input) {
-                Ok(0) => {
-                    if !line.is_empty() || oversized {
-                        submit_line(ipc, &mut line, &mut oversized)?;
-                    }
-                    ipc.cancel("frontend_eof")?;
-                    ended = true;
+        while let Ok(message) = ipc.watches.try_recv() {
+            match message {
+                DataMessage::WatchPage { text, .. } => {
+                    writeln!(stdout, "{text}")?;
+                    stdout.flush()?;
+                    watch_ack_pending = true;
                 }
-                Ok(count) => {
-                    for byte in &input[..count] {
-                        if *byte == b'\n' {
-                            submit_line(ipc, &mut line, &mut oversized)?;
-                        } else if !oversized {
-                            if line.len() == MAX_INPUT_LINE {
-                                line.clear();
-                                oversized = true;
-                            } else {
-                                line.push(*byte);
-                            }
+                _ => return Err("unexpected parent data message in watch queue".into()),
+            }
+        }
+        if let Ok(mut slot) = ipc.snapshot.lock() {
+            let _ = slot.take();
+        }
+        if let Some(message) = ipc.urgent.failure() {
+            return Err(message.into());
+        }
+        if ipc.urgent.stop_admission.load(Ordering::Acquire) {
+            admission_stopped = true;
+            pending_payload = None;
+            parser.discard_unsubmitted();
+        }
+        while let Some(id) = ack_pending.front().copied() {
+            match ipc.controls.try_send(ControlMessage::PaintAck { id }) {
+                Ok(()) => {
+                    ack_pending.pop_front();
+                }
+                Err(TrySendError::Full(_)) => break,
+                Err(TrySendError::Disconnected(_)) => {
+                    return Err(io::Error::new(
+                        io::ErrorKind::BrokenPipe,
+                        "child IPC worker stopped before paint ACK",
+                    )
+                    .into());
+                }
+            }
+        }
+        if watch_ack_pending {
+            match ipc.controls.try_send(ControlMessage::WatchAck) {
+                Ok(()) => watch_ack_pending = false,
+                Err(TrySendError::Full(_)) => {}
+                Err(TrySendError::Disconnected(_)) => {
+                    return Err(io::Error::new(
+                        io::ErrorKind::BrokenPipe,
+                        "child IPC worker stopped before watch ACK",
+                    )
+                    .into());
+                }
+            }
+        }
+        if let Some(payload) = pending_payload.take() {
+            match ipc.try_submit(payload)? {
+                Admission::Submitted => {}
+                Admission::Full(payload) | Admission::NotReady(payload) => {
+                    pending_payload = Some(payload)
+                }
+                Admission::Stopped(_) => admission_stopped = true,
+            }
+        }
+        if !admission_stopped
+            && pending_payload.is_none()
+            && let Some(payload) = parser.next_line()
+        {
+            match ipc.try_submit(payload)? {
+                Admission::Submitted => {}
+                Admission::Full(payload) | Admission::NotReady(payload) => {
+                    pending_payload = Some(payload)
+                }
+                Admission::Stopped(_) => admission_stopped = true,
+            }
+        }
+        if !admission_stopped && pending_payload.is_none() && input_eof && !end_sent {
+            if let Some(payload) = parser.final_line() {
+                pending_payload = Some(payload);
+            } else {
+                ipc.cancel("frontend_eof");
+                end_sent = true;
+            }
+        }
+        if !admission_stopped && pending_payload.is_none() && !input_eof && parser.chunk_consumed()
+        {
+            let mut fds = [PollFd::new(
+                stdin.as_fd(),
+                PollFlags::POLLIN | PollFlags::POLLHUP,
+            )];
+            match poll(&mut fds, PollTimeout::from(20u16)) {
+                Ok(_)
+                    if fds[0].revents().is_some_and(|flags| {
+                        flags.intersects(PollFlags::POLLIN | PollFlags::POLLHUP)
+                    }) =>
+                {
+                    match (&stdin).read(&mut parser.chunk) {
+                        Ok(0) => {
+                            input_eof = true;
+                            parser.eof = true;
+                        }
+                        Ok(count) => {
+                            parser.length = count;
+                            parser.cursor = 0;
+                        }
+                        Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+                        Err(error) => {
+                            ipc.cancel(&format!("frontend_read_error: {error}"));
+                            return Err(error.into());
                         }
                     }
                 }
-                Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+                Ok(_) => {}
+                Err(nix::errno::Errno::EINTR) => {}
                 Err(error) => {
-                    ipc.cancel(&format!("frontend_read_error: {error}"))?;
-                    ended = true;
+                    return Err(io::Error::other(format!("stdin poll failed: {error}")).into());
                 }
             }
+        }
+        if ipc.urgent.shutdown.load(Ordering::Acquire)
+            && ack_pending.is_empty()
+            && !watch_ack_pending
+            && pending_payload.is_none()
+        {
+            return Ok(());
         }
     }
 }
 
-fn submit_line(io: &ChildIo, line: &mut Vec<u8>, oversized: &mut bool) -> io::Result<()> {
-    if *oversized {
-        io.reject("input line exceeds 8192 bytes")?;
+fn finish_pipe_line(line: &mut Vec<u8>, oversized: &mut bool) -> FrontendPayload {
+    let payload = if *oversized {
+        FrontendPayload::Rejected("input line exceeds 8192 bytes".to_owned())
     } else {
         let bytes = line.strip_suffix(b"\r").unwrap_or(line);
         match std::str::from_utf8(bytes) {
-            Ok(value) => io.submit(value.to_owned())?,
-            Err(_) => io.reject("input line is not valid UTF-8")?,
+            Ok(value) => FrontendPayload::Line(value.to_owned()),
+            Err(_) => FrontendPayload::Rejected("input line is not valid UTF-8".to_owned()),
         }
-    }
+    };
     line.clear();
     *oversized = false;
-    Ok(())
+    payload
+}
+
+struct PipeInput {
+    chunk: [u8; LINE_READ],
+    length: usize,
+    cursor: usize,
+    line: Vec<u8>,
+    oversized: bool,
+    eof: bool,
+    final_line_sent: bool,
+}
+
+impl PipeInput {
+    fn new() -> Self {
+        Self {
+            chunk: [0; LINE_READ],
+            length: 0,
+            cursor: 0,
+            line: Vec::with_capacity(MAX_INPUT_LINE),
+            oversized: false,
+            eof: false,
+            final_line_sent: false,
+        }
+    }
+
+    fn chunk_consumed(&self) -> bool {
+        self.cursor == self.length
+    }
+
+    fn next_line(&mut self) -> Option<FrontendPayload> {
+        while self.cursor < self.length {
+            let byte = self.chunk[self.cursor];
+            self.cursor += 1;
+            if byte == b'\n' {
+                return Some(finish_pipe_line(&mut self.line, &mut self.oversized));
+            }
+            if !self.oversized {
+                if self.line.len() == MAX_INPUT_LINE {
+                    self.line.clear();
+                    self.oversized = true;
+                } else {
+                    self.line.push(byte);
+                }
+            }
+        }
+        None
+    }
+
+    fn final_line(&mut self) -> Option<FrontendPayload> {
+        if !self.eof || self.final_line_sent {
+            return None;
+        }
+        self.final_line_sent = true;
+        if self.line.is_empty() && !self.oversized {
+            None
+        } else {
+            Some(finish_pipe_line(&mut self.line, &mut self.oversized))
+        }
+    }
+
+    fn discard_unsubmitted(&mut self) {
+        self.cursor = self.length;
+        self.line.clear();
+        self.oversized = false;
+        self.final_line_sent = true;
+    }
 }
 
 struct TtyCallback {
     sender: mpsc::SyncSender<String>,
+    requests: SyncSender<FrontendRequest>,
     events: Receiver<WorkerEvent>,
+    watches: Receiver<DataMessage>,
     notices: Receiver<String>,
     pending_notice: Option<String>,
     controls: SyncSender<ControlMessage>,
+    credits: Arc<Mutex<ChildCreditBook>>,
+    urgent: Arc<UrgentState>,
+    pending_line: Arc<Mutex<Option<String>>>,
     pending_protected: VecDeque<DataMessage>,
     pending_watch: Option<DataMessage>,
+    watch_ack_pending: bool,
     previous_ids: Vec<FrontendRequestId>,
     failed: bool,
-    shutdown: Arc<AtomicBool>,
-    stop_admission: Arc<AtomicBool>,
     completion_state: Arc<Mutex<CompletionSnapshot>>,
+    snapshot_slot: Arc<Mutex<Option<DataMessage>>>,
 }
 
 impl TtyCallback {
     fn idle(&mut self) {
-        if self.failed { return; }
+        if self.failed {
+            return;
+        }
+        if self.urgent.stop_admission.load(Ordering::Acquire)
+            && let Ok(mut credits) = self.credits.lock()
+            && let Some(repaint) = credits.stop()
+        {
+            repaint();
+        }
+        if let Ok(mut pending) = self.pending_line.lock()
+            && let Some(line) = pending.take()
+        {
+            match try_submit_locked(&self.credits, &self.requests, FrontendPayload::Line(line)) {
+                Ok(Admission::Submitted) => {}
+                Ok(Admission::Full(
+                    FrontendPayload::Line(line) | FrontendPayload::Rejected(line),
+                )) => *pending = Some(line),
+                Ok(Admission::NotReady(
+                    FrontendPayload::Line(line) | FrontendPayload::Rejected(line),
+                )) => *pending = Some(line),
+                Ok(Admission::Stopped(_)) => self
+                    .urgent
+                    .fail("editor stopped with an unsubmitted line".to_owned()),
+                Err(error) => self.urgent.fail(error.to_string()),
+            }
+        }
+        if self.urgent.failure().is_some() || self.urgent.shutdown.load(Ordering::Acquire) {
+            self.failed = true;
+        }
         if self.pending_notice.is_none() {
             self.pending_notice = self.notices.try_recv().ok();
         }
@@ -558,40 +1204,82 @@ impl TtyCallback {
             match self.sender.try_send(text.clone()) {
                 Ok(()) => {}
                 Err(TrySendError::Full(_)) => self.pending_notice = Some(text),
-                Err(TrySendError::Disconnected(_)) => { self.failed = true; return; }
+                Err(TrySendError::Disconnected(_)) => {
+                    self.failed = true;
+                    return;
+                }
             }
         }
         while let Some(id) = self.previous_ids.first().copied() {
-            if self.controls.try_send(ControlMessage::PaintAck { id }).is_err() { return; }
-            self.previous_ids.remove(0);
+            match self.controls.try_send(ControlMessage::PaintAck { id }) {
+                Ok(()) => {
+                    self.previous_ids.remove(0);
+                }
+                Err(TrySendError::Full(_)) => return,
+                Err(TrySendError::Disconnected(_)) => {
+                    self.urgent
+                        .fail("child IPC worker stopped before paint ACK".to_owned());
+                    self.failed = true;
+                    return;
+                }
+            }
+        }
+        if self.watch_ack_pending {
+            match self.controls.try_send(ControlMessage::WatchAck) {
+                Ok(()) => self.watch_ack_pending = false,
+                Err(TrySendError::Full(_)) => return,
+                Err(TrySendError::Disconnected(_)) => {
+                    self.urgent
+                        .fail("child IPC worker stopped before watch ACK".to_owned());
+                    self.failed = true;
+                    return;
+                }
+            }
         }
         while let Ok(event) = self.events.try_recv() {
             match event {
                 WorkerEvent::Message(message @ DataMessage::Protected { .. }) => {
-                    if self.pending_protected.len() < RETAINED_OUTCOMES { self.pending_protected.push_back(message); }
-                    else { self.failed = true; return; }
-                }
-                WorkerEvent::Message(message @ DataMessage::WatchPage { .. }) => {
-                    self.pending_watch = Some(match self.pending_watch.take() {
-                        Some(previous) => merge_watch_pages(previous, message),
-                        None => message,
-                    });
-                }
-                WorkerEvent::Message(DataMessage::Snapshot { generation, commands, modules, parameters, truncated }) => {
-                    if let Ok(mut snapshot) = self.completion_state.lock() {
-                        if generation >= snapshot.generation {
-                            *snapshot = CompletionSnapshot { generation, commands, modules, parameters, truncated };
-                        }
+                    if self.pending_protected.len() < RETAINED_OUTCOMES {
+                        self.pending_protected.push_back(message);
+                    } else {
+                        self.failed = true;
+                        return;
                     }
                 }
-                WorkerEvent::Message(DataMessage::Ready { .. } | DataMessage::Request { .. } | DataMessage::InputRejected { .. } | DataMessage::Notice { .. }) => self.failed = true,
-                WorkerEvent::Failure(_) => self.failed = true,
-                WorkerEvent::Shutdown => {
-                    self.shutdown.store(true, Ordering::Release);
-                    self.failed = true;
-                }
-                WorkerEvent::StopAdmission => self.stop_admission.store(true, Ordering::Release),
+                WorkerEvent::Message(
+                    DataMessage::Ready { .. }
+                    | DataMessage::Request { .. }
+                    | DataMessage::InputRejected { .. }
+                    | DataMessage::Notice { .. }
+                    | DataMessage::WatchPage { .. }
+                    | DataMessage::Snapshot { .. },
+                ) => self.failed = true,
             }
+        }
+        if let Ok(mut slot) = self.snapshot_slot.lock()
+            && let Some(DataMessage::Snapshot {
+                generation,
+                commands,
+                modules,
+                parameters,
+                truncated,
+            }) = slot.take()
+            && let Ok(mut snapshot) = self.completion_state.lock()
+            && generation >= snapshot.generation
+        {
+            *snapshot = CompletionSnapshot {
+                generation,
+                commands,
+                modules,
+                parameters,
+                truncated,
+            };
+        }
+        while let Ok(message) = self.watches.try_recv() {
+            self.pending_watch = Some(match self.pending_watch.take() {
+                Some(previous) => merge_watch_pages(previous, message),
+                None => message,
+            });
         }
         if let Some(message) = self.pending_protected.pop_front() {
             let retry = message.clone();
@@ -611,14 +1299,16 @@ impl TtyCallback {
             let retry = message.clone();
             let rendered = match message {
                 DataMessage::WatchPage { text, omitted, .. } => match omitted {
-                    Some((from, through)) => format!("watch omitted seq=[{from},{through}); inspect state with status, cables, or label get; use watch off/on to resume\n{text}"),
+                    Some((from, through)) => format!(
+                        "watch omitted seq=[{from},{through}); inspect state with status, cables, or label get; use watch off/on to resume\n{text}"
+                    ),
                     None => text,
                 },
                 _ => String::new(),
             };
             if !rendered.is_empty() {
                 match self.sender.try_send(rendered.clone()) {
-                    Ok(()) => {}
+                    Ok(()) => self.watch_ack_pending = true,
                     Err(TrySendError::Full(_)) => {
                         self.pending_watch = Some(retry);
                     }
@@ -631,9 +1321,27 @@ impl TtyCallback {
 
 fn merge_watch_pages(previous: DataMessage, latest: DataMessage) -> DataMessage {
     match (previous, latest) {
-        (DataMessage::WatchPage { from: old_from, through: old_through, omitted: old_omitted, .. }, DataMessage::WatchPage { from, through, omitted, text }) => {
+        (
+            DataMessage::WatchPage {
+                from: old_from,
+                through: old_through,
+                omitted: old_omitted,
+                ..
+            },
+            DataMessage::WatchPage {
+                from,
+                through,
+                omitted,
+                text,
+            },
+        ) => {
             if old_from == 0 && old_through == 0 && old_omitted.is_none() {
-                return DataMessage::WatchPage { from, through, omitted, text };
+                return DataMessage::WatchPage {
+                    from,
+                    through,
+                    omitted,
+                    text,
+                };
             }
             let mut gap_start = old_omitted.map_or(old_from, |(start, _)| start);
             let mut gap_end = old_through.max(from);
@@ -641,14 +1349,23 @@ fn merge_watch_pages(previous: DataMessage, latest: DataMessage) -> DataMessage 
                 gap_start = gap_start.min(start);
                 gap_end = gap_end.max(end);
             }
-            DataMessage::WatchPage { from, through, omitted: Some((gap_start, gap_end)), text }
+            DataMessage::WatchPage {
+                from,
+                through,
+                omitted: Some((gap_start, gap_end)),
+                text,
+            }
         }
         (_, latest) => latest,
     }
 }
 
 fn nonempty_reply(text: String) -> String {
-    if text.trim().is_empty() { "rack-live: command completed".to_owned() } else { text }
+    if text.trim().is_empty() {
+        "rack-live: command completed".to_owned()
+    } else {
+        text
+    }
 }
 
 fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
@@ -656,34 +1373,49 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let sender = printer.sender();
     let (shutdown_tx, shutdown_rx) = mpsc::sync_channel(1);
     let break_signal = Arc::new(AtomicBool::new(false));
-    let shutdown_requested = Arc::new(AtomicBool::new(false));
-    let stop_admission = Arc::new(AtomicBool::new(false));
+    let pending_line = Arc::new(Mutex::new(None));
     let completion_state = Arc::new(Mutex::new(CompletionSnapshot::default()));
     let signal = Arc::clone(&break_signal);
+    let credits = Arc::clone(&io.credits);
+    let urgent = Arc::clone(&io.urgent);
     let mut callback = TtyCallback {
         sender,
+        requests: io.requests.clone(),
         events: std::mem::replace(&mut io.events, mpsc::sync_channel(IO_QUEUE).1),
+        watches: std::mem::replace(&mut io.watches, mpsc::sync_channel(1).1),
         notices: std::mem::replace(&mut io.notices, mpsc::sync_channel(1).1),
         pending_notice: None,
         controls: io.controls.clone(),
+        credits: Arc::clone(&credits),
+        urgent: Arc::clone(&urgent),
+        pending_line: Arc::clone(&pending_line),
         pending_protected: VecDeque::with_capacity(RETAINED_OUTCOMES),
         pending_watch: None,
+        watch_ack_pending: false,
         previous_ids: Vec::new(),
         failed: false,
-        shutdown: Arc::clone(&shutdown_requested),
-        stop_admission: Arc::clone(&stop_admission),
         completion_state: Arc::clone(&completion_state),
+        snapshot_slot: Arc::clone(&io.snapshot),
     };
     let callback_tx = shutdown_tx.clone();
     let mut keybindings = default_emacs_keybindings();
-    keybindings.add_binding(KeyModifiers::NONE, KeyCode::Tab, ReedlineEvent::UntilFound(vec![
-        ReedlineEvent::Menu("completion_menu".to_owned()),
-        ReedlineEvent::MenuNext,
-    ]));
+    keybindings.add_binding(
+        KeyModifiers::NONE,
+        KeyCode::Tab,
+        ReedlineEvent::UntilFound(vec![
+            ReedlineEvent::Menu("completion_menu".to_owned()),
+            ReedlineEvent::MenuNext,
+        ]),
+    );
     let editor = Reedline::create()
         .with_completer(Box::new(LiveCompleter(completion_state)))
-        .with_menu(ReedlineMenu::EngineCompleter(Box::new(ColumnarMenu::default().with_name("completion_menu"))))
-        .with_edit_mode(Box::new(Emacs::new(keybindings)))
+        .with_menu(ReedlineMenu::EngineCompleter(Box::new(
+            ColumnarMenu::default().with_name("completion_menu"),
+        )))
+        .with_edit_mode(Box::new(CreditAwareEmacs {
+            inner: Emacs::new(keybindings),
+            credits: Arc::clone(&credits),
+        }))
         .with_history(Box::new(FileBackedHistory::new(1000)?))
         .use_bracketed_paste(false)
         .use_kitty_keyboard_enhancement(false)
@@ -699,37 +1431,72 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             }
         }));
     let mut editor = editor;
+    let repaint = editor.repaint_signal();
+    let repaint: Arc<dyn Fn() + Send + Sync> = Arc::new(move || repaint.request_repaint());
+    if let Ok(mut credits) = credits.lock() {
+        credits.install_repaint(repaint);
+    }
     let mut ending = false;
-    let prompt = DefaultPrompt::default();
+    let prompt = CreditPrompt {
+        base: DefaultPrompt::new(DefaultPromptSegment::Empty, DefaultPromptSegment::Empty),
+        credits: Arc::clone(&credits),
+    };
     loop {
         if shutdown_rx.try_recv().is_ok() {
             ending = true;
+        }
+        if urgent.shutdown.load(Ordering::Acquire) || urgent.failure().is_some() {
+            break_signal.store(true, Ordering::Release);
         }
         if break_signal.load(Ordering::Acquire) {
             break;
         }
         match editor.read_line(&prompt) {
-            Ok(Signal::Success(line)) if !ending && !stop_admission.load(Ordering::Acquire) => io.submit(line)?,
-            Ok(Signal::CtrlC) if !ending && !stop_admission.load(Ordering::Acquire) => {
-                io.cancel("frontend_ctrl_c")?;
+            Ok(Signal::Success(line))
+                if !ending && !urgent.stop_admission.load(Ordering::Acquire) =>
+            {
+                match io.try_submit(FrontendPayload::Line(line))? {
+                    Admission::Submitted => {}
+                    Admission::Full(FrontendPayload::Line(line))
+                    | Admission::NotReady(FrontendPayload::Line(line)) => {
+                        let mut pending = pending_line
+                            .lock()
+                            .map_err(|_| io::Error::other("pending editor line poisoned"))?;
+                        if pending.replace(line).is_some() {
+                            return Err("editor held more than one unsubmitted line".into());
+                        }
+                    }
+                    Admission::Stopped(FrontendPayload::Line(_)) => {
+                        return Err(
+                            "editor stopped before a completed command could be admitted".into(),
+                        );
+                    }
+                    Admission::Full(_) | Admission::NotReady(_) | Admission::Stopped(_) => {
+                        return Err("editor returned a non-line command payload".into());
+                    }
+                }
+            }
+            Ok(Signal::CtrlC) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
+                io.cancel("frontend_ctrl_c");
                 ending = true;
             }
-            Ok(Signal::CtrlD) if !ending && !stop_admission.load(Ordering::Acquire) => {
-                io.cancel("frontend_eof")?;
+            Ok(Signal::CtrlD) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
+                io.cancel("frontend_eof");
                 ending = true;
             }
-            Ok(Signal::ExternalBreak(_)) if ending || shutdown_requested.load(Ordering::Acquire) => break,
+            Ok(Signal::ExternalBreak(_)) if ending || urgent.shutdown.load(Ordering::Acquire) => {
+                break;
+            }
             Ok(Signal::ExternalBreak(_)) => return Err("unexpected Reedline external break".into()),
             Ok(Signal::Success(_)) | Ok(Signal::CtrlC) | Ok(Signal::CtrlD) => {}
             Ok(_) => return Err("unsupported Reedline signal".into()),
             Err(error) => {
-                let _ = io.cancel(&format!("editor_error: {error}"));
+                io.cancel(&format!("editor_error: {error}"));
                 return Err(Box::new(error));
             }
         }
         let _ = shutdown_rx.try_recv();
     }
-    io.stop_and_join()?;
     Ok(())
 }
 
@@ -738,16 +1505,190 @@ mod tests {
     use super::*;
 
     #[test]
-    fn watch_coalescing_reports_the_exact_discarded_sequence_interval() {
-        let first = DataMessage::WatchPage { from: 12, through: 20, omitted: None, text: "seq=12..19".to_owned() };
-        let second = DataMessage::WatchPage { from: 20, through: 24, omitted: None, text: "seq=20..23".to_owned() };
-        let merged = merge_watch_pages(first, second);
-        assert!(matches!(merged, DataMessage::WatchPage { from: 20, through: 24, omitted: Some((12, 20)), ref text } if text == "seq=20..23"));
+    fn child_credit_reservation_is_nonblocking_and_does_not_advance_on_full() {
+        let (requests, received) = mpsc::sync_channel(1);
+        requests
+            .try_send(FrontendRequest {
+                id: FrontendRequestId(99),
+                payload: FrontendPayload::Line("occupy bounded request queue".to_owned()),
+            })
+            .unwrap();
+        let mut book = ChildCreditBook::default();
+        book.initialize(RETAINED_OUTCOMES as u8).unwrap();
+        assert!(
+            matches!(book.try_submit(&requests, FrontendPayload::Line("held".to_owned())).unwrap(), Admission::Full(FrontendPayload::Line(line)) if line == "held")
+        );
+        assert_eq!(book.next_id, 0);
+        assert!(book.active.is_empty());
+        received.try_recv().unwrap();
+        assert!(matches!(
+            book.try_submit(&requests, FrontendPayload::Line("first".to_owned()))
+                .unwrap(),
+            Admission::Submitted
+        ));
+        assert!(
+            matches!(received.try_recv().unwrap(), FrontendRequest { id: FrontendRequestId(1), payload: FrontendPayload::Line(line) } if line == "first")
+        );
+        for index in 2..=RETAINED_OUTCOMES as u64 {
+            assert!(matches!(
+                book.try_submit(&requests, FrontendPayload::Line(format!("command-{index}")))
+                    .unwrap(),
+                Admission::Submitted
+            ));
+            assert_eq!(received.try_recv().unwrap().id, FrontendRequestId(index));
+        }
+        assert!(
+            matches!(book.try_submit(&requests, FrontendPayload::Line("thirty-third".to_owned())).unwrap(), Admission::Full(FrontendPayload::Line(line)) if line == "thirty-third")
+        );
+        assert_eq!(book.next_id, 32);
+        assert_eq!(book.active.len(), 32);
+        book.acknowledge(FrontendRequestId(1)).unwrap();
+        assert!(book.acknowledge(FrontendRequestId(1)).is_err());
+        assert!(matches!(
+            book.try_submit(&requests, FrontendPayload::Line("thirty-third".to_owned()))
+                .unwrap(),
+            Admission::Submitted
+        ));
+        assert_eq!(received.try_recv().unwrap().id, FrontendRequestId(33));
+    }
 
-        let prior_gap = DataMessage::WatchPage { from: 40, through: 45, omitted: Some((30, 40)), text: "current".to_owned() };
-        let latest_gap = DataMessage::WatchPage { from: 48, through: 52, omitted: Some((45, 48)), text: "newest".to_owned() };
+    #[test]
+    fn busy_emacs_gate_suppresses_only_nested_submit_events() {
+        let event = ReedlineEvent::UntilFound(vec![
+            ReedlineEvent::MenuAccept,
+            ReedlineEvent::Multiple(vec![ReedlineEvent::SubmitOrNewline, ReedlineEvent::Enter]),
+        ]);
+        let gated = gate_submit_event(event, true);
+        assert_eq!(
+            gated,
+            ReedlineEvent::UntilFound(vec![
+                ReedlineEvent::MenuAccept,
+                ReedlineEvent::Multiple(vec![ReedlineEvent::None, ReedlineEvent::None]),
+            ])
+        );
+        assert_eq!(
+            gate_submit_event(ReedlineEvent::CtrlC, true),
+            ReedlineEvent::CtrlC
+        );
+        assert_eq!(
+            gate_submit_event(ReedlineEvent::Submit, false),
+            ReedlineEvent::Submit
+        );
+    }
+
+    #[test]
+    fn pipe_chunk_suffix_resumes_after_the_thirty_third_line_is_backpressured() {
+        let bytes = b"help\nstatus\n".repeat(32);
+        assert_eq!(bytes.len(), 384);
+        let mut parser = PipeInput::new();
+        parser.chunk[..bytes.len()].copy_from_slice(&bytes);
+        parser.length = bytes.len();
+        let (requests, received) = mpsc::sync_channel(RETAINED_OUTCOMES);
+        let mut book = ChildCreditBook::default();
+        book.initialize(RETAINED_OUTCOMES as u8).unwrap();
+        let mut accepted = Vec::new();
+        let mut held = None;
+
+        while let Some(payload) = parser.next_line() {
+            let line = match payload {
+                FrontendPayload::Line(line) => line,
+                _ => panic!("unexpected rejection"),
+            };
+            match book
+                .try_submit(&requests, FrontendPayload::Line(line.clone()))
+                .unwrap()
+            {
+                Admission::Submitted => {
+                    let request = received.try_recv().unwrap();
+                    assert_eq!(request.id, FrontendRequestId(accepted.len() as u64 + 1));
+                    accepted.push(line);
+                }
+                Admission::Full(FrontendPayload::Line(line)) => {
+                    held = Some(line);
+                    break;
+                }
+                other => panic!("unexpected admission result: {other:?}"),
+            }
+        }
+        assert_eq!(accepted.len(), RETAINED_OUTCOMES);
+        assert_eq!(held.as_deref(), Some("help"));
+        assert!(
+            parser.cursor < parser.length,
+            "the unread suffix must remain in the same input chunk"
+        );
+
+        book.acknowledge(FrontendRequestId(1)).unwrap();
+        let held = held.take().unwrap();
+        assert!(matches!(
+            book.try_submit(&requests, FrontendPayload::Line(held.clone()))
+                .unwrap(),
+            Admission::Submitted
+        ));
+        assert_eq!(received.try_recv().unwrap().id, FrontendRequestId(33));
+        accepted.push(held);
+        while let Some(payload) = parser.next_line() {
+            let FrontendPayload::Line(line) = payload else {
+                panic!("unexpected rejection")
+            };
+            while book.active.len() == RETAINED_OUTCOMES {
+                let oldest = *book.active.first().unwrap();
+                book.acknowledge(oldest).unwrap();
+            }
+            assert!(matches!(
+                book.try_submit(&requests, FrontendPayload::Line(line.clone()))
+                    .unwrap(),
+                Admission::Submitted
+            ));
+            let request = received.try_recv().unwrap();
+            assert_eq!(request.payload, FrontendPayload::Line(line.clone()));
+            accepted.push(line);
+        }
+        assert_eq!(accepted.len(), 64);
+        for (index, line) in accepted.iter().enumerate() {
+            assert_eq!(line, if index % 2 == 0 { "help" } else { "status" });
+        }
+        assert!(parser.chunk_consumed());
+    }
+
+    #[test]
+    fn watch_coalescing_reports_the_exact_discarded_sequence_interval() {
+        let first = DataMessage::WatchPage {
+            from: 12,
+            through: 20,
+            omitted: None,
+            text: "seq=12..19".to_owned(),
+        };
+        let second = DataMessage::WatchPage {
+            from: 20,
+            through: 24,
+            omitted: None,
+            text: "seq=20..23".to_owned(),
+        };
+        let merged = merge_watch_pages(first, second);
+        assert!(
+            matches!(merged, DataMessage::WatchPage { from: 20, through: 24, omitted: Some((12, 20)), ref text } if text == "seq=20..23")
+        );
+
+        let prior_gap = DataMessage::WatchPage {
+            from: 40,
+            through: 45,
+            omitted: Some((30, 40)),
+            text: "current".to_owned(),
+        };
+        let latest_gap = DataMessage::WatchPage {
+            from: 48,
+            through: 52,
+            omitted: Some((45, 48)),
+            text: "newest".to_owned(),
+        };
         let merged = merge_watch_pages(prior_gap, latest_gap);
-        assert!(matches!(merged, DataMessage::WatchPage { omitted: Some((30, 48)), .. }));
+        assert!(matches!(
+            merged,
+            DataMessage::WatchPage {
+                omitted: Some((30, 48)),
+                ..
+            }
+        ));
     }
 
     #[test]
@@ -766,7 +1707,10 @@ mod tests {
         let modules = completer.complete("get tm", 6).suggestions().to_vec();
         assert_eq!(modules.len(), 1);
         assert_eq!(modules[0].value, "tm_main");
-        let parameters = completer.complete("get tm_main inv", 15).suggestions().to_vec();
+        let parameters = completer
+            .complete("get tm_main inv", 15)
+            .suggestions()
+            .to_vec();
         assert_eq!(parameters.len(), 1);
         assert_eq!(parameters[0].value, "inversion_probability");
         assert_eq!(parameters[0].span.start, 12);

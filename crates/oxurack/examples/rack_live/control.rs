@@ -1,7 +1,7 @@
-use std::error::Error;
-use std::fmt;
 #[cfg(any(unix, test))]
 use std::collections::BTreeMap;
+use std::error::Error;
+use std::fmt;
 use std::io::{self, Write};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
@@ -15,11 +15,13 @@ use std::time::{Duration, Instant};
 use oxurack::{CoreCommand, MidiDelivery, MidiOutputEvent, Oxurack, ParameterValue, PatchOrigin};
 
 use super::input::Input;
-#[cfg(any(unix, test))]
-use super::protocol::{DataMessage, ExecutionDisposition, FrontendRequestId, OutcomeCredits, MAX_REPLY_TEXT};
-use super::protocol::ReplyStatus;
 #[cfg(test)]
 use super::protocol::RETAINED_OUTCOMES;
+use super::protocol::ReplyStatus;
+#[cfg(any(unix, test))]
+use super::protocol::{
+    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REPLY_TEXT, OutcomeCredits,
+};
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent};
 use super::{playback, workbench};
@@ -90,7 +92,14 @@ where
         }
     }
 
-    finish_owner(rack, &mut session, trace, diagnostics, &mut view, &mut failure);
+    finish_owner(
+        rack,
+        &mut session,
+        trace,
+        diagnostics,
+        &mut view,
+        &mut failure,
+    );
     if failure.is_empty() {
         Ok(())
     } else {
@@ -105,22 +114,33 @@ struct BoundedReply {
 
 #[cfg(any(unix, test))]
 impl BoundedReply {
-    fn new() -> Self { Self { bytes: Vec::with_capacity(MAX_REPLY_TEXT) } }
+    fn new() -> Self {
+        Self {
+            bytes: Vec::with_capacity(MAX_REPLY_TEXT),
+        }
+    }
 
-    fn into_text(self) -> String { String::from_utf8_lossy(&self.bytes).into_owned() }
+    fn into_text(self) -> String {
+        String::from_utf8_lossy(&self.bytes).into_owned()
+    }
 }
 
 #[cfg(any(unix, test))]
 impl Write for BoundedReply {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         if self.bytes.len().saturating_add(bytes.len()) > MAX_REPLY_TEXT {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "command reply exceeds 16384 bytes"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "command reply exceeds 16384 bytes",
+            ));
         }
         self.bytes.extend_from_slice(bytes);
         Ok(bytes.len())
     }
 
-    fn flush(&mut self) -> io::Result<()> { Ok(()) }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
 }
 
 /// Run the existing owner and command handlers behind a supervised editor.
@@ -152,10 +172,14 @@ where
     let mut stop_admission_sent = false;
     let mut ack_drain_deadline = None;
     let mut forced_recovery = false;
+    let mut watch_pending = false;
     #[cfg(debug_assertions)]
     let mut sample_fixture_fired = false;
     #[cfg(debug_assertions)]
-    let sample_fixture_requested = std::env::var("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE").ok().as_deref() == Some("300");
+    let sample_fixture_requested = std::env::var("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE")
+        .ok()
+        .as_deref()
+        == Some("300");
     let mut completion_generation = 1u64;
     if let Err(error) = supervisor.send_data(&DataMessage::Notice {
         text: startup_message.chars().take(MAX_REPLY_TEXT).collect(),
@@ -174,9 +198,17 @@ where
             match supervisor.child_status() {
                 Ok(Some(status)) => {
                     if !status.success() {
-                        failure.push("editor child exit", boxed(format!("child exited before graceful cleanup with {status}")));
+                        failure.push(
+                            "editor child exit",
+                            boxed(format!(
+                                "child exited before graceful cleanup with {status}"
+                            )),
+                        );
                     } else {
-                        failure.push("editor child exit", boxed("editor child exited before graceful shutdown"));
+                        failure.push(
+                            "editor child exit",
+                            boxed("editor child exited before graceful shutdown"),
+                        );
                     }
                     child_already_exited = true;
                     stopping = true;
@@ -193,7 +225,10 @@ where
         }
         let now = Instant::now();
         if !stopping && published.values().any(|deadline| now >= *deadline) {
-            failure.push("protected outcome delivery", boxed("a protected outcome was not paint-acknowledged within 2000ms"));
+            failure.push(
+                "protected outcome delivery",
+                boxed("a protected outcome was not paint-acknowledged within 2000ms"),
+            );
             stopping = true;
         }
 
@@ -209,10 +244,16 @@ where
                 }
             }
         };
-        let published_now = if child_already_exited { Vec::new() } else { supervisor.take_published_ids() };
+        let published_now = if child_already_exited {
+            Vec::new()
+        } else {
+            supervisor.take_published_ids()
+        };
         for id in published_now {
             match credits.mark_published(id) {
-                Ok(()) => { published.insert(id, Instant::now() + PROTECTED_ACK_LIMIT); }
+                Ok(()) => {
+                    published.insert(id, Instant::now() + PROTECTED_ACK_LIMIT);
+                }
                 Err(error) => {
                     failure.push("protected outcome publication", boxed(error.to_string()));
                     stopping = true;
@@ -225,7 +266,9 @@ where
                 ParentEvent::PaintAck(id) => match credits.acknowledge(id) {
                     Ok(true) => {
                         published.remove(&id);
-                        if let Err(error) = supervisor.send_control(super::protocol::ControlMessage::PaintAck { id }) {
+                        if let Err(error) = supervisor
+                            .send_control(super::protocol::ControlMessage::PaintAck { id })
+                        {
                             failure.push("frontend credit ACK", boxed(error.to_string()));
                             stopping = true;
                         }
@@ -236,7 +279,18 @@ where
                         stopping = true;
                     }
                 },
-                ParentEvent::Cancel(reason) => { let _ = reason; stopping = true; }
+                ParentEvent::WatchAck if watch_pending => watch_pending = false,
+                ParentEvent::WatchAck => {
+                    failure.push(
+                        "watch delivery protocol",
+                        boxed("frontend acknowledged a watch page that was not pending"),
+                    );
+                    stopping = true;
+                }
+                ParentEvent::Cancel(reason) => {
+                    let _ = reason;
+                    stopping = true;
+                }
                 ParentEvent::Shutdown => stopping = true,
                 ParentEvent::Fatal(reason) => {
                     failure.push("editor frontend", boxed(reason));
@@ -244,20 +298,42 @@ where
                 }
                 ParentEvent::Request { id, line } => {
                     requests += 1;
-                    if cancellation.load(Ordering::SeqCst) { stopping = true; }
+                    if cancellation.load(Ordering::SeqCst) {
+                        stopping = true;
+                    }
                     if let Err(error) = credits.admit_expected(id) {
                         failure.push("frontend outcome credit/identity", boxed(error.to_string()));
                         stopping = true;
                         continue;
                     }
                     let (outcome, exit) = if stopping {
-                        (DataMessage::Protected { id, status: ReplyStatus::CancelledBeforeExecution, disposition: ExecutionDisposition::NotStarted, text: "rack-live: command cancelled before execution".to_owned() }, false)
+                        (
+                            DataMessage::Protected {
+                                id,
+                                status: ReplyStatus::CancelledBeforeExecution,
+                                disposition: ExecutionDisposition::NotStarted,
+                                text: "rack-live: command cancelled before execution".to_owned(),
+                            },
+                            false,
+                        )
                     } else {
                         let mut reply = BoundedReply::new();
                         let was_running = rack.is_running();
-                        let result = handle_input_with_watch_typed(rack, patch, Input::Line(line), &mut session, trace, &mut reply, &mut view);
-                        if let Ok(result) = result.as_ref() {
-                            if !was_running && rack.is_running() && matches!(result.action, InputAction::Started) { deadline = Instant::now() + SAMPLE_PERIOD; }
+                        let result = handle_input_with_watch_typed(
+                            rack,
+                            patch,
+                            Input::Line(line),
+                            &mut session,
+                            trace,
+                            &mut reply,
+                            &mut view,
+                        );
+                        if let Ok(result) = result.as_ref()
+                            && !was_running
+                            && rack.is_running()
+                            && matches!(result.action, InputAction::Started)
+                        {
+                            deadline = Instant::now() + SAMPLE_PERIOD;
                         }
                         match result {
                             Ok(result) => {
@@ -266,15 +342,34 @@ where
                                     completion_generation = completion_generation.saturating_add(1);
                                     let snapshot = completion_snapshot(rack, completion_generation);
                                     if let Err(error) = supervisor.send_data(&snapshot) {
-                                        failure.push("completion snapshot refresh", boxed(error.to_string()));
+                                        failure.push(
+                                            "completion snapshot refresh",
+                                            boxed(error.to_string()),
+                                        );
                                         stopping = true;
                                     }
                                 }
-                                (DataMessage::Protected { id, status: result.status, disposition: ExecutionDisposition::Completed, text: reply.into_text() }, exit)
+                                (
+                                    DataMessage::Protected {
+                                        id,
+                                        status: result.status,
+                                        disposition: ExecutionDisposition::Completed,
+                                        text: reply.into_text(),
+                                    },
+                                    exit,
+                                )
                             }
                             Err(error) => {
                                 failure.push("owner command", boxed(error.to_string()));
-                                (DataMessage::Protected { id, status: ReplyStatus::Error, disposition: ExecutionDisposition::Completed, text: format!("rack-live: command failed: {error}") }, true)
+                                (
+                                    DataMessage::Protected {
+                                        id,
+                                        status: ReplyStatus::Error,
+                                        disposition: ExecutionDisposition::Completed,
+                                        text: format!("rack-live: command failed: {error}"),
+                                    },
+                                    true,
+                                )
                             }
                         }
                     };
@@ -289,18 +384,31 @@ where
                 }
                 ParentEvent::InputRejected { id, reason } => {
                     requests += 1;
-                    if let Err(error) = credits.admit_expected(id) { failure.push("frontend outcome credit/identity", boxed(error.to_string())); stopping = true; continue; }
-                    let outcome = DataMessage::Protected { id, status: ReplyStatus::Rejected, disposition: ExecutionDisposition::NotStarted, text: format!("rack-live: {reason}") };
+                    if let Err(error) = credits.admit_expected(id) {
+                        failure.push("frontend outcome credit/identity", boxed(error.to_string()));
+                        stopping = true;
+                        continue;
+                    }
+                    let outcome = DataMessage::Protected {
+                        id,
+                        status: ReplyStatus::Rejected,
+                        disposition: ExecutionDisposition::NotStarted,
+                        text: format!("rack-live: {reason}"),
+                    };
                     if let Err(error) = credits.retain(outcome.clone()) {
-                        failure.push("retain rejected input", boxed(error.to_string())); stopping = true;
+                        failure.push("retain rejected input", boxed(error.to_string()));
+                        stopping = true;
                     } else if let Err(error) = supervisor.send_data(&outcome) {
-                        failure.push("publish rejected input", boxed(error.to_string())); stopping = true;
+                        failure.push("publish rejected input", boxed(error.to_string()));
+                        stopping = true;
                     }
                 }
             }
         }
 
-        if !stopping && cancellation.load(Ordering::SeqCst) { stopping = true; }
+        if !stopping && cancellation.load(Ordering::SeqCst) {
+            stopping = true;
+        }
         if !stopping && rack.is_running() && Instant::now() >= deadline {
             if let Err(error) = tick_once(rack, &mut session, trace) {
                 failure.push("sample turn", error);
@@ -308,25 +416,53 @@ where
             }
             deadline = Instant::now() + SAMPLE_PERIOD;
             #[cfg(debug_assertions)]
-            if !stopping && sample_fixture_requested && !sample_fixture_fired && rack.sample_time().completed_samples() == 300 {
+            if !stopping
+                && sample_fixture_requested
+                && !sample_fixture_fired
+                && rack.sample_time().completed_samples() == 300
+            {
                 sample_fixture_fired = true;
                 let mut reply = BoundedReply::new();
-                match handle_input_with_watch_typed(rack, patch, Input::Line("set tm_main inversion_probability 0.5".to_owned()), &mut session, trace, &mut reply, &mut view) {
+                match handle_input_with_watch_typed(
+                    rack,
+                    patch,
+                    Input::Line("set tm_main inversion_probability 0.5".to_owned()),
+                    &mut session,
+                    trace,
+                    &mut reply,
+                    &mut view,
+                ) {
                     Ok(result) if result.status == ReplyStatus::Ok => {
                         let _ = reply.into_text();
                     }
-                    Ok(_) => { failure.push("sample-300 test fixture", boxed("actual set handler rejected the fixture command")); stopping = true; }
-                    Err(error) => { failure.push("sample-300 test fixture", boxed(error.to_string())); stopping = true; }
+                    Ok(_) => {
+                        failure.push(
+                            "sample-300 test fixture",
+                            boxed("actual set handler rejected the fixture command"),
+                        );
+                        stopping = true;
+                    }
+                    Err(error) => {
+                        failure.push("sample-300 test fixture", boxed(error.to_string()));
+                        stopping = true;
+                    }
                 }
             }
         }
-        if !stopping {
+        if !stopping && !watch_pending {
             match take_watch_page(rack, &mut view) {
                 Ok(Some(page)) => {
-                    let message = DataMessage::WatchPage { from: page.from, through: page.through, omitted: page.omitted, text: page.text };
+                    let message = DataMessage::WatchPage {
+                        from: page.from,
+                        through: page.through,
+                        omitted: page.omitted,
+                        text: page.text,
+                    };
                     if let Err(error) = supervisor.send_data(&message) {
                         failure.push("publish watch page", boxed(error.to_string()));
                         stopping = true;
+                    } else {
+                        watch_pending = true;
                     }
                 }
                 Ok(None) => {}
@@ -337,19 +473,68 @@ where
             }
         }
         if stopping && !stop_admission_sent {
-            if let Err(error) = supervisor.send_control(super::protocol::ControlMessage::StopAdmission) {
+            if let Err(error) =
+                supervisor.send_control(super::protocol::ControlMessage::StopAdmission)
+            {
                 failure.push("stop frontend admission", boxed(error.to_string()));
             }
             stop_admission_sent = true;
         }
-        if stopping && !owner_cleaned {
-            finish_owner(rack, &mut session, trace, &mut io::sink(), &mut view, &mut failure);
-            owner_cleaned = true;
-            if credits.len() > 0 { ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN); }
+        if stopping && ack_drain_deadline.is_none() && (credits.len() > 0 || watch_pending) {
+            ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN);
         }
-        if stopping && credits.len() == 0 { break; }
+        if stopping && !owner_cleaned && !watch_pending {
+            match take_watch_page(rack, &mut view) {
+                Ok(Some(page)) => {
+                    let message = DataMessage::WatchPage {
+                        from: page.from,
+                        through: page.through,
+                        omitted: page.omitted,
+                        text: page.text,
+                    };
+                    if let Err(error) = supervisor.send_data(&message) {
+                        failure.push("publish final watch page", boxed(error.to_string()));
+                        stopping = true;
+                    } else {
+                        watch_pending = true;
+                        if ack_drain_deadline.is_none() {
+                            ack_drain_deadline = Some(Instant::now() + SHUTDOWN_ACK_DRAIN);
+                        }
+                    }
+                }
+                Ok(None) => {
+                    finish_owner(
+                        rack,
+                        &mut session,
+                        trace,
+                        &mut io::sink(),
+                        &mut view,
+                        &mut failure,
+                    );
+                    owner_cleaned = true;
+                }
+                Err(error) => {
+                    failure.push("final watch page", error);
+                    finish_owner(
+                        rack,
+                        &mut session,
+                        trace,
+                        &mut io::sink(),
+                        &mut view,
+                        &mut failure,
+                    );
+                    owner_cleaned = true;
+                }
+            }
+        }
+        if stopping && credits.len() == 0 && !watch_pending {
+            break;
+        }
         if stopping && ack_drain_deadline.is_some_and(|end| Instant::now() >= end) {
             failure.push("protected outcome delivery", boxed(format!("{} retained protected outcomes ({} fully published) remained unacknowledged after the 1500ms shutdown drain", credits.len(), published.len())));
+            if watch_pending {
+                failure.push("watch delivery", boxed("one ordered watch page remained unacknowledged after the 1500ms shutdown drain"));
+            }
             match supervisor.force_reap() {
                 Ok(()) => {
                     forced_recovery = true;
@@ -360,23 +545,50 @@ where
             child_already_exited = true;
             break;
         }
-        if requests == 0 { thread::sleep(Duration::from_millis(1)); }
+        if requests == 0 {
+            thread::sleep(Duration::from_millis(1));
+        }
     }
 
-    if !owner_cleaned { finish_owner(rack, &mut session, trace, &mut io::sink(), &mut view, &mut failure); }
+    if !owner_cleaned {
+        finish_owner(
+            rack,
+            &mut session,
+            trace,
+            &mut io::sink(),
+            &mut view,
+            &mut failure,
+        );
+    }
 
     if forced_recovery {
         // force_reap already restored termios and removed the owned IPC paths.
     } else if child_already_exited {
-        if let Err(error) = supervisor.force_reap() { failure.push("editor child reap/terminal restore", boxed(error.to_string())); }
+        if let Err(error) = supervisor.force_reap() {
+            failure.push(
+                "editor child reap/terminal restore",
+                boxed(error.to_string()),
+            );
+        }
     } else {
         match supervisor.graceful_shutdown() {
             Ok(true) => {
-                if let Ok(Some(status)) = supervisor.child_status() {
-                    if !status.success() { failure.push("editor child exit", boxed(format!("editor exited unsuccessfully: {status}"))); }
+                if let Ok(Some(status)) = supervisor.child_status()
+                    && !status.success()
+                {
+                    failure.push(
+                        "editor child exit",
+                        boxed(format!("editor exited unsuccessfully: {status}")),
+                    );
                 }
             }
-            Ok(false) => failure.push("editor child recovery", boxed(format!("editor did not exit before the graceful deadline; {}", supervisor.reap_summary()))),
+            Ok(false) => failure.push(
+                "editor child recovery",
+                boxed(format!(
+                    "editor did not exit before the graceful deadline; {}",
+                    supervisor.reap_summary()
+                )),
+            ),
             Err(error) => {
                 failure.push("editor child cleanup", boxed(error.to_string()));
                 if let Err(reap_error) = supervisor.force_reap() {
@@ -387,13 +599,39 @@ where
             }
         }
     }
-    if failure.is_empty() { Ok(()) } else { Err(Box::new(failure)) }
+    if failure.is_empty() {
+        Ok(())
+    } else {
+        Err(Box::new(failure))
+    }
 }
 
 #[cfg(unix)]
 fn completion_snapshot(rack: &mut Oxurack, generation: u64) -> DataMessage {
     const COMMANDS: &[&str] = &[
-        "help", "play", "pause", "reset", "load", "unload", "restart", "remove", "patch", "unpatch", "cables", "label", "note", "find", "watch", "get", "set", "status", "scope", "scope-select", "save", "scope-save", "quit",
+        "help",
+        "play",
+        "pause",
+        "reset",
+        "load",
+        "unload",
+        "restart",
+        "remove",
+        "patch",
+        "unpatch",
+        "cables",
+        "label",
+        "note",
+        "find",
+        "watch",
+        "get",
+        "set",
+        "status",
+        "scope",
+        "scope-select",
+        "save",
+        "scope-save",
+        "quit",
     ];
     let commands = COMMANDS.iter().map(|value| (*value).to_owned()).collect();
     let mut modules = Vec::new();
@@ -403,21 +641,71 @@ fn completion_snapshot(rack: &mut Oxurack, generation: u64) -> DataMessage {
         let mut module_rows: Vec<_> = snapshot.modules.iter().collect();
         module_rows.sort_by(|left, right| left.instance_name.cmp(&right.instance_name));
         for module in module_rows {
-            if modules.len() >= 32 { truncated = true; break; }
-            modules.push(module.instance_name.chars().take(COMPLETION_TOKEN_CHARS).collect());
-            if module.instance_name.chars().count() > COMPLETION_TOKEN_CHARS { truncated = true; }
+            if modules.len() >= 32 {
+                truncated = true;
+                break;
+            }
+            if module.instance_name.chars().count() > COMPLETION_TOKEN_CHARS {
+                truncated = true;
+                continue;
+            }
+            modules.push(module.instance_name.clone());
             let mut names: Vec<_> = module.parameters.keys().collect();
             names.sort();
             for name in names {
-                if parameters.len() >= COMPLETION_ITEMS { truncated = true; break; }
-                let value: String = format!("{}.{}", module.instance_name, name).chars().take(COMPLETION_TOKEN_CHARS).collect();
+                if parameters.len() >= COMPLETION_ITEMS {
+                    truncated = true;
+                    break;
+                }
+                let value = format!("{}.{}", module.instance_name, name);
+                if value.chars().count() > COMPLETION_TOKEN_CHARS {
+                    truncated = true;
+                    continue;
+                }
                 parameters.push(value);
             }
         }
     } else {
         truncated = true;
     }
-    DataMessage::Snapshot { generation, commands, modules, parameters, truncated }
+    fit_snapshot_budget(DataMessage::Snapshot {
+        generation,
+        commands,
+        modules,
+        parameters,
+        truncated,
+    })
+}
+
+#[cfg(unix)]
+fn fit_snapshot_budget(mut message: DataMessage) -> DataMessage {
+    loop {
+        if serde_json::to_vec(&message).is_ok_and(|bytes| bytes.len() <= MAX_REPLY_TEXT) {
+            break;
+        }
+        let DataMessage::Snapshot {
+            commands,
+            modules,
+            parameters,
+            truncated,
+            ..
+        } = &mut message
+        else {
+            return message;
+        };
+        *truncated = true;
+        if parameters.pop().is_some() {
+            continue;
+        }
+        if modules.pop().is_some() {
+            continue;
+        }
+        if commands.pop().is_some() {
+            continue;
+        }
+        break;
+    }
+    message
 }
 
 fn finish_owner<S, W, E>(
@@ -427,28 +715,44 @@ fn finish_owner<S, W, E>(
     diagnostics: &mut E,
     view: &mut SessionView,
     failure: &mut LiveFailure,
-)
-where
+) where
     S: playback::MidiSender,
     W: Write,
     E: Write,
 {
     rack.stop();
-    if let Err(error) = rack.reset() { failure.push("shutdown reset", boxed(error.to_string())); }
-    if let Err(error) = deliver_drained(rack, session, trace) { failure.push("shutdown MIDI delivery", error); }
+    if let Err(error) = rack.reset() {
+        failure.push("shutdown reset", boxed(error.to_string()));
+    }
+    if let Err(error) = deliver_drained(rack, session, trace) {
+        failure.push("shutdown MIDI delivery", error);
+    }
     if let Some(session) = session {
         for error in session.finish().to_vec() {
             failure.push("MIDI session finish", boxed(error.clone()));
-            if let Err(diagnostic_error) = writeln!(diagnostics, "rack-live: MIDI shutdown cleanup failed: {error}") {
-                failure.push("MIDI cleanup diagnostic write", boxed(diagnostic_error.to_string()));
+            if let Err(diagnostic_error) = writeln!(
+                diagnostics,
+                "rack-live: MIDI shutdown cleanup failed: {error}"
+            ) {
+                failure.push(
+                    "MIDI cleanup diagnostic write",
+                    boxed(diagnostic_error.to_string()),
+                );
             }
         }
     }
     for _ in 0..32 {
-        if let Err(error) = flush_watch(rack, view, diagnostics) { failure.push("observation shutdown flush", error); break; }
+        if let Err(error) = flush_watch(rack, view, diagnostics) {
+            failure.push("observation shutdown flush", error);
+            break;
+        }
     }
-    if let Err(error) = trace.flush() { failure.push("MIDI trace flush", boxed(error.to_string())); }
-    if let Err(error) = diagnostics.flush() { failure.push("diagnostic flush", boxed(error.to_string())); }
+    if let Err(error) = trace.flush() {
+        failure.push("MIDI trace flush", boxed(error.to_string()));
+    }
+    if let Err(error) = diagnostics.flush() {
+        failure.push("diagnostic flush", boxed(error.to_string()));
+    }
 }
 
 #[derive(Default, Debug)]
@@ -799,26 +1103,36 @@ where
     E: Write,
 {
     let mut status = ReplyStatus::Ok;
+    #[cfg(any(test, not(unix)))]
     let line = match input {
         Input::Line(line) => line,
-        #[cfg(any(test, not(unix)))]
         Input::RejectedLine(reason) => {
             writeln!(diagnostics, "rack-live: {reason}")?;
             diagnostics.flush()?;
-            return Ok(CommandResult { action: InputAction::Continue, status: ReplyStatus::Rejected });
+            return Ok(CommandResult {
+                action: InputAction::Continue,
+                status: ReplyStatus::Rejected,
+            });
         }
-        #[cfg(any(test, not(unix)))]
-        Input::Eof => return Ok(CommandResult { action: InputAction::Exit, status: ReplyStatus::Ok }),
-        #[cfg(any(test, not(unix)))]
+        Input::Eof => {
+            return Ok(CommandResult {
+                action: InputAction::Exit,
+                status: ReplyStatus::Ok,
+            });
+        }
         Input::ReadError(error) => return Err(boxed(format!("stdin read failed: {error}"))),
-        #[cfg(any(test, not(unix)))]
         Input::Disconnected => {
             return Err(boxed("stdin reader disconnected without sending EOF"));
         }
     };
+    #[cfg(all(unix, not(test)))]
+    let Input::Line(line) = input;
     let command = line.trim();
     if command.is_empty() {
-        return Ok(CommandResult { action: InputAction::Continue, status });
+        return Ok(CommandResult {
+            action: InputAction::Continue,
+            status,
+        });
     }
     let mut words = command.split_whitespace();
     let verb = words.next().unwrap_or_default();
@@ -837,7 +1151,10 @@ where
             if !rack.has_patch() {
                 writeln!(diagnostics, "rack-live: play rejected; no patch is loaded")?;
                 diagnostics.flush()?;
-                return Ok(CommandResult { action: InputAction::Continue, status: ReplyStatus::Rejected });
+                return Ok(CommandResult {
+                    action: InputAction::Continue,
+                    status: ReplyStatus::Rejected,
+                });
             }
             let was_running = rack.is_running();
             rack.start();
@@ -848,7 +1165,10 @@ where
             )?;
             if !was_running {
                 diagnostics.flush()?;
-                return Ok(CommandResult { action: InputAction::Started, status });
+                return Ok(CommandResult {
+                    action: InputAction::Started,
+                    status,
+                });
             }
         }
         "pause" if rest.is_empty() => {
@@ -887,9 +1207,15 @@ where
                     "{module}.{parameter}={}",
                     display_parameter(&value)
                 )?,
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: get failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: get failed: {error}")?
+                }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "set" => match parse_set(rest) {
             Ok((module, parameter, raw)) => {
@@ -899,10 +1225,16 @@ where
                         "{module}.{parameter}={}",
                         display_parameter(&value)
                     )?,
-                    Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: set failed: {error}")? },
+                    Err(error) => {
+                        status = ReplyStatus::Error;
+                        writeln!(diagnostics, "rack-live: set failed: {error}")?
+                    }
                 }
             }
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "status" if rest.is_empty() && !rack.has_patch() => {
             writeln!(diagnostics, "patch=<unloaded> sample=0 running=false")?;
@@ -939,19 +1271,28 @@ where
                     }
                 }
             }
-            Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: status failed: {error}")? },
+            Err(error) => {
+                status = ReplyStatus::Error;
+                writeln!(diagnostics, "rack-live: status failed: {error}")?
+            }
         },
         "scope" if rest.is_empty() => match rack.scope() {
             Some(capture) => {
                 let current_path = view.display_path();
                 workbench::write_view(diagnostics, &current_path, rack.sample_time(), capture, 12)?
             }
-            None => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: Scope capture is unavailable")? },
+            None => {
+                status = ReplyStatus::Error;
+                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
+            }
         },
         "scope-select" => {
             let capacity = view.capacity.max(1);
             match parse_scope_select(rest) {
-                Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+                Err(message) => {
+                    status = ReplyStatus::Rejected;
+                    writeln!(diagnostics, "rack-live: {message}")?
+                }
                 Ok(selectors) => match rack.configure_scope(&selectors, capacity) {
                     Ok(_) => {
                         view.selectors = selectors;
@@ -976,9 +1317,15 @@ where
                     view.last_save = Some(path);
                     Ok(())
                 })?,
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: save failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: save failed: {error}")?
+                }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "scope-save" => match one_path(rest) {
             Ok(path) => match save_scope(rack, &path) {
@@ -987,9 +1334,15 @@ where
                     "rack-live: saved Scope CSV to {}",
                     path.display()
                 )?,
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: Scope save failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: Scope save failed: {error}")?
+                }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "watch" => match rest {
             "on" => {
@@ -1003,7 +1356,10 @@ where
                                 "rack-live: observation watch unavailable: {error}"
                             )?;
                             diagnostics.flush()?;
-                            return Ok(CommandResult { action: InputAction::Continue, status });
+                            return Ok(CommandResult {
+                                action: InputAction::Continue,
+                                status,
+                            });
                         }
                     }
                 }
@@ -1013,11 +1369,17 @@ where
                 view.cursor = None;
                 writeln!(diagnostics, "rack-live: observation watch off")?;
             }
-            _ => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: usage: watch on|off")? },
+            _ => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: usage: watch on|off")?
+            }
         },
         "load" => match one_path(rest) {
             Ok(path) => match rack.execute_command(&CoreCommand::LoadPatch(path.clone())) {
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: load failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: load failed: {error}")?
+                }
                 Ok(()) => {
                     view.refresh(rack, Some(path.clone()));
                     deliver_drained(rack, session, trace)?;
@@ -1025,7 +1387,10 @@ where
                     writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
                 }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "restart" if rest.is_empty() => {
             match rack.restart().map_err(|error| boxed(error.to_string())) {
@@ -1035,7 +1400,10 @@ where
                     reconfigure_scope(rack, view, diagnostics)?;
                     writeln!(diagnostics, "rack-live: restarted at sample 0")?;
                 }
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: restart failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: restart failed: {error}")?
+                }
             }
         }
         "unload" if rest.is_empty() => {
@@ -1050,7 +1418,10 @@ where
                     deliver_drained(rack, session, trace)?;
                     writeln!(diagnostics, "rack-live: unloaded")?
                 }
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: unload failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: unload failed: {error}")?
+                }
             }
         }
         "remove" => match one_word(rest) {
@@ -1076,10 +1447,16 @@ where
                         }
                         writeln!(diagnostics, "rack-live: removed {module}")?;
                     }
-                    Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: remove failed: {error}")? },
+                    Err(error) => {
+                        status = ReplyStatus::Error;
+                        writeln!(diagnostics, "rack-live: remove failed: {error}")?
+                    }
                 }
             }
-            None => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: usage: remove MODULE")? },
+            None => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: usage: remove MODULE")?
+            }
         },
         "cables" if rest.is_empty() => match rack.cables() {
             Ok(cables) => {
@@ -1097,7 +1474,10 @@ where
                     )?;
                 }
             }
-            Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: cables unavailable: {error}")? },
+            Err(error) => {
+                status = ReplyStatus::Error;
+                writeln!(diagnostics, "rack-live: cables unavailable: {error}")?
+            }
         },
         "patch" => match parse_patch(rest) {
             Ok((route, transform)) => match rack.patch_with_source(
@@ -1109,9 +1489,15 @@ where
                 Ok(occurrence) => {
                     writeln!(diagnostics, "rack-live: connected occurrence {occurrence}")?
                 }
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: patch failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: patch failed: {error}")?
+                }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "unpatch" => match parse_unpatch(rest) {
             Ok((route, occurrence)) => match rack.unpatch_with_source(
@@ -1124,9 +1510,15 @@ where
                     diagnostics,
                     "rack-live: disconnected occurrence {occurrence}"
                 )?,
-                Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: unpatch failed: {error}")? },
+                Err(error) => {
+                    status = ReplyStatus::Error;
+                    writeln!(diagnostics, "rack-live: unpatch failed: {error}")?
+                }
             },
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "find" => match parse_find(rest) {
             Ok((mode, tags)) => {
@@ -1142,33 +1534,56 @@ where
                             )?;
                         }
                     }
-                    Err(error) => { status = ReplyStatus::Error; writeln!(diagnostics, "rack-live: find failed: {error:?}")? },
+                    Err(error) => {
+                        status = ReplyStatus::Error;
+                        writeln!(diagnostics, "rack-live: find failed: {error:?}")?
+                    }
                 }
             }
-            Err(message) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: {message}")? },
+            Err(message) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: {message}")?
+            }
         },
         "note" => match handle_note(rack, rest) {
             Ok(reply) => {
                 view.refresh(rack, None);
                 writeln!(diagnostics, "{reply}")?
             }
-            Err(error) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: note failed: {error}")? },
+            Err(error) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: note failed: {error}")?
+            }
         },
         "label" => match handle_label(rack, rest) {
             Ok(reply) => {
                 view.refresh(rack, None);
                 writeln!(diagnostics, "{reply}")?
             }
-            Err(error) => { status = ReplyStatus::Rejected; writeln!(diagnostics, "rack-live: label failed: {error}")? },
+            Err(error) => {
+                status = ReplyStatus::Rejected;
+                writeln!(diagnostics, "rack-live: label failed: {error}")?
+            }
         },
-        "quit" if rest.is_empty() => return Ok(CommandResult { action: InputAction::Exit, status }),
-        _ => { status = ReplyStatus::Rejected; writeln!(
-            diagnostics,
-            "rack-live: unknown command or extra arguments; enter help"
-        )? },
+        "quit" if rest.is_empty() => {
+            return Ok(CommandResult {
+                action: InputAction::Exit,
+                status,
+            });
+        }
+        _ => {
+            status = ReplyStatus::Rejected;
+            writeln!(
+                diagnostics,
+                "rack-live: unknown command or extra arguments; enter help"
+            )?
+        }
     }
     diagnostics.flush()?;
-    Ok(CommandResult { action: InputAction::Continue, status })
+    Ok(CommandResult {
+        action: InputAction::Continue,
+        status,
+    })
 }
 
 fn deliver_drained<S, W>(
@@ -1231,34 +1646,69 @@ pub(super) fn take_watch_page(
     rack: &Oxurack,
     watch: &mut SessionView,
 ) -> Result<Option<WatchPage>, Box<dyn Error>> {
-    let Some(cursor) = watch.cursor.as_mut() else { return Ok(None) };
+    let Some(cursor) = watch.cursor.as_mut() else {
+        return Ok(None);
+    };
     let page = match rack.read_observations(cursor, NonZeroUsize::new(32).unwrap()) {
         Ok(page) => page,
         Err(error) => {
             watch.cursor = None;
-            return Ok(Some(WatchPage { from: 0, through: 0, omitted: None, text: format!("rack-live: observation watch stopped: {error}") }));
+            return Ok(Some(WatchPage {
+                from: 0,
+                through: 0,
+                omitted: None,
+                text: format!("rack-live: observation watch stopped: {error}"),
+            }));
         }
     };
-    if page.gap.is_none() && page.records.is_empty() { return Ok(None); }
+    if page.gap.is_none() && page.records.is_empty() {
+        return Ok(None);
+    }
     let omitted = page.gap.map(|gap| (gap.from.get(), gap.to.get()));
-    let from = page.records.first().map_or_else(|| omitted.map_or(0, |gap| gap.1), |record| record.sequence.get());
-    let through = page.records.last().map_or(from, |record| record.sequence.get().saturating_add(1));
+    let from = page.records.first().map_or_else(
+        || omitted.map_or(0, |gap| gap.1),
+        |record| record.sequence.get(),
+    );
+    let through = page
+        .records
+        .last()
+        .map_or(from, |record| record.sequence.get().saturating_add(1));
     let mut text = String::new();
     if let Some((gap_from, gap_to)) = omitted {
         use std::fmt::Write as _;
-        writeln!(&mut text, "watch gap=[{gap_from},{gap_to}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now")?;
+        writeln!(
+            &mut text,
+            "watch gap=[{gap_from},{gap_to}); missing history cannot be reconstructed; inspect current state with status, cables, or label get <target> <kind>; use watch off then watch on to resume at now"
+        )?;
     }
     for record in page.records {
         use std::fmt::Write as _;
         let source = observation_source(&record.change);
-        writeln!(&mut text, "seq={} batch={} last={} lifetime={} sample={} source={} change={:?}", record.sequence.get(), record.batch.get(), record.last_in_batch, record.lifetime.get(), record.sample, source, record.change)?;
+        writeln!(
+            &mut text,
+            "seq={} batch={} last={} lifetime={} sample={} source={} change={:?}",
+            record.sequence.get(),
+            record.batch.get(),
+            record.last_in_batch,
+            record.lifetime.get(),
+            record.sample,
+            source,
+            record.change
+        )?;
     }
     if text.len() > MAX_REPLY_TEXT {
         let mut boundary = MAX_REPLY_TEXT;
-        while !text.is_char_boundary(boundary) { boundary -= 1; }
+        while !text.is_char_boundary(boundary) {
+            boundary -= 1;
+        }
         text.truncate(boundary);
     }
-    Ok(Some(WatchPage { from, through, omitted, text }))
+    Ok(Some(WatchPage {
+        from,
+        through,
+        omitted,
+        text,
+    }))
 }
 
 fn observation_source(change: &oxurack::ObservationChange) -> String {
@@ -1761,42 +2211,107 @@ mod tests {
         let mut trace = Vec::new();
 
         let mut reply = Vec::new();
-        let success = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line("get clock_main bpm".into()), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let success = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("get clock_main bpm".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(success.status, ReplyStatus::Ok);
         assert!(matches!(success.action, InputAction::Continue));
-        assert!(String::from_utf8(reply).unwrap().contains("clock_main.bpm=120"));
+        assert!(
+            String::from_utf8(reply)
+                .unwrap()
+                .contains("clock_main.bpm=120")
+        );
 
         let mut reply = Vec::new();
-        let syntax = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line("not-a-command".into()), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let syntax = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("not-a-command".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(syntax.status, ReplyStatus::Rejected);
 
         let before = rack.parameter("clock_main", "bpm").unwrap();
         let mut reply = Vec::new();
-        let domain = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line("get absent bpm".into()), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let domain = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("get absent bpm".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(domain.status, ReplyStatus::Error);
         assert_eq!(rack.parameter("clock_main", "bpm").unwrap(), before);
 
         let mut reply = Vec::new();
-        let invalid_note = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line("note edit 0 (\"bad\", None)".into()), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let invalid_note = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("note edit 0 (\"bad\", None)".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(invalid_note.status, ReplyStatus::Rejected);
 
         let before_load_failure = rack.parameter("tm_main", "inversion_probability").unwrap();
         let missing_patch = temp_path("missing-patch.ron");
         let mut reply = Vec::new();
-        let missing_load = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line(format!("load {}", missing_patch.display())), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let missing_load = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line(format!("load {}", missing_patch.display())),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(missing_load.status, ReplyStatus::Error);
-        assert_eq!(rack.parameter("tm_main", "inversion_probability").unwrap(), before_load_failure);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            before_load_failure
+        );
 
         let missing_parent = temp_path("missing-parent");
         let failed_save_path = missing_parent.join("cannot-save.ron");
         let mut reply = Vec::new();
-        let failed_save = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line(format!("save {}", failed_save_path.display())), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let failed_save = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line(format!("save {}", failed_save_path.display())),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(failed_save.status, ReplyStatus::Error);
-        assert_eq!(rack.parameter("tm_main", "inversion_probability").unwrap(), before_load_failure);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            before_load_failure
+        );
     }
 
     #[test]
-    fn retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation() {
+    fn retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation()
+    {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
         let mut view = SessionView::from_rack(&mut rack, &fixture);
@@ -1817,7 +2332,8 @@ mod tests {
                 &mut trace,
                 &mut reply,
                 &mut view,
-            ).unwrap();
+            )
+            .unwrap();
             assert_eq!(result.status, ReplyStatus::Ok);
             let outcome = DataMessage::Protected {
                 id,
@@ -1833,17 +2349,32 @@ mod tests {
         assert_eq!(credits.len(), RETAINED_OUTCOMES);
         assert_eq!(retained.len(), RETAINED_OUTCOMES);
         for (index, outcome) in retained.iter().enumerate() {
-            assert!(matches!(outcome, DataMessage::Protected { id, status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if id.0 == index as u64 + 1 && text.contains("clock_main.bpm=120")));
+            assert!(
+                matches!(outcome, DataMessage::Protected { id, status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if id.0 == index as u64 + 1 && text.contains("clock_main.bpm=120"))
+            );
         }
         let unchanged = rack.parameter("tm_main", "inversion_probability").unwrap();
         assert!(credits.admit_expected(FrontendRequestId(33)).is_err());
-        assert_eq!(credits.next_id(), 32, "a rejected thirty-third request must not advance the parent request ID");
-        assert_eq!(rack.parameter("tm_main", "inversion_probability").unwrap(), unchanged);
+        assert_eq!(
+            credits.next_id(),
+            32,
+            "a rejected thirty-third request must not advance the parent request ID"
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            unchanged
+        );
 
         assert!(credits.acknowledge(FrontendRequestId(1)).unwrap());
-        assert!(!credits.acknowledge(FrontendRequestId(1)).unwrap(), "replaying ACK 1 must not release another credit");
+        assert!(
+            !credits.acknowledge(FrontendRequestId(1)).unwrap(),
+            "replaying ACK 1 must not release another credit"
+        );
         assert!(credits.admit_expected(FrontendRequestId(33)).is_ok());
-        assert!(credits.acknowledge(FrontendRequestId(33)).is_err(), "ACK before request 33 has a retained result is invalid");
+        assert!(
+            credits.acknowledge(FrontendRequestId(33)).is_err(),
+            "ACK before request 33 has a retained result is invalid"
+        );
 
         let mut reply = BoundedReply::new();
         let changed = handle_input_with_watch_typed(
@@ -1854,7 +2385,8 @@ mod tests {
             &mut trace,
             &mut reply,
             &mut view,
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(changed.status, ReplyStatus::Ok);
         let outcome = DataMessage::Protected {
             id: FrontendRequestId(33),
@@ -1862,19 +2394,33 @@ mod tests {
             disposition: ExecutionDisposition::Completed,
             text: reply.into_text(),
         };
-        assert!(matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if text.contains("0.9")));
+        assert!(
+            matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if text.contains("0.9"))
+        );
         credits.retain(outcome).unwrap();
         credits.mark_published(FrontendRequestId(33)).unwrap();
-        assert_eq!(rack.parameter("tm_main", "inversion_probability").unwrap(), ParameterValue::Float(0.9));
-        assert!(credits.acknowledge(FrontendRequestId(34)).is_err(), "a future ACK is a protocol failure");
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.9)
+        );
+        assert!(
+            credits.acknowledge(FrontendRequestId(34)).is_err(),
+            "a future ACK is a protocol failure"
+        );
     }
 
     #[test]
     fn bounded_reply_writer_rejects_overflow_without_truncating_success() {
         let mut reply = BoundedReply::new();
-        assert_eq!(reply.write(&vec![b'x'; MAX_REPLY_TEXT]).unwrap(), MAX_REPLY_TEXT);
+        assert_eq!(
+            reply.write(&vec![b'x'; MAX_REPLY_TEXT]).unwrap(),
+            MAX_REPLY_TEXT
+        );
         assert_eq!(reply.bytes.len(), MAX_REPLY_TEXT);
-        assert_eq!(reply.write(b"x").unwrap_err().kind(), io::ErrorKind::InvalidData);
+        assert_eq!(
+            reply.write(b"x").unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
         assert_eq!(reply.bytes.len(), MAX_REPLY_TEXT);
     }
 
@@ -1883,16 +2429,76 @@ mod tests {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
         let initial = completion_snapshot(&mut rack, 1);
-        assert!(matches!(&initial, DataMessage::Snapshot { generation: 1, commands, modules, parameters, .. } if commands.contains(&"get".to_owned()) && modules.contains(&"tm_main".to_owned()) && parameters.contains(&"tm_main.inversion_probability".to_owned())));
+        assert!(
+            matches!(&initial, DataMessage::Snapshot { generation: 1, commands, modules, parameters, .. } if commands.contains(&"get".to_owned()) && modules.contains(&"tm_main".to_owned()) && parameters.contains(&"tm_main.inversion_probability".to_owned()))
+        );
 
         let mut view = SessionView::from_rack(&mut rack, &fixture);
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut reply = Vec::new();
-        let result = handle_input_with_watch_typed(&mut rack, &fixture, Input::Line("remove midi_main".to_owned()), &mut session, &mut trace, &mut reply, &mut view).unwrap();
+        let result = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("remove midi_main".to_owned()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
         assert_eq!(result.status, ReplyStatus::Ok);
         let refreshed = completion_snapshot(&mut rack, 2);
-        assert!(matches!(refreshed, DataMessage::Snapshot { generation: 2, ref modules, .. } if !modules.iter().any(|module| module == "midi_main")));
+        assert!(
+            matches!(refreshed, DataMessage::Snapshot { generation: 2, ref modules, .. } if !modules.iter().any(|module| module == "midi_main"))
+        );
+    }
+
+    #[test]
+    fn completion_snapshot_byte_budget_drops_whole_escaped_candidates() {
+        let candidates = (0..64)
+            .map(|index| format!("module.parameter{index}.{}", "\"".repeat(240)))
+            .collect::<Vec<_>>();
+        let fitted = fit_snapshot_budget(DataMessage::Snapshot {
+            generation: 7,
+            commands: vec!["get".to_owned()],
+            modules: vec!["module".to_owned()],
+            parameters: candidates.clone(),
+            truncated: false,
+        });
+        let DataMessage::Snapshot {
+            modules,
+            parameters,
+            truncated,
+            ..
+        } = fitted
+        else {
+            panic!("snapshot type changed")
+        };
+        assert!(
+            truncated,
+            "dropping candidates must be visible to completion users"
+        );
+        assert_eq!(modules, vec!["module"]);
+        assert!(!parameters.is_empty());
+        assert!(parameters.len() < candidates.len());
+        assert!(
+            parameters
+                .iter()
+                .all(|parameter| candidates.contains(parameter))
+        );
+        assert!(
+            serde_json::to_vec(&DataMessage::Snapshot {
+                generation: 7,
+                commands: vec!["get".to_owned()],
+                modules,
+                parameters,
+                truncated,
+            })
+            .unwrap()
+            .len()
+                <= MAX_REPLY_TEXT
+        );
     }
 
     fn fast_midi_fixture() -> PathBuf {

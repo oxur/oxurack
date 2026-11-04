@@ -2,8 +2,8 @@ use std::collections::VecDeque;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::os::unix::fs::DirBuilderExt;
-use std::os::unix::process::ExitStatusExt;
 use std::os::unix::net::{UnixListener, UnixStream};
+use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -13,9 +13,8 @@ use std::time::{Duration, Instant};
 use nix::sys::termios::{self, SetArg, Termios};
 
 use super::protocol::{
-    ControlMessage, DataMessage, FrontendMode, FrontendRequestId,
-    FrameDecoder, MAX_CONTROL_FRAME, MAX_DATA_FRAME, PROTOCOL_VERSION, RETAINED_OUTCOMES,
-    encode_frame,
+    ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
+    MAX_DATA_FRAME, PROTOCOL_VERSION, RETAINED_OUTCOMES, encode_frame,
 };
 
 const STARTUP_LIMIT: Duration = Duration::from_secs(3);
@@ -70,7 +69,11 @@ where
         })
     }
 
-    fn enqueue(&mut self, value: &T, tag: Option<FrontendRequestId>) -> Result<(), SupervisorFailure> {
+    fn enqueue(
+        &mut self,
+        value: &T,
+        tag: Option<FrontendRequestId>,
+    ) -> Result<(), SupervisorFailure> {
         if self.outgoing.len() >= self.queue_limit {
             return Err(SupervisorFailure {
                 stage: "IPC queue",
@@ -89,12 +92,19 @@ where
         let mut written = 0;
         while let Some((frame, offset, tag)) = self.outgoing.front_mut() {
             match self.stream.write(&frame[*offset..]) {
-                Ok(0) => return Err(io::Error::new(io::ErrorKind::WriteZero, "IPC write returned zero")),
+                Ok(0) => {
+                    return Err(io::Error::new(
+                        io::ErrorKind::WriteZero,
+                        "IPC write returned zero",
+                    ));
+                }
                 Ok(count) => {
                     *offset += count;
                     written += count;
                     if *offset == frame.len() {
-                        if let Some(tag) = tag.take() { self.completed_tags.push_back(tag); }
+                        if let Some(tag) = tag.take() {
+                            self.completed_tags.push_back(tag);
+                        }
                         self.outgoing.pop_front();
                     }
                     if written >= READ_BYTES_PER_TURN {
@@ -116,18 +126,27 @@ where
             match self.stream.read(&mut bytes) {
                 Ok(0) => {
                     self.decoder.finish().map_err(frame_io_error)?;
-                    return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "IPC peer closed"));
+                    return Err(io::Error::new(
+                        io::ErrorKind::UnexpectedEof,
+                        "IPC peer closed",
+                    ));
                 }
                 Ok(count) => {
                     read_total += count;
-                    let decoded: Vec<T> = self.decoder.push(&bytes[..count]).map_err(frame_io_error)?;
+                    let decoded: Vec<T> =
+                        self.decoder.push(&bytes[..count]).map_err(frame_io_error)?;
                     if self.incoming.len() + decoded.len() > self.queue_limit {
-                        return Err(io::Error::new(io::ErrorKind::InvalidData, "IPC receive queue is full"));
+                        return Err(io::Error::new(
+                            io::ErrorKind::InvalidData,
+                            "IPC receive queue is full",
+                        ));
                     }
                     self.incoming.extend(decoded);
                 }
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok((read_total, true)),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    return Ok((read_total, true));
+                }
                 Err(error) => return Err(error),
             }
         }
@@ -138,10 +157,13 @@ where
         self.incoming.pop_front()
     }
 
-    fn pending(&self) -> usize { self.incoming.len() }
+    fn pending(&self) -> usize {
+        self.incoming.len()
+    }
 
-    fn take_completed_tags(&mut self) -> impl Iterator<Item = FrontendRequestId> + '_ { self.completed_tags.drain(..) }
-
+    fn take_completed_tags(&mut self) -> impl Iterator<Item = FrontendRequestId> + '_ {
+        self.completed_tags.drain(..)
+    }
 }
 
 fn frame_io_error(error: impl std::fmt::Display) -> io::Error {
@@ -149,9 +171,16 @@ fn frame_io_error(error: impl std::fmt::Display) -> io::Error {
 }
 
 pub(super) enum ParentEvent {
-    Request { id: FrontendRequestId, line: String },
-    InputRejected { id: FrontendRequestId, reason: String },
+    Request {
+        id: FrontendRequestId,
+        line: String,
+    },
+    InputRejected {
+        id: FrontendRequestId,
+        reason: String,
+    },
     PaintAck(FrontendRequestId),
+    WatchAck,
     Cancel(String),
     Shutdown,
     Fatal(String),
@@ -168,7 +197,10 @@ impl TerminalGuard {
             stage: "terminal baseline",
             message: error.to_string(),
         })?;
-        Ok(Self { saved, restored: false })
+        Ok(Self {
+            saved,
+            restored: false,
+        })
     }
 
     pub(super) fn restore_and_verify(&mut self) -> Result<(), SupervisorFailure> {
@@ -223,32 +255,53 @@ impl ChildSupervisor {
         let control_path = directory.join("c");
         let data_listener = match UnixListener::bind(&data_path) {
             Ok(listener) => listener,
-            Err(error) => { remove_private_directory(&directory); return Err(failure("data socket bind", error)); }
+            Err(error) => {
+                remove_private_directory(&directory);
+                return Err(failure("data socket bind", error));
+            }
         };
         let control_listener = match UnixListener::bind(&control_path) {
             Ok(listener) => listener,
-            Err(error) => { remove_private_directory(&directory); return Err(failure("control socket bind", error)); }
+            Err(error) => {
+                remove_private_directory(&directory);
+                return Err(failure("control socket bind", error));
+            }
         };
-        if let Err(error) = data_listener.set_nonblocking(true) { remove_private_directory(&directory); return Err(failure("data socket", error)); }
-        if let Err(error) = control_listener.set_nonblocking(true) { remove_private_directory(&directory); return Err(failure("control socket", error)); }
+        if let Err(error) = data_listener.set_nonblocking(true) {
+            remove_private_directory(&directory);
+            return Err(failure("data socket", error));
+        }
+        if let Err(error) = control_listener.set_nonblocking(true) {
+            remove_private_directory(&directory);
+            return Err(failure("control socket", error));
+        }
         let terminal = if mode == FrontendMode::Tty {
             match TerminalGuard::capture() {
                 Ok(terminal) => Some(terminal),
-                Err(error) => { remove_private_directory(&directory); return Err(error); }
+                Err(error) => {
+                    remove_private_directory(&directory);
+                    return Err(error);
+                }
             }
         } else {
             None
         };
         let executable = match std::env::current_exe() {
             Ok(executable) => executable,
-            Err(error) => { remove_private_directory(&directory); return Err(failure("current executable", error)); }
+            Err(error) => {
+                remove_private_directory(&directory);
+                return Err(failure("current executable", error));
+            }
         };
         let mut command = Command::new(executable);
         command
             .arg("--editor-worker")
             .arg(&directory)
             .arg("--editor-mode")
-            .arg(match mode { FrontendMode::Tty => "tty", FrontendMode::Pipe => "pipe" })
+            .arg(match mode {
+                FrontendMode::Tty => "tty",
+                FrontendMode::Pipe => "pipe",
+            })
             .stdin(Stdio::inherit())
             .stdout(Stdio::inherit())
             .stderr(Stdio::inherit());
@@ -257,7 +310,10 @@ impl ChildSupervisor {
         }
         let mut child = match command.spawn() {
             Ok(child) => child,
-            Err(error) => { remove_private_directory(&directory); return Err(failure("editor spawn", error)); }
+            Err(error) => {
+                remove_private_directory(&directory);
+                return Err(failure("editor spawn", error));
+            }
         };
         let deadline = Instant::now() + STARTUP_LIMIT;
         let mut data_stream = None;
@@ -274,7 +330,9 @@ impl ChildSupervisor {
                 match control_listener.accept() {
                     Ok((stream, _)) => control_stream = Some(stream),
                     Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
-                    Err(error) => return fail_child("control accept", error, &mut child, &directory),
+                    Err(error) => {
+                        return fail_child("control accept", error, &mut child, &directory);
+                    }
                 }
             }
             if data_stream.is_none() || control_stream.is_none() {
@@ -282,16 +340,27 @@ impl ChildSupervisor {
             }
         }
         let Some(data_stream) = data_stream else {
-            return fail_child("startup deadline", "child did not connect data socket", &mut child, &directory);
+            return fail_child(
+                "startup deadline",
+                "child did not connect data socket",
+                &mut child,
+                &directory,
+            );
         };
         let Some(control_stream) = control_stream else {
-            return fail_child("startup deadline", "child did not connect control socket", &mut child, &directory);
+            return fail_child(
+                "startup deadline",
+                "child did not connect control socket",
+                &mut child,
+                &directory,
+            );
         };
         let data = match SocketPump::new(data_stream, MAX_DATA_FRAME, DATA_OUTBOX_LIMIT) {
             Ok(pump) => pump,
             Err(error) => return fail_child("data socket setup", error, &mut child, &directory),
         };
-        let control = match SocketPump::new(control_stream, MAX_CONTROL_FRAME, CONTROL_OUTBOX_LIMIT) {
+        let control = match SocketPump::new(control_stream, MAX_CONTROL_FRAME, CONTROL_OUTBOX_LIMIT)
+        {
             Ok(pump) => pump,
             Err(error) => return fail_child("control socket setup", error, &mut child, &directory),
         };
@@ -309,7 +378,6 @@ impl ChildSupervisor {
             eof_control_seen: false,
             eof_data_drained: false,
         };
-        supervisor.send_control(ControlMessage::InitialCredits { count: RETAINED_OUTCOMES as u8 })?;
         let handshake_deadline = Instant::now() + STARTUP_LIMIT;
         let mut data_ready = false;
         let mut control_ready = false;
@@ -318,16 +386,42 @@ impl ChildSupervisor {
             supervisor.pump_data()?;
             while let Some(message) = supervisor.data.pop() {
                 match message {
-                    DataMessage::Ready { version, process_id, mode: child_mode }
-                        if version == PROTOCOL_VERSION && process_id == supervisor.child.id() && child_mode == mode => data_ready = true,
-                    _ => return Err(SupervisorFailure { stage: "editor handshake", message: "invalid data-channel identity/version/mode".to_owned() }),
+                    DataMessage::Ready {
+                        version,
+                        process_id,
+                        mode: child_mode,
+                    } if version == PROTOCOL_VERSION
+                        && process_id == supervisor.child.id()
+                        && child_mode == mode =>
+                    {
+                        data_ready = true
+                    }
+                    _ => {
+                        return Err(SupervisorFailure {
+                            stage: "editor handshake",
+                            message: "invalid data-channel identity/version/mode".to_owned(),
+                        });
+                    }
                 }
             }
             while let Some(message) = supervisor.control.pop() {
                 match message {
-                    ControlMessage::Hello { version, process_id, mode: child_mode }
-                        if version == PROTOCOL_VERSION && process_id == supervisor.child.id() && child_mode == mode => control_ready = true,
-                    _ => return Err(SupervisorFailure { stage: "editor handshake", message: "invalid control-channel identity/version/mode".to_owned() }),
+                    ControlMessage::Hello {
+                        version,
+                        process_id,
+                        mode: child_mode,
+                    } if version == PROTOCOL_VERSION
+                        && process_id == supervisor.child.id()
+                        && child_mode == mode =>
+                    {
+                        control_ready = true
+                    }
+                    _ => {
+                        return Err(SupervisorFailure {
+                            stage: "editor handshake",
+                            message: "invalid control-channel identity/version/mode".to_owned(),
+                        });
+                    }
                 }
             }
             if !data_ready || !control_ready {
@@ -335,69 +429,123 @@ impl ChildSupervisor {
             }
         }
         if !data_ready || !control_ready {
-            return Err(SupervisorFailure { stage: "editor handshake", message: "child handshake deadline exceeded".to_owned() });
+            return Err(SupervisorFailure {
+                stage: "editor handshake",
+                message: "child handshake deadline exceeded".to_owned(),
+            });
         }
+        supervisor.send_control(ControlMessage::InitialCredits {
+            count: RETAINED_OUTCOMES as u8,
+        })?;
         Ok(supervisor)
     }
 
     pub(super) fn send_data(&mut self, message: &DataMessage) -> Result<(), SupervisorFailure> {
-        let tag = match message { DataMessage::Protected { id, .. } => Some(*id), _ => None };
+        let tag = match message {
+            DataMessage::Protected { id, .. } => Some(*id),
+            _ => None,
+        };
         self.data.enqueue(message, tag)
     }
 
-    pub(super) fn send_control(&mut self, message: ControlMessage) -> Result<(), SupervisorFailure> {
+    pub(super) fn send_control(
+        &mut self,
+        message: ControlMessage,
+    ) -> Result<(), SupervisorFailure> {
         self.control.enqueue(&message, None)
     }
 
     pub(super) fn pump_control(&mut self) -> Result<(), SupervisorFailure> {
-        self.control.pump_write().map_err(|error| failure("control write", error))?;
-        self.control.pump_read().map_err(|error| failure("control read", error))?;
+        self.control
+            .pump_write()
+            .map_err(|error| failure("control write", error))?;
+        self.control
+            .pump_read()
+            .map_err(|error| failure("control read", error))?;
         Ok(())
     }
 
     pub(super) fn pump_data(&mut self) -> Result<bool, SupervisorFailure> {
-        self.data.pump_write().map_err(|error| failure("data write", error))?;
+        self.data
+            .pump_write()
+            .map_err(|error| failure("data write", error))?;
         self.published_ids.extend(self.data.take_completed_tags());
-        let (_, drained) = self.data.pump_read().map_err(|error| failure("data read", error))?;
-        if self.eof_control_seen && drained { self.eof_data_drained = true; }
+        let (_, drained) = self
+            .data
+            .pump_read()
+            .map_err(|error| failure("data read", error))?;
+        if self.eof_control_seen && drained {
+            self.eof_data_drained = true;
+        }
         Ok(drained)
     }
 
-    pub(super) fn take_published_ids(&mut self) -> Vec<FrontendRequestId> { self.published_ids.drain(..).collect() }
+    pub(super) fn take_published_ids(&mut self) -> Vec<FrontendRequestId> {
+        self.published_ids.drain(..).collect()
+    }
 
-    pub(super) fn take_events(&mut self, max_requests: usize) -> Result<Vec<ParentEvent>, SupervisorFailure> {
+    pub(super) fn take_events(
+        &mut self,
+        max_requests: usize,
+    ) -> Result<Vec<ParentEvent>, SupervisorFailure> {
         self.pump_data()?;
         self.pump_control()?;
         let mut control_events = Vec::new();
         for _ in 0..CONTROL_FRAMES_PER_TURN {
-            let Some(message) = self.control.pop() else { break };
+            let Some(message) = self.control.pop() else {
+                break;
+            };
             control_events.push(match message {
                 ControlMessage::PaintAck { id } => ParentEvent::PaintAck(id),
+                ControlMessage::WatchAck => ParentEvent::WatchAck,
                 ControlMessage::Cancel { reason } => ParentEvent::Cancel(reason),
-                ControlMessage::StopAdmission => return Err(SupervisorFailure { stage: "control protocol", message: "child sent a parent-only stop-admission command".to_owned() }),
+                ControlMessage::StopAdmission => {
+                    return Err(SupervisorFailure {
+                        stage: "control protocol",
+                        message: "child sent a parent-only stop-admission command".to_owned(),
+                    });
+                }
                 ControlMessage::Shutdown => ParentEvent::Shutdown,
                 ControlMessage::Fatal { reason } => ParentEvent::Fatal(reason),
-                ControlMessage::Hello { .. } | ControlMessage::InitialCredits { .. } => return Err(SupervisorFailure { stage: "control protocol", message: "unexpected handshake message after startup".to_owned() }),
+                ControlMessage::Hello { .. } | ControlMessage::InitialCredits { .. } => {
+                    return Err(SupervisorFailure {
+                        stage: "control protocol",
+                        message: "unexpected handshake message after startup".to_owned(),
+                    });
+                }
             });
         }
         self.pump_data()?;
         let mut events = Vec::new();
         for _ in 0..max_requests {
-            let Some(message) = self.data.pop() else { break };
+            let Some(message) = self.data.pop() else {
+                break;
+            };
             match message {
                 DataMessage::Request { id, line } => {
                     if line.len() > super::protocol::MAX_INPUT_LINE {
-                        return Err(SupervisorFailure { stage: "data protocol", message: "request line exceeds 8192 bytes".to_owned() });
+                        return Err(SupervisorFailure {
+                            stage: "data protocol",
+                            message: "request line exceeds 8192 bytes".to_owned(),
+                        });
                     }
                     events.push(ParentEvent::Request { id, line });
                 }
                 DataMessage::InputRejected { id, reason } => {
                     if reason.len() > super::protocol::MAX_REASON {
-                        return Err(SupervisorFailure { stage: "data protocol", message: "rejection reason exceeds 1024 bytes".to_owned() });
+                        return Err(SupervisorFailure {
+                            stage: "data protocol",
+                            message: "rejection reason exceeds 1024 bytes".to_owned(),
+                        });
                     }
                     events.push(ParentEvent::InputRejected { id, reason });
                 }
-                _ => return Err(SupervisorFailure { stage: "data protocol", message: "unexpected child data message".to_owned() }),
+                _ => {
+                    return Err(SupervisorFailure {
+                        stage: "data protocol",
+                        message: "unexpected child data message".to_owned(),
+                    });
+                }
             }
         }
         let mut urgent = Vec::new();
@@ -406,9 +554,15 @@ impl ChildSupervisor {
             match &event {
                 ParentEvent::Cancel(reason) if reason == "frontend_eof" => {
                     self.eof_control_seen = true;
-                    if self.eof_data_drained && self.data.pending() == 0 { trailing.push(event); continue; }
+                    if self.eof_data_drained && self.data.pending() == 0 {
+                        trailing.push(event);
+                        continue;
+                    }
                     if self.deferred_controls.len() >= CONTROL_OUTBOX_LIMIT {
-                        return Err(SupervisorFailure { stage: "control retention", message: "deferred control queue exceeded capacity".to_owned() });
+                        return Err(SupervisorFailure {
+                            stage: "control retention",
+                            message: "deferred control queue exceeded capacity".to_owned(),
+                        });
                     }
                     self.deferred_controls.push_back(event);
                 }
@@ -427,19 +581,30 @@ impl ChildSupervisor {
 
     pub(super) fn child_status(&mut self) -> Result<Option<ExitStatus>, SupervisorFailure> {
         if self.child_exit.is_none() {
-            self.child_exit = self.child.try_wait().map_err(|error| failure("child status", error))?;
+            self.child_exit = self
+                .child
+                .try_wait()
+                .map_err(|error| failure("child status", error))?;
         }
         Ok(self.child_exit)
     }
 
     pub(super) fn reap_summary(&self) -> String {
         match self.child_exit {
-            Some(status) => format!("forced_kill={} helper_success={} helper_code={:?} helper_signal={:?}", self.forced_kill, status.success(), status.code(), status.signal()),
+            Some(status) => format!(
+                "forced_kill={} helper_success={} helper_code={:?} helper_signal={:?}",
+                self.forced_kill,
+                status.success(),
+                status.code(),
+                status.signal()
+            ),
             None => format!("forced_kill={} helper_status=unreaped", self.forced_kill),
         }
     }
 
-    pub(super) fn forced_kill(&self) -> bool { self.forced_kill }
+    pub(super) fn forced_kill(&self) -> bool {
+        self.forced_kill
+    }
 
     pub(super) fn graceful_shutdown(&mut self) -> Result<bool, SupervisorFailure> {
         self.send_control(ControlMessage::Shutdown)?;
@@ -453,7 +618,10 @@ impl ChildSupervisor {
             }
             let _ = self.control.pump_write();
             if let Err(error) = self.pump_data() {
-                if error.stage == "data read" && error.message == "IPC peer closed" && self.wait_for_exit(KILL_REAP_LIMIT)? {
+                if error.stage == "data read"
+                    && error.message == "IPC peer closed"
+                    && self.wait_for_exit(KILL_REAP_LIMIT)?
+                {
                     self.graceful = true;
                     self.restore_terminal()?;
                     self.remove_owned_paths()?;
@@ -462,7 +630,10 @@ impl ChildSupervisor {
                 return Err(error);
             }
             if let Err(error) = self.pump_control() {
-                if error.stage == "control read" && error.message == "IPC peer closed" && self.wait_for_exit(KILL_REAP_LIMIT)? {
+                if error.stage == "control read"
+                    && error.message == "IPC peer closed"
+                    && self.wait_for_exit(KILL_REAP_LIMIT)?
+                {
                     self.graceful = true;
                     self.restore_terminal()?;
                     self.remove_owned_paths()?;
@@ -490,7 +661,10 @@ impl ChildSupervisor {
             self.forced_kill |= killed;
         }
         if self.child_exit.is_none() {
-            return Err(SupervisorFailure { stage: "child reap", message: "child remained unreaped after kill deadline".to_owned() });
+            return Err(SupervisorFailure {
+                stage: "child reap",
+                message: "child remained unreaped after kill deadline".to_owned(),
+            });
         }
         self.restore_terminal()?;
         self.remove_owned_paths()?;
@@ -500,7 +674,9 @@ impl ChildSupervisor {
     fn wait_for_exit(&mut self, limit: Duration) -> Result<bool, SupervisorFailure> {
         let deadline = Instant::now() + limit;
         while Instant::now() < deadline {
-            if self.child_status()?.is_some() { return Ok(true); }
+            if self.child_status()?.is_some() {
+                return Ok(true);
+            }
             thread::sleep(Duration::from_millis(2));
         }
         Ok(self.child_status()?.is_some())
@@ -515,13 +691,23 @@ impl ChildSupervisor {
 
     fn remove_owned_paths(&mut self) -> Result<(), SupervisorFailure> {
         if self.child_exit.is_none() {
-            return Err(SupervisorFailure { stage: "owned directory cleanup", message: "cannot remove IPC paths before actual child reap".to_owned() });
+            return Err(SupervisorFailure {
+                stage: "owned directory cleanup",
+                message: "cannot remove IPC paths before actual child reap".to_owned(),
+            });
         }
-        fs::remove_file(self.directory.join("d")).map_err(|error| failure("remove data socket", error))?;
-        fs::remove_file(self.directory.join("c")).map_err(|error| failure("remove control socket", error))?;
-        fs::remove_dir(&self.directory).map_err(|error| failure("remove private directory", error))?;
+        fs::remove_file(self.directory.join("d"))
+            .map_err(|error| failure("remove data socket", error))?;
+        fs::remove_file(self.directory.join("c"))
+            .map_err(|error| failure("remove control socket", error))?;
+        fs::remove_dir(&self.directory)
+            .map_err(|error| failure("remove private directory", error))?;
         #[cfg(debug_assertions)]
-        if std::env::var("OXURACK_RACK_LIVE_TEST_POST_REAP_MS").ok().as_deref() == Some("150") {
+        if std::env::var("OXURACK_RACK_LIVE_TEST_POST_REAP_MS")
+            .ok()
+            .as_deref()
+            == Some("150")
+        {
             thread::sleep(Duration::from_millis(150));
         }
         Ok(())
@@ -530,11 +716,11 @@ impl ChildSupervisor {
 
 impl Drop for ChildSupervisor {
     fn drop(&mut self) {
-        if self.child_exit.is_none() {
-            if let Ok((status, killed)) = kill_and_reap_bounded(&mut self.child) {
-                self.child_exit = status;
-                self.forced_kill |= killed;
-            }
+        if self.child_exit.is_none()
+            && let Ok((status, killed)) = kill_and_reap_bounded(&mut self.child)
+        {
+            self.child_exit = status;
+            self.forced_kill |= killed;
         }
         if self.child_exit.is_some() {
             let _ = self.restore_terminal();
@@ -547,11 +733,16 @@ fn create_private_directory() -> Result<PathBuf, SupervisorFailure> {
     let nonce = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
     let path = PathBuf::from("/tmp").join(format!("oxurack-ui-{}-{nonce}", std::process::id()));
     if path.as_os_str().len() > 70 {
-        return Err(SupervisorFailure { stage: "private directory", message: "Unix socket directory path exceeds safe limit".to_owned() });
+        return Err(SupervisorFailure {
+            stage: "private directory",
+            message: "Unix socket directory path exceeds safe limit".to_owned(),
+        });
     }
     let mut builder = fs::DirBuilder::new();
     builder.mode(0o700);
-    builder.create(&path).map_err(|error| failure("private directory", error))?;
+    builder
+        .create(&path)
+        .map_err(|error| failure("private directory", error))?;
     Ok(path)
 }
 
@@ -562,7 +753,10 @@ fn remove_private_directory(directory: &Path) {
 }
 
 fn failure(stage: &'static str, error: impl std::fmt::Display) -> SupervisorFailure {
-    SupervisorFailure { stage, message: error.to_string() }
+    SupervisorFailure {
+        stage,
+        message: error.to_string(),
+    }
 }
 
 fn kill_and_reap_bounded(child: &mut Child) -> io::Result<(Option<ExitStatus>, bool)> {
@@ -580,20 +774,38 @@ fn kill_and_reap_bounded(child: &mut Child) -> io::Result<(Option<ExitStatus>, b
     Ok((child.try_wait()?, true))
 }
 
-fn fail_child<T>(stage: &'static str, error: impl std::fmt::Display, child: &mut Child, directory: &Path) -> Result<T, SupervisorFailure> {
+fn fail_child<T>(
+    stage: &'static str,
+    error: impl std::fmt::Display,
+    child: &mut Child,
+    directory: &Path,
+) -> Result<T, SupervisorFailure> {
     match kill_and_reap_bounded(child) {
         Ok((Some(_), _)) => {
             remove_private_directory(directory);
             Err(failure(stage, error))
         }
-        Ok((None, _)) => Err(SupervisorFailure { stage, message: format!("{error}; helper remained unreaped after bounded kill deadline; owned directory retained") }),
-        Err(reap_error) => Err(SupervisorFailure { stage, message: format!("{error}; helper kill/reap failed: {reap_error}; owned directory retained") }),
+        Ok((None, _)) => Err(SupervisorFailure {
+            stage,
+            message: format!(
+                "{error}; helper remained unreaped after bounded kill deadline; owned directory retained"
+            ),
+        }),
+        Err(reap_error) => Err(SupervisorFailure {
+            stage,
+            message: format!(
+                "{error}; helper kill/reap failed: {reap_error}; owned directory retained"
+            ),
+        }),
     }
 }
 
 impl From<FrontendMode> for &'static str {
     fn from(mode: FrontendMode) -> Self {
-        match mode { FrontendMode::Tty => "tty", FrontendMode::Pipe => "pipe" }
+        match mode {
+            FrontendMode::Tty => "tty",
+            FrontendMode::Pipe => "pipe",
+        }
     }
 }
 

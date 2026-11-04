@@ -203,9 +203,11 @@ bytes. The example drains each completed sample before advancing the rack.
 
 ### Run and edit a live rack
 
-`rack-live` starts paused at sample zero. Its stdin command reader is bounded;
-the rack owner continues its 1 ms sample loop while waiting for a line. MIDI
-trace rows use stdout, while command replies and Scope views use stderr:
+`rack-live` starts paused at sample zero. On Unix, a supervised editor helper
+owns terminal input and human-readable rendering; the parent keeps the single
+rack, playback Session, and native MIDI sender. The rack owner continues its
+1 ms sample loop while the frontend waits for input. MIDI trace rows use
+stdout, while command replies and Scope views use stderr:
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
@@ -224,7 +226,16 @@ sends cleanup while preserving whether the rack is running. `get` and `set`
 operate on registered live parameters; `save PATH` writes the current
 configuration and overwrites an existing destination as the facade's SavePatch
 command does; `scope-save PATH` creates a new CSV without replacing an existing
-file. Configuration saves do not include engine phase. Scope labels generated
+file. Configuration saves do not include engine phase. The TTY frontend keeps
+at most 32 unacknowledged command results; while that window is full, Enter
+leaves the edited line in place until a result has been painted and its credit
+returned. Ctrl-C cancels an unsubmitted partial line. Piped commands retain
+their order through EOF, including a final valid line without a newline.
+Keep terminal output readable while using the TTY interface: replies and watch
+pages are delivered there, and a stalled display can delay their
+acknowledgement and further command admission. On Unix, detected helper or
+cleanup failures return an unsuccessful exit; forced termination is never a
+graceful quit. Scope labels generated
 events as Generated and records native delivery as Sent only after a successful
 device send. Both output modes also write the rack's sample-indexed MIDI trace
 to stdout. Scope views and synchronous file operations can delay wall-clock
