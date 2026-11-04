@@ -1,6 +1,6 @@
 # Arc15 — composition ledger
 
-Opened2026-11-02local/Nov3UTC as planning-only. Whole-arc execution is now authorized under approved OptionA. Current incomplete Slice01 source189edb9 receives correction01; all seven arc rows remain open, with no child acceptance or composition proof. Research7f0ab22 remains an input at its original source/date. See the current arc plan and Slice01 preliminary verification;1/5 when correction01 executes.
+Opened2026-11-02local/Nov3UTC as planning-only; whole-arc execution is authorized under approved OptionA. Slice01 independent9f91203 review accepts IC03/IC06/IC09, leaving seven child rows open; all seven arc rows remain open with no child acceptance or composition proof. Current correction02 becomes2/5 on execution; correction01 executed1/5. Exact native/public positives and unresolved lifecycle/presentation findings are in the signed child review. Research7f0ab22 remains an input at original source/date; no earlier failures or criteria dropped.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Reliable interactive commands
 
-Status: open v1.1,2026-11-03 local. Current correction01: cc-prompt-iteration01.md from incomplete local checkpoint189edb9ba54b7c694b1f4036a93c0cd8b3e80ee2 on codex/arc15-interactive-runtime-foundations. All10IC rows open;0/5 corrections executed at issue,1/5 when this correction begins. No completed return or acceptance is invented. Original cc-prompt.md remains immutable.
+Status: open v1.2,2026-11-03 local. Independent review of source9f91203134eaa570761e39ce53c942fc2f19869f accepts IC03/IC06/IC09; seven rows and all seven arc rows remain open. Correction01 executed1/5; current cc-prompt-iteration02.md becomes2/5 only on execution. No slice acceptance. Issued initial/correction01 prompts and prior source/date evidence stay preserved.
 
 ## Authority, scope and ownership
 
@@ -10,7 +10,69 @@ X=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-fo
 
 Deliver existingcommands over supervisedTTYReedline or headlesspipedfrontend, protectedtypedoutcomes, boundedadmission and ownedwatch/snapshots, with safeordinaryquit/EOF/CtrlC/owner-error cleanup immediately. Keep rack/App/Session/nativeMIDIsender in parentowner; userinterface is childstderr, stdoutMIDIonly. Fullcompletioninventory/edit/historyUX remainsArc07/06. Tracepressure policy belongs02; fullfaultmatrix03. Neither allows known unsafeordinaryshutdown or raw-worker detachment in01.
 
+## Current correction02 contract
+
+Recorded2026-11-03 local after independent source/runtime review at9f91203 and
+CC return planningdd29dfa. Current implementation assignment is
+[cc-prompt-iteration02.md](cc-prompt-iteration02.md); it is a finite correction,
+not a new inquiry or an Operator architecture answer. Whole Arc15/approvedA and
+same Sol/high CDC +Luna/high CC remain authorized; parent coordinates only.
+CDC owns W/index through issue; then same CC solely owns X/source/index and
+this slice's execution notes/proposed ledger/closing/new CC artifacts. CDC
+verdict/original receipts stay read-only to CC. Main5b/S9b/I7f/audit protected.
+
+The [current signed review](cdc-verification.md#current-independent-review-at-9f91203-2026-11-03-local)
+contains F01–F06 and the ten-row walk. Three rows done/seven open; all seven arc
+rows open. Current native479core/69graph/270+268facade/1129host and actual positive
+public/helper checks are reproduced at9f91203, not accepted slice closure.
+IC08 failed; its controls and original commands are
+[retained](artifacts/cdc-9f91203/README.md). No watchdog/drain or directory-removal
+shortcut proves recovery. Original self-session-leader failures remain failures.
+
+Binding deltas: owner stop/reset/drain/Session.finish occurs once before any
+watch/protected ACK wait; supervised final canonical watch records, including
+cleanup Reset/RunningChanged, are actually presented or explicitly failed,
+not consumed into a sink. After actual helper reap, safe TCSANOW restore,
+TCIFLUSH of canceled unread TERMINAL INPUT, reapply saved attributes, and full
+comparison handle PENDIN without masked bits. Pipe input/submitted IDs and
+all output/MIDI are untouched by that input-only operation. Failures aggregate.
+The supported unread-output regression has a separate measured terminal host;
+actual rack/helper foreground PGID, SID, pre-start baseline, nonzero recovery,
+actual reap and full state are required. The old self-session-leader case remains
+a discoverable failing OS-boundary verifier, not a capability pass or exact
+patched-kernel-stack claim. No new guarantee amendment is inferred.
+
+Bound note/history/label/watch formatting before allocating a complete UI string;
+explicit typed ReplyTooLarge/session failure, no partial successful record.
+Oversized watch page failure names the exact unpresented sequence interval.
+Preserve stored patch/note/history and canonical events. Post-child startup
+failures cannot fall back to parent stderr; child-owned bounded Fatal reporting
+where possible and fallible broken-stderr handling retain nonzero errors.
+Child OS-signal handler maps to persistent urgent cancel, no print/exit/send wait.
+
+Parent data transport keeps protected FIFO separate from latest unstarted
+snapshot/watch/notice storage and preserves one immutable current partial frame.
+Explicit conservative limit:32 protected frames INCLUDING any current protected,
+one pending watch/snapshot/notice each, plus one current non-protected frame,
+maximum36 envelopes. This clarifies the partial-frame allowance without changing
+32 accepted tickets or facade64 credits. One shared65536-byte data read+write
+budget per owner turn; control first, syscall slices clipped before use.
+Same-parser/real-handshake negatives and actual failed-paint/no-ACK proof are
+required; no constructed-enum assertion or audit-as-delivery. The prompt supplies
+the concrete source spine, exact API/test routes and bounded reading manifest.
+
+Explicit proportionate freshness: unchanged core/graph/workspace/RT proof is
+retained at9f91203/date with source/manifest/lock applicability, not relabeled
+fresh or waived. Fresh both facade all-target variants, builds, lint/strict/docs,
+syntax/diff and affected real helper/public cases follow the last functional edit.
+If native dependencies or allowed scope change, reassess before consuming old
+proof. Same two debug hooks only. No new source path/dependency/model/endpoint,
+main mutation, Arc07 work or research timer. D3/D4 remain before02/03; complete
+all three/fresh composition/retrospectives, then stop beforeArc07/06.
+
 ## Current correction01 contract
+
+Historical as of correction02; unchanged constraints still apply, and the dated current section above explicitly governs the identified refinements.
 
 Recorded2026-11-03 local.
 
@@ -228,3 +290,83 @@ Final native/feature matrix receipts after the last functional edits: `cargo tes
 Chronology and preserved defects: the initial all-rows-open intake remains unchanged and is not backdated. Correction01 began at 1/5. Historical test-accounting, Reedline `Signal` API assumption, `MenuBuilder` import, pipe EOF ordering, runtime shutdown, PTY prompt/readiness, incomplete frame reader, blocked-output pressure and strict-lint failures remain in the execution history; each was retained and repaired only where the issued contract allowed. The first blocked-output pressure attempts are failures, not recovery evidence. The recorded `TIOCOUTQ=1024` is only an observed harness queue count. The explicitly canceled unread-output attempt did not establish its intended blocked-paint state; it observed parent alive/helper absent, and external SIGKILL cleanup left actual helper exit and post-kill full-termios unobserved. A later idle control passed, but does not explain that earlier observation. The bounded macOS `sample` command actually exited 255 with OS process-inspection denial. No speculative cause is assigned, no pressure case was repeated, and no external watchdog kill counts as success. IC-08 remains open for CDC's independent source/lifecycle review and any necessary correction.
 
 The protected original untracked `project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/` was not read, changed, staged, or deleted. No additional durable artifact was created; regression source and README are in the source commit. Protected main/S/I and external endpoint state were untouched. Proposed disposition is all ten IC rows open pending CDC; exact row walk, artifact inventory and unresolved bubble-up are in `ledger.md` and `closing-report.md`.
+
+## Correction02 author readiness and assignment history —2026-11-03 local
+
+CDC independently reviewed stable source9f91203 and CC return planningdd29dfa,
+reproduced the native/feature/static/positive public-helper matrix and retained
+original failed IC08/control receipts. IC03/IC06/IC09 done; seven rows and all
+seven arc rows open. Signed current cdc-verification and its artifact inventory
+identify actual methods, executable hashes, permissions and source/date limits.
+Correction01 remains1/5; this source/proof/doc correction becomes2/5 on execution.
+Initial and correction01 prompts stay immutable, no completed WIP return invented.
+
+Author refreshed full524-line guide07 and its full template, PM wayfinder and
+exact iteration preservation/execution sections, work-verification entrypoint/
+row closure/independent correction rules; actual CA01–CA10, EH01–EH03, OB17,
+CLI27/43 and selected primary APIs before settling the recipe. CA01/04/07–10
+supports bounded owned transport, brief signal/state locks and observed worker
+results; EH01 requires real IO errors, not eprintln panic or lost urgent failure;
+OB17 explicit fallible full restoration plus backstop; CLI27 strict streams.
+CLI43's illustrative second-signal process exit/printing is deliberately not
+adopted: cancellation precedes fallible reports and MIDI/terminal cleanup stays
+mandatory. No Tokio/unsafe/runtime/library-selection migration is introduced.
+Selected safe nix TCIFLUSH and ctrlc regular handler API were inspected; pinned
+Reedline paint/error ordering was reloaded, not guessed from another release.
+
+Source-grounded: actual parent/controller/helper/frame/handler/cursor/Drop paths
+and literals at9f91203, actual whole-state PENDIN fields, source-backed published
+kernel base versus exact host limits. Design-complete: early common owner cleanup
+and final watch delivery, input-only restore/flush/reapply/full equality, bounded
+query/page failure, post-child/child-only fatal/signal routing, typed pending
+slots/current-frame allowance36 and one shared64KiB owner-turn data budget.
+These are explicit CDC refinements of approvedA, not new Operator answers.
+D3/D4 remain later; no output flush, inherited flag change or masked equality.
+
+Executable/falsifiable: correction02 supplies actual Write/marker/handler routes,
+safe AsFd terminal calls, runtime helper failed-paint/no-ACK, real handshake
+predicates and a viable production-loop cleanup test. The latter permits one
+narrow cfg(test) sibling supervisor constructor using real UnixStream pairs and
+an owned fixed shell-read fixture child with ChildStdin; no production hook/API.
+A real recorded voice is prepared through existing tick_once, then left dirty
+while paused. Actual watch/result ACKs remain held; within1250ms of framed Cancel,
+matching NoteOff/reset CC pair AND Session.finish CC pair must precede release.
+Run this test on old9f91203 ordering first and retain its runtime failure; an
+internal1500ms timeout cannot rescue that negative control. Peer thread never
+borrows rack/Session; inspect them only after owner return. Existing tests cover
+running-stop/primary+cleanup causes. Only two existing production debug hooks.
+
+Coherent/portable: explicit current prompt, complete active plan/ledger and
+bounded shared/source/API/guide manifest, data projections for actual receipts,
+retention versus fresh commands and actual ownership. Original prompts/history
+are reference-only where this complete current contract supersedes the named
+repairs. No unrelated archive reads or new verifier platform; context recovery
+is allowed with actual source-cited reload and no correction reset. Unknown
+scope/guarantee conflict still returns to CDC/Operator before affected edits.
+
+An aggregate shared-header read clipped again during this authoring interval.
+CDC recovered requested project99–151, status1–40/41–85, AGENTS1–45 and project
+header/history ranges individually before dependent shared-header mutations.
+Earlier D evidence/review edits preceded that header read and are not backdated
+as later reads. This recurrence and CDC's corrected directory-removal inference
+will stay in the closing retrospective. CC's prior claimed prompt1–258 extent
+for a260-line prompt remains qualified, not silently rewritten as full reading;
+current full intake/readback must occur prospectively before dependent repairs.
+
+Current assignment: cc-prompt-iteration02.md, issued path/hash/commit reported
+at dispatch. CDC owns W/index through checks/issue; same selected Luna/high CC
+then solely owns X and named execution records, CDC originals read-only. No
+source repair by CDC; main/S/I/audit protected. Fresh affected proof and explicit
+unchanged native retention govern return, independent acceptance still pending.
+
+Readiness result before issue: ready. Original17-file evidence hashes and
+JSON/JSONL/Python syntax, exact10 child IDs (3done/7open), seven open arc IDs,
+immutable prior prompt hashes and18 added local link targets pass. An initial
+broader anchor check found the existing active preflight pointer lacked its
+computed slug; an explicit compatible anchor was added in the already-owned
+arc plan, preserving its heading/history. The failed first check is not a pass.
+Current added-link checks and diff/index checks are separate from behavioral
+acceptance. Current prompt SHA256
+e67b51bdbf42b07ca7938ede8e415f59616b2468e8aba05df350368efc022b58;
+planning issue commit is reported at dispatch. No additional runtime case or product
+edit was used for these final structural checks.

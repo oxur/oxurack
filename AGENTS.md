@@ -2,6 +2,14 @@
 
 ## Current supervised-editor continuation —2026-11-03
 
+Project v3.78 / Arc15 v1.6: whole Arc15 remains authorized under Duncan's approved supervised editor Option A. Same CDC /root/cdc_slice02 gpt-6.1-sol/high and same CC /root/cdc_slice02/arc15_slice01_cc gpt-6-luna/high (initially fork_none); parent coordinates only. No new model/architecture question.
+
+Stable source X9f91203, branch codex/arc15-interactive-runtime-foundations, returned clean at planningdd29dfa. CDC independently accepts IC03/IC06/IC09; seven slice rows and all seven arc rows remain open. Current packet: project01-mvp/arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt-iteration02.md. Correction01 executed1/5; correction02 becomes2/5 on execution. CDC owns W/index through issue; then serially release X/source/index and only named Slice01 execution records to the same CC. CDC originals/verdict are not CC edit targets; no concurrent writer or self-repair/acceptance.
+
+Current correction moves MIDI cleanup ahead of UI ACK waits, preserves final watch records, fixes full terminal restoration with input-only cleanup, bounds presentation/typed transport and supplies failed-paint proof. Known session-leader exit failures stay explicit; no output/MIDI flush, masked state comparison or watchdog success. Complete all three slices/fresh independent composition/retrospectives/bubble-up, STOP before Arc07/06. Main5b/S9b/I7f and original audit protected. No main/PoC merge, push, PR, release, endpoint, Arc07 implementation, new inquiry or dependency, global FD redirection or inherited O_NONBLOCK. Closed research timer is not reset or an implementation cap.
+
+## Historical correction01 issuance —2026-11-03
+
 Project v3.77 / Arc15 v1.5: whole Arc15 remains explicitly authorized under Duncan's approved supervised editor Option A. Same CDC /root/cdc_slice02 gpt-6.1-sol/high and selected CC /root/cdc_slice02/arc15_slice01_cc gpt-6-luna/high (initially fork_none); parent coordinates only. No model or architecture reapproval is needed.
 
 Current source X is the incomplete WIP189edb9 on codex/arc15-interactive-runtime-foundations. All10IC/all7arc rows remain open. Current packet is project01-mvp/arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt-iteration01.md; execution becomes1/5. CDC owns W/index during this authoring interval; CC is paused. On issue, serially hand X/source/index and only the named Slice01 execution records back to the same CC. Stable independent review follows a clean final return. No CDC product repairs/self-acceptance.

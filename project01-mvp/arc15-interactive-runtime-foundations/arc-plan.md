@@ -3,10 +3,12 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.5,2026-11-03;01 correction01 from incomplete WIP189edb9, all10IC/all7arc rows open |
+| status | active — v1.6,2026-11-03;01 candidate9f91203 has IC03/06/09 done, seven slice/all seven arc rows open; correction02 current |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
+
+<a id="autonomous-execution-authorization--2026-11-03"></a>
 
 ## Autonomous execution authorization —2026-11-03
 
@@ -24,7 +26,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: execute [Slice01 correction01](slice01-reliable-interactive-commands/cc-prompt-iteration01.md) from incomplete WIP189edb9 under the [dated current D1/D2 contract](slice01-reliable-interactive-commands/slice-plan.md#current-correction01-contract), then independently review the clean final candidate. All10IC/all7arc rows remain open;1/5 on execution. Ordinaryquit/EOF/CtrlC/owner-error cleanup remains01, D3tracepressure02/D4expandedfault03. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
+Current action: execute [Slice01 correction02](slice01-reliable-interactive-commands/cc-prompt-iteration02.md) from9f91203 after independent review. IC03/IC06/IC09 done, seven rows and all seven arc rows open;1/5 executed,2/5 when correction02 begins. The [current D1/D2 refinement](slice01-reliable-interactive-commands/slice-plan.md#current-correction02-contract) preserves approvedA/strict streams and adds source-grounded cleanup/full-state/bounded-construction/transport/failure proof. Known self-session-leader failures remain explicit, not successful recovery. Ordinary cleanup stays01; D3/D4 resolve before02/03. Routine required implementation validation and actual host retries authorized, no new inquiry or timer reset. Independently close all three/fresh composition/retrospectives/bubble-up, then STOP before Arc07/06. No main/S/I/audit mutation, merge/push/PR/release/endpoint or Arc07 implementation.
 
 ## Authority and reason for this arc
 
@@ -117,7 +119,15 @@ The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves curr
 
 ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
 
+## Current D1/D2 correction02 —2026-11-03
+
+Independent9f91203 review is [signed](slice01-reliable-interactive-commands/cdc-verification.md); three rows done/seven open, all seven arc rows open. [Current correction02](slice01-reliable-interactive-commands/cc-prompt-iteration02.md) supplies concrete F01–F06 repairs and fresh-versus-retained gate mapping. Source/private APIs and selected dependencies remain within01, same roles/serial ownership. Owner cleanup occurs before UI waits; actual cleanup journal pages are retained for presentation. Safe input-only terminal cleanup retains full equality, pipe/submitted data and output/MIDI. A separately measured terminal host tests supported recovery; original session-leader failures remain visible with actual host/published-source limits. No guarantee change or Operator answer is invented.
+
+Presentation builds incrementally with explicit overflow failure. Typed parent pending slots reserve32 protected frames, one watch/snapshot/notice and one current immutable non-protected frame (maximum36 envelopes, no extra accepted credits); one shared64KiB data budget per owner turn/control first. This makes the current-partial-frame allowance explicit. Bounded child error routing/signal handling and real no-ACK-on-failed-paint proof finish existing obligations. D3 trace policy and D4 expanded faults remain later, not silently implemented.1/5 executed;2/5 only on this correction's execution. No broad unchanged gate is relabeled fresh; actual retained source/date/application rationale governs.
+
 ## Current D1/D2 correction01 —2026-11-03
+
+Historical correction01 design after its returned candidate; unchanged constraints remain, with the current dated refinement above governing identified changes.
 
 Source189edb9 is an incomplete local checkpoint, not a completed CC return.
 CDC's bounded source holds and [open preliminary review](slice01-reliable-interactive-commands/cdc-verification.md)
@@ -170,3 +180,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.4 —2026-11-03: D1/D2 concreted in01 plan/ledger/prompt, all10ICopen/0of5, freshLuna/high CC assignedserialX/Wnotesownership afterissue. PinnedpaintACKbarrier,32retainedslots/bytebounds,ownedprocess/terminalguard/cancel andordinarycleanup recipe; realPTY/core/native/feature/doc gates, no source changes byCDC.02D3/03D4retained.
 
 - v1.5 —2026-11-03: incomplete WIP189edb9 and bounded CDC source findings lead to correction01, not acceptance. Explicit CDC pipe-placement refinement/nonblocking credit and repaint recipe; original prompt, failed attempts and all10IC/all7arc rows retained. Same roles, serial ownership,1/5 on execution. D3/D4/remaining deliveries and endpoint unchanged.
+
+- v1.6 —2026-11-03: independent9f91203 review accepts IC03/06/09 and leaves seven child/all seven arc rows open; correction02 consolidates source-backed lifecycle/presentation/transport/proof repairs. Native/public positives and failed IC08 controls retained at actual source/binary/substrate; explicit input-only PENDIN correction and full-state test, no output flush or weakened recovery. Same authority/settings/endpoint;1/5 executed before dispatch.

@@ -1,0 +1,25 @@
+{"source": "9f91203134eaa570761e39ce53c942fc2f19869f", "binary_sha256": "12ef4c01e507d27851013ccaac735f2601b962db3dcdefff3b8b4568274a0081"}
+BEGIN run_pipe_cases
+pipe EOF: final unterminated status delivered; 12/12 ordered 8192-byte requests completed across the 64 KiB pump; stdout empty
+pipe burst: 64/64 alternating help/status lines from one 384-byte write completed in order; stdout empty
+pipe watch: final parameter mutation reached the child watch sink before EOF cleanup; stdout empty
+{"case": "run_pipe_cases", "elapsed": 1.7214405415579677, "result": "pass"}
+BEGIN run_note_save_fresh_load
+pipe persistence: public set + authored note + save, then fresh process get + note list; exit=0; stdout empty
+{"case": "run_note_save_fresh_load", "elapsed": 0.23313991725444794, "result": "pass"}
+BEGIN run_ordinary_tty_and_completion
+TTY: valid `get tm_main inversion_probability` completed via owned module/parameter menu; protected getter and quit reached terminal; exit=0; stdout empty
+{"case": "run_ordinary_tty_and_completion", "elapsed": 0.3553873337805271, "result": "pass"}
+BEGIN run_partial_eof_and_interrupt
+TTY EOF: empty-buffer Ctrl-D exited cleanly; stdout empty
+TTY interrupt: Ctrl-C with an unsubmitted set command exited cleanly without mutation; stdout empty
+{"case": "run_partial_eof_and_interrupt", "elapsed": 0.30422729160636663, "result": "pass"}
+BEGIN run_reap_restore_witness
+cleanup witness: helper pid=7515 absent after reap; parent pid=7514 alive after socket-directory removal; full master termios equality=True; parent linger after cleanup=154.8ms; exit=0
+{"case": "run_reap_restore_witness", "elapsed": 0.3492531655356288, "result": "pass"}
+BEGIN run_sample_fixture
+sample fixture: watch carried ParameterChanged at sample=300; redraw retained `sta`; completed status showed 0.5; stdout=4 strict MIDI rows; exit=0
+{"case": "run_sample_fixture", "elapsed": 0.9922115840017796, "result": "pass"}
+BEGIN run_controlled_full_book_tty
+controlled TTY helper: 32 ordered requests; busy line 33 retained without ID advance; paint ACK alone did not release credit; parent ACK enabled exactly one retry; full-book Ctrl-C cancelled partial line; 32 remaining outcomes ACKed; helper exit=0; stdout empty; full termios equality=True
+{"case": "run_controlled_full_book_tty", "elapsed": 3.486016917042434, "result": "pass"}

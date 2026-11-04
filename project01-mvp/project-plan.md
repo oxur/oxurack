@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — main5bca1aa integrated/pushed; prior Arc14/Arc07 acceptances retained; whole Arc15 authorized under supervised editor Option A; Slice01 correction01 at incomplete WIP189edb9, all10IC/all7arc rows open; P01–06 open |
+| status | active — main5bca1aa integrated/pushed; prior Arc14/Arc07 acceptances retained; whole Arc15 authorized under supervised editor Option A; Slice01 independent review9f91203: IC03/06/09 done, seven slice/all seven arc rows open; correction02 current; P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
@@ -96,7 +96,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.77, 2026-11-03
+## Current direction —v3.78, 2026-11-03
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -107,7 +107,7 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc15/01 is in correction01 preparation at incomplete source189edb9. No child or arc row is accepted. The blocked-output cancellation result remains unresolved; native final gates have not been supplied. Main5bca1aa and accepted source/research remain protected and distinct.
+**Current work:** independent review of Arc15/01 source9f91203 accepts IC03/IC06/IC09 and leaves seven rows open. Native/feature/static and the seven positive public/helper runtime functions pass; blocked-output restoration still fails and binding formatting/cleanup/routing gaps remain. Current [signed review](arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cdc-verification.md) preserves exact source/binary/host/substrate/failed-attempt evidence. Main5bca1aa and accepted source/research remain protected and distinct.
 
 **Accepted inputs:** Arc14 is formally accepted/closed2026-10-31 at95d5085:
 four children/37criteria,18findings,6arcrows done. Fresh54da540 independently
@@ -117,7 +117,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** execute [Arc15/01 correction01](arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt-iteration01.md) from incomplete WIP189edb9 under the same selected CDC Sol/high and CC Luna/high roles. The [dated D1/D2 refinement](arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/slice-plan.md#current-correction01-contract) explicitly adopts helper-owned Unix pipe input and decouples bounded admission from rendering/ACKs. This is CDC implementation design under approved Option A, not a new Operator answer or accepted source. All10IC/all7arc rows remain open; correction01 becomes1/5 when executed. Complete independent Slice01 review, then02/03, fresh arc composition, retrospectives and bubble-up. STOP after Arc15 before Arc07/06. No merge/push/PR/endpoint/release or new investigation.
+**Current next action:** execute [Arc15/01 correction02](arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt-iteration02.md) from clean9f91203 under the same CDC Sol/high and CC Luna/high. The [current dated contract](arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/slice-plan.md#current-correction02-contract) prescribes early owner cleanup, exact input-only terminal recovery, bounded presentation/transport and real negative delivery proof. Three rows done/seven open; all seven arc rows open. Correction01 executed1/5; correction02 becomes2/5 on execution. Independently review/close each of01→02→03, fresh composition and retrospectives/bubble-up; STOP after Arc15 before Arc07/06. No main merge/push/PR/endpoint/release or new inquiry. Historical source/prompt/failed evidence stays preserved.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings. Arc07 has no current implementation assignment; the selected CC resumes only the current Arc15 packet after serial handoff. No whole-project/release/endpoint/06implementation authority.
 
@@ -138,7 +138,7 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Integrated accepted — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; included in main5bca1aa |
 | Integrated accepted — Arc07/05 | Persistent individual notes/IDs/authorship/history and save/reload | All8NH accepted9b593c2/1of5, included in main5bca1aa; original codec/proof receipts preserved |
 | Accepted research — Arc07/07 | Runnable actualcontroller/Reedline PoC and bounded decision evidence | All8RR accepted7f0ab22/2of5, research branch only; negatives are not production acceptance |
-| Executing — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | Whole arc authorized. Incomplete Slice01 WIP189edb9 receives correction01; all10IC/all7arc rows open. Resolve D3/D4 before02/03; independently review each delivery and fresh composition |
+| Executing — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | Whole arc authorized. Slice01 candidate9f91203 has three independently done/seven open rows; correction02 current,1/5 executed. All seven arc rows open. Resolve D3/D4 before02/03; independently review each delivery and fresh composition |
 | Remaining Arc07 — 06 after Arc15 | Full command/port/parameter/ID Tab completion, mutation-refreshed snapshots, editing/history and watch-safe UX | Reuse accepted Arc15 ownership/delivery/cleanup seams; independently prove complete06 UX rather than rebuild those seams. No automatic second investigation |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
@@ -1430,3 +1430,7 @@ Actual Duncan approves OptionA supervisededitorprocess and renewswholeArc15 Auto
 ## Version3.77 — Arc15/01 in-flight correction,2026-11-03
 
 Source189edb9 is an incomplete local WIP checkpoint, not an accepted return. CDC bounded held-source reads identified admission/render coupling and other binding conformance gaps; current correction01 preserves all10IC/all7arc rows and the five-correction cap. Helper-owned Unix pipe input is now an explicit CDC refinement of approved Option A; no Operator answer or original conformance is invented. Nonblocking credit-backed submission and ready/busy repaint preserve the current edit and independent cancellation. Prior failed pressure/inspection/intake attempts remain visible. Same roles and whole-Arc15 endpoint; main/S/I/audit protected, no merge/push/endpoint or Arc07 implementation.
+
+## Version3.78 — Arc15/01 independent review and correction02,2026-11-03
+
+CDC reproduces9f91203 native/feature/static/positive helper-public evidence and accepts IC03/IC06/IC09, leaving seven rows/all seven arc rows open. Correction02 consolidates early MIDI cleanup/final watch, full PENDIN/input-only restoration, bounded presentation and typed transport/fairness, post-child error routing and real failed-paint/semantic proof. Known session-leader exit failures and changed controls retain actual substrate/source/date limits, never passes. Same approvedA/roles/whole-arc endpoint;1/5 executed before this correction,2/5 on execution. Exact original receipts retained; broad unchanged native proof stays at9f91203 with explicit applicability and fresh affected gates. No source repair by CDC, main/S/I/audit mutation, merge/push/endpoint or Arc07 work.

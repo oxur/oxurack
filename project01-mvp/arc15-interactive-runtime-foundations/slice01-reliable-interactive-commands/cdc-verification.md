@@ -1,11 +1,128 @@
-# CDC preliminary verification — Arc15/01
+# CDC verification — Arc15/01
 
-Status: OPEN; changes required. No IC row or slice acceptance.
+Status: OPEN; changes required. IC03/IC06/IC09 independently done at9f91203; seven rows open. No slice acceptance.
 Author: /root/cdc_slice02, independent CDC in the selected Two-Contributor
 Autonomous arrangement, gpt-6.1-sol/high selected. Implementer:
 /root/cdc_slice02/arc15_slice01_cc, gpt-6-luna/high, initially fork_none.
 Actual backend identity beyond configured settings is unknown. Parent/root is
 coordination transport, not an additional technical reviewer.
+
+<a id="current-independent-review-at-9f91203-2026-11-03-local"></a>
+
+## Current independent review at 9f91203 —2026-11-03 local
+
+Candidate9f91203134eaa570761e39ce53c942fc2f19869f; CC return planning
+dd29dfa9fbc7bd3d168ddf01a8096362fa9ff563. CDC independently revalidated X/W
+branches, exact roots, empty indexes and tracked state; protected main5bca1aa,
+S9b593c2 and I7f0ab22 unchanged. Original audit remains the sole unrelated
+untracked W path. CDC owns planning/index and source is stable/read-only; no CDC
+product repair occurred. Correction01 executed1/5; correction02 is the next
+preserved assignment, not a reset. Parent has no technical verdict role.
+
+### Reproduced evidence and applicability
+
+[Original receipts and precise interpretation](artifacts/cdc-9f91203/README.md)
+retain17 original files plus inventory, including exact failed attempts. Commands
+were run from X. Fresh core all-features479 including docs, graph69, facade
+all-targets270 default/268 no-default, both rack-live builds, MIDI example,
+make lint, strict all-target/all-feature Clippy, warning-denying docs, diff and
+Python syntax passed. Restricted make test exited2 with RT146/4/3; actual
+unchanged require_escalated make test exited0,1129/0/3 overall and RT150/0/3.
+No endpoint was selected. Existing no-default unused_mut and block0.1.6 warning
+remain visible. Counts come from raw receipts; CDC overcounted each facade total by two in a
+progress message and corrected that before this record.
+
+Seven existing positive runtime functions independently pass on actual normal
+binary12ef4c01e507d27851013ccaac735f2601b962db3dcdefff3b8b4568274a0081:
+pipe EOF/maximum lines/64short lines/final watch, note/save/fresh process, TTY
+completion/get/quit, empty Ctrl-D, partial Ctrl-C, actual helper reap/full termios
+while parent alive (154.8ms observed linger), sample300 mutation/redraw/four MIDI
+rows, and controlled32/33/paint-versus-returned-credit/full-book-cancel/normalexit.
+The earlier pressure diagnostics used binaryac40ed15… at the SAME source/lock;
+no receipt is silently transferred to the other's executable hash.
+
+Source inspection covered main1–391, supervisor1–862, editor1–1718,
+protocol1–431, Python regression1–635 completely; controller1–930,
+1045–1725,1845–2008,2200–2503 and the complete source diff/changed hunk map,
+plus selected actual cleanup/music/observation consumers and dependency bodies.
+Old1000continuation/2000fresh/nonempty/negative-control and21+22 observation
+assertions have no diff weakening and their actual all-target tests pass.
+Selected Reedline requires serde1.0.229 and unicode-segmentation1.13.3;
+manifest/lock changes match that dependency rather than unrelated refresh.
+
+### Findings that keep seven rows open
+
+| ID | Source / actual evidence at9f91203 | Required correction |
+| --- | --- | --- |
+| F01 | control.rs480–559 delays finish_owner while watch_pending; finish_owner710–765 also flushes the canonical cursor into io::sink on the supervised path | Stop/reset/drain/Session.finish before UI ACK waits, once; preserve actual final watch records including cleanup-generated events for bounded presentation instead of consuming them silently |
+| F02 | Guard195–234 only sets/compares; terminal-host v2 captures sole c_lflag PENDIN difference1483→536872395, all other fields equal; Drop717–730 ignores restore errors then removes paths | Input-only canceled-input flush/order after actual helper reap, exact full equality and fallible error retention; path removal cannot stand in for restoration |
+| F03 | note/list/history1845–1872 and label/get1967 allocate complete UI Strings before BoundedReply; watch1653–1709 formats an unbounded String then truncates without a missing-range report | Stream bounded query construction; bounded watch formatting with explicit range-qualified presentation failure rather than partial successful records; never mutate stored notes/patch to fit output |
+| F04 | main232 spawn error can reach parent eprintln after a helper existed; startup deadline restarts after accept; no parent Fatal publication; TTY loop1500 returns Ok without returning urgent.failure; helper main eprintln can panic on broken stderr; helper branch returns before the sole ctrlc installation | Keep post-child errors off parent stderr, preserve bounded child-owned fatal reporting where possible and non-panicking failed reporting, propagate actual failures; implement the already-selected child signal-to-urgent-cancel mapping |
+| F05 | supervisor SocketPump stores every snapshot in the same FIFO as protected outcomes; take_events pumps data twice before/around control; writes can exceed64KiB before checking | Coalesce only unstarted snapshots in typed bounded pending storage, preserve protected FIFO/current partial bytes and explicit capacity; one shared64KiB data budget per owner turn with control processed first |
+| F06 | unsupported-version unit merely matches a constructed enum; no actual paint/write-failure/no-ACK oracle; README lacks selected example Rust1.95 requirement | Test the actual semantic predicate, exercise real helper failed painting without releasing outcome credit, and finish the already-required usable docs |
+
+F03/F05 are source conformance findings, not a claim that an accepted command was
+observed lost. F04 is not a claim all startup failures hang. No generalized
+architecture/OS/library conclusion follows from those paths.
+
+### IC08 diagnostics, control limits and current verdict
+
+Original unread-output/direct-parent-SIGINT reproduction failed after4.025s:
+parent in `?Es`, helper absent, no owned directory, full termios unequal. Only
+failed-attempt cleanup released the master reader; parent then exited1 and full
+equality returned without external kill. A retained non-reading observer did
+not change that failure. Neither is a pass. Local ps/_exit manuals and the
+specific published-source references/host limits are recorded in the artifact
+index. Published controlling-session-leader teardown drains its terminal;
+this explains a concrete boundary to distinguish, not a captured kernel stack.
+The separate terminal-host control permits rack-live exit1 in1.511s while output
+stays unread but leaves PENDIN, so it also FAILS restoration. Actual foreground
+PGID was not captured; permanent corrected testing must measure it before use.
+
+The PENDIN correction uses the selected safe input-only flush API; it does not
+mask equality, flush shared output/MIDI, alter inherited FD flags or detach a
+raw editor. No new Operator decision or revised guarantee is inferred. Known
+self-session-leader failures stay visible, separately from supported foreground
+recovery that still needs a real pass. IC08 remains open.
+
+CDC corrected an earlier message that inferred verified restoration from
+removed paths: Drop can remove them after ignoring a restoration error.
+The artifact's original commands/bytes and current qualified finding govern.
+The first restricted diagnostic shell ended with cat, masking its script status
+in the aggregate exit; it is explicitly not a verifier pass. Terminal-host v2
+changed observer handling/metadata and is not an identical retry. No unavailable
+sample/stack trace or restoration errno is invented.
+
+### Ten-row independent walk
+
+| Row | Status at9f91203 | Actual basis / remaining work |
+| --- | --- | --- |
+| IC-01 | open | Normal ownership/stdout passes; post-child startup failure routing F04 remains |
+| IC-02 | open | Real typed results and successful paint/write ACK pass; failed-paint and fatal paths F04/F06 remain |
+| IC-03 | done | Reproduced real handler32/33 exact payload/state tests, actual controlled-helper IDs/credit/retry/cancel, publication/ACK source and tests; no extra credit on replay |
+| IC-04 | open | Parser/line/reply/snapshot positives pass; F03/F05 construction/storage/fairness and semantic negative proof remain |
+| IC-05 | open | Existing watch payload/gap tests and final small pipe mutation pass; F01/F03 preserve cleanup/oversize presentation honestly |
+| IC-06 | done | Actual owned completion/getter, removal refresh, serialized snapshot cap, sample300 partial-watch/redraw/status and nonempty MIDI reproduced |
+| IC-07 | open | Ordinary healthy matrix/shared recording cleanup passes; F01/F02 ordinary failure-order/restoration correction remains |
+| IC-08 | open | Independently failed and qualified above; corrected foreground recovery/full state must pass |
+| IC-09 | done | Native feature matrix/unchanged nonempty music oracles and actual public set/note/save/fresh load reproduced; source preservation inspected |
+| IC-10 | open | Gates green, but F06 docs/oracles and corrected final receipt/bubble-up still required |
+
+Signed independently: /root/cdc_slice02, CDC,2026-11-03 local.
+Three rows independently done/seven open; slice and all seven arc rows stay open.
+No deferral/no-op or child acceptance is used to erase the failures. Before
+reviewing correction02, assess each accepted claim's changed dependencies;
+retain only demonstrably unaffected evidence at its original source/date.
+Fresh affected public CLI/cleanup/paint/watch tests and relevant final gates
+remain required. Current next assignment is cc-prompt-iteration02.md once issued.
+Retrospective remains separate at actual slice close. Arc15/02 is unissued.
+
+---
+
+## Historical preliminary review before correction01
+
+The following preserved preliminary material concerns the earlier held WIP,
+not a competing current verdict or freshness claim.
 
 ## Candidate and scope actually inspected
 

@@ -1,0 +1,104 @@
+[
+  {
+    "file": "native-receipts.jsonl",
+    "bytes": 12157,
+    "sha256": "eca08ae25c6f22bbce47e26aa7bf45fb4f514525dc2e257f388fa384ea927f6e",
+    "original": "/tmp/oxurack-arc15-cdc-native-9f91203/receipts.jsonl"
+  },
+  {
+    "file": "make-test-restricted.log",
+    "bytes": 78852,
+    "sha256": "bfe84e7be470c82a0963f477765fea4d23ebd1e9258330258a58fad752e88081",
+    "original": "/tmp/oxurack-arc15-cdc-native-9f91203/make-test-restricted.log"
+  },
+  {
+    "file": "make-test-host.log",
+    "bytes": 79901,
+    "sha256": "4c2c75a1b7827148814b4b04b5afda0c1435a045871e71cea195cfc56a882007",
+    "original": "/tmp/oxurack-arc15-cdc-native-9f91203/make-test-host.log"
+  },
+  {
+    "file": "positive-runtime.log",
+    "bytes": 2337,
+    "sha256": "09729a0de4227b6ace4f3e9100b1bc95bae317a14c4801cfa8d9dc6df9c58097",
+    "original": "/tmp/oxurack-arc15-cdc-positive-9f91203.log"
+  },
+  {
+    "file": "positive-driver.py",
+    "bytes": 834,
+    "sha256": "d0be12eca057ae23c6a21f049b6daa00c644250dec173cde859399e4465432f0",
+    "original": "/tmp/oxurack-arc15-cdc-positive-9f91203.py"
+  },
+  {
+    "file": "ic08-driver.py",
+    "bytes": 3801,
+    "sha256": "f949d9a7799415cb5f1e8b989525984710df159641ddeb7e3423b4eb8f23db7f",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203.py"
+  },
+  {
+    "file": "ic08-restricted.jsonl",
+    "bytes": 710,
+    "sha256": "70887898d5f202be130ce87f154c820b0bc65e1c3c4108c8780ffc64ce818685",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-restricted.jsonl"
+  },
+  {
+    "file": "ic08-host.jsonl",
+    "bytes": 2761,
+    "sha256": "b40fe4dd3cef8aa0746747e0cdd84109292ecf61b6ccac8fc0a888f62ae77419",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-host.jsonl"
+  },
+  {
+    "file": "ic08-observer-driver.py",
+    "bytes": 4573,
+    "sha256": "67d546d2dd0608362d83985f95af0da4489d32495e9832453312bccd94cc2955",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-observer.py"
+  },
+  {
+    "file": "ic08-observer-host.jsonl",
+    "bytes": 2791,
+    "sha256": "18c93cab3840a712807aee67f105bada158ba6436e09e5b6bff9af29ebdcca0d",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-observer-host.jsonl"
+  },
+  {
+    "file": "ic08-terminal-host-driver.py",
+    "bytes": 4659,
+    "sha256": "25298398ba203c5a805c43f4ddccd7c12833b56470948421a312f994dbff5875",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-terminal-host.py"
+  },
+  {
+    "file": "ic08-terminal-host-launch.py",
+    "bytes": 215,
+    "sha256": "0c7aab0f36e3e5b7ef409cc9c8335bb934cdfd7f1a8658d2d8e46591e02d165e",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-terminal-host-launch.py"
+  },
+  {
+    "file": "ic08-terminal-host.jsonl",
+    "bytes": 2558,
+    "sha256": "127b4680e5435bebd1ae7a845ffed259a397db1d76b9882562868c972720c229",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-terminal-host.jsonl"
+  },
+  {
+    "file": "ic08-terminal-host-v2-driver.py",
+    "bytes": 4847,
+    "sha256": "4e1a5bf493b98d32f6d2fe246ab706a046899462490a5a38bc13a8735ae4d48d",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-terminal-host-v2.py"
+  },
+  {
+    "file": "ic08-terminal-host-v2-launch.py",
+    "bytes": 218,
+    "sha256": "c7581b4d7781d72f94965c3121b3463a1dbf5de6c53fceb27453c646a1bfc8c2",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-terminal-host-v2-launch.py"
+  },
+  {
+    "file": "ic08-terminal-host-v2.jsonl",
+    "bytes": 3332,
+    "sha256": "6ec1a3c7a23e01dd231bd6999e5317aad392c86abbbd67f5267b16297245bea5",
+    "original": "/tmp/oxurack-arc15-cdc-ic08-9f91203-terminal-host-v2.jsonl"
+  },
+  {
+    "file": "native-driver.py",
+    "bytes": 2275,
+    "sha256": "d9976c57b00fe9e17bb971b524fdef85a083325df41c6558f4006e95795aef61",
+    "original": "/tmp/oxurack-arc15-cdc-native-9f91203.py"
+  }
+]
