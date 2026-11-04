@@ -570,6 +570,38 @@ class FrameReader:
         return message
 
 
+class ControlFrameReader(FrameReader):
+    """Validate and skip only renderer-health frames on the control stream."""
+
+    def __init__(self, stream: socket.socket) -> None:
+        super().__init__(stream)
+        self.last_progress_epoch = 0
+        self.progress_epochs: list[int] = []
+
+    def receive(self, timeout: float = WATCHDOG) -> dict[str, object] | None:
+        deadline = time.monotonic() + timeout
+        while True:
+            message = super().receive(max(0.0, deadline - time.monotonic()))
+            if message is None:
+                return None
+            if message.get("type") != "render_progress":
+                return message
+            epoch = message.get("epoch")
+            require(
+                isinstance(epoch, int)
+                and not isinstance(epoch, bool)
+                and 0 < epoch <= (1 << 64) - 1,
+                f"renderer progress epoch must be a positive u64: {message!r}",
+            )
+            require(
+                epoch > self.last_progress_epoch,
+                f"renderer progress epochs must increase; last={self.last_progress_epoch} next={epoch}",
+            )
+            # Epoch gaps are valid: the producer intentionally coalesces
+            # unsent heartbeats to its latest renderer-owned value.
+            self.last_progress_epoch = epoch
+            self.progress_epochs.append(epoch)
+
 def wait_visible_suffix(run: PtyRun, suffix: bytes, *, start: int, timeout: float = WATCHDOG) -> None:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -664,11 +696,11 @@ def run_controlled_full_book_tty() -> None:
         data, _ = data_listener.accept()
         control, _ = control_listener.accept()
         data_reader = FrameReader(data)
-        control_reader = FrameReader(control)
+        control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("Ready")
         hello = control_reader.require_frame("Hello")
-        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         wait_visible_suffix(run, b"[ready]> ", start=0)
 
@@ -806,11 +838,11 @@ def run_failed_paint_has_no_ack() -> None:
         data, _ = data_listener.accept()
         control, _ = control_listener.accept()
         data_reader = FrameReader(data)
-        control_reader = FrameReader(control)
+        control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("Ready")
         hello = control_reader.require_frame("Hello")
-        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
 
         def pump(timeout: float = 0.02) -> None:
@@ -948,11 +980,11 @@ def run_child_sigint_uses_urgent_cancel() -> None:
         data, _ = data_listener.accept()
         control, _ = control_listener.accept()
         data_reader = FrameReader(data)
-        control_reader = FrameReader(control)
+        control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("SIGINT Ready")
         hello = control_reader.require_frame("SIGINT Hello")
-        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         run = PtyRun.__new__(PtyRun)
         run.master = master
@@ -1065,11 +1097,11 @@ def run_healthy_fatal_is_rendered() -> None:
         data, _ = data_listener.accept()
         control, _ = control_listener.accept()
         data_reader = FrameReader(data)
-        control_reader = FrameReader(control)
+        control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("healthy Fatal Ready")
         hello = control_reader.require_frame("healthy Fatal Hello")
-        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         run = PtyRun.__new__(PtyRun)
         run.master = master

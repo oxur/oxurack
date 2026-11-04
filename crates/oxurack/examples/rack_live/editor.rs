@@ -5,7 +5,7 @@ use std::io::{self, Read, Write};
 use std::os::fd::AsFd;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TryRecvError, TrySendError};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -27,6 +27,7 @@ use super::protocol::{
 
 const IPC_POLL: Duration = Duration::from_millis(10);
 const EDITOR_POLL: Duration = Duration::from_millis(20);
+const RENDER_PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const IO_QUEUE: usize = RETAINED_OUTCOMES;
 const LINE_READ: usize = 512;
 
@@ -324,6 +325,7 @@ struct ChildIo {
     notices: Receiver<String>,
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
+    render_progress: RendererProgress,
     handle: Option<JoinHandle<io::Result<()>>>,
 }
 
@@ -336,6 +338,43 @@ struct IoWorkerChannels {
     notices: SyncSender<String>,
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
+    render_progress: Arc<AtomicU64>,
+}
+
+struct RendererProgress {
+    latest: Arc<AtomicU64>,
+    last_published: u64,
+    last_at: Option<Instant>,
+}
+
+impl RendererProgress {
+    fn new(latest: Arc<AtomicU64>) -> Self {
+        Self {
+            latest,
+            last_published: 0,
+            last_at: None,
+        }
+    }
+
+    fn publish(&mut self, now: Instant, initialized: bool, healthy: bool) -> io::Result<()> {
+        if !initialized || !healthy {
+            return Ok(());
+        }
+        if self
+            .last_at
+            .is_some_and(|last| now.saturating_duration_since(last) < RENDER_PROGRESS_INTERVAL)
+        {
+            return Ok(());
+        }
+        let next = self
+            .last_published
+            .checked_add(1)
+            .ok_or_else(|| io::Error::other("renderer progress epoch exhausted"))?;
+        self.latest.store(next, Ordering::Release);
+        self.last_published = next;
+        self.last_at = Some(now);
+        Ok(())
+    }
 }
 
 impl ChildIo {
@@ -376,6 +415,8 @@ impl ChildIo {
         let urgent = Arc::new(UrgentState::default());
         let worker_credits = Arc::clone(&credits);
         let worker_urgent = Arc::clone(&urgent);
+        let render_progress = Arc::new(AtomicU64::new(0));
+        let worker_render_progress = Arc::clone(&render_progress);
         let handle = thread::Builder::new()
             .name("rack-live-child-ipc".to_owned())
             .spawn(move || {
@@ -391,6 +432,7 @@ impl ChildIo {
                         notices: notice_tx,
                         credits: worker_credits,
                         urgent: worker_urgent.clone(),
+                        render_progress: worker_render_progress,
                     },
                 );
                 if let Err(error) = &result {
@@ -407,8 +449,21 @@ impl ChildIo {
             notices: notice_rx,
             credits,
             urgent,
+            render_progress: RendererProgress::new(render_progress),
             handle: Some(handle),
         })
+    }
+
+    fn publish_renderer_progress(&mut self) -> io::Result<()> {
+        let initialized = self
+            .credits
+            .lock()
+            .map_err(|_| io::Error::other("child credit book poisoned"))?
+            .initialized;
+        let healthy =
+            !self.urgent.shutdown.load(Ordering::Acquire) && self.urgent.failure().is_none();
+        self.render_progress
+            .publish(Instant::now(), initialized, healthy)
     }
 
     fn try_submit(&self, payload: FrontendPayload) -> io::Result<Admission> {
@@ -556,11 +611,15 @@ fn io_worker(
         notices,
         credits,
         urgent,
+        render_progress,
     } = channels;
     let mut data_decoder = FrameDecoder::new(MAX_DATA_FRAME);
     let mut control_decoder = FrameDecoder::new(MAX_CONTROL_FRAME);
     let mut data_out = VecDeque::<PendingFrame>::new();
     let mut control_out = VecDeque::<PendingFrame>::new();
+    let mut pending_progress = None;
+    let mut latest_progress = 0u64;
+    let mut sent_progress = 0u64;
     let mut pending_protected = VecDeque::<DataMessage>::with_capacity(IO_QUEUE);
     let mut pending_watch: Option<DataMessage> = None;
     let mut pending_request: Option<FrontendRequest> = None;
@@ -573,6 +632,10 @@ fn io_worker(
     loop {
         if urgent.shutdown.load(Ordering::Acquire) {
             shutdown = true;
+        }
+        let observed_progress = render_progress.load(Ordering::Acquire);
+        if observed_progress > latest_progress {
+            latest_progress = observed_progress;
         }
         if urgent.stop_admission.load(Ordering::Acquire)
             && let Ok(mut book) = credits.lock()
@@ -646,7 +709,13 @@ fn io_worker(
             queue_frame(&mut data_out, &message, MAX_DATA_FRAME)?;
             outstanding.insert(request.id);
         }
-        flush_outbox(&mut control, &mut control_out)?;
+        flush_control_outbox(
+            &mut control,
+            &mut control_out,
+            &mut pending_progress,
+            latest_progress,
+            &mut sent_progress,
+        )?;
         flush_outbox(&mut data, &mut data_out)?;
         if pending_cancel.is_some() && pending_request.is_none() && data_out.is_empty() {
             match requests.try_recv() {
@@ -731,6 +800,7 @@ fn io_worker(
                         }
                         ControlMessage::Hello { .. }
                         | ControlMessage::InitialCredits { .. }
+                        | ControlMessage::RenderProgress { .. }
                         | ControlMessage::WatchAck => {
                             return Err(io::Error::new(
                                 io::ErrorKind::InvalidData,
@@ -884,6 +954,74 @@ fn flush_outbox(stream: &mut UnixStream, outbox: &mut VecDeque<PendingFrame>) ->
         }
     }
     Ok(())
+}
+
+fn flush_control_outbox(
+    stream: &mut UnixStream,
+    control_out: &mut VecDeque<PendingFrame>,
+    pending_progress: &mut Option<(PendingFrame, u64)>,
+    latest_progress: u64,
+    sent_progress: &mut u64,
+) -> io::Result<()> {
+    if pending_progress
+        .as_ref()
+        .is_some_and(|(frame, _)| frame.offset > 0)
+    {
+        let complete = flush_one_frame(stream, &mut pending_progress.as_mut().unwrap().0)?;
+        if !complete {
+            return Ok(());
+        }
+        *sent_progress = pending_progress.take().unwrap().1;
+    }
+
+    flush_outbox(stream, control_out)?;
+    if !control_out.is_empty() || latest_progress <= *sent_progress {
+        return Ok(());
+    }
+
+    let replace = pending_progress
+        .as_ref()
+        .is_none_or(|(_, epoch)| *epoch < latest_progress);
+    if replace {
+        let frame = encode_frame(
+            &ControlMessage::RenderProgress {
+                epoch: latest_progress,
+            },
+            MAX_CONTROL_FRAME,
+        )
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?;
+        *pending_progress = Some((PendingFrame { frame, offset: 0 }, latest_progress));
+    }
+    let complete = flush_one_frame(stream, &mut pending_progress.as_mut().unwrap().0)?;
+    if complete {
+        *sent_progress = pending_progress.take().unwrap().1;
+    }
+    Ok(())
+}
+
+fn flush_one_frame(stream: &mut UnixStream, frame: &mut PendingFrame) -> io::Result<bool> {
+    let mut written = 0usize;
+    while written < 64 * 1024 {
+        match stream.write(&frame.frame[frame.offset..]) {
+            Ok(0) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::WriteZero,
+                    "child IPC write returned zero",
+                ));
+            }
+            Ok(count) => {
+                written += count;
+                frame.offset += count;
+                if frame.offset == frame.frame.len() {
+                    return Ok(true);
+                }
+            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(false),
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(frame.offset == frame.frame.len())
 }
 
 fn bounded_reason(reason: &str) -> String {
@@ -1112,6 +1250,9 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
+        if let Err(error) = ipc.publish_renderer_progress() {
+            return Err(error.into());
+        }
         if ipc.urgent.shutdown.load(Ordering::Acquire)
             && ack_pending.is_empty()
             && !watch_ack_pending
@@ -1213,6 +1354,7 @@ struct TtyCallback {
     controls: SyncSender<ControlMessage>,
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
+    progress: RendererProgress,
     pending_line: Arc<Mutex<Option<String>>>,
     pending_protected: VecDeque<DataMessage>,
     pending_watch: Option<DataMessage>,
@@ -1226,6 +1368,23 @@ struct TtyCallback {
 impl TtyCallback {
     fn idle(&mut self) {
         if self.failed {
+            return;
+        }
+        let initialized = match self.credits.lock() {
+            Ok(credits) => credits.initialized,
+            Err(_) => {
+                self.urgent.fail(format_args!(
+                    "child credit book poisoned during renderer progress"
+                ));
+                self.failed = true;
+                return;
+            }
+        };
+        let healthy =
+            !self.urgent.shutdown.load(Ordering::Acquire) && self.urgent.failure().is_none();
+        if let Err(error) = self.progress.publish(Instant::now(), initialized, healthy) {
+            self.urgent.fail(format_args!("{error}"));
+            self.failed = true;
             return;
         }
         if self.urgent.stop_admission.load(Ordering::Acquire)
@@ -1444,6 +1603,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         controls: io.controls.clone(),
         credits: Arc::clone(&credits),
         urgent: Arc::clone(&urgent),
+        progress: RendererProgress::new(Arc::clone(&io.render_progress.latest)),
         pending_line: Arc::clone(&pending_line),
         pending_protected: VecDeque::with_capacity(RETAINED_OUTCOMES),
         pending_watch: None,
@@ -1573,6 +1733,129 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn renderer_progress_is_credit_gated_rate_limited_and_renderer_owned() {
+        let latest = Arc::new(AtomicU64::new(0));
+        let start = Instant::now();
+        let mut progress = RendererProgress::new(Arc::clone(&latest));
+        assert_eq!(
+            latest.load(Ordering::Acquire),
+            0,
+            "worker setup is not a pulse"
+        );
+
+        progress.publish(start, false, true).unwrap();
+        assert_eq!(
+            latest.load(Ordering::Acquire),
+            0,
+            "initial credits gate progress"
+        );
+        progress.publish(start, true, true).unwrap();
+        assert_eq!(latest.load(Ordering::Acquire), 1);
+        progress
+            .publish(start + Duration::from_millis(99), true, true)
+            .unwrap();
+        assert_eq!(
+            latest.load(Ordering::Acquire),
+            1,
+            "cadence is at most 10 Hz"
+        );
+        progress
+            .publish(start + RENDER_PROGRESS_INTERVAL, true, true)
+            .unwrap();
+        assert_eq!(latest.load(Ordering::Acquire), 2);
+        progress
+            .publish(start + Duration::from_millis(200), true, false)
+            .unwrap();
+        assert_eq!(
+            latest.load(Ordering::Acquire),
+            2,
+            "shutdown/failure suppresses pulses"
+        );
+
+        let mut exhausted = RendererProgress {
+            latest: Arc::clone(&latest),
+            last_published: u64::MAX,
+            last_at: None,
+        };
+        assert!(
+            exhausted
+                .publish(start + Duration::from_millis(300), true, true)
+                .is_err()
+        );
+        assert_eq!(
+            latest.load(Ordering::Acquire),
+            2,
+            "exhaustion does not wrap or publish"
+        );
+    }
+
+    #[test]
+    fn progress_frames_coalesce_but_started_frame_finishes_before_control() {
+        let (mut stream, mut peer) = UnixStream::pair().unwrap();
+        stream.set_nonblocking(true).unwrap();
+        peer.set_nonblocking(true).unwrap();
+        let first = encode_frame(
+            &ControlMessage::RenderProgress { epoch: 1 },
+            MAX_CONTROL_FRAME,
+        )
+        .unwrap();
+        let prefix = 3;
+        stream.write_all(&first[..prefix]).unwrap();
+        let mut pending_progress = Some((
+            PendingFrame {
+                frame: first,
+                offset: prefix,
+            },
+            1,
+        ));
+        let cancel = encode_frame(
+            &ControlMessage::Cancel {
+                reason: "urgent".to_owned(),
+            },
+            MAX_CONTROL_FRAME,
+        )
+        .unwrap();
+        let mut control_out = VecDeque::from([PendingFrame {
+            frame: cancel,
+            offset: 0,
+        }]);
+        let mut sent = 0;
+        flush_control_outbox(
+            &mut stream,
+            &mut control_out,
+            &mut pending_progress,
+            7,
+            &mut sent,
+        )
+        .unwrap();
+        assert_eq!(sent, 7);
+
+        let mut wire = Vec::new();
+        let mut bytes = [0u8; 256];
+        loop {
+            match peer.read(&mut bytes) {
+                Ok(0) => break,
+                Ok(count) => wire.extend_from_slice(&bytes[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("peer read failed: {error}"),
+            }
+        }
+        let messages = FrameDecoder::new(MAX_CONTROL_FRAME)
+            .push::<ControlMessage>(&wire)
+            .unwrap();
+        assert_eq!(
+            messages,
+            vec![
+                ControlMessage::RenderProgress { epoch: 1 },
+                ControlMessage::Cancel {
+                    reason: "urgent".to_owned()
+                },
+                ControlMessage::RenderProgress { epoch: 7 },
+            ]
+        );
+    }
 
     #[test]
     fn child_credit_reservation_is_nonblocking_and_does_not_advance_on_full() {

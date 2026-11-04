@@ -353,6 +353,7 @@ pub(super) enum ParentEvent {
         reason: String,
     },
     PaintAck(FrontendRequestId),
+    RenderProgress(u64),
     WatchAck,
     Cancel(String),
     Shutdown,
@@ -775,6 +776,7 @@ impl ChildSupervisor {
             };
             control_events.push(match message {
                 ControlMessage::PaintAck { id } => ParentEvent::PaintAck(id),
+                ControlMessage::RenderProgress { epoch } => ParentEvent::RenderProgress(epoch),
                 ControlMessage::WatchAck => ParentEvent::WatchAck,
                 ControlMessage::Cancel { reason } => ParentEvent::Cancel(reason),
                 ControlMessage::StopAdmission => {
@@ -827,6 +829,7 @@ impl ChildSupervisor {
             }
         }
         let mut urgent = Vec::new();
+        let mut before_requests = Vec::new();
         let mut trailing = Vec::new();
         for event in control_events {
             match &event {
@@ -846,11 +849,14 @@ impl ChildSupervisor {
                 }
                 ParentEvent::Cancel(reason) if reason != "frontend_eof" => urgent.push(event),
                 ParentEvent::Fatal(_) | ParentEvent::Shutdown => urgent.push(event),
-                _ => trailing.push(event),
+                _ => before_requests.push(event),
             }
         }
-        events.splice(0..0, urgent);
-        events.extend(trailing);
+        let mut ordered = urgent;
+        ordered.extend(before_requests);
+        ordered.extend(events);
+        ordered.extend(trailing);
+        events = ordered;
         if self.eof_control_seen && self.eof_data_drained && self.data.pending() == 0 {
             events.extend(self.deferred_controls.drain(..));
         }
@@ -1129,13 +1135,13 @@ mod tests {
     #[test]
     fn production_handshake_predicate_accepts_only_expected_identity_version_and_mode() {
         assert!(valid_handshake(
-            1,
+            PROTOCOL_VERSION,
             42,
             FrontendMode::Tty,
             42,
             FrontendMode::Tty
         ));
-        for version in [0, 2] {
+        for version in [0, 1, PROTOCOL_VERSION + 1] {
             assert!(!valid_handshake(
                 version,
                 42,
@@ -1145,14 +1151,14 @@ mod tests {
             ));
         }
         assert!(!valid_handshake(
-            1,
+            PROTOCOL_VERSION,
             43,
             FrontendMode::Tty,
             42,
             FrontendMode::Tty
         ));
         assert!(!valid_handshake(
-            1,
+            PROTOCOL_VERSION,
             42,
             FrontendMode::Pipe,
             42,

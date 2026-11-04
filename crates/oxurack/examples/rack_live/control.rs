@@ -38,9 +38,44 @@ const COMMANDS_PER_TURN: usize = 8;
 #[cfg(unix)]
 const PROTECTED_ACK_LIMIT: Duration = Duration::from_secs(2);
 #[cfg(unix)]
+const RENDER_PROGRESS_LIMIT: Duration = Duration::from_millis(1500);
+#[cfg(unix)]
 const COMPLETION_ITEMS: usize = 64;
 #[cfg(unix)]
 const COMPLETION_TOKEN_CHARS: usize = 128;
+
+#[cfg(unix)]
+#[derive(Debug)]
+struct RendererLiveness {
+    highest_epoch: u64,
+    last_receipt: Instant,
+}
+
+#[cfg(unix)]
+impl RendererLiveness {
+    fn new(started: Instant) -> Self {
+        Self {
+            highest_epoch: 0,
+            last_receipt: started,
+        }
+    }
+
+    fn observe(&mut self, epoch: u64, now: Instant) -> Result<bool, &'static str> {
+        if epoch == 0 {
+            return Err("renderer progress epoch must be positive");
+        }
+        if epoch <= self.highest_epoch {
+            return Ok(false);
+        }
+        self.highest_epoch = epoch;
+        self.last_receipt = now;
+        Ok(true)
+    }
+
+    fn expired(&self, now: Instant) -> bool {
+        now.saturating_duration_since(self.last_receipt) >= RENDER_PROGRESS_LIMIT
+    }
+}
 
 #[cfg(any(test, not(unix)))]
 pub(super) fn run<S, W, E>(
@@ -194,6 +229,7 @@ where
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut credits = OutcomeCredits::default();
     let mut published = BTreeMap::<FrontendRequestId, Instant>::new();
+    let mut renderer_liveness = RendererLiveness::new(Instant::now());
     let mut failure = LiveFailure::default();
     let mut stopping = false;
     let mut child_already_exited = false;
@@ -258,15 +294,6 @@ where
         if !stopping && cancellation.load(Ordering::SeqCst) {
             stopping = true;
         }
-        let now = Instant::now();
-        if !stopping && published.values().any(|deadline| now >= *deadline) {
-            failure.push(
-                "protected outcome delivery",
-                boxed("a protected outcome was not paint-acknowledged within 2000ms"),
-            );
-            stopping = true;
-        }
-
         let events = if child_already_exited {
             Vec::new()
         } else {
@@ -314,6 +341,12 @@ where
                         stopping = true;
                     }
                 },
+                ParentEvent::RenderProgress(epoch) => {
+                    if let Err(error) = renderer_liveness.observe(epoch, Instant::now()) {
+                        failure.push("renderer progress protocol", boxed(error));
+                        stopping = true;
+                    }
+                }
                 ParentEvent::WatchAck if watch_pending => watch_pending = false,
                 ParentEvent::WatchAck => {
                     failure.push(
@@ -334,6 +367,12 @@ where
                 }
                 ParentEvent::Request { id, line } => {
                     requests += 1;
+                    fail_expired_service(
+                        &renderer_liveness,
+                        &published,
+                        &mut failure,
+                        &mut stopping,
+                    );
                     if cancellation.load(Ordering::SeqCst) {
                         stopping = true;
                     }
@@ -434,19 +473,52 @@ where
                         stopping = true;
                     }
                     stopping |= exit;
+                    if !stopping {
+                        service_control_events(
+                            supervisor,
+                            &mut credits,
+                            &mut published,
+                            &mut watch_pending,
+                            &mut renderer_liveness,
+                            &mut failure,
+                            &mut stopping,
+                            &mut child_reported_fatal,
+                        );
+                        fail_expired_service(
+                            &renderer_liveness,
+                            &published,
+                            &mut failure,
+                            &mut stopping,
+                        );
+                    }
                 }
                 ParentEvent::InputRejected { id, reason } => {
                     requests += 1;
+                    fail_expired_service(
+                        &renderer_liveness,
+                        &published,
+                        &mut failure,
+                        &mut stopping,
+                    );
                     if let Err(error) = credits.admit_expected(id) {
                         failure.push("frontend outcome credit/identity", boxed(error.to_string()));
                         stopping = true;
                         continue;
                     }
-                    let outcome = DataMessage::Protected {
-                        id,
-                        status: ReplyStatus::Rejected,
-                        disposition: ExecutionDisposition::NotStarted,
-                        text: format!("rack-live: {reason}"),
+                    let outcome = if stopping {
+                        DataMessage::Protected {
+                            id,
+                            status: ReplyStatus::CancelledBeforeExecution,
+                            disposition: ExecutionDisposition::NotStarted,
+                            text: "rack-live: command cancelled before execution".to_owned(),
+                        }
+                    } else {
+                        DataMessage::Protected {
+                            id,
+                            status: ReplyStatus::Rejected,
+                            disposition: ExecutionDisposition::NotStarted,
+                            text: format!("rack-live: {reason}"),
+                        }
                     };
                     if let Err(error) = credits.retain(outcome.clone()) {
                         failure.push("retain rejected input", boxed(error.to_string()));
@@ -455,10 +527,29 @@ where
                         failure.push("publish rejected input", boxed(error.to_string()));
                         stopping = true;
                     }
+                    if !stopping {
+                        service_control_events(
+                            supervisor,
+                            &mut credits,
+                            &mut published,
+                            &mut watch_pending,
+                            &mut renderer_liveness,
+                            &mut failure,
+                            &mut stopping,
+                            &mut child_reported_fatal,
+                        );
+                        fail_expired_service(
+                            &renderer_liveness,
+                            &published,
+                            &mut failure,
+                            &mut stopping,
+                        );
+                    }
                 }
             }
         }
 
+        fail_expired_service(&renderer_liveness, &published, &mut failure, &mut stopping);
         if !stopping && cancellation.load(Ordering::SeqCst) {
             stopping = true;
         }
@@ -683,6 +774,112 @@ where
         Ok(())
     } else {
         Err(Box::new(failure))
+    }
+}
+
+#[cfg(unix)]
+fn fail_expired_service(
+    renderer: &RendererLiveness,
+    published: &BTreeMap<FrontendRequestId, Instant>,
+    failure: &mut LiveFailure,
+    stopping: &mut bool,
+) {
+    if *stopping {
+        return;
+    }
+    let now = Instant::now();
+    if renderer.expired(now) {
+        failure.push(
+            "renderer progress",
+            boxed("renderer made no observed progress within 1500ms"),
+        );
+        *stopping = true;
+    } else if published.values().any(|deadline| now >= *deadline) {
+        failure.push(
+            "protected outcome delivery",
+            boxed("a protected outcome was not paint-acknowledged within 2000ms"),
+        );
+        *stopping = true;
+    }
+}
+
+#[cfg(unix)]
+#[allow(clippy::too_many_arguments)]
+fn service_control_events(
+    supervisor: &mut ChildSupervisor,
+    credits: &mut OutcomeCredits,
+    published: &mut BTreeMap<FrontendRequestId, Instant>,
+    watch_pending: &mut bool,
+    renderer: &mut RendererLiveness,
+    failure: &mut LiveFailure,
+    stopping: &mut bool,
+    child_reported_fatal: &mut bool,
+) {
+    let events = match supervisor.take_events(0) {
+        Ok(events) => events,
+        Err(error) => {
+            failure.push("editor IPC", boxed(error.to_string()));
+            *stopping = true;
+            return;
+        }
+    };
+    for id in supervisor.take_published_ids() {
+        match credits.mark_published(id) {
+            Ok(()) => {
+                published.insert(id, Instant::now() + PROTECTED_ACK_LIMIT);
+            }
+            Err(error) => {
+                failure.push("protected outcome publication", boxed(error.to_string()));
+                *stopping = true;
+            }
+        }
+    }
+    for event in events {
+        match event {
+            ParentEvent::PaintAck(id) => match credits.acknowledge(id) {
+                Ok(true) => {
+                    published.remove(&id);
+                    if let Err(error) =
+                        supervisor.send_control(super::protocol::ControlMessage::PaintAck { id })
+                    {
+                        failure.push("frontend credit ACK", boxed(error.to_string()));
+                        *stopping = true;
+                    }
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    failure.push("frontend credit ACK protocol", boxed(error.to_string()));
+                    *stopping = true;
+                }
+            },
+            ParentEvent::RenderProgress(epoch) => {
+                if let Err(error) = renderer.observe(epoch, Instant::now()) {
+                    failure.push("renderer progress protocol", boxed(error));
+                    *stopping = true;
+                }
+            }
+            ParentEvent::WatchAck if *watch_pending => *watch_pending = false,
+            ParentEvent::WatchAck => {
+                failure.push(
+                    "watch delivery protocol",
+                    boxed("frontend acknowledged a watch page that was not pending"),
+                );
+                *stopping = true;
+            }
+            ParentEvent::Cancel(_) | ParentEvent::Shutdown => *stopping = true,
+            ParentEvent::Fatal(reason) => {
+                failure.push("editor frontend", boxed(reason));
+                *child_reported_fatal = true;
+                *stopping = true;
+            }
+            ParentEvent::Request { .. } | ParentEvent::InputRejected { .. } => {
+                failure.push(
+                    "editor IPC",
+                    boxed("request entered the control-only service prepass"),
+                );
+                *stopping = true;
+            }
+        }
     }
 }
 
@@ -2382,6 +2579,36 @@ mod tests {
 
     static NEXT: AtomicU64 = AtomicU64::new(0);
 
+    #[cfg(unix)]
+    #[test]
+    fn renderer_liveness_rejects_zero_ignores_stale_epochs_and_uses_exact_deadline() {
+        let start = Instant::now();
+        let mut liveness = RendererLiveness::new(start);
+        assert!(!liveness.expired(start + RENDER_PROGRESS_LIMIT - Duration::from_millis(1)));
+        assert!(liveness.expired(start + RENDER_PROGRESS_LIMIT));
+        assert_eq!(
+            liveness.observe(1, start + Duration::from_millis(500)),
+            Ok(true)
+        );
+        assert!(!liveness.expired(start + Duration::from_millis(1999)));
+        assert_eq!(
+            liveness.observe(1, start + Duration::from_millis(1400)),
+            Ok(false)
+        );
+        assert_eq!(
+            liveness.observe(0, start + Duration::from_millis(1500)),
+            Err("renderer progress epoch must be positive")
+        );
+        assert!(!liveness.expired(start + Duration::from_millis(1999)));
+        assert!(liveness.expired(start + Duration::from_millis(2000)));
+        assert_eq!(
+            liveness.observe(4, start + Duration::from_millis(1999)),
+            Ok(true)
+        );
+        assert!(!liveness.expired(start + Duration::from_millis(3498)));
+        assert!(liveness.expired(start + Duration::from_millis(3499)));
+    }
+
     fn patch_path(name: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("examples/patches")
@@ -2475,7 +2702,18 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn supervised_renderer_timeout_cleans_dirty_session_before_held_watch_and_paint_acks() {
+        supervised_dirty_session_shutdown(false);
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks() {
+        supervised_dirty_session_shutdown(true);
+    }
+
+    #[cfg(unix)]
+    fn supervised_dirty_session_shutdown(cancel_after_acks: bool) {
         use super::super::protocol::{
             ControlMessage, DataMessage, MAX_CONTROL_FRAME, MAX_DATA_FRAME,
         };
@@ -2526,8 +2764,10 @@ mod tests {
         peer_control
             .set_read_timeout(Some(Duration::from_millis(2)))
             .unwrap();
-        let (cancel_tx, cancel_rx) = mpsc::channel();
+        let (stopped_tx, stopped_rx) = mpsc::channel();
         let (release_tx, release_rx) = mpsc::channel();
+        let peer_alive = Arc::new(AtomicBool::new(false));
+        let peer_alive_thread = Arc::clone(&peer_alive);
         let peer = thread::spawn(move || {
             let mut data_decoder = super::super::protocol::FrameDecoder::new(MAX_DATA_FRAME);
             let mut control_decoder = super::super::protocol::FrameDecoder::new(MAX_CONTROL_FRAME);
@@ -2535,6 +2775,9 @@ mod tests {
             let mut held_watches = 0usize;
             let mut requests_sent = false;
             let mut cancel_sent = false;
+            let mut progress_epoch = 0u64;
+            let mut last_progress = Instant::now();
+            peer_alive_thread.store(true, Ordering::SeqCst);
             let deadline = Instant::now() + Duration::from_secs(8);
             loop {
                 if Instant::now() >= deadline {
@@ -2542,7 +2785,8 @@ mod tests {
                 }
                 match release_rx.try_recv() {
                     Ok(()) => {
-                        thread::sleep(Duration::from_millis(5));
+                        let held_paint_count = held_paints.len();
+                        let held_watch_count = held_watches;
                         for id in held_paints.drain(..) {
                             write_test_frame(
                                 &mut peer_control,
@@ -2559,14 +2803,14 @@ mod tests {
                             )
                             .map_err(|error| error.to_string())?;
                         }
-                        return Ok(());
+                        peer_alive_thread.store(false, Ordering::SeqCst);
+                        return Ok((held_paint_count, held_watch_count));
                     }
                     Err(mpsc::TryRecvError::Empty) => {}
                     Err(mpsc::TryRecvError::Disconnected) => {
-                        return Err("test release channel disconnected".to_owned());
+                        return Err("renderer-timeout release channel disconnected".to_owned());
                     }
                 }
-
                 for message in read_test_frames::<DataMessage>(&mut peer_data, &mut data_decoder)
                     .map_err(|error| error.to_string())?
                 {
@@ -2587,6 +2831,21 @@ mod tests {
                 {
                     match message {
                         ControlMessage::InitialCredits { .. } if !requests_sent => {
+                            progress_epoch += 1;
+                            write_test_frame(
+                                &mut peer_control,
+                                &ControlMessage::RenderProgress {
+                                    epoch: progress_epoch,
+                                },
+                                MAX_CONTROL_FRAME,
+                            )
+                            .map_err(|error| error.to_string())?;
+                            last_progress = Instant::now();
+                            if !cancel_after_acks {
+                                stopped_tx
+                                    .send(last_progress)
+                                    .map_err(|error| error.to_string())?;
+                            }
                             write_test_frame(
                                 &mut peer_data,
                                 &DataMessage::Request {
@@ -2608,30 +2867,46 @@ mod tests {
                             requests_sent = true;
                         }
                         ControlMessage::Shutdown => {
-                            return Ok(());
+                            return Ok((held_paints.len(), held_watches));
                         }
                         _ => {}
                     }
                 }
 
-                if !cancel_sent
-                    && held_paints.iter().any(|id| id.0 == 1)
-                    && held_paints.iter().any(|id| id.0 == 2)
-                    && held_watches > 0
-                {
-                    write_test_frame(
-                        &mut peer_control,
-                        &ControlMessage::Cancel {
-                            reason: "test_parent_cancel".to_owned(),
-                        },
-                        MAX_CONTROL_FRAME,
-                    )
-                    .map_err(|error| error.to_string())?;
-                    cancel_tx
-                        .send(Instant::now())
+                if cancel_after_acks {
+                    if last_progress.elapsed() >= Duration::from_millis(100) {
+                        progress_epoch += 1;
+                        write_test_frame(
+                            &mut peer_control,
+                            &ControlMessage::RenderProgress {
+                                epoch: progress_epoch,
+                            },
+                            MAX_CONTROL_FRAME,
+                        )
                         .map_err(|error| error.to_string())?;
-                    cancel_sent = true;
+                        last_progress = Instant::now();
+                    }
+                    if !cancel_sent
+                        && held_paints.iter().any(|id| id.0 == 1)
+                        && held_paints.iter().any(|id| id.0 == 2)
+                        && held_watches > 0
+                    {
+                        let cancel_at = Instant::now();
+                        write_test_frame(
+                            &mut peer_control,
+                            &ControlMessage::Cancel {
+                                reason: "test_parent_cancel".to_owned(),
+                            },
+                            MAX_CONTROL_FRAME,
+                        )
+                        .map_err(|error| error.to_string())?;
+                        stopped_tx
+                            .send(cancel_at)
+                            .map_err(|error| error.to_string())?;
+                        cancel_sent = true;
+                    }
                 }
+
                 thread::sleep(Duration::from_millis(1));
             }
         });
@@ -2639,9 +2914,11 @@ mod tests {
         let cancellation = AtomicBool::new(false);
         let observed_sender = Arc::clone(&sent);
         let observer = thread::spawn(move || {
-            let cancel_at = cancel_rx.recv_timeout(Duration::from_secs(5)).ok();
-            let timely_cleanup = cancel_at.is_some_and(|cancel_at| {
-                let deadline = cancel_at + Duration::from_millis(1250);
+            let progress_stopped_at = stopped_rx.recv_timeout(Duration::from_secs(5)).ok();
+            let mut peer_alive_at_cleanup = false;
+            let timely_cleanup = progress_stopped_at.is_some_and(|stopped_at| {
+                let cleanup_limit = if cancel_after_acks { 1_250 } else { 2_750 };
+                let deadline = stopped_at + Duration::from_millis(cleanup_limit);
                 loop {
                     let messages = observed_sender.lock().unwrap();
                     let note_off = messages
@@ -2652,6 +2929,7 @@ mod tests {
                         && messages.iter().filter(|message| message[1] == 120).count() >= 2;
                     drop(messages);
                     if note_off && reset_pairs {
+                        peer_alive_at_cleanup = peer_alive.load(Ordering::SeqCst);
                         break true;
                     }
                     if Instant::now() >= deadline {
@@ -2660,14 +2938,14 @@ mod tests {
                     thread::sleep(Duration::from_millis(2));
                 }
             });
-            if let Some(cancel_at) = cancel_at {
-                let release_at = cancel_at + Duration::from_millis(1_900);
+            if let Some(stopped_at) = progress_stopped_at {
+                let release_at = stopped_at + Duration::from_millis(1_900);
                 if Instant::now() < release_at {
                     thread::sleep(release_at - Instant::now());
                 }
             }
             release_tx.send(()).unwrap();
-            timely_cleanup
+            (timely_cleanup, peer_alive_at_cleanup)
         });
         let trace_witness = Arc::new(Mutex::new(None));
         let mut trace = OrderedShutdownTrace {
@@ -2686,7 +2964,7 @@ mod tests {
             &cancellation,
             &mut supervisor,
         );
-        let timely_cleanup = observer.join().unwrap();
+        let (timely_cleanup, peer_alive_at_cleanup) = observer.join().unwrap();
         let peer_result = peer.join().unwrap();
         let before_repeat_finish = sent.lock().unwrap().clone();
         let repeated_finish_errors = session.finish().to_vec();
@@ -2694,10 +2972,25 @@ mod tests {
         let _ = std::fs::remove_file(fixture);
 
         assert!(peer_result.is_ok(), "test peer failed: {peer_result:?}");
+        let (held_paints, held_watches) = peer_result.unwrap();
+        assert!(
+            held_paints >= 2,
+            "peer did not retain both protected paint ACKs: {held_paints}"
+        );
+        assert!(held_watches > 0, "peer did not retain the watch ACK");
         assert!(
             result.is_err(),
-            "held shutdown debt must fail bounded recovery"
+            "stopped renderer or framed Cancel with a live peer and held ACK debt must fail bounded recovery"
         );
+        let failure = result.unwrap_err().to_string();
+        if cancel_after_acks {
+            assert!(
+                !failure.contains("renderer progress"),
+                "periodic health should keep the Cancel case distinct: {failure}"
+            );
+        } else {
+            assert!(failure.contains("renderer progress"));
+        }
         assert!(
             repeated_finish_errors.is_empty(),
             "repeating Session::finish after owner cleanup must remain idempotent"
@@ -2709,7 +3002,11 @@ mod tests {
         assert!(!rack.is_running());
         assert!(
             timely_cleanup,
-            "rack and Session MIDI cleanup did not reach the sender within 1250ms of framed Cancel"
+            "rack and Session MIDI cleanup did not reach the sender within the bounded renderer-timeout cleanup window"
+        );
+        assert!(
+            peer_alive_at_cleanup,
+            "frontend peer was not alive when native cleanup occurred"
         );
         assert_eq!(
             trace.force_calls, 1,
@@ -3238,6 +3535,7 @@ mod tests {
 
     struct FailingRecordingSender {
         sent: Arc<Mutex<Vec<[u8; 3]>>>,
+        attempted: Arc<Mutex<Vec<[u8; 3]>>>,
         attempts: usize,
         fail_at: usize,
     }
@@ -3245,6 +3543,10 @@ mod tests {
     impl playback::MidiSender for FailingRecordingSender {
         fn send(&mut self, bytes: &[u8]) -> Result<(), Box<dyn Error>> {
             self.attempts += 1;
+            self.attempted
+                .lock()
+                .map_err(|error| boxed(error.to_string()))?
+                .push([bytes[0], bytes[1], bytes[2]]);
             if self.attempts == self.fail_at {
                 return Err(boxed("injected native send failure"));
             }
@@ -4223,6 +4525,7 @@ mod tests {
         let sent = Arc::new(Mutex::new(Vec::new()));
         let mut session = playback::Session::new(FailingRecordingSender {
             sent: Arc::clone(&sent),
+            attempted: Arc::new(Mutex::new(Vec::new())),
             attempts: 0,
             fail_at: 2,
         });
@@ -4353,6 +4656,7 @@ mod tests {
         let cleanup_failure_sent = Arc::new(Mutex::new(Vec::new()));
         let mut cleanup_failure_session = playback::Session::new(FailingRecordingSender {
             sent: Arc::clone(&cleanup_failure_sent),
+            attempted: Arc::new(Mutex::new(Vec::new())),
             attempts: 0,
             fail_at: 2,
         });
@@ -4413,6 +4717,73 @@ mod tests {
 
         let _ = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
         assert_eq!(sent.lock().unwrap().len(), first_finish.len());
+    }
+
+    #[test]
+    fn renderer_primary_and_first_native_cleanup_error_preserve_all_cleanup_attempts() {
+        let fixture = fast_midi_fixture();
+        let mut rack = build_rack(&fixture, false);
+        let event = pending_midi_events(&mut rack, 1).remove(0);
+        assert_eq!(event.message.status & 0xf0, 0x90);
+        rack.stop();
+        rack.reset().unwrap();
+        let _: Vec<_> = rack.drain_midi().collect();
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let attempted = Arc::new(Mutex::new(Vec::new()));
+        let mut session = playback::Session::new(FailingRecordingSender {
+            sent: Arc::clone(&sent),
+            attempted: Arc::clone(&attempted),
+            attempts: 0,
+            fail_at: 2,
+        });
+        session.send_performance(event).unwrap();
+        let mut session = Some(&mut session);
+        let mut trace = RecordingTrace {
+            capacity: 8,
+            ..RecordingTrace::default()
+        };
+        let mut failure = LiveFailure::default();
+        failure.push(
+            "renderer progress",
+            boxed("renderer stopped after initial paint"),
+        );
+
+        let cleanup_errors = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
+        assert_eq!(
+            cleanup_errors.len(),
+            1,
+            "attempts={:?} sent={:?} failure={}",
+            attempted.lock().unwrap(),
+            sent.lock().unwrap(),
+            failure
+        );
+        assert!(cleanup_errors[0].contains("injected native send failure"));
+        let summary = failure.to_string();
+        assert!(summary.contains("renderer progress"));
+        assert!(summary.contains("injected native send failure"));
+        let first_attempts = attempted.lock().unwrap().clone();
+        assert!(
+            first_attempts.len() >= 4,
+            "cleanup stopped after the first failed send: {first_attempts:?}"
+        );
+        assert_eq!(first_attempts[0], event.message.to_bytes());
+        assert_eq!(first_attempts[1], [0x80, event.message.data1, 0]);
+        assert!(first_attempts[2..].iter().any(|message| message[1] == 123));
+        assert!(first_attempts[2..].iter().any(|message| message[1] == 120));
+        let successful = sent.lock().unwrap().clone();
+        assert!(!successful.contains(&[0x80, event.message.data1, 0]));
+        assert!(successful.iter().any(|message| message[1] == 123));
+        assert!(successful.iter().any(|message| message[1] == 120));
+
+        let repeat_errors = session.as_deref_mut().unwrap().finish().to_vec();
+        assert_eq!(repeat_errors, cleanup_errors);
+        let _ = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
+        assert_eq!(
+            attempted.lock().unwrap().as_slice(),
+            first_attempts.as_slice()
+        );
+        assert_eq!(sent.lock().unwrap().as_slice(), successful.as_slice());
+        let _ = std::fs::remove_file(fixture);
     }
 
     #[test]

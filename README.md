@@ -267,10 +267,22 @@ returned. Ctrl-C ends the whole session, discards the unsubmitted partial line,
 and performs MIDI, editor, and terminal cleanup. Piped commands retain
 their order through EOF, including a final valid line without a newline.
 Keep terminal output readable while using the TTY interface: replies and watch
-pages are delivered there, and a stalled display can delay their
-acknowledgement and further command admission. On Unix, detected helper or
-cleanup failures return an unsuccessful exit; forced termination is never a
-graceful quit. Scope labels generated
+pages are delivered there, and a stalled display delays their acknowledgement.
+The Unix parent observes renderer-owned health every 100 ms after the editor is
+initialized and requires a strictly increasing epoch within 1500 ms. These
+pulses report that the renderer is still running; they do not prove that a
+paint was seen, a command credit was returned, or a key was received. Paint and
+watch ACKs remain separate delivery evidence. Stop-admission does not stop
+health pulses while the renderer remains responsive. If renderer health
+expires, rack-live stops new command execution, attempts native note-off and
+controller-reset cleanup, finalizes the MIDI trace before editor recovery, then
+allows a bounded shutdown drain before forced helper reap and terminal
+restoration. The session exits unsuccessfully; this is not a graceful quit. The
+separate foreground host and terminal file descriptors matter to recovery: the
+harness does not change the product's inherited blocking mode or drain held
+output before actual rack exit. On Unix, detected helper or cleanup failures
+return an unsuccessful exit; forced termination is never a graceful quit.
+Scope labels generated
 events as Generated and records native delivery as Sent only after a successful
 device send. Both output modes also write the rack's sample-indexed MIDI trace
 to stdout. Scope views and synchronous file operations can delay wall-clock
@@ -452,6 +464,42 @@ default example build for finite held, released, and closed-pipe pressure
 checks. That harness records its prefill separately, restores blocking mode
 before product spawn, and keeps a separate controlling-session host so the
 rack process is not the session leader.
+
+For an interactive no-device rehearsal, start the same `rack-live` command in
+a terminal and enter the following sequence. The two `status` commands should
+show increasing samples while playback runs; the partial `sta` remains edited
+until `tus` completes the command. Watch stays available during the edit.
+
+```text
+set clock_main bpm 1000
+set clock_main ppqn 30
+watch on
+play
+status
+status
+sta
+tus
+pause
+note add ("foundation witness", Some("Duncan"))
+save /tmp/oxurack-session.ron
+quit
+```
+
+Start a fresh process with `--patch /tmp/oxurack-session.ron` and run
+`get clock_main bpm`, `get tm_main inversion_probability`, `note list`,
+`status`, then `quit`. The saved configuration and authored note should be
+present; playback restarts at sample zero. Omit `--output-name` and
+`--output-index` to keep this workflow free of a native MIDI endpoint. A
+renderer-health expiry exits with status 1 after cleanup; do not interpret that
+recovery as a successful graceful quit.
+
+After a fresh default build, run
+`python3 crates/oxurack/examples/rack_live/shutdown_regression.py` for the
+combined shutdown fault and positive workflow receipts. Its PTY cases prefill
+before spawn or use a separately opened slave descriptor, keep the foreground
+host alive through actual rack reap, record editor and trace worker PIDs, and
+verify the full terminal state while the rack parent remains live and again
+after exit.
 
 The LFO-modulated patch keeps the same seeded Turing Machine and MIDI route,
 with a slow sine LFO changing its write probability. Run its sample-indexed

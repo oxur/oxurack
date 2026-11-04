@@ -3,7 +3,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-pub(super) const PROTOCOL_VERSION: u16 = 1;
+pub(super) const PROTOCOL_VERSION: u16 = 2;
 pub(super) const MAX_DATA_FRAME: usize = 131_072;
 pub(super) const MAX_CONTROL_FRAME: usize = 4_096;
 pub(super) const MAX_INPUT_LINE: usize = 8_192;
@@ -141,6 +141,9 @@ pub(super) enum ControlMessage {
     },
     PaintAck {
         id: FrontendRequestId,
+    },
+    RenderProgress {
+        epoch: u64,
     },
     WatchAck,
     Cancel {
