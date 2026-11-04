@@ -1,0 +1,2 @@
+{"name": "canonical", "argv": ["python3", "crates/oxurack/examples/rack_live/pty_regression.py"], "exit": 0, "elapsed": 10.357728958129883, "binary_sha256": "9ab7fb042838370af1fae2800b28930a751bce0be3b93e52bb866153ae6fddc1", "source": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca"}
+{"name": "trace", "argv": ["python3", "crates/oxurack/examples/rack_live/trace_regression.py"], "exit": 0, "elapsed": 9.968390226364136, "binary_sha256": "9ab7fb042838370af1fae2800b28930a751bce0be3b93e52bb866153ae6fddc1", "source": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca"}

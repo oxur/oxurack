@@ -1,0 +1,12 @@
+{
+  "exit": 0,
+  "shell": "bash -e",
+  "recipe_sha256": "53c8bbf161711ffd2539e65669cc658994410c64888a7abdc4017be68622f5a2",
+  "stdout_rows": 10,
+  "source": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca",
+  "savedpaths": [
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.lCsWZqCTMI/live.ron"
+  ],
+  "saved_sha256": "c327d50271e2a0e142c694b962960a2cc295221ee237feb7019491119283a2ec",
+  "fresh_getters_and_sample_zero": true
+}

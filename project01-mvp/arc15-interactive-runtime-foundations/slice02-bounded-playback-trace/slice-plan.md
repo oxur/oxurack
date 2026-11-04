@@ -1,8 +1,12 @@
 # Bounded playback trace
 
-Status: OPEN v1.1,2026-11-04 local. Independent4ff5a4e review supports BT02/06/07; five rows/all seven arc rows open.0/5 corrections executed,1/5 on correction01 execution.
-Current assignment: [cc-prompt-iteration01.md](cc-prompt-iteration01.md), finite F01–F04 repair, not acceptance.
-Immutable current prompt SHA256 `58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb`. Initial prompt/return/artifacts remain immutable historical inputs.
+Status: ACCEPTED/CLOSED v1.2,2026-11-04 local, source ae13d66/all8 BT done,
+1/5 corrections. [Signed acceptance](cdc-verification.md#acceptance-ae13d66),
+[CC close report](closing-report.md), [retrospective](cdc-retrospective.md).
+All7 arc rows remain open. Current assignment was [correction01](cc-prompt-iteration01.md),
+SHA256 `58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb`;
+issued prompts/returns/original artifacts remain. Continue03/D4 under whole-arc
+authority; STOP before Arc07/06/main actions.
 
 ## Authority and useful increment
 
@@ -33,7 +37,7 @@ audit. No main/PoC merge, push/PR/release/endpoint, Arc07 work, new dependency,
 library selection, FD redirection/inherited O_NONBLOCK or raw-worker detachment.
 Complete02 then03/fresh arc composition/retrospectives; STOP before Arc07/06.
 
-## Current correction01 —2026-11-04 local
+## Historical correction01 issuance —2026-11-04 local
 
 [Signed independent review](cdc-verification.md#current-review-at4ff5a4e-2026-11-04-local)
 reproduces current native/feature/strict/build/runtime gates and strong combined/
@@ -519,3 +523,25 @@ recovered prospectively, never backdated. No execution is yet attested here.
   work was started. The original untracked deep-dive audit in W was protected
   and never staged. Source and planning commit pins, exact index state, and
   handback are in the correction01 return.
+
+## CDC close and bubble-up —2026-11-04 local
+
+Independent all8 acceptance at ae13d66 follows CC return078364e and canonical
+CC report7217b86. Current292/290 facade tests, strict/static/docs/builds,
+fresh-default canonical/six-case trace scripts and literal fail-fast README pass;
+full raw reproduction is in artifacts/cdc-ae13d66 (40 original files, explanatory
+README and checksum manifest). Retained4ff/date core479/graph69/host1129/0/3
+and restricted1115/4/3 remain original because dependencies/library/fixtures are
+unchanged; affected controller/music/native tests reran. Current vs historical
+cutoffs and CC close-report UI-owner wording are qualified in the signed review.
+No product repair was made by CDC. Repeated broad-display clips were recovered
+bounded before judgment; retrospective records them and the actual mutation
+control chronology. One current independent verdict, all8 original rows retained.
+
+D3’s usable finite trace policy ships on the dedicated branch, main5b unchanged.
+No new arc/slice/architecture amendment is needed.03/D4 owns complete renderer-
+health/no-result/blocked-key and combined shutdown fault obligations; parent
+SIGINT is not proof of raw-key receipt. All7 arc rows remain open for03/fresh
+independent composition. Same approved roles, serial source/W ownership;
+CDC now owns stable source review/W and next03 authoring. Protected main/S/I/
+original audit unchanged; no merge/push/endpoint/release or Arc07 execution.

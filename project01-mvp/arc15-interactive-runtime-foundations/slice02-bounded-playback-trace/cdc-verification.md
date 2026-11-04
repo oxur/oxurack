@@ -1,6 +1,129 @@
 # Independent CDC review — bounded playback trace
 
-## Current review at4ff5a4e —2026-11-04 local
+<a id="acceptance-ae13d66"></a>
+
+## Current acceptance at ae13d66 — 2026-11-04 local
+
+**ACCEPTED: all eight BT rows done, correction01 executed 1/5.** CDC
+/root/cdc_slice02, selected gpt-6.1-sol/high, independently reviewed CC
+/root/cdc_slice02/arc15_slice02_cc, selected gpt-6-luna/high (initial fork_none).
+Backend identity beyond configuration is unknown. CDC did not repair product
+code. Source ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca is clean on
+codex/arc15-interactive-runtime-foundations; correction return W078364e1e7f1ffdebcdb0a82a681b9baa5e9412a.
+The immutable current assignment is [correction01](cc-prompt-iteration01.md),
+SHA256 58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb.
+Initial prompts/failed verdict/CC returns and every original receipt remain.
+Its delivered-capability sentence saying UI ownership is in the parent is a CC
+wording error: terminal rendering remains exclusively editor-child-owned; rack/
+Session/native sender are parent-owned. Source and this acceptance use that exact
+distinction. The report’s pending-review/retro cutoff is its authorship time.
+
+### Independent current-source reproduction
+
+Reviewed the actual four-file repair (main/control/trace/Python), bounded
+production startup/publication/ACK/worker/shutdown/error paths and all changed
+assertions. Main’s post-editor failure guard still suppresses parent stderr;
+trace startup/worker/drain errors use the editor-owned route. Full-frame
+publication now precedes ACK eligibility; stale retired-prefix ACKs preserve
+current partial byte progress. One absolute startup deadline carries decoder
+state. Cleanup retains primary/service/reap/path errors. One post-owner-cleanup
+drain epoch finalizes trace before any editor force/restoration.
+
+Original CDC commands, raw logs and process receipts are in
+[artifacts/cdc-ae13d66/](artifacts/cdc-ae13d66/README.md). They identify clean
+source ae13d66, host socket permission mode and actual binary SHA256
+9ab7fb042838370af1fae2800b28930a751bce0be3b93e52bb866153ae6fddc1:
+
+- `cargo test --locked -p oxurack --all-targets`: 292 passed across 22
+ populations, including 90 rack-live tests. No-default counterpart: 290,
+ including 90; zero failures/ignored. Both include real partial-frame ACK,
+ absolute fragmented startup, cleanup aggregation, trace-before-editor order,
+ malformed/oversize/truncated peer, ordered 64+1, prefix-write/flush-no-ACK,
+ native-prefix/cleanup/idempotence and musical/lifecycle preservation tests.
+- Facade doctests 4/4; both rack-live builds, MIDI example build, make lint,
+ strict allfeature/alltarget workspace Clippy, warning-denying workspace docs,
+ Python AST parse and source whitespace check pass. Existing no-default
+ unused_mut and block0.1.6 future-incompatibility warnings remain visible.
+- Fresh default build immediately precedes EACH full actual script. Canonical
+ PTY exits0: actual command/EOF/watch/persistence/completion/ordinary CtrlC,
+ partial edit/sample300, controlled32-credit/retained33, failed-paint/no-ACK,
+ child SIGINT and bounded Fatal pass. Supported foreground-host unread-stderr
+ recovery is 1696.8ms including150ms hook, direct parent SIGINT, no PTY drain
+ or external kill, full termios while parent alive and after exit.
+- Six-case trace script exits0. Release: 62 strict product rows after separate
+ 65536-byte prefill, samples35→63, exit0. Automatic held case sends NO quit,
+ EOF/cancel/signal: age-triggered exit1,162 committed/0 stdout ACK/161 queued/
+ 1 unknown. Combined watch+painted unsubmitted `sta`+direct parent SIGINT:
+ exit1,30/0/29/1, Reset after partial, no watch ACK debt, no stdout read through
+ rack/host exit. Both trace helpers actually SIGKILL/reap with paths removed;
+ this is failed bounded recovery, never graceful completion.
+- Closed reader exits1/helper actual exit1 (not101),1 committed/0 ACK/1 unknown;
+ generated4/omitted3/native attempted0/succeeded0. Slow stderr250ms returns8/8
+ outcomes, samples22→335,222 strict rows; playing pipe flood64/64, monotonic
+ samples8→508,272 strict rows. All PTY cases bracket full termios reads with
+ actual S+ parent states and record foreground/SID/PGID, both helper reaps and
+ final equality. Pipe flood has no TTY claim.
+- Literal README block under fail-fast Bash exits0, proving both commands
+ succeeded; ten strict rows, saved configuration SHA256
+ c327d50271e2a0e142c694b962960a2cc295221ee237feb7019491119283a2ec,
+ fresh BPM1000/q0.375/sample0. Unique actual temp path is in readme.json.
+
+### Negative evidence, retention and limits
+
+Inspected CC’s raw old-behavior negatives: premature ACK accepted, trickled
+Ready638.679ms against80ms, and trace force count0 before editor force. All
+repaired assertions independently pass in the current suites. The unique
+cleanup-stub pristine pre-fix test was NOT executed. Its separately labeled
+post-repair discard-errors mutation compiled and failed on absent service error;
+mutation-only Option compile failure, exact restored snapshot/hash and repaired
+pass remain recorded. It is sensitivity evidence, not backdated pristine4ff proof.
+CC’s 93-file checksum manifest verifies; missing-directory/zero-selected tests,
+fixture failures, Clippy failure/retry, restricted PTY EPERM and read-only save
+attempt remain originals, not passes.
+
+Retain prior independent core479/graph69/full workspace1129/0/3 including
+RT150/0/3 at4ff/2026-11-04, with restricted1115/4/3 includingRT146/4/3 and
+four CoreMIDI initialization denials. No library/RT/module/manifest/lock/fixture/
+protocol/supervisor/editor/playback delta invalidates them; fresh shared facade
+and native-prefix/music/Scope/21+22 assertions cover changed controller seams.
+These retained populations are not relabeled ae13d66 or rerun by habit.
+
+No endpoint, human receipt, durable-storage ACK, physical jitter, arbitrary
+uninterruptible OS/native-call preemption, cross-host/platform or arc acceptance
+is established. Public success-path protected-credit high-water remains
+unobserved (complemented by controlled32/33 proof); editor numeric final wait
+status is externally unobserved after its own Fatal, not inferred from rack1.
+Historical self-session-leader boundary remains unrun/currently unsupported.
+Host permission mode is explicit; no new restricted failure was required by habit.
+
+### Eight-row disposition and bubble-up
+
+| Row | Verdict | Basis |
+| --- | --- | --- |
+| BT-01 | done | Usable CLI/save/fresh and actual ownership; current bounded startup and retained failure cleanup. |
+| BT-02 | done | Retain4ff native/reservation/commit-prefix support; fresh affected native cleanup/music tests pass. |
+| BT-03 | done | Current real publication/ACK/service/worker byte-failure oracles, exact ordered64+1 and finite framing. |
+| BT-04 | done | Current automatic/released/closed pressure, exact unknown-prefix counts, native cleanup tests and actual reaps/full-state recovery. |
+| BT-05 | done | One post-owner epoch/trace-before-editor order; current combined watch/partial/parent-SIGINT and canonical preservation. |
+| BT-06 | done | Retain4ff controlled-credit support; fresh separate trace/stderr/playing-flood process progress/order, precise measurement limits. |
+| BT-07 | done | Fresh affected gates above plus explicitly retained unchanged core/graph/workspace receipts. |
+| BT-08 | done | Literal usable runbook, canonical CC report, exact inventories, this independent verdict, retrospective and current bubble-up. |
+
+The [CC close report](closing-report.md), authored in W7217b86, is reconciled against all8 original
+rows; none dropped/deferred/no-op. Delivered02 is the arc’s bounded trace policy
+usable on the dedicated branch, not main integration. D3 is implemented with
+honest observed-service/unknown-byte failure limits. Arc structure stays three
+increments; no new slice or architecture amendment is needed. D4/03 still owns
+complete blocked-painter/no-result liveness and expanded shutdown faults; direct
+parent SIGINT does not prove blocked raw-key receipt. All7 arc composition rows
+remain open pending03 and fresh independent assembly review. Continue03 under
+whole-arc authority; STOP before Arc07/06/main actions. Separate [retrospective](cdc-retrospective.md)
+records process lessons and recovered display clips without changing acceptance.
+
+
+<a id="current-review-at4ff5a4e-2026-11-04-local"></a>
+
+## Historical changes-required review at4ff5a4e —2026-11-04 local
 
 **CHANGES REQUIRED.** Reviewer /root/cdc_slice02, selected gpt-6.1-sol/high,
 independently reviewed CC /root/cdc_slice02/arc15_slice02_cc (selected

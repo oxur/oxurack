@@ -1,0 +1,40 @@
+{
+  "platform": "macOS-15.7.9-arm64-arm-64bit",
+  "states": [
+    {
+      "label": "main",
+      "path": "/Users/oubiwann/lab/oxur/oxurack",
+      "branch": "main",
+      "head": "5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c",
+      "status": ""
+    },
+    {
+      "label": "X",
+      "path": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+      "branch": "codex/arc15-interactive-runtime-foundations",
+      "head": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca",
+      "status": ""
+    },
+    {
+      "label": "S",
+      "path": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-oxurack-module-behavior-installation",
+      "branch": "codex/oxurack-module-behavior-installation",
+      "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+      "status": ""
+    },
+    {
+      "label": "I",
+      "path": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+      "branch": "codex/reedline-integration-poc",
+      "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+      "status": ""
+    },
+    {
+      "label": "W",
+      "path": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning",
+      "branch": "planning",
+      "head": "7217b86c9e1f7a203f9e53cb416d9216b4ae71a2",
+      "status": "?? project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/"
+    }
+  ]
+}

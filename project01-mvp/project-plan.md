@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active — main5bca1aa preserved; whole Arc15 authorized;01 accepted48b5655/all10/3of5;02 reviewed4ff/three BT done/five open/correction01 issued; all seven arc rows and P01–06 open |
+| status | active — main5bca1aa preserved; whole Arc15 authorized;01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03/D4 next; all seven arc rows and P01–06 open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
@@ -96,7 +96,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.82, 2026-11-04
+## Current direction —v3.83, 2026-11-04
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -107,7 +107,14 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current work:** Arc15/01 remains accepted48b5655/all10/3of5. Independent [02 review](arc15-interactive-runtime-foundations/slice02-bounded-playback-trace/cdc-verification.md) at4ff5a4e supports BT02/06/07; five BT/all seven arc rows open. Current [correction01](arc15-interactive-runtime-foundations/slice02-bounded-playback-trace/cc-prompt-iteration01.md) fixes publication/ACK, bounded startup/error retention, trace/editor cleanup order and existing finite oracles.0/5 executed,1/5 on execution; same selected Sol/high CDC/SAME resumed Luna/high CC, serial source/W ownership. Current independent native/strict/process/combined/automatic-stop proof is preserved with exact source/date; no actual endpoint, physical timing or arc acceptance is inferred. Main5b/S9b/I7f/original audit remain protected.
+**Current work:** Arc15/01 accepted48b5655/all10/3of5;02 independently
+[accepted ae13d66/all8/1of5](arc15-interactive-runtime-foundations/slice02-bounded-playback-trace/cdc-verification.md#acceptance-ae13d66).
+Finite trace policy/native cleanup/strict channels and current affected native,
+strict/docs/build/process/literal-save proof pass. Earlier unchanged core/graph/
+workspace receipts retain4ff/date and restricted failures. All7 arc rows remain
+open.03/D4 is next, then fresh independent composition/retrospectives; no actual
+endpoint, physical timing, main integration or arc acceptance inferred. Main5b/
+S9b/I7f/original audit protected; same Sol/high CDC and Luna/high CC settings.
 
 **Accepted inputs:** Arc14 is formally accepted/closed2026-10-31 at95d5085:
 four children/37criteria,18findings,6arcrows done. Fresh54da540 independently
@@ -117,7 +124,11 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** same selected Luna/high CC executes02 correction01 from stable4ff under serial ownership, then CDC independently reviews the delta and five open rows with supported source/date retention. No new inquiry, public high-water accessor or Operator/model gate. Close/retrospect/bubble-up02 when supported, continue03/D4 then fresh independent arc composition/retrospectives. STOP after Arc15 before Arc07/06, with no main/PoC merge/push/endpoint/release.
+**Current next action:** CDC resolves D4 against acceptedae13d66, authors only
+03’s complete open set/recipe and dispatches fresh selected Luna/high CC fork_none
+with serial X/W ownership. Independently review/close03 then obtain fresh arc
+composition, complete retrospectives/bubble-up. STOP after Arc15 before Arc07/06;
+no main/PoC merge/push/endpoint/release or new investigation/model-selection gate.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings. Arc07 has no current implementation assignment; the selected CC resumes only the current Arc15 packet after serial handoff. No whole-project/release/endpoint/06implementation authority.
 
@@ -138,7 +149,7 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Integrated accepted — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; included in main5bca1aa |
 | Integrated accepted — Arc07/05 | Persistent individual notes/IDs/authorship/history and save/reload | All8NH accepted9b593c2/1of5, included in main5bca1aa; original codec/proof receipts preserved |
 | Accepted research — Arc07/07 | Runnable actualcontroller/Reedline PoC and bounded decision evidence | All8RR accepted7f0ab22/2of5, research branch only; negatives are not production acceptance |
-| Executing — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | Whole arc authorized. Slice01 accepted48b5655/all10/3of5;02 independent4ff review/three BT done/five open/correction01 issued. All seven arc rows open. Resolve D4 before03; independently review each delivery and fresh composition |
+| Executing — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | Whole arc authorized. Slice01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03/D4 next. All seven arc rows open. Resolve D4 before03; independently review each delivery and fresh composition |
 | Remaining Arc07 — 06 after Arc15 | Full command/port/parameter/ID Tab completion, mutation-refreshed snapshots, editing/history and watch-safe UX | Reuse accepted Arc15 ownership/delivery/cleanup seams; independently prove complete06 UX rather than rebuild those seams. No automatic second investigation |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
@@ -1452,3 +1463,11 @@ Independent48b5655 acceptance closes all10 IC rows/3of5, with exact canonical ru
 ## Version3.82 — Arc15/02 correction01,2026-11-04 local
 
 Independent4ff review supports BT02/06/07, five rows open. Native/feature/strict and actual workflows reproduce; explicit source publication/startup/ordering gaps and finite oracle corrections assigned to same CC with unchanged roles/endpoint.0/5 becomes1/5 on execution, no new investigation/high-water requirement. All seven arc/project residuals remain open.
+
+## Version3.83 — Arc15/02 accepted,2026-11-04 local
+
+Independent acceptance ae13d66/all8/1of5 and completed close/retrospective
+bubble bounded trace delivery to Arc15. Current affected292/290 facade/strict/
+docs/build/real-process/save-fresh proof and retained4ff/date unchanged native
+receipts are separate. All7 arc rows/P01–06 stay open;03/D4 and fresh composition
+remain. No new slice/architecture amendment, main integration or endpoint.
