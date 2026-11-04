@@ -466,29 +466,45 @@ before product spawn, and keeps a separate controlling-session host so the
 rack process is not the session leader.
 
 For an interactive no-device rehearsal, start the same `rack-live` command in
-a terminal and enter the following sequence. The two `status` commands should
-show increasing samples while playback runs; the partial `sta` remains edited
-until `tus` completes the command. Watch stays available during the edit.
+a terminal. Build the example, then create a unique save location in a separate
+shell:
 
-```text
-set clock_main bpm 1000
-set clock_main ppqn 30
-watch on
-play
-status
-status
-sta
-tus
-pause
-note add ("foundation witness", Some("Duncan"))
-save /tmp/oxurack-session.ron
-quit
+```bash
+cargo build --locked -p oxurack --example rack-live
+mktemp -d
 ```
 
-Start a fresh process with `--patch /tmp/oxurack-session.ron` and run
-`get clock_main bpm`, `get tm_main inversion_probability`, `note list`,
-`status`, then `quit`. The saved configuration and authored note should be
-present; playback restarts at sample zero. Omit `--output-name` and
+Copy the printed absolute directory path. Launch the built example directly
+with no native MIDI endpoint:
+
+```bash
+target/debug/examples/rack-live \
+  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
+  --trace-capacity 4096
+```
+
+At the prompt, enter `set clock_main bpm 1000`, `set clock_main ppqn 30`,
+`set tm_main inversion_probability 0.5`, `watch on`, and `play`. Run `status`
+twice; the sample numbers should increase. Then type `sta` without pressing
+Enter and wait for the watch redraw. The prompt should still show the incomplete
+`sta`; append `tus` and press Enter. The resulting status should show
+`inversion_probability=0.5`. Enter `pause`,
+`note add ("foundation witness", Some("Duncan"))`, and save to the concrete
+absolute path you copied, for example
+`/tmp/tmp.A1b2C3/session.ron`. The REPL does not expand shell variables, so
+paste the actual path. Finish with `quit`.
+
+Start a fresh process using that same path:
+
+```bash
+target/debug/examples/rack-live \
+  --patch /tmp/tmp.A1b2C3/session.ron \
+  --trace-capacity 4096
+```
+
+Run `get clock_main bpm`, `get tm_main inversion_probability`, `note list`,
+and `status`, then `quit`. The saved BPM, q value, and authored note should be
+present; the fresh rack starts at sample zero. Omit `--output-name` and
 `--output-index` to keep this workflow free of a native MIDI endpoint. A
 renderer-health expiry exits with status 1 after cleanup; do not interpret that
 recovery as a successful graceful quit.

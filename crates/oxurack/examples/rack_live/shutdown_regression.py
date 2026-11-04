@@ -50,6 +50,35 @@ def present_pids(pids: list[int]) -> list[int]:
     return [pid for pid in pids if pid in active]
 
 
+def live_parent_termios_witness(process: subprocess.Popen[bytes], master: int,
+                                baseline: list[object], workers: list[int]) -> dict[str, object] | None:
+    if process.poll() is not None or present_pids(workers):
+        return None
+    try:
+        before = trace_cases.process_state(process.pid)
+    except subprocess.CalledProcessError:
+        return None
+    if not trace_cases.process_is_live(before) or process.poll() is not None:
+        return None
+    during = termios.tcgetattr(master)
+    try:
+        after = trace_cases.process_state(process.pid)
+    except subprocess.CalledProcessError:
+        return None
+    if process.poll() is not None or not trace_cases.process_is_live(after):
+        return None
+    return {
+        "rack_pid": process.pid,
+        "rack_state_before": before,
+        "rack_state_after": after,
+        "workers_absent": True,
+        "termios_baseline": baseline,
+        "termios_during": during,
+        "termios_equal": during == baseline,
+        "observed_monotonic": time.monotonic(),
+    }
+
+
 def run_rejected_commands() -> None:
     missing_root = pathlib.Path(tempfile.mkdtemp(prefix="oxurack-shutdown-missing-"))
     missing_root.rmdir()
@@ -158,24 +187,23 @@ def run_foreground_no_result_host(*, combined_output: bool = False) -> None:
         deadline = trigger + 4.0
         parent_live_witness = None
         while process.poll() is None and time.monotonic() < deadline:
-            remaining = present_pids(worker_ids)
-            if not remaining and parent_live_witness is None:
-                rack_before = process.poll() is None
-                termios_during_hook = termios.tcgetattr(master)
-                rack_after = process.poll() is None
-                if rack_before and rack_after:
-                    parent_live_witness = (termios_during_hook == baseline, time.monotonic())
+            if parent_live_witness is None:
+                parent_live_witness = live_parent_termios_witness(
+                    process, master, baseline, worker_ids
+                )
             time.sleep(0.01)
         alive_ms = (time.monotonic() - trigger) * 1000
         require(process.poll() is not None, f"rack remained alive after {alive_ms:.1f}ms with no result debt")
         rack_status = process.returncode
         workers_remaining = present_pids(worker_ids)
-        final_termios_equal = termios.tcgetattr(master) == baseline
-        require(rack_status != 0, f"renderer loss should be a nonzero recovery exit, got {rack_status}")
+        final_termios = termios.tcgetattr(master)
+        final_termios_equal = final_termios == baseline
+        require(rack_status == 1, f"renderer loss should use bounded recovery exit1, got {rack_status}")
+        require(alive_ms <= 4_000, f"renderer loss exceeded its actual four-second bound: {alive_ms:.1f}ms")
         require(not workers_remaining, f"editor/trace helper PIDs remained after rack recovery: {workers_remaining}")
-        require(parent_live_witness is not None and parent_live_witness[0], "did not observe helper reap and full termios restoration while rack parent remained alive")
+        require(parent_live_witness is not None and parent_live_witness["termios_equal"], "did not observe helper reap and full termios restoration while rack parent remained live")
         require(final_termios_equal, "final full termios state did not restore")
-        print(f"renderer no-result stall: host/rack/editor/trace={host_pid}/{process.pid}/{workers['editor']}/{workers['trace']}; session/group/foreground={host_sid}/{host_pgid}/{foreground}; prefill_bytes={len(fill)} sha256={prefill_hash}; no command/result debt; unread master; inherited blocking flags; rack actual wait status={rack_status} after {alive_ms:.1f}ms; editor+trace PID absence after reap={not workers_remaining}; rack-parent-live full termios equality={parent_live_witness[0]}; final full termios equality={final_termios_equal}; no watchdog/parent signal", flush=True)
+        print(f"renderer no-result stall: host/rack/editor/trace={host_pid}/{process.pid}/{workers['editor']}/{workers['trace']}; session/group/foreground={host_sid}/{host_pgid}/{foreground}; prefill_bytes={len(fill)} sha256={prefill_hash}; no command/result debt; unread master; inherited blocking flags; rack actual wait status={rack_status} after {alive_ms:.1f}ms; editor+trace PID absence after reap={not workers_remaining}; rack-live states={parent_live_witness['rack_state_before']}/{parent_live_witness['rack_state_after']}; full parent-live termios baseline/during={parent_live_witness['termios_baseline']!r}/{parent_live_witness['termios_during']!r}; final full termios={final_termios!r}; equality={final_termios_equal}; no watchdog/parent signal", flush=True)
         # The diagnostic drain occurs only after actual rack reap.
         if process.stdout is not None:
             os.set_blocking(process.stdout.fileno(), False)
@@ -451,23 +479,23 @@ def run_foreground_partial_raw_interrupt_host() -> None:
         deadline = pressure_started + 4.0
         parent_live_witness = None
         while process.poll() is None and time.monotonic() < deadline:
-            if not present_pids(worker_ids) and parent_live_witness is None:
-                rack_before = process.poll() is None
-                termios_during_hook = termios.tcgetattr(master)
-                rack_after = process.poll() is None
-                if rack_before and rack_after:
-                    parent_live_witness = (termios_during_hook == baseline, time.monotonic())
+            if parent_live_witness is None:
+                parent_live_witness = live_parent_termios_witness(
+                    process, master, baseline, worker_ids
+                )
             time.sleep(0.01)
         elapsed_ms = (time.monotonic() - pressure_started) * 1000
         require(process.poll() is not None, f"raw interrupt under held output did not recover within 4s: elapsed={elapsed_ms:.1f}ms")
         require(process.returncode == 1, f"held-output raw interrupt expected forced recovery exit1, got {process.returncode}")
         workers_remaining = present_pids(worker_ids)
         require(not workers_remaining, f"editor/trace helper PIDs remained after raw-interrupt recovery: {workers_remaining}")
-        require(parent_live_witness is not None and parent_live_witness[0], "no full termios restoration witness while rack parent was still alive")
-        final_termios_equal = termios.tcgetattr(master) == baseline
+        require(parent_live_witness is not None and parent_live_witness["termios_equal"], "no full termios restoration witness while rack parent was still live")
+        final_termios = termios.tcgetattr(master)
+        final_termios_equal = final_termios == baseline
         require(final_termios_equal, "full termios state differed after rack exit")
         require(not trace, f"idle raw-interrupt scenario emitted stdout bytes: {bytes(trace[:128])!r}")
-        print(f"partial/raw-byte recovery: host/rack/editor/trace={host_pid}/{process.pid}/{workers['editor']}/{workers['trace']}; session/group/foreground={host_sid}/{host_pgid}/{foreground}; getter and watch result observed; unsubmitted set partial; independent slave prefill={len(fill)} sha256={hashlib.sha256(fill).hexdigest()}; product descriptor remained blocking={original_product_flags_blocking}; sent x then raw03 (receipt not asserted); master held unread; actual rack wait status={process.returncode} at {elapsed_ms:.1f}ms; editor+trace PID absence after reap={not workers_remaining}; full termios baseline={baseline!r}; rack-parent-live full termios equality={parent_live_witness[0]}; final full termios={termios.tcgetattr(master)!r}; final equality={final_termios_equal}; no watchdog/parent signal", flush=True)
+        require(elapsed_ms <= 4_000, f"raw-byte recovery exceeded its actual four-second bound: {elapsed_ms:.1f}ms")
+        print(f"partial/raw-byte recovery: host/rack/editor/trace={host_pid}/{process.pid}/{workers['editor']}/{workers['trace']}; session/group/foreground={host_sid}/{host_pgid}/{foreground}; getter and watch result observed; unsubmitted set partial; independent slave prefill={len(fill)} sha256={hashlib.sha256(fill).hexdigest()}; product descriptor remained blocking={original_product_flags_blocking}; sent x then raw03 (receipt not asserted); master held unread; actual rack wait status={process.returncode} at {elapsed_ms:.1f}ms; editor+trace PID absence after reap={not workers_remaining}; full termios baseline={baseline!r}; rack-live states={parent_live_witness['rack_state_before']}/{parent_live_witness['rack_state_after']}; full parent-live termios={parent_live_witness['termios_during']!r}; final full termios={final_termios!r}; final equality={final_termios_equal}; no watchdog/parent signal", flush=True)
     finally:
         if process.poll() is None:
             try:
@@ -501,7 +529,7 @@ def run_foreground_partial_raw_interrupt() -> None:
 def run_positive_foreground_save() -> None:
     with tempfile.TemporaryDirectory(prefix="oxurack-shutdown-positive-") as directory:
         saved_patch = pathlib.Path(directory) / "session.ron"
-        run = canonical.PtyRun()
+        run = canonical.PtyRun(OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE="300")
         try:
             run.wait_prompt()
             for command, expected in (
@@ -513,6 +541,18 @@ def run_positive_foreground_save() -> None:
                 run.send(command)
                 run.wait_for(expected)
                 run.wait_prompt()
+            partial_start = len(run.terminal)
+            run.send(b"sta")
+            canonical.wait_visible_suffix(run, b"sta", start=partial_start)
+            run.wait_for(b"change=Core(ParameterChanged", start=partial_start)
+            canonical.wait_visible_suffix(run, b"sta", start=partial_start)
+            partial_visible = canonical.ANSI.sub(b"", bytes(run.terminal[partial_start:]))
+            require(partial_visible.endswith(b"sta"), "watch redraw did not preserve the incomplete status line")
+            status_start = len(run.terminal)
+            run.send(b"tus\r")
+            run.wait_for(b"patch=", start=status_start)
+            run.wait_for(b"inversion_probability=0.5", start=status_start)
+            run.wait_prompt()
             samples: list[int] = []
             for _ in range(2):
                 run.send(b"status\r")
@@ -523,10 +563,6 @@ def run_positive_foreground_save() -> None:
                 samples.append(int(match.group(1)))
                 run.wait_prompt()
             require(samples[1] > samples[0], f"sample witnesses did not increase: {samples}")
-            run.send(b"sta")
-            run.send(b"tus\r")
-            run.wait_for(b"patch=")
-            run.wait_prompt()
             run.send(b'note add ("foundation witness", Some("Duncan"))\r')
             run.wait_for(b"note added")
             run.wait_prompt()
@@ -540,8 +576,10 @@ def run_positive_foreground_save() -> None:
             canonical.assert_midi_only(trace, nonempty=True)
             replay = canonical.launch_pipe(b"get clock_main bpm\nget tm_main inversion_probability\nnote list\nstatus\n", patch=saved_patch)
             require(replay.returncode == 0, f"fresh saved-patch process exited {replay.returncode}: {replay.stderr[-1600:]!r}")
-            require(b"clock_main.bpm=1000" in replay.stderr and b"foundation witness" in replay.stderr and b"Duncan" in replay.stderr, "fresh process omitted saved clock/note data")
-            print(f"foreground play/watch/edit/save/fresh/quit: increasing sample witnesses={samples}; strict MIDI rows={trace.count(bytes([10]))}; fresh getters/note/status exit=0; save={saved_patch}", flush=True)
+            canonical.assert_midi_only(replay.stdout, nonempty=False)
+            require(b"clock_main.bpm=1000" in replay.stderr and b"inversion_probability=0.5" in replay.stderr and b"foundation witness" in replay.stderr and b"Duncan" in replay.stderr, "fresh process omitted saved clock/q/note data")
+            require(b"sample=0" in replay.stderr, f"fresh process did not restart from sample zero: {replay.stderr[-1800:]!r}")
+            print(f"foreground play/watch/partial-redraw/save/fresh/quit: watch redraw preserved partial 'sta'; fresh status q=0.5; increasing sample witnesses={samples}; strict MIDI rows={trace.count(bytes([10]))}; fresh getters/note/status exit=0 sample=0; save={saved_patch}", flush=True)
         finally:
             run.close()
 

@@ -1,5 +1,5 @@
 #[cfg(any(unix, test))]
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::error::Error;
 use std::fmt;
 use std::io::{self, Write};
@@ -24,7 +24,7 @@ use super::protocol::{
 };
 use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
-use super::supervisor::{ChildSupervisor, ParentEvent};
+use super::supervisor::{ChildSupervisor, ParentEvent, UiTurnBudget};
 use super::trace::TraceSink;
 use super::{playback, workbench};
 
@@ -240,6 +240,8 @@ where
     let mut trace_forced = false;
     let mut forced_recovery = false;
     let mut watch_pending = false;
+    let mut ordered_eof_pending = false;
+    let mut pending_requests = VecDeque::new();
     #[cfg(debug_assertions)]
     let mut sample_fixture_fired = false;
     #[cfg(debug_assertions)]
@@ -261,6 +263,7 @@ where
     }
 
     loop {
+        let mut ui_budget = UiTurnBudget::new();
         if let Err(error) = trace.service(Instant::now()) {
             failure.push("bounded trace service", error);
             stopping = true;
@@ -297,8 +300,18 @@ where
         let events = if child_already_exited {
             Vec::new()
         } else {
-            match supervisor.take_events(COMMANDS_PER_TURN) {
-                Ok(events) => events,
+            match supervisor.take_events_with_budget(
+                if pending_requests.is_empty() {
+                    COMMANDS_PER_TURN
+                } else {
+                    0
+                },
+                &mut ui_budget,
+            ) {
+                Ok(mut events) => {
+                    events.extend(pending_requests.drain(..));
+                    events
+                }
                 Err(error) => {
                     failure.push("editor IPC", boxed(error.to_string()));
                     stopping = true;
@@ -359,6 +372,7 @@ where
                     let _ = reason;
                     stopping = true;
                 }
+                ParentEvent::FrontendEof => ordered_eof_pending = true,
                 ParentEvent::Shutdown => stopping = true,
                 ParentEvent::Fatal(reason) => {
                     failure.push("editor frontend", boxed(reason));
@@ -366,6 +380,10 @@ where
                     stopping = true;
                 }
                 ParentEvent::Request { id, line } => {
+                    if ui_budget.exhausted() {
+                        pending_requests.push_back(ParentEvent::Request { id, line });
+                        continue;
+                    }
                     requests += 1;
                     fail_expired_service(
                         &renderer_liveness,
@@ -483,6 +501,8 @@ where
                             &mut failure,
                             &mut stopping,
                             &mut child_reported_fatal,
+                            &mut ui_budget,
+                            &mut ordered_eof_pending,
                         );
                         fail_expired_service(
                             &renderer_liveness,
@@ -493,6 +513,10 @@ where
                     }
                 }
                 ParentEvent::InputRejected { id, reason } => {
+                    if ui_budget.exhausted() {
+                        pending_requests.push_back(ParentEvent::InputRejected { id, reason });
+                        continue;
+                    }
                     requests += 1;
                     fail_expired_service(
                         &renderer_liveness,
@@ -537,6 +561,8 @@ where
                             &mut failure,
                             &mut stopping,
                             &mut child_reported_fatal,
+                            &mut ui_budget,
+                            &mut ordered_eof_pending,
                         );
                         fail_expired_service(
                             &renderer_liveness,
@@ -549,11 +575,20 @@ where
             }
         }
 
+        if ordered_eof_pending && pending_requests.is_empty() {
+            stopping = true;
+        }
+
         fail_expired_service(&renderer_liveness, &published, &mut failure, &mut stopping);
         if !stopping && cancellation.load(Ordering::SeqCst) {
             stopping = true;
         }
-        if !stopping && rack.is_running() && Instant::now() >= deadline {
+        if !stopping
+            && pending_requests.is_empty()
+            && !ui_budget.exhausted()
+            && rack.is_running()
+            && Instant::now() >= deadline
+        {
             if let Err(error) = tick_once(rack, &mut session, trace) {
                 failure.push("sample turn", error);
                 stopping = true;
@@ -593,7 +628,7 @@ where
                 }
             }
         }
-        if !stopping && !watch_pending {
+        if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() && !watch_pending {
             match take_watch_page(rack, &mut view) {
                 Ok(Some(page)) => {
                     let message = DataMessage::WatchPage {
@@ -814,8 +849,10 @@ fn service_control_events(
     failure: &mut LiveFailure,
     stopping: &mut bool,
     child_reported_fatal: &mut bool,
+    ui_budget: &mut UiTurnBudget,
+    ordered_eof_pending: &mut bool,
 ) {
-    let events = match supervisor.take_events(0) {
+    let events = match supervisor.take_events_with_budget(0, ui_budget) {
         Ok(events) => events,
         Err(error) => {
             failure.push("editor IPC", boxed(error.to_string()));
@@ -867,6 +904,7 @@ fn service_control_events(
                 *stopping = true;
             }
             ParentEvent::Cancel(_) | ParentEvent::Shutdown => *stopping = true,
+            ParentEvent::FrontendEof => *ordered_eof_pending = true,
             ParentEvent::Fatal(reason) => {
                 failure.push("editor frontend", boxed(reason));
                 *child_reported_fatal = true;
@@ -2607,6 +2645,131 @@ mod tests {
         );
         assert!(!liveness.expired(start + Duration::from_millis(3498)));
         assert!(liveness.expired(start + Duration::from_millis(3499)));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn ordered_eof_waits_for_three_request_fetched_tail_across_prepasses() {
+        use super::super::protocol::{
+            ControlMessage, MAX_CONTROL_FRAME, MAX_DATA_FRAME, encode_frame,
+        };
+
+        let (mut supervisor, mut peer_data, mut peer_control, child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        for n in 1..=3 {
+            let frame = encode_frame(
+                &DataMessage::Request {
+                    id: FrontendRequestId(n),
+                    line: "status".to_owned(),
+                },
+                MAX_DATA_FRAME,
+            )
+            .unwrap();
+            peer_data.write_all(&frame).unwrap();
+        }
+        let mut fetched = supervisor.take_events(3).unwrap();
+        assert_eq!(fetched.len(), 3);
+        let first = fetched.remove(0);
+        assert!(matches!(
+            first,
+            ParentEvent::Request {
+                id: FrontendRequestId(1),
+                ..
+            }
+        ));
+
+        let mut credits = OutcomeCredits::default();
+        let mut published = BTreeMap::new();
+        let mut watch = false;
+        let mut renderer = RendererLiveness::new(Instant::now());
+        let mut failure = LiveFailure::default();
+        let mut stopping = false;
+        let mut fatal = false;
+        let mut budget = super::super::supervisor::UiTurnBudget::new();
+        let mut eof_pending = false;
+
+        let complete = |id,
+                        supervisor: &mut super::super::supervisor::ChildSupervisor,
+                        credits: &mut OutcomeCredits| {
+            credits.admit_expected(FrontendRequestId(id)).unwrap();
+            let outcome = DataMessage::Protected {
+                id: FrontendRequestId(id),
+                status: ReplyStatus::Ok,
+                disposition: ExecutionDisposition::Completed,
+                text: format!("request {id} completed"),
+            };
+            credits.retain(outcome.clone()).unwrap();
+            supervisor.send_data(&outcome).unwrap();
+        };
+        complete(1, &mut supervisor, &mut credits);
+        let eof = encode_frame(
+            &ControlMessage::Cancel {
+                reason: "frontend_eof".to_owned(),
+            },
+            MAX_CONTROL_FRAME,
+        )
+        .unwrap();
+        peer_control.write_all(&eof).unwrap();
+        service_control_events(
+            &mut supervisor,
+            &mut credits,
+            &mut published,
+            &mut watch,
+            &mut renderer,
+            &mut failure,
+            &mut stopping,
+            &mut fatal,
+            &mut budget,
+            &mut eof_pending,
+        );
+        assert!(
+            !eof_pending,
+            "the first control-only prepass must defer newly seen EOF"
+        );
+        assert!(!stopping, "the first control-only prepass must not stop");
+
+        assert!(matches!(
+            fetched.remove(0),
+            ParentEvent::Request {
+                id: FrontendRequestId(2),
+                ..
+            }
+        ));
+        complete(2, &mut supervisor, &mut credits);
+        service_control_events(
+            &mut supervisor,
+            &mut credits,
+            &mut published,
+            &mut watch,
+            &mut renderer,
+            &mut failure,
+            &mut stopping,
+            &mut fatal,
+            &mut budget,
+            &mut eof_pending,
+        );
+        assert_eq!(fetched.len(), 1);
+        assert!(eof_pending, "the second prepass should surface ordered EOF");
+        assert!(
+            !stopping,
+            "ordered EOF stopped before fetched request 3: {failure}"
+        );
+
+        assert!(matches!(
+            fetched.remove(0),
+            ParentEvent::Request {
+                id: FrontendRequestId(3),
+                ..
+            }
+        ));
+        complete(3, &mut supervisor, &mut credits);
+        assert!(fetched.is_empty());
+        stopping = eof_pending && fetched.is_empty();
+        assert!(
+            stopping,
+            "EOF should stop only after the fetched batch is discharged"
+        );
+        drop(child_stdin);
     }
 
     fn patch_path(name: &str) -> PathBuf {

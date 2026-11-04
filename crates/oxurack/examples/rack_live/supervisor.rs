@@ -27,6 +27,32 @@ const CONTROL_OUTBOX_LIMIT: usize = 64;
 const READ_BYTES_PER_TURN: usize = 64 * 1024;
 const CONTROL_FRAMES_PER_TURN: usize = 64;
 
+#[derive(Debug)]
+pub(super) struct UiTurnBudget {
+    data_left: usize,
+    control_read_left: usize,
+    control_write_left: usize,
+    control_frames_left: usize,
+}
+
+impl UiTurnBudget {
+    pub(super) fn new() -> Self {
+        Self {
+            data_left: READ_BYTES_PER_TURN,
+            control_read_left: READ_BYTES_PER_TURN,
+            control_write_left: READ_BYTES_PER_TURN,
+            control_frames_left: CONTROL_FRAMES_PER_TURN,
+        }
+    }
+
+    pub(super) fn exhausted(&self) -> bool {
+        self.data_left == 0
+            || self.control_read_left == 0
+            || self.control_write_left == 0
+            || self.control_frames_left == 0
+    }
+}
+
 static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug)]
@@ -355,6 +381,7 @@ pub(super) enum ParentEvent {
     PaintAck(FrontendRequestId),
     RenderProgress(u64),
     WatchAck,
+    FrontendEof,
     Cancel(String),
     Shutdown,
     Fatal(String),
@@ -726,12 +753,23 @@ impl ChildSupervisor {
     }
 
     pub(super) fn pump_control(&mut self) -> Result<(), SupervisorFailure> {
-        self.control
-            .pump_write(READ_BYTES_PER_TURN)
+        self.pump_control_with_budget(&mut UiTurnBudget::new())
+    }
+
+    fn pump_control_with_budget(
+        &mut self,
+        budget: &mut UiTurnBudget,
+    ) -> Result<(), SupervisorFailure> {
+        let written = self
+            .control
+            .pump_write(budget.control_write_left)
             .map_err(|error| failure("control write", error))?;
-        self.control
-            .pump_read(READ_BYTES_PER_TURN)
+        budget.control_write_left -= written;
+        let (read, _) = self
+            .control
+            .pump_read(budget.control_read_left)
             .map_err(|error| failure("control read", error))?;
+        budget.control_read_left -= read;
         Ok(())
     }
 
@@ -762,22 +800,37 @@ impl ChildSupervisor {
         self.published_ids.drain(..).collect()
     }
 
+    #[cfg(test)]
     pub(super) fn take_events(
         &mut self,
         max_requests: usize,
     ) -> Result<Vec<ParentEvent>, SupervisorFailure> {
-        self.pump_control()?;
-        let mut data_budget = READ_BYTES_PER_TURN;
-        self.pump_data_with_budget(&mut data_budget)?;
+        self.take_events_with_budget(max_requests, &mut UiTurnBudget::new())
+    }
+
+    pub(super) fn take_events_with_budget(
+        &mut self,
+        max_requests: usize,
+        budget: &mut UiTurnBudget,
+    ) -> Result<Vec<ParentEvent>, SupervisorFailure> {
+        if budget.exhausted() {
+            return Ok(Vec::new());
+        }
+        self.pump_control_with_budget(budget)?;
+        self.pump_data_with_budget(&mut budget.data_left)?;
         let mut control_events = Vec::new();
-        for _ in 0..CONTROL_FRAMES_PER_TURN {
+        while budget.control_frames_left > 0 {
             let Some(message) = self.control.pop() else {
                 break;
             };
+            budget.control_frames_left -= 1;
             control_events.push(match message {
                 ControlMessage::PaintAck { id } => ParentEvent::PaintAck(id),
                 ControlMessage::RenderProgress { epoch } => ParentEvent::RenderProgress(epoch),
                 ControlMessage::WatchAck => ParentEvent::WatchAck,
+                ControlMessage::Cancel { reason } if reason == "frontend_eof" => {
+                    ParentEvent::FrontendEof
+                }
                 ControlMessage::Cancel { reason } => ParentEvent::Cancel(reason),
                 ControlMessage::StopAdmission => {
                     return Err(SupervisorFailure {
@@ -795,9 +848,14 @@ impl ChildSupervisor {
                 }
             });
         }
-        self.pump_data_with_budget(&mut data_budget)?;
+        if !budget.exhausted() {
+            self.pump_data_with_budget(&mut budget.data_left)?;
+        }
         let mut events = Vec::new();
         for _ in 0..max_requests {
+            if budget.exhausted() {
+                break;
+            }
             let Some(message) = self.data.pop() else {
                 break;
             };
@@ -833,7 +891,7 @@ impl ChildSupervisor {
         let mut trailing = Vec::new();
         for event in control_events {
             match &event {
-                ParentEvent::Cancel(reason) if reason == "frontend_eof" => {
+                ParentEvent::FrontendEof => {
                     self.eof_control_seen = true;
                     if self.eof_data_drained && self.data.pending() == 0 {
                         trailing.push(event);
@@ -1465,9 +1523,12 @@ mod tests {
         .unwrap();
         peer_data.write_all(&incoming).unwrap();
 
-        let mut budget = 1;
-        supervisor.pump_data_with_budget(&mut budget).unwrap();
-        assert_eq!(budget, 0);
+        let mut budget = UiTurnBudget::new();
+        budget.data_left = 1;
+        supervisor
+            .pump_data_with_budget(&mut budget.data_left)
+            .unwrap();
+        assert_eq!(budget.data_left, 0);
         assert!(supervisor.take_published_ids().is_empty());
         assert_eq!(
             supervisor.data.pending(),
@@ -1477,8 +1538,10 @@ mod tests {
         let mut outbound = [0u8; 8];
         assert_eq!(peer_data.read(&mut outbound).unwrap(), 1);
 
-        supervisor.pump_data_with_budget(&mut budget).unwrap();
-        assert_eq!(budget, 0);
+        supervisor
+            .pump_data_with_budget(&mut budget.data_left)
+            .unwrap();
+        assert_eq!(budget.data_left, 0);
         assert_eq!(
             supervisor.data.pending(),
             0,
@@ -1489,9 +1552,11 @@ mod tests {
             io::ErrorKind::WouldBlock
         );
 
-        budget = READ_BYTES_PER_TURN;
-        supervisor.pump_data_with_budget(&mut budget).unwrap();
-        assert!(budget < READ_BYTES_PER_TURN);
+        budget.data_left = READ_BYTES_PER_TURN;
+        supervisor
+            .pump_data_with_budget(&mut budget.data_left)
+            .unwrap();
+        assert!(budget.data_left < READ_BYTES_PER_TURN);
         assert_eq!(supervisor.take_published_ids(), vec![id]);
         assert!(
             matches!(supervisor.data.pop(), Some(DataMessage::Request { id: received, line }) if received == id && line == "status")
@@ -1505,5 +1570,169 @@ mod tests {
         }
         supervisor.force_reap().unwrap();
         assert!(supervisor.child_exit.is_some());
+    }
+
+    #[test]
+    fn owner_turn_budget_caps_nine_prepasses_and_stops_when_exhausted() {
+        use super::super::protocol::{
+            ExecutionDisposition, MAX_DATA_FRAME, MAX_REPLY_TEXT, ReplyStatus,
+        };
+
+        let (mut supervisor, mut peer_data, _peer_control, child_stdin) =
+            ChildSupervisor::test_with_peer().unwrap();
+        peer_data.set_nonblocking(true).unwrap();
+        let mut data_input_bytes = 0usize;
+        for n in 1..=8 {
+            supervisor
+                .send_data(&DataMessage::Protected {
+                    id: FrontendRequestId(n),
+                    status: ReplyStatus::Ok,
+                    disposition: ExecutionDisposition::Completed,
+                    text: "x".repeat(MAX_REPLY_TEXT),
+                })
+                .unwrap();
+            let request = encode_frame(
+                &DataMessage::Request {
+                    id: FrontendRequestId(n),
+                    line: "status".to_owned(),
+                },
+                MAX_DATA_FRAME,
+            )
+            .unwrap();
+            data_input_bytes += request.len();
+            peer_data.write_all(&request).unwrap();
+        }
+        let mut budget = UiTurnBudget::new();
+        let mut prior = (
+            budget.data_left,
+            budget.control_read_left,
+            budget.control_write_left,
+            budget.control_frames_left,
+        );
+        let mut data_observed = 0usize;
+        let mut data_bytes = [0u8; 8192];
+        for call in 0..9 {
+            let _ = supervisor.take_events_with_budget(0, &mut budget).unwrap();
+            loop {
+                match peer_data.read(&mut data_bytes) {
+                    Ok(0) => break,
+                    Ok(count) => data_observed += count,
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                    Err(error) => panic!("data peer read failed: {error}"),
+                }
+            }
+            let current = (
+                budget.data_left,
+                budget.control_read_left,
+                budget.control_write_left,
+                budget.control_frames_left,
+            );
+            assert!(
+                current.0 <= prior.0
+                    && current.1 <= prior.1
+                    && current.2 <= prior.2
+                    && current.3 <= prior.3,
+                "budget increased across owner prepass {}: prior={prior:?}, current={current:?}",
+                call + 1
+            );
+            assert!(data_observed <= READ_BYTES_PER_TURN);
+            prior = current;
+        }
+        assert!(budget.exhausted());
+        assert_eq!(
+            budget.data_left, 0,
+            "writes consume the shared read/write allowance"
+        );
+        assert_eq!(
+            data_observed + data_input_bytes,
+            READ_BYTES_PER_TURN,
+            "the shared turn cap counts actual outgoing and incoming UI bytes"
+        );
+        assert_eq!(
+            supervisor
+                .take_events_with_budget(0, &mut budget)
+                .unwrap()
+                .len(),
+            0,
+            "an exhausted prepass must not make progress"
+        );
+        assert_eq!(
+            supervisor.data.pending(),
+            8,
+            "decoded request frames remain retained until the next owner turn"
+        );
+        drop(child_stdin);
+    }
+
+    #[test]
+    fn owner_turn_budget_caps_control_bytes_and_frames() {
+        use super::super::protocol::{ControlMessage, MAX_CONTROL_FRAME, MAX_REASON};
+
+        let (mut supervisor, _peer_data, mut peer_control, child_stdin) =
+            ChildSupervisor::test_with_peer().unwrap();
+        peer_control.set_nonblocking(true).unwrap();
+        for _ in 0..63 {
+            supervisor
+                .send_control(ControlMessage::Cancel {
+                    reason: "c".repeat(MAX_REASON),
+                })
+                .unwrap();
+        }
+        for epoch in 1..=64 {
+            peer_control
+                .write_all(
+                    &encode_frame(&ControlMessage::RenderProgress { epoch }, MAX_CONTROL_FRAME)
+                        .unwrap(),
+                )
+                .unwrap();
+        }
+
+        let mut budget = UiTurnBudget::new();
+        budget.control_write_left = 1;
+        let events = supervisor.take_events_with_budget(0, &mut budget).unwrap();
+        assert_eq!(
+            events.len(),
+            64,
+            "the turn should account for the bounded 64-frame control batch"
+        );
+        assert_eq!(budget.control_frames_left, 0);
+        assert_eq!(budget.control_write_left, 0);
+        let mut outbound = 0usize;
+        let mut bytes = [0u8; 8192];
+        loop {
+            match peer_control.read(&mut bytes) {
+                Ok(0) => break,
+                Ok(count) => outbound += count,
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("control peer read failed: {error}"),
+            }
+        }
+        assert_eq!(
+            outbound, 1,
+            "the control write must consume its actual byte allowance"
+        );
+        let remaining = (
+            budget.data_left,
+            budget.control_read_left,
+            budget.control_write_left,
+            budget.control_frames_left,
+        );
+        assert!(
+            supervisor
+                .take_events_with_budget(0, &mut budget)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            remaining,
+            (
+                budget.data_left,
+                budget.control_read_left,
+                budget.control_write_left,
+                budget.control_frames_left,
+            ),
+            "a subsequent call with an exhausted turn budget must make no progress"
+        );
+        drop(child_stdin);
     }
 }
