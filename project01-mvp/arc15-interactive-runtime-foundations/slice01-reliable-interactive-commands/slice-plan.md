@@ -1,6 +1,6 @@
 # Reliable interactive commands
 
-Status: open v1.0,2026-11-03. Current initial assignment cc-prompt.md, issued by this open-set commit for fresh CC implementation. Ten IC rows open;0/5 corrections. SourceX clean5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c, branch codex/arc15-interactive-runtime-foundations. Output is a usable reviewable production candidate in the existing rack-live example, not a PoC merge/main integration/release.
+Status: open v1.1,2026-11-03 local. Current correction01: cc-prompt-iteration01.md from incomplete local checkpoint189edb9ba54b7c694b1f4036a93c0cd8b3e80ee2 on codex/arc15-interactive-runtime-foundations. All10IC rows open;0/5 corrections executed at issue,1/5 when this correction begins. No completed return or acceptance is invented. Original cc-prompt.md remains immutable.
 
 ## Authority, scope and ownership
 
@@ -9,6 +9,50 @@ Actual Duncan approved supervised editor-process OptionA and renewed entireArc15
 X=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations. W=/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning. Main5b/S9b/Iresearch7f protectedclean; originaluntrackedaudit read-only/untouched. CDCownsW/index untilissue, then CCsoleXwriter/index plus Wwrites ONLY this slice executionnotes/ledger/closing-report/artifacts; CDCholdsXstable/read-only and no Wwriter until explicitcleanhandback. Unknown dirty/staged paths stop/reconcile, no blanketstaging. Canonical activeverdict cdc-verification.md; retrospective separate atclose.
 
 Deliver existingcommands over supervisedTTYReedline or headlesspipedfrontend, protectedtypedoutcomes, boundedadmission and ownedwatch/snapshots, with safeordinaryquit/EOF/CtrlC/owner-error cleanup immediately. Keep rack/App/Session/nativeMIDIsender in parentowner; userinterface is childstderr, stdoutMIDIonly. Fullcompletioninventory/edit/historyUX remainsArc07/06. Tracepressure policy belongs02; fullfaultmatrix03. Neither allows known unsafeordinaryshutdown or raw-worker detachment in01.
+
+## Current correction01 contract
+
+Recorded2026-11-03 local.
+
+This dated amendment is CDC's current implementation decision under Duncan's
+approved supervised-process OptionA and whole-Arc15 authority. It is not a new
+Operator reply, an elapsed-time approval or a backdated initial contract.
+The original sections/prompt below remain historical and binding except where
+explicitly superseded here and in [correction01](cc-prompt-iteration01.md).
+
+Unix pipe input is now owned by the headless frontend process, alongside its
+rendering; parent still solely owns rack/App/Session/native sender. This replaces
+only the earlier parent-poll-reader/headless-child-does-not-read placement.
+It avoids a parent reader lifetime and shares the same frontend credit model.
+Non-Unix retains the existing line frontend, without unmeasured TTY claims.
+
+The helper has one initialized/stopped32-credit book with checked IDs and
+submitted-ID set. Reserve before nonblocking enqueue, no ID/count change on Full,
+and release only on a valid returned parent credit after real paint/write ACK.
+Pipe parsing retains its one bounded line and512-byte chunk suffix on Full while
+continuing UI/control service. TTY keeps read_line painting; a wrapper around the
+actual Emacs EditMode refuses submission events at full capacity without changing
+the buffer or suppressing Ctrl-C. The Prompt shows "[ready]> " or
+"[busy; edit retained]> "; verified repaint_signal/request_repaint updates it
+in place when credit changes. This is current editor state, not a lossy result
+class or a new product protocol. Full grammar/edit/history remains Arc07/06.
+
+Persistent urgent cancel/stop/shutdown/fatal state is outside the protected UI
+queue. Return and join worker Result; no blocking UI send or discarded fatal.
+Protected FIFO32, watch1, snapshot1 and bounded notice are separate. Preserve
+ordered pipe watch by pausing page production rather than coalescing it.
+Snapshot limits count actual serialized bytes. Retention is not publication;
+only completed protected-frame write marks publication, no sentinel startup ID
+or renewed first deadline. No unbounded wait fallback, cleanup bypass, parent
+live stderr, inherited FD change or new debug hook. All original lifecycle,
+musical/persistence/line compatibility and mandatory gates remain required.
+
+The [preliminary CDC record](cdc-verification.md) is open and describes inspected
+scope, snapshots, doer attestations and unresolved failures. In particular the
+blocked-output parent-cancel case has not passed after the latest repairs.
+Direct parent SIGINT and raw Ctrl-C are separate; their combined blocked-paint
+interaction remains Slice03/D4. Correction01 is a finite source repair with
+routine assigned regression checks, not a new investigation.
 
 ## D1 binding protocol, identity and retention contract
 
@@ -83,3 +127,68 @@ Ready to issue this finite production increment. Source-grounded: exact5b handle
 | CLI-56 SHOULD; AP-03 AVOID; AP-50 MUST NOT | Retain current musical BrokenPipe failure/nonzero plus cleanup instead of generic filter's clean0; keep non-Send owner errors on owner and cross IPC only bounded owned codes/text. No async runtime or blocking-in-async workaround. |
 
 Initial issue2026-11-03: arc15-interactive-runtime-foundations/slice01-reliable-interactive-commands/cc-prompt.md SHA2567d901bad9e48a09c0ca77cd1d01f53a82f2a65cc142bf31f5251dd6fed563cdc; sourceX5b, all10ICopen/0of5. Assigned fresh context /root/cdc_slice02/arc15_slice01_cc atdispatch, selectedLuna/high fork_none; CDCreleasesX/W/index serially toCC for namedsource/notespaths. Sourceauthoringchecks had a broad source grep and an aggregate output clip; exact relevant declarations/bodies and omitted planparagraph were recovered in bounded reads before issue, no backdated perfect-intake claim.
+
+## CC execution intake and contract readback — 2026-11-03
+
+### Actual pre-edit intake
+
+Before the first dependent edit, this CC loaded the full current `cc-prompt.md` (SHA256 `7d901bad9e48a09c0ca77cd1d01f53a82f2a65cc142bf31f5251dd6fed563cdc`), all 85 lines of this `slice-plan.md`, and all 16 lines of `ledger.md`. X was revalidated at `codex/arc15-interactive-runtime-foundations`, exact HEAD `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c`, clean tracked/index state. W is on `planning`, with only the pre-existing protected untracked `project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/`; it remains untouched. Protected main is `5bca1aa`; protected S is clean on `codex/oxurack-module-behavior-installation`; protected I is clean on `codex/reedline-integration-poc`. No source/index mismatch or consequential recipe conflict was found.
+
+Loaded required planning authority in bounded ranges: `AGENTS.md` (complete; current supervised-editor continuation and historical context), `project-plan.md` lines 13–22 and 99–229 (current authorization, direction v3.76, delivery roadmap and working rules), `arc-plan.md` lines 11–76 and 114–144 (autonomous scope, approved Option A, D1/D2 contract, boundaries, ownership and composition), and X `CLAUDE.md` (all 60 lines). Historical D2 alternatives were read as historical; current Option A remains approved. The authorized role/settings are CDC `/root/cdc_slice02` gpt-6.1-sol/high and this CC gpt-6-luna/high, fork_none; actual backend identity beyond tool selection is unknown. No model/architecture reapproval was requested.
+
+Loaded collaboration-framework 3.0.1 `SKILL.md` in full (574 lines); engineering-methodology lines 81–154 and 326–550 (shared invariants, Two-Contributor and Autonomous Mode); project-management guides README (232 lines) and guide 07 lines 297–398 (required-reading/intake contract); PM guide 02 lines 89–116, 156–193 and 302–350 (record retention, slice documents/artifacts and prompt preservation); guide 03 lines 202–260 (iteration execution); guide 04 in full (slice close and bubble-up); work-verification ENTRYPOINT and guides 01, 03 and 05 in full; testing entrypoint and testing-discipline/validation-gates guides in full. Applied: retain every row and distinct receipt; proposed work stays distinct from CDC reproduction; keep source and planning ownership serial; do not soften acceptance or rewrite issued prompts.
+
+Loaded Rust-guidelines `SKILL.md` required overview/locations/selection/workflow/critical-rules/strength-indicator ranges, including thread, CLI and error workflows; anti-patterns AP-03 and AP-50; concurrency CA-01–CA-10; ownership OB-17; error-handling EH-01–EH-03; CLI guide map plus CLI-27, CLI-43 and CLI-46. Their relevant consequences are joined owned workers, brief lock scope, atomic cancel signaling, owner-local non-Send errors, explicit fallible cleanup, child-only UI stderr, and CLI stream/TTY discipline. CLI-56's generic clean-BrokenPipe advice is overridden here by the actual musical owner contract: trace failure remains a session error while cleanup proceeds.
+
+Loaded X source at the following actual extents before editing: `rack-live.rs` lines 1–308 (CLI, current startup/run/main and all CLI tests); `rack_live/input.rs` lines 1–205 (bounded reader, shutdown and tests); `rack_live/control.rs` lines 1–1335 (owner, session view, handler, typed rack operations, command/watch/sample/trace helpers), lines 1337–1624 (recording fixtures and parser/test support), and complete governing test functions at lines 1624–2200, 2289–2571, 2572–3123, and 3124–3659 (notes, load/snapshot, owner scheduling, bounded command turns, watch, continuation, MIDI cleanup, quit/EOF, reader failures). `commands.rs` lines 1–165 establish the opaque facade ID and 64-retained-slot queue contract. Read crate/workspace manifests and Makefile test/lint/docs bodies; README lines 204–461, 644–754, 769–797 and 896–960 cover the existing interactive, note, save/restart, playback and stream/user runbooks. Read playback `MidiSender`, `Session`, `send_performance`, `finish`, cleanup and selection code (lines 1–195 and 444–? only relevant pinned implementations); read the complete called `workbench::write_view` body (lines 7–52 plus its continuation through its helper definitions). Existing music/replay, 1000-sample continuation, fresh 2000-sample replay, 21-record watch assertions, note-loaded source/order, real sender cleanup and existing expected failures remain preservation constraints.
+
+Loaded accepted Arc07/07 `cdc-verification.md` completely (343 lines) as research provenance and limits, not production acceptance. Loaded released Reedline 0.52.1 package source at `/tmp/oxurack-reedline-research-20261102-df0rhu0q/reedline-0.52.1/`: `engine.rs` Drop/create, break signal, `read_line` and the complete 1071–1200 helper/event-order section, external-printer/poll/idle builders and message-drain helper; complete `external_printer.rs`; painter 60–165 and 228–244; completion base `Completer`/result/suggestion declarations, `FileBackedHistory::new`, and default keybinding constructors. Read cached nix 0.30.1 termios types/`SetArg`/`tcgetattr`/`tcsetattr`, `PollFd` safe `AsFd` construction and `poll`, plus crossterm 0.29 Unix cursor query body. Reedline SHA256 is `cc0282eb061a7d039435f10075f22988e0dd7468901ee247a803021786afc662`; its Rust 1.95 minimum is satisfied by the pinned host toolchain (rustc 1.99.1 from the current plan). This source confirms child `TERM=dumb` is needed because the default cursor query writes `ESC[6n` to stdout; do not hide it with descriptor redirection.
+
+### Conditional decisions before implementation
+
+This host is Unix/macOS, so the approved Unix socket, nix termios/poll and actual PTY path applies. Non-Unix keeps the existing piped frontend and will not gain an unmeasured TTY-support claim. The two permitted owner-only debug fixtures are recorded prospectively here before any edit or run: `OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE=300` calls the actual set handler on the same rack owner and is absent by default and in release; `OXURACK_RACK_LIVE_TEST_POST_REAP_MS=150` is only a post-reap observation linger, measured separately from join time, absent by default and in release. Both must be exercised only through the assigned regression harness; no other helper fixture or new investigation is authorized.
+
+### Contract readback
+
+The existing rack/App/Session/native sender stay on one parent owner turn. A hidden Clap-derived mode launches the exact same binary before rack or MIDI setup; its child owns Reedline or piped UI only. Strict stdout remains sample-indexed MIDI rows, while child-rendered replies use stderr. Private request IDs must not be confused with opaque facade IDs. Before any command executes, the parent reserves one of exactly 32 retained outcome tickets; it processes at most eight admitted commands and then one due sample. Cancellation is checked before every next command/sample, finishes an already-entered atomic command truthfully, and marks only the never-started tail cancelled. Replies and typed errors remain protected from coalescing and stay retained until a valid parent-received ACK. For TTY the ACK follows a prior successful Reedline paint/repaint iteration; a paint error or final break cannot release credit. Headless ACK follows write+flush. Unknown delivery is failure. A watched observation page may coalesce only with explicit omitted-sequence range/recovery; canonical journal order and old piped ordering remain intact.
+
+Owned nonblocking IPC must preserve partial frames/results under backpressure; cancellation/ACK bypasses the command mailbox. No inherited descriptor flags or global stdio redirect may change. Parent captures stdin termios before child launch, waits/reaps the actual child, restores and compares full termios, joins workers, then removes only owned socket paths. Ordinary quit, TTY EOF/Ctrl-C, pipe EOF, and owner errors stop admission and cancel before reporting, retain primary plus cleanup failures, finish/reset/drain the actual Session (including pending-note cleanup), and return success only for graceful child reap and verified restoration. Forced kill/reap is failed-editor, nonzero recovery; it cannot be relabeled graceful. Legacy synchronous MIDI/trace/filesystem calls keep their real blocking limits. The likely false-success trap is treating IPC enqueue/dequeue or a child-side queue/audit as display delivery; only the specified paint/write barrier releases credit.
+
+The 10 slice rows remain open pending this CC's implementation evidence and independent CDC disposition. All exact mandatory core/graph/facade default/no-default builds, rack-live and Turing example builds, Make lint/test, strict workspace Clippy/docs, diff check and finite real-PTY regression remain required after the final source edit; no syntax or static pass substitutes for runtime checks.
+
+## Correction01 author readiness and assignment history —2026-11-03 local
+
+The initial implementation did not supply a completed return. CC made the
+explicit local WIP checkpoint189edb9 after two stable CDC source holds, then
+paused; the declared generated Python cache remains unstaged. The first hold
+tracked diff ea4f873b and second85d7e7b1 were independently identified; exact
+hashes and bounded read extents are in cdc-verification.md. No CDC product repair
+occurred. Initial compile/runtime/oracle/intake failures and corrective messages
+remain execution history, not a budget reset or an invented final return.
+
+CDC refreshed the full524-line authoring guide and template, relevant CA-01–10,
+OB-17/EH-01, pinned EditMode/Emacs/events/Prompt/repaint API bodies and the actual
+input/worker/controller/reap source. The recipe in correction01 supplies the
+nonblocking reserve/enqueue/ACK sequence, parser pause, actual EditMode gate and
+Prompt/repaint construction (including non-re-exported return-type handling),
+typed pending classes and worker Result/urgent-state flow. Sketches are not
+claimed compiled code. Real helper controlled-peer capacity checks complement
+actual controller/recording tests; they do not pretend a fake peer executed rack
+commands. No new dependency or production test interface is required.
+
+Readiness: source-grounded at189edb9; current D1/D2 choices explicit within
+approvedA; CA-04/08/09/10 short owned state, CA-01 joined results and CA-07 bounded
+directional data applied; OB-17 explicit fallible restoration/backstop and EH-01
+common cleanup retained. Test oracles force retain/publication,32/33 credit and
+renderer/input deadlocks to disagree. All ten criteria and exact final gates
+remain; no prior doer run becomes independent proof. Shared document reads are
+bounded and source dependencies named; context recovery remains allowed with
+actual reload. A broad status cat clipped during authoring; omitted164–464 was
+recovered contiguously before mutation. This recurrence is disclosed for the
+closing retrospective, not erased or backdated.
+
+Current issue: cc-prompt-iteration01.md, SHA256 a78146ef422ae966af8791ff6c8afdf9121fe67536152dd89526345dd12398b0. Exact planning issue commit supplied at dispatch.
+Same selected CC context resumes after required current intake/readback.
+Executed correction count remains0/5 until it begins, then1/5. CDC owns W/index
+through issue; CC then solely owns X and named Slice01 execution records until
+clean stable final handback. All10IC/all7arc rows stay open.

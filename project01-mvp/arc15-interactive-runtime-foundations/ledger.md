@@ -1,6 +1,6 @@
 # Arc15 — composition ledger
 
-Opened2026-11-02local/Nov3UTC. Planning only; all seven rows are open. Evidence is empty until actual independent verification. Accepted Arc07/07 research is an input, not proof of production delivery. IDs identify the five approved recommendations plus composition/accounting; no criterion is satisfied by a plan or child pointers alone.
+Opened2026-11-02local/Nov3UTC as planning-only. Whole-arc execution is now authorized under approved OptionA. Current incomplete Slice01 source189edb9 receives correction01; all seven arc rows remain open, with no child acceptance or composition proof. Research7f0ab22 remains an input at its original source/date. See the current arc plan and Slice01 preliminary verification;1/5 when correction01 executes.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

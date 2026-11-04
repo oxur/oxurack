@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.4,2026-11-03;01 initial packet issued, all10IC/all7arc rows open |
+| status | active — v1.5,2026-11-03;01 correction01 from incomplete WIP189edb9, all10IC/all7arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -16,7 +16,7 @@ Compact preflight: R=/Users/oubiwann/lab/oxur/oxurack, protected main5bca1aa2d76
 
 Same approved settings: CDC /root/cdc_slice02 gpt-6.1-sol/high; fresh CC gpt-6-luna/high with fork_none, no fallback, actual backend beyond settings unknown. CDC authors contracts/prompts and independently reviews CC; cdc-verification.md holds each active slice verdict, separate retrospective. Fresh approved Sol/high context or Duncan must gate CDC's arc assembly, with assignment/attribution recorded before review. No self-certification. No new model/budget question for unchanged selected roles.
 
-Current action: complete full applicable author intake, resolve D1/D2 against actual source/API and failure paths before01 packet; resolve D3/D4 before code consuming them. Source limitations cannot be hidden by cancellation flags or relaxed guarantees; actual required Operator decision pauses affected work with evidence/options. All seven arc rows remain open; no slice issued/CC dispatched by this preflight itself. Each later assignment includes complete intake manifest, concrete source recipe, discriminating tests, exact preservation/native/feature/lint/strictdocs/build gates and truthful restricted/authorized-host retries. Preserve all prior prompt/evidence bytes and original acceptance source/date.
+At initial execution preflight: complete full applicable author intake, resolve D1/D2 against actual source/API and failure paths before01 packet; resolve D3/D4 before code consuming them. Source limitations cannot be hidden by cancellation flags or relaxed guarantees; actual required Operator decision pauses affected work with evidence/options. All seven arc rows remain open; no slice issued/CC dispatched by this preflight itself. Each later assignment includes complete intake manifest, concrete source recipe, discriminating tests, exact preservation/native/feature/lint/strictdocs/build gates and truthful restricted/authorized-host retries. Preserve all prior prompt/evidence bytes and original acceptance source/date.
 
 ## D2 Option A approved —2026-11-03
 
@@ -24,7 +24,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: D1/D2 concrete01 contract is now recorded in [Slice01 plan](slice01-reliable-interactive-commands/slice-plan.md); complete open-set issue/freshCC dispatch, then independent review. Ordinaryquit/EOF/CtrlC/owner-error cleanup remains01, D3tracepressure02/D4expandedfault03. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
+Current action: execute [Slice01 correction01](slice01-reliable-interactive-commands/cc-prompt-iteration01.md) from incomplete WIP189edb9 under the [dated current D1/D2 contract](slice01-reliable-interactive-commands/slice-plan.md#current-correction01-contract), then independently review the clean final candidate. All10IC/all7arc rows remain open;1/5 on execution. Ordinaryquit/EOF/CtrlC/owner-error cleanup remains01, D3tracepressure02/D4expandedfault03. D3/D4 resolved before consumingcode in02/03. Routineimplementation/native/feature/lint/strictdocs/build/PTY regressions authorized; no new investigation/libraryselection or implementationtimerreset. Local scoped commits only; no mainmutation/merge/push/PR/release/endpoint/Arc07implementation. All7arcrowsopen; no promptissued by this approval record itself.
 
 ## Authority and reason for this arc
 
@@ -117,6 +117,32 @@ The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves curr
 
 ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
 
+## Current D1/D2 correction01 —2026-11-03
+
+Source189edb9 is an incomplete local checkpoint, not a completed CC return.
+CDC's bounded source holds and [open preliminary review](slice01-reliable-interactive-commands/cdc-verification.md)
+identified concrete conformance defects and a recipe deviation. The current
+[correction](slice01-reliable-interactive-commands/cc-prompt-iteration01.md) preserves
+all ten criteria, native gates and the five-correction cap;1/5 when executed.
+
+CDC explicitly selects helper-owned Unix pipe input/rendering under already
+approved Option A. Parent remains sole rack/App/Session/native sender. This
+post-implementation design refinement supersedes only the initial parent
+poll-reader/headless-does-not-read placement; it is not an Operator answer or
+backdated original conformance. Non-Unix retains the existing line frontend.
+
+One shared child32-credit book reserves IDs before nonblocking input enqueue;
+pipe parsing pauses with its bounded line/chunk intact while rendering/control
+continue. A source-verified Reedline EditMode gate and repainting ready/busy
+Prompt preserve the current edit at full capacity and keep Ctrl-C available.
+Typed protected, watch, snapshot and notice budgets remain separate; persistent
+urgent state and joined worker results cannot wait behind a full UI queue.
+Actual publication precedes ACK credit; startup has no ticket/deadline.
+Bounded reap, common MIDI cleanup, explicit full terminal verification and all
+existing failure semantics remain binding. No new public runtime/ontology,
+dependency, debug fixture, investigation or guarantee relaxation is selected.
+Blocked-output recovery remains open until actual repaired evidence supports it.
+
 ## Ownership transfer and return to Arc07
 
 Was: Arc07/06 owned all terminal stream/redraw/shutdown integration after a feasibility probe. Now, on Duncan's foundation priority, **Arc15 owns production editor/rack/output ownership, protected result delivery/admission, trace policy and coordinated failure lifecycle**. Existing directive14/16, issued prompts and accepted07 research remain verbatim historical authority/evidence; this explicit amendment changes current ownership rather than retroactively changing them.
@@ -142,3 +168,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.3 —2026-11-03: actualDuncan approves supervisededitorprocess OptionA and renewswholeArc15 Autonomousexecution. PriorD2architecturehold historical; CDCconcretesD1/D2before01issue, selectedroles/settings unchanged. All3deliveries/7arcrows/freshcomposition/retrospectives remainrequired; no guarantee weakening or nextArc07/main/push/endpointscope.
 
 - v1.4 —2026-11-03: D1/D2 concreted in01 plan/ledger/prompt, all10ICopen/0of5, freshLuna/high CC assignedserialX/Wnotesownership afterissue. PinnedpaintACKbarrier,32retainedslots/bytebounds,ownedprocess/terminalguard/cancel andordinarycleanup recipe; realPTY/core/native/feature/doc gates, no source changes byCDC.02D3/03D4retained.
+
+- v1.5 —2026-11-03: incomplete WIP189edb9 and bounded CDC source findings lead to correction01, not acceptance. Explicit CDC pipe-placement refinement/nonblocking credit and repaint recipe; original prompt, failed attempts and all10IC/all7arc rows retained. Same roles, serial ownership,1/5 on execution. D3/D4/remaining deliveries and endpoint unchanged.

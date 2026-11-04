@@ -1,6 +1,6 @@
 # Arc15/01 — reliable interactive commands ledger
 
-All10rows open at issuance; CC claims proposed until independent CDC review. Parent arc7rows remainopen. Actual Unix host proof does not assert unmeasured platforms/hardware timing.
+All10 rows remain open. Current source189edb9 is an incomplete WIP checkpoint; correction01 is current,0/5 executed at issue and1/5 when it begins. CC evidence remains proposed until independent CDC review. Parent arc7 rows remain open. The dated D1/D2 amendment and preliminary cdc-verification identify actual scope and unresolved failures; no unmeasured platform/hardware timing claim.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
