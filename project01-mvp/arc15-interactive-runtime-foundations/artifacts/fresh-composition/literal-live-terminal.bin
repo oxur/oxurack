@@ -1,0 +1,116 @@
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 0; enter help for commands
+                                                                                rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> set clock_main bpm 1000[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> set clock_main ppqn 30[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> set tm_main inversion_probability 0.5[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> watch on[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                clock_main.bpm=1000
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                clock_main.ppqn=30
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                tm_main.inversion_probability=0.5
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: observation watch on
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> play[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: playing from sample 0
+                                                                                seq=30 batch=5 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> status[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                patch=crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=27 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=1000
+                                                                                  ppqn=30
+                                                                                  pulse_width_ms=1
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+                                                                                  write_mode=normal
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> status[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                patch=crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=53 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=1000
+                                                                                  ppqn=30
+                                                                                  pulse_width_ms=1
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+                                                                                  write_mode=normal
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h                                                                                seq=31 batch=6 last=true lifetime=1 sample=300 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.5)), new: Float(0.5), source: Command })
+[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h[0m[?25l[24;1H[24;1H[J[ready]> status[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                patch=crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=319 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=1000
+                                                                                  ppqn=30
+                                                                                  pulse_width_ms=1
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+                                                                                  write_mode=normal
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> pause[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> note add ("foundation witness", Some("Duncan"))[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 349
+                                                                                seq=32 batch=7 last=true lifetime=1 sample=349 source=- change=RunningChanged { previous: true, running: false }
+                                                                                seq=33 batch=8 last=true lifetime=1 sample=349 source=Command change=Reset { source: Command }
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: note added; use note list for ID
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+[23;1H[J[ready]> save /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.ojj2R0mg84/session.ron[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                seq=34 batch=9 last=false lifetime=1 sample=349 source=Command change=Core(NoteCreated { id: NoteId(1), revision: NoteRevision { revision: 1, author: Some("Duncan"), text: Some("foundation witness") }, source: Command })
+                                                                                seq=35 batch=9 last=true lifetime=1 sample=349 source=Command change=Core(LabelChanged { target: Rack, kind: Notes, previous: Some(Notes([])), new: Notes(["foundation witness"]), source: Command })
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: saved live configuration to /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/tmp.ojj2R0mg84/session.ron
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> quit[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h                                                                                rack-live: command completed
+                                                                                seq=36 batch=10 last=true lifetime=1 sample=349 source=DirectApi change=Reset { source: DirectApi }
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h

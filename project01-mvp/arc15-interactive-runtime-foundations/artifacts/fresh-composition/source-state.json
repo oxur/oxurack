@@ -1,0 +1,60 @@
+{
+  "captured_utc": "2026-11-04T12:58:17.016187+00:00",
+  "roots": {
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations": {
+      "head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+      "branch": "codex/arc15-interactive-runtime-foundations",
+      "status": "",
+      "staged": ""
+    },
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning": {
+      "head": "f16a2b9e53c4fac60429bd92c3842d58e660a05f",
+      "branch": "planning",
+      "status": "?? project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/\n",
+      "staged": ""
+    },
+    "/Users/oubiwann/lab/oxur/oxurack": {
+      "head": "5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c",
+      "branch": "main",
+      "status": "",
+      "staged": ""
+    },
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-oxurack-module-behavior-installation": {
+      "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+      "branch": "codex/oxurack-module-behavior-installation",
+      "status": "",
+      "staged": ""
+    },
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31": {
+      "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+      "branch": "codex/reedline-integration-poc",
+      "status": "",
+      "staged": ""
+    }
+  },
+  "platform": "macOS-15.7.9-arm64-arm-64bit",
+  "python": "3.11.2 (v3.11.2:878ead1ac1, Feb  7 2023, 10:02:41) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "source_paths_sha256": {
+    "Cargo.lock": "a53af5b90aea911f3ea2ac48d0c87cb33f556ecd023a5327b55be62a9697b73a",
+    "README.md": "21cfca47c0faaefe90d348054205521552b3c7eb187246994f8d0b040b1637e0",
+    "crates/oxurack/Cargo.toml": "e1b2ab2cce04fb401899c2e07efdc7fc5a3e5d18bd7a6caf121a657fb2d74444",
+    "crates/oxurack/examples/rack-live.rs": "947d436b69ba7931e546b08d4530a2ed0492d3b5d64ee01e4d0dda2cbae29e6a",
+    "crates/oxurack/examples/rack_live/control.rs": "1fed9bf4a6b1700194ffe9ccc128f7bd919f89043419d080c44a42cc3b7a960e",
+    "crates/oxurack/examples/rack_live/editor.rs": "04d92c420c59cfa82a32346374c9451d02cad24bc1005a133d3151729ee751ef",
+    "crates/oxurack/examples/rack_live/input.rs": "ead3461202d7160a9fc9eca10cc20cb2e6e3a3f0658406967768d67a9720929d",
+    "crates/oxurack/examples/rack_live/protocol.rs": "8f615628f6d5610ce63b9a9894746af4f55650c9b631e76586ef9d3cd437ff59",
+    "crates/oxurack/examples/rack_live/pty_regression.py": "78a6ccc4558c0d9042de2e16b8b68d634bd829b484c52eab0e2ba01cf4b65ab1",
+    "crates/oxurack/examples/rack_live/shutdown_regression.py": "03866e5d7f849c99ca4cdbbc9c76ef0ba994db487144d753eeb39a907b93f54f",
+    "crates/oxurack/examples/rack_live/supervisor.rs": "c0e133e053a2951ce33642ed6631685a3018e4a3b2cef90e48fb22863ffcb8f6",
+    "crates/oxurack/examples/rack_live/trace.rs": "3913f64098a499fdcfc95b453ef6577f08815f99b52c19c20423dd2b26a91ec6",
+    "crates/oxurack/examples/rack_live/trace_regression.py": "f3235cefd7c568e63f876d0c0d2177737c4f7925581059f47eefbad3105718e9"
+  },
+  "source_main_delta": " Cargo.lock                                         |  279 +-\n README.md                                          |  171 +-\n crates/oxurack/Cargo.toml                          |    6 +\n crates/oxurack/examples/rack-live.rs               |  389 +-\n crates/oxurack/examples/rack_live/control.rs       | 5151 +++++++++++++++-----\n crates/oxurack/examples/rack_live/editor.rs        | 2071 ++++++++\n crates/oxurack/examples/rack_live/input.rs         |   25 +-\n crates/oxurack/examples/rack_live/protocol.rs      |  503 ++\n .../oxurack/examples/rack_live/pty_regression.py   | 1171 +++++\n .../examples/rack_live/shutdown_regression.py      |  616 +++\n crates/oxurack/examples/rack_live/supervisor.rs    | 1743 +++++++\n crates/oxurack/examples/rack_live/trace.rs         | 1499 ++++++\n .../oxurack/examples/rack_live/trace_regression.py |  683 +++\n 13 files changed, 13141 insertions(+), 1166 deletions(-)\n",
+  "delta_0a_to_current": "README.md\ncrates/oxurack/examples/rack_live/control.rs\ncrates/oxurack/examples/rack_live/shutdown_regression.py\ncrates/oxurack/examples/rack_live/supervisor.rs\n",
+  "delta_9fa_to_current": "README.md\n",
+  "unchanged_retention_inputs_diff": "",
+  "smoke_original_sha256": "b2a4f9591684bfd819a33d0654651dac5cc9e75037bfa260916c891fba3189f1",
+  "smoke_review_copy_sha256": "b2a4f9591684bfd819a33d0654651dac5cc9e75037bfa260916c891fba3189f1",
+  "assignment_sha256": "e5cf0b466f79829caba73e02e085758ba427527f06fc3c07d858f6a81b3b1ea7"
+}

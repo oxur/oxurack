@@ -1,0 +1,134 @@
+(
+    version: "1.1",
+    master_seed: 42,
+    bpm: 120.0,
+    modules: [
+        (
+            kind: "clock",
+            instance_name: "clock_main",
+            parameters: {
+                "ppqn": Int(30),
+                "pulse_width_ms": Int(1),
+                "bpm": Float(1000.0),
+            },
+        ),
+        (
+            kind: "midi_out",
+            instance_name: "midi_main",
+            parameters: {
+                "note_cc": Int(-1),
+                "noise_cc": Int(-1),
+                "velocity_cc": Int(-1),
+                "channel": Int(0),
+            },
+        ),
+        (
+            kind: "turing_machine",
+            instance_name: "tm_main",
+            parameters: {
+                "length_position": Int(5),
+                "engine_version": String("mk2-v1"),
+                "root": Int(0),
+                "volts_weight_2": Float(1.0),
+                "inversion_probability": Float(0.5),
+                "volts_weight_3": Float(1.0),
+                "write_mode": String("normal"),
+                "volts_weight_1": Float(1.0),
+                "length": Int(8),
+                "scale": Scale((
+                    root: 0,
+                    intervals: [
+                        0,
+                        2,
+                        4,
+                        7,
+                        9,
+                    ],
+                    name: Some("Major Pentatonic"),
+                )),
+                "note_min": Int(48),
+                "scale_output_root": Int(0),
+                "volts_weight_4": Float(1.0),
+                "volts_weight_5": Float(1.0),
+                "note_max": Int(72),
+                "scale_output_scale": Scale((
+                    root: 0,
+                    intervals: [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                    ],
+                    name: Some("Chromatic"),
+                )),
+            },
+        ),
+    ],
+    cables: [
+        (
+            source: ("tm_main", "gate"),
+            target: ("midi_main", "gate"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "noise_cc"),
+            target: ("midi_main", "noise_cc"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "note"),
+            target: ("midi_main", "note"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "note_valid"),
+            target: ("midi_main", "note_valid"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "step"),
+            target: ("midi_main", "step"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "velocity"),
+            target: ("midi_main", "velocity"),
+            transform: None,
+        ),
+        (
+            source: ("tm_main", "velocity_valid"),
+            target: ("midi_main", "velocity_valid"),
+            transform: None,
+        ),
+        (
+            source: ("clock_main", "pulse"),
+            target: ("tm_main", "clock"),
+            transform: None,
+        ),
+    ],
+    rack: Some((
+        note_journal: Some((
+            next_id: 2,
+            notes: [
+                (
+                    id: 1,
+                    revisions: [
+                        (
+                            revision: 1,
+                            author: Some("Duncan"),
+                            text: Some("foundation witness"),
+                        ),
+                    ],
+                ),
+            ],
+        )),
+    )),
+)

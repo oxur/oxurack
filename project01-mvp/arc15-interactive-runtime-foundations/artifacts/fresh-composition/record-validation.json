@@ -1,0 +1,44 @@
+{
+  "failed_setup": {
+    "operation": "local report validation, not product runtime",
+    "result": "AssertionError: unbounded ledger selector counted historical proposed IC walks (40 rows) as current rows",
+    "mutation_before_failure": "none by that Python check",
+    "correction": "bound each current ledger table before its first level-2 historical heading; preserve all history; no runtime rerun"
+  },
+  "current_rows": {
+    "slice01-reliable-interactive-commands": [
+      "IC-01",
+      "IC-02",
+      "IC-03",
+      "IC-04",
+      "IC-05",
+      "IC-06",
+      "IC-07",
+      "IC-08",
+      "IC-09",
+      "IC-10"
+    ],
+    "slice02-bounded-playback-trace": [
+      "BT-01",
+      "BT-02",
+      "BT-03",
+      "BT-04",
+      "BT-05",
+      "BT-06",
+      "BT-07",
+      "BT-08"
+    ],
+    "slice03-coordinated-session-shutdown": [
+      "CS-01",
+      "CS-02",
+      "CS-03",
+      "CS-04",
+      "CS-05",
+      "CS-06",
+      "CS-07",
+      "CS-08"
+    ]
+  },
+  "result": "pass:26 current rows,8 current build/script exits0,6trace receipts,narrative whitespace clean",
+  "captured_utc": "2026-11-04T13:03:06.118554+00:00"
+}
