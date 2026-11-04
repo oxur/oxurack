@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.8,2026-11-03;01 accepted48b5655/all10/3of5;02 D3 design next, unissued; all seven arc rows open |
+| status | active — v1.9,2026-11-03;01 accepted48b5655/all10/3of5;02 issued/eight BT open/0of5; all seven arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -26,7 +26,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
-Current action: Slice01 is independently [accepted](slice01-reliable-interactive-commands/cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local) at48b5655/all10/3of5, with [retrospective](slice01-reliable-interactive-commands/cdc-retrospective.md). Complete local closure/bubble-up, then CDC resolves D3 against actual accepted source and issues only02. No current CC writer or02 directory/prompt; same Sol/high CDC and selected Luna/high CC, fresh context permitted for the new delivery with serial ownership. All seven arc rows remain open,03/D4 and fresh independent composition/retrospective still required. Historical session-leader failure is preserved opt-in; current supported-host recovery/actual paint/Fatal routes pass. Retain precise source/date/native proof, no universal OS or trace-pressure claim. STOP after Arc15 before Arc07/06; no main/PoC merge/push/endpoint/release/new inquiry.
+Current action: Slice01 remains independently [accepted](slice01-reliable-interactive-commands/cdc-verification.md#current-independent-review-at-48b5655-2026-11-03-local) at48b5655/all10/3of5 with separate retrospective. D3 is now resolved in the [02 packet](slice02-bounded-playback-trace/cc-prompt.md#binding-d3-contract); [eight BT rows](slice02-bounded-playback-trace/ledger.md) open,0/5 corrections. CDC issues the concrete usable increment to fresh selected Luna/high fork_none CC with serial X/W-notes ownership. No current02 acceptance; all seven arc rows remain open. Continue02 then03/D4 and fresh independent composition/retrospectives; STOP before Arc07/06. Main5b/S9b/I7f/audit remain protected; no merge/push/endpoint/release/inquiry.
 
 ## Authority and reason for this arc
 
@@ -71,9 +71,9 @@ CDC owns these source-grounded design resolutions; CC must not improvise them. R
 
 | ID / re-entry | Required resolution and conservative direction | Owner / held work |
 | --- | --- | --- |
-| D1 — before01 | Specify typed request/outcome states, frontend query/error correlation, existing facade ID integration, finite retained-output limits and precise admission/credit release. Distinguish command executed, outcome retained, bytes successfully written/renderer acknowledged, and human-visible receipt. An ordered side audit is not delivery. Recommended admission reserves protected final-outcome space; stop/reject when full and retain or explicitly fail the session on sink failure. Do not promise lossless forever on broken/stalled sinks or release credits merely because a record was dequeued into another lossy queue. | CDC;01 prompt held until concrete invariant and falsifiable saturation/cancellation tests exist. |
-| D2 — before01 | Preserve production full-session CtrlC cancellation and no execution of partial input; specify signal/key-event and separate persistent-cancel/consumed-break mapping. Define actual editor/output ownership and ordinary quit/EOF/error interruption/join/restoration. A thread blocked in OS output cannot be proven joinable by setting a flag; name a supported interruptible/nonblocking mechanism or surface the exact unresolved substrate limitation. Basic safe cleanup cannot wait until03. | CDC;01 raw-editor integration held until coherent. A change to line-cancel-only or relaxed streams/restoration goes to Duncan, not CC. |
-| D3 — before02, or earlier output code consuming it | Fix trace framing/order, finite capacities/overflow rule, stall threshold and saturation/failure handoff to rack stop/MIDI cleanup; define drain versus explicit incomplete trace reporting and measured sample-progress envelope. Recommended finite ordered trace + explicit session failure is a proposal, not an already measured timing guarantee. Resolve blocking-write cancellation and supported native sender limits without moving MIDI ownership or silently dropping MIDI. | CDC;02 and dependent output architecture held. If a policy would weaken accepted trace/MIDI behavior or require broader realtime redesign, obtain Duncan's decision; no automatic second timing research. |
+| D1 — resolved/accepted01 at48b5655 | Specify typed request/outcome states, frontend query/error correlation, existing facade ID integration, finite retained-output limits and precise admission/credit release. Distinguish command executed, outcome retained, bytes successfully written/renderer acknowledged, and human-visible receipt. An ordered side audit is not delivery. Recommended admission reserves protected final-outcome space; stop/reject when full and retain or explicitly fail the session on sink failure. Do not promise lossless forever on broken/stalled sinks or release credits merely because a record was dequeued into another lossy queue. | CDC; resolved and independently accepted01; exact current contract below and in01 records. |
+| D2 — approvedA/resolved/accepted01 at48b5655 | Preserve production full-session CtrlC cancellation and no execution of partial input; specify signal/key-event and separate persistent-cancel/consumed-break mapping. Define actual editor/output ownership and ordinary quit/EOF/error interruption/join/restoration. A thread blocked in OS output cannot be proven joinable by setting a flag; name a supported interruptible/nonblocking mechanism or surface the exact unresolved substrate limitation. Basic safe cleanup cannot wait until03. | CDC; approvedA and ordinary01 integration independently accepted. Full03 faults remain open; a change to line-cancel-only or relaxed streams/restoration goes to Duncan, not CC. |
+| D3 — resolved for02 by CDC2026-11-03; implementation/proof open | Fix trace framing/order, finite capacities/overflow rule, stall threshold and saturation/failure handoff to rack stop/MIDI cleanup; define drain versus explicit incomplete trace reporting and measured sample-progress envelope. Recommended finite ordered trace + explicit session failure is a proposal, not an already measured timing guarantee. Resolve blocking-write cancellation and supported native sender limits without moving MIDI ownership or silently dropping MIDI. | CDC; current02 contract below now resolves this pre-prompt decision, actual implementation/proof remain open. If a policy would weaken accepted trace/MIDI behavior or require broader realtime redesign, obtain Duncan's decision; no automatic second timing research. |
 | D4 — before03 | Specify complete shutdown ordering, bounded budgets and completion witnesses for each supported sink/platform, output-worker interruption/join and error retention when every reporting sink is broken. Distinguish successful write from actual human receipt and reported cleanup from proved restoration. Exact unsupported limits stay open; no detach/raw-mode or watchdog-as-success workaround. | CDC;03 prompt and final lifecycle claims held until mechanisms/oracles are concrete. |
 
 ## D2 decision request — stalled stderr and editor ownership,2026-11-03
@@ -119,6 +119,34 @@ The [01 plan](slice01-reliable-interactive-commands/slice-plan.md) resolves curr
 
 ApprovedA has actualchildTTY/headlessrendering, child-localTERM=dumb toskipcrosstermstdoutqueries, ownednonblockingprivateIPC, safeNixbaseline/restore/fullEq,1000msgracefulchildwait plus500msforcedreap recoveryafter1500msprotecteddrain. Ordinarycancel/ownererrorfrom01; forcededitorreap isfailednonzerorecovery, nevergracefulsuccess. Rust1.99.1 host satisfies selectedReedline1.95.0 exampledependencyrequirement. No inheritedFDflagchange, globalredirect or PoCmerge; D3/D4heldbeforelaterconsumingcode. All10ICrows/7arcrowsopen; initialpromptnotacceptedbyexistence.
 
+## D3 resolved / Slice02 initial issue —2026-11-03
+
+CDC selects the practical finite policy under the approved whole-arc scope,
+not a new Operator answer. [02 plan](slice02-bounded-playback-trace/slice-plan.md)
+and immutable [initial prompt](slice02-bounded-playback-trace/cc-prompt.md#binding-d3-contract)
+supply the authoritative contract: Unix byte-only supervised trace helper,
+parent-only rack/Session/native sender; default4096 retained events with
+--trace-capacity1..65536, one<=64-event batch,500ms oldest committed-unACKed
+observed-service limit,16KiB trace IPC per owner turn, and1500ms concurrent UI/
+trace stop drain. No blocking-thread cancellation fiction or global FD changes.
+
+Capacity reservations are not accepted rows and allocate no ID. Commit only
+actual successfully sent native events (or trace-only events) into contiguous
+checked private IDs; failed native send releases unused credits without a
+phantom row/hole. All lifecycle/native cleanup attempts still occur when trace
+is full/failed, with exact incomplete/unknown/unsent reporting. ACK requires
+full write+flush and is not durable/human receipt; uncertain batches are never
+replayed. Failed OS output can have a partial prefix, explicitly nonzero and
+incomplete, whereas successful stdout remains exact complete ordered MIDI.
+
+Actual pipe/recording-Session/PTY controls, public configuration/docs and the
+native/feature/static gates are assigned, not already measured. Source input
+is clean accepted48b5655. Fresh /root/cdc_slice02/arc15_slice02_cc Luna/high
+fork_none is assigned after issue; CC alone owns mutable X/index plus02 named
+execution records until stable handback. Same CDC Sol/high reviews independently.
+All eight BT/all seven arc rows open,0/5;03/D4/fresh arc gate remain required.
+No new dependency, library selection, investigation, main action or hardware claim.
+
 ## Current D1/D2 accepted01 outcome —2026-11-03
 
 All10 IC rows close at48b5655/3of5 after independent source/gates/canonical
@@ -129,9 +157,9 @@ ExternalBreak/error is terminal, healthy owned failure renders in the helper,
 shared non-Unix definitions are now visible (Windows execution unmeasured).
 The supported default measures a separate foreground terminal host; old
 self-session-leader failure is explicit opt-in/unrun here, not repaired by fiat.
-Native/timing limits remain stated.02 D3 must now choose concrete trace
-backpressure/cancellation before its prompt;03 D4/full lifecycle/fresh arc
-composition remain. Child acceptance closes no arc row.
+Native/timing limits remain stated.02 D3 is resolved in the current section
+above and its initial packet, implementation/proof open;03 D4/full lifecycle/
+fresh arc composition remain. Child acceptance closes no arc row.
 
 ## Current D1/D2 correction03 —2026-11-03
 
@@ -219,3 +247,5 @@ At arc close CDC assembles one operational workflow combining partial editing/wa
 - v1.7 —2026-11-03: independent80a review supports five child rows and issues correction03 for paint-barrier/Fatal/cfg/default-verifier defects and precise existing proof. All seven arc rows remain open,2/5 executed before dispatch. Same approvedA/models/scope/endpoint; original positive/failed evidence and native retention preserved.
 
 - v1.8 —2026-11-03: independent01 closes48b5655/all10/3of5 with exact current canonical proof/retrospective and source/date native retention. Four delivery/cfg/verifier defects resolved, historical OS/intake/failure limits remain. Three-slice shape unchanged;02 D3 now next, all seven arc rows open, no main/next-arc action.
+
+- v1.9 —2026-11-03: D3 resolved against accepted48b; concrete02 open set/initial prompt issued with eight BT rows/0of5 and fresh selected Luna/high serial assignment. Reservation/native-prefix/cleanup, finite byte-helper policy and actual pressure/gate oracles fixed before code.01/all seven arc rows retain their actual status; no next-arc/main action.

@@ -1,22 +1,29 @@
 # Planning worktree
 
-## Current accepted01 / next02 authoring —2026-11-03
+## Current Slice02 issuance —2026-11-03
 
-Project v3.80 / Arc15 v1.8: Slice01 independently accepted48b5655/all10/3of5,
-with signed CDC review and separate retrospective. Main5b/S9b/I7f/original audit
-stay protected; candidate is not merged. All seven arc rows remain open.
-CDC /root/cdc_slice02 gpt-6.1-sol/high owns W/index and stable-source02 authoring;
-no current CC writer. Same selected CC gpt-6-luna/high may use a fresh fork_none
-context for the next delivery after its concrete D3/open-set/prompt; no model
-question, fallback, parallel source writer or pre-issued02 assignment.
+Project v3.81 / Arc15 v1.9:01 remains accepted48b5655/all10/3of5. D3 is
+resolved and02 initial packet is issued: project01-mvp/arc15-interactive-runtime-foundations/slice02-bounded-playback-trace/cc-prompt.md.
+Eight BT/all seven arc rows open,0/5 corrections. CDC /root/cdc_slice02
+gpt-6.1-sol/high authors/reviews; fresh /root/cdc_slice02/arc15_slice02_cc
+gpt-6-luna/high fork_none implements, backend beyond settings unknown. Parent
+coordinates only. On dispatch CC solely owns X/source/index and ONLY02 execution
+notes/proposed ledger/closing/new CC artifacts in W; CDC no parallel writer or
+unstable-source review. Stable clean handback returns independent review ownership.
 
-Actual whole-Arc15/approvedA authority continues: independently deliver02 and03,
-fresh independent composition/retrospectives/bubble-up; STOP before Arc07/06.
-Retain all failures/source-date/native proof and the prospective intake extent
-qualification. No main/PoC merge/push/PR/release/endpoint, next-arc implementation,
-new inquiry/dependency/library selection or inherited FD workaround. Closed
-research budget stays closed, not an implementation cap. Serialize source/W
-ownership on the next explicit handoff; root coordinates only.
+Actual whole-Arc15/approvedA authority continues02 then03/D4, fresh independent
+composition/retrospectives/bubble-up; STOP before Arc07/06. Main5b/S9b/I7f and
+original audit stay protected; candidate not integrated. No merge/push/PR/
+release/endpoint, new dependency/library selection/inquiry or FD workaround.
+Closed research budget remains closed, not an implementation cap. Retain all
+issued prompts/failures/source-date evidence; reserve !=commit !=write ACK,
+no silently discarded MIDI, actual cleanup/reap/full terminal state required.
+
+## Historical accepted01 / next02 authoring —2026-11-03
+
+At Project3.80/Arc15v1.8 CDC closed01 at48b5655/all10/3of5 and owned stable02
+authoring with no implementer writer. That interval completed before the current
+issued handoff. Its acceptance/retrospective/history remain unchanged.
 
 ## Historical correction03 continuation —2026-11-03
 
