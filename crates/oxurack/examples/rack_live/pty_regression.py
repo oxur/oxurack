@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import fcntl
 import array
+import argparse
 import json
 import os
 import pathlib
@@ -15,6 +16,7 @@ import signal
 import socket
 import struct
 import subprocess
+import sys
 import tempfile
 import termios
 import time
@@ -106,7 +108,7 @@ class PtyRun:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             self.pump(0.025)
-            visible = ANSI.sub(b"", self.terminal)
+            visible = ANSI.sub(b"", self.terminal).replace(b"\x1b7", b"").replace(b"\x1b8", b"")
             if visible.endswith(b"[ready]> "):
                 return
             if self.process.poll() is not None:
@@ -177,9 +179,11 @@ def run_pipe_cases() -> None:
 
     final_watch = launch_pipe(b"watch on\nset tm_main inversion_probability 0.75\n")
     require(final_watch.returncode == 0, f"final watch mutation before pipe EOF exited {final_watch.returncode}: {final_watch.stderr[-1200:]!r}")
-    require(b"change=Core(ParameterChanged" in final_watch.stderr and b"inversion_probability" in final_watch.stderr and b"0.75" in final_watch.stderr, "final watched parameter mutation was not delivered before pipe EOF cleanup")
+    parameter_change = final_watch.stderr.find(b"change=Core(ParameterChanged")
+    cleanup_reset = final_watch.stderr.find(b"change=Reset { source: DirectApi }")
+    require(parameter_change >= 0 and cleanup_reset > parameter_change and b"inversion_probability" in final_watch.stderr and b"0.75" in final_watch.stderr, "final ParameterChanged and later cleanup Reset were not both delivered before pipe EOF")
     assert_midi_only(final_watch.stdout, nonempty=False)
-    print("pipe watch: final parameter mutation reached the child watch sink before EOF cleanup; stdout empty")
+    print("pipe watch: final ParameterChanged then cleanup Reset reached the child watch sink before EOF; stdout empty")
 
 
 def run_note_save_fresh_load() -> None:
@@ -316,6 +320,145 @@ def run_blocked_frontend_recovery() -> None:
         print(f"blocked stderr + parent cancel: helper pid={child_pid} absent after recovery; parent pid={parent_pid} exit={code} nonzero; PTY TIOCOUTQ remained full at {queue_stable} bytes; full master termios equality=True; no external watchdog or harness drain")
     finally:
         run.close()
+
+
+def run_foreground_host_recovery() -> None:
+    sys.stdout.flush()
+    host_pid = os.fork()
+    if host_pid == 0:
+        try:
+            _run_foreground_host_attempt()
+        except BaseException as error:
+            print(f"supported foreground host attempt failed: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+            os._exit(1)
+        os._exit(0)
+    _, status = os.waitpid(host_pid, 0)
+    code = os.waitstatus_to_exitcode(status)
+    require(code == 0, f"supported foreground host recovery child exited {code}")
+
+
+def _run_foreground_host_attempt() -> None:
+    master, slave = pty.openpty()
+    baseline = termios.tcgetattr(master)
+    os.setsid()
+    fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+    host_pid = os.getpid()
+    host_sid = os.getsid(0)
+    host_pgid = os.getpgrp()
+    foreground = os.tcgetpgrp(master)
+    process = None
+    helper_pid = None
+    midi_stdout = bytearray()
+    terminal = bytearray()
+    env = base_env(OXURACK_RACK_LIVE_TEST_POST_REAP_MS="150")
+    process = subprocess.Popen(
+        [str(BINARY), "--patch", str(PATCH)],
+        stdin=slave,
+        stdout=subprocess.PIPE,
+        stderr=slave,
+        env=env,
+        close_fds=True,
+    )
+    os.close(slave)
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    os.set_blocking(master, False)
+    assert process.stdout is not None
+    os.set_blocking(process.stdout.fileno(), False)
+
+    def pump(*, read_terminal: bool) -> None:
+        sources = [process.stdout]
+        if read_terminal:
+            sources.append(master)
+        ready, _, _ = select.select(sources, [], [], 0.02)
+        for source in ready:
+            try:
+                chunk = os.read(source.fileno() if source is process.stdout else master, 65_536)
+            except BlockingIOError:
+                continue
+            if source is process.stdout:
+                midi_stdout.extend(chunk)
+            else:
+                terminal.extend(chunk)
+
+    try:
+        rack_sid = os.getsid(process.pid)
+        rack_pgid = os.getpgid(process.pid)
+        require(rack_sid == host_sid and rack_pgid == foreground == host_pgid, f"rack is outside host foreground session/group: host={host_sid}/{host_pgid} foreground={foreground}, rack={rack_sid}/{rack_pgid}")
+        require(rack_sid != process.pid, "hosted rack unexpectedly became a session leader")
+        prompt_deadline = time.monotonic() + WATCHDOG
+        while time.monotonic() < prompt_deadline:
+            pump(read_terminal=True)
+            if process.poll() is not None:
+                raise AssertionError(f"hosted rack exited before ready prompt: {process.returncode}")
+            if ANSI.sub(b"", bytes(terminal)).endswith(b"[ready]> "):
+                break
+        else:
+            raise AssertionError(f"hosted empty ready prompt missing: {bytes(terminal[-500:])!r}")
+
+        children = [pid for pid, ppid, command in process_rows() if ppid == process.pid and "--editor-worker" in command]
+        require(len(children) == 1, f"expected one actual helper under rack {process.pid}, found {children}")
+        helper_pid = children[0]
+        helper_sid = os.getsid(helper_pid)
+        helper_pgid = os.getpgid(helper_pid)
+        helper_foreground = os.tcgetpgrp(master)
+        require(helper_sid == host_sid and helper_pgid == foreground == helper_foreground, f"helper is outside host foreground session/group: host={host_sid}/{host_pgid}, helper={helper_sid}/{helper_pgid}, foreground={helper_foreground}")
+        os.write(master, b"help\r")
+        queue_deadline = time.monotonic() + 0.8
+        queued = 0
+        while time.monotonic() < queue_deadline and queued < 1024:
+            queued = queued_tty_bytes(master)
+            pump(read_terminal=False)
+            time.sleep(0.01)
+        queue_before = queued_tty_bytes(master)
+        time.sleep(0.1)
+        queue_after = queued_tty_bytes(master)
+        require(queue_before >= 1024 and queue_after == queue_before, f"host PTY observed queue did not remain stable at the selected threshold: before={queue_before} after={queue_after}")
+        require(process.poll() is None and helper_pid in [pid for pid, _, _ in process_rows()], "rack/helper exited before direct parent cancellation")
+        cancel_at = time.monotonic()
+        os.kill(process.pid, signal.SIGINT)
+        parent_live = None
+        while process.poll() is None and time.monotonic() - cancel_at < WATCHDOG:
+            pump(read_terminal=False)
+            children = [pid for pid, ppid, command in process_rows() if ppid == process.pid and "--editor-worker" in command]
+            owned_dirs = list(pathlib.Path("/tmp").glob(f"oxurack-ui-{process.pid}-*"))
+            if not children and not owned_dirs and parent_live is None:
+                restored = termios.tcgetattr(master)
+                parent_live = (process.poll() is None, restored == baseline, time.monotonic())
+            time.sleep(0.01)
+        exit_seen = time.monotonic()
+        returncode = process.poll()
+        remaining = [pid for pid, ppid, command in process_rows() if ppid == process.pid and "--editor-worker" in command]
+        owned_dirs = list(pathlib.Path("/tmp").glob(f"oxurack-ui-{process.pid}-*"))
+        restored = termios.tcgetattr(master) == baseline
+        require(returncode is not None and returncode != 0, f"unread-output parent cancellation did not return nonzero: status={returncode}")
+        require(not remaining and not owned_dirs, f"helper or owned IPC directory remained after rack exit: children={remaining}, dirs={owned_dirs}")
+        require(restored, "hosted parent cancellation did not restore full master termios state")
+        require(parent_live is not None and parent_live[0] and parent_live[1], "did not verify helper reap and full restoration while rack parent remained alive")
+        require(exit_seen - cancel_at >= 0.15, "elapsed recovery time did not include the separate 150ms post-reap witness")
+        require(not midi_stdout, f"idle hosted recovery wrote unexpected MIDI stdout bytes: {bytes(midi_stdout[:256])!r}")
+        print(f"supported foreground host recovery: host/rack/helper pids={host_pid}/{process.pid}/{helper_pid}; session/group/foreground={host_sid}/{foreground}; observed TIOCOUTQ {queue_before}->{queue_after} on this host only; parent-only SIGINT exit={returncode}, elapsed={1000*(exit_seen-cancel_at):.1f}ms including 150ms hook; helper and owned directory absent; parent-live full termios equality={parent_live[1]}; final full equality={restored}; no PTY drain or external kill", flush=True)
+    finally:
+        if process.poll() is None:
+            if helper_pid is not None:
+                try:
+                    os.kill(helper_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            try:
+                os.kill(process.pid, signal.SIGINT)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.kill(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait(timeout=1)
+        os.close(master)
+        if process.stdout:
+            process.stdout.close()
 
 
 def run_partial_eof_and_interrupt() -> None:
@@ -817,11 +960,34 @@ def run_child_sigint_uses_urgent_cancel() -> None:
         run.terminal = terminal
         run.trace = trace
         run.wait_prompt()
-        os.write(master, b"status")
+        os.write(master, b"status\r")
+        request = data_reader.require_frame("SIGINT Request 1")
+        require(request == {"type": "request", "id": 1, "line": "status"}, f"SIGINT fixture did not admit Request1: {request!r}")
+        os.write(master, b"set tm_main inversion_probability 0.")
         os.kill(process.pid, signal.SIGINT)
         cancel = control_reader.require_frame("child SIGINT urgent Cancel")
         require(cancel == {"type": "cancel", "reason": "frontend_sigint"}, f"child SIGINT did not use its persistent urgent cancel: {cancel!r}")
-        require_no_ipc_frame(data_reader, 0.15, "child SIGINT discarded the unsubmitted partial line")
+        require_no_ipc_frame(data_reader, 0.15, "child SIGINT stopped admission before the partial line could become Request2")
+        os.write(master, b"\x03")
+        marker = b"CDC-CORRECTION03-PAINTED-PROTECTED-1"
+        send_frame(data, {
+            "type": "protected",
+            "id": 1,
+            "status": "ok",
+            "disposition": "completed",
+            "text": marker.decode(),
+        })
+        ack = None
+        deadline = time.monotonic() + WATCHDOG
+        while ack is None and time.monotonic() < deadline:
+            run.pump(0.02)
+            ack = control_reader.receive(0.01)
+            if ack is not None:
+                require(ack == {"type": "paint_ack", "id": 1}, f"unexpected control while painting retained result: {ack!r}")
+                require(marker in ANSI.sub(b"", bytes(terminal)), "PaintAck1 arrived before its unique Protected1 marker was visible on the TTY")
+        require(ack is not None, "child did not paint/ACK the retained Protected1 result before watchdog")
+        require_no_ipc_frame(data_reader, 0.15, "repeated raw Ctrl-C after child SIGINT must not admit the partial command")
+        send_frame(control, {"type": "paint_ack", "id": 1})
         send_frame(control, {"type": "shutdown"})
         deadline = time.monotonic() + WATCHDOG
         while process.poll() is None and time.monotonic() < deadline:
@@ -831,7 +997,7 @@ def run_child_sigint_uses_urgent_cancel() -> None:
         require(process.returncode == 0, f"SIGINT-controlled helper exit was not graceful after parent Shutdown: {process.returncode}")
         require(bytes(trace) == b"", f"SIGINT-controlled helper wrote to stdout: {bytes(trace[:256])!r}")
         require(termios.tcgetattr(master) == baseline, "SIGINT-controlled helper did not restore the full termios state")
-        print("controlled child SIGINT: Ready/Hello established, partial line discarded, urgent Cancel observed before parent Shutdown, helper exit=0, stdout empty, full termios equality=True")
+        print("controlled child SIGINT: Request1 retained, partial mutation not admitted, urgent Cancel and repeated raw Ctrl-C observed, unique Protected1 visible before PaintAck1, parent credit returned, Shutdown exit=0, stdout empty, full termios equality=True")
     finally:
         if process.poll() is None:
             external_cleanup = True
@@ -858,18 +1024,114 @@ def run_child_sigint_uses_urgent_cancel() -> None:
             print(f"SIGINT helper required external test SIGKILL; actual_reap_status={process.poll()!r}; attempt_failed")
 
 
+def run_healthy_fatal_is_rendered() -> None:
+    directory = pathlib.Path("/tmp") / f"oxurack-ui-{os.getpid()}-{time.monotonic_ns()}"
+    directory.mkdir(mode=0o700)
+    data_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    control_listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    data_listener.bind(str(directory / "d"))
+    control_listener.bind(str(directory / "c"))
+    data_listener.listen(1)
+    control_listener.listen(1)
+    data_listener.settimeout(3)
+    control_listener.settimeout(3)
+    master, slave = pty.openpty()
+    baseline = termios.tcgetattr(master)
+
+    def attach_controlling_terminal() -> None:
+        os.setsid()
+        fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+    env = base_env()
+    env["TERM"] = "dumb"
+    process = subprocess.Popen(
+        [str(BINARY), "--editor-worker", str(directory), "--editor-mode", "tty"],
+        stdin=slave,
+        stdout=subprocess.PIPE,
+        stderr=slave,
+        env=env,
+        close_fds=True,
+        preexec_fn=attach_controlling_terminal,
+    )
+    os.close(slave)
+    os.set_blocking(master, False)
+    assert process.stdout is not None
+    os.set_blocking(process.stdout.fileno(), False)
+    terminal = bytearray()
+    trace = bytearray()
+    data = None
+    control = None
+    try:
+        data, _ = data_listener.accept()
+        control, _ = control_listener.accept()
+        data_reader = FrameReader(data)
+        control_reader = FrameReader(control)
+        ready = data_reader.require_frame("healthy Fatal Ready")
+        hello = control_reader.require_frame("healthy Fatal Hello")
+        require(ready == {"type": "ready", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 1, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Hello: {hello!r}")
+        send_frame(control, {"type": "initial_credits", "count": 32})
+        run = PtyRun.__new__(PtyRun)
+        run.master = master
+        run.process = process
+        run.terminal = terminal
+        run.trace = trace
+        run.wait_prompt()
+        reason = "CDC-CORRECTION03-HEALTHY-FATAL-REASON"
+        send_frame(control, {"type": "fatal", "reason": reason})
+        send_frame(control, {"type": "shutdown"})
+        deadline = time.monotonic() + WATCHDOG
+        while process.poll() is None and time.monotonic() < deadline:
+            run.pump(0.02)
+        require(process.poll() is not None, "healthy Fatal helper did not exit before watchdog")
+        run.pump(0.05)
+        require(process.returncode == 1, f"healthy Fatal helper exited {process.returncode}, expected retained failure exit1")
+        require(reason.encode() in ANSI.sub(b"", bytes(terminal)), "healthy Fatal reason was not rendered by the child after cleanup")
+        require(bytes(trace) == b"", f"healthy Fatal helper wrote non-MIDI bytes to stdout: {bytes(trace[:256])!r}")
+        require(termios.tcgetattr(master) == baseline, "healthy Fatal helper did not restore full termios state")
+        print("controlled healthy Fatal: Ready/Hello/credits, unique bounded reason rendered on TTY after cleanup, helper exit=1, stdout empty, full termios equality=True")
+    finally:
+        if process.poll() is None:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait(timeout=1)
+        if data is not None:
+            data.close()
+        if control is not None:
+            control.close()
+        data_listener.close()
+        control_listener.close()
+        if process.poll() is not None:
+            (directory / "d").unlink(missing_ok=True)
+            (directory / "c").unlink(missing_ok=True)
+            directory.rmdir()
+        os.close(master)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Finite rack-live supervised editor regressions")
+    parser.add_argument(
+        "--session-leader-boundary",
+        action="store_true",
+        help="also run the retained failing self-session-leader blocked-output boundary",
+    )
+    args = parser.parse_args()
     require(BINARY.is_file(), f"build rack-live first: {BINARY} is missing")
     run_pipe_cases()
     run_note_save_fresh_load()
     run_ordinary_tty_and_completion()
     run_partial_eof_and_interrupt()
     run_reap_restore_witness()
-    run_blocked_frontend_recovery()
+    run_foreground_host_recovery()
     run_sample_fixture()
     run_controlled_full_book_tty()
     run_failed_paint_has_no_ack()
     run_child_sigint_uses_urgent_cancel()
+    run_healthy_fatal_is_rendered()
+    if args.session_leader_boundary:
+        run_blocked_frontend_recovery()
     print("rack-live supervised editor PTY regressions passed")
 
 

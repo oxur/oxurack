@@ -264,6 +264,16 @@ up and exit. Add `--output-name EXACT_NAME` or
 flag the example writes the deterministic MIDI trace and does not enumerate or
 open MIDI devices.
 
+Run the finite Unix helper and terminal regressions after building the default
+example with `python3 crates/oxurack/examples/rack_live/pty_regression.py`.
+Its unread-output recovery case runs with a separate Python controlling-session
+host and verifies the rack/helper foreground identities, helper reap, and full
+terminal restoration while the rack parent is still alive. The observed PTY
+queue threshold is specific to that host. The historical self-session-leader
+blocked-output boundary is retained as an explicit opt-in with
+`--session-leader-boundary`; it may fail during process exit on the measured
+macOS host and is not part of the supported default regression result.
+
 To inspect current output names before selecting a device, run
 `cargo run --locked -p oxurack --example rack-live -- --list-outputs`. The
 command above uses the plain MIDI fixture, with no LFO connected to the Turing

@@ -299,6 +299,15 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             #[cfg(unix)]
+            if editor_worker {
+                let message = protocol::bounded_format(
+                    format_args!("rack-live: {error}"),
+                    protocol::MAX_REASON,
+                );
+                let mut stderr = io::stderr().lock();
+                let _ = writeln!(stderr, "{message}").and_then(|()| stderr.flush());
+            }
+            #[cfg(unix)]
             if !editor_worker && error.downcast_ref::<SupervisedRunFailure>().is_none() {
                 let mut stderr = io::stderr().lock();
                 let _ = writeln!(stderr, "rack-live: {error}");

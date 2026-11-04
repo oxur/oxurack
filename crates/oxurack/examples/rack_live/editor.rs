@@ -1432,7 +1432,6 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let break_signal = Arc::new(AtomicBool::new(false));
     let pending_line = Arc::new(Mutex::new(None));
     let completion_state = Arc::new(Mutex::new(CompletionSnapshot::default()));
-    let signal = Arc::clone(&break_signal);
     let credits = Arc::clone(&io.credits);
     let urgent = Arc::clone(&io.urgent);
     let callback = Arc::new(Mutex::new(TtyCallback {
@@ -1455,6 +1454,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         snapshot_slot: Arc::clone(&io.snapshot),
     }));
     let idle_callback = Arc::clone(&callback);
+    let callback_break_signal = Arc::clone(&break_signal);
     let callback_tx = shutdown_tx.clone();
     let mut keybindings = default_emacs_keybindings();
     keybindings.add_binding(
@@ -1485,8 +1485,13 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             if let Ok(mut callback) = idle_callback.lock() {
                 callback.idle();
                 if callback.failed {
+                    if !callback.urgent.shutdown.load(Ordering::Acquire) {
+                        callback.urgent.fail(format_args!(
+                            "TTY callback failed while servicing frontend output"
+                        ));
+                    }
                     let _ = callback_tx.try_send(());
-                    signal.store(true, Ordering::Release);
+                    callback_break_signal.store(true, Ordering::Release);
                 }
             }
         }));
@@ -1505,10 +1510,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         if shutdown_rx.try_recv().is_ok() {
             ending = true;
         }
-        if urgent.shutdown.load(Ordering::Acquire)
-            || urgent.interrupted.load(Ordering::Acquire)
-            || urgent.failure().is_some()
-        {
+        if urgent.shutdown.load(Ordering::Acquire) {
             break_signal.store(true, Ordering::Release);
         }
         if break_signal.load(Ordering::Acquire) {
@@ -1547,10 +1549,12 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
                 io.cancel("frontend_eof");
                 ending = true;
             }
-            Ok(Signal::ExternalBreak(_)) if ending || urgent.shutdown.load(Ordering::Acquire) => {
-                break;
+            Ok(Signal::ExternalBreak(_)) if urgent.shutdown.load(Ordering::Acquire) => break,
+            Ok(Signal::ExternalBreak(_)) => {
+                return Err(
+                    "unexpected Reedline external break; staged outcomes are unpainted".into(),
+                );
             }
-            Ok(Signal::ExternalBreak(_)) => return Err("unexpected Reedline external break".into()),
             Ok(Signal::Success(_)) | Ok(Signal::CtrlC) | Ok(Signal::CtrlD) => {}
             Ok(_) => return Err("unsupported Reedline signal".into()),
             Err(error) => {
@@ -1559,18 +1563,6 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         let _ = shutdown_rx.try_recv();
-    }
-    while urgent.interrupted.load(Ordering::Acquire)
-        && !urgent.shutdown.load(Ordering::Acquire)
-        && urgent.failure().is_none()
-    {
-        if let Ok(mut callback) = callback.lock() {
-            callback.idle();
-            if callback.failed {
-                return Err("TTY callback failed while awaiting parent shutdown".into());
-            }
-        }
-        thread::sleep(EDITOR_POLL);
     }
     if let Some(message) = urgent.failure() {
         return Err(message.into());

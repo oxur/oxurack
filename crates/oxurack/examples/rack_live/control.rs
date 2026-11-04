@@ -20,9 +20,9 @@ use super::protocol::RETAINED_OUTCOMES;
 use super::protocol::ReplyStatus;
 #[cfg(any(unix, test))]
 use super::protocol::{
-    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REASON, MAX_REPLY_TEXT,
-    OutcomeCredits, bounded_format, bounded_text,
+    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REASON, OutcomeCredits,
 };
+use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent};
 use super::{playback, workbench};
@@ -108,7 +108,6 @@ where
     }
 }
 
-#[cfg(any(unix, test))]
 struct BoundedReply {
     bytes: Vec<u8>,
 }
@@ -147,7 +146,6 @@ fn is_reply_too_large(error: &(dyn Error + 'static)) -> bool {
             .is_some_and(|source| source.downcast_ref::<ReplyTooLarge>().is_some())
 }
 
-#[cfg(any(unix, test))]
 impl BoundedReply {
     fn new() -> Self {
         Self {
@@ -160,7 +158,6 @@ impl BoundedReply {
     }
 }
 
-#[cfg(any(unix, test))]
 impl Write for BoundedReply {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         if self.bytes.len().saturating_add(bytes.len()) > MAX_REPLY_TEXT {
@@ -2603,10 +2600,21 @@ mod tests {
         );
         let timely_cleanup = observer.join().unwrap();
         let peer_result = peer.join().unwrap();
+        let before_repeat_finish = sent.lock().unwrap().clone();
+        let repeated_finish_errors = session.finish().to_vec();
+        let after_repeat_finish = sent.lock().unwrap().clone();
         let _ = std::fs::remove_file(fixture);
 
         assert!(peer_result.is_ok(), "test peer failed: {peer_result:?}");
         assert!(result.is_ok(), "supervised owner failed: {result:?}");
+        assert!(
+            repeated_finish_errors.is_empty(),
+            "repeating Session::finish after owner cleanup must remain idempotent"
+        );
+        assert_eq!(
+            after_repeat_finish, before_repeat_finish,
+            "repeating Session::finish after run_supervised must emit no additional MIDI"
+        );
         assert!(!rack.is_running());
         assert!(
             timely_cleanup,
@@ -2915,6 +2923,7 @@ mod tests {
 
         let (watch_result, _) = bounded_command(&mut rack, &fixture, "watch on", &mut view);
         assert_eq!(watch_result.unwrap().status, ReplyStatus::Ok);
+        let mut independent_cursor = rack.observe(oxurack::ObservationStart::Now).unwrap();
         for index in 0..20 {
             let value = format!("{index}-{}", "w".repeat(900));
             let line = format!("label set rack description {value:?}");
@@ -2929,6 +2938,18 @@ mod tests {
             .downcast_ref::<WatchPageTooLarge>()
             .expect("watch overflow returns a typed range error");
         assert!(too_large.through > too_large.from);
+        let independent_page = rack
+            .read_observations(&mut independent_cursor, NonZeroUsize::new(20).unwrap())
+            .unwrap();
+        assert_eq!(independent_page.records.len(), 20);
+        assert_eq!(
+            too_large.from,
+            independent_page.records.first().unwrap().sequence.get()
+        );
+        assert_eq!(
+            too_large.through,
+            independent_page.records.last().unwrap().sequence.get() + 1
+        );
         assert!(
             watch_error
                 .to_string()
