@@ -74,3 +74,62 @@ The finite affected runtime functions in `artifacts/cc-iteration02/final-positiv
 CC artifacts under `artifacts/cc-iteration02/` include the original critical-host script and receipts, attempts02/03/04, final positive runtime, and final gates. SHA256 inventory: `critical-terminal-host.py` `c4392ba068f07617856f3a77636df375ecfd697be341390ba34a316d3c36752d`; `critical-terminal-host.jsonl` `994afc81b32e2edf2813bdbabc4d71fa411bdce47227954f03dbfbda7c69a485`; attempt02 `4fbfcc82dce871b5536cb1cdc223ee8fec8d2179808d5e80765dbc1a344a70e4`; attempt03 `7a8271b94b926cc543d8b508bff2fbbb34de749c2e79428c0540c8a02d531ad4`; attempt04 `bc679b7fe96ddb1263e939554d1ab8ad4ce3f357eaab28b01e4ad8717baa3cf2`; `final-positive-runtime.md` `4f40e5d45ca38e2647224b3f2fa31666115bbbbf3ca5a0435a33fc65ba8b3df4`; `final-gates.md` `5dbc75340b8c7cb7fd517a8057bd1b8ed6cbd0a526884ce2398daadba1389e88`. The pre-existing untracked `project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/` was not read, edited, staged, or deleted. No executable binary or endpoint artifact is delivered.
 
 This is a proposed CC return, not CDC acceptance. The exact X commit and scoped W execution-record commit are reported at handback. Both worktrees are returned with clean tracked/index state; the original protected untracked W audit remains present.
+
+## Arc15/01 correction03 — CC proposed return
+
+Date: 2026-11-03 local. Same implementer/context, configured gpt-6-luna/high;
+backend identity beyond settings unknown. Issued prompt
+`cc-prompt-iteration03.md`, SHA256
+`8abf3509532475731f36f8348912c5155d81d61a9691064365dfa0b54effd569`;
+planning issue commit `3c5993276a7d63627109ba75bf2433320f1b2977`. Correction03
+executed3/5. Source X began at `80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2`
+on `codex/arc15-interactive-runtime-foundations`; exact candidate X commit is
+`48b565529a8e6282b6ad5befe8e12c3601538bb7`. The scoped planning return commit
+is added after its exact-path commit below.
+
+The allowed source delta is exactly five paths: README, `rack-live.rs`,
+`rack_live/control.rs`, `rack_live/editor.rs`, and
+`rack_live/pty_regression.py`. It implements shared bounded reply definitions
+for the retained fallback, paint-only ACK cycles through parent Shutdown,
+post-cleanup bounded child-owned failure rendering, the hosted verifier as
+default with the old session-leader failure opt-in, and the three issued public
+watch/Session assertions. No supervisor/protocol/native/library/manifest/lock/
+fixture path, dependency, endpoint, main branch, or PoC changed.
+
+Focused rack-live tests passed74/74. Fresh gates passed: default all-targets
+276/0, no-default274/0, doctests1+3, focused74/0, no-default rack-live build,
+Turing MIDI example build, `make lint`, strict all-feature/all-target workspace
+Clippy, warnings-as-errors docs, formatting, Python syntax, diff check, default
+normal binary rebuild and one final canonical supported-default PTY suite. The
+current binary is SHA256
+`79754c06187993a798133aa39060b280660f6b33f75fa90f17e5f8eb279616b6`.
+Complete command/population/log hashes are in
+`artifacts/cc-iteration03/final-gates.md`; the final hosted/runtime witness and
+preserved failed-attempt chronology are in
+`artifacts/cc-iteration03/final-runtime.md`. Existing no-default
+`cables.rs:414 unused_mut` and `block v0.1.6` warnings remain visible. Native
+core479/graph69/workspace1129/0/3 and restricted RT146/4/3 remain retained at
+9f/date; no unchanged broad native cycle was repeated.
+
+The final controlled signal-paint case saw unique Protected1 text before
+PaintAck1 after direct child SIGINT, partial mutation and repeated raw Ctrl-C;
+no extra request was admitted. Healthy Fatal displayed its unique reason after
+cleanup, exited1, wrote no stdout and restored complete termios. Failed paint
+remained exit1/noACK. The supported foreground host had host/rack/helper
+34472/34473/34475 sharing SID/PGID/foreground34472, observed TIOCOUTQ1024
+stable on that host only, and parent-only SIGINT ended the rack nonzero in
+1701.1ms including the150ms hook, with helper/directory absent and exact
+full-state restoration while the parent remained alive. No PTY drain or
+external kill counted as success. The historical self-session-leader failure
+was not repeated and remains unresolved; this host pass does not accept IC08,
+infer its cause, or claim a universal OS guarantee. The two earlier harness
+setup/matcher failures and xterm query discovery remain in the runtime record.
+
+CC proposes the current-candidate ten-row walk in `ledger.md`; no row or slice
+is accepted here. All ten IC rows remain open for current-candidate CDC review,
+and all seven Arc rows remain open. IC08 is the explicit bubble-up. The complete
+new artifact inventory is in the ledger with hashes: `final-runtime.md`
+`3130b9d01c4ae5cb14332155a7e8b88bcb4d667a0abed6fbf25aaa897b12ff84` and
+`final-gates.md`
+`18eccd957ff143c5143876c50ac6741dfaf4ccb7f84b0eed1be4f130c69dd16e`. The
+protected audit remains untouched. Exact source and W commits follow.

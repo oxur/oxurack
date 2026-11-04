@@ -1,6 +1,6 @@
 # Arc15/01 — reliable interactive commands ledger
 
-Current independent review at80a2a28: IC01/03/04/06/07 done; IC02/05/08/09/10 open. Slice and all seven arc rows remain open. Correction02 executed2/5; next correction03 becomes3/5 only on execution. Prior9f acceptance/CC all-open walks remain history. See the signed current CDC review and original receipts; no unmeasured platform/hardware claim.
+Latest independent review remains at80a2a28: IC01/03/04/06/07 done; IC02/05/08/09/10 open. Slice and all seven arc rows remain open. Correction03 is executed3/5 on this proposed CC return; correction01/02 histories remain intact. This candidate is not accepted. See the signed current CDC review and original receipts; no unmeasured platform/hardware claim.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,3 +56,38 @@ This is a proposed current-candidate walk only; CC accepts no row. The independe
 ### Correction02 artifact inventory and bubble-up
 
 New durable CC artifacts are under `artifacts/cc-iteration02/`. SHA256 inventory: `critical-terminal-host.py` `c4392ba068f07617856f3a77636df375ecfd697be341390ba34a316d3c36752d`; `critical-terminal-host.jsonl` `994afc81b32e2edf2813bdbabc4d71fa411bdce47227954f03dbfbda7c69a485`; attempt02 `4fbfcc82dce871b5536cb1cdc223ee8fec8d2179808d5e80765dbc1a344a70e4`; attempt03 `7a8271b94b926cc543d8b508bff2fbbb34de749c2e79428c0540c8a02d531ad4`; attempt04 `bc679b7fe96ddb1263e939554d1ab8ad4ce3f357eaab28b01e4ad8717baa3cf2`; `final-positive-runtime.md` `4f40e5d45ca38e2647224b3f2fa31666115bbbbf3ca5a0435a33fc65ba8b3df4`; `final-gates.md` `5dbc75340b8c7cb7fd517a8057bd1b8ed6cbd0a526884ce2398daadba1389e88`. Attempts02/03 and the initial receipt remain historical; attempt04 is the final-source supported host result. The exact source commit is `80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2`. No generated binary or external endpoint artifact is delivered. The pre-existing untracked Turing Machine deep-dive audit remains untouched. Bubble-up: IC08's original self-session-leader blocked-output failure and previously ambiguous parent-alive/helper-absent observations remain unresolved as an OS/lifecycle boundary; the supported terminal-host case passes, but no root cause, blanket platform guarantee, or acceptance is inferred. Correction02 execution count is 2/5 on this proposed return; no Arc row is accepted by CC.
+
+## Correction03 CC proposed evidence walk — 2026-11-03
+
+Correction03 executed3/5; candidate is the exact five-path X commit
+`48b565529a8e6282b6ad5befe8e12c3601538bb7`. This is proposed evidence, not acceptance.
+All ten IC rows remain open for independent CDC review on this candidate; all
+seven Arc rows and the slice remain open. Prior accepted-at80a dispositions
+remain the last signed review, not newly assigned CC acceptance.
+
+| ID | CC-proposed evidence on correction03 | Proposed disposition |
+| --- | --- | --- |
+| IC-01 | Parent remains sole rack/App/Session/native sender; child owns terminal/headless input and stderr rendering; default CLI cases preserve stdout as strict MIDI and no helper App/MIDI ownership | Open; independent review of current five-path implementation pending |
+| IC-02 | Existing real handler/type and32-credit proofs retained; final child-SIGINT fixture sees unique Protected1 marker before PaintAck1; healthy Fatal appears after cleanup; broken paint exits1 with no ACK; sink write is not human receipt | Open; CDC to inspect error and paint barrier paths |
+| IC-03 | Existing accepted80a admission/ACK semantics retained; final full-book helper proof still rejects33rd line until parent ACK and retries exactly once | Open on this candidate pending CDC review |
+| IC-04 | Existing bounded frame/reply/queue tests retained; focused rack-live74 plus default276/no-default274 all-target populations pass; no overflow is mislabeled success | Open on this candidate pending CDC review |
+| IC-05 | Public pipe watch asserts final ParameterChanged then cleanup Reset; oversized watch compares typed interval against independent public Now cursor over the exact20 records; held-ACK test repeats Session.finish with no new sends | Open; no Slice03 blocked-display matrix claim |
+| IC-06 | Existing completion behavior retained; final sample300 watcher redraws partial `sta`, actual status is0.5, strict stdout has four MIDI rows | Open on this candidate pending CDC review |
+| IC-07 | Piped final line/large EOF, empty Ctrl-D, partial Ctrl-C no mutation, ordinary quit and parent-live full-termios/reap witnesses pass; real Session cleanup assertion remains in the production test | Open on this candidate pending CDC review |
+| IC-08 | Supported foreground-host unread-output case returns rack exit1 after direct parent SIGINT, observes helper/path absent and exact full state while parent alive and after exit, no external drain/kill; failed paint remains exit1/noACK | Open; historical self-session-leader failure remains unresolved and was not repeated; no universal OS guarantee |
+| IC-09 | Shared bounded fallback definitions compile under current supported cfg; default/no-default gates, note/save/fresh-process, sample and strict MIDI behavior pass; no Windows target is installed or claimed | Open on this candidate pending CDC review |
+| IC-10 | README default/opt-in runbook, exact prompt/readback, verified24-file artifact manifest, all failed attempts and authorized host receipts, final gates and artifact hashes recorded; exact-path X commit is complete and scoped W return commit follows | Open; CDC review/return disposition pending |
+
+### Correction03 artifact inventory and bubble-up
+
+New durable CC artifacts are under `artifacts/cc-iteration03/`:
+`final-runtime.md` SHA256 `3130b9d01c4ae5cb14332155a7e8b88bcb4d667a0abed6fbf25aaa897b12ff84`;
+`final-gates.md` SHA256 `18eccd957ff143c5143876c50ac6741dfaf4ccb7f84b0eed1be4f130c69dd16e`.
+They contain the final canonical runtime and hosted recovery receipt, exact
+gate commands/populations, source and binary hashes, plus failed-attempt
+chronology. The original W audit remains untouched. Source change is limited to five allowed paths. Bubble-up: the
+known self-session-leader blocked-output failure remains unresolved and was not
+repeated under correction03; the supported separate-host recovery pass does
+not infer its cause or close IC08. The Linux/macOS compiled cfg evidence does
+not claim a Windows build. No extra production hook, dependency, endpoint,
+platform guarantee, or Arc07 work is proposed. No row is accepted by CC.

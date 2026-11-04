@@ -786,3 +786,157 @@ Independent80a review supports five rows and identifies four bounded delivery/cf
 Correction03 issue check note: the initial cached whitespace check reported original blank EOF lines in exactly three byte-preserved raw witnesses (facade-default.log, facade-no-default.log, final-watch.stderr). They remain unchanged under the SHA inventory; the scoped check excludes only those witnesses and checks all other staged content. Source diff checks remain green. No raw evidence normalization or product gate waiver.
 
 Correction03 paint interaction readiness: pinned engine1086–1200 was reloaded before issue. Callback precedes ExternalBreak check and paint; therefore every ExternalBreak/error is terminal with no callback/read_line reentry for staged IDs. Only ordinary key-return reentry can use the paint-before-key-dispatch justification. Initial prompt painting never establishes old-result delivery. Cancellation itself disables admission without requesting a nonterminal break. This bounds the already-reported ACK repair; no new hook/epoch framework/runtime family.
+
+### Correction03 CC intake and source-cited readback — 2026-11-03 local
+
+The same selected CC resumed correction03 with no model, role, budget, or
+ownership reset. Revalidated source X branch `codex/arc15-interactive-runtime-foundations`
+at clean/index-clean `80a2a284d2e79b769fc4c7525d0c3f26c64ff6b2`; planning W
+branch `planning` at `3c5993276a7d63627109ba75bf2433320f1b2977`, tracked/index clean
+except the protected original untracked audit directory. Prompt SHA256 verified
+as `8abf3509532475731f36f8348912c5155d81d61a9691064365dfa0b54effd569`.
+Protected root main, S, I, and source are unchanged; no implementation edit had
+begun at this intake boundary. Correction02 remains2/5 until this execution is
+recorded; current five-row/open-row counts remain exactly those in the prompt.
+
+Read the correction03 prompt required-full (225 lines), current slice-plan
+history/readback through this entry, current ledger (58 lines), current CDC
+review section and its current80a row walk, `artifacts/cdc-80a2a28/README.md`
+(101 lines), and `artifacts/cdc-9f91203/README.md` Primary semantics/scope
+section (89–113). Enumerated the 24-entry inventory and verified every
+accessible file's byte count and SHA256 against `inventory.json`; read all ten
+gate records including argv/exits/populations/log identities, both critical
+host/restricted records, and both complete negative witness logs. A first
+combined view clipped Python output; recovered the omitted extents before
+using them: `pty_regression.py` lines460–877 in bounded sections and the entire
+251-line `critical-terminal-host.py`. The host fixture uses the canonical X
+binary, an actual controlling-session host, measures host/rack/helper process
+groups and foreground terminal, checks the pre-start/full termios baseline,
+keeps the master unread, and owns cleanup; it is a finite supported-host case,
+not a universal OS claim. Current negative signal-paint and healthy-Fatal logs
+are actual failed assertions, not successful negative controls. The older
+self-session-leader boundary remains a retained failure. Existing attempt/gate
+identities and limitations remain in the byte-preserved CDC artifacts.
+
+Read the active Arc15 authorization and D1/D2 refinement, W active guidance,
+current project direction, and the exact installed guide sections required by
+the prompt: guide07 intake/corrections; planning guides02/03; testing guide03;
+work-verification guide05; Rust CA01–10, EH01–03, OB17, CLI27/CLI43. This is
+the current approved supervised-process OptionA and whole-Arc15 assignment,
+with same CDC/CC roles. It authorizes only the prompt's five X paths and this
+slice's named W execution records/new CC artifacts; no architecture, source
+scope, endpoint, or acceptance disposition changed.
+
+Source readback: X `rack-live.rs` main/helper dispatch and exit paths; shared
+and Unix-gated control imports/`BoundedReply`, `run_supervised`, owner finish,
+`take_watch_page`, the production held-ACK Session test, and bounded reply/
+note-label-watch test; protocol caps/types/formatters; editor urgent state,
+credits, worker ownership, full TTY callback/read loop and cleanup; the complete
+public Python helper/pipe/full-book/failure/signal test routes; and README live
+frontend/stream/cleanup instructions. In control.rs the unconditional fallback
+uses shared bounded reply code although those definitions are gated at lines
+116/1729 and current declarations at lines1–182, confirming R01's precise cfg
+reachability issue. The held-ACK test at lines2383–2615 already exercises real
+Session cleanup but does not repeat `finish` and compare its recording sender.
+The typed overflow case at lines2839–2938 proves bounded failure, but its watch
+range check is self-referential; the public observation API at
+`crates/oxurack/src/observation.rs` lines117, 180, 477–515 supplies an
+independent `ObservationStart::Now` cursor and records for the already-issued
+exact20-range assertion. The existing pipe watch case at `pty_regression.py`
+lines178–185 must check both `ParameterChanged` and final cleanup `Reset`.
+
+Pinned Reedline0.52.1 `src/engine.rs` lines1086–1123 were read in full. Actual
+order is idle callback, `ExternalBreak` check (which returns immediately),
+then requested external repaint, then ordinary key dispatch. Thus every
+ExternalBreak/error is terminal and must never reenter `read_line` or callback
+for a staged batch; a fresh prompt paint is not ACK evidence. Cancellation
+keeps admission stopped without manufacturing a break, and normal key-return
+cycles retain the real callback/paint barrier. This is the direct source basis
+for R02, not an invented epoch or renderer.
+
+R01 is limited to sharing formatter/cap/`BoundedReply` definitions with the
+existing non-Unix line fallback while keeping transport gated. R02 keeps every
+ACK inside actual paint cycles until parent Shutdown, adds only the issued
+unique-marker child-SIGINT/partial-line/repeated-Ctrl-C real-helper case, and
+preserves full-book and failed-paint cases. R03 renders bounded final child
+failure only after worker/editor cleanup, and adds the single issued healthy
+TTY Fatal case while retaining no-ACK/nonzero behavior on broken paint. R04
+uses the existing hosted verifier in the canonical default script, preserves
+the self-session-leader failure as named opt-in, and keeps the 150ms linger,
+actual foreground identities, helper reap, full-state comparison, and unread
+master semantics. Finish only the three issued assertions; no new cases,
+population reduction, hook, manifest/dependency/source expansion, broad native
+cycle, or acceptance claim. Current final freshness gates and the one coherent
+default runtime remain as specified in the immutable prompt.
+
+### Correction03 execution receipt — 2026-11-03 local
+
+Correction03 executed3/5. Applied only its four bounded repairs and three
+assertions. Final tracked X paths are exactly the prompt's five: README,
+`rack-live.rs`, `rack_live/control.rs`, `rack_live/editor.rs`, and
+`rack_live/pty_regression.py`. No manifest/lock, supervisor/protocol/native
+implementation, library, fixture, or external endpoint changed. Before source
+commit, binary `git diff --binary` SHA256 was
+`e9f2c50c116c9960376951fb663f2b321f3ba7e85551b061ac26ddc5d181926b`; exact
+per-file byte hashes and all gate receipts are in
+`artifacts/cc-iteration03/final-gates.md`.
+
+R01 moved only shared bounded formatter imports, reply cap, `BoundedReply`
+storage/implementation into the normal cfg-visible region; Unix transport
+types remain gated. R02 removed the non-Reedline `TtyCallback::idle` wait loop.
+The persistent child signal interrupt now stops admission and sends urgent
+Cancel without requesting ExternalBreak; the TTY continues real Reedline paint
+cycles until parent Shutdown. Callback failures still signal a terminal break,
+and every unexpected ExternalBreak remains terminal/non-ACKing. The controlled
+real-helper extension observed the unique Protected1 text before PaintAck1,
+with no next request after child SIGINT plus repeated raw Ctrl-C. R03 adds a
+bounded, fallible helper `main` stderr render only after `run_worker` has joined
+the IPC worker; healthy Fatal rendered its unique reason, exited1, emitted no
+stdout, and restored full termios. Broken paint remains exit1/no PaintAck.
+R04 makes the hosted foreground recovery part of the default finite script and
+preserves the old self-session-leader boundary behind
+`--session-leader-boundary`. Default docs now explain the supported invocation
+and narrow measured limitation.
+
+Finished the issued assertions: final public pipe watch receives
+`ParameterChanged` followed by cleanup `Reset { source: DirectApi }`; the
+actual held-ACK Session cleanup test calls `finish` again and verifies no new
+MIDI or cleanup errors; the oversized watch test uses an independent public
+`ObservationStart::Now` cursor before the same20 mutations and checks its exact
+first through last-plus-one sequence interval against the typed error.
+
+Preserved failure and repair chronology in
+`artifacts/cc-iteration03/final-runtime.md`: initial focused compile E0382
+(fixed by cloning the callback `Arc`), then focused74/74; restricted canonical
+startup EPERM; unchanged-host harness `setsid` EPERM before rack launch; first
+forked harness prompt matcher missed the present prompt due cursor save/restore
+bytes; isolated Fatal then exposed xterm cursor-query stdout; corrected only
+the harness matcher and used `TERM=dumb`, matching the controlled helpers; an
+early full pass's host output line was buffered across fork and lost under
+`os._exit`, corrected by flushing before fork. None is erased or relabeled as a
+product acceptance failure. The final coherent default script exited0 after
+all fixes; its actual output, host measurements, helper outcomes, and exact
+failure chronology are in the runtime artifact. The one final supported host
+case measured host/rack/helper34472/34473/34475 with SID/PGID/foreground34472,
+observed queue1024 stable on this host, parent-only SIGINT exit1 at1701.1ms
+including the150ms hook, helper/directory absent, full termios equality while
+parent alive and after exit, no PTY drain/external kill.
+
+Fresh final source gates: default all-targets276/0 across22 binaries,
+no-default274/0 across22, doctests1+3, focused rack-live74/0, no-default
+rack-live build, Turing MIDI example build, make lint, strict all-feature
+workspace Clippy, warnings-as-errors workspace docs, format, Python syntax,
+diff check, normal default rack-live build and the final canonical runtime all
+exited0. Existing no-default `cables.rs:414 unused_mut` and upstream
+`block0.1.6` warning remain visible. Default and no-default complete population
+logs/hashes and the normal binary SHA are in `final-gates.md`. Native
+core479/graph69/workspace1129/0/3 and restricted RT146/4/3 remain retained at
+9f/date only; no broad native test/host cycle was repeated. No Windows target
+is installed, so no cross-build claim. Historical IC08 self-session-leader
+failures were not repeated; the supported-host pass neither accepts IC08 nor
+establishes a universal OS guarantee.
+
+This is CC implementation evidence only. All ten current-candidate IC rows and
+all seven Arc rows remain open for CDC disposition. Whole Arc15 authorization
+continues after eligible01 independent review; no row or slice is accepted by
+this receipt.
