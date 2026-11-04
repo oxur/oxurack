@@ -188,3 +188,7 @@ Duncan approves prioritizing the five foundations surfaced by accepted Arc07/07.
 ## Arc15 independent acceptance —2026-11-04
 
 [Arc15 close](arc15-interactive-runtime-foundations/closing-report.md) and [fresh independent verification](arc15-interactive-runtime-foundations/cdc-verification.md) accept bcb56c5/all26child+all7arc, review94f625c. Reliable interactive ownership/delivery/admission/trace/cleanup now supports P01/P02/P05/P06; actual software workflows/savefresh and strict channels have current source/date proof. This is NOT project closure: P01–06 remain open/P07 retains its original acceptance. Full06UX/controller/transport, remaining modules, trusted95%coverage/resources10/50/100/24hsoak, named hardwareP99<500us, musical recording/composition and release retain existing owners. CandidateX is local, not main-integrated; main5b unchanged, no nextarc/merge/push/endpoint/release execution.
+
+## Arc15 delegated main delivery —2026-11-04
+
+Subsequent explicit Duncan instruction completes exact acceptedbcb56c5 fast-forward/normal origin-main push, remote/API verified. [Receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). Fresh main-checkout99tests/build/diff pass; hosted0jobs does not mean CIpassed. Original26child+7arc judgments unchanged; P01–06 remainopen/P07accepted. No successor/endpoint/release/research merge or planning push.

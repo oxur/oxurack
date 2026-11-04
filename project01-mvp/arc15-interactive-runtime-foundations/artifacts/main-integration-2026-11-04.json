@@ -1,0 +1,50 @@
+{
+  "date_local": "2026-11-04",
+  "verified_at_utc": "2026-11-04 14:15:19 UTC",
+  "operator_authority": "Let\u2019s get Arc15 merged and pushed to main. Then explain current REPL patching and its roadmap.",
+  "previous_main": "5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c",
+  "accepted_source": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "local_main": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "origin_main": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "github_ref": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "integration": "git merge --ff-only bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "push": "git push origin main:main",
+  "tree_delta_from_accepted_candidate": false,
+  "fresh_verification": {
+    "command": "cargo test --locked -p oxurack --example rack-live --all-features",
+    "passed": 99,
+    "failed": 0,
+    "ignored": 0,
+    "host_access": true,
+    "default_example_build": "passed",
+    "git_diff_check": "passed",
+    "existing_advisory": "block v0.1.6 future incompatibility remains visible"
+  },
+  "hosted_checks": {
+    "actions_workflows": 0,
+    "workflow_runs_for_sha": 0,
+    "check_runs": 0,
+    "status_contexts": 0,
+    "aggregate_status": "pending with empty statuses; no CI job or CI-pass claim"
+  },
+  "offline_repatch_save_reload": {
+    "receipt_directory": "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-main-patching-chjex3ec",
+    "initial_and_fresh_exit": 0,
+    "stdout_bytes": 0,
+    "hardware_output_opened": false,
+    "initial_oracle_failure": "Compact RON expectation rejected pretty-printed save; corrected structural verification of the retained artifact and fresh-load check passed."
+  },
+  "retained_attempts": [
+    "Restricted gh api network lookup failed; actual host retry succeeded.",
+    "Initial patch smoke formatting assertion and wrong /tmp lookup failed; actual tempdir identified; retained save verified and fresh-loaded."
+  ],
+  "excluded": [
+    "planning branch push",
+    "other remotes",
+    "isolated research branch merge",
+    "Arc07 execution",
+    "release",
+    "MIDI endpoint connection"
+  ],
+  "existing_acceptance": "26 child and 7 arc rows remain accepted at original pins and dates; no acceptance rewritten"
+}

@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current endpoint —Arc15 accepted/closed,2026-11-04
+## Current delivery — Arc15 integrated and pushed, 2026-11-04
+
+Duncan explicitly authorized Arc15 main integration/push and a read-only explanation of REPL patching. Root fast-forwarded main from5bca1aa to acceptedbcb56c5 and normally pushed origin/main; remote ref/API agree. Focused main-checkout99tests/build/diff pass; hosted0workflows/runs/checks/contexts means noCIjob, not CIpass. Project3.90/Arc15v1.18; all26child+7arc acceptances unchanged. Source/main clean; planning remains separate/local, protected audit untouched. No current writer/successor assignment. STOP before Arc07/06 execution; no research-branch merge, endpoint, release or additional push authority. [Delivery receipt](project01-mvp/arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). Earlier cutoffs below remain dated history.
+
+## Historical endpoint —Arc15 accepted/closed,2026-11-04
 
 Project3.89/Arc15v1.17. All3 children/all26 rows and all7 arc rows accepted on sourceXbcb56c5, fresh independent Sol/high review94f625c. Canonical close/review/retro/project+Arc07+Arc08 reconciliation complete. All CC/reviewer contexts released X/W/index; CDC owns only final exact-path closure commit then releases. No current successor assignment. **STOP before Arc07/06.** No source/main/PoC merge/push/PR/endpoint/release or new investigation authorized. Main5b/S9b/I7f/originalaudit protected; sourceX local candidate only. Same selected roles/settings can continue if later actually instructed, no invented reselection gate. Preserve all historical authority/issued prompts/raw receipts and original acceptances.
 

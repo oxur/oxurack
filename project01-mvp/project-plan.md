@@ -3,11 +3,11 @@
 | Field | Value |
 | --- | --- |
 | project | project01-mvp |
-| status | active project — Arc15 CLOSED atbcb56c5/all26child+all7arc; main5bca1aa preserved; P01–06 and remaining Arc07/Arc08/Arc13 scope open |
+| status | active project — Arc15 CLOSED atbcb56c5/all26child+all7arc; main/originbcb56c5 integrated/pushed; P01–06 and remaining Arc07/Arc08/Arc13 scope open |
 | depends-on | No other project required for the baseline MIDI rack; local Rust/Bevy/MIDI toolchain and test hardware |
 | blocks | A reproducible modular MIDI recording workflow and an accepted MVP |
 | related | underack; Lykn embedding (optional, externally gated); original v1 roadmap |
-| source baseline | `main` and `origin/main` at `5bca1aa2d76ec7d39f6e0975474b4f5bfe77061c` now include reviewed integration16 (merge `d361380`, documentation follow-up `5bca1aa`), accepted Arc09–12 and all accepted implementation through `9b593c2`, which includes Arc07/05 (all8NH,1/5 corrections) and Arc14/04 `95d5085`, Arc14/03 `91844b3`, Arc14/02 `0d5259e`, Arc14/01 `1210b64`, Arc07/02 `095494e` and live controls `e582aed`; all five SO rows accepted `095494e`/closeout `e9a1fe9`, all9 V rows accepted `1210b64`, all10 C rows accepted `0d5259e`, all10 E rows accepted `91844b3`, all8 F rows accepted `95d5085`; all8 NH rows accepted `9b593c2`; integrated/pushed, original acceptance pins preserved |
+| source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
 ## Autonomous execution authorization —2026-11-03
@@ -96,7 +96,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.89, 2026-11-04
+## Current direction —v3.90, 2026-11-04
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -107,7 +107,7 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current outcome:** Arc15 is accepted and formally closed:01 at48b5655/all10/3of5,02 atae13d66/all8/1of5,03 atbcb56c5/all8/3of5, all26 children and all7 arc rows. [Fresh independent gate](arc15-interactive-runtime-foundations/cdc-verification.md)94f625c and [closing report](arc15-interactive-runtime-foundations/closing-report.md) supply current composition/retention/carryover proof. SourceXbcb56c5 is LOCAL ONLY; protected main5b/S9b/I7f/originalaudit unchanged. Current source is not merged/pushed. No active contributor assignment remains; STOP at the Arc15 endpoint before Arc07/06.
+**Current outcome:** Arc15 is accepted and formally closed:01 at48b5655/all10/3of5,02 atae13d66/all8/1of5,03 atbcb56c5/all8/3of5, all26 children and all7 arc rows. [Fresh independent gate](arc15-interactive-runtime-foundations/cdc-verification.md)94f625c and [closing report](arc15-interactive-runtime-foundations/closing-report.md) supply current composition/retention/carryover proof. SourceXbcb56c5 is now fast-forwarded to main and pushed to origin/main by Duncan's2026-11-04 instruction; remote/API verified. S9b/I7f/originalaudit remain unchanged. No active contributor assignment remains; STOP before Arc07/06 execution.
 
 **Accepted inputs:** Arc14 is formally accepted/closed2026-10-31 at95d5085:
 four children/37criteria,18findings,6arcrows done. Fresh54da540 independently
@@ -117,7 +117,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** return the accepted Arc15 candidate and stop. Arc07/06 remains the next roadmap delivery (full completion/edit/history/refreshed-snapshot/watch UX on these accepted runtime seams), but is unissued and not executed by the completed Arc15 authority. Any continuation or main integration needs actual subsequent Operator instruction; the selected role/model settings do not need to be reselected merely to continue. No new probe, main/PoC merge/push, endpoint or release is inferred.
+**Current next action:** report completed Arc15 integration/push and explain existing REPL patching. Arc07/06 remains the next roadmap delivery (full completion/edit/history/refreshed-snapshot/watch UX on accepted runtime seams), unissued and not authorized for execution by this integration request. Actual Duncan authority supersedes the prior no-main-action cutoff only for the completed accepted-candidate fast-forward/normal origin push. Same role settings remain selected; no new probe, research-branch merge, endpoint, release or successor execution is inferred.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings. Arc07 has no current implementation assignment; all Arc15 CC/reviewer ownership is released after closure. No whole-project/release/endpoint/06implementation authority.
 
@@ -1490,3 +1490,7 @@ Slice03 acceptedbcb56c5/all8/3of5; all26children done. Current operational assem
 ## Version3.89 —Arc15 accepted/closed and endpoint,2026-11-04
 
 Fresh independent94f625c accepts all7 Arc15 rows on bcb56c5 after all26 child rows, current workflow/source/retention/carryover review. Formal close/retrospective/ledgers/current next-action/Arc07 priority+workflow and Arc08 input reconciliation completed. Was executing03/composition pending; now Arc15 complete, no active assignment, STOP before Arc07/06. Remaining full06UX/03controls/04transport, Arc13seven modules/eleven denominator, Arc08coverage/resources/hardware/recording/release and P01–06 stay open/P07 accepted. SourceX localbcb, main5b/S9b/I7f/audit unchanged; no merge/push/endpoint/nextarc authority inferred.
+
+## Version3.90 — Arc15 main integration/push,2026-11-04
+
+Actual Duncan: “Let’s get Arc15 merged and pushed to main.” Was: acceptedbcb56c5 local-only, main5bca1aa protected by prior endpoint. Now: explicit subsequent authority completed a fast-forward of the exact accepted tree to main and normal `git push origin main:main`; local/remote/API allbcb56c5. Fresh main-checkout99exampletests/build/diff pass;0hostedworkflows/runs/checks/contexts is noCIjob, not CIpass. [Exact delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json) preserves permission/oracle attempts and actual offline patch/unpatch/save/fresh-load verification. All26child+7arc source/date acceptances remain unchanged. No planning push/research merge/endpoint/release/Arc07 execution. This finishes delegated delivery and explanation, not another implementation slice; next roadmap06 remains unissued.

@@ -1,9 +1,9 @@
 # Validation and release
 
-Status: remaining validation/release work —v2.8, 2026-11-04. Slice01 restart
+Status: remaining validation/release work —v2.9, 2026-11-04. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.
-Integrated input main/origin5bca1aa is now available through explicit later integration16; accepted source/date proofs remain unchanged. No Arc08 execution or release is inferred; all retained gates below stayopen.
+Integrated input main/originbcb56c5 now includes accepted Arc15 through explicit2026-11-04 delivery; prior integrated5bca1aa remains ancestral and accepted source/date proofs remain unchanged. No Arc08 execution or release is inferred; all retained gates below stayopen.
 
 ## Current delivery plan — v2.3, 2026-10-15
 
@@ -198,3 +198,7 @@ integration belongs did not authorize merge/push. No source or endpoint action.
 [Arc15 runtime foundations](../arc15-interactive-runtime-foundations/closing-report.md) accepted/closedbcb56c5/all26child+all7arc, fresh independent94f625c; this is a LOCAL candidate, not newly merged main. Main5b remains integrated input through9b; final Arc08 composition consumes an actually integrated chosen candidate. No Arc08 execution/release or physical timing acceptance inferred.
 
 Retain Arc15 current301/299facade/99rack-live/4docs/strict/normal+failure workflows and exact older native/host/restricted source-date proof via its signed review. One unchanged trace EOF assertion failed at577, focused/full/current suites and fresh composition pass, cause unassigned; preserve this observation for selected quality/provenance work if it recurs, not a new broad investigation or suppressed failure. Coverage95%, resources10/50/100,24hsoak, actual controller/transport/hardwareP99<500us, musical recording/finalcomposition/error-doc review and explicitrelease retain their existing owners/criteria unchanged.
+
+## Version2.9 — integrated Arc15 input,2026-11-04
+
+Accepted Arc15 is now fast-forwarded/pushed main/originbcb56c5 by subsequent Duncan instruction. Was input5bca1aa plus local candidate; now exact independently accepted source is integrated. [Delivery receipt](../arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). No Arc08 criterion closes: physical timing/coverage/resources/soak/musical/controller/recording/release retain original owners and gates; no Arc08 execution authorized.

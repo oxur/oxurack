@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | CLOSED — v1.17,2026-11-04; all3 children/all26 rows accepted; all7 arc rows independently accepted atbcb56c5/review94f625c; no main integration |
+| status | CLOSED — v1.18,2026-11-04; all3 children/all26 rows accepted; all7 arc rows independently accepted atbcb56c5/review94f625c; integrated/pushed main/originbcb56c5 by subsequent explicit authority |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -322,3 +322,7 @@ Slice03 closes all8 atbcb56c5/3of5 with signed review/retro/bubble-up; all26 chi
 ## Version1.17 — independent arc acceptance and formal close,2026-11-04
 
 Fresh selected Sol6.1/high fork_none /root/cdc_slice02/arc15_composition_review (no implementation/assembly authorship) accepted all7 A15 rows on bcb56c5 in94f625cb3df5e0c13e38648413b9900b12bbbb06. All26 children and all5recommendations/D1–D4 reconciled; four fresh built workflows pass, prior gates retained by exact input/source/date. Was operational-ready/all7open; now formally closed after reviewer release and explicit current-header/ledger/bubble-up reconciliation. No scope/quality/stream/guarantee change, source repair, merge/push/endpoint/release or Arc07/06 advancement. Main5b/S9b/I7f/originalaudit protected; sourceX local bcb.
+
+## Version1.18 — subsequent main delivery,2026-11-04
+
+Duncan explicitly authorizes integration/push after closure. Was local-onlybcb56c5/main5b; now exact accepted tree fast-forwarded and normally pushed main/originbcb56c5, remote/API verified. Fresh99 main-checkout tests/build/diff pass; no hosted CI jobs exist. [Delivery receipt](artifacts/main-integration-2026-11-04.json). All closure/verification/retrospective judgments retain their original source/date and cutoff. No source correction, new criterion, research merge, endpoint/release or Arc07 continuation.
