@@ -25,6 +25,7 @@ use super::protocol::{
 use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent};
+use super::trace::TraceSink;
 use super::{playback, workbench};
 
 /// The rack's authoritative fixed sample cadence is 1 kHz.
@@ -55,7 +56,7 @@ pub(super) fn run<S, W, E>(
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
 {
     let mut session = session;
@@ -188,7 +189,7 @@ pub(super) fn run_supervised<S, W>(
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
 {
     let mut session = session;
     let mut view = SessionView::from_rack(rack, patch);
@@ -202,6 +203,8 @@ where
     let mut owner_cleaned = false;
     let mut stop_admission_sent = false;
     let mut ack_drain_deadline = None;
+    let mut trace_drain_deadline = None;
+    let mut trace_forced = false;
     let mut forced_recovery = false;
     let mut watch_pending = false;
     #[cfg(debug_assertions)]
@@ -225,6 +228,10 @@ where
     }
 
     loop {
+        if let Err(error) = trace.service(Instant::now()) {
+            failure.push("bounded trace service", error);
+            stopping = true;
+        }
         if !stopping {
             match supervisor.child_status() {
                 Ok(Some(status)) => {
@@ -535,6 +542,9 @@ where
         if stopping && !owner_cleaned {
             finish_owner_core(rack, &mut session, trace, &mut failure);
             owner_cleaned = true;
+            trace.begin_stop(Instant::now());
+            trace_drain_deadline =
+                Some(Instant::now() + super::trace::ProcessTrace::drain_deadline());
         }
         if stopping && owner_cleaned && !watch_pending {
             match take_watch_page(rack, &mut view) {
@@ -561,10 +571,29 @@ where
                 }
             }
         }
-        if stopping && credits.len() == 0 && !watch_pending {
+        if stopping && credits.len() == 0 && !watch_pending && (trace.is_drained() || trace_forced)
+        {
             break;
         }
-        if stopping && ack_drain_deadline.is_some_and(|end| Instant::now() >= end) {
+        if stopping
+            && !trace_forced
+            && trace_drain_deadline.is_some_and(|end| Instant::now() >= end)
+        {
+            trace.record_trace_omitted(0);
+            if let Err(error) = trace.force_reap() {
+                failure.push("forced trace recovery", error);
+            } else {
+                failure.push(
+                    "forced trace recovery",
+                    boxed("trace helper forced reap completed"),
+                );
+            }
+            trace_forced = true;
+        }
+        if stopping
+            && (credits.len() > 0 || watch_pending)
+            && ack_drain_deadline.is_some_and(|end| Instant::now() >= end)
+        {
             failure.push("protected outcome delivery", boxed(format!("{} retained protected outcomes ({} fully published) remained unacknowledged after the 1500ms shutdown drain", credits.len(), published.len())));
             if watch_pending {
                 failure.push("watch delivery", boxed("one ordered watch page remained unacknowledged after the 1500ms shutdown drain"));
@@ -586,6 +615,13 @@ where
 
     if !owner_cleaned {
         finish_owner_core(rack, &mut session, trace, &mut failure);
+    }
+
+    if !failure.is_empty() {
+        let trace_status = trace.status();
+        if !trace_status.is_empty() {
+            failure.push("trace accounting", boxed(trace_status));
+        }
     }
 
     if !failure.is_empty() && !child_reported_fatal && !child_already_exited && !forced_recovery {
@@ -637,6 +673,9 @@ where
                 }
             }
         }
+    }
+    if !failure.is_empty() {
+        failure.push("editor child reap status", boxed(supervisor.reap_summary()));
     }
     if failure.is_empty() {
         Ok(())
@@ -757,7 +796,7 @@ fn finish_owner<S, W, E>(
     failure: &mut LiveFailure,
 ) where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
 {
     let cleanup_errors = finish_owner_core(rack, session, trace, failure);
@@ -791,13 +830,13 @@ fn finish_owner_core<S, W>(
 ) -> Vec<String>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
 {
     rack.stop();
     if let Err(error) = rack.reset() {
         failure.push("shutdown reset", boxed(error.to_string()));
     }
-    if let Err(error) = deliver_drained(rack, session, trace) {
+    if let Err(error) = deliver_drained(rack, session, trace, DrainPurpose::Cleanup) {
         failure.push("shutdown MIDI delivery", error);
     }
     let mut cleanup_errors = Vec::new();
@@ -807,7 +846,7 @@ where
             cleanup_errors.push(error);
         }
     }
-    if let Err(error) = trace.flush() {
+    if let Err(error) = trace.flush_batch() {
         failure.push("MIDI trace flush", boxed(error.to_string()));
     }
     cleanup_errors
@@ -1015,7 +1054,7 @@ fn owner_turn<S, W, E, C>(
 ) -> Result<OwnerTurn, Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
     C: FnMut() -> Instant,
 {
@@ -1051,7 +1090,7 @@ fn owner_turn_with_watch<S, W, E, C>(
 ) -> Result<OwnerTurn, Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
     C: FnMut() -> Instant,
 {
@@ -1113,7 +1152,7 @@ fn handle_input<S, W, E>(
 ) -> Result<InputAction, Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
 {
     handle_input_with_watch(
@@ -1139,7 +1178,7 @@ fn handle_input_with_watch<S, W, E>(
 ) -> Result<InputAction, Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
 {
     handle_input_with_watch_typed(rack, _patch, input, session, trace, diagnostics, view)
@@ -1157,7 +1196,7 @@ fn handle_input_with_watch_typed<S, W, E>(
 ) -> Result<CommandResult, Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
     E: Write,
 {
     let mut status = ReplyStatus::Ok;
@@ -1202,7 +1241,8 @@ where
                 "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
                  notes: note add (\"motif\", Some(\"Duncan\")); note edit 1 (\"new text\", None); note delete 1 Some(\"Marjorie\"); note history 1. IDs persist in patch schema 1.1; authors are explicit and may be None; empty text is valid; deletions retain tombstones. Full-list label replacement gets fresh IDs. Older readers may ignore journal history; saving with them can lose it.\n\
-                 pause stops and silences at the current sample without rewinding; reset silences while preserving running state"
+                 pause stops and silences at the current sample without rewinding; reset silences while preserving running state\n\
+                 Unix trace uses --trace-capacity N (default 4096, range 1..=65536); reservations and committed rows occupy capacity until child stdout write+flush ACK; batches contain at most 64 rows. A 500ms observed-service age limit stops playback explicitly and still attempts MIDI cleanup"
             )?;
         }
         "play" if rest.is_empty() => {
@@ -1234,7 +1274,7 @@ where
                 rack.stop();
                 rack.execute_command(&CoreCommand::Panic)
                     .map_err(|error| boxed(format!("pause reset failed: {error}")))?;
-                deliver_drained(rack, session, trace)?;
+                deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                 writeln!(
                     diagnostics,
                     "rack-live: paused at sample {}",
@@ -1251,7 +1291,7 @@ where
         "reset" if rest.is_empty() => {
             rack.execute_command(&CoreCommand::Panic)
                 .map_err(|error| boxed(format!("reset failed: {error}")))?;
-            deliver_drained(rack, session, trace)?;
+            deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
             writeln!(
                 diagnostics,
                 "rack-live: reset at sample {}",
@@ -1440,7 +1480,7 @@ where
                 }
                 Ok(()) => {
                     view.refresh(rack, Some(path.clone()));
-                    deliver_drained(rack, session, trace)?;
+                    deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                     reconfigure_scope(rack, view, diagnostics)?;
                     writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
                 }
@@ -1454,7 +1494,7 @@ where
             match rack.restart().map_err(|error| boxed(error.to_string())) {
                 Ok(()) => {
                     view.refresh(rack, None);
-                    deliver_drained(rack, session, trace)?;
+                    deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                     reconfigure_scope(rack, view, diagnostics)?;
                     writeln!(diagnostics, "rack-live: restarted at sample 0")?;
                 }
@@ -1473,7 +1513,7 @@ where
                     view.origin = None;
                     view.display_name = None;
                     rack.disable_scope();
-                    deliver_drained(rack, session, trace)?;
+                    deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                     writeln!(diagnostics, "rack-live: unloaded")?
                 }
                 Err(error) => {
@@ -1489,7 +1529,7 @@ where
                     .map_err(|error| boxed(error.to_string()))
                 {
                     Ok(()) => {
-                        deliver_drained(rack, session, trace)?;
+                        deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                         if view
                             .selectors
                             .iter()
@@ -1648,35 +1688,100 @@ where
     })
 }
 
+#[derive(Clone, Copy)]
+enum DrainPurpose {
+    Performance,
+    Cleanup,
+}
+
 fn deliver_drained<S, W>(
     rack: &mut Oxurack,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
+    purpose: DrainPurpose,
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
 {
     let events: Vec<MidiOutputEvent> = rack.drain_midi().collect();
+    deliver_events(rack, session, trace, events, purpose)
+}
+
+fn deliver_events<S, W>(
+    rack: &mut Oxurack,
+    session: &mut Option<&mut playback::Session<S>>,
+    trace: &mut W,
+    events: Vec<MidiOutputEvent>,
+    purpose: DrainPurpose,
+) -> Result<(), Box<dyn Error>>
+where
+    S: playback::MidiSender,
+    W: TraceSink,
+{
     for event in &events {
         rack.record_scope_midi(*event, MidiDelivery::Generated);
     }
+    trace.record_generated(events.len());
     let mut failure = LiveFailure::default();
-    for event in events {
-        if let Some(session) = session.as_deref_mut() {
-            if let Err(error) = session.send_performance(event) {
-                failure.push("native MIDI send", error);
-                break;
-            }
-            rack.record_scope_midi(event, MidiDelivery::Sent);
+    let admitted = match trace.reserve_batch(events.len()) {
+        Ok(()) => true,
+        Err(error) => {
+            failure.push("MIDI trace admission", error);
+            false
         }
-        if let Err(error) = write_trace(trace, event) {
-            failure.push("MIDI trace write", Box::new(error));
-            break;
+    };
+    if !admitted {
+        trace.record_trace_omitted(events.len());
+        if matches!(purpose, DrainPurpose::Performance) {
+            trace.record_native_unsent(events.len());
+            trace.release_unused();
+            return Err(Box::new(failure));
         }
     }
-    if let Err(error) = trace.flush() {
-        failure.push("MIDI trace flush", Box::new(error));
+    let mut committed = 0usize;
+    for (index, event) in events.iter().copied().enumerate() {
+        if let Some(session) = session.as_deref_mut() {
+            trace.record_native_attempt();
+            if let Err(error) = session.send_performance(event) {
+                trace.record_native_unsent(if matches!(purpose, DrainPurpose::Performance) {
+                    events.len() - index
+                } else {
+                    1
+                });
+                if admitted {
+                    trace.record_trace_omitted(if matches!(purpose, DrainPurpose::Performance) {
+                        events.len() - index
+                    } else {
+                        1
+                    });
+                }
+                failure.push("native MIDI send", error);
+                if matches!(purpose, DrainPurpose::Performance) {
+                    break;
+                }
+                continue;
+            }
+            trace.record_native_success();
+            rack.record_scope_midi(event, MidiDelivery::Sent);
+        }
+        if !admitted {
+            continue;
+        }
+        if let Err(error) = trace.commit_reserved(event) {
+            trace.record_trace_omitted(events.len() - index);
+            failure.push("MIDI trace commit", error);
+            if matches!(purpose, DrainPurpose::Performance) {
+                break;
+            }
+            continue;
+        }
+        committed += 1;
+    }
+    trace.release_unused();
+    if let Err(error) = trace.flush_batch() {
+        trace.record_trace_omitted(events.len().saturating_sub(committed));
+        failure.push("MIDI trace flush", error);
     }
     if failure.is_empty() {
         Ok(())
@@ -1827,13 +1932,13 @@ fn tick_once<S, W>(
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
-    W: Write,
+    W: TraceSink,
 {
     let mut failure = LiveFailure::default();
     if let Err(error) = rack.advance_samples(1) {
         failure.push("sample advance", boxed(error.to_string()));
     }
-    if let Err(error) = deliver_drained(rack, session, trace) {
+    if let Err(error) = deliver_drained(rack, session, trace, DrainPurpose::Performance) {
         failure.push("sample output delivery", error);
     }
     if failure.is_empty() {
@@ -1841,15 +1946,6 @@ where
     } else {
         Err(Box::new(failure))
     }
-}
-
-fn write_trace(writer: &mut impl Write, event: MidiOutputEvent) -> io::Result<()> {
-    let [status, data1, data2] = event.message.to_bytes();
-    writeln!(
-        writer,
-        "{}|{status:02X} {data1:02X} {data2:02X}",
-        event.sample
-    )
 }
 
 fn parse_pair(raw: &str) -> Result<(&str, &str), &'static str> {
@@ -3134,6 +3230,111 @@ mod tests {
         }
     }
 
+    struct FailingRecordingSender {
+        sent: Arc<Mutex<Vec<[u8; 3]>>>,
+        attempts: usize,
+        fail_at: usize,
+    }
+
+    impl playback::MidiSender for FailingRecordingSender {
+        fn send(&mut self, bytes: &[u8]) -> Result<(), Box<dyn Error>> {
+            self.attempts += 1;
+            if self.attempts == self.fail_at {
+                return Err(boxed("injected native send failure"));
+            }
+            self.sent
+                .lock()
+                .map_err(|error| boxed(error.to_string()))?
+                .push([bytes[0], bytes[1], bytes[2]]);
+            Ok(())
+        }
+    }
+
+    #[derive(Default)]
+    struct RecordingTrace {
+        capacity: usize,
+        reserved: usize,
+        fail_admission: bool,
+        fail_flush: bool,
+        rows: Vec<MidiOutputEvent>,
+        generated: usize,
+        native_attempted: usize,
+        native_succeeded: usize,
+        native_unsent: usize,
+        omitted: usize,
+        high_water: usize,
+    }
+
+    impl TraceSink for RecordingTrace {
+        fn reserve_batch(&mut self, count: usize) -> Result<(), Box<dyn Error>> {
+            if self.fail_admission || self.rows.len().saturating_add(count) > self.capacity {
+                return Err(boxed("injected/full trace admission"));
+            }
+            self.reserved = count;
+            self.high_water = self.high_water.max(self.rows.len() + self.reserved);
+            Ok(())
+        }
+
+        fn commit_reserved(&mut self, event: MidiOutputEvent) -> Result<(), Box<dyn Error>> {
+            if self.reserved == 0 {
+                return Err(boxed("test trace commit without reservation"));
+            }
+            self.reserved -= 1;
+            self.rows.push(event);
+            Ok(())
+        }
+
+        fn release_unused(&mut self) {
+            self.reserved = 0;
+        }
+
+        fn flush_batch(&mut self) -> Result<(), Box<dyn Error>> {
+            if self.fail_flush {
+                Err(boxed("injected trace flush failure"))
+            } else {
+                Ok(())
+            }
+        }
+
+        fn record_generated(&mut self, count: usize) {
+            self.generated += count;
+        }
+
+        fn record_native_attempt(&mut self) {
+            self.native_attempted += 1;
+        }
+
+        fn record_native_success(&mut self) {
+            self.native_succeeded += 1;
+        }
+
+        fn record_native_unsent(&mut self, count: usize) {
+            self.native_unsent += count;
+        }
+
+        fn record_trace_omitted(&mut self, count: usize) {
+            self.omitted += count;
+        }
+
+        fn status(&self) -> String {
+            format!("rows={} reserved={}", self.rows.len(), self.reserved)
+        }
+    }
+
+    fn pending_midi_events(rack: &mut Oxurack, count: usize) -> Vec<MidiOutputEvent> {
+        rack.start();
+        let mut events = Vec::new();
+        for _ in 0..2_000 {
+            rack.advance_samples(1).unwrap();
+            events.extend(rack.drain_midi());
+            if events.len() >= count {
+                events.truncate(count);
+                return events;
+            }
+        }
+        panic!("fixture did not produce {count} MIDI events");
+    }
+
     struct FailingWriter;
 
     impl Write for FailingWriter {
@@ -3955,6 +4156,206 @@ mod tests {
                 ..
             }
         )));
+    }
+
+    #[test]
+    fn native_failure_commits_only_successful_prefix_and_releases_reservation() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let events = pending_midi_events(&mut rack, 3);
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let mut session = playback::Session::new(FailingRecordingSender {
+            sent: Arc::clone(&sent),
+            attempts: 0,
+            fail_at: 2,
+        });
+        let mut session = Some(&mut session);
+        let mut trace = RecordingTrace {
+            capacity: 3,
+            ..RecordingTrace::default()
+        };
+
+        let error = deliver_events(
+            &mut rack,
+            &mut session,
+            &mut trace,
+            events.clone(),
+            DrainPurpose::Performance,
+        )
+        .unwrap_err();
+
+        assert!(error.to_string().contains("injected native send failure"));
+        assert_eq!(trace.rows, vec![events[0]]);
+        assert_eq!(trace.reserved, 0);
+        assert_eq!(trace.generated, 3);
+        assert_eq!(trace.native_attempted, 2);
+        assert_eq!(trace.native_succeeded, 1);
+        assert_eq!(trace.native_unsent, 2);
+        assert_eq!(trace.omitted, 2);
+        assert_eq!(
+            sent.lock().unwrap().as_slice(),
+            &[events[0].message.to_bytes()]
+        );
+        let sent_scope = rack
+            .scope()
+            .unwrap()
+            .records()
+            .filter(|record| {
+                matches!(
+                    record,
+                    oxurack::ScopeRecord::Midi {
+                        delivery: MidiDelivery::Sent,
+                        ..
+                    }
+                )
+            })
+            .count();
+        let generated_scope = rack
+            .scope()
+            .unwrap()
+            .records()
+            .filter(|record| {
+                matches!(
+                    record,
+                    oxurack::ScopeRecord::Midi {
+                        delivery: MidiDelivery::Generated,
+                        ..
+                    }
+                )
+            })
+            .count();
+        assert_eq!(generated_scope, 3);
+        assert_eq!(sent_scope, 1);
+    }
+
+    #[test]
+    fn performance_capacity_rejection_sends_nothing_but_cleanup_keeps_attempting() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let events = pending_midi_events(&mut rack, 3);
+
+        let rejected_sent = Arc::new(Mutex::new(Vec::new()));
+        let mut rejected_session = playback::Session::new(RecordingSender {
+            sent: Arc::clone(&rejected_sent),
+        });
+        let mut rejected_session = Some(&mut rejected_session);
+        let mut rejected_trace = RecordingTrace {
+            capacity: 1,
+            ..RecordingTrace::default()
+        };
+        assert!(
+            deliver_events(
+                &mut rack,
+                &mut rejected_session,
+                &mut rejected_trace,
+                events.clone(),
+                DrainPurpose::Performance,
+            )
+            .is_err()
+        );
+        assert!(rejected_sent.lock().unwrap().is_empty());
+        assert!(rejected_trace.rows.is_empty());
+        assert_eq!(rejected_trace.reserved, 0);
+        assert_eq!(rejected_trace.native_attempted, 0);
+        assert_eq!(rejected_trace.native_unsent, 3);
+        assert_eq!(rejected_trace.omitted, 3);
+
+        let cleanup_sent = Arc::new(Mutex::new(Vec::new()));
+        let mut cleanup_session = playback::Session::new(RecordingSender {
+            sent: Arc::clone(&cleanup_sent),
+        });
+        let mut cleanup_session = Some(&mut cleanup_session);
+        let mut cleanup_trace = RecordingTrace {
+            capacity: 0,
+            fail_admission: true,
+            ..RecordingTrace::default()
+        };
+        assert!(
+            deliver_events(
+                &mut rack,
+                &mut cleanup_session,
+                &mut cleanup_trace,
+                events.clone(),
+                DrainPurpose::Cleanup,
+            )
+            .is_err()
+        );
+        assert_eq!(
+            cleanup_sent.lock().unwrap().as_slice(),
+            events
+                .iter()
+                .map(|event| event.message.to_bytes())
+                .collect::<Vec<_>>()
+        );
+        assert!(cleanup_trace.rows.is_empty());
+        assert_eq!(cleanup_trace.native_attempted, 3);
+        assert_eq!(cleanup_trace.native_succeeded, 3);
+        assert_eq!(cleanup_trace.native_unsent, 0);
+        assert_eq!(cleanup_trace.omitted, 3);
+
+        let cleanup_failure_sent = Arc::new(Mutex::new(Vec::new()));
+        let mut cleanup_failure_session = playback::Session::new(FailingRecordingSender {
+            sent: Arc::clone(&cleanup_failure_sent),
+            attempts: 0,
+            fail_at: 2,
+        });
+        let mut cleanup_failure_session = Some(&mut cleanup_failure_session);
+        let mut cleanup_failure_trace = RecordingTrace {
+            capacity: 3,
+            ..RecordingTrace::default()
+        };
+        assert!(
+            deliver_events(
+                &mut rack,
+                &mut cleanup_failure_session,
+                &mut cleanup_failure_trace,
+                events.clone(),
+                DrainPurpose::Cleanup,
+            )
+            .is_err()
+        );
+        assert_eq!(cleanup_failure_trace.native_attempted, 3);
+        assert_eq!(cleanup_failure_trace.native_succeeded, 2);
+        assert_eq!(cleanup_failure_trace.native_unsent, 1);
+        assert_eq!(cleanup_failure_trace.omitted, 1);
+        assert_eq!(cleanup_failure_trace.rows, vec![events[0], events[2]]);
+        assert_eq!(
+            cleanup_failure_sent.lock().unwrap().as_slice(),
+            &[events[0].message.to_bytes(), events[2].message.to_bytes()]
+        );
+    }
+
+    #[test]
+    fn finish_owner_core_runs_session_cleanup_after_trace_flush_failure_and_is_idempotent() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let event = pending_midi_events(&mut rack, 1).remove(0);
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let mut session = playback::Session::new(RecordingSender {
+            sent: Arc::clone(&sent),
+        });
+        session.send_performance(event).unwrap();
+        let mut session = Some(&mut session);
+        let mut trace = RecordingTrace {
+            capacity: 1,
+            fail_flush: true,
+            ..RecordingTrace::default()
+        };
+        let mut failure = LiveFailure::default();
+
+        let cleanup_errors = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
+        assert!(cleanup_errors.is_empty());
+        assert!(!failure.is_empty());
+        let first_finish = sent.lock().unwrap().clone();
+        assert!(first_finish.len() >= 4);
+        assert!(first_finish.contains(&[0x80, event.message.data1, 0]));
+        assert_eq!(
+            &first_finish[first_finish.len() - 2..],
+            &[[0xB0, 123, 0], [0xB0, 120, 0]]
+        );
+
+        let _ = finish_owner_core(&mut rack, &mut session, &mut trace, &mut failure);
+        assert_eq!(sent.lock().unwrap().len(), first_finish.len());
     }
 
     #[test]

@@ -231,6 +231,24 @@ as completed with an error when only its presentation fails. Such a failure
 exits unsuccessfully and does not turn forced child recovery into graceful
 quit.
 
+On Unix, the parent also starts a byte-only trace helper so a slow stdout pipe
+does not block the rack owner in a synchronous write. `--trace-capacity N`
+defaults to 4096 rows and accepts 1 through 65536. A reservation and every
+committed row without an ACK occupy this capacity. Reservations are not trace
+rows: with a native output selected, only the successfully sent prefix receives
+contiguous trace IDs. Without a native output, generated rows are committed
+directly. The helper accepts batches of at most 64 rows and ACKs only after the
+whole batch has been written to stdout and flushed; an ACK does not promise
+durable storage or that a person read the pipe. The owner services at most
+16 KiB of trace IPC per turn and stops explicitly if its oldest unacknowledged
+row reaches the 500 ms observed-service limit. Stop allows a 1500 ms joint
+editor/trace drain. A trace failure exits unsuccessfully, reports the incomplete
+row/counter state, and still attempts MIDI cleanup. A failed write may leave an
+unknown byte prefix or partial final line; rack-live never replays it. These
+observed deadlines do not promise hard real-time pacing or hardware jitter.
+Non-Unix builds keep the synchronous stdout writer and do not claim this
+pressure isolation.
+
 Scope capture is always enabled for a loaded patch. With no `--scope-port`, the
 bounded capture records MIDI events only; specify one or more exact scalar ports
 to also capture their values. `--scope-capacity` works independently. The old
@@ -399,6 +417,41 @@ exact retention gap. Watch rows and command replies go to stderr; stdout remains
 the MIDI trace. See
 [`docs/user-testing-rack-session.md`](docs/user-testing-rack-session.md) for a
 copy/paste interaction check and report-back template.
+
+For a no-device live save and fresh-load check, build the example and use the
+public commands. The first process prints its MIDI trace to stdout and replies
+to stderr; the second process reads the saved configuration:
+
+```bash
+TRACE_SESSION_DIR="$(mktemp -d)"
+target/debug/examples/rack-live \
+  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
+  --trace-capacity 4096 <<EOF
+set clock_main bpm 1000
+set clock_main ppqn 30
+set tm_main inversion_probability 0.375
+play
+status
+pause
+save $TRACE_SESSION_DIR/live.ron
+quit
+EOF
+target/debug/examples/rack-live --patch "$TRACE_SESSION_DIR/live.ron" <<'EOF'
+get clock_main bpm
+get tm_main inversion_probability
+status
+quit
+EOF
+```
+
+The fresh process should report `clock_main.bpm=1000` and
+`tm_main.inversion_probability=0.375`. `status` reports the rack sample; it
+does not restore engine phase from the saved configuration. Use
+`python3 crates/oxurack/examples/rack_live/trace_regression.py` after the
+default example build for finite held, released, and closed-pipe pressure
+checks. That harness records its prefill separately, restores blocking mode
+before product spawn, and keeps a separate controlling-session host so the
+rack process is not the session leader.
 
 The LFO-modulated patch keeps the same seeded Turing Machine and MIDI route,
 with a slow sine LFO changing its write probability. Run its sample-indexed

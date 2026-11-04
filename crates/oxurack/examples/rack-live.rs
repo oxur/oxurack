@@ -1,7 +1,9 @@
 use std::error::Error;
+#[cfg(not(unix))]
+use std::io::BufWriter;
 #[cfg(unix)]
 use std::io::IsTerminal;
-use std::io::{self, BufWriter, Write};
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::Arc;
@@ -13,6 +15,8 @@ use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
+#[cfg(unix)]
+use trace::TraceSink;
 
 #[cfg(unix)]
 #[derive(Debug)]
@@ -56,6 +60,8 @@ mod protocol;
 #[cfg(unix)]
 #[path = "rack_live/supervisor.rs"]
 mod supervisor;
+#[path = "rack_live/trace.rs"]
+mod trace;
 #[path = "turing_machine_midi/workbench.rs"]
 mod workbench;
 
@@ -66,7 +72,7 @@ struct Cli {
     /// RON patch to load.
     #[arg(
         long,
-        required_unless_present_any = ["list_outputs", "editor_worker"],
+        required_unless_present_any = ["list_outputs", "editor_worker", "trace_worker"],
         conflicts_with = "list_outputs"
     )]
     patch: Option<PathBuf>,
@@ -96,12 +102,28 @@ struct Cli {
         conflicts_with = "list_outputs"
     )]
     scope_capacity: Option<usize>,
+    /// Maximum trace rows retained until child acknowledgement (default 4096).
+    #[arg(long, value_parser = trace_capacity, conflicts_with = "list_outputs")]
+    trace_capacity: Option<usize>,
     /// Hidden supervised editor helper mode.
-    #[arg(long, hide = true, requires = "editor_mode", conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity"])]
+    #[arg(long, hide = true, requires = "editor_mode", conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity", "trace_capacity", "trace_worker"])]
     editor_worker: Option<PathBuf>,
     /// Hidden supervised editor frontend selection.
     #[arg(long, hide = true, value_enum, requires = "editor_worker")]
     editor_mode: Option<protocol::FrontendMode>,
+    /// Hidden bounded trace writer process mode.
+    #[arg(long, hide = true, conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity", "trace_capacity", "editor_worker", "editor_mode"])]
+    trace_worker: Option<PathBuf>,
+}
+
+fn trace_capacity(value: &str) -> Result<usize, String> {
+    let value = value
+        .parse::<usize>()
+        .map_err(|_| "trace capacity must be an integer in 1..=65536".to_owned())?;
+    if !(1..=65_536).contains(&value) {
+        return Err("trace capacity must be in 1..=65536".to_owned());
+    }
+    Ok(value)
 }
 
 fn nonempty(value: &str) -> Result<String, String> {
@@ -180,6 +202,18 @@ impl playback::MidiSender for NativeSender {
 
 fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     #[cfg(unix)]
+    if let Some(directory) = &cli.trace_worker {
+        return trace::run_worker(directory);
+    }
+    #[cfg(not(unix))]
+    if cli.trace_worker.is_some() {
+        return Err("the bounded trace helper is available only on Unix".into());
+    }
+    #[cfg(not(unix))]
+    if cli.trace_capacity.is_some() {
+        trace::reject_capacity()?;
+    }
+    #[cfg(unix)]
     if let Some(directory) = &cli.editor_worker {
         return editor::run_worker(
             directory,
@@ -212,15 +246,24 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     } else {
         None
     };
-    let stdout = io::stdout();
-    let mut trace = BufWriter::new(stdout.lock());
-    let startup_message = control::bounded_startup_message(
+    #[cfg(unix)]
+    let mut trace = trace::ProcessTrace::spawn(cli.trace_capacity.unwrap_or(4096))?;
+    #[cfg(not(unix))]
+    let mut trace = {
+        let stdout = io::stdout();
+        BufWriter::new(stdout.lock())
+    };
+    let mut startup_message = control::bounded_startup_message(
         native_sender
             .as_ref()
             .map(|(_, selected, name)| (*selected, name.as_str())),
     );
     #[cfg(unix)]
     {
+        startup_message.push_str(&format!(
+            "\nrack-live: Unix trace capacity={} rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms",
+            cli.trace_capacity.unwrap_or(4096)
+        ));
         let mode = if io::stdin().is_terminal() {
             protocol::FrontendMode::Tty
         } else {
@@ -228,8 +271,28 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         };
         let mut supervisor = match supervisor::ChildSupervisor::spawn(mode) {
             Ok(supervisor) => supervisor,
-            Err(supervisor::SpawnFailure::BeforeChild(error)) => return Err(Box::new(error)),
+            Err(supervisor::SpawnFailure::BeforeChild(error)) => {
+                trace.request_stop(std::time::Instant::now());
+                let deadline = std::time::Instant::now() + trace::ProcessTrace::drain_deadline();
+                while !trace.is_drained() && std::time::Instant::now() < deadline {
+                    let _ = trace.service(std::time::Instant::now());
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                if !trace.is_drained() {
+                    let _ = trace.force_reap();
+                }
+                return Err(Box::new(error));
+            }
             Err(supervisor::SpawnFailure::AfterChild(error)) => {
+                trace.request_stop(std::time::Instant::now());
+                let deadline = std::time::Instant::now() + trace::ProcessTrace::drain_deadline();
+                while !trace.is_drained() && std::time::Instant::now() < deadline {
+                    let _ = trace.service(std::time::Instant::now());
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                if !trace.is_drained() {
+                    let _ = trace.force_reap();
+                }
                 return Err(Box::new(SupervisedRunFailure(Box::new(error))));
             }
         };
@@ -333,6 +396,7 @@ mod tests {
     fn cli_requires_exact_selection_and_always_accepts_scope_options() {
         assert!(Cli::try_parse_from(["rack-live", "--patch", "x"]).is_ok());
         assert!(Cli::try_parse_from(["rack-live", "--list-outputs"]).is_ok());
+        assert!(Cli::try_parse_from(["rack-live", "--trace-worker", "/tmp/owned"]).is_ok());
         assert!(Cli::try_parse_from(["rack-live"]).is_err());
         assert!(Cli::try_parse_from(["rack-live", "--patch", "x", "--output-name", ""]).is_err());
         assert!(
@@ -353,6 +417,21 @@ mod tests {
         );
         assert!(
             Cli::try_parse_from(["rack-live", "--patch", "x", "--scope-capacity", "1"]).is_ok()
+        );
+        for value in ["1", "65536"] {
+            assert!(
+                Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value])
+                    .is_ok()
+            );
+        }
+        for value in ["0", "65537", "many"] {
+            assert!(
+                Cli::try_parse_from(["rack-live", "--patch", "x", "--trace-capacity", value])
+                    .is_err()
+            );
+        }
+        assert!(
+            Cli::try_parse_from(["rack-live", "--list-outputs", "--trace-capacity", "1"]).is_err()
         );
         assert!(
             Cli::try_parse_from([
