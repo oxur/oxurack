@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 211, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 204, in main
+    run_rejected_commands()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 71, in run_rejected_commands
+    require(b"watch" in stderr and b"quit" in stderr, "watch/quit outcomes were not accounted")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 30, in require
+    raise AssertionError(message)
+AssertionError: watch/quit outcomes were not accounted

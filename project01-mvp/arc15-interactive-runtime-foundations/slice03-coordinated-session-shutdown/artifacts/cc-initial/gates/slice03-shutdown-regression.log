@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 211, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 204, in main
+    run_rejected_commands()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 64, in run_rejected_commands
+    require(result.returncode == 0, f"rejected-command session exited {result.returncode}: {result.stderr[-1800:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 30, in require
+    raise AssertionError(message)
+AssertionError: rejected-command session exited 1: b'rack-live: Operation not permitted (os error 1)\n'

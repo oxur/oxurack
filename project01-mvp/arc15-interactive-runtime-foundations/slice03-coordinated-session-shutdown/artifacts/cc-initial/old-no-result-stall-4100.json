@@ -1,0 +1,39 @@
+{
+  "binary": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+  "binary_source_commit": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca",
+  "chronology": "after unbuilt protocol.rs version-only source edit; executable remains the accepted ae13d66 binary by SHA",
+  "host": {
+    "pid": 73811,
+    "sid": 73811,
+    "pgid": 73811,
+    "foreground": 73811
+  },
+  "rack": {
+    "pid": 73812,
+    "sid": 73811,
+    "pgid": 73811,
+    "foreground": 73811,
+    "inherited_fd_flags_restored_blocking": true
+  },
+  "prefill_bytes": 1024,
+  "prefill_sha256": "be1d2941b054626376fa58155ce0ef8d6357dd0defcbf9eaa37d19ff6098873c",
+  "no_command_or_result_debt": true,
+  "held_master_unread_until_rack_exit": true,
+  "wait_without_external_stimulus_ms": 4100,
+  "old_parent_alive_after_wait": true,
+  "helper_before_harness_cleanup": [
+    "73814 73812 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-73812-1 --editor-mode tty"
+  ],
+  "termios_before_cleanup_equal": false,
+  "harness_cleanup": "direct SIGINT to rack parent only after 2300ms negative observation",
+  "rack_exit": 1,
+  "rack_exit_elapsed_after_cleanup_ms": 777.5287916883826,
+  "parent_live_after_helper_reap": {
+    "rack_alive": true,
+    "full_termios_equal": true,
+    "elapsed_since_cleanup_ms": 563.4762085974216
+  },
+  "helpers_after_exit": [],
+  "final_full_termios_equal": true,
+  "rack_stdout_bytes": 0
+}

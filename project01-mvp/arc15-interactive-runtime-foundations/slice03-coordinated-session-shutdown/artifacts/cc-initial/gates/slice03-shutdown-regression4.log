@@ -1,0 +1,12 @@
+rejected commands: exit=0; q stayed 0.375 through invalid set/load/save then reached 0.5; missing save absent; note/label text absent; stdout empty; unique missing root=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-shutdown-missing-1kgbparw
+foreground no-result fixture failed: AssertionError: expected one editor helper under rack, saw []
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 212, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 206, in main
+    run_foreground_no_result_stall()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 149, in run_foreground_no_result_stall
+    _, status = os.waitpid(host_pid, 0)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

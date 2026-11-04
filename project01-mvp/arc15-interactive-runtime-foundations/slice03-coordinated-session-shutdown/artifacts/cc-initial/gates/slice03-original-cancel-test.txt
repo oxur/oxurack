@@ -1,0 +1,246 @@
+        let peer_result = peer.join().unwrap();
+        let before_repeat_finish = sent.lock().unwrap().clone();
+        let repeated_finish_errors = session.finish().to_vec();
+        let after_repeat_finish = sent.lock().unwrap().clone();
+        let _ = std::fs::remove_file(fixture);
+
+        assert!(peer_result.is_ok(), "test peer failed: {peer_result:?}");
+        assert!(
+            result.is_err(),
+            "held shutdown debt must fail bounded recovery"
+        );
+        assert!(
+            repeated_finish_errors.is_empty(),
+            "repeating Session::finish after owner cleanup must remain idempotent"
+        );
+        assert_eq!(
+            after_repeat_finish, before_repeat_finish,
+            "repeating Session::finish after run_supervised must emit no additional MIDI"
+        );
+        assert!(!rack.is_running());
+        assert!(
+            timely_cleanup,
+            "rack and Session MIDI cleanup did not reach the sender within 1250ms of framed Cancel"
+        );
+        assert_eq!(
+            trace.force_calls, 1,
+            "trace finalization must precede editor force"
+        );
+        assert_eq!(
+            *trace_witness.lock().unwrap(),
+            Some((true, true)),
+            "native cleanup must precede trace force while the editor child is alive"
+        );
+        assert!(supervisor.child_status().unwrap().is_some());
+        assert!(supervisor.reap_summary().contains("forced_kill=true"));
+    }
+
+    #[test]
+    fn typed_real_handler_results_separate_success_rejection_and_domain_error() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut trace = Vec::new();
+
+        let mut reply = Vec::new();
+        let success = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("get clock_main bpm".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(success.status, ReplyStatus::Ok);
+        assert!(matches!(success.action, InputAction::Continue));
+        assert!(
+            String::from_utf8(reply)
+                .unwrap()
+                .contains("clock_main.bpm=120")
+        );
+
+        let mut reply = Vec::new();
+        let syntax = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("not-a-command".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(syntax.status, ReplyStatus::Rejected);
+
+        let before = rack.parameter("clock_main", "bpm").unwrap();
+        let mut reply = Vec::new();
+        let domain = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("get absent bpm".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(domain.status, ReplyStatus::Error);
+        assert_eq!(rack.parameter("clock_main", "bpm").unwrap(), before);
+
+        let mut reply = Vec::new();
+        let invalid_note = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("note edit 0 (\"bad\", None)".into()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(invalid_note.status, ReplyStatus::Rejected);
+
+        let before_load_failure = rack.parameter("tm_main", "inversion_probability").unwrap();
+        let missing_patch = temp_path("missing-patch.ron");
+        let mut reply = Vec::new();
+        let missing_load = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line(format!("load {}", missing_patch.display())),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(missing_load.status, ReplyStatus::Error);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            before_load_failure
+        );
+
+        let missing_parent = temp_path("missing-parent");
+        let failed_save_path = missing_parent.join("cannot-save.ron");
+        let mut reply = Vec::new();
+        let failed_save = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line(format!("save {}", failed_save_path.display())),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(failed_save.status, ReplyStatus::Error);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            before_load_failure
+        );
+    }
+
+    #[test]
+    fn retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation()
+    {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut trace = Vec::new();
+        let mut credits = OutcomeCredits::default();
+        let mut retained = Vec::new();
+
+        for sequence in 1..=RETAINED_OUTCOMES as u64 {
+            let id = FrontendRequestId(sequence);
+            credits.admit_expected(id).unwrap();
+            let mut reply = BoundedReply::new();
+            let result = handle_input_with_watch_typed(
+                &mut rack,
+                &fixture,
+                Input::Line("get clock_main bpm".to_owned()),
+                &mut session,
+                &mut trace,
+                &mut reply,
+                &mut view,
+            )
+            .unwrap();
+            assert_eq!(result.status, ReplyStatus::Ok);
+            let outcome = DataMessage::Protected {
+                id,
+                status: result.status,
+                disposition: ExecutionDisposition::Completed,
+                text: reply.into_text(),
+            };
+            credits.retain(outcome.clone()).unwrap();
+            credits.mark_published(id).unwrap();
+            retained.push(outcome);
+        }
+
+        assert_eq!(credits.len(), RETAINED_OUTCOMES);
+        assert_eq!(retained.len(), RETAINED_OUTCOMES);
+        for (index, outcome) in retained.iter().enumerate() {
+            assert!(
+                matches!(outcome, DataMessage::Protected { id, status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if id.0 == index as u64 + 1 && text.contains("clock_main.bpm=120"))
+            );
+        }
+        let unchanged = rack.parameter("tm_main", "inversion_probability").unwrap();
+        assert!(credits.admit_expected(FrontendRequestId(33)).is_err());
+        assert_eq!(
+            credits.next_id(),
+            32,
+            "a rejected thirty-third request must not advance the parent request ID"
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            unchanged
+        );
+
+        assert!(credits.acknowledge(FrontendRequestId(1)).unwrap());
+        assert!(
+            !credits.acknowledge(FrontendRequestId(1)).unwrap(),
+            "replaying ACK 1 must not release another credit"
+        );
+        assert!(credits.admit_expected(FrontendRequestId(33)).is_ok());
+        assert!(
+            credits.acknowledge(FrontendRequestId(33)).is_err(),
+            "ACK before request 33 has a retained result is invalid"
+        );
+
+        let mut reply = BoundedReply::new();
+        let changed = handle_input_with_watch_typed(
+            &mut rack,
+            &fixture,
+            Input::Line("set tm_main inversion_probability 0.9".to_owned()),
+            &mut session,
+            &mut trace,
+            &mut reply,
+            &mut view,
+        )
+        .unwrap();
+        assert_eq!(changed.status, ReplyStatus::Ok);
+        let outcome = DataMessage::Protected {
+            id: FrontendRequestId(33),
+            status: changed.status,
+            disposition: ExecutionDisposition::Completed,
+            text: reply.into_text(),
+        };
+        assert!(
+            matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if text.contains("0.9"))
+        );
+        credits.retain(outcome).unwrap();
+        credits.mark_published(FrontendRequestId(33)).unwrap();
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.9)
+        );
+        assert!(
+            credits.acknowledge(FrontendRequestId(34)).is_err(),
+            "a future ACK is a protocol failure"
+        );
+    }
+
+    #[test]
+    fn bounded_reply_writer_rejects_overflow_without_truncating_success() {

@@ -1,0 +1,2 @@
+{"harness_exception": "TypeError(\"can't extend bytearray with int\")"}
+negative_reproduction_exit=2
