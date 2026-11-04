@@ -1,8 +1,8 @@
 # Planning worktree
 
-## Current Arc15 fresh composition gate —2026-11-04
+## Current endpoint —Arc15 accepted/closed,2026-11-04
 
-Project3.88/Arc15v1.16:all3children/26rows accepted, sourcebcb56c5; all7arcrowsOPEN. CDC owns W through assembly/assignment commit, then NEW /root/cdc_slice02/arc15_composition_review selected gpt-6.1-sol/high/fork_none owns ONLY arc cdc-verification.md +artifacts/fresh-composition/index during its serial review interval. It neither implemented nor assembled; necessary approved separation-of-authorship, not another ongoing role. SourceX stable/read-only, CC idle/released; CDC/root freeze W writes until reviewer clean committed release. Exact packet project01-mvp/arc15-interactive-runtime-foundations/composition-review-prompt.md. No source fix/new investigation/endpoint/main/PoC merge/push/Arc07 action. After supported independent gate reconcile/close/retro/bubbleup, STOP before Arc07/06. Main5b/S9b/I7f/originalaudit protected; preserve all history.
+Project3.89/Arc15v1.17. All3 children/all26 rows and all7 arc rows accepted on sourceXbcb56c5, fresh independent Sol/high review94f625c. Canonical close/review/retro/project+Arc07+Arc08 reconciliation complete. All CC/reviewer contexts released X/W/index; CDC owns only final exact-path closure commit then releases. No current successor assignment. **STOP before Arc07/06.** No source/main/PoC merge/push/PR/endpoint/release or new investigation authorized. Main5b/S9b/I7f/originalaudit protected; sourceX local candidate only. Same selected roles/settings can continue if later actually instructed, no invented reselection gate. Preserve all historical authority/issued prompts/raw receipts and original acceptances.
 
 ## Historical Slice02 close —2026-11-04
 
