@@ -309,3 +309,257 @@ W is committed separately after this record using `git commit --only` for this `
 ## Version1.1 — correction01 issue,2026-11-04
 
 Stable0a6/39c return independently reviewed:CS01/03/05/06/07 supported,CS02/04/08 open. Actual shared-turn budget and fetched-tail EOF failures, permanent recovery predicates and usable partial/watch/save/fresh proof consolidated in iteration01. Same selected CC resumes, sole four-path X/index +named03-record ownership after issue; CDC/root freeze mutable reads/writes until clean handback.0/5→1/5 on execution, no reset. Independent old ae13 no-result negative measured4012.1ms alive; earlier CC4100 receipt remains limited original evidence. No more old reruns. Full gates/retention/failed setups and recovered clips recorded in active review/raw inventory. Finish03→fresh arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.
+
+
+### CC correction01 intake and source-cited readback — 2026-11-04
+
+Verified assignment before reading: iteration packet SHA256
+`92a9ecb83df249614c8780c7772026fa2294f95dd2a45f4f5c935f8001a2f3b`;
+X is clean at `0a6ec83033901b596a3be79def08b922c9e52253` on the assigned branch,
+with empty index; W is `planning` at the issued
+`4a3b982afc67df298ae879d1f50a9bd4ca5a2e08`, index/worktree clean except the
+sole original untracked audit, left unread and untouched. Initial03 prompt SHA
+remains `953648a0228390bbc6a502fcf5d284f173e9ccddd0ceea0374a995263e8e0843`.
+No dependent source, test, README or harness edit has occurred in this
+correction. The earlier CC 4100ms receipt remains limited; CDC's separate pinned
+old-source observation in the current review is 4012.1ms measured alive, so no
+old-binary retry is needed or authorized here.
+
+#### Complete correction packet and evidence intake
+
+Read the full immutable correction packet, current Slice03 plan and ledger, the
+full signed `cdc-verification.md`, full
+`artifacts/cdc-0a6ec83/README.md`, and full112-line current CC closing-report.
+Read all four supplied F01/F02 real-peer probe sources/logs, including the
+passing two-request result, failed cap2/expected3 setup, and fixed three-request
+negative. Read all11 `gates.jsonl` records, all3 `process.jsonl` records, the
+complete27/37-population `make-restricted-population.json` and
+`make-host-population.json`, and complete `shutdown.log`. These establish
+0a6/date retained gates (workspace default1129/0/3; restricted1115/4/3,
+including RT146/4/3), fresh canonical/trace/shutdown scripts on binary
+`ad334629...d030368f`, and their known witness limits. No historical population
+is relabeled fresh; the new correction requires affected facade/feature/build/
+strict/docs/script gates fresh only after the last relevant edit.
+
+Read the W `AGENTS.md` active correction01 section; project-plan current
+direction/next action; Arc15 current authorization/approvedA/D4 and v1.13
+correction entry; initial immutable D4 contract; and the current actual CDC
+verdict. Same Luna/high CC continues on 1/5; no role, architecture or Operator
+question is reopened. The allowed source paths are only `control.rs`,
+`supervisor.rs`, `shutdown_regression.py`, and `README.md`; allowed W paths are
+this dated execution append, ledger proposals, dated canonical CC close update
+and new `artifacts/cc-iteration01/`. Original prompts, CDC findings, initial CC
+closing report and old raw receipts are immutable history. No main/PoC action,
+endpoint, Arc07/06 work, new research, runtime/dependency/library choice, public
+hook, or file-descriptor workaround is authorized.
+
+Read the full current `shutdown_regression.py` (577 lines), current README live
+and interactive blocks, canonical PTY helper / `run_sample_fixture` and
+`wait_visible_suffix`, and `trace_regression.process_state` /
+`process_is_live` / actual parent-live witness. Read X control.rs imports and
+`RendererLiveness`, `run_supervised` through its cleanup tail, its control-only
+prepass, `finish_owner_core`, and current health/Cancel/native tests. Read
+supervisor SocketPump read/write, `pump_control`, shared data pump, `take_events`
+through EOF classification and actual budget tests through file EOF (1509
+lines). `rg` and line counts were used only to navigate; current source methods
+and complete relevant test/helper symbols were read. No source/API mismatch is
+unresolved.
+
+#### F01 source-cited readback: one budget per outer owner turn
+
+`supervisor.rs:728-800` shows the current failure: `pump_control()` grants a
+fresh full64KiB to each control read and write; `take_events()` creates a fresh
+64KiB data budget per invocation, pumps control, data write+read, up to64 control
+frames, and another data pass. `control.rs:300` calls `take_events(8)` at the
+outer loop; after each request, `control.rs:477,531` calls
+`service_control_events`, which at `control.rs:818` calls `take_events(0)`.
+Thus one outer rack turn can obtain multiple separately reset allowances. The
+supplied production-method real-peer probe observed73728 UI data bytes over
+nine prepasses in one owner turn against the65536 limit; this is a measured
+byte-count failure, not a policy concern. Its exact source/log are retained
+under `artifacts/cdc-0a6ec83/` and the full driver/current limits are in its
+README.
+
+Binding repair is one `UiTurnBudget` per actual outer-loop iteration, carrying
+remaining combined data read+write bytes65536, control-read bytes65536,
+control-write bytes65536 and control frames64 through `take_events` AND every
+per-request control prepass in that iteration. A lower pump cannot recreate an
+allowance. One-off wrappers may create one fresh budget only for startup,
+cleanup or isolated tests. Actual partial frame offsets, decoded inbox items,
+publication tags and fetched request IDs remain retained when the budget is
+exhausted. Do not execute the next request/sample until the next outer turn
+has serviced controls/deadlines with a fresh owner budget; retain any already
+fetched tail in owned bounded storage. Trace's separate16KiB turn and the
+existing eight-command/one-sample cap remain.
+
+#### F02 source-cited readback: ordered EOF remains behind fetched requests
+
+`supervisor.rs:836-876` defers child `frontend_eof` until kernel data is drained
+and `self.data.pending()==0`. Once `take_events(8)` has removed requests into a
+local `run_supervised` event vector, the supervisor cannot see that fetched
+vector. `run_supervised` executes request1 and calls a control-only
+`service_control_events` (`control.rs:477`); that next `take_events(0)` can
+surface the now-ready EOF. The current helper treats every Cancel as immediate
+stopping (`control.rs:869`), so it may cancel request3 still in the fetched
+vector. The supplied fixed three-request real-peer probe reproduces exactly
+that production-method ordering failure; the earlier two-request/one-prepass
+probe passed and stays separately recorded. It is not a generic EOF claim.
+
+Repair keeps ordered `frontend_eof` distinct from urgent Cancel/Fatal/Shutdown.
+Record an owned pending-EOF marker and do not set stopping until the entire
+previously fetched request batch/tail has been executed or truthfully accounted.
+If F01 yields work across outer turns, carry the marker and tail together.
+Urgent cancel still stops before a new command/sample and accounts for every
+already-fetched unstarted ID as `CancelledBeforeExecution`; an executing command
+remains atomic. Publication-before-ACK, progress/ACK-before-deadlines, final
+unterminated EOF behavior and actual full-session Cancel/native cleanup remain.
+The permanent peer regression must fetch three, complete1, send EOF, then prove
+2 and3 each execute once/in order before cleanup. Preserve existing12/64 EOF
+populations and the prior passed two-request case.
+
+#### F03 source-cited readback: actual supported recovery witness
+
+The current no-result/combined/partial functions in
+`shutdown_regression.py:95-236,~417-478` use `Popen.poll()` before and after
+`tcgetattr`; that only says the child has not exited, not that rack parent is in
+an executing/live `ps` state. They accept any nonzero status and polling-loop
+expiry is not an actual monotonic elapsed oracle. The retained
+`trace_regression.process_state(pid)` uses `ps -p PID -o stat=` and
+`process_is_live(state)` rejects empty/Z/E/X; `TraceRun.await_parent_live_cleanup`
+records both state strings and brackets full termios with the rack still live
+after both worker reaps. Reuse that existing method/shape, recording baseline,
+during and final full termios arrays, both rack-state strings and actual host/
+rack/helper session/group/foreground identities. For initial, combined and
+partial/raw recovery, require exact rack exit1, elapsed<=4000ms measured from
+the existing pressure trigger, actual reap of BOTH workers before the bracket,
+and final full-state equality. Preserve unread barriers/no output drain through
+actual rack reap, parent no-signal/no-watchdog, product blocking flags and the
+raw key's unobserved receipt. Worker-death strong witness remains unchanged.
+
+#### F04 source-cited readback: delivered partial/watch/save/fresh proof
+
+The README's interactive fenced sequence places `sta` and `tus` on separate
+lines, so a user pasting it submits two commands; the fresh path is a fixed
+`/tmp/oxurack-session.ron` that can already exist and save overwrites. Current
+`run_positive_foreground_save` concatenates the partial input but does not wait
+for a watch redraw with it held, and only asserts BPM/note in fresh process;
+q=.5 and sample0 are absent assertions. Canonical `pty_regression.run_sample_fixture`
+is the already-shipped debug-only actual setter at sample300; it proves
+`ParameterChanged` watch record, redraw retaining partial `sta`, `wait_visible_suffix`
+new input state, and a subsequent status with q=.5. Reuse this existing test
+seam without changing canonical helper or adding a production hook.
+
+The README must show an exact endpoint-free executable launch and explain that
+the REPL does not expand shell variables. Tell users to generate a unique
+writable directory in a shell and paste its concrete absolute `session.ron`
+path into the REPL/fresh `--patch`. Represent `sta` as typing without Enter;
+only append `tus` and press Enter after the live-watch partial redraw. Permanent
+script follows `run_sample_fixture` with the existing sample300 setter, checks
+watch event/redraw while the unsubmitted partial is present, then checks a new
+completed status. Pause, add the authored note, save that unique file, cleanly
+quit, and load it in a fresh process. Assert q=.5, BPM1000, note+author,
+sample0, empty fresh stdout, save existence and both exits0. Do not expose the
+internal test hook in human steps, use guessed timing as musical progress, or
+claim saved engine phase. Keep the existing no-device heredoc workflow.
+
+No dependent correction edit occurred before this readback. The prior skills'
+full framework/PM/testing/work-verification/Rust guidance loads remain available
+from the same unchanged source/mode and were not reset; iteration01 requires no
+new library/API research. D1–D4 and approvedA remain binding. This readback
+records applicability and chronology, not independent acceptance of the new
+correction. Continue only the finite F01–F04 source recipes; after the first
+focused compile/test preserve the first failure promptly.
+
+### CC correction01 implementation, final gates and handback — 2026-11-04
+
+Correction01 source changes remain limited to the four assigned X paths:
+`crates/oxurack/examples/rack_live/control.rs`, `supervisor.rs`,
+`shutdown_regression.py`, and `README.md`. One private `UiTurnBudget` now spans
+each actual `run_supervised` outer iteration and every control-only prepass;
+the combined data allowance covers actual reads and writes, control reads and
+writes have their own finite counters, and control-frame handling remains
+bounded64 per turn. Exhaustion returns without further progress and retains the
+decoded fetched request tail for the next owner turn; new urgent controls are
+serviced before the retained tail. No sample or watch work runs while that
+fetched tail is outstanding. Ordered frontend EOF is a distinct event/marker;
+it is discharged after the fetched request tail, while Cancel/Fatal/Shutdown
+remain urgent.
+
+F01’s adapted real-peer eight-reply/nine-prepass receipt drains the peer after
+each call and observes exact combined ingress+egress65536 bytes, cumulative
+bytes never over the cap, nonincreasing budget fields, and all8 decoded request
+frames retained without loss after an exhausted follow-up. The separate
+control test exercises actual one-byte write consumption and the bounded
+64-frame turn; the original one-byte data-pump regression remains. F02’s
+three-request deterministic peer regression executes request1, observes the
+specified first safe EOF deferral, completes request2, surfaces ordered EOF on
+the second control-only pass, confirms request3 is still retained/executable,
+then discharges it before stop. This does not replace the established
+final-unterminated12/64 pipe populations, full32/retained33, immediate Cancel,
+or real native cleanup proofs.
+
+F03 helper `live_parent_termios_witness` uses the already shipped
+`trace_regression.process_state` and `process_is_live`; actual rack PID is
+bracketed by `ps` S+ states immediately before and after `tcgetattr`, after both
+actual editor/trace worker PIDs disappear. Current no-result and combined
+held-output exits are exactly1 at2211.1/2214.0ms; partial/raw exits1 at3197.0ms;
+each is within the measured4000ms limit, records all termios arrays and final
+equality, actual host/rack/editor/trace identities and session/group/foreground
+metadata, and never drains held output before reap. Raw key receipt is not
+asserted. Existing150ms hook remains. F04 README now gives the built binary's
+literal endpoint-free launch, unique shell-created save directory, concrete
+absolute path copy/paste warning, and prose sequence for holding `sta` until
+watch redraw before appending `tus`+Enter. The automated workflow uses the
+already shipped sample300 debug fixture without publishing it, and proves
+ParameterChanged redraw with partial input, fresh status q=.5, save/fresh BPM
+1000/q .5/authored note/sample0, empty fresh strict stdout, strict nonempty MIDI
+trace, and process exits0.
+
+`artifacts/cc-iteration01/README.md` is the current receipt index. It records
+every first setup/expectation failure separately from corrected passes. The
+initial focused exact-name command ran0 tests; corrected peer test passed.
+Initial F02 assertion incorrectly expected EOF on the first safe prepass; the
+packet's two-prepass timing is restored and now passes. One F01 fixture exceeded
+the existing64-frame inbox at65 and a separate outbox fixture counted initial
+credits against its64-slot bound; both were corrected to bounded populations.
+Initial byte assertions omitted incoming frame bytes; final proof accounts
+actual ingress plus egress. First full rack-live run was97/98 due to expecting
+no retained frames; it now asserts8 remain and the final example suite is98/98.
+First restricted full shutdown run failed only at host `os.setsid` with EPERM
+before product spawn; the same complete command passed with the already
+authorized host-access retry. This permission failure is a harness setup
+result, not a product shutdown cause.
+
+Fresh current candidate gates: facade `cargo test -p oxurack --all-targets`
+and `--no-default-features` both exit0; full rack-live tests98/98; default and
+no-default rack-live builds; default MIDI example build; warning-denying facade
+docs; `make lint`; strict all-feature/all-target workspace Clippy with
+`-D warnings`; warning-denying workspace docs; Python AST and `git diff --check`
+all pass. The no-default run retains the pre-existing `unused_mut` warning in
+`cables.rs`; Cargo continues to report the existing `block 0.1.6` future
+incompatibility. Full canonical PTY, trace and shutdown scripts each followed a
+fresh default rack-live build and each passed; complete output is retained in
+`pty-regression.log`, `trace-regression.log`, and `shutdown-regression.log`.
+Latest default binary SHA256 is
+`544269de77e6284e1982e795044c5ea6ce7d132e88b36c635e9b11a1ef7d9128`; source
+was the assigned base plus only four scoped dirty paths. Current independent
+old ae13 negative remains CDC's measured4012.1ms no-result observation. No old
+trial was rerun; CC's original4100 field/prose discrepancy remains as retained
+history.
+
+For this correction, CS-02, CS-04 and CS-08 are now **CC proposed-done only**;
+CS-01/03/05/06/07 retain their CDC-supported status from0a/date. No row is
+independently accepted here. Core479/0/0, graph69/0/0 and full workspace1129/0/3
+remain the retained independent0a/date gates, with restricted make1115/4/3
+including RT146/4/3 and its unchanged authorized host retry separate. Seven
+Arc15 rows remain open for CDC fresh composition and review; no self-acceptance,
+push, merge, endpoint, Arc07/06 or main action occurred.
+
+Final X correction commit is
+`5779685f0eea37d4a1da65ceccf74eaf0f398104` (parent
+`0a6ec83033901b596a3be79def08b922c9e52253`) and contains only the four named
+X paths. X is clean on `codex/arc15-interactive-runtime-foundations` with an
+empty index. W is separately committed with `--only` for this plan, `ledger.md`,
+`closing-report.md` and `artifacts/cc-iteration01/`; its hash is returned in the
+explicit handback. The original sole untracked audit remains untouched. CC
+releases both assigned worktree/index ownership to CDC for independent review.

@@ -110,3 +110,85 @@ Source commit: `0a6ec83033901b596a3be79def08b922c9e52253` on
 `codex/arc15-interactive-runtime-foundations`, parent `ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca`, exactly the seven X paths named above. W is committed separately with only `slice-plan.md`, `ledger.md`, this report and `artifacts/cc-initial/`; its hash is returned in the handback message. Both worktrees are verified clean with empty indexes after commit. The sole original untracked audit remains untouched. I explicitly relinquish X and W/index ownership to CDC for independent review.
 
 No push, merge, release, endpoint or unrelated worktree cleanup occurred.
+
+## Correction01 — CC proposed return — 2026-11-04
+
+This dated addendum records the same authorized Slice03 candidate after the
+immutable correction01 packet (SHA256
+`92a9ecb83df249614c8780c7772026fa2294f95dd2a45f4f5c935f8001a2f3b`). It does
+not rewrite the original source commit, initial close, CDC verdict, prompts or
+raw receipts. Source changes are exactly the four assigned paths: `control.rs`,
+`supervisor.rs`, `shutdown_regression.py`, and `README.md`. New correction
+receipts are in `artifacts/cc-iteration01/`.
+
+### Correction01 results and row proposals
+
+| CS row | CC proposal | Current correction evidence and limit |
+| --- | --- | --- |
+| CS-01 | Retain prior CDC-supported | No renderer-health semantics changed. Existing positive/zero/stale/deadline, initialized-credit, partial-frame and actual worker forwarding checks remain applicable. Health still proves renderer progress only. |
+| CS-02 | Proposed-done | One `UiTurnBudget` spans initial/per-command/control-only work. Actual eight-reply/nine-prepass peer test observes combined data ingress+egress exactly65536, keeps all8 decoded requests through exhaustion, and proves the follow-up is inert. Separate bounded control test, three-request EOF tail regression and original one-byte data test pass. Canonical EOF12/12, burst64/64, full32/retained33 and urgent Cancel/native cleanup remain. CDC must reproduce. |
+| CS-03 | Retain prior CDC-supported | Original `supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks` remains, and the separate `supervised_renderer_timeout_cleans_dirty_session_before_held_watch_and_paint_acks` passes. First native cleanup-send failure still retains its cause, attempts later cleanup sends, and repeat finish makes no duplicate sends; this remains direct `finish_owner_core` evidence, not an expanded full-run claim. |
+| CS-04 | Proposed-done | Fresh host-access current script has initial/combined no-result exits1 at2211.1/2214.0ms and partial/raw exit1 at3197.0ms, each measured within4000ms. Both actual editor/trace PIDs are absent before termios reads; actual rack states S+ bracket full baseline/during reads; final arrays equal baseline. Host/rack/helper IDs and SID/PGID/foreground are logged. Raw key receipt is not claimed. Independent old ae13 4012.1ms observation remains CDC evidence; no old trial repeated. |
+| CS-05 | Retain prior CDC-supported | Fresh current host script again passes actual editor-only and trace-only death and public pipe closed-stderr with stdin held/stdout reader active; combined65536-byte stdout and1024-byte PTY prefills remain unread through rack reap. Closed-stderr exit1 has both children gone and owned paths removed; no broken-pipe human reason is inferred. Canonical PTY and six trace paths pass. |
+| CS-06 | Retain prior CDC-supported | Fresh full shutdown script's rejected-command prelude passes: q=.375 survives invalid set/missing load/save, note/label mutations do not land, later q=.5 succeeds, stdout is empty, exit0. |
+| CS-07 | Retain prior CDC-supported | Fresh required facade/gate commands pass as detailed below. The no-default unused-mut warning and `block 0.1.6` future-incompatibility notice remain pre-existing. Independent core/graph/workspace and restricted/host `make test` populations remain source/date-retained, not claimed newly run. |
+| CS-08 | Proposed-done | README now gives literal endpoint-free built-binary launch, a unique shell save directory and an absolute path to paste, and prose to hold `sta` without Enter through watch redraw before appending `tus`. Automated existing sample300 fixture witnesses actual ParameterChanged redraw with the partial line, new status q=.5, BPM1000, authored note/author, save/fresh sample0, both exits0, empty fresh strict stdout and nonempty strict MIDI trace. CDC owns acceptance and Arc15 composition. |
+
+### Actual gates, scripts and preserved chronology
+
+After the final source edits, facade `cargo test -p oxurack --all-targets` and
+`cargo test -p oxurack --all-targets --no-default-features` exit0; all98 rack-live
+example tests pass. Default and no-default rack-live builds, default MIDI
+example build, warning-denying facade docs, `make lint`, strict workspace
+all-features/all-targets Clippy (`-D warnings`), warning-denying workspace
+docs, Python AST parse and `git diff --check` pass. Current whole-workspace
+core479/graph69/workspace1129 populations are retained from the accepted
+0a/date execution, not rerun as part of this correction; restricted1115/4/3
+including RT146/4/3 and its single authorized host retry are also retained with
+their original distinctions.
+
+Each final full PTY, trace and shutdown script was preceded immediately by a
+successful fresh default build of rack-live. Full current outputs are
+`artifacts/cc-iteration01/pty-regression.log`, `trace-regression.log`, and
+`shutdown-regression.log`. The final default binary SHA256 is
+`544269de77e6284e1982e795044c5ea6ce7d132e88b36c635e9b11a1ef7d9128`; scripts
+identify source base `0a6ec83033901b596a3be79def08b922c9e52253` and scoped dirty
+state. The exact terminal outcomes, PIDs, full termios arrays, state strings,
+prefill hashes, process exits and elapsed witnesses remain in those files.
+
+Preserved first failures are enumerated in the correction artifact index:
+incorrect `--exact` filter ran0 tests before correction; initial EOF test
+mistakenly required first-pass delivery instead of the packet's first defer and
+second-pass marker; a65-frame fixture exceeded the existing64 receive queue;
+an additional outgoing frame hit the existing outbox including InitialCredits;
+initial budget assertions omitted actual incoming bytes; the first complete
+rack-live run was97/98 due to expecting an empty queue rather than retained
+requests; and restricted host `os.setsid` failed EPERM before product spawn.
+Each was retained as setup/assertion history and corrected within the issued
+finite recipe. The unchanged full shutdown command passed with the authorized
+host-access retry. None is misreported as a current product failure.
+
+The original rack-live95 tests were preserved; three permanent regressions were
+added (F01 combined nine-prepass data bound, F01 control bound, F02 fetched
+three-request EOF tail), yielding98/98. The original one-byte pump test and both
+the framed Cancel/native-cleanup and renderer-timeout/native-cleanup
+`run_supervised` cases remain separately named and passing. No extra source
+path, dependency, runtime, public API, hook, endpoint or platform claim was
+added. No push, merge or external action occurred.
+
+All eight CS rows remain CC proposed-done/support only as described; none is
+CDC acceptance. All seven Arc15 rows remain open. CDC owns independent
+reproduction, final ledger dispositions, complete fresh Arc15 composition,
+retrospective and project bubble-up. Stop remains before Arc07/06 and main.
+
+### Correction01 exact commits and release
+
+The exact four-path X correction commit is
+`5779685f0eea37d4a1da65ceccf74eaf0f398104`, parent
+`0a6ec83033901b596a3be79def08b922c9e52253`. X is clean on the assigned branch
+with an empty index. W correction records are committed separately using
+`git commit --only` for this plan, `ledger.md`, this report, and
+`artifacts/cc-iteration01/`; the exact W hash is returned in the handback. W
+retains only the original untracked audit after commit, untouched; its index is
+empty. CC now explicitly relinquishes assigned X and W/index mutation ownership
+to CDC for independent review. No merge, push or release occurred.
