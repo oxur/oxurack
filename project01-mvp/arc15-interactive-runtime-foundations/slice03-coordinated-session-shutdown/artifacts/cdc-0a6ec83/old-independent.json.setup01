@@ -1,0 +1,8 @@
+{
+  "source": "ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca",
+  "binary_sha256": "d86f7e14ed41c12e1df3747435193882f47429362cf7fa7cdf94c8149699ed1b",
+  "exit": 1,
+  "measured_total_seconds": 0.03302699979394674,
+  "expected_negative": false,
+  "method": "current0a no-result oracle on fresh pinned-old source build; test-owned metadata and post-failure cleanup-timeout adaptation; X untouched"
+}

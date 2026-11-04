@@ -1,7 +1,7 @@
 # Coordinated session shutdown
 
-Status: OPEN v1.0,2026-11-04 local; all8 CS rows/all7 arc rows open,0/5 corrections.
-Current assignment [cc-prompt.md](cc-prompt.md), initial03 implementation.
+Status: OPEN v1.1,2026-11-04 local;5 CS supported/3 open, all7 arc rows open; correction01 becomes1/5 on execution.
+Current assignment [iteration01](cc-prompt-iteration01.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
 Immutable issued prompt SHA256 `953648a0228390bbc6a502fcf5d284f173e9ccddd0ceea0374a995263e8e0843`.
 Input accepted02 ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca,01 accepted48b5655.
 No03 implementation/acceptance follows merely from this open set.
@@ -305,3 +305,7 @@ Receipt erratum retained without rewriting source bytes: `old-no-result-stall-41
 Source X committed only the seven authorized paths in `0a6ec83033901b596a3be79def08b922c9e52253` (`Add renderer health and coordinated shutdown recovery`) on `codex/arc15-interactive-runtime-foundations`, parent `ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca`. Paths: `README.md`; `crates/oxurack/examples/rack_live/control.rs`; `editor.rs`; `protocol.rs`; `pty_regression.py`; new `shutdown_regression.py`; `supervisor.rs`. No other X path was committed. At source handback HEAD equals that commit; branch remains assigned; index and worktree are clean.
 
 W is committed separately after this record using `git commit --only` for this `slice-plan.md`, `ledger.md`, `closing-report.md`, and new `artifacts/cc-initial/` only. The sole original untracked deep-dive audit remains untouched. Exact W commit/hash and post-commit clean-state check are returned to CDC alongside the final ownership release. CC explicitly relinquishes X and these W paths/index now; CDC/root may resume mutation and independent review. Proposed row dispositions do not constitute CDC acceptance.
+
+## Version1.1 — correction01 issue,2026-11-04
+
+Stable0a6/39c return independently reviewed:CS01/03/05/06/07 supported,CS02/04/08 open. Actual shared-turn budget and fetched-tail EOF failures, permanent recovery predicates and usable partial/watch/save/fresh proof consolidated in iteration01. Same selected CC resumes, sole four-path X/index +named03-record ownership after issue; CDC/root freeze mutable reads/writes until clean handback.0/5→1/5 on execution, no reset. Independent old ae13 no-result negative measured4012.1ms alive; earlier CC4100 receipt remains limited original evidence. No more old reruns. Full gates/retention/failed setups and recovered clips recorded in active review/raw inventory. Finish03→fresh arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.

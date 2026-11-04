@@ -1,0 +1,8 @@
+foreground no-result fixture failed: AssertionError: rack remained alive after 4012.1ms with no result debt; host/rack=88773/88774; rack_status=None
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/old-negative-harness.py", line 171, in run_foreground_no_result_host
+    require(process.poll() is not None, f"rack remained alive after {alive_ms:.1f}ms with no result debt")
+  File "/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/old-negative-harness.py", line 31, in require
+    raise AssertionError(message)
+AssertionError: rack remained alive after 4012.1ms with no result debt

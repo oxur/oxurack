@@ -1,0 +1,26 @@
+   Compiling oxurack v0.1.0 (/private/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-source/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.79s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+test control::cdc_eof_probe::cdc_ordered_eof_must_not_cancel_already_fetched_tail ... FAILED
+
+failures:
+
+---- control::cdc_eof_probe::cdc_ordered_eof_must_not_cancel_already_fetched_tail stdout ----
+
+thread 'control::cdc_eof_probe::cdc_ordered_eof_must_not_cancel_already_fetched_tail' (91123252) panicked at crates/oxurack/examples/rack_live/control.rs:6177:9:
+assertion `left == right` failed
+  left: 2
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    control::cdc_eof_probe::cdc_ordered_eof_must_not_cancel_already_fetched_tail
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p oxurack --example rack-live`

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.12,2026-11-04;01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03 issued/eight CS open/0of5; all seven arc rows open |
+| status | active — v1.13,2026-11-04;01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03 correction01/five CS supported/three open/1of5 on execution; all seven arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -27,12 +27,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
 Current action:01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5.
-D4 resolved and [03 initial packet](slice03-coordinated-session-shutdown/cc-prompt.md)
-issued, eight CS/all7 arc rows open,0/5 corrections. Fresh selected Luna/high
-CC fork_none owns serial X/03 execution records after dispatch; selected Sol/high
-CDC independently reviews stable return. Parent coordinates only. Finish03,
-fresh independent composition/retrospectives/bubble-up; STOP before Arc07/06.
-No main/PoC merge/push/endpoint/release or new investigation/model gate.
+D4 resolved; [03 correction01](slice03-coordinated-session-shutdown/cc-prompt-iteration01.md) consolidates two demonstrated bounded-turn/orderedEOF defects plus permanent recovery/workflow proof. CS01/03/05/06/07 supported at0a6/date,CS02/04/08 open; all7 arc rows open. Same selected Luna/high CC resumes serial X/four source paths/03 execution records after issue; Sol/high CDC independently reviews stable return. Finish03→fresh independent composition/retrospectives/bubble-up; STOP before Arc07/06. No main/PoC merge/push/endpoint/release/new inquiry.
 
 ## Authority and reason for this arc
 
@@ -301,3 +296,7 @@ explicit display fault/nonzero, not graceful key receipt. No second research,
 new library/global runtime, scope reduction or placeholder. All8 CS/all7 arc
 rows open; source input clean ae13d66, same roles/serial ownership, endpoint
 before Arc07/06/main actions. Fresh independent arc gate still required.
+
+## Version1.13 — Arc15/03 correction01,2026-11-04
+
+Five CS rows independently supported at0a6/date; CS02/04/08 remain open. [Signed review](slice03-coordinated-session-shutdown/cdc-verification.md) records two actual real-peer product negatives and bounded proof/doc gaps. Same CC resumes finite correction01 (1/5 on execution), explicit retained source/date native proof plus fresh affected gates. All7 arc rows/P01–06 remain open; complete03 then fresh arc composition/retrospectives, STOP before Arc07/06/main actions.

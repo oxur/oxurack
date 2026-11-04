@@ -1,0 +1,6 @@
+{
+  "source": "0a6ec83033901b596a3be79def08b922c9e52253",
+  "original_control_sha256": "1484dda1faf482f4dce9af96b8be6356a750a78e871c2fe6d48349f2d3ebaaac",
+  "probe_control_sha256": "d1f3d7bb0cb99aa908726a5d7b32bdd977c6f7060d93fe656321ea445ac17c40",
+  "scope": "owned source copy; only appended cfg(test) module; X unchanged"
+}

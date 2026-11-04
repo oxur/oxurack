@@ -1,0 +1,4 @@
+  File "<string>", line 1
+    import sys,importlib.util,pathlib;sys.path.insert(0,/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-source/crates/oxurack/examples/rack_live );spec=importlib.util.spec_from_file_location('old_negative','/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/old-negative-harness.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.BINARY=pathlib.Path('/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-target/debug/examples/rack-live');m.PATCH=pathlib.Path('/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/old-ae13d66/crates/oxurack/examples/patches/turing-machine-lfo.ron');m.run_foreground_no_result_host()
+                                                                                   ^
+SyntaxError: invalid decimal literal

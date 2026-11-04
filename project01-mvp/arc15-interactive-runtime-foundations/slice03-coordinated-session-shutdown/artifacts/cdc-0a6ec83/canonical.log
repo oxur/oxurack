@@ -1,0 +1,15 @@
+pipe EOF: final unterminated status delivered; 12/12 ordered 8192-byte requests completed across the 64 KiB pump; stdout empty
+pipe burst: 64/64 alternating help/status lines from one 384-byte write completed in order; stdout empty
+pipe watch: final ParameterChanged then cleanup Reset reached the child watch sink before EOF; stdout empty
+pipe persistence: public set + authored note + save, then fresh process get + note list; exit=0; stdout empty
+TTY: valid `get tm_main inversion_probability` completed via owned module/parameter menu; protected getter and quit reached terminal; exit=0; stdout empty
+TTY EOF: empty-buffer Ctrl-D exited cleanly; stdout empty
+TTY interrupt: Ctrl-C with an unsubmitted set command exited cleanly without mutation; stdout empty
+cleanup witness: helper pid=87062 absent after reap; parent pid=87060 alive after socket-directory removal; full master termios equality=True; parent linger after cleanup=158.4ms; exit=0
+supported foreground host recovery: host/rack/helper pids=87065/87066/87068; session/group/foreground=87065/87065; observed TIOCOUTQ 1024->1024 on this host only; parent-only SIGINT exit=1, elapsed=1706.7ms including 150ms hook; helper and owned directory absent; parent-live full termios equality=True; final full equality=True; no PTY drain or external kill
+sample fixture: watch carried ParameterChanged at sample=300; redraw retained `sta`; completed status showed 0.5; stdout=4 strict MIDI rows; exit=0
+controlled TTY helper: 32 ordered requests; busy line 33 retained without ID advance; paint ACK alone did not release credit; parent ACK enabled exactly one retry; full-book Ctrl-C cancelled partial line; 32 remaining outcomes ACKed; helper exit=0; stdout empty; full termios equality=True
+controlled failed paint: Ready/Hello and Request1 observed; stderr reader closed before Protected1; helper exit=1; PaintAck1 absent; stdout empty; full termios equality=True; control_frames=[{'type': 'cancel', 'reason': 'editor_error: Broken pipe (os error 32)'}, {'type': 'fatal', 'reason': 'Broken pipe (os error 32)'}]
+controlled child SIGINT: Request1 retained, partial mutation not admitted, urgent Cancel and repeated raw Ctrl-C observed, unique Protected1 visible before PaintAck1, parent credit returned, Shutdown exit=0, stdout empty, full termios equality=True
+controlled healthy Fatal: Ready/Hello/credits, unique bounded reason rendered on TTY after cleanup, helper exit=1, stdout empty, full termios equality=True
+rack-live supervised editor PTY regressions passed

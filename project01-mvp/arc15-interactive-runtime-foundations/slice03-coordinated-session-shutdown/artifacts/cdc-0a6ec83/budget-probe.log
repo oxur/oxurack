@@ -1,0 +1,24 @@
+   Compiling oxurack v0.1.0 (/private/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-source/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.34s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+test supervisor::cdc_budget_probe::cdc_nine_prepasses_must_share_one_data_turn_budget ... FAILED
+
+failures:
+
+---- supervisor::cdc_budget_probe::cdc_nine_prepasses_must_share_one_data_turn_budget stdout ----
+
+thread 'supervisor::cdc_budget_probe::cdc_nine_prepasses_must_share_one_data_turn_budget' (91128163) panicked at crates/oxurack/examples/rack_live/supervisor.rs:1540:13:
+one owner turn transferred 73728 UI data bytes after 9 prepasses; limit=65536
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    supervisor::cdc_budget_probe::cdc_nine_prepasses_must_share_one_data_turn_budget
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 96 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p oxurack --example rack-live`

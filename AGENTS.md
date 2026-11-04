@@ -1,21 +1,8 @@
 # Planning worktree
 
-## Current Slice03 initial issue —2026-11-04
+## Current Slice03 correction01 —2026-11-04
 
-Project3.84/Arc15v1.12:01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5.
-Current packet project01-mvp/arc15-interactive-runtime-foundations/slice03-coordinated-session-shutdown/cc-prompt.md.
-Eight CS/all7 arc rows open,0/5 corrections. D4 exact renderer progress/cleanup
-recipe resolved within approvedA; no model/Operator decision or investigation.
-Fresh /root/cdc_slice02/arc15_slice03_cc selected gpt-6-luna/high fork_none alone
-owns mutable X/index plus ONLY03 execution records/artifacts after dispatch;
-CDC /root/cdc_slice02 gpt-6.1-sol/high owns stable independent review afterward.
-Parent coordinates only. No simultaneous source/W writer or unstable review.
-Complete03→fresh independent arc composition/retrospectives/bubble-up; STOP before
-Arc07/06. Main5b/S9b/I7f/original audit protected. No merge/push/PR/release/endpoint,
-new library/dependency/global runtime or research-budget reset. Progress is not
-paint ACK, credit or blocked raw-key receipt; admission stop alone keeps renderer
-health until actual renderer termination. Preserve all prior issued history.
-
+Project3.85/Arc15v1.13.01 accepted48b/all10/3of5;02 acceptedae13/all8/1of5.03 stable0a6:CS01/03/05/06/07 supported,CS02/04/08 open;all7 arc rows open. Current packet project01-mvp/arc15-interactive-runtime-foundations/slice03-coordinated-session-shutdown/cc-prompt-iteration01.md. Same CC /root/cdc_slice02/arc15_slice03_cc selected gpt-6-luna/high(initialfork_none) resumes sole X/index/four named source paths +03 execution records after issue;1/5 on execution. CDC Sol6.1/high stable independent review afterward; parent coordinates only. No concurrent mutable review/writer. Finish03→fresh independent arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions. Main5b/S9b/I7f/audit protected; no merge/push/endpoint/new inquiry. Retain actual prior source/date evidence, recovered clips and immutable issued history.
 
 ## Historical Slice02 close —2026-11-04
 
