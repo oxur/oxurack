@@ -14,3 +14,21 @@ CDC acceptance. Current assignment [iteration02](cc-prompt-iteration02.md); acti
 | CS-06 | Ordinary command errors retain protected outcomes and continue without unintended mutation | Real invalid/domain/filesystem commands+getters/status/valid followup under watch | correctness-grade | D1/error preservation | done | Real invalid/domain/filesystem commands preserved q, note/label state, protected continuation; later valid change passed. See artifacts/cc-initial/gates/slice03-shutdown-final2.log. | CDC0a6/date independent support; see cdc-verification.md. Original CC claim retained above with qualified method. |
 | CS-07 | Musical/engine/input/Scope/feature and required native gates remain supported | Fresh prescribed full native/features/builds/lint/strictdocs/make test;1000/2000/negative,21+22 | serious | Quality/preservation | done | Prescribed feature/native/build/lint/strict-doc gates passed. Restricted make test 146/4/3 retained separately; authorized unchanged host retry passed. See artifacts/cc-initial/gates/slice03-gate-make-test*.log. | CDC0a6/date independent support; see cdc-verification.md. Original CC claim retained above with qualified method. |
 | CS-08 | Usable composed runbook, canonical close and downstream obligations are complete | Actual play/partial/watch/edit/save/fresh/quit; all8 CC then CDC review/retro/bubble-up | serious | Arc capability/framework | done | Corrected literal README workflow and fresh script pass: partial `sta` remains visible through sample300 ParameterChanged redraw, new status q=.5, fresh save/load BPM/q/note/sample0, empty strict stdout and successful exits. See README.md and artifacts/cc-iteration01/shutdown-regression.log. | CDC577/date independent support; current verdict/raw inventory qualifies all original claims. |
+
+## CC proposal — correction02 — 2026-11-04
+
+| ID | Correction02 CC proposal | Evidence and limits |
+| --- | --- | --- |
+| CS-01 | Retain CDC-supported | Unchanged renderer-health contract and prior evidence. |
+| CS-02 | Proposed-done, pending CDC review | `account_stopped_tail` is called by the production owner path; deterministic real-peer test proves fetched Request/InputRejected stop accounting, order, publication/ACK credit semantics, no repeat outcome, no mutation/sample side effects. Full99-test suite and prescribed current scripts/gates pass. No pristine yielded-tail runtime negative was executed; prior scratch probes remain non-evidence. |
+| CS-03 | Retain CDC-supported | Existing native cleanup tests and semantics are preserved. |
+| CS-04 | Retain CDC-supported | Stable-source shutdown script passes; prior stronger recovery/termios witnesses remain applicable. |
+| CS-05 | Retain CDC-supported | Stable-source PTY/trace/shutdown scripts pass. |
+| CS-06 | Retain CDC-supported | Existing error-continuation behavior remains and shutdown script passes. |
+| CS-07 | Retain CDC-supported | All affected current facade/build/lint/strict/doc gates pass. Core/graph/full-make populations remain attributed to their prior source/date. |
+| CS-08 | Retain CDC-supported | Existing workflow passes with the explicit empty-fresh-stdout assertion. |
+
+This is CC proposed disposition only. The signed CDC verdict remains authoritative;
+CS-02 and all seven Arc15 rows await independent CDC review/composition. See
+`artifacts/cc-iteration02/README.md` and the dated correction02 section of
+`closing-report.md` for the full receipts and failed-attempt chronology.

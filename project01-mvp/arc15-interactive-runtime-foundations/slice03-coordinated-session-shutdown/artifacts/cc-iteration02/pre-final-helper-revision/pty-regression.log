@@ -1,0 +1,14 @@
+command: python3 crates/oxurack/examples/rack_live/pty_regression.py
+exit: 1
+actual-elapsed-seconds: 0.488739
+binary-sha256: fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1171, in <module>
+    main()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 1154, in main
+    run_pipe_cases()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 162, in run_pipe_cases
+    require(final_line.returncode == 0, f"unterminated final pipe line exited {final_line.returncode}: {final_line.stderr[-1000:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: unterminated final pipe line exited 1: b'rack-live: Operation not permitted (os error 1)\n'

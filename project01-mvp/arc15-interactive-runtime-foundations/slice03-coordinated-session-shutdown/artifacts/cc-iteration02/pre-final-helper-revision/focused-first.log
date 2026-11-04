@@ -1,0 +1,13 @@
+command: cargo test --locked -p oxurack --example rack-live control::tests::stopping_accounts_exhausted_fetched_tail_once_before_credit_release -- --exact --nocapture
+worktree: X codex/arc15-interactive-runtime-foundations at base 5779685f0eea37d4a1da65ceccf74eaf0f398104 plus in-progress correction02 edits
+result: exit 0; 1 passed, 98 filtered out; 2.94s build, 0.03s test
+first compiler output:
+warning: unused import: `encode_frame`
+    --> crates/oxurack/examples/rack_live/control.rs:2723:77
+     |
+2723 |             ControlMessage, DataMessage, MAX_CONTROL_FRAME, MAX_DATA_FRAME, encode_frame,
+     |                                                                             ^^^^^^^^^^^^
+warning: `oxurack` (example "rack-live" test) generated 1 warning
+Finished `test` profile [unoptimized + debuginfo] target(s) in 2.94s
+warning: existing future incompatibility notice for block v0.1.6
+No test/setup failure occurred. The unused test import was removed immediately.

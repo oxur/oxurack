@@ -192,3 +192,81 @@ with an empty index. W correction records are committed separately using
 retains only the original untracked audit after commit, untouched; its index is
 empty. CC now explicitly relinquishes assigned X and W/index mutation ownership
 to CDC for independent review. No merge, push or release occurred.
+
+## Correction02 — CC proposed return — 2026-11-04
+
+This dated addendum follows the immutable correction02 packet (SHA256
+`adbd9e2cce0eb49cb51aaa50701c06718e3f301c3bfd8255bf78533b423783e1`). It
+preserves all earlier prompts, CDC verdicts, close reports, scratch probes and
+raw receipts. The assigned source paths were exactly `control.rs`, the
+`supervisor.rs` test fixture only, and `shutdown_regression.py` for the single
+issued predicate. The three-path source commit is
+`9fa1e13e41d04df4770d6212eb698ea53b307f2d`, directly based on clean
+`5779685f0eea37d4a1da65ceccf74eaf0f398104`.
+
+### CS-02 repair and evidence
+
+Both `Request` and `InputRejected` now evaluate urgent stop, deadline and
+persistent cancellation before budget deferral. The production owner uses the
+private `account_cancelled_request` helper for already-stopping events and
+`account_stopped_tail` for any deferred fetched tail before shutdown wait/break
+processing. These helpers reserve the existing expected IDs, retain protected
+`CancelledBeforeExecution`/`NotStarted` outcomes and enqueue through the existing
+supervisor. Admission/retention/publication errors remain explicit; only
+publication plus valid ACK releases credit. The graceful exit also checks that
+the pending fetched tail is empty. EOF stays ordered and is not converted to
+cancellation. Native cleanup order, UI budgets, trace policy and public
+protocol remain unchanged.
+
+The new test
+`stopping_accounts_exhausted_fetched_tail_once_before_credit_release` obtains
+Request ID1 and InputRejected ID2 through the existing real-peer supervisor,
+marks the budget exhausted, observes actual urgent Cancel through
+`service_control_events`, and invokes the production stop-tail transition. It
+verifies ordered protected outcomes exactly once, no mutation or sample side
+effects, credit retention until the actual publish/ACK steps, and no duplicate
+on repeated stop accounting. This is a deterministic real-peer production
+helper/state proof. It does not claim an end-to-end pristine yielded-tail
+`run_supervised` negative. The correction02 packet's invalid scratch trials
+remain qualified as non-evidence; CDC's independent old-source4012.1ms
+observation is not repeated or relabeled.
+
+### Row proposals and gates
+
+CS-02 is proposed-done by CC only. CS-01/03/04/05/06/07/08 retain their
+CDC-supported disposition. The complete eight proposals and precise evidence
+limits are recorded in this addendum's companion ledger entry and plan section.
+All seven Arc15 rows remain open; CDC retains fresh composition, independent
+acceptance, retrospective and project bubble-up.
+
+The final stable source passes the rack-live suite99/99, preserving all98
+original assertions and adding only the bounded state test. Facade default
+all-targets totals301/0/0 across22 populations; no-default totals299/0/0 across22;
+facade doctests4/0/0. Default/no-default rack-live builds, MIDI example build,
+`make lint`, strict workspace Clippy, warning-denying docs, format, Python AST
+and diff check pass. The full workspace core479/0/0, graph69/0/0, make1129/0/3,
+restricted make1115/4/3 (including RT146/4/3) and separate host make150/0/3
+remain prior source/date-retained populations, not correction02 reruns.
+
+Each stable-source full PTY, trace and shutdown script followed a fresh default
+build and passed under the already-authorized host-access mode at10.375s,
+10.043s and16.203s. Each build and script exited0 with binary SHA256
+`8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817`.
+The shutdown script exercises the one F04 empty fresh-stdout assertion within
+the already-issued positive workflow. The earlier restricted attempts each
+failed before meaningful product behavior with rack startup
+`Operation not permitted (os error 1)`; each used its own fresh build and those
+receipts remain separate. An earlier authorized host run overlapped final
+helper/test refinement and is labeled intermediate. All first warning/format
+attempts and corrected outcomes are preserved in `artifacts/cc-iteration02/`.
+
+### Proposed handback
+
+The exact source commit above contains only the three assigned paths and X has
+been verified clean on `codex/arc15-interactive-runtime-foundations` with an
+empty index. W is separately committed with `--only` for `slice-plan.md`,
+`ledger.md`, this `closing-report.md` and the new `artifacts/cc-iteration02/`;
+the original sole untracked audit is untouched. After confirming W's exact
+commit and clean authorized-path inventory, CC releases exclusive X/W/index
+ownership to CDC. No push, merge, release, endpoint, main, Arc07/06 or unrelated
+work was performed.

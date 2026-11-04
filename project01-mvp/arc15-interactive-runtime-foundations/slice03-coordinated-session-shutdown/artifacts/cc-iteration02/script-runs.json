@@ -1,0 +1,23 @@
+[
+  {
+    "name": "pty-regression",
+    "build_exit": 0,
+    "script_exit": 1,
+    "elapsed_seconds": 0.48873916640877724,
+    "binary_sha256": "fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7"
+  },
+  {
+    "name": "trace-regression",
+    "build_exit": 0,
+    "script_exit": 1,
+    "elapsed_seconds": 0.5786143746227026,
+    "binary_sha256": "fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7"
+  },
+  {
+    "name": "shutdown-regression",
+    "build_exit": 0,
+    "script_exit": 1,
+    "elapsed_seconds": 0.5143851656466722,
+    "binary_sha256": "fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7"
+  }
+]

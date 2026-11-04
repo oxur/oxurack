@@ -1,0 +1,12 @@
+mode: authorized host-access retry
+command: cargo build --locked -p oxurack --example rack-live
+exit: 0
+source-head: 5779685f0eea37d4a1da65ceccf74eaf0f398104
+working-paths: crates/oxurack/examples/rack_live/control.rs
+crates/oxurack/examples/rack_live/shutdown_regression.py
+crates/oxurack/examples/rack_live/supervisor.rs
+
+binary-sha256: fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`

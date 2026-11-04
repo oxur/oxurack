@@ -1,0 +1,21 @@
+command: python3 crates/oxurack/examples/rack_live/trace_regression.py
+exit: 1
+actual-elapsed-seconds: 0.578614
+binary-sha256: fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7
+{"case": "released-failed", "children_seen": [], "exit_at_capture": 1, "failure": "AssertionError(\"missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Operation not permitted (os error 1)\\\\r\\\\n'\")", "foreground_pgid": 3496, "prefill_bytes": 65536, "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e", "rack_pid": 3497, "source_head": "5779685f0eea37d4a1da65ceccf74eaf0f398104", "source_worktree_dirty_at_run": true, "terminal_bytes": 49, "terminal_sha256": "e16d5ba7fc947d0ceba374d6765eca8de5085be918024342ee5528e7c1e08d6a", "terminal_tail": "rack-live: Operation not permitted (os error 1)\r\n", "termios_full_equal_at_capture": true}
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 683, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 673, in main
+    run_released_before_deadline()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 403, in run_released_before_deadline
+    play_started = run.set_fast_clock_and_play(drain_stdout=False)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 228, in set_fast_clock_and_play
+    self.wait_prompt(drain_stdout=drain_stdout)
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 222, in wait_prompt
+    self.wait_for(b"[ready]> ", drain_stdout=drain_stdout)
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py", line 216, in wait_for
+    raise AssertionError(
+AssertionError: missing terminal output b'[ready]> '; exit=1 tail=b'rack-live: Operation not permitted (os error 1)\r\n'

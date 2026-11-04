@@ -569,3 +569,159 @@ releases both assigned worktree/index ownership to CDC for independent review.
 CDC independently reviewed clean5779685/CCreturn85b1ec8. CS04/08 now supported at577/date; CS01/03/05/06/07 original0a/date facts retain explicit current dependency confirmation. Shared budgets/three-requestEOF controls and all98 original/current tests pass; fresh300/298facade/4docs/strict/build and complete canonical/trace/shutdown scripts pass, current binary544269de…9128. One unchanged truncated-trace assertion failure plus focused/full passing retries remain cause-unassigned, not broadened.
 
 CS02 alone remains open: exhausted requests defer before stop adjudication/admission and pending fetched tail is absent from zero-credit shutdown break. Source-conclusive contract defect, NO executed pristine yielded-tail negative. Scratch fixture failures and passing non-exhausted8request runs are retained honestly; stop those trials. Finite iteration02 fixes accounting/order and tests actual production helper/owner transition; existing F04 case gains explicit empty freshstdout assertion. Same selected CC resumes sole allowed X/index +named03-record ownership after issue,1/5→2/5 on execution. CDC/root freeze until clean handback. Current signed review/raw inventory is sole verdict; CC proposal remains historical. Finish03→fresh independent arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.
+
+### CC correction02 pre-edit source-cited readback — 2026-11-04
+
+Before any correction02 source edit, I verified the issued packet bytes
+(`cc-prompt-iteration02.md`, SHA256
+`adbd9e2cce0eb49cb51aaa50701c06718e3f301c3bfd8255bf78533b423783e1`), the
+current signed CDC verdict and `artifacts/cdc-5779685/README.md`, plus the
+correction02 assignment and current ledger. X is clean at
+`5779685f0eea37d4a1da65ceccf74eaf0f398104` on the assigned branch. The earlier
+scratch yielded-tail probes are explicitly invalid and no pristine runtime
+negative was executed; those trials are stopped and will not be repeated.
+
+#### CS-02: fetched tail can be lost when stop follows budget exhaustion
+
+In `crates/oxurack/examples/rack_live/control.rs`, `run_supervised` creates
+`pending_requests` at line244, suppresses new request admission when it is
+nonempty (lines304–313), and moves fetched `Request` and `InputRejected` events
+there when `ui_budget.exhausted()` (lines380–385 and 515–519). Both event arms
+currently test exhaustion before stop/deadline adjudication, credit admission,
+and construction of the cancelled outcome. A later Cancel/Shutdown/Fatal,
+expired service deadline, owner or trace failure, or parent cancellation can
+therefore set `stopping` while a fetched request tail is queued. The ordinary
+exit check around line578 requires ordered EOF to have no pending tail, but the
+shutdown completion check around lines691–694 only requires zero retained
+credits, no watch ACK, and drained/forced trace. It can thus break without
+accounting for fetched IDs. The child-status path around lines273–306 marks
+`child_already_exited`, skips fresh event reads, and has the same risk for an
+already-held tail. This is a source-conclusive accounting defect; it is not
+supported by an executed pristine yielded-tail runtime negative.
+
+The bounded repair will use one small private helper in the production
+`control.rs` path to drain already-fetched `Request` and `InputRejected` tail
+entries after stop, before waiting or breaking. For each valid next ID it will
+use the existing `OutcomeCredits::admit_expected` and `retain`, then the actual
+`ChildSupervisor::send_data`, with protected
+`CancelledBeforeExecution`/`NotStarted` outcomes in original order. Failures
+must remain explicit in `LiveFailure`; publication and a valid later ACK remain
+the only route to released credit. This handles the in-memory tail even when
+the child has already exited. It does not run commands, ticks, or admit new
+requests while stopping; ordered frontend EOF remains separate and continues
+to discharge its existing request tail normally.
+
+The deterministic regression will call this same production accounting helper
+on a bounded `VecDeque` of actual request event variants collected through the
+existing `ChildSupervisor::test_with_peer` and `take_events_with_budget` seam.
+It will exercise the exhausted-budget/stopping state without adding a runtime
+hook, check ordered protected outcomes and no execution/sample side effects,
+then use the real publication and ACK paths to prove credits do not release
+before publication and acknowledgement. It will also repeat the stop drain to
+check no duplicate outcomes. Existing source provides `read_test_frames` and
+`write_test_frame` (`control.rs:2826–2866`), the real peer/pump fixture
+(`supervisor.rs:463–500`), and the `OutcomeCredits` admission, retention,
+publication, and ACK transitions (`protocol.rs:267–350`). The test is a
+production-helper/state proof, not a claimed end-to-end pristine old-binary
+negative or a substitute runtime hook.
+
+F04 is limited to one assertion in the existing
+`shutdown_regression.py::run_positive_foreground_save`: assert the fresh
+process has empty stdout alongside its existing strict MIDI-only output
+predicate. Do not add a scenario or alter the shipped README workflow.
+
+This readback follows the correction02 finite packet and the current CDC
+qualification; it does not change prior prompts, verdicts, raw receipts,
+correction01 history, or the seven already-supported CS rows. CS-02 remains
+open for CDC disposition, and all seven Arc15 rows remain open.
+
+### CC correction02 execution, proposed CS-02 disposition and handback — 2026-11-04
+
+The three authorized X paths now contain the bounded repair. `Request` and
+`InputRejected` adjudicate existing urgent stop/deadline/cancellation state
+before budget-only deferral. Shared `account_cancelled_request` uses the existing
+expected ID, `OutcomeCredits` admission and retention, and
+`ChildSupervisor::send_data` for the protected cancelled/not-started envelope.
+The owner calls `account_stopped_tail` before doing sample/watch work or entering
+shutdown waits. Both request variants use the same helper when stop is already
+active. The normal graceful break also explicitly requires the pending fetched
+tail be empty. This accounting does not alter shared UI budget counters, ordered
+EOF, trace policy, native cleanup order, public protocol or APIs. The only
+supervisor change is a `#[cfg(test)]` budget exhaustion setter; the only Python
+change is the issued existing F04 empty fresh stdout predicate.
+
+The new deterministic test
+`control::tests::stopping_accounts_exhausted_fetched_tail_once_before_credit_release`
+uses actual peer frames to fetch Request ID1 plus InputRejected ID2 before
+marking the budget exhausted. It observes the actual urgent-Cancel path through
+`service_control_events`, then calls the same `account_stopped_tail` transition
+used by `run_supervised`. It proves ordered protected
+`CancelledBeforeExecution`/`NotStarted` outcomes, no mutation-parameter change,
+no sample advancement, no duplicate outcome after repeated stop accounting,
+credit retention through actual publication, and release only after valid peer
+PaintAck frames. It is explicitly a production-helper/owner-transition state
+proof; there is no newly executed pristine yielded-tail `run_supervised`
+runtime negative. Scratch probe limitations remain as written above. The
+independent CDC old-source 4012.1ms observation is not rerun or claimed as CC
+work.
+
+### CS proposals for this correction
+
+| Row | CC proposal | Current evidence/limit |
+| --- | --- | --- |
+| CS-01 | Retain CDC-supported | Renderer health semantics and prior proof are unaffected. |
+| CS-02 | Proposed-done, pending CDC | Source defect is repaired and the deterministic production-helper/real-peer state proof passes; shared budgets, ordered EOF and preserved tests remain green. No pristine yielded-tail runtime negative was executed. |
+| CS-03 | Retain CDC-supported | Native cleanup and previous framed-Cancel/renderer-expiry proofs are unaffected. |
+| CS-04 | Retain CDC-supported | Current final shutdown script passes with the previously established live-parent/termios oracles. |
+| CS-05 | Retain CDC-supported | Current full PTY/trace/shutdown scripts pass; no new fault family was added. |
+| CS-06 | Retain CDC-supported | Existing command-error continuation proof is preserved and full shutdown script passes. |
+| CS-07 | Retain CDC-supported | Affected facade/build/lint/strict/doc gates were freshly rerun successfully; core/graph/full-make populations remain attributed to the prior accepted source/date. |
+| CS-08 | Retain CDC-supported | Existing composed workflow remains; the existing positive fresh process now explicitly requires empty stdout. |
+
+No CS row is accepted by CC; correction02 is 2/5 executed on this resumed
+assignment. All seven Arc15 composition rows remain open for CDC's independent
+review and final composition.
+
+### Stable-source final gates and script chronology
+
+The final stable source passes the rack-live example suite99/99 (the98 original
+tests remain, plus exactly this one correction02 test); the focused test is1/1.
+Facade default all-targets has22 populations totaling301/0/0; no-default has22
+totaling299/0/0; facade doctests are4/0/0. Default and no-default rack-live
+builds, default MIDI example build, `make lint`, strict all-feature/all-target
+workspace Clippy, warning-denying workspace docs, format, Python AST and diff
+check all pass. Per-command final logs are under
+`artifacts/cc-iteration02/`; core479/0/0, graph69/0/0 and full workspace
+1129/0/3, restricted make1115/4/3 including RT146/4/3, and authorized host
+make150/0/3 remain source/date-retained from the prior run, not correction02
+reruns.
+
+Each complete final PTY, trace and shutdown script followed a fresh default
+rack-live build and ran with authorized host access. Their actual elapsed times
+are10.375s,10.043s,16.203s; each script and build exited0 and used binary SHA256
+`8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817`. The
+shutdown script includes the empty fresh stdout assertion and the existing
+current fault/workflow routes. The three earlier restricted full attempts each
+failed at startup with `Operation not permitted (os error 1)` after its own
+fresh default build (binary SHA256
+`fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7`). They
+are preserved as restricted permission failures, not product causes. An
+initial authorized host run overlapped the final helper/test refinement and is
+preserved as intermediate; only the stable-source receipts are final evidence.
+
+First correction02 issues are retained as chronology: the initial focused build
+passed but reported one unused import; the final formatted focused test passes
+without it. A later focused test-only `unused_mut` warning was also removed
+before final validation. The first format check reported layout-only diffs and
+was fixed before the final passing check. There were no test or product
+failures in the stable-source run. No final source changes occurred after the
+stable final gates and scripts.
+
+The source-only commit is `9fa1e13e41d04df4770d6212eb698ea53b307f2d`, parent
+`5779685f0eea37d4a1da65ceccf74eaf0f398104`; `git commit --only` contains exactly
+`control.rs`, `supervisor.rs`, and `shutdown_regression.py`. X is clean on its
+assigned branch with an empty index. W includes only this authorized plan,
+ledger proposal, dated close report and new `artifacts/cc-iteration02/`, plus
+the pre-existing untouched untracked audit. Upon the W commit and independent
+status verification I explicitly release X/W/index ownership to CDC. No push,
+merge, release, endpoint, main, Arc07/06, or unrelated work occurred.

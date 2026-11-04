@@ -1,0 +1,4 @@
+command: git diff --check && cargo fmt --all -- --check && python3 -c "import ast, pathlib; ast.parse(pathlib.Path('crates/oxurack/examples/rack_live/shutdown_regression.py').read_text())" && git diff --check
+exit: 1 at cargo fmt --all -- --check; chained Python AST and final diff-check did not run in this attempt
+finding: rustfmt reported layout-only differences in the new account_cancelled_request format!, the test's fetched-event matches! pattern, and multiline assertions/calls.
+recovery: applied rustfmt to the assigned control.rs file, then final format-check and Python AST and diff-check gates each passed; see format-check.log, python-ast.log and diff-check.log.

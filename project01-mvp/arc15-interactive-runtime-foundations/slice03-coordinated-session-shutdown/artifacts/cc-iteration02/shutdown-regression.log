@@ -1,0 +1,15 @@
+command: python3 crates/oxurack/examples/rack_live/shutdown_regression.py
+exit: 1
+actual-elapsed-seconds: 0.514385
+binary-sha256: fc2758415aa2f034de7d7e639d0c5e189743a95be5ae5909e5fbb2ed604ac7f7
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 616, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 604, in main
+    run_rejected_commands()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 109, in run_rejected_commands
+    require(result.returncode == 0, f"rejected-command session exited {result.returncode}: {result.stderr[-1800:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py", line 31, in require
+    raise AssertionError(message)
+AssertionError: rejected-command session exited 1: b'rack-live: Operation not permitted (os error 1)\n'

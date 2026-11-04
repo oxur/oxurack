@@ -1,0 +1,23 @@
+[
+  {
+    "name": "pty-regression-host-retry",
+    "build_exit": 0,
+    "script_exit": 0,
+    "elapsed_seconds": 10.375453749671578,
+    "binary_sha256": "8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817"
+  },
+  {
+    "name": "trace-regression-host-retry",
+    "build_exit": 0,
+    "script_exit": 0,
+    "elapsed_seconds": 10.042623332701623,
+    "binary_sha256": "8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817"
+  },
+  {
+    "name": "shutdown-regression-host-retry",
+    "build_exit": 0,
+    "script_exit": 0,
+    "elapsed_seconds": 16.202573500573635,
+    "binary_sha256": "8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817"
+  }
+]
