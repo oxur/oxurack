@@ -729,3 +729,104 @@ merge, release, endpoint, main, Arc07/06, or unrelated work occurred.
 ## Version1.3 — README-only correction03,2026-11-04
 
 Independent9fa1e13 review supports CS01–07/current301+299facade/99rack-live/4docs/strict/fullscripts. CS08 reopens narrowly: automated stdoutpipe/stderrTTY proof does not prove unredirected common-terminal launch. Correct README ONLY with explicit fresh regular trace files for BOTH launches, consistent save/fresh paths and exact literal smoke. Retain runtime evidence at actual source/date; no new editor/fault investigation. Same CC resumes sole README-only X/index +named03 execution records,2/5→3/5 on execution. CDC independently reviews then closes03→fresh arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.
+
+### CC correction03 pre-edit readback — 2026-11-04
+
+Verified immutable packet `cc-prompt-iteration03.md`, SHA256
+`790a8a2ca8a676f8f3136e5592e762f8b07d4208fc7444dd376db40bee335c20`, issued
+from W `683101b784f66b26b6e2872f8c1d94e5a14fb0aa`; X is clean at
+`9fa1e13e41d04df4770d6212eb698ea53b307f2d` on the assigned branch. Current
+CDC verdict says CS01–07 supported at their attributed source/date scopes and
+CS08 open only for the literal README launch's shared stdout/stderr terminal.
+The current `artifacts/cdc-9fa1e13/README.md` retains exact gate/script scopes;
+no runtime retest is assigned. Current ledger and the correction03 assignment
+were read before editing.
+
+The actual root `README.md:468–510` currently asks the user to build and run
+`mktemp -d` separately, provides no trace redirection on either interactive
+launch, uses a stale `/tmp/tmp.A1b2C3/session.ron` example, and launches fresh
+without the same-shell variable. The earlier no-device heredoc at
+`README.md:430–466` is a separate working route and remains unchanged. Existing
+commands and prose at `README.md:486–509` establish the intended BPM/PPQN/q,
+watch/play/two increasing statuses, held `sta` then `tus` submission, pause,
+authored note, save, fresh getters/status and graceful quit.
+
+Canonical PTY `PtyRun` in `crates/oxurack/examples/rack_live/pty_regression.py`
+opens a PTY, uses its slave for child stdin and stderr and a separate pipe for
+child stdout (`:59–82`); its pump/wait/finish methods read terminal and trace
+separately (`:84–130`). The existing positive save workflow in
+`shutdown_regression.py:529–585` supplies the exact interactive command order
+and assertions. Its sample300 fixture causes a deterministic ParameterChanged
+watch redraw while `sta` is held, and its fresh process currently uses the
+separate `launch_pipe` helper. The correction03 smoke will adapt only the
+existing PTY launcher shape so each child stdout is a newly created regular
+trace file while stdin/stderr remain the same actual PTY; commands, prompts,
+wait/pump/terminal restoration behavior remain from the canonical helper. No
+source, test, harness, or runtime file will be edited. `rg` confirms the root
+README is not included by Rust source with `include_str!`; Rust/docs inputs are
+unchanged, so pinned facade doctests and workspace docs remain retained.
+
+This is the complete bounded pre-edit readback for README-only correction03.
+No dependent README edit preceded it. Prior CS08 split-stream workflow evidence
+remains valid for that substrate only and is not represented as a literal
+common-terminal launch. The seven Arc15 rows remain open for CDC composition.
+
+### CC correction03 execution and CS-08 proposal — 2026-11-04
+
+Only root `README.md` changed in X. The interactive recipe now holds
+`REHEARSAL_DIR="$(mktemp -d)"` in one shell for both launches, prints a concrete
+REPL save command, sends only stdout to newly named same-directory regular text
+files (`live-midi.txt`, `fresh-midi.txt`), and leaves stderr on the terminal.
+The first and fresh launches keep the documented rack-live args and no native
+endpoint. Existing BPM/PPQN/q/watch/play/two status/held `sta`+`tus`/pause/note/
+save/fresh getters/note/status/quit steps are retained; the stale
+`/tmp/tmp.A1b2C3` example is removed. The separate no-device heredoc and all
+other README sections are unchanged. Final README SHA256 is
+`21cfca47c0faaefe90d348054205521552b3c7eb187246994f8d0b040b1637e0`.
+
+Fresh default build `cargo build --locked -p oxurack --example rack-live` and
+`make lint` passed; `git diff --check` passed. The edited section contains no
+Markdown links; the patch and executable paths exist and the stale path is
+absent. The default binary SHA256 is
+`8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817`. Existing
+9fa/date facade doctests and warning-denying workspace docs remain retained
+because the root README is not included in Rust source. No runtime tests,
+canonical/trace/shutdown scripts, native/features, or host-make cycle were
+repeated.
+
+The tiny adaptation of the actual existing canonical PTY launcher changes only
+child stdout from its pipe to a new regular file. It retains actual PTY stdin
+and stderr, controlling-terminal setup, prompt/send/wait and finish methods. A
+shell execution creates one unique directory and expands the documented
+`printf` save path; both child launches use the exact documented arguments and
+same directory, with regular files as stdout. Both processes exited0, full
+terminal attributes restored to baseline after each, and status samples
+increased37→60. The actual REPL pasted the printed save command; the save file
+was3797 bytes. The `sta` buffer survived the existing sample300 watch-redraw
+test fixture, `tus` completed the command, and the fresh process confirmed BPM
+1000, q=.5, authored note and sample0. Live trace output was strict MIDI text,
+178 rows/2259 bytes, SHA256
+`e8bf41a06afb7b13afe5a5c80428b7f0b4b42b0124eeffe3062a16f460a2b8d2`; fresh
+trace was strict and empty, SHA256
+`e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`. The
+sample300 hook was used only to make the already-existing positive workflow's
+redraw deterministic; it is explicitly absent from the user commands. This is
+file/PTY and workflow evidence, not hardware or human musical attestation.
+Full argv, FD modes, termios, PIDs/statuses, raw traces/terminal bytes and
+adaptation code are indexed in `artifacts/cc-iteration03/`.
+
+### Correction03 row proposal and handback
+
+CS-08 is proposed-done by CC only, pending CDC review of the literal stream
+separation and smoke limits. CS-01–07 retain CDC-supported status at their
+recorded source/date scopes. The signed CDC verdict is not edited; all seven
+Arc15 rows remain open for independent composition. This is correction03,3/5
+on the resumed assignment.
+
+The exact X commit is `bcb56c5cb1f6c36128b10445227842faa0e14788`, parent
+`9fa1e13e41d04df4770d6212eb698ea53b307f2d`, with only `README.md`; X is clean
+with an empty index. W contains only this authorized execution note, ledger
+proposal, dated CC closing report and new `artifacts/cc-iteration03/`, plus the
+pre-existing untouched untracked audit. After the W `--only` commit and final
+status check, CC explicitly releases X/W/index ownership to CDC. No runtime
+source, test, manifest, main, endpoint, Arc07/06 or unrelated work changed.

@@ -1,0 +1,7 @@
+command: cargo build --locked -p oxurack --example rack-live
+exit: 0
+source: 9fa1e13e41d04df4770d6212eb698ea53b307f2d; product Rust inputs unchanged
+binary: target/debug/examples/rack-live
+binary mode: -rwxr-xr-x, 28156328 bytes
+binary SHA256: 8345ad35b1589a427b51fc65a06543b7c299174ebcb9c4c1f18c5efb21764817
+existing block 0.1.6 future-incompatibility notice only

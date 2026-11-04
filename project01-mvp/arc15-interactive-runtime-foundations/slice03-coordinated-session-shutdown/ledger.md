@@ -32,3 +32,13 @@ This is CC proposed disposition only. The signed CDC verdict remains authoritati
 CS-02 and all seven Arc15 rows await independent CDC review/composition. See
 `artifacts/cc-iteration02/README.md` and the dated correction02 section of
 `closing-report.md` for the full receipts and failed-attempt chronology.
+
+## CC proposal — correction03 — 2026-11-04
+
+| ID | Correction03 CC proposal | Evidence and limits |
+| --- | --- | --- |
+| CS-01–07 | Retain CDC-supported | Runtime/source contracts are unchanged; 9fa/date evidence remains attributed to its prior source. |
+| CS-08 | Proposed-done, pending CDC review | README now prints a concrete same-directory save path and redirects first/fresh stdout to separate regular MIDI trace files while stderr remains UI terminal. Literal two-process PTY smoke passed with both exits0, restored full termios, increasing samples, saved fresh getters/note/sample0, strict nonempty live trace and empty fresh trace. Existing sample300 test fixture made the partial-input watch redraw deterministic; it is not in user instructions. No native/human attestation. See `artifacts/cc-iteration03/README.md`. |
+
+This is CC attestation only. The signed CDC verdict remains authoritative, and
+all seven Arc15 rows await independent fresh composition.

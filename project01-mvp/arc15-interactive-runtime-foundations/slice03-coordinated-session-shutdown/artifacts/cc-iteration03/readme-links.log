@@ -1,0 +1,3 @@
+command: relevant-target check for edited README section
+exit: 0
+result: the edited interactive section contains no Markdown links; its referenced Turing Machine patch and freshly built rack-live executable both exist; stale /tmp/tmp.A1b2C3 example is absent.

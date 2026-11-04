@@ -270,3 +270,49 @@ the original sole untracked audit is untouched. After confirming W's exact
 commit and clean authorized-path inventory, CC releases exclusive X/W/index
 ownership to CDC. No push, merge, release, endpoint, main, Arc07/06 or unrelated
 work was performed.
+
+## Correction03 — CC proposed return — 2026-11-04
+
+This dated addendum follows immutable correction03 packet SHA256
+`790a8a2ca8a676f8f3136e5592e762f8b07d4208fc7444dd376db40bee335c20`. The
+source change is only root `README.md`, commit
+`bcb56c5cb1f6c36128b10445227842faa0e14788`, parent
+`9fa1e13e41d04df4770d6212eb698ea53b307f2d`. Final README SHA256 is
+`21cfca47c0faaefe90d348054205521552b3c7eb187246994f8d0b040b1637e0`.
+
+The interactive rehearsal now uses one kept-open shell for a unique
+`REHEARSAL_DIR`, printed concrete save command, and two explicit stdout
+redirections to new regular text MIDI trace files. Stderr remains on the UI
+terminal; the command does not use `2>&1` or select native output. The existing
+interactive command sequence remains; the stale fixed `/tmp` save example is
+gone. No-device heredoc and unrelated documentation remain unchanged.
+
+The literal smoke reuses canonical PTY prompt/send/wait/finish and controlling
+terminal behavior, changing only child stdout from pipe to newly created regular
+file. Both process stdin/stderr used the same actual PTY; both stdout FDs were
+mode0644 regular files. It executed the shell mktemp/printf recipe, pasted its
+actual unique save command, ran both documented argument sets, and exited0 for
+both. Full termios matched baseline after each process. Status samples rose37→60;
+the existing sample300 test fixture made the held `sta` watch redraw
+reproducible, then `tus` completed. Save was3797 bytes. Fresh process confirmed
+BPM1000, q=.5, authored note, sample0. Live trace is strict MIDI with178 rows
+and2259 bytes; fresh trace is strict and empty. The existing test-only fixture
+setting is explicitly not in the manual README commands. This proves the
+requested stream/file/PTY substrate and workflow, not native MIDI or human
+musical experience. Detailed script, raw terminal/trace bytes, exact argv,
+FDs, process/termios fields and hashes are under `artifacts/cc-iteration03/`.
+
+Fresh default rack-live build, `make lint`, README relevant-target check and
+`git diff --check` passed. Facade doctests and warning-denying workspace docs
+remain 9fa/date retained because Rust source does not include the root README;
+no unrelated runtime/native/full-script gates were repeated. Existing source/date
+populations and failure chronology remain intact.
+
+CS-08 is proposed-done by CC only. CS-01–07 retain current CDC support, and all
+seven Arc15 rows remain open for CDC's independent review, acceptance and fresh
+composition. This is correction03,3/5; no parent row is self-accepted. X is
+clean on the assigned branch and contains only the README commit. W is separately
+committed with `--only` for the authorized Slice03 plan note, ledger proposal,
+this dated report and `artifacts/cc-iteration03/`; the original audit remains
+untouched. CC then explicitly relinquishes X/W/index ownership to CDC. No
+source code, runtime, endpoint, main, Arc07/06 or unrelated changes occurred.
