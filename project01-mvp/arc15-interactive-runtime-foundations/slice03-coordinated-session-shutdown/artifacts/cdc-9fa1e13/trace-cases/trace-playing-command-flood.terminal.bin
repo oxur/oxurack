@@ -1,0 +1,1865 @@
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+clock_main.bpm=1000
+
+clock_main.ppqn=30
+
+rack-live: playing from sample 0
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=7 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=15 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=21 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=28 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=34 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=43 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=51 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=58 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=67 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=73 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=80 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=89 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=97 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=106 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=112 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=121 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=129 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=136 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=145 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=152 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=161 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=169 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=175 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=184 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=193 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=202 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=211 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=221 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=228 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=236 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=244 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=253 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=260 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=270 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=277 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=284 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=293 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=302 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=311 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=320 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=326 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=336 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=343 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=349 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=356 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=362 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=372 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=380 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=388 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=396 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=402 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=409 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=418 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=425 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=434 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=443 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=450 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=459 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=469 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=478 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=487 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=494 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=503 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron")) last_save=None sample=510 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main kind=clock
+  bpm=1000
+  ppqn=30
+  pulse_width_ms=1
+module=midi_main kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.125
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+
+

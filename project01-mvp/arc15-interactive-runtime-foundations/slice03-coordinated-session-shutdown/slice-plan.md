@@ -1,7 +1,7 @@
 # Coordinated session shutdown
 
-Status: OPEN v1.2,2026-11-04 local;7 CS supported/CS02 open, all7 arc rows open;1/5 executed, correction02 becomes2/5 on execution.
-Current assignment [iteration02](cc-prompt-iteration02.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
+Status: OPEN v1.3,2026-11-04 local;CS01–07 supported/CS08 doc substrate open, all7 arc rows open;2/5 executed, correction03 becomes3/5 on execution.
+Current assignment [iteration03](cc-prompt-iteration03.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
 Immutable issued prompt SHA256 `953648a0228390bbc6a502fcf5d284f173e9ccddd0ceea0374a995263e8e0843`.
 Input accepted02 ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca,01 accepted48b5655.
 No03 implementation/acceptance follows merely from this open set.
@@ -725,3 +725,7 @@ ledger proposal, dated close report and new `artifacts/cc-iteration02/`, plus
 the pre-existing untouched untracked audit. Upon the W commit and independent
 status verification I explicitly release X/W/index ownership to CDC. No push,
 merge, release, endpoint, main, Arc07/06, or unrelated work occurred.
+
+## Version1.3 — README-only correction03,2026-11-04
+
+Independent9fa1e13 review supports CS01–07/current301+299facade/99rack-live/4docs/strict/fullscripts. CS08 reopens narrowly: automated stdoutpipe/stderrTTY proof does not prove unredirected common-terminal launch. Correct README ONLY with explicit fresh regular trace files for BOTH launches, consistent save/fresh paths and exact literal smoke. Retain runtime evidence at actual source/date; no new editor/fault investigation. Same CC resumes sole README-only X/index +named03 execution records,2/5→3/5 on execution. CDC independently reviews then closes03→fresh arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.

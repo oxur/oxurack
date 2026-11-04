@@ -1,6 +1,12 @@
 # Independent CDC verification — Slice03
 
-## Current verdict —5779685,2026-11-04
+## Current verdict —9fa1e13,2026-11-04
+
+**CHANGES REQUIRED: CS01–07 supported, CS08 open only for literal README stream separation; all 7 arc rows remain open.** Independent CDC selected Sol6.1/high reviewed actual three-file9fa1e13/CCreturna75b36f, no product repair by CDC. [Exact current commands/raw results/retention and method limits](artifacts/cdc-9fa1e13/README.md). CS02 is supported at9fa/date: pre-defer stop adjudication, unconditional tested stop-tail transition on all relevant owner entries, explicit pending-empty break; deterministic same production-helper/real-peer state test complements actual owner source walk. NO pristine yielded-tail full-run negative is claimed.
+
+Fresh301/299facade/99rack-live/4docs/build/lint/strict/docs and all3 full actual-host scripts pass on8345ad35…764817; current source/dependency review preserves earlier0a/577 facts with original attribution. Restricted/intermediate/failed attempts remain untouched. Current manual README omits stdout redirection, while tests split streams; [README-only correction03](cc-prompt-iteration03.md) fixes literal trace files/fresh paths and consumes that exact substrate. Two corrections executed; this becomes3/5 on execution, no new editor investigation or broad unchanged gate repetition. Earlier CS08 support is narrowed honestly: valid split-harness workflow proof remains, common-terminal literal launch was not proved.
+
+## Historical verdict —5779685,2026-11-04
 
 **CHANGES REQUIRED: seven CS rows supported, CS02 open; all7 arc composition rows open.** Same independent CDC/configured role as below; no product repair by CDC. Actual stable source5779685/CCreturn85b1ec8 reviewed; [current raw evidence and limits](artifacts/cdc-5779685/README.md). CS04/08 now independently supported at577/date by fresh actual strengthened recovery and composed workflow plus source/docs review. CS01/03/05/06/07 retained original0a/date facts with current affected source/tests/scripts confirming applicability. Fresh300/298facade/4docs/strict/build and all3scripts pass; one unchanged trace assertion failure and passing focused/full retries retained cause-unassigned.
 
