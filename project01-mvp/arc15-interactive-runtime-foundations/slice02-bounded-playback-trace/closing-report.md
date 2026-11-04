@@ -1,16 +1,6 @@
 # Arc15/02 — bounded playback trace CC closeout
 
-## CDC reconciliation — 2026-11-04 local
-
-CDC accepted all8 rows at ae13d66 after independent reproduction; see
-[the signed current verdict](cdc-verification.md#acceptance-ae13d66) and
-[completed retrospective](cdc-retrospective.md). The CC-authored proposal below
-is preserved at its earlier review cutoff. Its phrase “UI ownership in the
-parent” is a wording error: terminal rendering belongs exclusively to the
-editor child; rack/Session/native ownership remains parent-local. Current CDC
-artifacts are additionally inventoried in artifacts/cdc-ae13d66/README.md.
-
-## Historical CC proposal and acceptance boundary — 2026-11-04 local
+## Current proposal and acceptance boundary — 2026-11-04 local
 
 This is the CC-authored close report for correction01. It records a proposed
 row walk from the current candidate and keeps earlier CDC evidence separate.

@@ -68,3 +68,10 @@ Keep subsequent manifests/packets finite, artifact projections narrow and
 canonical CC closeout named from issuance. CDC owns these prompting/review
 recommendations;03 outcome/fresh composition will show whether they help.
 No framework/library/global memory change or extra research is authorized.
+
+Reviewer-record correction during03 preparation: work-verification05 explicitly
+keeps reviewer reconciliation in cdc-verification.md. CDC had added a dated
+annotation to CC’s close report in f8d6677; the original7217b86 CC bytes are
+restored prospectively, with the ownership wording/cutoff qualification retained
+in the independent record. The mistaken annotation remains Git history, not
+rewritten CC authorship. This changes no product source or acceptance result.
