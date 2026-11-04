@@ -51,6 +51,11 @@ impl UiTurnBudget {
             || self.control_write_left == 0
             || self.control_frames_left == 0
     }
+
+    #[cfg(test)]
+    pub(super) fn exhaust_for_test(&mut self) {
+        self.data_left = 0;
+    }
 }
 
 static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(1);

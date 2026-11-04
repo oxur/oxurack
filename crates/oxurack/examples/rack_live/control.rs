@@ -380,10 +380,6 @@ where
                     stopping = true;
                 }
                 ParentEvent::Request { id, line } => {
-                    if ui_budget.exhausted() {
-                        pending_requests.push_back(ParentEvent::Request { id, line });
-                        continue;
-                    }
                     requests += 1;
                     fail_expired_service(
                         &renderer_liveness,
@@ -394,22 +390,25 @@ where
                     if cancellation.load(Ordering::SeqCst) {
                         stopping = true;
                     }
+                    if ui_budget.exhausted() && !stopping {
+                        pending_requests.push_back(ParentEvent::Request { id, line });
+                        continue;
+                    }
+                    if stopping {
+                        account_cancelled_request(
+                            ParentEvent::Request { id, line },
+                            &mut credits,
+                            supervisor,
+                            &mut failure,
+                        );
+                        continue;
+                    }
                     if let Err(error) = credits.admit_expected(id) {
                         failure.push("frontend outcome credit/identity", boxed(error.to_string()));
                         stopping = true;
                         continue;
                     }
-                    let (outcome, exit) = if stopping {
-                        (
-                            DataMessage::Protected {
-                                id,
-                                status: ReplyStatus::CancelledBeforeExecution,
-                                disposition: ExecutionDisposition::NotStarted,
-                                text: "rack-live: command cancelled before execution".to_owned(),
-                            },
-                            false,
-                        )
-                    } else {
+                    let (outcome, exit) = {
                         let mut reply = BoundedReply::new();
                         let was_running = rack.is_running();
                         let result = handle_input_with_watch_typed(
@@ -513,10 +512,6 @@ where
                     }
                 }
                 ParentEvent::InputRejected { id, reason } => {
-                    if ui_budget.exhausted() {
-                        pending_requests.push_back(ParentEvent::InputRejected { id, reason });
-                        continue;
-                    }
                     requests += 1;
                     fail_expired_service(
                         &renderer_liveness,
@@ -524,25 +519,32 @@ where
                         &mut failure,
                         &mut stopping,
                     );
+                    if cancellation.load(Ordering::SeqCst) {
+                        stopping = true;
+                    }
+                    if ui_budget.exhausted() && !stopping {
+                        pending_requests.push_back(ParentEvent::InputRejected { id, reason });
+                        continue;
+                    }
+                    if stopping {
+                        account_cancelled_request(
+                            ParentEvent::InputRejected { id, reason },
+                            &mut credits,
+                            supervisor,
+                            &mut failure,
+                        );
+                        continue;
+                    }
                     if let Err(error) = credits.admit_expected(id) {
                         failure.push("frontend outcome credit/identity", boxed(error.to_string()));
                         stopping = true;
                         continue;
                     }
-                    let outcome = if stopping {
-                        DataMessage::Protected {
-                            id,
-                            status: ReplyStatus::CancelledBeforeExecution,
-                            disposition: ExecutionDisposition::NotStarted,
-                            text: "rack-live: command cancelled before execution".to_owned(),
-                        }
-                    } else {
-                        DataMessage::Protected {
-                            id,
-                            status: ReplyStatus::Rejected,
-                            disposition: ExecutionDisposition::NotStarted,
-                            text: format!("rack-live: {reason}"),
-                        }
+                    let outcome = DataMessage::Protected {
+                        id,
+                        status: ReplyStatus::Rejected,
+                        disposition: ExecutionDisposition::NotStarted,
+                        text: format!("rack-live: {reason}"),
                     };
                     if let Err(error) = credits.retain(outcome.clone()) {
                         failure.push("retain rejected input", boxed(error.to_string()));
@@ -583,6 +585,13 @@ where
         if !stopping && cancellation.load(Ordering::SeqCst) {
             stopping = true;
         }
+        account_stopped_tail(
+            stopping,
+            &mut pending_requests,
+            &mut credits,
+            supervisor,
+            &mut failure,
+        );
         if !stopping
             && pending_requests.is_empty()
             && !ui_budget.exhausted()
@@ -688,7 +697,11 @@ where
                 }
             }
         }
-        if stopping && credits.len() == 0 && !watch_pending && (trace.is_drained() || trace_forced)
+        if stopping
+            && pending_requests.is_empty()
+            && credits.len() == 0
+            && !watch_pending
+            && (trace.is_drained() || trace_forced)
         {
             break;
         }
@@ -835,6 +848,77 @@ fn fail_expired_service(
             boxed("a protected outcome was not paint-acknowledged within 2000ms"),
         );
         *stopping = true;
+    }
+}
+
+#[cfg(unix)]
+fn account_cancelled_request(
+    event: ParentEvent,
+    credits: &mut OutcomeCredits,
+    supervisor: &mut ChildSupervisor,
+    failure: &mut LiveFailure,
+) {
+    let id = match event {
+        ParentEvent::Request { id, .. } | ParentEvent::InputRejected { id, .. } => id,
+        _ => {
+            failure.push(
+                "fetched request accounting",
+                boxed("stop tail contained a non-request event"),
+            );
+            return;
+        }
+    };
+    let outcome = DataMessage::Protected {
+        id,
+        status: ReplyStatus::CancelledBeforeExecution,
+        disposition: ExecutionDisposition::NotStarted,
+        text: "rack-live: command cancelled before execution".to_owned(),
+    };
+    if let Err(error) = credits.admit_expected(id) {
+        failure.push(
+            "frontend outcome credit/identity",
+            boxed(format!(
+                "fetched request {} could not be accounted: {error}",
+                id.0
+            )),
+        );
+        return;
+    }
+    if let Err(error) = credits.retain(outcome.clone()) {
+        failure.push(
+            "retain cancelled fetched request",
+            boxed(format!("request {}: {error}", id.0)),
+        );
+    } else if let Err(error) = supervisor.send_data(&outcome) {
+        failure.push(
+            "publish cancelled fetched request",
+            boxed(format!("request {}: {error}", id.0)),
+        );
+    }
+}
+
+#[cfg(unix)]
+fn drain_cancelled_requests(
+    pending: &mut VecDeque<ParentEvent>,
+    credits: &mut OutcomeCredits,
+    supervisor: &mut ChildSupervisor,
+    failure: &mut LiveFailure,
+) {
+    while let Some(event) = pending.pop_front() {
+        account_cancelled_request(event, credits, supervisor, failure);
+    }
+}
+
+#[cfg(unix)]
+fn account_stopped_tail(
+    stopping: bool,
+    pending: &mut VecDeque<ParentEvent>,
+    credits: &mut OutcomeCredits,
+    supervisor: &mut ChildSupervisor,
+    failure: &mut LiveFailure,
+) {
+    if stopping {
+        drain_cancelled_requests(pending, credits, supervisor, failure);
     }
 }
 
@@ -2645,6 +2729,193 @@ mod tests {
         );
         assert!(!liveness.expired(start + Duration::from_millis(3498)));
         assert!(liveness.expired(start + Duration::from_millis(3499)));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn stopping_accounts_exhausted_fetched_tail_once_before_credit_release() {
+        use super::super::protocol::{
+            ControlMessage, DataMessage, MAX_CONTROL_FRAME, MAX_DATA_FRAME,
+        };
+
+        let (mut supervisor, mut peer_data, mut peer_control, child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        peer_data
+            .set_read_timeout(Some(Duration::from_millis(20)))
+            .unwrap();
+        let frames = [
+            DataMessage::Request {
+                id: FrontendRequestId(1),
+                line: "set tm_main inversion_probability 0.9".to_owned(),
+            },
+            DataMessage::InputRejected {
+                id: FrontendRequestId(2),
+                reason: "invalid utf-8".to_owned(),
+            },
+        ];
+        for message in &frames {
+            write_test_frame(&mut peer_data, message, MAX_DATA_FRAME).unwrap();
+        }
+
+        let mut budget = super::super::supervisor::UiTurnBudget::new();
+        let fetched = supervisor.take_events_with_budget(2, &mut budget).unwrap();
+        assert!(matches!(
+            fetched.as_slice(),
+            [
+                ParentEvent::Request {
+                    id: FrontendRequestId(1),
+                    ..
+                },
+                ParentEvent::InputRejected {
+                    id: FrontendRequestId(2),
+                    ..
+                }
+            ]
+        ));
+        budget.exhaust_for_test();
+        assert!(budget.exhausted());
+
+        let mut pending = VecDeque::from(fetched);
+        let mut credits = OutcomeCredits::default();
+        let mut failure = LiveFailure::default();
+        let mut published = BTreeMap::new();
+        let mut watch_pending = false;
+        let mut renderer = RendererLiveness::new(Instant::now());
+        let mut stopping = false;
+        let mut child_reported_fatal = false;
+        let mut ordered_eof_pending = false;
+        write_test_frame(
+            &mut peer_control,
+            &ControlMessage::Cancel {
+                reason: "test urgent stop".to_owned(),
+            },
+            MAX_CONTROL_FRAME,
+        )
+        .unwrap();
+        let mut stop_budget = super::super::supervisor::UiTurnBudget::new();
+        service_control_events(
+            &mut supervisor,
+            &mut credits,
+            &mut published,
+            &mut watch_pending,
+            &mut renderer,
+            &mut failure,
+            &mut stopping,
+            &mut child_reported_fatal,
+            &mut stop_budget,
+            &mut ordered_eof_pending,
+        );
+        assert!(stopping, "the actual urgent control path must request stop");
+        assert!(!child_reported_fatal);
+        assert!(!ordered_eof_pending);
+
+        let fixture = fast_midi_fixture();
+        let rack = build_rack(&fixture, false);
+        let parameter_before = rack.parameter("tm_main", "inversion_probability").unwrap();
+        let samples_before = rack.sample_time().completed_samples();
+        account_stopped_tail(
+            stopping,
+            &mut pending,
+            &mut credits,
+            &mut supervisor,
+            &mut failure,
+        );
+        account_stopped_tail(
+            stopping,
+            &mut pending,
+            &mut credits,
+            &mut supervisor,
+            &mut failure,
+        );
+        assert!(pending.is_empty());
+        assert!(
+            failure.is_empty(),
+            "unexpected accounting failure: {failure}"
+        );
+        assert_eq!(
+            credits.len(),
+            2,
+            "retained outcomes still hold both credits"
+        );
+
+        supervisor.pump_data().unwrap();
+        let published = supervisor.take_published_ids();
+        assert_eq!(published, vec![FrontendRequestId(1), FrontendRequestId(2)]);
+        for id in &published {
+            credits.mark_published(*id).unwrap();
+        }
+        let mut decoder = super::super::protocol::FrameDecoder::new(MAX_DATA_FRAME);
+        let outcomes = read_test_frames::<DataMessage>(&mut peer_data, &mut decoder).unwrap();
+        let protected: Vec<_> = outcomes
+            .iter()
+            .filter_map(|message| match message {
+                DataMessage::Protected {
+                    id,
+                    status,
+                    disposition,
+                    ..
+                } => Some((*id, *status, *disposition)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            protected,
+            vec![
+                (
+                    FrontendRequestId(1),
+                    ReplyStatus::CancelledBeforeExecution,
+                    ExecutionDisposition::NotStarted,
+                ),
+                (
+                    FrontendRequestId(2),
+                    ReplyStatus::CancelledBeforeExecution,
+                    ExecutionDisposition::NotStarted,
+                ),
+            ],
+            "stop reports every fetched ID once, in order, without executing it"
+        );
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            parameter_before,
+            "stop accounting does not execute the fetched mutation"
+        );
+        assert_eq!(
+            rack.sample_time().completed_samples(),
+            samples_before,
+            "stop accounting does not sample the rack"
+        );
+        assert_eq!(
+            credits.len(),
+            2,
+            "publication alone does not release credit"
+        );
+
+        for id in &published {
+            write_test_frame(
+                &mut peer_control,
+                &ControlMessage::PaintAck { id: *id },
+                MAX_CONTROL_FRAME,
+            )
+            .unwrap();
+        }
+        let acknowledgements = supervisor.take_events(0).unwrap();
+        assert_eq!(
+            acknowledgements
+                .iter()
+                .filter_map(|event| match event {
+                    ParentEvent::PaintAck(id) => Some(*id),
+                    _ => None,
+                })
+                .collect::<Vec<_>>(),
+            published
+        );
+        for event in acknowledgements {
+            if let ParentEvent::PaintAck(id) = event {
+                assert!(credits.acknowledge(id).unwrap());
+            }
+        }
+        assert_eq!(credits.len(), 0, "only valid ACKs release the credits");
+        drop(child_stdin);
     }
 
     #[cfg(unix)]

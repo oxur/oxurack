@@ -576,6 +576,7 @@ def run_positive_foreground_save() -> None:
             canonical.assert_midi_only(trace, nonempty=True)
             replay = canonical.launch_pipe(b"get clock_main bpm\nget tm_main inversion_probability\nnote list\nstatus\n", patch=saved_patch)
             require(replay.returncode == 0, f"fresh saved-patch process exited {replay.returncode}: {replay.stderr[-1600:]!r}")
+            require(not replay.stdout, f"fresh saved-patch process wrote unexpected stdout: {replay.stdout[-1600:]!r}")
             canonical.assert_midi_only(replay.stdout, nonempty=False)
             require(b"clock_main.bpm=1000" in replay.stderr and b"inversion_probability=0.5" in replay.stderr and b"foundation witness" in replay.stderr and b"Duncan" in replay.stderr, "fresh process omitted saved clock/q/note data")
             require(b"sample=0" in replay.stderr, f"fresh process did not restart from sample zero: {replay.stderr[-1800:]!r}")
