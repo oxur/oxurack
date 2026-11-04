@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+   Doc-tests oxurack
+
+running 1 test
+test crates/oxurack/src/commands.rs - commands::CommandResult (line 34) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test crates/oxurack/src/commands.rs - commands::CommandId (line 18) - compile fail ... ok
+test crates/oxurack/src/commands.rs - commands::CommandId (line 14) - compile fail ... ok
+test crates/oxurack/src/commands.rs - commands::CommandResult (line 49) - compile fail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+all doctests ran in 0.65s; merged doctests compilation took 0.26s

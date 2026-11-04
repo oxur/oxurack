@@ -1,0 +1,23 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: method `request_stop` is never used
+   --> crates/oxurack/examples/rack_live/trace.rs:606:16
+    |
+315 |     impl ProcessTrace {
+    |     ----------------- method in this implementation
+...
+606 |         pub fn request_stop(&mut self, now: Instant) {
+    |                ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (example "rack-live" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+test tests::editor_startup_error_retains_primary_service_reap_and_status ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 0.00s
+

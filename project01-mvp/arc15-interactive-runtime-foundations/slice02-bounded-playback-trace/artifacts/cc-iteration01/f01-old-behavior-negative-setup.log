@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+
+thread 'trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows' (90929928) panicked at crates/oxurack/examples/rack_live/trace.rs:1030:13:
+a prepared range is not ACK-eligible
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows ... FAILED
+
+failures:
+
+failures:
+    trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 81 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p oxurack --example rack-live`

@@ -1,0 +1,14 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error[E0282]: type annotations needed for `std::option::Option<_>`
+  --> crates/oxurack/examples/rack-live.rs:68:9
+   |
+68 |     let mut service_error = None;
+   |         ^^^^^^^^^^^^^^^^^   ---- type must be known at this point
+   |
+help: consider giving `service_error` an explicit type, where the type for type parameter `T` is specified
+   |
+68 |     let mut service_error: std::option::Option<T> = None;
+   |                          ++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `oxurack` (example "rack-live" test) due to 1 previous error

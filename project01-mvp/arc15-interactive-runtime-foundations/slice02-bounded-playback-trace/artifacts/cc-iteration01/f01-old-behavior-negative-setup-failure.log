@@ -1,0 +1,7 @@
+2026-11-04 America/Chicago
+
+Attempt 1, exact command from X:
+  cargo test --locked -p oxurack --example rack-live ack_for_prepared_but_partially_written_batch_does_not_release_rows -- --exact --nocapture > /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc15-interactive-runtime-foundations/slice02-bounded-playback-trace/artifacts/cc-iteration01/f01-old-behavior-negative.log 2>&1
+Default workspace-write mode. Product command did not start. Shell exit 1: output redirection failed because the W `artifacts/cc-iteration01` directory did not yet exist; following cat also failed with No such file or directory.
+
+Attempt 2 repeated the same command after `mkdir -p artifacts/cc-iteration01` from X. That relative mkdir created an unauthorized temporary `X/artifacts/cc-iteration01` instead of the W receipt directory; shell redirection therefore again failed and product command did not start. The mistakenly created X directory was removed immediately. No source or other X artifact remains from this setup attempt.

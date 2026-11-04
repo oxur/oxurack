@@ -1,0 +1,60 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: value assigned to `held_watches` is never read
+    --> crates/oxurack/examples/rack_live/control.rs:2563:25
+     |
+2563 |                         held_watches = 0;
+     |                         ^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `released` is never read
+    --> crates/oxurack/examples/rack_live/control.rs:2544:25
+     |
+2544 |                         released = true;
+     |                         ^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: value assigned to `deadline` is never read
+    --> crates/oxurack/examples/rack_live/control.rs:2545:25
+     |
+2545 |                         deadline = Instant::now() + Duration::from_secs(5);
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: maybe it is overwritten before being read?
+
+warning: method `request_stop` is never used
+   --> crates/oxurack/examples/rack_live/trace.rs:606:16
+    |
+315 |     impl ProcessTrace {
+    |     ----------------- method in this implementation
+...
+606 |         pub fn request_stop(&mut self, now: Instant) {
+    |                ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (example "rack-live" test) generated 4 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.77s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+
+thread 'control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks' (90936988) panicked at crates/oxurack/examples/rack_live/control.rs:2730:9:
+assertion `left == right` failed: trace finalization must precede editor force
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks ... FAILED
+
+failures:
+
+failures:
+    control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 86 filtered out; finished in 1.95s
+
+error: test failed, to rerun pass `-p oxurack --example rack-live`

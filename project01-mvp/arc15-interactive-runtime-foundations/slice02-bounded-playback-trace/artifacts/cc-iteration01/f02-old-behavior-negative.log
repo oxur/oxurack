@@ -1,0 +1,21 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.12s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+
+thread 'trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline' (90932835) panicked at crates/oxurack/examples/rack_live/trace.rs:1031:13:
+startup trickle outlived its absolute budget: 638.679041ms; result=Ok(Ready { version: 1, process_id: 7 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline ... FAILED
+
+failures:
+
+failures:
+    trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.66s
+
+error: test failed, to rerun pass `-p oxurack --example rack-live`

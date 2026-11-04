@@ -1,0 +1,21 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: value assigned to `trace_forced` is never read
+   --> crates/oxurack/examples/rack_live/control.rs:602:17
+    |
+602 |                 trace_forced = true;
+    |                 ^^^^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (example "rack-live" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.47s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+test control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 86 filtered out; finished in 1.94s
+

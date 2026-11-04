@@ -203,3 +203,193 @@ This CC did not edit those records or advance to them.
 source/planning commits only, clean indexes and no other staged paths. The
 protected original audit remains unmodified. CDC is the next reviewer; no
 acceptance, main merge, push, release, or follow-on arc action is included.
+
+## Correction01 CC return — 2026-11-04 local
+
+**Current state:** correction01 implementation and required fresh checks are
+complete and proposed for CDC review. This is a correction of the candidate
+committed at 4ff5a4e, not independent acceptance. It executes correction 1/5.
+No BT row or Arc15 row is self-accepted. No Slice03, Arc07, or Arc06 work began.
+
+### Source pin and scope
+
+- Correction prompt: cc-prompt-iteration01.md, full immutable prompt SHA256
+  58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb.
+- X source commit: ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca on
+  codex/arc15-interactive-runtime-foundations. It contains exactly
+  crates/oxurack/examples/rack-live.rs,
+  crates/oxurack/examples/rack_live/control.rs,
+  crates/oxurack/examples/rack_live/trace.rs, and
+  crates/oxurack/examples/rack_live/trace_regression.py. The index and
+  worktree are clean after commit.
+- W is still on planning. This correction return, current ledger append, plan
+  chronology and artifacts are the only permitted W changes. The existing
+  untracked project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28 audit
+  was not read for modification, staged or changed.
+- No manifest, lockfile, dependency, library, protocol, supervisor, fixture,
+  playback, endpoint, or public high-water instrumentation change was made.
+  Native sender and Session remain parent-owned. Helper remains byte-only.
+
+### Corrected behavior and discriminating controls
+
+- F01: queue reservation does not allocate IDs or publish an in-flight range.
+  Full frame write publishes it; only a matching ACK retires it. A well-formed
+  positive range entirely behind the retired prefix is an idempotent no-op.
+  The stale no-op preserves a different prepared frame's partial byte progress
+  and deadline. Real ProcessTrace/UnixStream tests cover premature partial
+  frame ACK rejection, published ACK retirement, stale replay, wrong current
+  range and future/malformed cases. A 65-row retained queue emits valid
+  ordered 64+1 frames; a single 65-row wire batch is rejected.
+- F02: one absolute startup deadline begins before accept and covers Ready,
+  preserving fragmented decoder state across nonblocking waits. Primary
+  startup errors retain cleanup service, forced-reap and helper status details.
+  The source-level old behavior used discard-only cleanup callers. The pre-fix
+  unique-stub test itself was not executed; it remains explicitly unexecuted.
+  A separate POST-repair temporary mutation discarded service and force-reap
+  failures. Its first compile attempt failed only because the now-unused
+  Option type was ambiguous; that raw attempt is retained. The compiling
+  mutation run failed the unique stub specifically on absent service-error
+  retention. The exact corrected rack-live.rs snapshot was restored, SHA256
+  947d436b69ba7931e546b08d4530a2ed0492d3b5d64ee01e4d0dda2cbae29e6a, and the
+  repaired unique stub passed 1/1. This sensitivity control is not described
+  as a pristine-4ff or pre-repair run.
+- F03: one shutdown-drain epoch serves trace and UI debt. Trace finalization
+  precedes any editor force/restore and retains trace error details; forced
+  recovery is reported as failure. The old-order negative recorded editor
+  force while trace force count was zero. The repaired existing peer test
+  records native NoteOff/CC123/CC120 cleanup first, then trace finalization
+  while the editor child is still alive, followed by actual editor reap. Its
+  expected overall result is failed recovery, not graceful shutdown.
+- F04: actual helper/service/writer oracles cover startup fragmentation and
+  truncated EOF, ACK publication and stale state, malformed/oversized/
+  truncated control input, ordered 65-row 64+1 peer delivery, partial write
+  and flush failure without ACK, contiguous IDs, capacity/exhaustion, and
+  replay/wrong ACK ranges. The focused trace suite passes 12/12. The complete
+  rack-live example suite passes 90/90.
+
+### Final fresh gates
+
+After the final source edit, the following commands were run from X; raw
+stdout/stderr, exit results and full test populations are preserved in
+artifacts/cc-iteration01/:
+
+| Command | Result |
+| --- | --- |
+| cargo test --locked -p oxurack --all-targets | exit 0; final log lists every target, including 90 rack-live tests |
+| cargo test --locked -p oxurack --no-default-features --all-targets | exit 0; final log lists every target, including 90 rack-live tests |
+| cargo test --locked -p oxurack --doc | exit 0; 1 passing and 3 compile-fail doctests |
+| cargo build --locked -p oxurack --example rack-live | exit 0; fresh default process binary |
+| cargo build --locked -p oxurack --example rack-live --no-default-features | exit 0 |
+| cargo build --locked -p oxurack --example turing-machine-midi | exit 0 |
+| make lint | final exit 0 |
+| cargo clippy --locked --all-features --workspace --all-targets -- -D warnings | final retry exit 0 |
+| RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --all-features --no-deps | exit 0 |
+| Python AST parse for trace_regression.py and pty_regression.py; git diff --check | pass |
+
+Strict Clippy's initial final-source run found a collapsible nested if in the
+forced-recovery branch. That raw failing log is retained; the local collapse
+was the only follow-up source change. Fresh final make lint, strict Clippy,
+both all-target configurations, doctests, no-default build, turing build,
+Python parse, and subsequent default builds/process scripts passed. The
+existing block 0.1.6 future-incompatibility warning remains. Core, graph,
+RT/full workspace, and earlier restricted host records retain their real
+4ff/date because no library, dependency, lockfile, fixture, module or protocol
+changed; affected shared native-prefix/cleanup behavior was rerun in facade
+all-target tests.
+
+### Final actual processes
+
+The default rack-live binary was rebuilt immediately before each complete
+canonical PTY and trace script. Both builds produced SHA256
+9ab7fb042838370af1fae2800b28930a751bce0be3b93e52bb866153ae6fddc1. The
+default sandbox canonical attempt failed at private-socket setup with
+Operation not permitted. The unchanged retry used the already-authorized
+host substrate and passed. The final trace script also ran with that
+authorized host mode. The exact invocation/raw logs and all raw streams and
+JSON population receipts are under artifacts/cc-iteration01/. Receipts truthfully
+identify source HEAD 4ff5a4e and dirty candidate state at run time, before the
+correction source commit.
+
+- Released stdout: the harness prefills 65,536 bytes to EAGAIN, restores the
+  writer to blocking, then spawns product. Product emitted 56 strict MIDI
+  rows after prefill, with sample witnesses 27 and 52; exit 0. Rack is not the
+  controlling-session leader. Parent was S+ before and after full termios
+  read, full termios matched while parent was alive and after exit, and both
+  helper PIDs were absent after owned cleanup.
+- Held stdout: no shared prompt/status/finish pump read stdout before actual
+  rack/host exit. Automatic oldest-row age stop, no quit or signal, exit 1:
+  committed 167, stdout-write-ACKed 0, queued 166, in-flight unknown 1,
+  trace helper actual SIGKILL status 9, paths removed. Rack parent was S+ across
+  the parent-live full termios witness; both helpers were reaped and final
+  termios matched. This is the intended failed bounded recovery result.
+- Combined held stdout + watch + painted unsubmitted partial command + direct
+  parent SIGINT: exit 1, committed 30, ACKed 0, queued 29, unknown 1, helper
+  SIGKILL status 9, watch Reset after partial was observed, partial command
+  was not submitted, paths removed. The stdout barrier held through parent
+  exit; parent-live and final termios equality and actual reaps are recorded.
+- Closed reader: exit 1 and helper exit status 1, not panic 101; committed 1,
+  ACKed 0, queued 0, unknown 1, paths removed. Product records generated=4,
+  trace_omitted=3, native_attempted=0 and native_succeeded=0. It generates
+  rack cleanup/MIDI rows with no endpoint, but does not claim native sends.
+- Slow stderr: 250 ms bounded terminal-output hold with trace stdout reader
+  active; 8/8 status outcomes, samples 20 to 329, 222 strict MIDI rows, exit 0.
+- Playing pipe flood: 64 status requests in one write while playing; 64/64
+  outcomes, monotonic sample range 8 to 502, 268 strict MIDI rows, exit 0.
+  Public success-path protected-credit high-water is not externally visible;
+  its receipt says false. Independent controlled PTY evidence covers 32
+  credits and retained input 33; no high-water API was added.
+- The canonical PTY suite passed its existing finite cases: EOF 12/12 ordered
+  requests, paused 64/64 burst, watch and save/fresh persistence, TTY completion,
+  clean EOF and Ctrl-C, parent-live terminal restoration, supported-host
+  parent-only cancellation with a separate host session leader, sample fixture,
+  controlled 32-credit/33rd-retained case, failed paint with no ACK, child
+  SIGINT, and bounded Fatal. The historical self-session-leader opt-in was not
+  run. For the same live editor, numeric final wait status is externally
+  unobserved because editor-owned Fatal precedes that child's reap. PID
+  disappearance after rack/host wait and rack's own exit are recorded; no
+  editor exit code is inferred from rack exit.
+
+### README save/fresh route and retained failures
+
+The README no-device command sequence was run with separately captured stdout
+and stderr. An initial attempt targeted the planning artifact directory for
+the application's save file; the application got Read-only file system. Those
+raw streams remain. The documented fresh mktemp route was then used in /tmp:
+both processes exited 0; first stdout contained ten strict MIDI rows; fresh
+stdout was empty; fresh stderr reported clock BPM 1000 and
+tm_main.inversion_probability 0.375. The saved file SHA256 and exact tmp path
+are retained. The final candidate's README itself was not changed in this
+correction.
+
+Other failed attempts are not hidden or counted as green evidence: wrong
+F01 exact-test filter and fixture setups, premature-ACK negative, old
+trickled-Ready deadline negative, F03 old trace-force-count-zero negative,
+F04 initial capacity fixture failure and corrected retries, post-repair F02
+mutation's mutation-only compile failure and behavioral negative, the initial
+strict Clippy failure, sandbox private-socket failure, and read-only runbook
+save attempt. The original pre-fix F02 unique-stub execution remains
+unexecuted. No watchdog is called success.
+
+### Current CC row proposals
+
+Correction01's current evidence proposal for each row is recorded in the
+ledger's dated appendix. CC proposes BT-01, BT-03, BT-04, BT-05, and BT-08
+done based on the new source/tests/process/runbook evidence; BT-02/06/07 keep
+their prior independently supported done status at the original 4ff/date and
+have the fresh correction gates listed. This is not acceptance: all statuses
+await CDC review, and all seven Arc15 rows remain open. The only stated limits
+are the separately retained unexecuted pre-fix F02 unique-stub run, no
+externally visible success-path protected-credit high-water, the editor's
+post-Fatal numeric wait status, unrun historical self-session-leader opt-in,
+and unchanged-hardware/cross-host limits.
+
+### Stable handback
+
+Source X is committed at ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca with a
+clean index/worktree and only the four authorized correction source paths.
+The exact-path W planning commit and its hash are reported in the final
+handback message. Both clean indexes and worktrees, exact path sets, and both
+commit pins are returned to CDC for independent review. Protected audit path
+remains untouched. No merge, push, PR, release, endpoint, self-acceptance, or
+follow-on arc work is included. The 93-file SHA256SUMS manifest covers the new
+correction artifacts (the manifest does not checksum itself).

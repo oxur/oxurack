@@ -1,0 +1,100 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.41s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 90 tests
+test control::tests::bounded_reply_writer_rejects_overflow_without_truncating_success ... ok
+test control::tests::command_grammars_preserve_string_tail_and_reject_extras ... ok
+test control::tests::combining_owner_and_reader_shutdown_errors_keeps_both_causes ... ok
+test control::tests::malformed_ron_is_recoverable_and_leaves_live_metadata_unchanged ... ok
+test control::tests::failed_load_preserves_the_paused_owner_and_observation_position ... ok
+test control::tests::note_grammar_uses_nonzero_decimal_ids_and_complete_ron_values ... ok
+test control::tests::live_get_set_and_save_use_typed_live_values_and_bad_commands_recover ... ok
+test control::tests::owned_completion_snapshot_refreshes_after_module_removal ... ok
+test control::tests::pause_reset_and_resume_have_one_cleanup_boundary_and_keep_the_rack_running_state ... ok
+test control::tests::production_turn_bounds_watch_backlog_after_one_due_sample ... ok
+test control::tests::production_turn_preserves_due_sample_across_repeated_play_and_long_status ... ok
+test control::tests::completion_snapshot_byte_budget_drops_whole_escaped_candidates ... ok
+test control::tests::production_turn_services_commands_then_admits_one_due_sample_without_burst ... ok
+test control::tests::finish_owner_core_runs_session_cleanup_after_trace_flush_failure_and_is_idempotent ... ok
+test control::tests::public_note_handler_recovers_from_bad_lines_and_records_only_success ... ok
+test control::tests::quit_while_reader_is_blocked_on_full_bounded_channel_does_not_hang ... ok
+test control::tests::ready_input_is_capped_at_eight_fifo_messages ... ok
+test control::tests::reader_error_is_visible_and_uses_common_cleanup ... ok
+test control::tests::native_failure_commits_only_successful_prefix_and_releases_reservation ... ok
+test control::tests::retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation ... ok
+test control::tests::performance_capacity_rejection_sends_nothing_but_cleanup_keeps_attempting ... ok
+test control::tests::failures_preserve_primary_and_cleanup_causes_and_still_silence_dirty_native_voice ... ok
+test control::tests::status_and_help_report_sorted_live_parameters_and_clock_bpm_distinction ... ok
+test control::tests::structured_command_tails_use_complete_ron_values ... ok
+test control::tests::session_view_keeps_scope_capacity_and_selection_across_unload_reload ... ok
+test control::tests::owner_ticks_while_terminal_reader_is_blocked_in_stdin ... ok
+test control::tests::typed_real_handler_results_separate_success_rejection_and_domain_error ... ok
+test control::tests::typed_note_label_and_watch_presentations_fail_bounded_without_partial_success ... ok
+test control::tests::watch_cursor_starts_now_and_off_releases_it ... ok
+test control::tests::scope_export_collision_and_save_keep_current_capture_and_sample_cursor ... ok
+test editor::tests::busy_emacs_gate_suppresses_only_nested_submit_events ... ok
+test editor::tests::child_credit_reservation_is_nonblocking_and_does_not_advance_on_full ... ok
+test editor::tests::owned_completion_snapshot_supplies_command_module_and_parameter_candidates ... ok
+test editor::tests::pipe_chunk_suffix_resumes_after_the_thirty_third_line_is_backpressured ... ok
+test editor::tests::watch_coalescing_reports_the_exact_discarded_sequence_interval ... ok
+test input::tests::bounded_lines_recover_after_long_and_invalid_input ... ok
+test input::tests::completed_reader_panic_is_reported_by_shutdown ... ok
+test input::tests::reader_stops_after_receiver_is_dropped_while_send_is_blocked ... ok
+test control::tests::restart_and_unload_drain_through_the_same_live_sender_session ... ok
+test control::tests::watch_gap_reports_current_state_recovery_without_advancing_music ... ok
+test playback::tests::deadline_rebases_from_dispatch_and_finish_times ... ok
+test playback::tests::exact_name_selector_requires_one_match ... ok
+test control::tests::quit_and_eof_stop_and_cleanup_the_active_owner ... ok
+test playback::tests::failed_first_note_on_marks_channel_used_but_not_active ... ok
+test playback::tests::failed_note_off_keeps_note_active_for_cleanup_retry ... ok
+test playback::tests::finish_orders_cleanup_attempts_continues_and_is_idempotent ... ok
+test control::tests::watch_writer_failure_still_cleans_up_dirty_midi_session ... ok
+test playback::tests::failed_send_marks_only_successful_prefix_sent_and_excludes_cleanup ... ok
+test playback::tests::cancellation_after_success_keeps_generated_batch_and_sent_prefix ... ok
+test playback::tests::production_runner_keeps_primary_send_failure_and_runs_cleanup ... ok
+test playback::tests::zero_sample_runner_finishes_without_sends ... ok
+test protocol::tests::decoder_handles_split_header_body_and_multiple_frames ... ok
+test playback::tests::successful_note_off_clears_ownership_before_a_later_failed_note_on ... ok
+test protocol::tests::outcome_credits_reserve_before_execution_and_release_only_valid_ack ... ok
+test protocol::tests::protocol_caps_are_checked_without_truncating_protected_results ... ok
+test protocol::tests::decoder_rejects_zero_oversize_truncated_invalid_json_and_version ... ok
+test supervisor::tests::partial_snapshot_is_immutable_and_shared_data_budget_stops_second_pump ... ok
+test supervisor::tests::private_directory_uses_short_owned_unique_name ... ok
+test supervisor::tests::production_handshake_predicate_accepts_only_expected_identity_version_and_mode ... ok
+test supervisor::tests::forced_reap_records_the_actual_helper_kill_status ... ok
+test supervisor::tests::typed_data_outbox_keeps_all_protected_and_only_latest_pending_snapshot ... ok
+test supervisor::tests::supervised_data_turn_shares_budget_across_write_then_read ... ok
+test tests::cli_requires_exact_selection_and_always_accepts_scope_options ... ok
+test tests::editor_startup_error_retains_primary_service_reap_and_status ... ok
+test tests::prepare_rack_enables_scope_by_default_and_honors_capacity_and_selectors ... ok
+test trace::unix::tests::ack_replay_is_idempotent_and_wrong_ranges_fail ... ok
+test control::tests::frontend_pause_and_resumed_engines_match_a_public_control_after_1000_samples ... ok
+test trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows ... ok
+test trace::unix::tests::capacity_and_id_exhaustion_reject_before_commit ... ok
+test playback::tests::production_runner_stops_drain_on_cancel_and_fresh_run_replays_start ... ok
+test trace::unix::tests::reservations_do_not_allocate_ids_and_commit_prefix_is_contiguous ... ok
+test trace::unix::tests::retained_queue_of_sixty_five_splits_into_valid_64_and_1_wire_batches ... ok
+test trace::unix::tests::startup_reader_rejects_truncated_eof ... ok
+test trace::unix::tests::actual_service_splits_sixty_five_retained_rows_in_id_order ... ok
+test control::tests::native_delivery_keeps_trace_and_records_only_successful_sends ... ok
+test trace::unix::tests::worker_batch_writer_never_acks_partial_write_or_flush_failure ... ok
+test playback::tests::production_runner_matches_independent_oracle_for_24_samples ... ok
+test workbench::tests::bounded_signal_tail_empty_capture_and_escaped_labels_are_honest ... ok
+test workbench::tests::clear_then_resume_keeps_absolute_sample_and_phase_while_fresh_rack_starts_at_zero ... ok
+test trace::unix::tests::published_ack_retires_once_and_stale_prefix_is_a_noop ... ok
+test workbench::tests::selectors_keep_caller_order_and_scalar_kinds_are_displayed_without_sanitizing ... ok
+test workbench::tests::loaded_saw_up_view_reports_latest_and_independent_tails_in_selector_order ... ok
+test trace::unix::tests::actual_service_rejects_malformed_oversized_and_truncated_control_input ... ok
+test workbench::tests::midi_only_capture_has_no_selected_signals_and_keeps_delivery_labels ... ok
+test trace::unix::tests::startup_reader_services_would_block_and_fragmented_ready ... ok
+test control::tests::command_subject_and_direct_control_match_while_unchanged_control_diverges ... ok
+test control::tests::scope_and_save_leave_live_control_continuous_and_replay_matches_for_2000_samples ... ok
+test playback::tests::capture_copies_generated_and_successfully_sent_events_without_changing_trace ... ok
+test trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline ... ok
+test control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+

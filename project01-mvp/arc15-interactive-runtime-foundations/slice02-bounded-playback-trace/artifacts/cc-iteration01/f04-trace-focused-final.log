@@ -1,0 +1,22 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 12 tests
+test trace::unix::tests::capacity_and_id_exhaustion_reject_before_commit ... ok
+test trace::unix::tests::ack_replay_is_idempotent_and_wrong_ranges_fail ... ok
+test trace::unix::tests::reservations_do_not_allocate_ids_and_commit_prefix_is_contiguous ... ok
+test trace::unix::tests::retained_queue_of_sixty_five_splits_into_valid_64_and_1_wire_batches ... ok
+test trace::unix::tests::startup_reader_rejects_truncated_eof ... ok
+test trace::unix::tests::worker_batch_writer_never_acks_partial_write_or_flush_failure ... ok
+test trace::unix::tests::actual_service_splits_sixty_five_retained_rows_in_id_order ... ok
+test trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows ... ok
+test trace::unix::tests::published_ack_retires_once_and_stale_prefix_is_a_noop ... ok
+test trace::unix::tests::actual_service_rejects_malformed_oversized_and_truncated_control_input ... ok
+test trace::unix::tests::startup_reader_services_would_block_and_fragmented_ready ... ok
+test trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 78 filtered out; finished in 0.64s
+

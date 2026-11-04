@@ -1,0 +1,38 @@
+--- corrected-rack-live.rs
++++ post-repair-old-behavior-mutation.rs
+@@ -65,31 +65,20 @@
+ fn trace_cleanup_errors<W: TraceSink>(trace: &mut W, limit: std::time::Duration) -> Vec<String> {
+     trace.begin_stop(std::time::Instant::now());
+     let deadline = std::time::Instant::now() + limit;
+-    let mut service_error = None;
+     while !trace.is_drained() && std::time::Instant::now() < deadline {
+-        if let Err(error) = trace.service(std::time::Instant::now())
+-            && service_error.is_none()
+-        {
+-            service_error = Some(error.to_string());
+-        }
++        let _ = trace.service(std::time::Instant::now());
+         std::thread::sleep(std::time::Duration::from_millis(1));
+     }
+ 
+     let mut cleanup = Vec::new();
+-    if let Some(error) = service_error {
+-        cleanup.push(format!("trace service: {error}"));
+-    }
+     if !trace.is_drained() {
+-        if let Err(error) = trace.force_reap() {
+-            cleanup.push(format!("trace force-reap: {error}"));
++        if trace.force_reap().is_err() {
++            // Temporary old-behavior sensitivity mutation: discard cleanup failure.
+         } else if !trace.is_drained() {
+             cleanup.push("trace sink remained undrained after force-reap".to_owned());
+         }
+     }
+-    let status = trace.status();
+-    if !cleanup.is_empty() && !status.is_empty() {
+-        cleanup.push(format!("trace status: {status}"));
+-    }
++    let _ = trace.status();
+     cleanup
+ }
+ 

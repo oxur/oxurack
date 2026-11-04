@@ -269,6 +269,88 @@ recovered prospectively, never backdated. No execution is yet attested here.
   contract and exact allowed files; the next source receipt will mark the first
   implementation mutation after this pre-edit intake.
 
+### CC correction01 intake and contract readback — 2026-11-04 local
+
+- Assignment identity and recovery: `cc-prompt-iteration01.md` was loaded in
+  full (225 lines / 17,485 bytes); SHA256
+  `58e7bc520a17bfde80ca6ea0ce9389e48a745c3b3c099cf942909829fd4218eb`
+  matches. X is clean on `codex/arc15-interactive-runtime-foundations` at
+  `4ff5a4e3136c6c4146d7262c09048c7de49ca908`; W is clean on `planning` at
+  `8f5671cb535358992a975744de650ccacb5614ef` except its protected original
+  audit directory. The first 330-line plan display clipped; it was recovered
+  with contiguous `1-90`, `91-180`, `181-270`, and `271-330` reads before edits.
+  The 17-line ledger, 165-line CDC review, and 205-line initial return were each
+  fully loaded. No source or index mutation has preceded this record.
+- Required-data: `artifacts/cdc-4ff5a4e/README.md` (full 34 lines) identifies
+  independent scope/date and limits. Both pinned JSONL populations were fully
+  enumerated, 13 `gates.jsonl` plus 5 `host-gates.jsonl` records (18/18), with
+  every `argv`, exit, source, log path/hash and full test-row population read.
+  Results retain 479 core, 69 graph, facade 283/281, four doctests; restricted
+  workspace RT 146/4/3 (exit 2) and unchanged host RT 150/0/3 (exit 0); the
+  host canonical and trace scripts exit 0 with the stated binary hash. The full
+  combined-watch, automatic-stall failed attempt01 and attempt02, and README
+  independent JSON receipts were read; attempt01's actual startup error is
+  EAGAIN with cause unassigned. Both finite source scripts (51 and 42 lines)
+  and the elapsed-label erratum were read fully. The combined check records
+  partial `sta`, watch Reset, direct parent SIGINT, unread stdout and full
+  termios bracketed by parent `S+`; the automatic case sends no quit or signal.
+- Current authority: W `AGENTS.md:1-20`; project plan v3.82:1452-1455;
+  Arc15 authorization/approvedA/current correction `arc-plan.md:13-30,122-139`;
+  D3/current plan and all eight ledger rows were read. The whole-Arc15
+  authorization and serial X/W ownership persist. BT02/06/07 retain their
+  independent 4ff/date support; BT01/03/04/05/08 remain open; all seven arc
+  rows remain open. This is correction01 execution, changing 0/5 to 1/5, not
+  acceptance, a new project decision, or authority to begin03.
+- Source readback at pinned 4ff: `trace.rs:1-1077` and `rack-live.rs:1-491`
+  were loaded in contiguous bounded chunks; `trace_regression.py:1-587`,
+  `protocol.rs:1-262`, and README live trace/runbook `README.md:206-255` were
+  loaded fully. Control dependencies loaded: `run_supervised:181-686`,
+  `finish_owner_core:825-877`, `deliver_events:1690-1795`, the existing held
+  ACK/watch/paint test `2476-2725`, `RecordingTrace:3254-3305`, native-prefix,
+  capacity, cleanup and idempotence tests `4160-4370`; supervisor
+  `test_with_peer:435-476`, child status/reap summary `860-886`, and graceful/
+  force/restore/path cleanup `887-1047`. Source facts: `schedule_batch` marks
+  a range in-flight before `write_available` finishes the frame, and ACK
+  validation only checks that range; startup sets a new 3-second read timeout
+  after accept and reads blocking; spawn-failure branches in main discard trace
+  service/reap errors; the controller starts separate UI and trace deadlines
+  and may force/restore the editor before tracing is finalized. `TraceSink`
+  and `test_with_peer` already provide a private test seam and shell stdin
+  witness, so no product accessor, `Send` bound, or supervisor/protocol edit is
+  required. The initial combined control range was bounded to named complete
+  symbols; no output remained clipped or unresolved at the affected boundaries.
+- Applicable guidance refreshed: engineering-methods guide07 intake/readiness/
+  corrective loops; project-management guides02 preservation/iterations and03
+  assignment execution; Rust EH01-03, OB17, TR02/03/12, CA01-10, CLI27/43;
+  testing entrypoint/validation gates and work-verification entrypoint plus
+  independent-verification correction rules. Applied consequences: failures
+  remain values; ownership and child reaps are explicit; test seams stay narrow;
+  the actual production service/writer predicates receive valid and invalid
+  inputs; accepted evidence keeps its historical source/date and independent
+  disposition remains CDC-owned.
+- Contract readback: prepared is not published. Rows and reserved capacity stay
+  retained until a complete frame has been written; only then can a matching
+  ACK retire them. A positive range at or below the retired prefix is an
+  idempotent stale no-op; malformed, future and wrong current ACKs fail without
+  releasing rows. One absolute startup deadline begins before accept and covers
+  Ready, retaining decoder partial state and reporting primary plus cleanup
+  errors. After native stop/reset/drain/Session.finish, one 1500 ms epoch
+  services both lanes; any editor restore/force path first attempts trace
+  finalization and preserves failures. Tests must distinguish these phases
+  through real socket/service/writer and existing child/test harness paths.
+  Parent retains rack/Session/native ownership, stdout remains byte-only MIDI,
+  stderr remains editor-owned after spawn, forced recovery remains failure, and
+  the no-high-water/no-new-platform/no-new-hook limits stand. Fresh affected
+  facade/example/feature/docs/lint/build/actual-script gates are required;
+  unchanged native/core/graph/RT/workspace proof may retain its 4ff/date with
+  source/dependency rationale. CC proposes evidence only; CDC must rerun and
+  decide every affected row.
+- Recovery note: a hash command was initially run from X using a W-relative
+  path and failed with “No such file or directory”; it changed no file. The
+  exact prompt hash was immediately verified from W. The earlier oversized
+  plan display is recovered above, not counted as an executed gate or source
+  failure.
+
 ### CC execution chronology — 2026-11-04
 
 - Source ownership remained serial on X. The implementation added only the
@@ -328,3 +410,112 @@ recovered prospectively, never backdated. No execution is yet attested here.
   X porcelain-v2 is clean. W remains on the authorized `planning` branch and
   will be committed with only this slice's plan, ledger, CC return, and
   artifacts; the original audit path is not staged.
+
+### CC correction01 execution, final evidence and handback — 2026-11-04 local
+
+- Applied the finite F01–F04 correction in the authorized four source files.
+  Source commit ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca contains exactly
+  rack-live.rs, rack_live/control.rs, rack_live/trace.rs, and
+  rack_live/trace_regression.py. X is clean on the authorized branch after
+  commit. No dependency, manifest, protocol, supervisor, library, fixture,
+  playback, endpoint, or public telemetry change was made.
+- F01 negatives and repairs: the old behavior negative confirms a prepared,
+  partially written frame was prematurely ACK-eligible; its raw failure is
+  f01-old-behavior-negative-setup.log. The earlier exact-filter and fixture
+  setup errors are retained separately. Repaired focused tests cover partial
+  current-frame byte progress, publication eligibility, one-time retirement,
+  stale prefix no-op, wrong/future range behavior, retained rows, and replay.
+  The 65-row helper path uses a valid 64+1 split; a single 65-row wire batch is
+  rejected.
+- F02 absolute startup deadline and error retention are covered by
+  f02-startup-after.log and f02-cleanup-aggregation-final.log. The old reader
+  accepted a trickled Ready after 638.679 ms against an 80 ms whole-startup
+  budget; the preserved old negative is f02-old-behavior-negative.log.
+  The source-level old caller discarded child cleanup errors, but its original
+  pre-fix unique-stub execution was not performed. To supply the bounded
+  sensitivity control without backdating it, after repair I temporarily
+  changed the aggregate helper to discard service and force-reap errors. The
+  first mutation compile failed on an untyped now-unused Option (preserved);
+  after removing that mutation-only declaration, the unique stub compiled and
+  failed specifically because the unique service cleanup error was missing.
+  This is a post-repair mutation, not a pristine-4ff or pre-fix result.
+  Restoring the exact corrected rack-live.rs bytes returned SHA256
+  947d436b69ba7931e546b08d4530a2ed0492d3b5d64ee01e4d0dda2cbae29e6a and the
+  unique stub passed 1/1. The snapshot, temporary patch, source hashes, failed
+  and passing raw logs are under artifacts/cc-iteration01.
+- F03 preserves the actual old-order negative in f03-old-order-negative.log:
+  trace force count was zero when editor force occurred. The repaired existing
+  held watch/paint/parent-cancel test passes in f03-order-after.log and proves
+  native cleanup precedes trace finalization while the editor child is alive,
+  then the child is actually reaped. The overall scenario is intentionally
+  failed recovery; it is not reported as graceful shutdown.
+- F04 actual helper/service/writer tests are recorded in
+  f04-trace-focused-final.log; all 12 focused trace tests pass. They cover
+  absolute fragmented startup, truncated EOF, prepared vs published ACK,
+  stale ACK preservation of current partial write progress, real peer
+  65-row 64+1 delivery order, malformed/oversized/truncated control input,
+  partial writer and flush failures without ACK, contiguous commit IDs,
+  capacity/exhaustion, and replay/wrong ranges. The first capacity-fixture
+  error and corrected retries remain in their distinct logs. The full
+  rack-live example suite passes 90/90.
+- Final post-edit gates are captured as raw logs: default and no-default
+  facade all-target tests each exit 0 (90 example tests in each), facade
+  doctests 4/4, default and no-default rack-live builds, turing-machine-midi
+  build, make lint, strict all-features workspace clippy with warnings denied,
+  strict workspace rustdoc with warnings denied, Python AST parse and
+  git-diff whitespace checks. Strict clippy's first run found one
+  collapsible nested if in the F03 branch; the failure is retained and the
+  local collapse-only correction passed both strict clippy and make lint.
+  The required raw logs and the first pre-collapse all-target runs are also
+  retained. Existing block 0.1.6 future-compatibility warnings persist.
+- Final process artifacts were captured before committing, so their JSON
+  correctly identifies source HEAD 4ff5a4e3136c6c4146d7262c09048c7de49ca908
+  and dirty candidate state. Default binary SHA256 immediately before each
+  final canonical and trace script was
+  9ab7fb042838370af1fae2800b28930a751bce0be3b93e52bb866153ae6fddc1.
+  The canonical script first hit sandbox private-socket EPERM; its unchanged
+  authorized host retry passed. The final six-case trace script also passed
+  using the authorized host permission mode. Logs state commands, raw streams
+  and per-case JSON population receipts. No historical self-session-leader
+  opt-in was run or inferred.
+- Final trace process witnesses: released output emitted 56 strict MIDI rows
+  after separate 65,536-byte prefill, samples 27 and 52, then exited 0 with
+  helpers reaped, rack parent S+ through full termios comparison, and full
+  termios equality. Held output read no bytes before rack/host exit and
+  automatically failed at the age bound: exit 1, committed 167, stdout ACK 0,
+  queued 166, unknown 1, helper SIGKILL status 9, paths removed, parent-live
+  S+ and full termios equality. Combined held output/watch/painted partial
+  input/parent SIGINT also fails recovery explicitly: committed 30, ACK 0,
+  queued 29, unknown 1, helper SIGKILL 9, watch/partial state and terminal
+  witnesses present, paths removed. Closed reader fails explicitly with
+  helper exit 1, committed 1, ACK 0, queued 0, unknown 1 and paths removed;
+  generated=4, trace_omitted=3, and native attempted/succeeded both 0 because
+  no endpoint was selected. Separate stderr hold was 250 ms with reader
+  active: 8/8 status results, sample 20 to 329, 222 MIDI rows. Playing
+  command flood was 64 status commands in one write while playing: 64/64,
+  monotonic samples 8 to 502, 268 MIDI rows. Public successful-path credit
+  high-water remains externally unobservable and is not inferred; independent
+  controlled 32-credit/retained-33 evidence is retained.
+- The canonical supported-host PTY suite passed all its existing cases:
+  12/12 ordered EOF requests, 64/64 paused burst, watch/persistence, TTY and
+  completion, EOF/interrupt, while-alive/final terminal restoration, separate
+  host session identity and parent-only cancellation, sample fixture,
+  32-credit/33rd-retained case, failed-paint no-ACK, child SIGINT and bounded
+  Fatal. Rack is not the host session leader. The editor numeric wait status
+  remains unobserved externally because its owned Fatal precedes its own reap;
+  no exit status is inferred from rack status.
+- README no-device save/fresh commands were actually exercised. The first
+  artifact-directory save attempt failed because that W path is read-only to
+  the application; its stdout/stderr remain. The corrected documented mktemp
+  route in /tmp ran both processes with exit 0, emitted ten strict MIDI rows
+  from the first process and no stdout from the fresh process; fresh stderr
+  restored BPM 1000 and inversion probability 0.375. The saved config hash
+  and separated streams are in artifacts/cc-iteration01.
+- Current CC row proposals and evidence limitations are appended to
+  cc-return.md and the ledger. They are proposals only: ledger acceptance
+  statuses remain open except the three historically independently supported
+  rows BT-02/06/07 at their pinned source/date. All seven Arc15 rows remain
+  open for CDC; correction execution count is 1/5. No Slice03 or downstream
+  work was started. The original untracked deep-dive audit in W was protected
+  and never staged. Source and planning commit pins, exact index state, and
+  handback are in the correction01 return.
