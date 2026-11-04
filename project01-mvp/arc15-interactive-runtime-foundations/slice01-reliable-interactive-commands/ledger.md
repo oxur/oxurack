@@ -1,6 +1,6 @@
 # Arc15/01 — reliable interactive commands ledger
 
-All10 rows remain open. Current source189edb9 is an incomplete WIP checkpoint; correction01 is current,0/5 executed at issue and1/5 when it begins. CC evidence remains proposed until independent CDC review. Parent arc7 rows remain open. The dated D1/D2 amendment and preliminary cdc-verification identify actual scope and unresolved failures; no unmeasured platform/hardware timing claim.
+All10 rows remain open. At correction01 issue, source189edb9 was an incomplete WIP checkpoint; correction01 was 0/5 at issue and became 1/5 on execution. The current CC candidate source is 9f91203; its evidence remains proposed until independent CDC review. Parent arc7 rows remain open. The dated D1/D2 amendment and preliminary cdc-verification identify actual scope and unresolved failures; no unmeasured platform/hardware timing claim.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,3 +14,24 @@ All10 rows remain open. Current source189edb9 is an incomplete WIP checkpoint; c
 | IC-08 | Unresponsive/failededitor supervision truthfullyrecovers withoutfalsegracefulsuccess | Knownclosedstderr/withheldpaintACK scenario retainsunknownoutcomes,sets cancelbeforelog,actualforcedreap+parentrestoreor explicitOSfailure;externalwatchdogfails | correctness-grade | OptionA;knownresearchfailure | open | — | Forcedreap isfailededitor/nonzero recovery, notgracefuljoin |
 | IC-09 | Useful existinginstrument/API/persistence/Scope/note/line behavior preserved | Existingmeaningfulalltargets default/no-default,musicalcontinuation/freshprocess/cleanup; actualnewCLIedit/save/freshload/noteandnonemptytrace; facadeIDtests | correctness-grade | Projectpreservation;accepted01/02/05/Arc14 | open | — | No weakenedliteral/populations or source/datefreshening |
 | IC-10 | Usable docs/wiring andallrequirednative/feature/lint/strictdocs/build/PTYgates deliveredhonestly | Exactfinalcommands/results/intake/failedattempts/hostretrypermissions/sourcepins; READMErunbook,CCrowwalk/artifactinventory+bubbleup | serious | Framework;Arc15plan | open | — | Sourcecandidateonly,no mainmerge/push/endpoint;CDCverdict/retroseparate |
+
+## Correction01 CC proposed evidence walk — 2026-11-03
+
+This walk is a proposed evidence map, not acceptance. Every status above remains `open`; CDC must inspect/reproduce independently. Source pin: `9f91203`, normal binary SHA256 `ac40ed150cd198da69e23ad3a9c1e6a9f0c46e7f5018ef913350fecd6f0fc145`. Runtime receipts and limitations are detailed in `slice-plan.md`'s Correction01 execution receipt and `closing-report.md`.
+
+| ID | CC-proposed evidence on current candidate | Proposed disposition |
+| --- | --- | --- |
+| IC-01 | Actual supervised rack-live helper; pipe and TTY receipts; strict zero-byte-or-complete-MIDI-row stdout; child renders editor output, parent owns rack/session/native sender | Open; source/normal-runtime review remains CDC |
+| IC-02 | Typed real-handler results, retained outcomes and actual paint/write ACK boundary; controller tests and full-book controlled helper | Open; delivery is not human perception |
+| IC-03 | Unit and real controlled peer: 32 ordered requests; line33 retained/no ID advance; child PaintAck alone grants no credit; valid parent ACK allows exactly one request33; full-book Ctrl-C cancels | Open; replay/future ACK and implementation seam require independent source/test review |
+| IC-04 | Protocol decoder split/multiple/zero/oversize/truncated/invalid JSON/version tests; bounded line/reply/frame limits and explicit failures | Open; boundedness review remains CDC |
+| IC-05 | Real pipe watch final mutation reaches child before EOF; controlled coalescing exact discarded interval and recovery tests | Open; no claim for Slice02 blocked-display pressure matrix |
+| IC-06 | Current menu/getter on a valid `get MODULE PARAM`; sample300 journal `ParameterChanged`, redraw with partial `sta`, status0.5; snapshot byte-limit test | Open; full completion/edit/history UX remains out of scope |
+| IC-07 | Pipe EOF/final unterminated line, empty-buffer Ctrl-D, partial Ctrl-C no mutation, ordinary TTY quit, full-termios/helper-reap/parent-alive witness; shared cleanup/native note tests | Open; further independent lifecycle review required |
+| IC-08 | Failed blocked-output attempts and unresolved parent-alive/helper-absent observation retained; `sample` inspection denied by OS (exit255); no pressure rerun; no forced-recovery success claimed | Open, specifically unmet/unresolved; CDC to review actual cancel/reap/restore/exit path |
+| IC-09 | Default and no-default all-targets; current rack-live default/no-default build; Turing build; note/save/fresh-process load; existing musical/sample and facade behavior suites | Open; no main/Arc07 claim |
+| IC-10 | README runbook, current Python finite harness and exact gate/host-retry history, prompt/plan/readback and source commits | Open; final packet review by CDC |
+
+### Artifact inventory and bubble-up
+
+Durable implementation artifacts are the source commit's README and `pty_regression.py`; no generated binary, log, or copied research payload was added to W. The protected pre-existing untracked `artifacts/turing-machine-deep-dive-2026-10-28/` remains untouched. Final source gates passed, with restricted CoreMIDI and socket failures followed by the exact authorized unchanged host retries; the separate receipts are retained in `closing-report.md`. One bubble-up remains: IC-08 has no accepted recovery proof. Its external harness cleanup killed the controlled child after the attempt had left the parent apparently alive/helper absent; the helper's final signal status and post-kill terminal equality were not observed. Do not infer OS cause, graceful shutdown, or product success. Slice01 returns all10/all7 open and correction01 executed count1/5.
