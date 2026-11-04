@@ -3,8 +3,8 @@
 Opened2026-11-02local/Nov3UTC; whole Arc15 authorized under approvedA.
 01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5, each with signed
 independent review/retrospective and exact fresh/retained source/date evidence.
-All7 arc composition rows remain open;03/D4 design resolved/initial packet issued,
-eight CS open/0of5; fresh independent arc assembly still required. Research7f separate; main5b unchanged. No criterion dropped.
+All7 arc composition rows remain open;03/D4 design resolved/correction02 issued,
+seven CS supported/CS02 open;1/5 executed,2/5 on execution; fresh independent arc assembly still required. Research7f separate; main5b unchanged. No criterion dropped.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

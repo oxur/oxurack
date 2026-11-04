@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | arc | arc15-interactive-runtime-foundations |
-| status | active — v1.13,2026-11-04;01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03 correction01/five CS supported/three open/1of5 on execution; all seven arc rows open |
+| status | active — v1.14,2026-11-04;01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5;03 correction02/seven CS supported/CS02 open/2of5 on execution; all seven arc rows open |
 | depends-on | Production main5bca1aa: accepted rack-live/session/observation/note APIs and facade command outcomes; accepted Arc07/07 research7f0ab22 as evidence, not merged production |
 | blocks | Arc07/06 production terminal UX integration and subsequent03/04 composition where these seams are consumed |
 | related | Arc07 current interface; Arc12 accepted command/lifecycle APIs; Arc08 timing/resources/release; Arc13 retained catalog |
@@ -27,7 +27,7 @@ Actual Duncan: **“Let's go with the supervised editor process — that sounds 
 X clean5bca1aa on codex/arc15-interactive-runtime-foundations is revalidated; W entry941e4b9, originalauditsoleuntracked/untouched; main5b/S9b/I7f protected. CDC owns W/index through concrete D1/D2 recipe and01 issue; noCCyet. Selected releasedReedline0.52.1/config remains pinned; no fallback/PoCmerge. Parent retains rack/Session/nativeMIDI; helperUIstderr, parentstdoutMIDIonly, ownedboundedIPC/snapshots/protectedoutcomes/credits. No globalfdredirect/inheritedO_NONBLOCK workaround. Forcedhelpertermination/reap+parentrestore is explicit failure/recovery, notgracefuljoin or externalwatchdogsuccess; supportedbounds requireactualtests, arbitraryuninterruptibleOSstatesnotpromised.
 
 Current action:01 accepted48b5655/all10/3of5;02 acceptedae13d66/all8/1of5.
-D4 resolved; [03 correction01](slice03-coordinated-session-shutdown/cc-prompt-iteration01.md) consolidates two demonstrated bounded-turn/orderedEOF defects plus permanent recovery/workflow proof. CS01/03/05/06/07 supported at0a6/date,CS02/04/08 open; all7 arc rows open. Same selected Luna/high CC resumes serial X/four source paths/03 execution records after issue; Sol/high CDC independently reviews stable return. Finish03→fresh independent composition/retrospectives/bubble-up; STOP before Arc07/06. No main/PoC merge/push/endpoint/release/new inquiry.
+D4 resolved; [03 correction02](slice03-coordinated-session-shutdown/cc-prompt-iteration02.md) fixes exhausted-budget fetched-tail stopping/accounting. Seven CS supported (CS04/08 at577/date; earlier five original0a/date with current confirmation),CS02 open/all7 arc rows open. Same Luna/high CC resumes serial X/explicitly allowed03 records after issue;1/5 executed,2/5 on execution. No executed pristine yielded-tail runtime negative is claimed; no more scratch trials. Sol/high CDC independently reviews stable return, finishes03→fresh composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.
 
 ## Authority and reason for this arc
 
@@ -300,3 +300,7 @@ before Arc07/06/main actions. Fresh independent arc gate still required.
 ## Version1.13 — Arc15/03 correction01,2026-11-04
 
 Five CS rows independently supported at0a6/date; CS02/04/08 remain open. [Signed review](slice03-coordinated-session-shutdown/cdc-verification.md) records two actual real-peer product negatives and bounded proof/doc gaps. Same CC resumes finite correction01 (1/5 on execution), explicit retained source/date native proof plus fresh affected gates. All7 arc rows/P01–06 remain open; complete03 then fresh arc composition/retrospectives, STOP before Arc07/06/main actions.
+
+## Version1.14 —03 correction02,2026-11-04
+
+Source5779685 independent review supports7/8CS, CS02 residual fetched-tail stop/accounting remains open despite passing shared-budget/EOF controls and current300/298facade/strict/fullscripts. Iteration02 only repairs that source-conclusive branch and deterministic actual-path assertions; explicit old-runtime negative limitation retained. One prior F04 predicate made explicit without new case. Same CC serial ownership,2/5 on execution. All7 arc rows/P01–06 remain open; current independent review links exact raw source/date proof, failed setups/retries and limits. No scope/architecture/main/endpoint change.

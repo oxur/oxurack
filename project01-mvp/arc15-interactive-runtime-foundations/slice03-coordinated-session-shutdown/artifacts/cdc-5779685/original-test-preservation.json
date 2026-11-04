@@ -1,0 +1,19 @@
+{
+  "control.rs": {
+    "old": 42,
+    "new": 43,
+    "removed": [],
+    "added": [
+      "ordered_eof_waits_for_three_request_fetched_tail_across_prepasses"
+    ]
+  },
+  "supervisor.rs": {
+    "old": 6,
+    "new": 8,
+    "removed": [],
+    "added": [
+      "owner_turn_budget_caps_control_bytes_and_frames",
+      "owner_turn_budget_caps_nine_prepasses_and_stops_when_exhausted"
+    ]
+  }
+}

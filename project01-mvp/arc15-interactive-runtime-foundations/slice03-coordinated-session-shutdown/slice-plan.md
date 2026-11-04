@@ -1,7 +1,7 @@
 # Coordinated session shutdown
 
-Status: OPEN v1.1,2026-11-04 local;5 CS supported/3 open, all7 arc rows open; correction01 becomes1/5 on execution.
-Current assignment [iteration01](cc-prompt-iteration01.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
+Status: OPEN v1.2,2026-11-04 local;7 CS supported/CS02 open, all7 arc rows open;1/5 executed, correction02 becomes2/5 on execution.
+Current assignment [iteration02](cc-prompt-iteration02.md); [active independent review](cdc-verification.md). Initial03 prompt/history preserved.
 Immutable issued prompt SHA256 `953648a0228390bbc6a502fcf5d284f173e9ccddd0ceea0374a995263e8e0843`.
 Input accepted02 ae13d66c07cbb03c8b97c5c4b75c38d7dc40cbca,01 accepted48b5655.
 No03 implementation/acceptance follows merely from this open set.
@@ -563,3 +563,9 @@ empty index. W is separately committed with `--only` for this plan, `ledger.md`,
 `closing-report.md` and `artifacts/cc-iteration01/`; its hash is returned in the
 explicit handback. The original sole untracked audit remains untouched. CC
 releases both assigned worktree/index ownership to CDC for independent review.
+
+## Version1.2 — correction02 issued,2026-11-04
+
+CDC independently reviewed clean5779685/CCreturn85b1ec8. CS04/08 now supported at577/date; CS01/03/05/06/07 original0a/date facts retain explicit current dependency confirmation. Shared budgets/three-requestEOF controls and all98 original/current tests pass; fresh300/298facade/4docs/strict/build and complete canonical/trace/shutdown scripts pass, current binary544269de…9128. One unchanged truncated-trace assertion failure plus focused/full passing retries remain cause-unassigned, not broadened.
+
+CS02 alone remains open: exhausted requests defer before stop adjudication/admission and pending fetched tail is absent from zero-credit shutdown break. Source-conclusive contract defect, NO executed pristine yielded-tail negative. Scratch fixture failures and passing non-exhausted8request runs are retained honestly; stop those trials. Finite iteration02 fixes accounting/order and tests actual production helper/owner transition; existing F04 case gains explicit empty freshstdout assertion. Same selected CC resumes sole allowed X/index +named03-record ownership after issue,1/5→2/5 on execution. CDC/root freeze until clean handback. Current signed review/raw inventory is sole verdict; CC proposal remains historical. Finish03→fresh independent arc composition/retrospectives/bubble-up; STOP before Arc07/06/main actions.

@@ -1,0 +1,21 @@
+   Compiling oxurack v0.1.0 (/private/tmp/oxurack-arc15-cdc-s03-5779685-20261104/probe-source/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.93s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (/tmp/oxurack-arc15-cdc-s03-0a6ec83-20261104/probe-target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 1 test
+CDC round=1 full outcomes=[]
+CDC round=2 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok)]
+CDC round=3 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok)]
+CDC round=4 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok)]
+CDC round=5 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok)]
+CDC round=6 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok)]
+CDC round=7 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok), (7, Ok)]
+CDC round=8 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok), (7, Ok)]
+CDC round=9 full outcomes=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok), (7, Ok), (8, Ok)]
+CDC final result=Ok(()), rounds=9, seen=[(1, Ok), (2, Ok), (3, Ok), (4, Ok), (5, Ok), (6, Ok), (7, Ok), (8, Ok)]
+test control::tests::cdc_yielded_tail_cancel_must_retain_every_fetched_id ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.03s
+
