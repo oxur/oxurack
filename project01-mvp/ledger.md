@@ -192,3 +192,7 @@ Duncan approves prioritizing the five foundations surfaced by accepted Arc07/07.
 ## Arc15 delegated main delivery —2026-11-04
 
 Subsequent explicit Duncan instruction completes exact acceptedbcb56c5 fast-forward/normal origin-main push, remote/API verified. [Receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). Fresh main-checkout99tests/build/diff pass; hosted0jobs does not mean CIpassed. Original26child+7arc judgments unchanged; P01–06 remainopen/P07accepted. No successor/endpoint/release/research merge or planning push.
+
+## Graphical Scope ownership /06 authorization —2026-11-25
+
+Project3.91/Arc07v3.16 explicitly insert frozen08 and live-refresh09 after06 before03/04, addingA-07-03 at arc scale. P01–06 remain open/P07 retains original72fe6b5/65522f1acceptance; no historical DoD or evidence is overwritten. ONLY06 is opened/executed to independent close/retro thenSTOP; plotting/controller/transport/release stay unimplemented and unaccepted. Arc15 input is integrated mainbcb56c5; stale local-only roadmap phrase corrected without rewriting dated receipts.

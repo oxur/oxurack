@@ -1,6 +1,12 @@
 # Planning worktree
 
-## Current delivery — Arc15 integrated and pushed, 2026-11-04
+## Current planning and Slice06 authority — 2026-11-25
+
+Duncan approved the modest graphical terminal Scope amendment, then immediate first-slice Autonomous execution, explicitly CDC gpt-6.1-sol/high and CC gpt-6-luna/high. Project v3.91 / Arc07 v3.16. Execute ONLY Arc07/Slice06 to independent acceptance/close/retro/bubble-up, then STOP. Order: accepted Arc15 →06 terminal completion →08 frozen graphical Scope →09 live refresh/freeze-resume →03 controller/config →04 external transport.08/09 are outlines only; no future directories/packets/implementation now. Prior Nov4 STOP is superseded only within this authority; all dated records remain.
+
+CDC /root/cdc_terminal_scope_planning owns technical planning/review; fresh selected Luna/high CC implements, parent coordinates only. Reuse X=.worktrees/codex-arc15-interactive-runtime-foundations on actual dedicated branch codex/arc07-terminal-completion from clean bcb56c5; old accepted branch retained. Planning W remains planning; serial mutation/index ownership is specified in06 plan. Protect mainbcb/S9b/I7f and the sole original untracked audit, which is neither consumed nor changed/staged. No main mutation/merge/push/PR/release/endpoint/research merge/new investigation/memory edits/external messages. Reedline0.52.1 and accepted Arc15 ownership/delivery/cleanup are fixed inputs; full06 UX remains independently unaccepted at opening.
+
+## Historical delivery — Arc15 integrated and pushed, 2026-11-04
 
 Duncan explicitly authorized Arc15 main integration/push and a read-only explanation of REPL patching. Root fast-forwarded main from5bca1aa to acceptedbcb56c5 and normally pushed origin/main; remote ref/API agree. Focused main-checkout99tests/build/diff pass; hosted0workflows/runs/checks/contexts means noCIjob, not CIpass. Project3.90/Arc15v1.18; all26child+7arc acceptances unchanged. Source/main clean; planning remains separate/local, protected audit untouched. No current writer/successor assignment. STOP before Arc07/06 execution; no research-branch merge, endpoint, release or additional push authority. [Delivery receipt](project01-mvp/arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). Earlier cutoffs below remain dated history.
 

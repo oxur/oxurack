@@ -10,7 +10,15 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Autonomous execution authorization —2026-11-03
+## Current amendment and bounded Autonomous authorization —2026-11-25
+
+Version3.91. Duncan: “fantastic! Go ahead and do that planning — when you're done, jump into the first slice using Autonomous Mode from the collaboration-framework ... with CDC as 6.1 Sol High and CC as 6 Luna High :-)”. This adopts the immediately preceding06-first proposal and graphical Scope followups before controller/external transport. The execution endpoint is ONLY Arc07/Slice06 independent acceptance/close/retrospective/bubble-up; do not advance to08/09/03/04 or close Arc07/project. Existing PM layout is confirmed; no new layout question.
+
+Two-Contributor arrangement: CDC /root/cdc_terminal_scope_planning explicitly selected gpt-6.1-sol/high plans and independently reviews; one fresh gpt-6-luna/high CC,fork_none implements. Parent /root coordinates only; backend identity beyond configured tool settings is unknown. Scope includes local source/planning commits and routine affected feature/native/PTY validation; no new experiment/library inquiry or pipeline/external action. Dedicated actual source branch codex/arc07-terminal-completion reuses X=.worktrees/codex-arc15-interactive-runtime-foundations atbcb56c5; retained pathname differs from branch, old accepted ref preserved. W planning stays separate; serial owner handoffs and protected mainbcb/S9b/I7f/originalaudit are specified in [06 plan](arc07-live-interface/slice06-terminal-completion/slice-plan.md). No main mutation/merge/push/PR/release/endpoint/research merge/memory edit/external message.
+
+Current result: Arc15 is accepted/closed and integrated/pushed to main/originbcb56c5 (Nov4); its prior local-only roadmap phrase below was stale and is corrected. Current next action: issue and execute the fully scoped06 packet, independently review/correct and close it, then report and STOP. No full06 acceptance exists yet. The retained delivery rules/goals/release envelope below still govern.
+
+## Historical autonomous execution authorization —2026-11-03
 
 Actual Duncan: **“awesome — go ahead and dive in, same Autonomous Mode :-D”**. Execute the entire Arc15, allthree usable slices/sevenarcrows, corrections, independent slice reviews, fresh independent arc composition, retrospectives and project bubble-up; STOP before Arc07/06. Prior planning-only cutoff is superseded within this arc. Same selected Sol6.1/high CDC +freshLuna6/high CC; parent coordination only. Canonical [Arc15 preflight](arc15-interactive-runtime-foundations/arc-plan.md#autonomous-execution-authorization--2026-11-03) records exact worktrees/ownership/reading/gates: dedicatedXfrommain5b, protectedmain/S9b/I7f, serialW/sourceownership. D1/D2resolvebefore01prompt,D3/D4beforedependentcode; no weakened delivery/restoration or invented blocking-writeinterruptibility. No mainmutation/merge/push/PR/release/endpoint/Arc07implementation or unbounded inquiry. Closedresearchbudget notreset/notimplementationcap.
 
@@ -96,7 +104,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Current direction —v3.90, 2026-11-04
+## Retained direction —v3.90, 2026-11-04 (current authority above supersedes its cutoff)
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -138,15 +146,16 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Integrated accepted — [Arc14](arc14-turing-machine-alignment/arc-plan.md) | Correct Turing Machine/Mk2, Pulses and Volts behaviour; repair MIDI/API defects; deliver explicit patch/replay/serialization contracts | Closed95d5085/2026-10-31: all18findings/37childcriteria/6arcrows, fresh composition and actual corrected Operator acceptance; included in main5bca1aa |
 | Integrated accepted — Arc07/05 | Persistent individual notes/IDs/authorship/history and save/reload | All8NH accepted9b593c2/1of5, included in main5bca1aa; original codec/proof receipts preserved |
 | Accepted research — Arc07/07 | Runnable actualcontroller/Reedline PoC and bounded decision evidence | All8RR accepted7f0ab22/2of5, research branch only; negatives are not production acceptance |
-| Accepted/closed — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | All3 children/all26 rows and all7 arc rows independently accepted; sourcebcb56c5/review94f625c,2026-11-04. Strict UI/MIDI streams, bounded admission/trace/fault cleanup and usable recipe delivered; local candidate only, main5b unchanged |
+| Accepted/closed — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | All3 children/all26 rows and all7 arc rows independently accepted; sourcebcb56c5/review94f625c,2026-11-04. Strict UI/MIDI streams, bounded admission/trace/fault cleanup and usable recipe delivered; now integrated/pushed main/originbcb56c5 (was stale: local candidate only, main5b unchanged) |
 | Remaining Arc07 — 06 after Arc15 | Full command/port/parameter/ID Tab completion, mutation-refreshed snapshots, editing/history and watch-safe UX | Reuse accepted Arc15 ownership/delivery/cleanup seams; independently prove complete06 UX rather than rebuild those seams. No automatic second investigation |
+| Newly explicit Arc07 — 08 frozen Scope, then09 live display | Synchronized graphical terminal window of selected numeric/gate/pitch and decoded outgoing MIDI-note lanes, then bounded refresh/freeze-resume | After06; Arc11 capture and accepted Arc15 editor ownership suffice. No Arc13 catalog/controller/hardware/external transport prerequisite. Outlines only; no future packet/directory yet |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
 
 Arc IDs identify ownership, not blanket blockers. **Was (directive15):**
 Arc07/02 acceptance → Arc14 → Arc07/05 →06→03→04. **Now, approved foundation
-priority2026-11-02:** accepted07 research → **Arc15 foundations** → Arc07/06 →03→04.
+priority2026-11-02:** accepted07 research → **Arc15 foundations** → Arc07/06 →08→09→03→04 (Nov25 graphical Scope insertion; was06→03→04).
 Arc14/01–04 and Arc07/01/02/05/07 keep their exact accepted source/date evidence.
 The [Arc15 ownership contract](arc15-interactive-runtime-foundations/arc-plan.md#ownership-transfer-and-return-to-arc07)
 explicitly moves production runtime delivery/output/cleanup seams from06, while
@@ -1494,3 +1503,7 @@ Fresh independent94f625c accepts all7 Arc15 rows on bcb56c5 after all26 child ro
 ## Version3.90 — Arc15 main integration/push,2026-11-04
 
 Actual Duncan: “Let’s get Arc15 merged and pushed to main.” Was: acceptedbcb56c5 local-only, main5bca1aa protected by prior endpoint. Now: explicit subsequent authority completed a fast-forward of the exact accepted tree to main and normal `git push origin main:main`; local/remote/API allbcb56c5. Fresh main-checkout99exampletests/build/diff pass;0hostedworkflows/runs/checks/contexts is noCIjob, not CIpass. [Exact delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json) preserves permission/oracle attempts and actual offline patch/unpatch/save/fresh-load verification. All26child+7arc source/date acceptances remain unchanged. No planning push/research merge/endpoint/release/Arc07 execution. This finishes delegated delivery and explanation, not another implementation slice; next roadmap06 remains unissued.
+
+## Version3.91 — graphical Scope roadmap and immediate06,2026-11-25
+
+Duncan's explicit amendment follows Arc11's accepted capture/text/CSV capability and Arc15's accepted runtime seams: schedule frozen plotting08 then refresh/freeze-resume09 immediately after full06, before03/04. Was plotting unscheduled and the Arc15 row stale local-only; now graphical delivery has explicit ownership and integratedbcb input is accurate. Retain all current module/controller/transport/release scope and source/date evidence. Only06 is opened/executed under selected Autonomous roles; stop at its independent close/retro. No future placeholder sets or broadened execution authority.
