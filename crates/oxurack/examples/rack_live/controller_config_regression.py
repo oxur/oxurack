@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import struct
 import subprocess
 import sys
@@ -33,6 +34,11 @@ from scope_live_regression import (
 
 CONFIG_FIXTURE = ROOT / "crates/oxurack/examples/rack-live-controller.ron"
 README = ROOT / "README.md"
+CONTROLLER_HOOKS = (
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS",
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE",
+)
 
 
 def write_artifact(directory: pathlib.Path | None, name: str, contents: bytes) -> None:
@@ -97,87 +103,6 @@ def test_termios_guard_rejects_false_and_unreadable() -> None:
         raise AssertionError(f"terminal-restoration oracle accepted {value!r}")
 
 
-def readme_controller_recipe() -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
-    text = README.read_text(encoding="utf-8")
-    section = text.split("### Controller configuration and hierarchical tags", 1)[1].split("\n## Lineage", 1)[0]
-    copy_match = re.search(r"^cp\s+(\S+)\s+(\S+)\s*$", section, re.MULTILINE)
-    require(copy_match is not None, "README controller discovery does not copy the shipped config")
-    source = ROOT / copy_match.group(1)
-    destination = pathlib.Path(copy_match.group(2))
-    require(source == CONFIG_FIXTURE, f"README controller config source changed: {source}")
-    blocks = []
-    for marker in (
-        "# Controller discovery launch (no output selected)",
-        "# Controller live witness launch",
-    ):
-        require(section.count(marker) == 1, f"README controller launch marker must occur once: {marker}")
-        launch = section.split(marker, 1)[1].split("```", 1)[0].replace("\\\n", " ")
-        match = re.search(
-            r"target/debug/examples/rack-live\s+--patch\s+(\S+)\s+--config\s+(\S+)\s+--controller-input-index\s+N",
-            launch,
-        )
-        require(match is not None, f"README {marker} does not contain the expected patch/config/input arguments")
-        blocks.append(match.groups())
-    require(len(blocks) == 2, f"README must document exactly the discovery and live launch pairs: {blocks!r}")
-    patch_paths = [ROOT / patch for patch, _config in blocks]
-    config_paths = [config for _patch, config in blocks]
-    expected_patch = ROOT / "crates/oxurack/examples/patches/turing-machine-lfo.ron"
-    require(patch_paths == [expected_patch, expected_patch], f"README launch patches do not use the LFO fixture: {patch_paths!r}")
-    require(config_paths == [str(destination), str(destination)], f"README launch config paths differ from copied config: {config_paths!r}")
-    return source, destination, patch_paths[0]
-
-
-def run_readme_pair_preflight(artifact_dir: pathlib.Path | None) -> None:
-    source, _destination, patch = readme_controller_recipe()
-    with tempfile.TemporaryDirectory(prefix="rack-live-readme-pair-") as temporary:
-        copied_config = pathlib.Path(temporary) / "controller.ron"
-        copied_config.write_bytes(source.read_bytes())
-        env = base_env()
-        result = subprocess.run(
-            [
-                str(BINARY),
-                "--patch",
-                str(patch),
-                "--config",
-                str(copied_config),
-                "--controller-input-name",
-                "__nonexistent_review_port__",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            env=env,
-            timeout=10,
-            check=False,
-        )
-        receipt = {
-            "argv": [str(BINARY), "--patch", str(patch), "--config", str(copied_config), "--controller-input-name", "__nonexistent_review_port__"],
-            "readme_patch": str(patch.relative_to(ROOT)),
-            "readme_config_source": str(source.relative_to(ROOT)),
-            "environment_hooks": {
-                name: env.get(name)
-                for name in (
-                    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
-                    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS",
-                    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE",
-                )
-            },
-            "exit": result.returncode,
-            "stdout_bytes": len(result.stdout),
-            "stderr_sha256": hashlib.sha256(result.stderr).hexdigest(),
-            "native_endpoint_opened": False,
-            "method": "explicit nonexistent input-name preflight; no output selector and no endpoint fallback",
-        }
-        if artifact_dir is not None:
-            write_artifact(artifact_dir, "readme-pair-preflight.stdout", result.stdout)
-            write_artifact(artifact_dir, "readme-pair-preflight.stderr", result.stderr)
-            write_artifact(artifact_dir, "readme-pair-preflight.json", (json.dumps(receipt, indent=2) + "\n").encode())
-        require(all(value is None for value in receipt["environment_hooks"].values()), "README preflight inherited a debug hook")
-        require(result.returncode != 0, f"nonexistent input unexpectedly succeeded: stdout={result.stdout!r} stderr={result.stderr!r}")
-        require(result.stdout == b"", f"preflight wrote strict MIDI stdout: {result.stdout!r}")
-        require(b"controller input name \"__nonexistent_review_port__\" must match exactly one port (matched 0)" in result.stderr, f"README patch/config pair did not reach exact safe input selection: {result.stderr!r}")
-        require(b"unknown module instance" not in result.stderr, f"README patch/config failed target preflight before port selection: {result.stderr!r}")
-
-
 def cli(*args: str, data: bytes = b"quit\n", **env: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
         [str(BINARY), "--patch", str(PATCH), *args], input=data,
@@ -188,13 +113,14 @@ def cli(*args: str, data: bytes = b"quit\n", **env: str) -> subprocess.Completed
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact-dir", type=pathlib.Path)
+    parser.add_argument("--execution-mode", choices=("restricted", "host"), default="unspecified")
     args = parser.parse_args()
     artifact_dir = args.artifact_dir
     if artifact_dir is not None:
         artifact_dir.mkdir(parents=True, exist_ok=True)
     require(BINARY.is_file(), f"build rack-live first: {BINARY} is missing")
     test_termios_guard_rejects_false_and_unreadable()
-    run_readme_pair_preflight(artifact_dir)
+    run_readme_launch_shapes(artifact_dir, args.execution_mode)
     with tempfile.TemporaryDirectory(prefix="rack-live-cc-") as temporary:
         root = pathlib.Path(temporary)
         written = root / "written.ron"
@@ -637,5 +563,293 @@ def main() -> None:
     print("controller/config process regression passed (debug queue proves software wiring only)")
 
 
+def readme_controller_recipe() -> dict[str, object]:
+    text = README.read_text(encoding="utf-8")
+    section = text.split("### Controller configuration and hierarchical tags", 1)[1].split("\n## Lineage", 1)[0]
+    copy_match = re.search(r"^cp\s+(\S+)\s+(\S+)\s*$", section, re.MULTILINE)
+    require(copy_match is not None, "README controller discovery does not copy the shipped config")
+    config_source = ROOT / copy_match.group(1)
+    config_destination = copy_match.group(2)
+    require(config_source == CONFIG_FIXTURE, f"README config source changed: {config_source}")
+
+    markers = (
+        "# Controller discovery launch (no output selected)",
+        "# Controller live witness launch",
+        "# Fresh saved-patch reload launch",
+    )
+    launches: list[dict[str, object]] = []
+    marker_positions: list[int] = []
+    for marker in markers:
+        require(section.count(marker) == 1, f"README launch marker must occur once: {marker}")
+        marker_position = section.index(marker)
+        marker_positions.append(marker_position)
+        command_start = marker_position + len(marker)
+        fence_end = section.index("\n~~~", command_start)
+        command_text = section[command_start:fence_end].replace("\\\n", " ")
+        tokens = shlex.split(command_text)
+        require(tokens and tokens[0] == "env", f"{marker} must use env with explicit hook unsets")
+        offset = 1
+        unset_hooks: list[str] = []
+        while offset < len(tokens) and tokens[offset] == "-u":
+            require(offset + 1 < len(tokens), f"{marker} has incomplete env -u")
+            unset_hooks.append(tokens[offset + 1])
+            offset += 2
+        require(unset_hooks == list(CONTROLLER_HOOKS), f"{marker} hook unsets differ: {unset_hooks!r}")
+        executable = "target/debug/examples/rack-live"
+        require(offset < len(tokens) and tokens[offset] == executable, f"{marker} executable differs: {tokens!r}")
+        offset += 1
+        tail = tokens[offset:]
+        require(tail.count(">") == 1, f"{marker} must redirect strict MIDI stdout exactly once: {tail!r}")
+        redirect_at = tail.index(">")
+        require(redirect_at + 2 == len(tail), f"{marker} has tokens after stdout redirection: {tail!r}")
+        args = tail[:redirect_at]
+        redirect = tail[redirect_at + 1]
+        require(redirect, f"{marker} has an empty stdout redirection")
+        launches.append({
+            "marker": marker,
+            "args": args,
+            "stdout": redirect,
+            "unset_hooks": unset_hooks,
+            "position": marker_position,
+        })
+
+    require(marker_positions == sorted(marker_positions), "README launch blocks are not discovery/live/reload order")
+    discovery, live, reload = launches
+    patch = "crates/oxurack/examples/patches/turing-machine-lfo.ron"
+    for item in (discovery, live):
+        args = item["args"]
+        require(args[args.index("--patch") + 1] == patch, f"{item['marker']} uses a non-LFO patch")
+        require(args[args.index("--config") + 1] == config_destination, f"{item['marker']} does not use the copied mapped config")
+        require(args[args.index("--controller-input-index") + 1] == "N", f"{item['marker']} input placeholder changed")
+    discovery_args = discovery["args"]
+    live_args = live["args"]
+    require("--output-name" not in discovery_args and "--output-index" not in discovery_args, "discovery must select no MIDI output")
+    require(live_args[live_args.index("--output-name") + 1] == "MIDI Bus 1", "live recipe output name changed")
+    reload_args = reload["args"]
+    require(reload_args == ["--patch", "/tmp/rack-live-controller-witness.ron"], f"reload must be Patch-only: {reload_args!r}")
+    save_match = re.search(r"^save\s+(\S+)\s*$", section, re.MULTILINE)
+    require(save_match is not None and save_match.group(1) == reload_args[1], "saved Patch path does not feed the Patch-only reload")
+    scope_position = section.index('scope-select [("lfo_main","bipolar_out")')
+    save_position = section.index("save " + save_match.group(1))
+    quit_position = section.index("quit", save_position)
+    discovery_quit = section.index("then enter quit")
+    config_edit = section.index("edit the copied RON", discovery_quit)
+    require(discovery_quit < config_edit < marker_positions[1], "discovery must quit before editing the copied config and starting live")
+    require(marker_positions[1] < scope_position < save_position < quit_position < marker_positions[2], "live launch, prompt sequence, save/quit, and reload are out of order")
+    docs_path = ROOT / "docs/user-testing-rack-session.md"
+    docs_text = docs_path.read_text(encoding="utf-8")
+    require("../README.md#controller-configuration-and-hierarchical-tags" in docs_text, "optional controller docs must point to the canonical README runbook")
+    return {
+        "section": section,
+        "config_source": config_source,
+        "config_destination": config_destination,
+        "patch": ROOT / patch,
+        "saved_patch": reload_args[1],
+        "launches": launches,
+    }
+
+
+def _replace_pair(args: list[str], option: str, expected: str, replacement: str) -> list[str]:
+    result = list(args)
+    index = result.index(option)
+    require(result[index + 1] == expected, f"{option} changed unexpectedly: {result[index + 1]!r}")
+    result[index + 1] = replacement
+    return result
+
+
+def _run_redirected_process(
+    *,
+    name: str,
+    argv: list[str],
+    stdout_path: pathlib.Path,
+    env: dict[str, str],
+    execution_mode: str,
+    artifact_dir: pathlib.Path | None,
+    input_bytes: bytes | None = None,
+) -> tuple[int, bytes, bytes, dict[str, object]]:
+    stdout_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with stdout_path.open("wb") as output:
+            kwargs: dict[str, object] = {
+                "stdout": output,
+                "stderr": subprocess.PIPE,
+                "env": env,
+                "timeout": 15,
+                "check": False,
+            }
+            if input_bytes is not None:
+                kwargs["input"] = input_bytes
+            else:
+                kwargs["stdin"] = subprocess.DEVNULL
+            result = subprocess.run(argv, **kwargs)
+        stdout_bytes = stdout_path.read_bytes()
+        stderr_bytes = result.stderr
+        exit_value: int | str = result.returncode
+    except subprocess.TimeoutExpired as error:
+        stdout_bytes = stdout_path.read_bytes() if stdout_path.exists() else b""
+        stderr_bytes = error.stderr or b""
+        exit_value = "timeout"
+        receipt = {
+            "case": name,
+            "execution_mode": execution_mode,
+            "argv": argv,
+            "stdout_redirection": str(stdout_path),
+            "environment_hooks": {hook: env.get(hook) for hook in CONTROLLER_HOOKS},
+            "exit": exit_value,
+            "stdout_bytes": len(stdout_bytes),
+            "stderr_sha256": hashlib.sha256(stderr_bytes).hexdigest(),
+            "timeout_seconds": 15,
+            "raw_preserved_before_failure": True,
+        }
+        if artifact_dir is not None:
+            write_artifact(artifact_dir, f"{name}.stderr", stderr_bytes)
+            write_artifact(artifact_dir, f"{name}.commands.txt", (shlex.join(argv) + "\n").encode())
+            write_artifact(artifact_dir, f"{name}.json", (json.dumps(receipt, indent=2) + "\n").encode())
+        raise AssertionError(f"{name} timed out; stdout={stdout_bytes!r} stderr={stderr_bytes!r}") from error
+
+    receipt = {
+        "case": name,
+        "execution_mode": execution_mode,
+        "argv": argv,
+        "stdout_redirection": str(stdout_path),
+        "environment_hooks": {hook: env.get(hook) for hook in CONTROLLER_HOOKS},
+        "exit": exit_value,
+        "stdout_bytes": len(stdout_bytes),
+        "stdout_sha256": hashlib.sha256(stdout_bytes).hexdigest(),
+        "stderr_sha256": hashlib.sha256(stderr_bytes).hexdigest(),
+        "endpoint_opened": False,
+        "raw_preserved_before_assertions": True,
+    }
+    if artifact_dir is not None:
+        write_artifact(artifact_dir, f"{name}.stderr", stderr_bytes)
+        write_artifact(artifact_dir, f"{name}.commands.txt", (shlex.join(argv) + "\n").encode())
+        write_artifact(artifact_dir, f"{name}.json", (json.dumps(receipt, indent=2) + "\n").encode())
+    return exit_value, stdout_bytes, stderr_bytes, receipt
+
+
+def run_readme_launch_shapes(
+    artifact_dir: pathlib.Path | None,
+    execution_mode: str,
+) -> None:
+    recipe = readme_controller_recipe()
+    with tempfile.TemporaryDirectory(prefix="rack-live-readme-shapes-") as temporary:
+        owned = pathlib.Path(temporary)
+        copied_config = owned / "controller.ron"
+        copied_config.write_bytes(recipe["config_source"].read_bytes())
+        env = base_env()
+        require(all(env.get(hook) is None for hook in CONTROLLER_HOOKS), "recipe suite environment contains a controller debug hook")
+        unavailable_index = (1 << (struct.calcsize("P") * 8)) - 1
+        patch_path = str(recipe["patch"])
+
+        discovery_args = _replace_pair(
+            recipe["launches"][0]["args"],
+            "--patch",
+            "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+            patch_path,
+        )
+        discovery_args = _replace_pair(
+            discovery_args,
+            "--config",
+            recipe["config_destination"],
+            str(copied_config),
+        )
+        discovery_args = _replace_pair(discovery_args, "--controller-input-index", "N", str(unavailable_index))
+        discovery_out = (artifact_dir or owned) / "recipe-discovery.stdout"
+        discovery_argv = [str(BINARY), *discovery_args]
+        discovery_exit, discovery_stdout, discovery_stderr, _ = _run_redirected_process(
+            name="recipe-discovery",
+            argv=discovery_argv,
+            stdout_path=discovery_out,
+            env=env,
+            execution_mode=execution_mode,
+            artifact_dir=artifact_dir,
+        )
+        expected_index_error = f"controller input index {unavailable_index} is unavailable".encode()
+        require(discovery_exit == 1 and expected_index_error in discovery_stderr, f"discovery did not stop at the unavailable input-index check: exit={discovery_exit} stderr={discovery_stderr!r}")
+        require(discovery_stdout == b"", f"discovery wrote MIDI stdout before input-index rejection: {discovery_stdout!r}")
+        assert_midi_only(discovery_stdout, nonempty=False)
+
+        live_args = _replace_pair(
+            recipe["launches"][1]["args"],
+            "--patch",
+            "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+            patch_path,
+        )
+        live_args = _replace_pair(
+            live_args,
+            "--config",
+            recipe["config_destination"],
+            str(copied_config),
+        )
+        live_args = _replace_pair(live_args, "--controller-input-index", "N", str(unavailable_index))
+        live_args = _replace_pair(live_args, "--output-name", "MIDI Bus 1", "__nonexistent_review_output__")
+        live_out = (artifact_dir or owned) / "recipe-live.stdout"
+        live_argv = [str(BINARY), *live_args]
+        live_exit, live_stdout, live_stderr, _ = _run_redirected_process(
+            name="recipe-live",
+            argv=live_argv,
+            stdout_path=live_out,
+            env=env,
+            execution_mode=execution_mode,
+            artifact_dir=artifact_dir,
+        )
+        require(live_exit == 1 and expected_index_error in live_stderr, f"live launch did not reject unavailable input before output selection: exit={live_exit} stderr={live_stderr!r}")
+        require(live_stdout == b"", f"live launch wrote MIDI stdout before input-index rejection: {live_stdout!r}")
+        assert_midi_only(live_stdout, nonempty=False)
+
+        saved_patch = owned / "saved-controller-witness.ron"
+        saver_commands = (
+            "set tm_main inversion_probability 0.75\n"
+            "set lfo_main frequency_hz 3\n"
+            f"save {saved_patch}\n"
+            "quit\n"
+        ).encode()
+        saver_argv = [str(BINARY), "--patch", patch_path]
+        saver_out = (artifact_dir or owned) / "recipe-saver.stdout"
+        saver_exit, saver_stdout, saver_stderr, _ = _run_redirected_process(
+            name="recipe-saver",
+            argv=saver_argv,
+            stdout_path=saver_out,
+            env=env,
+            execution_mode=execution_mode,
+            artifact_dir=artifact_dir,
+            input_bytes=saver_commands,
+        )
+        require(saver_exit == 0 and saved_patch.is_file(), f"CLI patch saver failed: exit={saver_exit} stderr={saver_stderr!r}")
+        require(b"tm_main.inversion_probability=0.75" in saver_stderr and b"lfo_main.frequency_hz=3" in saver_stderr, f"CLI saver did not set the expected base values: {saver_stderr!r}")
+        assert_midi_only(saver_stdout, nonempty=False)
+        if artifact_dir is not None:
+            write_artifact(artifact_dir, "recipe-saver.stdin.txt", saver_commands)
+
+        reload_args = _replace_pair(
+            recipe["launches"][2]["args"],
+            "--patch",
+            recipe["saved_patch"],
+            str(saved_patch),
+        )
+        reload_out = (artifact_dir or owned) / "recipe-reload.stdout"
+        reload_argv = [str(BINARY), *reload_args]
+        reload_commands = (
+            "controller status\n"
+            "get tm_main inversion_probability\n"
+            "get lfo_main frequency_hz\n"
+            "quit\n"
+        ).encode()
+        reload_exit, reload_stdout, reload_stderr, _ = _run_redirected_process(
+            name="recipe-reload",
+            argv=reload_argv,
+            stdout_path=reload_out,
+            env=env,
+            execution_mode=execution_mode,
+            artifact_dir=artifact_dir,
+            input_bytes=reload_commands,
+        )
+        require(reload_exit == 0, f"Patch-only reload failed: exit={reload_exit} stderr={reload_stderr!r}")
+        require(b"controller disabled" in reload_stderr, f"Patch-only reload did not report controller disabled: {reload_stderr!r}")
+        require(b"tm_main.inversion_probability=0.75" in reload_stderr, f"Patch-only reload q getter differs: {reload_stderr!r}")
+        require(b"lfo_main.frequency_hz=3" in reload_stderr, f"Patch-only reload LFO getter differs: {reload_stderr!r}")
+        assert_midi_only(reload_stdout, nonempty=False)
+        if artifact_dir is not None:
+            write_artifact(artifact_dir, "recipe-reload.stdin.txt", reload_commands)
 if __name__ == "__main__":
     main()

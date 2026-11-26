@@ -1262,29 +1262,26 @@ messages only; it does not prove that a synthesizer rendered or recorded them.
 ### Controller configuration and hierarchical tags
 
 User preferences live in an explicit RON file, separate from the musical
-Patch. Omitted `--config` keeps the existing defaults. Write a normalized
-starter file with `--write-config PATH`, or copy the worked example at
-[`crates/oxurack/examples/rack-live-controller.ron`](crates/oxurack/examples/rack-live-controller.ron).
-Configuration is loaded only from the path named by `--config`; invalid or
+Patch. Omitted --config keeps the existing defaults. Write a normalized
+starter file with --write-config PATH, or copy the worked example at
+[crates/oxurack/examples/rack-live-controller.ron](crates/oxurack/examples/rack-live-controller.ron).
+Configuration is loaded only from the path named by --config; invalid or
 unknown settings fail before a controller or editor helper is opened. Config
 writes use a same-directory temporary file and atomic rename.
 
-List available input/output names without connecting, then select Duncan's
-nanoKONTROL2 slider/knob input and MIDI Bus 1 output explicitly. Use the exact
-displayed name when unique; if duplicate names appear, use the chosen printed
-index. Never select the separately plugged-in nano keyboard. The sample config
-maps channel 1/CC 0 to `tm_main.inversion_probability` and channel 1/CC 16 to
-`lfo_main.frequency_hz` (0.1–5 Hz). Those CC numbers are sample expectations,
-not verified device defaults. Korg's [nanoKONTROL2 Parameter Guide, pp. 4–7](https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf)
+The sample config maps channel 1/CC 0 to tm_main.inversion_probability and
+channel 1/CC 16 to lfo_main.frequency_hz (0.1–5 Hz). Those CC numbers are
+sample expectations, not verified device defaults. Korg's [nanoKONTROL2
+Parameter Guide, pp. 4–7](https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf)
 says CC assignments and channel settings are configurable; it does not list a
 numeric factory assignment for the first slider/knob. Confirm those two
-assignments in KORG KONTROL Editor or from Duncan's actual observed controller
-messages, then edit the RON channel/CC fields before relying on the bindings.
+assignments from the actual first controls' events, then edit the RON copy
+before relying on the mappings. Do not reset or write settings to the device.
 
-```bash
-cargo run --locked -p oxurack --example rack-live -- --list-inputs
-cargo run --locked -p oxurack --example rack-live -- --list-outputs
+~~~bash
 cargo build --locked -p oxurack --example rack-live
+target/debug/examples/rack-live --list-inputs
+target/debug/examples/rack-live --list-outputs
 cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
 # Controller discovery launch (no output selected)
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
@@ -1293,65 +1290,25 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   target/debug/examples/rack-live \
     --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
     --config /tmp/rack-live-controller-discovery.ron \
-    --controller-input-index N
-```
+    --controller-input-index N \
+    > /tmp/rack-live-controller-discovery-midi.stdout
+~~~
 
-For discovery, omit the MIDI output option as above. Keep the rack paused.
-Move only the first slider, run `controller status`, and record `last_cc`'s
-channel, CC, and value. Repeat with only the first knob, then enter `quit`.
-Only after that process has exited, edit the copy's two channel/CC assignments
-to the observed controls. Do not infer assignments from the illustrative
-sample numbers. The Korg [nanoKONTROL2 Parameter Guide, pp. 4–7](https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf)
-documents that these assignments are configurable; it does not give a
-verified numeric assignment for this device.
+For discovery, select the nanoKONTROL2 index shown by --list-inputs; never
+select the separately plugged-in nano keyboard. Leave the rack paused. Move
+only the first slider, enter controller status, and record the selected input
+and last_cc channel/CC/value. Repeat with only the first knob, then enter quit
+and wait for the shell. Only after that process exits, edit the copied RON's
+two channel/CC selectors to the observed assignments. Do not infer them from
+the illustrative sample numbers.
 
 Use a terminal at least 100 columns by 100 rows so the complete Scope panes
-remain visible during the witness. At the prompt, issue:
+remain visible during the witness. Launch the selected listening route first;
+use the exact output name from --list-outputs if it differs from MIDI Bus 1.
+The current listening route is MIDI Bus 1 → PatchWork → Zebra, omni. Keep the
+separate nano keyboard unused during this comparison.
 
-```text
-scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
-watch on
-scope live
-controller status
-get tm_main inversion_probability
-get lfo_main frequency_hz
-play
-```
-
-Move the first slider and observe the q getter, the `ParameterChanged` watch
-line, Scope, and the MIDI trace; then hold the slider still near its midpoint.
-Move the first knob and observe `controller status`, the LFO frequency getter,
-Scope, and the MIDI trace. The knob changes modulation rate/pattern, not the
-audio oscillator's pitch. These observations are the human seeing/hearing
-witness; software debug tests alone do not establish them. Then pause and save
-the current Patch:
-
-```text
-pause
-get tm_main inversion_probability
-get lfo_main frequency_hz
-save /tmp/rack-live-controller-witness.ron
-quit
-```
-
-After that process exits, launch a fresh process with the same config and
-mapping input but no MIDI input selected, and verify that the saved Patch
-restores both values:
-
-```bash
-# Fresh saved-patch reload
-# Fresh saved-patch reload launch
-env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
-  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
-  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
-  target/debug/examples/rack-live \
-    --patch /tmp/rack-live-controller-witness.ron \
-    --config /tmp/rack-live-controller-discovery.ron
-```
-
-At the prompt, run `get tm_main inversion_probability`, `get lfo_main frequency_hz`, then `quit`. For the live witness, omit the MIDI output option as above only if you do not intend to hear the selected route; to hear it, keep the explicit output selection below. Never infer assignments from the illustrative sample numbers.
-
-```bash
+~~~bash
 # Controller live witness launch
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
@@ -1362,25 +1319,79 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
     --controller-input-index N \
     --output-name "MIDI Bus 1" \
     > /tmp/rack-live-midi.stdout
-```
+~~~
 
-Replace `N` with the displayed index for the nanoKONTROL2 slider/knob input,
-after confirming the host name refers to that port rather than the nano
-keyboard. If its displayed output name differs from `MIDI Bus 1`, copy the
-exact name of Duncan's intended bus. `find any [...]` remains an exact legacy query;
-`find subtree any [...]` matches the tag or slash-delimited descendants.
-The live witness selects the explicit output; stdout is redirected to keep
-the strict sample-indexed MIDI trace out of the editor. Input selection and
-output/listening are separate decisions. The CC debug hook used
-by automated tests proves software queue wiring only. It does not prove a
-physical controller message was received or that MIDI was heard.
+Only after this process starts, issue these commands at its prompt:
 
-An optional `history.file` in the RON config persists only TTY command recall
-in the supervised editor child. `history.capacity` is 1 through 1000; omit the
+~~~text
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+watch on
+scope live
+controller status
+get tm_main inversion_probability
+get lfo_main frequency_hz
+play
+~~~
+
+Move the first slider, query its getter and controller status, and observe the
+ParameterChanged watch line, Scope/MIDI trace, and the selected Zebra route.
+Hold the slider still. For a clear knob comparison, enter
+set tm_main inversion_probability 0.5 and leave the slider still; then move
+the first knob. Query get lfo_main frequency_hz and controller status, observe
+the waveform/pattern and MIDI trace, and listen. LFO modulation adds to base
+q; the midpoint avoids clipping the comparison. The knob changes modulation
+rate/pattern, not audio oscillator pitch. Preserve the existing publication
+latency; no wall-clock or jitter guarantee is made. These actual observations
+and clean stop are Duncan's human witness; software debug tests do not
+establish them. Then pause, record both base values, save the Patch, and quit:
+
+~~~text
+pause
+get tm_main inversion_probability
+get lfo_main frequency_hz
+save /tmp/rack-live-controller-witness.ron
+quit
+~~~
+
+Confirm sound stops and the shell returns. After the witness process exits,
+launch a fresh Patch-only process to verify the two saved base values. This
+check uses default session preferences; the edited mapping file remains
+available for a later launch that explicitly supplies its config and input.
+
+~~~bash
+# Fresh saved-patch reload launch
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+  target/debug/examples/rack-live \
+    --patch /tmp/rack-live-controller-witness.ron \
+    > /tmp/rack-live-controller-reload-midi.stdout
+~~~
+
+At the prompt, verify the controller is disabled and both base getters match
+the values recorded before save:
+
+~~~text
+controller status
+get tm_main inversion_probability
+get lfo_main frequency_hz
+quit
+~~~
+
+This reload deliberately uses no --config, controller input, or MIDI output:
+the saved file is a Patch, not the user mapping preferences. Stdout is
+redirected in all three launches to keep the strict sample-indexed MIDI trace
+separate from editor replies. The debug CC hook in automated tests proves
+software queue wiring only; it does not prove physical controller reception
+or that MIDI was heard. find any [...] remains an exact legacy query;
+find subtree any [...] matches the tag or slash-delimited descendants.
+
+An optional history.file in the RON config persists only TTY command recall
+in the supervised editor child. history.capacity is 1 through 1000; omit the
 file to keep history in memory. Pipe mode never opens or writes the history
-file. Use `controller status`, `play`, `set`, `get`, and `quit` as a minimal
-terminal check. For the human-witness run, record the host's exact displayed
-input name/index and the separately selected MIDI output/listening path.
+file. Use the three-block procedure above for discovery, live seeing/hearing,
+and Patch-only reload. Record the exact displayed input/output names and the
+observed first-control channel/CC values.
 
 ## Lineage
 
