@@ -203,6 +203,7 @@ impl CompletionSnapshot {
                 })
                 .filter(|s| !s.is_empty())
                 .collect(),
+            ["scope"] => vec!["text".to_owned()],
             _ => Vec::new(),
         }
     }
@@ -292,6 +293,7 @@ mod tests {
                 "label",
                 "note",
                 "watch",
+                "scope",
                 "find",
                 "scope-select",
                 "save",
@@ -558,6 +560,7 @@ mod tests {
         assert_eq!(scope.len(), 2);
         assert!(scope.contains(&"[(\"λfo.main\",\"bipolar_out\")]".to_owned()));
         assert!(scope.contains(&"[(\"tm_main\",\"gate\")]".to_owned()));
+        assert_eq!(values(&snapshot, "scope ", "scope ".len()), vec!["text"]);
         for line in [
             "load /tmp/",
             "save /tmp/",

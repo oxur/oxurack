@@ -270,7 +270,7 @@ def run() -> None:
         # the existing command; scope reports that exact current selector.
         start = choose(run, b'scope-select [("lfo_main","bi', b"BIPOLAR_OUT")
         submit_selected(run, start, b"Scope selectors updated")
-        command(run, "scope", b'module="lfo_main" port="bipolar_out"')
+        command(run, "scope text", b'module="lfo_main" port="bipolar_out"')
 
         command(run, "set tm_main inversion_probability 0.25", b"tm_main.inversion_probability=0.25")
         command(run, "watch on", b"observation watch on")

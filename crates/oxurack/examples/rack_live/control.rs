@@ -1743,7 +1743,7 @@ where
         "help" if rest.is_empty() => {
             writeln!(
                 diagnostics,
-                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
+                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope [text] | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
                  notes: note add (\"motif\", Some(\"Duncan\")); note edit 1 (\"new text\", None); note delete 1 Some(\"Marjorie\"); note history 1. IDs persist in patch schema 1.1; authors are explicit and may be None; empty text is valid; deletions retain tombstones. Full-list label replacement gets fresh IDs. Older readers may ignore journal history; saving with them can lose it.\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state\n\
@@ -1879,7 +1879,7 @@ where
                 writeln!(diagnostics, "rack-live: status failed: {error}")?
             }
         },
-        "scope" if rest.is_empty() => match rack.scope() {
+        "scope" if rest == "text" => match rack.scope() {
             Some(capture) => {
                 let current_path = view.display_path();
                 workbench::write_view(diagnostics, &current_path, rack.sample_time(), capture, 12)?
@@ -1889,6 +1889,25 @@ where
                 writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
             }
         },
+        "scope" if rest.is_empty() => match rack.scope() {
+            Some(capture) => {
+                let current_path = view.display_path();
+                super::scope_plot::write_view(
+                    diagnostics,
+                    &current_path,
+                    rack.sample_time(),
+                    capture,
+                )?
+            }
+            None => {
+                status = ReplyStatus::Error;
+                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
+            }
+        },
+        "scope" => {
+            status = ReplyStatus::Rejected;
+            writeln!(diagnostics, "rack-live: usage: scope [text]")?;
+        }
         "scope-select" => {
             let capacity = view.capacity.max(1);
             match parse_scope_select(rest) {
@@ -6011,7 +6030,7 @@ mod tests {
         let time = rack.sample_time();
         let records: Vec<_> = rack.scope().unwrap().records().copied().collect();
         let mut view = Vec::new();
-        command(&mut rack, &fixture, "scope", &mut view);
+        command(&mut rack, &fixture, "scope text", &mut view);
         let view = String::from_utf8(view).unwrap();
         assert!(view.contains("completed_samples=25 capacity=4 retained=4 overwritten=21"));
         assert_eq!(rack.sample_time(), time);
@@ -6070,6 +6089,65 @@ mod tests {
         independent.stop();
         let _ = std::fs::remove_file(csv);
         let _ = std::fs::remove_file(save);
+    }
+
+    #[test]
+    fn graphical_scope_query_is_frozen_and_text_compatibility_is_explicit() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        rack.start();
+        for _ in 0..25 {
+            let _ = take_sample(&mut rack);
+        }
+        let before_time = rack.sample_time();
+        let before_records = rack.scope().unwrap().records().copied().collect::<Vec<_>>();
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let (result, first) = bounded_command(&mut rack, &fixture, "scope", &mut view);
+        assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
+        let first = first.into_text();
+        assert!(first.contains("Scope "));
+        assert!(first.contains("axis="));
+        let (result, second) = bounded_command(&mut rack, &fixture, "scope", &mut view);
+        assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
+        assert_eq!(second.into_text(), first);
+        assert_eq!(rack.sample_time(), before_time);
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            before_records
+        );
+        let csv_path = temp_path("frozen-scope.csv");
+        let mut expected_csv = Vec::new();
+        rack.scope().unwrap().write_csv(&mut expected_csv).unwrap();
+        let (result, csv_reply) = bounded_command(
+            &mut rack,
+            &fixture,
+            &format!("scope-save {}", csv_path.display()),
+            &mut view,
+        );
+        assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
+        assert!(csv_reply.into_text().contains("saved Scope CSV"));
+        assert_eq!(std::fs::read(&csv_path).unwrap(), expected_csv);
+        assert_eq!(rack.sample_time(), before_time);
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            before_records
+        );
+        let _ = std::fs::remove_file(csv_path);
+        let (result, rejected) = bounded_command(&mut rack, &fixture, "scope scroll", &mut view);
+        assert!(matches!(result.unwrap().status, ReplyStatus::Rejected));
+        assert!(rejected.into_text().contains("usage: scope [text]"));
+        let (result, text) = bounded_command(&mut rack, &fixture, "scope text", &mut view);
+        assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
+        assert!(
+            text.into_text()
+                .contains("module=\"lfo_main\" port=\"bipolar_out\"")
+        );
+        assert_eq!(rack.sample_time(), before_time);
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            before_records
+        );
+        rack.stop();
     }
 
     #[test]
@@ -6205,7 +6283,7 @@ mod tests {
         let save = temp_path("continuing-live.ron");
         let csv = temp_path("continuing-scope.csv");
         let mut view = Vec::new();
-        command(&mut subject, &fixture, "scope", &mut view);
+        command(&mut subject, &fixture, "scope text", &mut view);
         command(
             &mut subject,
             &fixture,

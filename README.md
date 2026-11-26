@@ -553,6 +553,66 @@ cargo run -p oxurack --example turing-machine-midi -- \
   --patch crates/oxurack/examples/patches/turing-machine-lfo.ron --samples 10000
 ```
 
+#### Frozen graphical Scope
+
+`scope` renders one frozen read of the current capture while the rack keeps its
+normal sample loop. This offline example selects the LFO, 1 ms clock pulse,
+native Turing Machine note, and its separate validity gate:
+
+```bash
+cargo run --locked -p oxurack --example rack-live -- \
+  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+  --scope-port lfo_main.bipolar_out \
+  --scope-port clock_main.pulse \
+  --scope-port tm_main.note \
+  --scope-port tm_main.note_valid
+```
+
+At the prompt, set the LFO to 1 Hz, enable the observation watch, and start
+playback. Repeat `status` until its reported sample is at least 420, then
+request the playing frame. This sample barrier crosses the fixture's observed
+note and cleanup events; it is not a wall-time guarantee. Pause and compare the
+unchanged text workbench or save the same retained capture as CSV. Reset and
+reselecting the same ports then demonstrates that reconfiguration drops the
+old records while preserving the sample cursor:
+
+```text
+set lfo_main frequency_hz 1
+watch on
+play
+status
+# Repeat status until sample >= 420
+scope
+pause
+scope-save /tmp/lfo-scope.csv
+scope text
+reset
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+scope
+quit
+```
+
+The PTY regression also holds the partial input `sta` across a watched
+parameter change, completes it as `tus`, and waits until the visible sample
+count reaches 420 before rendering. That run reset/reselected at sample 461;
+these are receipts, not fixed sample indices for every live session.
+
+The plot uses 64 columns and seven rows per scalar selector, at most four
+selectors and six note lanes. `*` shows each bin's observed finite minimum to
+maximum; `?` means expected samples are missing and `!` marks invalid or
+inconsistent observations. Gate stays on 0..1; Float, Bipolar, and Raw retain
+their native units. Note lanes mark `[` onset, `]` offset, `|` a same-column
+pair, `>` open note, `!` retrigger, `c` cleanup, `<` retained left crop, and
+`?` release without a retained onset. Generated and software-sent MIDI notes
+are shown in separate lanes; `Sent` means the software sender accepted the
+bytes, not that hardware produced sound. The printable ASCII frame is limited to 80 bytes per
+line, 80 lines, and 12,000 bytes. Its shared axis is the newest retained
+nondecreasing sample segment, up to 1024 samples. A mixed FIFO may begin
+mid-sample or mid-note; overwrite counts are records, clear/reselect drops
+history, and same-index resets cannot be detected without capture provenance.
+Long labels use `~` when clipped. `scope text`, finite `--scope-view`, and CSV
+remain available for full textual inspection.
+
 ### Edit and save a running patch
 
 `Oxurack::parameter` reads a registered getter from the active module instance;
@@ -742,7 +802,7 @@ patch tm_main pulse_stage_7 midi_main gate
 ```
 
 **Wait at least 600 samples** from the status sample S after the patch, then run
-`scope` and inspect `register_bits`, the target gate, `pulse_stage_7`, and the
+`scope text` and inspect `register_bits`, the target gate, `pulse_stage_7`, and the
 sampled low intervals between pulse highs. Restore the original cable:
 
 ```text
@@ -751,7 +811,7 @@ patch tm_main pulse_2_4 midi_main gate
 ```
 
 **Wait at least 200 samples** from the status sample S after restoring it, then
-run `scope` again. Exercise force-zero and force-one as distinct clocked
+run `scope text` again. Exercise force-zero and force-one as distinct clocked
 phases:
 
 ```text
@@ -759,7 +819,7 @@ set tm_main write_mode force_zero
 ```
 
 **Wait at least 2200 samples** from the status sample S after setting
-`force_zero`, then run `scope`: the full register and raw Volts should be 0;
+`force_zero`, then run `scope text`: the full register and raw Volts should be 0;
 the main gate and expander gates should be false. Then:
 
 ```text
@@ -767,7 +827,7 @@ set tm_main write_mode force_one
 ```
 
 **Wait at least 2200 samples** from the status sample S after setting
-`force_one`, then run `scope`. With the fixture's weights
+`force_one`, then run `scope text`. With the fixture's weights
 `[1, 0.5, 0.25, 0.75, 0]`, expect `register_bits=65535`, raw `volts=0.5`, and
 `volts_note=60`. The sampled-clock pulse outputs still go low between high
 samples even while their stored bits remain one.
@@ -781,7 +841,7 @@ get tm_main volts_weight_1
 ```
 
 **Wait at least 600 samples** from the status sample S after setting the weight
-to zero, then run `scope`: expect raw `volts=0.3` and `volts_note=55`. Continue:
+to zero, then run `scope text`: expect raw `volts=0.3` and `volts_note=55`. Continue:
 
 ```text
 set tm_main volts_weight_1 1.1
@@ -796,7 +856,7 @@ configuration and trace:
 ```text
 pause
 status
-scope
+scope text
 save /tmp/turing-machine-expanders-correction02.ron
 scope-save /tmp/turing-machine-expanders-correction02.csv
 quit
@@ -833,13 +893,13 @@ play
 
 Confirm `cables` includes `tm_main.pulse_2_4 -> midi_main.gate`. Immediately
 run `status` to record S (zero at fresh start), then poll until at least
-`S+800` samples have completed while `running=true`. Inspect `status` and `scope`,
+`S+800` samples have completed while `running=true`. Inspect `status` and `scope text`,
 then finish the fresh process:
 
 ```text
 pause
 status
-scope
+scope text
 scope-save /tmp/turing-machine-expanders-correction02-fresh.csv
 quit
 ```
