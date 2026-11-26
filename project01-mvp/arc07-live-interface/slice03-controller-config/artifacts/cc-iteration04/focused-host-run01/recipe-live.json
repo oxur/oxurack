@@ -1,0 +1,27 @@
+{
+  "case": "recipe-live",
+  "execution_mode": "host",
+  "argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "--config",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-readme-shapes-8viztzba/controller.ron",
+    "--controller-input-index",
+    "18446744073709551615",
+    "--output-name",
+    "__nonexistent_review_output__"
+  ],
+  "stdout_redirection": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice03-controller-config/artifacts/cc-iteration04/focused-host-run01/recipe-live.stdout",
+  "environment_hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "exit": 1,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "77cb8da0ef043a1d6609fa4a881b8f51fbdbf7adf465c856212abda6d952b926",
+  "endpoint_opened": false,
+  "raw_preserved_before_assertions": true
+}

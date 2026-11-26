@@ -1,0 +1,18 @@
+{
+  "iteration": "Slice03 CC refinement04 source+harness freeze",
+  "source_base": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "branch": "codex/arc07-controller-config",
+  "paths": {
+    "README.md": "3feb1741a32a49cb46c761c83ccd8f59c13f9aa64f47b3596fa4930f04268ec5",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "3d89443f958df556145bbf3303e71a45978fa905094ef116bd93742ddc1b6689",
+    "docs/user-testing-rack-session.md": "701d57544184e1d3d8e2ab28de53a1c93990072703a0ce1b2fe54bab9684bf2b"
+  },
+  "binary_diff_sha256": "ecf24cc49377e8106d4f1925cae718d7316e43a62c1eb6c9355e744eed8a5913",
+  "binary_diff_bytes": 35281,
+  "fmt_check": "cargo fmt --all -- --check passed before freeze",
+  "frozen_before": [
+    "fresh focused process proof",
+    "host gate"
+  ],
+  "worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations"
+}

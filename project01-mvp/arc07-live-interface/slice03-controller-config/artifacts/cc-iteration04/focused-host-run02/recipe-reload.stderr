@@ -1,0 +1,9 @@
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+rack-live: controller disabled epoch=1 last_cc=none
+
+tm_main.inversion_probability=0.75
+
+lfo_main.frequency_hz=3
+
+

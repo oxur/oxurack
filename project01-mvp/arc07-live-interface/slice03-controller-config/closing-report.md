@@ -46,3 +46,17 @@ Earlier02 full completion, PTY, trace, shutdown, Scope and live-Scope suites, do
 Duncan's requested exact input is the listed nanoKONTROL2 first slider and first knob; his intended output is MIDI Bus1→PatchWork→Zebra omni. The first slider/knob current assignments must be observed and used to edit the config; the nano keyboard is never a fallback. The README now provides the literal discovery and witness sequence. CC has opened no input/output endpoint. Physical parameter-change observation, seeing/hearing and acceptance remain pending under CC-09.
 
 Source implementation is committed as 72bac54b07cf493451a1e11c8f3b2279f490ee32 on codex/arc07-controller-config (parent c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1). Planning records/artifacts commit e0ec5fcdfd1d95de5b6caeeaec09b4a21d3fa1a3 contains the Slice03 notes, ledger, report and iteration03 artifacts; the exact-receipt follow-on and clean X/W/index release are recorded in execution-notes.md. No row is marked done or accepted; CDC is the independent reviewer.
+
+# Slice03 CC handback — refinement04 (2026-11-26)
+
+## Proposed update
+
+CC proposes only CC08 runbook convergence. CC01–07 retain their CDC accepted72 dispositions and exact72 applicability; CC09 remains open until Duncan completes the requested physical first-slider/first-knob seeing/hearing/clean-stop witness. No endpoint was opened, no musical acceptance is claimed from software tests, and no Slice03 row is newly accepted or closed.
+
+## Canonical runbook and focused proof
+
+README now describes exactly the discovery, live witness, and fresh Patch-only reload flow in executable order. Each launch explicitly unsets test hooks and redirects strict MIDI stdout. The parser checks the literal three argument blocks, discovery quit-before-edit, live-before-prompts, save/quit-before-reload, and absence of config/input/output selectors from the reload. The docs guide points to this canonical section. NanoKONTROL2 first slider/knob assignment values still require observation and RON edit; the separate nano keyboard is never selected. Current route intent is MIDI Bus1→PatchWork→Zebra omni; final human hearing remains pending.
+
+A fresh default rack-live example build exited0; the exact whole focused controller/config suite ran immediately afterward in explicit host mode and passed. Discovery/live parser-derived negative shapes each returned the exact unavailable maximum input-index error before connection, exit1 and stdoutempty, with all hooks unset. Live included a fake output name solely to prove the unavailable index short-circuits output setup. A CLI-created LFO Patch saved q=.75 and frequency3; the third actual README reload shape used only that Patch, reported controller disabled and both values, and exited0. Raw args/mode/stdout/stderr/stdin and receipts are under `artifacts/cc-iteration04/focused-host-run02/`. The full focused suite also passed its config/history/lifecycle/debug-CC tests; sample300 software receipt is separate from and does not claim native input or audible MIDI. Exact manifest and post-fmt freeze are `artifacts/cc-iteration04/source-freeze.json`; no product/harness bytes changed afterward.
+
+Committed source: `3626634c4399afc9f5cfd1226df350b02beca8aa` on `codex/arc07-controller-config`, parent `72bac54b07cf493451a1e11c8f3b2279f490ee32`, exactly README.md, the focused Python harness, and optional canonical docs link. CC's evidence is proposed for independent review, not acceptance. All nine row status fields remain OPEN; CC08 needs CDC review and CC09 needs the operator witness.

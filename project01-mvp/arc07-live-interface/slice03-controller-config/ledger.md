@@ -50,3 +50,7 @@ All9 rows OPEN. CC02 proposals are not acceptance: actual README patch/config pr
 ## Current independent software disposition / refinement04 —2026-11-26
 
 CDC independently accepted canonical CC01–07 at72 after source review and full current matrix359/357/22/alloldnames, workspace1134/37/3preexistingignored, both1+3doctests, quality/builds/ALLSIX+focused. CC08OPEN solely for actual F14three-launch ordering/stdout/reload contract; CC09OPEN for actualDuncanphysical/listening/cleanstop. Slice03UNCLOSED.3of5executed→4of5on04execution/noreset; no runtime change assigned. Current source/date/raw limits and source-guided literal04 recipe in signedreview/prompt. Earlier allOPEN/proposals are dated history, not current dispositions.
+
+### Refinement04 CC proposal — 2026-11-26
+
+CC proposes CC08 evidence only: the canonical README now has ordered discovery/live/Patch-only reload launches, the optional user-testing doc links to it, and the focused parser-derived full host suite validates all three actual argument shapes plus strict stdout, hook unsets, safe unavailable-index rejection, CLI save, and positive fresh Patch-only reload. Exact frozen bytes and fresh process receipts are in `artifacts/cc-iteration04/`. This is proposal evidence only; CC08 remains OPEN for CDC review. CC09 remains OPEN for the actual Duncan nanoKONTROL2/selected listening-route witness. CC01–07 are not reopened; all nine row status fields remain as recorded above.
