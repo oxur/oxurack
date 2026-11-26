@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current correction02 —2026-11-25
+## Current correction03 —2026-11-25
+
+Project3.94/Arc07v3.19. Currentd2parallel313/311/22populations each plus docs/lint/strict/builds independently pass. WholecompletionPTY failed raw numeric0 readiness before actual option paint. Root authorizes ONLY numeric readiness in completion_regression.py, fresh post-Tab visible exact-option predicate and deterministic negatives; no product edit/newscenario/blindretry. All8TCopen/2of5→3of5onexecution; preserved iteration03/same serial selectedroles, then independent unfinishedentrypointproof/close/retro/bubble-up/STOP06. Protectmainbcb/S9b/I7f/originalaudit and all oldevidence; no08/09packet/main/endpoint/release.
+
+## Historical correction02 —2026-11-25
 
 Project3.93/Arc07v3.18. F01–F04 now supported independently at321939d/currentwholePTY+actualRight proof; mandatory parallel gate failed unchangedtraceEOF test (280pass/1fail/18reached,4downstreamunrun). Root expressly authorizes ONLY cfg(test) trace.rs target test-region readiness/oracle repair in [iteration02](project01-mvp/arc07-live-interface/slice06-terminal-completion/cc-prompt-iteration02.md), strict intendedEOF plus healthy/wrongEOF negatives, no product deadline or serial-only substitution. All8TCopen,1/5executed→2/5onexecution. Same serialSol/high CDC+resumedLuna/high CC; CDC/root freeze overlapping mutations/unstable-source review on dispatch. No newinquiry/optionalwork/future08/09packet or main/endpoint/release. Protectmainbcb/S9b/I7f/originalaudit, preserve every prior prompt/observation/source-date acceptance. STOPafter06independentclose/retro.
 

@@ -1,0 +1,37 @@
+from pathlib import Path
+import subprocess,time,json,os,re,hashlib,sys
+X=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations')
+D=X.parent/'planning/project01-mvp/arc07-live-interface/slice06-terminal-completion/artifacts/cdc-review/final'
+D.mkdir()
+SOURCE=sys.argv[1]
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=X,text=True).strip()==SOURCE
+assert not subprocess.check_output(['git','status','--porcelain'],cwd=X,text=True).strip()
+trace=D/'trace';trace.mkdir()
+base_env=os.environ.copy();base_env['PYTHONDONTWRITEBYTECODE']='1';base_env['OXURACK_TRACE_RECEIPT_DIR']=str(trace)
+base_env.pop('RUST_TEST_THREADS',None)
+jobs=[
+('tests-default',['cargo','test','--locked','-p','oxurack','--all-targets'],{}),
+('tests-no-default',['cargo','test','--locked','-p','oxurack','--all-targets','--no-default-features'],{}),
+('doc-default',['cargo','test','--locked','-p','oxurack','--doc'],{}),
+('doc-no-default',['cargo','test','--locked','-p','oxurack','--doc','--no-default-features'],{}),
+('make-lint',['make','lint'],{}),
+('strict-clippy',['cargo','clippy','--locked','--workspace','--all-features','--all-targets','--','-D','warnings'],{}),
+('strict-doc',['cargo','doc','--locked','--workspace','--all-features','--no-deps'],{'RUSTDOCFLAGS':'-D warnings'}),
+('build-live-no-default',['cargo','build','--locked','-p','oxurack','--example','rack-live','--no-default-features'],{}),
+('build-midi-no-default',['cargo','build','--locked','-p','oxurack','--example','turing-machine-midi','--no-default-features'],{}),
+('build-midi-default',['cargo','build','--locked','-p','oxurack','--example','turing-machine-midi'],{}),
+]
+for script in ['completion_regression','pty_regression','trace_regression','shutdown_regression']:
+ jobs.append(('build-before-'+script,['cargo','build','--locked','-p','oxurack','--example','rack-live'],{}))
+ jobs.append((script,['python3','crates/oxurack/examples/rack_live/'+script+'.py'],{}))
+for tag,args,updates in jobs:
+ env=base_env.copy();env.update(updates);t=time.monotonic();out=D/('current-'+tag+'.stdout');err=D/('current-'+tag+'.stderr')
+ with out.open('wb') as o,err.open('wb') as e:
+  run=subprocess.run(args,cwd=X,env=env,stdout=o,stderr=e,timeout=300)
+ raw=out.read_bytes();pop=[tuple(map(int,m)) for m in re.findall(rb'test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;',raw)]
+ row={'source':SOURCE,'tag':tag,'args':args,'cwd':str(X),'mode':'actual require_escalated host; default parallel test harness; RUST_TEST_THREADS unset','exit':run.returncode,'seconds':round(time.monotonic()-t,3),'stdout':out.name,'stderr':err.name}
+ if pop:row['test_populations']=len(pop);row['test_totals']=[sum(v[i] for v in pop) for i in range(3)]
+ if tag.startswith('build-before-'):row['binary_sha256']=hashlib.sha256((X/'target/debug/examples/rack-live').read_bytes()).hexdigest()
+ with (D/'commands.jsonl').open('a') as f:f.write(json.dumps(row)+'\n')
+ print(json.dumps(row),flush=True)
+ if run.returncode:raise SystemExit(run.returncode)

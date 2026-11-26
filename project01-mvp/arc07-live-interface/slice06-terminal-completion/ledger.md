@@ -54,3 +54,7 @@ All eight rows remain open pending CDC independent review. Source candidate d2a0
 | TC-08 | Proposed-done for exact bounded test repair, retained failed attempts, source-date limits, complete artifact inventory, all-row proposals and clean handback. README behavior proof is retained from correction01 because README and runtime are unchanged. | Correction02 execution log/inventory, this close, slice-plan, correction02 artifacts. Canonical CDC files remain pending. | Pending |
 
 Correction02 did not change any row acceptance threshold. TC01–TC06 functional proofs remain explicitly at correction01 source321/date. TC07's passing gates do not upgrade any independent disposition. Canonical cdc-verification.md is pending CDC independent review; cdc-retrospective.md is pending CDC closing analysis.
+
+## Correction02 review / correction03 —2026-11-25
+
+All8rows remain open. Independent d2 parallel313/311/22populations, docs/lint/strict/builds passed; actual wholecompletionPTY failed raw numeric0 readiness before occurrence paint. Exact current failure and existing generic numeric waits require finite harness-only iteration03; previous positives/gates remain source-qualified. No criterion dropped/relaxed;2/5executed→3/5onexecution. See signed CDC F06 and preserved packet.

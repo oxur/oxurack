@@ -1,6 +1,6 @@
 # Terminal completion — Slice06
 
-Status: CORRECTION02 ISSUED v1.2,2026-11-25. F01–F04 supported at321939d; required parallel gate fails unchanged one-shot traceEOF test. All8TCopen;1/5 corrections executed,2/5 on execution. Test-only trace region exception expressly authorized; same06-only endpoint.
+Status: CORRECTION03 ISSUED v1.3,2026-11-25. Current d2a05d8 parallel313/311 quality gates pass; affected completionPTY exposes raw numeric readiness oracle. All8TCopen;2/5 corrections executed,3/5 on execution. Harness-only correction, same06-only endpoint.
 
 ## Authority, endpoint and owners
 
@@ -123,3 +123,7 @@ No design ambiguity remains. One earlier read-only prompt read used filenames re
 ## CC correction02 execution return — 2026-11-25
 
 The preserved one-shot failure was repaired only in the cfg(test) target function: exact intended truncated-frame error is observed through bounded repeated real service calls, while the same local predicate rejects the healthy-open-peer deadline and wrong complete-EOF error. Focused host IPC test passed1 selected/110 filtered both before and after final rustfmt. Final freeze01 was made after rustfmt; exact source/harness hashes and unchanged-input walk are in artifacts/cc-iteration02/. Default and no-default full parallel all-target gates passed313/313 and311/311 respectively,22 populations each; malformed, oversized and intended/sensitivity trace checks are among the trace target111/111. make lint (Clippy and format) and strict all-feature/all-target workspace Clippy passed. No-default emitted existing unused_mut at cables.rs:414; block0.1.6 future-compat notice persists. The original280/1/18-reached failure remains preserved and cause-unassigned; no serial substitute or unchanged retry. The only source commit is d2a05d8aeaa859f0cf9c5173c198acd7474f4f3f, one allowlisted trace.rs file. All8TC proposals remain open/pending CDC independent disposition. Prior actual F01–F04 PTY evidence remains exact321/date; original core/graph/RT scope evidence remains2026-11-04, not fresh. Canonical cdc-verification.md remains pending CDC independent review; cdc-retrospective.md remains pending CDC closing analysis.
+
+## Current correction03 —2026-11-25
+
+Explicit stable d2a05d8/Wd9c2eda handback; independent exact test-only source review and fresh current parallel313/311/22populations each, docs4+4/lint/strictClippy/rustdoc/fourbuilds pass. WholecompletionPTY failed numeric occurrence readiness (raw0 can match ANSI/earlier text), retained in artifacts/cdc-review/final. Root authorizes only current numeric-menu post-Tab visible exact-option readiness repair/sensitivity, no product edit/extra scenario/blindretry. Current assignment cc-prompt-iteration03.md SHA256 70138c10e6ee1ea4c80824578028155747b0f4d111ec51eb8389969f6ee92458; immutable earlierprompts and cutoffs preserved.2/5executed→3/5onexecution. CDC author read exact script/PtyRun/failingtail before recipe; same resumedCC serialwriter afterissuance, independentCDC stable review/unfinished originalentrypointgates thenclose/retro/bubble-up/STOP. No08/09packet/main/endpoint/release.

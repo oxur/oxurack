@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.18,2026-11-25. F01–F04 supported321939d; current test-onlycorrection02 fixes requiredparallelEOFtestoracle; all8TCopen/1of5→2of5onexecution.  Accepted01/02/05/07 and integrated Arc15bcb56c5 remain unchanged. Current authorization is planning plus ONLY06 through independent close/retro, then STOP. New delivery order06→08frozen Scope→09refresh/freeze-resume→03controls→04transport;08/09outlines only. Three arc composition rows remain open after adding explicit visual composition. Same selected CDC Sol6.1/high +freshCCLuna6/high, serial ownership; see [06 plan](slice06-terminal-completion/slice-plan.md). Prior Nov4 cutoff below remains dated history.
+Status: active —v3.19,2026-11-25. Current d2a05d8 parallel313/311 quality gates independently pass; harness-only correction03 repairs raw numeric readiness in existing completionPTY. All8TCopen/2of5→3of5onexecution. Accepted01/02/05/07 and integratedArc15bcb remain unchanged. ONLY06 through independentclose/retro thenSTOP;08/09outlines→03/04, all3arcrows open.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -499,3 +499,7 @@ Initial7c4d44b is proposed-done only. [CDC review](slice06-terminal-completion/c
 ## Version3.18 — test-only EOF gate correction02,2026-11-25
 
 Independent321functionalreview supportsF01–F04/wholePTY/actualRight; mandatoryparallel defaultgate fails existing immediate-single-serviceEOFtest, not newcompletion source. [Iteration02](slice06-terminal-completion/cc-prompt-iteration02.md) is root-authorized finite cfg(test)trace test-region only, preserving malformed/oversized rejection and all product methods/deadlines; intendedEOF strictpredicate/healthy-open/wrongEOF sensitivity, freshparallel suitesrequired. No serial substitute/newinquiry/optionalfeature or fourthArc07criterion. All8TCremainopen/1of5→2of5onexecution; same06-onlyendpoint/serialroles and08/09outlines/03/04/qualityscope.
+
+## Version3.19 — numeric selection readiness correction03,2026-11-25
+
+Independent currentd2 parallel/strict/doc/build evidence passes; fullcompletionPTY fails raw0 readiness before actual option paint. Preserved iteration03 is root-authorized harness-only exact post-Tab numeric-cell discrimination and existing-case controls. All8TCopen/2of5→3of5onexecution; source/date green proof retained, no product/scope/sequence change or extra scenario. Finish06close/retro/bubble-up thenSTOP.
