@@ -42,3 +42,13 @@ Canonical statuses remain OPEN. See `closing-report-iteration01.md` and `artifac
 ## Minimal correction02 —2026-11-26
 
 Independent b3 product/F01–F04 and full334/332/22/current six suites/native artifact proof supported. Sole remaining F05 manual launch must explicitly unset both test hooks; README-only02 preserves all commands/code/harness and retains exact b3 proof. All8LSOPEN;1of5→2of5 on execution. Same selected resumedCC serial ownership, then CDC final acceptance/close/retro/bubble-up/STOP09. No broad reruns or optional work.
+
+
+## CC correction02 evidence proposal — 2026-11-26
+
+| ID | Proposed correction02 evidence | Status |
+| --- | --- | --- |
+| LS-05 | Actual b3 hook-free public child proof retained; manual README launch now explicitly unsets both test hooks; bounded env probe confirms both absent | OPEN |
+| LS-08 | README's fixed-fixture interactive launch now reproduces a hook-free environment without changing commands/arguments/redirection; authored exact-diff proof retained | OPEN |
+
+All eight canonical statuses remain OPEN. F05 correction02 is proposed for independent CDC final disposition; no row is closed by CC.

@@ -1,0 +1,4 @@
+mode=use_default
+command=OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE=300 OXURACK_RACK_LIVE_TEST_POST_REAP_MS=150 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS sh -c 'test -z "${OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE+x}" && test -z "${OXURACK_RACK_LIVE_TEST_POST_REAP_MS+x}" && printf "both hooks absent\\n"'
+exit_code=0
+stdout=both hooks absent

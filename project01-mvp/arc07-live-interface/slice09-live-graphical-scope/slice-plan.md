@@ -74,3 +74,8 @@ CC committed the finite F01–F05 correction on `codex/arc07-live-graphical-scop
 ## Minimal correction02 —2026-11-26
 
 Independent b3 product/F01–F04 and full334/332/22/current six suites/native artifact proof supported. Sole remaining F05 manual launch must explicitly unset both test hooks; README-only02 preserves all commands/code/harness and retains exact b3 proof. All8LSOPEN;1of5→2of5 on execution. Same selected resumedCC serial ownership, then CDC final acceptance/close/retro/bubble-up/STOP09. No broad reruns or optional work.
+
+
+## Correction02 execution facts — 2026-11-26; CC proposal only
+
+The only source change is a one-line README prefix unsetting both rack-live test hooks before the unchanged manual cargo launch. Source commit `77c9d92448862720c3957bce43eec7b28c62bcac`, tree `03bf81744b737d6bb150edff951a78501391ef86`; exact patch and bounded env probe are in `slice09-live-graphical-scope/artifacts/cc-iteration02/`. Rust source and PTY harness are byte-identical to independently reviewed b3. No broad gates were rerun by design; CDC's signed corrected-b3 review already supports F01–F04, tests/populations, quality/builds, six process suites, native data and actual hook-free public execution. F05-only manual launch omission is addressed. Correction count2/5; all eight canonical rows remain OPEN until CDC final acceptance and close.
