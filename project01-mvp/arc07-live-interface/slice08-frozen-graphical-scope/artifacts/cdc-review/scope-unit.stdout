@@ -1,0 +1,12 @@
+
+running 7 tests
+test scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema ... ok
+test scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal ... ok
+test scope_plot::tests::writer_failure_propagates ... ok
+test scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin ... ok
+test scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers ... ok
+test scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit ... ok
+test scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 112 filtered out; finished in 0.08s
+

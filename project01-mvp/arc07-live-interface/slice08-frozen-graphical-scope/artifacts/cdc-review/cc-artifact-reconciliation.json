@@ -1,0 +1,85 @@
+{
+  "source": "94b32d6157267cdc7141525ba6e1624d0e7a30cb",
+  "planning_handback": "c06839705502432d136cee0f122ccd5541d8d6fc",
+  "frame": {
+    "sha256": "5d57520f8053281fcffa49c191125f6a727a427b8fe1c0499ab09dee9fe6b164",
+    "bytes": 2189,
+    "lines": 60,
+    "max_line": 77,
+    "ascii": true,
+    "nonprintable": []
+  },
+  "csv": {
+    "rows": 1848,
+    "signals": 1844,
+    "midi": 4,
+    "signal_samples": [
+      0,
+      460
+    ],
+    "midi_records": [
+      {
+        "sample": "376",
+        "record": "midi_generated",
+        "module": "",
+        "port": "",
+        "value_kind": "midi",
+        "value": "",
+        "status": "90",
+        "data1": "43",
+        "data2": "41"
+      },
+      {
+        "sample": "461",
+        "record": "midi_generated",
+        "module": "",
+        "port": "",
+        "value_kind": "midi",
+        "value": "",
+        "status": "80",
+        "data1": "43",
+        "data2": "00"
+      },
+      {
+        "sample": "461",
+        "record": "midi_generated",
+        "module": "",
+        "port": "",
+        "value_kind": "midi",
+        "value": "",
+        "status": "B0",
+        "data1": "7B",
+        "data2": "00"
+      },
+      {
+        "sample": "461",
+        "record": "midi_generated",
+        "module": "",
+        "port": "",
+        "value_kind": "midi",
+        "value": "",
+        "status": "B0",
+        "data1": "78",
+        "data2": "00"
+      }
+    ]
+  },
+  "selectors": [
+    [
+      "clock_main",
+      "pulse"
+    ],
+    [
+      "lfo_main",
+      "bipolar_out"
+    ],
+    [
+      "tm_main",
+      "note"
+    ],
+    [
+      "tm_main",
+      "note_valid"
+    ]
+  ]
+}

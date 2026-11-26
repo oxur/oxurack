@@ -1,0 +1,24 @@
+use std::path::Path;
+use oxurack::{Oxurack, MidiOutputEvent, MidiDelivery};
+use oxurack_core::{MidiMessage, deserialize_patch, save_patch_to_file};
+#[path="/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs"]
+mod scope_plot;
+fn rack() -> Oxurack {
+ let fixture="/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron";
+ let mut patch=deserialize_patch(&std::fs::read_to_string(fixture).unwrap()).unwrap();
+ patch.modules.clear(); patch.cables.clear();
+ let path=std::env::temp_dir().join(format!("scope-cdc-empty-{}.ron",std::process::id()));
+ save_patch_to_file(&patch,&path).unwrap();
+ let mut r=Oxurack::new(); r.load_patch(&path).unwrap();r.configure_scope(&[],128).unwrap();std::fs::remove_file(path).unwrap();r
+}
+fn put(r:&mut Oxurack,sample:u64,message:MidiMessage){r.record_scope_midi(MidiOutputEvent{sample,message:message.to_wire().unwrap()},MidiDelivery::Generated);}
+fn on(r:&mut Oxurack,sample:u64,note:u8){put(r,sample,MidiMessage::NoteOn{channel:0,note,velocity:90});}
+fn off(r:&mut Oxurack,sample:u64,note:u8){put(r,sample,MidiMessage::NoteOff{channel:0,note,velocity:0});}
+fn extend(r:&mut Oxurack){put(r,2000,MidiMessage::ControlChange{channel:0,controller:1,value:0});}
+fn draw(r:&Oxurack)->String{let mut v=Vec::new();scope_plot::write_view(&mut v,Path::new("probe"),r.sample_time(),r.scope().unwrap()).unwrap();String::from_utf8(v).unwrap()}
+fn main(){
+ let dir=std::env::args().nth(1).unwrap();
+ let mut old=rack();for note in 0..6 {on(&mut old,u64::from(note)*2,note);off(&mut old,u64::from(note)*2+1,note);}on(&mut old,1800,60);off(&mut old,1900,60);extend(&mut old);let a=draw(&old);std::fs::write(format!("{dir}/old-keys-frame.txt"),&a).unwrap();println!("visible_current_C4={} old_closed_Cminus1={}",a.contains("note G ch1 C4\n"),a.contains("note G ch1 C-1\n"));
+ let mut crop=rack();on(&mut crop,900,60);off(&mut crop,980,60);extend(&mut crop);let b=draw(&crop);std::fs::write(format!("{dir}/crop-first-bin-frame.txt"),&b).unwrap();let lines=b.lines().collect::<Vec<_>>();let pos=lines.iter().position(|s|*s=="note G ch1 C4").unwrap();println!("crop_first_bin_marker={:?} metadata={:?}",lines[pos+2].chars().next().unwrap(),lines[pos+1]);
+ let mut invalid=rack();let mut event=MidiOutputEvent{sample:0,message:MidiMessage::NoteOn{channel:0,note:60,velocity:90}.to_wire().unwrap()};event.message.data1=200;invalid.record_scope_midi(event,MidiDelivery::Generated);let c=draw(&invalid);std::fs::write(format!("{dir}/invalid-note-frame.txt"),&c).unwrap();println!("invalid_note_is_plotted={} invalid_counter={}",c.contains("note G ch1 G#15"),c.contains("invalid=1"));
+}

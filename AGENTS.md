@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current Slice08 authority —2026-11-25
+## Current08 correction01 —2026-11-26UTC
+
+Project3.97/Arc07v3.22. Initial94/c068 not accepted; all8FS open,0/5→1/5 on execution. Current preserved packet project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt-iteration01.md repairs only signed existing-contract private MIDI/window/crop/invalid semantics plus graph replay/auto/runbook proof. Same Sol6.1/high CDC /root/cdc_frozen_scope and SAME resumed Luna6/high CC; root coordinates. Serial CDC issue→CC sole X/index/named correction records→committed clean handback→CDC stable review/close/retro/bubble-up thenSTOP09. X94 actualcodex/arc07-frozen-graphical-scope; protect mainbcb/S9b/I7f/audit. Main was temporarily edited then exactly restored; never relabel as untouched throughout. No parent/audit/source overlap, optional redesign/new family/inquiry, main action/endpoint/release/09 work.
+
+## Historical Slice08 initial authority —2026-11-25
 
 Project3.96/Arc07v3.21. Duncan explicitly authorizes ONLY08 frozen graphical Scope in Autonomous Two Contributors: CDC /root/cdc_frozen_scope gpt-6.1-sol/high, one fresh CC gpt-6-luna/high fork_none. Complete implementation, independent review/corrections/acceptance/close/retro/versioned bubble-up then STOP before09. EightFS rows open/0of5;06 accepted124/all8TC/3of5 unchanged. X reused pathname codex-arc15-interactive-runtime-foundations on NEW codex/arc07-frozen-graphical-scope from124; W planning. Serial CDC authoring→CC sole X/index/named08 execution records→clean committed handback→CDC stable review. Root coordinates only; no overlapping writer/unstable-source review. Current packet project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt.md. Prior06STOP superseded ONLY for08.09 stays outline-only; no automatic successor or arc/project closure. Protect mainbcb/S9b/I7f/original audit (forbidden input). No main mutation/merge/push/PR/release/endpoint/research merge/memory edit/external message/new inquiry. Local scoped commits and affected current validation/authorized exact host retries allowed.
 

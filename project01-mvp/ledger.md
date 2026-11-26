@@ -204,3 +204,7 @@ All8TCdone124c3d8/3of5, [signed verification](arc07-live-interface/slice06-termi
 ## Current Slice08-only continuation —2026-11-25
 
 Project3.96 opens Arc07/Slice08 frozen graphical Scope only, eightFS rows open/0of5, after accepted06124. All project criteria retain their prior status: P01–06 open/P07 accepted. No higher-scale closure/main integration/release or09authority is inferred.
+
+## Slice08 initial review/correction01 —2026-11-26UTC
+
+Project3.97 keeps all existing project dispositions; eightFS open after initial94/c068 review, finite correction01 issued. P01–06open/P07unchanged. No child/higher-scale acceptance or release inferred.

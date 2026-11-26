@@ -98,3 +98,7 @@ All8TCdone124c3d8/3of5, [signedreview](slice06-terminal-completion/cdc-verificat
 ## Slice08 opening —2026-11-25
 
 Duncan authorizes08 only through independent close/retro/bubble-up; eightFS rows open/0of5, current private frozen view packet. All3arc rows remain open; child delivery cannot close composition.09/03/04 and complete arc workflow still required; accepted06/older evidence preserved.
+
+## Slice08 correction01 issued —2026-11-26UTC
+
+Initial94/c068 is not accepted. EightFS rows open with signed independent findings and a finite preserved correction01; source-qualified positives remain. All3arc rows stay open; no graphical composition or09/03/04 acceptance.

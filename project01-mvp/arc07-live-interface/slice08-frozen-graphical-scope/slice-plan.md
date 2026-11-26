@@ -1,5 +1,13 @@
 # Slice08 — frozen graphical Scope
 
+Version1.1 —2026-11-25 local. Status: initial94 candidate CHANGES REQUIRED; eightFS rows remain open. Current assignment: `cc-prompt-iteration01.md`;0/5 executed before dispatch,1/5 on correction execution. Source94b32d6/new dedicated branch; only08 through independent close/retro/bubble-up thenSTOP09.
+
+## Current correction01 / serial handoff
+
+Independent review after clean94/c068 handback reproduced offscreen-key cap starvation, crop collision and invalid-note plotting; decoded event tail, graphical2000sample proof, auto label and literal public recipe also need the existing-contract correction. [Signed current review](cdc-verification.md) contains actual witnesses and supported7+1/current-frame/native pulse positives, all retained at94. [Iteration01](cc-prompt-iteration01.md) is the finite assignment; initial prompt/CC close/source-date assertions are preserved. CDC owns W/index through issue then the SAME resumed selected Luna/high CC solely owns X/index/named correction records; root/CDC HOLD overlaps until committed clean handback. No CDC product fix or acceptance. No new scope/engine/schema/worker/control family or investigation.
+
+## Historical initial opening
+
 Version 1.0 — 2026-11-25. Status: open; eight FS criteria open. Current assignment: `cc-prompt.md`, initial implementation; zero of five corrective passes executed. Endpoint: independently accepted local Slice08 candidate, close/retrospective/versioned bubble-up, then STOP before09.
 
 ## Authority and compact preflight
@@ -81,3 +89,7 @@ CDC authoring observation: the first planning generator invocation used unavaila
 ## CC execution proposal — 2026-11-26
 
 CC completed its scoped implementation and final proof, then handed off for independent CDC review. Proposed source commit: `94b32d6157267cdc7141525ba6e1624d0e7a30cb` on X branch `codex/arc07-frozen-graphical-scope`, based at accepted `124c3d8b062e0100310bb15b6aea1afc13911c87`. See the [CC closing report](closing-report.md) and [append-only execution/readback record](artifacts/cc-initial/execution-log.md) for all eight proposed rows, source/harness identities, exact final gates, actual final Scope PTY artifacts, failed attempts/retries and historical retention walk. All eight FS ledger statuses remain `open`; this entry is not independent verification or Slice08 acceptance. CDC owns subsequent reproduction, dispositions, corrections/retro/versioning and `STOP08` close.
+
+## Assignment history — correction01 issuance
+
+2026-11-25 local/Nov26UTC: initial cc-prompt.md returned94b32d6/c068, proposed-only. Independent review requires correction F01–F06; current cc-prompt-iteration01.md issued, predecessor initial prompt,0/5 executed→1/5 on execution. Applied source/readiness: complete current renderer/script/delta inspected; state/decode/cap/crop interactions and direct oracles resolved in iteration; all6 author-readiness checks satisfied with exact source/artifact witnesses and unchanged scope. Six-glyph/lane semantics preserved; source inputs and required current gates portable. No Operator decision is held.

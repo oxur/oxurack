@@ -1,0 +1,19 @@
+{
+  "source": "94b32d6157267cdc7141525ba6e1624d0e7a30cb",
+  "baseline_log": "slice06-terminal-completion/artifacts/cdc-review/final/current-tests-default.stdout",
+  "baseline_scope": "accepted124 retained d2 Rust population; Python-only124 delta in signed06 review",
+  "old_count": 111,
+  "current_count": 119,
+  "missing": [],
+  "added": [
+    "control::tests::graphical_scope_query_is_frozen_and_text_compatibility_is_explicit",
+    "scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit",
+    "scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers",
+    "scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty",
+    "scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin",
+    "scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal",
+    "scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema",
+    "scope_plot::tests::writer_failure_propagates"
+  ],
+  "list_exit": 0
+}

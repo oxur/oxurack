@@ -1,0 +1,171 @@
+{
+  "source": "94b32d6157267cdc7141525ba6e1624d0e7a30cb",
+  "axis": [
+    0,
+    461
+  ],
+  "method": "independent CSV/native-f32 decode and contract bin/quantization equation; compare exact plot rows/cell coverage, not renderer helper",
+  "lanes": [
+    {
+      "selector": "lfo_main.bipolar_out",
+      "kind": "bipolar",
+      "records": 461,
+      "native_extrema": [
+        0.0,
+        1.0
+      ],
+      "exact_plot_rows_match": true,
+      "exact_coverage_match": true,
+      "missing_columns": [
+        63
+      ]
+    },
+    {
+      "selector": "clock_main.pulse",
+      "kind": "gate",
+      "records": 461,
+      "native_extrema": [
+        0.0,
+        1.0
+      ],
+      "exact_plot_rows_match": true,
+      "exact_coverage_match": true,
+      "missing_columns": [
+        63
+      ],
+      "high_columns": [
+        0,
+        17,
+        34,
+        51
+      ],
+      "high_sample_indices_prefix": [
+        0,
+        125,
+        250,
+        375
+      ],
+      "high_sample_count": 4,
+      "high_sample_indices_omitted": 0
+    },
+    {
+      "selector": "tm_main.note",
+      "kind": "raw",
+      "records": 461,
+      "native_extrema": [
+        0.0,
+        69.0
+      ],
+      "exact_plot_rows_match": true,
+      "exact_coverage_match": true,
+      "missing_columns": [
+        63
+      ]
+    },
+    {
+      "selector": "tm_main.note_valid",
+      "kind": "gate",
+      "records": 461,
+      "native_extrema": [
+        0.0,
+        1.0
+      ],
+      "exact_plot_rows_match": true,
+      "exact_coverage_match": true,
+      "missing_columns": [
+        63
+      ],
+      "high_columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "high_sample_indices_prefix": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "high_sample_count": 460,
+      "high_sample_indices_omitted": 440
+    }
+  ],
+  "csv_midi_equals_strict_stdout": true
+}

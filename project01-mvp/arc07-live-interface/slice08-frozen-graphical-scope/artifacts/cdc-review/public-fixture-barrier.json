@@ -1,0 +1,24 @@
+{
+  "source": "94b32d6157267cdc7141525ba6e1624d0e7a30cb",
+  "purpose": "same issued FS08 public fixture barrier; hook disabled, only documented pre-play LFO1Hz config",
+  "base_fixture_sha256": "903aa2de6fa370fad2a91613fff7ada07c89908d8692ccc20a199cfcbb0bc744",
+  "one_change": "frequency_hz0.5 to1.0, preserving seed42 and q0.25",
+  "command": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/turing-machine-midi",
+    "--patch",
+    "/tmp/oxurack-scope-public-1hz.ron",
+    "--samples",
+    "2000"
+  ],
+  "exit": 0,
+  "first_rows": [
+    "376|90 43 41",
+    "501|80 43 00",
+    "501|90 3C 03",
+    "626|80 3C 00",
+    "626|90 30 07",
+    "751|80 30 00"
+  ],
+  "rows": 17,
+  "sha256": "b9f1854e4c158f98604f9df815a49a4c7e8ec5138681c3c7f44e37ee2b6a1964"
+}

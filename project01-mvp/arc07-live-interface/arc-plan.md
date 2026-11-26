@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active — v3.21, 2026-11-25. Slice06 accepted124/all8TC/3of5. ONLY Slice08 is now authorized/detailed/issued, eightFS rows open/0of5; close independently with retrospective/bubble-up then STOP before09. All3arc rows remain open;09/03/04 retain their outlines. Current source X actual branch codex/arc07-frozen-graphical-scope from124; mainbcb unchanged.
+Status: active —v3.22,2026-11-25 local/Nov26UTC. Initial08 candidate94/c068 not accepted; eightFS open, correction01 issued0/5→1/5 on execution. Same selected serial CDC/CC; complete08 independent close/retro thenSTOP09. All3arc rows remain open;06/all prior acceptance unchanged.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -511,3 +511,7 @@ Independent currentd2 parallel/strict/doc/build evidence passes; fullcompletionP
 ## Version3.21 — ONLY08 frozen graphical Scope execution,2026-11-25
 
 Actual Duncan explicitly continues08 in Autonomous Two-Contributor mode with CDC gpt-6.1-sol/high and CC gpt-6-luna/high. Prior06STOP and outline-only restriction are superseded ONLY for08;09 remains outline-only/no directory or packet. Current [08 plan](slice08-frozen-graphical-scope/slice-plan.md) details one frozen64column/<=1024sample shared axis, <=4scalar/6note lanes with honest omissions, native extrema/pulse preservation, independently paired Generated/softwareSent note commands, bounded ASCII output and `scope text`/CSV compatibility. Retention/reset/lifetime ambiguity is visible; no public schema/engine/drain/ownership rewrite or09automatic refresh. EightFS criteria open; source X dedicatedcodex/arc07-frozen-graphical-scope fromaccepted124, no mainmerge prerequisite. Serial CDC issue→freshCC sole source/namedrecord writes→committed clean handback→independent CDC review/close/retro/versioned bubble-up, thenSTOP08. All3Arc07/P01–06open/P07unchanged; original03/04/controller/transport/Arc13/Arc08obligations unchanged. Existing accepted06/Arc15/source-date proofs and every failed attempt remain preserved.
+
+## Version3.22 —08 independent review/correction01,2026-11-26UTC
+
+Source94 proposed-only; [signed08review](slice08-frozen-graphical-scope/cdc-verification.md) confirms offscreen-key cap starvation, compressed crop-state loss, invalid-note plotting and decoded-tail/graph replay/auto/public-recipe gaps in the existing specification. Preserved iteration01 repairs only these private renderer/test/docs obligations; no new display/control family, schema/engine/MIDI owner or investigation. Initial94 positives/raw receipts and all prior source-date evidence retained. EightFS/all3arc rows open; same serial selected roles,0/5→1/5 on execution, close08/retro/bubble-up thenSTOP09.

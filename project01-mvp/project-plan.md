@@ -10,7 +10,11 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current Slice08 Autonomous authorization —2026-11-25
+## Current Slice08 correction01 —2026-11-25 local / Nov26UTC
+
+Version3.97. Initial94b32d6/c068 candidate is proposed-only, not accepted. Independent CDC review reproduced current-note cap starvation, compressed crop-state loss and invalid-wire note plotting; decoded tail/auto label/actual graph replay/public recipe proof need finite existing-contract completion. Current [iteration01](arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt-iteration01.md), all8FS rows open,0/5 before dispatch→1/5 on execution. Supported94 actual native grids/pulses/CSV/strict stdout and111⊂119names remain source-qualified. Same selected Sol6.1/high CDC /root/cdc_frozen_scope plus SAME resumed Luna6/high CC; root coordinates. Serial issue→CC sole X/index/named correction records→clean handback→independent review/close/retro/bubble-up thenSTOP09. X actualcodex/arc07-frozen-graphical-scope94; mainbcb restored/clean after documented temporary README incident. No optional display redesign/new family/inquiry or main/endpoint/release action. Prior03/04/09 and all3Arc07/P01–06 remain open/P07 unchanged.
+
+## Historical Slice08 initial authorization —2026-11-25
 
 Version3.96. Actual Duncan: “awesome! Let's move on to Slice08 — the frozen graphical Scope — in the same Autonomous Mode, with CDC as 6.1 Sol High and CC as 6 Luna High :-D”. Execute ONLY [Slice08](arc07-live-interface/slice08-frozen-graphical-scope/slice-plan.md) through implementation, independent CDC review/corrections/acceptance/close/retrospective/versioned bubble-up, then STOP before09. Prior06STOP is superseded only here. CDC `/root/cdc_frozen_scope` selected gpt-6.1-sol/high; one fresh gpt-6-luna/high CC fork_none implements; root coordinates. No new model/budget question. Existing layout confirmed.
 
@@ -1535,3 +1539,7 @@ All8TC independently done124c3d8/3of5 after finite production completion repairs
 ## Version3.96 — Slice08 opening,2026-11-25
 
 Duncan explicitly continues only frozen graphical Scope after accepted06. Open eightFS rows and source-grounded private rendering/textcompat packet, reuse dedicated source branch from124, preserve all current composition/release ownership and dated06cutoff history. Stop after08 independent close/retro;09 is not opened.
+
+## Version3.97 — Slice08 correction01,2026-11-26UTC
+
+Initial08 independent review surfaces existing-contract MIDI/window/crop/invalid semantics and graph/runbook evidence gaps despite current focused positives. Issue one finite preserved correction under same selected roles, without changing scope/limits or losing initial receipts. Finish08 independent close/retro thenSTOP09.

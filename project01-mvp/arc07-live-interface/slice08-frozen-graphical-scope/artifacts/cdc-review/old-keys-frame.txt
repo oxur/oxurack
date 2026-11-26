@@ -1,0 +1,39 @@
+Scope probe
+completed_samples=0
+capacity=128 retained=15
+overwritten_records=0
+axis=977..2000 window<=1024
+regressions=0 excluded_records=0
+note G ch1 C-1
+r=0
+                                                                
+note G ch1 C#-1
+r=0
+                                                                
+note G ch1 D-1
+r=0
+                                                                
+note G ch1 D#-1
+r=0
+                                                                
+note G ch1 E-1
+r=0
+                                                                
+note G ch1 F-1
+r=0
+                                                                
+omitted note lanes=1
+event G@9 80 04 00
+event G@10 90 05 5A
+event G@11 80 05 00
+event G@1800 90 3C 5A
+event G@1900 80 3C 00
+event G@2000 B0 01 00
+omitted recent events=9
+MIDI non-note=1 invalid=0
+unsupported records=0
+Gate 0..1; others native; * extrema; G=Generated S=Sent
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+G=Generated S=Sent; software accepted, not hardware/sound; < crop keeps onset
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
