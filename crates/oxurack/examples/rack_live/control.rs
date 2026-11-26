@@ -449,6 +449,7 @@ where
                                         status: result.status,
                                         disposition: ExecutionDisposition::Completed,
                                         text: reply.into_text(),
+                                        scope_fence: view.pending_scope_fence.take(),
                                     },
                                     exit,
                                 )
@@ -462,6 +463,7 @@ where
                                         status: ReplyStatus::Error,
                                         disposition: ExecutionDisposition::Completed,
                                         text: format!("rack-live: {message}; session stopped"),
+                                        scope_fence: None,
                                     },
                                     true,
                                 )
@@ -478,6 +480,7 @@ where
                                         status: ReplyStatus::Error,
                                         disposition: ExecutionDisposition::Completed,
                                         text,
+                                        scope_fence: None,
                                     },
                                     true,
                                 )
@@ -547,6 +550,7 @@ where
                         status: ReplyStatus::Rejected,
                         disposition: ExecutionDisposition::NotStarted,
                         text: format!("rack-live: {reason}"),
+                        scope_fence: None,
                     };
                     if let Err(error) = credits.retain(outcome.clone()) {
                         failure.push("retain rejected input", boxed(error.to_string()));
@@ -658,6 +662,63 @@ where
                 Ok(None) => {}
                 Err(error) => {
                     failure.push("watch page", boxed(error.to_string()));
+                    stopping = true;
+                }
+            }
+        }
+        if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() {
+            let now = Instant::now();
+            match scope_capture_ordinal(rack) {
+                Ok(capture_ordinal) if view.scope_live.refresh_needed(now, capture_ordinal) => {
+                    let mut bytes = Vec::new();
+                    let rendered = if let Some(capture) = rack.scope() {
+                        super::scope_plot::write_live_view(
+                            &mut bytes,
+                            &view.display_path(),
+                            rack.sample_time(),
+                            capture,
+                            view.scope_live.first_record(),
+                        )
+                    } else {
+                        bytes.extend_from_slice(b"empty capture; no sample axis\n");
+                        Ok(())
+                    };
+                    match rendered.and_then(|()| {
+                        String::from_utf8(bytes).map_err(|error| {
+                            io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+                        })
+                    }) {
+                        Ok(body) => match view.scope_live.refresh_due(
+                            now,
+                            true,
+                            true,
+                            rack.sample_time().completed_samples(),
+                            capture_ordinal,
+                            body,
+                        ) {
+                            Ok(Some(update)) => {
+                                if let Err(error) =
+                                    supervisor.send_data(&DataMessage::ScopeUpdate { update })
+                                {
+                                    failure.push("publish live Scope", boxed(error.to_string()));
+                                    stopping = true;
+                                }
+                            }
+                            Ok(None) => {}
+                            Err(error) => {
+                                failure.push("live Scope state", boxed(format!("{error:?}")));
+                                stopping = true;
+                            }
+                        },
+                        Err(error) => {
+                            failure.push("render live Scope", boxed(error.to_string()));
+                            stopping = true;
+                        }
+                    }
+                }
+                Ok(_) => {}
+                Err(error) => {
+                    failure.push("live Scope capture ordinal", error);
                     stopping = true;
                 }
             }
@@ -875,6 +936,7 @@ fn account_cancelled_request(
         status: ReplyStatus::CancelledBeforeExecution,
         disposition: ExecutionDisposition::NotStarted,
         text: "rack-live: command cancelled before execution".to_owned(),
+        scope_fence: None,
     };
     if let Err(error) = credits.admit_expected(id) {
         failure.push(
@@ -1444,6 +1506,9 @@ pub(super) struct SessionView {
     selectors: Vec<oxurack::ScopeSelector>,
     capacity: usize,
     last_save: Option<PathBuf>,
+    scope_live: super::scope_live::ScopeController,
+    pending_scope_fence: Option<super::scope_live::ScopeUpdate>,
+    scope_boundary_deferred: bool,
 }
 
 impl SessionView {
@@ -1743,7 +1808,7 @@ where
         "help" if rest.is_empty() => {
             writeln!(
                 diagnostics,
-                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope [text] | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
+                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope [text] | scope live|freeze|resume|off|status | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
                  notes: note add (\"motif\", Some(\"Duncan\")); note edit 1 (\"new text\", None); note delete 1 Some(\"Marjorie\"); note history 1. IDs persist in patch schema 1.1; authors are explicit and may be None; empty text is valid; deletions retain tombstones. Full-list label replacement gets fresh IDs. Older readers may ignore journal history; saving with them can lose it.\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state\n\
@@ -1761,6 +1826,10 @@ where
             }
             let was_running = rack.is_running();
             rack.start();
+            if !was_running && view.scope_boundary_deferred {
+                advance_scope_boundary(rack, view)?;
+                view.scope_boundary_deferred = false;
+            }
             writeln!(
                 diagnostics,
                 "rack-live: playing from sample {}",
@@ -1776,6 +1845,7 @@ where
         }
         "pause" if rest.is_empty() => {
             if rack.is_running() {
+                view.scope_boundary_deferred = true;
                 rack.stop();
                 rack.execute_command(&CoreCommand::Panic)
                     .map_err(|error| boxed(format!("pause reset failed: {error}")))?;
@@ -1797,6 +1867,7 @@ where
             rack.execute_command(&CoreCommand::Panic)
                 .map_err(|error| boxed(format!("reset failed: {error}")))?;
             deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
+            advance_scope_boundary(rack, view)?;
             writeln!(
                 diagnostics,
                 "rack-live: reset at sample {}",
@@ -1879,6 +1950,89 @@ where
                 writeln!(diagnostics, "rack-live: status failed: {error}")?
             }
         },
+        "scope" if matches!(rest, "live" | "freeze" | "resume" | "off" | "status") => {
+            let scope_command = match rest {
+                "live" => super::scope_live::ScopeCommand::Live,
+                "freeze" => super::scope_live::ScopeCommand::Freeze,
+                "resume" => super::scope_live::ScopeCommand::Resume,
+                "off" => super::scope_live::ScopeCommand::Off,
+                "status" => super::scope_live::ScopeCommand::Status,
+                _ => unreachable!(),
+            };
+            if scope_command == super::scope_live::ScopeCommand::Status {
+                let mode = match view.scope_live.mode() {
+                    super::scope_live::ScopeMode::Off => "off",
+                    super::scope_live::ScopeMode::Live => "live",
+                    super::scope_live::ScopeMode::Frozen => "frozen",
+                };
+                let image = view.scope_live.image();
+                writeln!(
+                    diagnostics,
+                    "scope mode={mode} revision={} epoch={} image={} captured_sample={} current_sample={}",
+                    view.scope_live.revision(),
+                    view.scope_live.current_epoch(),
+                    image.map_or(0, |image| image.id),
+                    image.map_or(0, |image| image.captured_sample),
+                    rack.sample_time().completed_samples(),
+                )?;
+            } else {
+                let capture_ordinal = scope_capture_ordinal(rack)?;
+                let body = if scope_command == super::scope_live::ScopeCommand::Freeze
+                    && view.scope_live.mode() != super::scope_live::ScopeMode::Frozen
+                {
+                    let mut bytes = Vec::new();
+                    if let Some(capture) = rack.scope() {
+                        super::scope_plot::write_live_view(
+                            &mut bytes,
+                            &view.display_path(),
+                            rack.sample_time(),
+                            capture,
+                            view.scope_live.first_record(),
+                        )?;
+                    } else {
+                        bytes.extend_from_slice(b"empty capture; no sample axis\n");
+                    }
+                    Some(String::from_utf8(bytes).map_err(|error| boxed(error.to_string()))?)
+                } else {
+                    None
+                };
+                match view.scope_live.command(
+                    scope_command,
+                    Instant::now(),
+                    rack.sample_time().completed_samples(),
+                    capture_ordinal,
+                    body,
+                ) {
+                    Ok(Some(update)) => {
+                        let mode = match update.mode {
+                            super::scope_live::ScopeMode::Off => "off",
+                            super::scope_live::ScopeMode::Live => "live",
+                            super::scope_live::ScopeMode::Frozen => "frozen",
+                        };
+                        view.pending_scope_fence = Some(update);
+                        writeln!(diagnostics, "rack-live: Scope {mode}")?;
+                    }
+                    Ok(None) => {
+                        let mode = match view.scope_live.mode() {
+                            super::scope_live::ScopeMode::Off => "off",
+                            super::scope_live::ScopeMode::Live => "live",
+                            super::scope_live::ScopeMode::Frozen => "frozen",
+                        };
+                        writeln!(diagnostics, "rack-live: Scope {mode} (unchanged)")?;
+                    }
+                    Err(super::scope_live::ScopeCommandError::RequiresLiveOrFrozen) => {
+                        status = ReplyStatus::Rejected;
+                        writeln!(
+                            diagnostics,
+                            "rack-live: freeze/resume requires Scope live or frozen"
+                        )?;
+                    }
+                    Err(error) => {
+                        return Err(boxed(format!("Scope transition failed: {error:?}")));
+                    }
+                }
+            }
+        }
         "scope" if rest == "text" => match rack.scope() {
             Some(capture) => {
                 let current_path = view.display_path();
@@ -1906,7 +2060,10 @@ where
         },
         "scope" => {
             status = ReplyStatus::Rejected;
-            writeln!(diagnostics, "rack-live: usage: scope [text]")?;
+            writeln!(
+                diagnostics,
+                "rack-live: usage: scope [text|live|freeze|resume|off|status]"
+            )?;
         }
         "scope-select" => {
             let capacity = view.capacity.max(1);
@@ -1919,6 +2076,7 @@ where
                     Ok(_) => {
                         view.selectors = selectors;
                         view.capacity = capacity;
+                        advance_scope_boundary(rack, view)?;
                         writeln!(diagnostics, "rack-live: Scope selectors updated")?
                     }
                     Err(error) => {
@@ -2038,6 +2196,7 @@ where
                     view.display_name = None;
                     rack.disable_scope();
                     deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
+                    advance_scope_boundary(rack, view)?;
                     writeln!(diagnostics, "rack-live: unloaded")?
                 }
                 Err(error) => {
@@ -2066,6 +2225,8 @@ where
                                 .cloned()
                                 .collect();
                             reconfigure_scope(rack, view, diagnostics)?;
+                        } else {
+                            advance_scope_boundary(rack, view)?;
                         }
                         writeln!(diagnostics, "rack-live: removed {module}")?;
                     }
@@ -2824,7 +2985,7 @@ fn reconfigure_scope<E: Write>(
 ) -> io::Result<()> {
     let capacity = view.capacity.max(1);
     match rack.configure_scope(&view.selectors, capacity) {
-        Ok(_) => Ok(()),
+        Ok(_) => {}
         Err(error) => {
             if invalid_selector(&error) {
                 writeln!(
@@ -2846,9 +3007,10 @@ fn reconfigure_scope<E: Write>(
                     "rack-live: load succeeded; capture unavailable: {error}"
                 )?;
             }
-            Ok(())
         }
     }
+    advance_scope_boundary(rack, view)
+        .map_err(|error| io::Error::other(format!("Scope boundary update failed: {error:?}")))
 }
 
 fn invalid_selector(error: &oxurack::ScopeError) -> bool {
@@ -2859,6 +3021,33 @@ fn invalid_selector(error: &oxurack::ScopeError) -> bool {
             | oxurack::ScopeError::DuplicateSelector { .. }
             | oxurack::ScopeError::UnsupportedKind { .. }
     )
+}
+
+fn advance_scope_boundary(rack: &Oxurack, view: &mut SessionView) -> Result<(), Box<dyn Error>> {
+    let epoch = view
+        .scope_live
+        .current_epoch()
+        .checked_add(1)
+        .ok_or_else(|| boxed("Scope context epoch exhausted"))?;
+    let first_record = scope_capture_ordinal(rack)?;
+    let update = view
+        .scope_live
+        .set_boundary(epoch, first_record)
+        .map_err(|error| boxed(format!("Scope revision failed: {error:?}")))?;
+    view.pending_scope_fence = Some(update);
+    Ok(())
+}
+
+fn scope_capture_ordinal(rack: &Oxurack) -> Result<u64, Box<dyn Error>> {
+    let Some(capture) = rack.scope() else {
+        return Ok(0);
+    };
+    let retained = u64::try_from(capture.records().count())
+        .map_err(|_| boxed("Scope retained-record count exceeds u64"))?;
+    capture
+        .overwritten()
+        .checked_add(retained)
+        .ok_or_else(|| boxed("Scope private capture ordinal exhausted"))
 }
 
 fn save_scope(rack: &Oxurack, path: &Path) -> io::Result<()> {
@@ -3171,6 +3360,7 @@ mod tests {
                 status: ReplyStatus::Ok,
                 disposition: ExecutionDisposition::Completed,
                 text: format!("request {id} completed"),
+                scope_fence: None,
             };
             credits.retain(outcome.clone()).unwrap();
             supervisor.send_data(&outcome).unwrap();
@@ -3796,6 +3986,7 @@ mod tests {
                 status: result.status,
                 disposition: ExecutionDisposition::Completed,
                 text: reply.into_text(),
+                scope_fence: None,
             };
             credits.retain(outcome.clone()).unwrap();
             credits.mark_published(id).unwrap();
@@ -3806,7 +3997,7 @@ mod tests {
         assert_eq!(retained.len(), RETAINED_OUTCOMES);
         for (index, outcome) in retained.iter().enumerate() {
             assert!(
-                matches!(outcome, DataMessage::Protected { id, status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if id.0 == index as u64 + 1 && text.contains("clock_main.bpm=120"))
+                matches!(outcome, DataMessage::Protected { id, status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text, .. } if id.0 == index as u64 + 1 && text.contains("clock_main.bpm=120"))
             );
         }
         let unchanged = rack.parameter("tm_main", "inversion_probability").unwrap();
@@ -3849,9 +4040,10 @@ mod tests {
             status: changed.status,
             disposition: ExecutionDisposition::Completed,
             text: reply.into_text(),
+            scope_fence: None,
         };
         assert!(
-            matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text } if text.contains("0.9"))
+            matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text, .. } if text.contains("0.9"))
         );
         credits.retain(outcome).unwrap();
         credits.mark_published(FrontendRequestId(33)).unwrap();
@@ -6135,7 +6327,11 @@ mod tests {
         let _ = std::fs::remove_file(csv_path);
         let (result, rejected) = bounded_command(&mut rack, &fixture, "scope scroll", &mut view);
         assert!(matches!(result.unwrap().status, ReplyStatus::Rejected));
-        assert!(rejected.into_text().contains("usage: scope [text]"));
+        assert!(
+            rejected
+                .into_text()
+                .contains("usage: scope [text|live|freeze|resume|off|status]")
+        );
         let (result, text) = bounded_command(&mut rack, &fixture, "scope text", &mut view);
         assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
         assert!(
@@ -6202,6 +6398,25 @@ mod tests {
         assert!(watch_output.contains("LabelChanged"));
         assert!(watch_output.contains("CableDisconnected"));
         assert!(watch_output.contains("\\nsecond line"));
+        for line in ["scope live", "scope freeze"] {
+            handle_input_with_watch(
+                &mut subject,
+                &fixture,
+                Input::Line(line.to_owned()),
+                &mut session,
+                &mut trace,
+                &mut diagnostics,
+                &mut view_state,
+            )
+            .unwrap();
+        }
+        let frozen_at_200 = view_state.scope_live.image().unwrap().clone();
+        assert_eq!(frozen_at_200.captured_sample, 200);
+        assert_eq!(
+            view_state.scope_live.mode(),
+            super::super::scope_live::ScopeMode::Frozen
+        );
+        let capture_at_200 = subject.scope().unwrap().records().count();
         control
             .set_parameter("clock_main", "bpm", ParameterValue::Float(90.0))
             .unwrap();
@@ -6350,6 +6565,9 @@ mod tests {
         }
         assert_eq!(subject.sample_time().completed_samples(), 1200);
         assert_eq!(control.sample_time().completed_samples(), 1200);
+        assert!(subject.scope().unwrap().records().count() > capture_at_200);
+        assert_eq!(view_state.scope_live.image(), Some(&frozen_at_200));
+        assert_eq!(view_state.scope_live.image().unwrap().captured_sample, 200);
         assert_eq!(subject_trace, control_trace);
         assert_eq!(
             subject
@@ -6366,6 +6584,77 @@ mod tests {
                 .collect::<Vec<_>>()
         );
         assert!(!subject_trace.is_empty());
+
+        handle_input_with_watch(
+            &mut subject,
+            &fixture,
+            Input::Line("scope resume".to_owned()),
+            &mut session,
+            &mut trace,
+            &mut diagnostics,
+            &mut view_state,
+        )
+        .unwrap();
+        assert_eq!(
+            view_state.scope_live.mode(),
+            super::super::scope_live::ScopeMode::Live
+        );
+        assert!(view_state.scope_live.image().is_none());
+        let mut live_poll_now = Instant::now();
+        let mut live_poll_updates = 0usize;
+        for expected_sample in 1201..=2000 {
+            subject_trace.extend(direct_sample_with_scope(&mut subject));
+            control_trace.extend(direct_sample_with_scope(&mut control));
+            live_poll_now += super::super::scope_live::MIN_REFRESH;
+            let capture_ordinal = scope_capture_ordinal(&subject).unwrap();
+            if view_state
+                .scope_live
+                .refresh_needed(live_poll_now, capture_ordinal)
+            {
+                let mut frame = Vec::new();
+                super::super::scope_plot::write_live_view(
+                    &mut frame,
+                    &view_state.display_path(),
+                    subject.sample_time(),
+                    subject.scope().unwrap(),
+                    view_state.scope_live.first_record(),
+                )
+                .unwrap();
+                let update = view_state
+                    .scope_live
+                    .refresh_due(
+                        live_poll_now,
+                        true,
+                        true,
+                        subject.sample_time().completed_samples(),
+                        capture_ordinal,
+                        String::from_utf8(frame).unwrap(),
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(update.image.unwrap().captured_sample, expected_sample);
+                live_poll_updates += 1;
+            }
+        }
+        assert_eq!(live_poll_updates, 800);
+        assert_eq!(subject.sample_time().completed_samples(), 2000);
+        assert_eq!(control.sample_time().completed_samples(), 2000);
+        assert_eq!(subject_trace, control_trace);
+        assert_eq!(
+            subject
+                .scope()
+                .unwrap()
+                .records()
+                .copied()
+                .collect::<Vec<_>>(),
+            control
+                .scope()
+                .unwrap()
+                .records()
+                .copied()
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(view_state.scope_live.image().unwrap().captured_sample, 2000);
 
         let saved_patch = load_patch_from_file(&save).unwrap();
         assert_eq!(saved_patch.modules.len(), 4);

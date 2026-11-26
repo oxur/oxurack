@@ -132,6 +132,8 @@ mod oracle;
 mod playback;
 #[path = "rack_live/protocol.rs"]
 mod protocol;
+#[path = "rack_live/scope_live.rs"]
+mod scope_live;
 #[path = "rack_live/scope_plot.rs"]
 mod scope_plot;
 #[cfg(unix)]

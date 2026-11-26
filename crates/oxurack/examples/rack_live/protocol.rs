@@ -3,6 +3,8 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use super::scope_live::ScopeUpdate;
+
 pub(super) const PROTOCOL_VERSION: u16 = 3;
 pub(super) const MAX_DATA_FRAME: usize = 131_072;
 pub(super) const MAX_CONTROL_FRAME: usize = 4_096;
@@ -104,6 +106,10 @@ pub(super) enum DataMessage {
         status: ReplyStatus,
         disposition: ExecutionDisposition,
         text: String,
+        scope_fence: Option<ScopeUpdate>,
+    },
+    ScopeUpdate {
+        update: ScopeUpdate,
     },
     WatchPage {
         from: u64,
@@ -315,6 +321,7 @@ impl OutcomeCredits {
                     status: ReplyStatus::Error,
                     disposition: ExecutionDisposition::NotStarted,
                     text: String::new(),
+                    scope_fence: None,
                 },
             },
         );
@@ -333,11 +340,24 @@ impl OutcomeCredits {
     }
 
     pub(super) fn retain(&mut self, outcome: DataMessage) -> Result<(), FrameError> {
-        let DataMessage::Protected { id, ref text, .. } = outcome else {
+        let DataMessage::Protected {
+            id,
+            ref text,
+            ref scope_fence,
+            ..
+        } = outcome
+        else {
             return Err(FrameError("only protected outcomes use credits"));
         };
         if text.len() > MAX_REPLY_TEXT {
             return Err(FrameError("protected reply text exceeds limit"));
+        }
+        if scope_fence.is_some()
+            && serde_json::to_vec(&outcome).is_ok_and(|bytes| bytes.len() > MAX_REPLY_TEXT)
+        {
+            return Err(FrameError(
+                "protected reply and Scope fence exceed serialized limit",
+            ));
         }
         let slot = self
             .slots
@@ -487,6 +507,7 @@ mod tests {
                     status: ReplyStatus::Ok,
                     disposition: ExecutionDisposition::Completed,
                     text: format!("reply {}", id.0),
+                    scope_fence: None,
                 })
                 .unwrap();
         }
@@ -518,6 +539,7 @@ mod tests {
             status: ReplyStatus::Error,
             disposition: ExecutionDisposition::Completed,
             text: "x".repeat(MAX_REPLY_TEXT + 1),
+            scope_fence: None,
         };
         assert!(credits.retain(oversized).is_err());
         assert_eq!(

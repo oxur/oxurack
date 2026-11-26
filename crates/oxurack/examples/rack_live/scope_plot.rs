@@ -43,13 +43,22 @@ fn sample(record: &ScopeRecord) -> Option<u64> {
     }
 }
 
+#[cfg(test)]
 fn axis(capture: &ScopeCapture) -> Option<Axis> {
-    let mut first = 0;
+    axis_from(capture, 0)
+}
+
+fn axis_from(capture: &ScopeCapture, first_record: u64) -> Option<Axis> {
+    // Capture records are retained from `overwritten`; the private boundary is
+    // an absolute ordinal, so translate it into this bounded deque's index.
+    let first_record =
+        usize::try_from(first_record.saturating_sub(capture.overwritten())).unwrap_or(usize::MAX);
+    let mut first = first_record;
     let mut last = None;
     let mut minimum = u64::MAX;
     let mut maximum = 0;
     let mut regressions = 0;
-    for (count, record) in capture.records().enumerate() {
+    for (count, record) in capture.records().enumerate().skip(first_record) {
         if let Some(value) = sample(record) {
             if last.is_some_and(|previous| value < previous) {
                 first = count;
@@ -538,6 +547,26 @@ pub(super) fn write_view(
     time: SampleTime,
     capture: &ScopeCapture,
 ) -> io::Result<()> {
+    write_view_impl(writer, patch, time, capture, None)
+}
+
+pub(super) fn write_live_view(
+    writer: &mut impl Write,
+    patch: &Path,
+    time: SampleTime,
+    capture: &ScopeCapture,
+    first_record: u64,
+) -> io::Result<()> {
+    write_view_impl(writer, patch, time, capture, Some(first_record))
+}
+
+fn write_view_impl(
+    writer: &mut impl Write,
+    patch: &Path,
+    time: SampleTime,
+    capture: &ScopeCapture,
+    context: Option<u64>,
+) -> io::Result<()> {
     let mut frame = Vec::new();
     writeln!(
         frame,
@@ -552,13 +581,14 @@ pub(super) fn write_view(
         capture.records().count()
     )?;
     writeln!(frame, "overwritten_records={}", capture.overwritten())?;
-    let Some(axis) = axis(capture) else {
+    let first_record = context.unwrap_or(0);
+    let Some(axis) = axis_from(capture, first_record) else {
         writeln!(frame, "empty capture; no sample axis")?;
         writeln!(
             frame,
             "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
         )?;
-        return bounded_write(writer, frame);
+        return bounded_write(writer, frame, 80);
     };
     writeln!(frame, "axis={}..{} window<=1024", axis.start, axis.end)?;
     writeln!(
@@ -674,14 +704,14 @@ pub(super) fn write_view(
         frame,
         "overwritten counts records; clear/reselect drops prior history"
     )?;
-    bounded_write(writer, frame)
+    bounded_write(writer, frame, 80)
 }
 
-fn bounded_write(writer: &mut impl Write, frame: Vec<u8>) -> io::Result<()> {
+fn bounded_write(writer: &mut impl Write, frame: Vec<u8>, max_lines: usize) -> io::Result<()> {
     let text = std::str::from_utf8(&frame)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Scope frame is not UTF-8"))?;
     let lines = text.lines().count();
-    if lines > 80
+    if lines > max_lines
         || frame.len() > 12_000
         || text.lines().any(|line| line.len() > 80 || !line.is_ascii())
     {
@@ -747,6 +777,117 @@ mod tests {
             frame.lines().any(|line| line == expected),
             "missing exact event line {expected:?} in:\n{frame}"
         );
+    }
+
+    #[test]
+    fn private_context_cutoff_drops_pre_boundary_midi_after_ring_overwrite() {
+        let mut rack = empty_capture();
+        rack.configure_scope(&[], 2).unwrap();
+        midi(
+            &mut rack,
+            10,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        midi(
+            &mut rack,
+            20,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut rack,
+            30,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 62,
+                velocity: 90,
+            },
+        );
+        let capture = rack.scope().unwrap();
+        assert_eq!(capture.overwritten(), 1);
+        let mut frame = Vec::new();
+        write_live_view(
+            &mut frame,
+            Path::new("patch"),
+            rack.sample_time(),
+            capture,
+            2,
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("axis=30..30"), "{frame}");
+        assert!(
+            frame.contains("event G sample=30 ch1 NoteOn pitch=62(D4)"),
+            "{frame}"
+        );
+        assert!(!frame.contains("sample=10"), "{frame}");
+        assert!(!frame.contains("sample=20"), "{frame}");
+        assert!(
+            frame.contains("note G ch1 D4\nr=0 crop=0 open=1"),
+            "{frame}"
+        );
+    }
+
+    #[test]
+    fn private_context_cutoff_never_pairs_a_pre_boundary_on_with_post_boundary_off() {
+        let mut rack = empty_capture();
+        rack.configure_scope(&[], 4).unwrap();
+        midi(
+            &mut rack,
+            10,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        midi(
+            &mut rack,
+            30,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        let capture = rack.scope().unwrap();
+        let mut frame = Vec::new();
+        write_live_view(
+            &mut frame,
+            Path::new("patch"),
+            rack.sample_time(),
+            capture,
+            1,
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("axis=30..30"), "{frame}");
+        assert!(!frame.contains("sample=10"), "{frame}");
+        assert!(
+            frame.contains("event G sample=30 ch1 NoteOff pitch=60(C4)"),
+            "{frame}"
+        );
+        let lines: Vec<_> = frame.lines().collect();
+        let lane = lines
+            .iter()
+            .position(|line| *line == "note G ch1 C4")
+            .unwrap();
+        assert_eq!(lines[lane + 1], "r=0 crop=0 open=0");
+        assert_eq!(lines[lane + 2].chars().next(), Some('?'));
+        assert!(!lines[lane + 2].contains(']'));
+        assert!(!lines[lane + 2].contains('|'));
     }
 
     #[test]

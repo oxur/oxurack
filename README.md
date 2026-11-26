@@ -553,63 +553,65 @@ cargo run -p oxurack --example turing-machine-midi -- \
   --patch crates/oxurack/examples/patches/turing-machine-lfo.ron --samples 10000
 ```
 
-#### Frozen graphical Scope
+#### Live and frozen graphical Scope
 
-`scope` renders one frozen read of the current capture while the rack keeps its
-normal sample loop. This offline example uses the LFO, 1 ms clock pulse,
-native Turing Machine note, and its separate validity gate:
+`scope` with no arguments still renders one snapshot of the current capture.
+The explicit `scope live|freeze|resume|off|status|text` commands add a private
+Scope panel to `rack-live`; the default remains Off. `scope text`, CSV export,
+and finite `--scope-view` remain available. Freeze renders one bounded image at
+the command-time capture position. Repeating Freeze preserves that image and
+its identity, while capture continues and CSV exports the current retained
+capture. Resume takes a new live image; Off removes the panel. Status reports
+mode, revision, context, image, captured sample, and current sample without
+advancing the rack.
+
+This fixture uses the LFO, 1 ms clock pulse, native Turing Machine note, and a
+separate validity gate. A literal hook-free graphical session is exercised by
+the new PTY regression:
 
 ```bash
-cargo run --locked -p oxurack --example rack-live -- \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron
+cargo build --locked -p oxurack --example rack-live
+python3 crates/oxurack/examples/rack_live/scope_live_regression.py \
+  --artifact-dir /tmp/rack-live-scope-regression
 ```
 
-At the prompt, select the four ports, set the LFO to 1 Hz, enable the observation
-watch, and start playback. Repeat `status` until its reported sample is at least
-420, then request the playing frame. This sample barrier crosses the fixture's
-first NoteOn; it is not a wall-time guarantee. Pause emits the outgoing note
-cleanup. Request the frozen frame and save that same retained capture as CSV.
-Reset and
-reselecting the same ports then demonstrates that reconfiguration drops the old
-records while preserving the sample cursor:
+The public case removes `OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE` before starting
+the child, sets a 100×100 PTY, selects the four ports, sets the LFO to 1 Hz,
+turns on observation watch, and enters Live. It waits for the actual `status`
+reply to report at least 1200 completed samples, confirms the rolling live
+axis, and freezes at a fresh command-time sample. CSV row counts are captured
+before and after later samples arrive; the frozen pane must retain its exact
+image while CSV continues to reflect the current capture. It repeats Freeze,
+resumes to a new image, then pauses and checks that the frozen frame and CSV
+share the same sample cursor and row count. Reset must make that frame visibly
+stale; resume, successful same-port reselect, and load each verify their
+context-boundary behavior. Loading without playing produces only the CSV
+header. The case also checks byte-only MIDI stdout, process exit, and terminal
+mode restoration.
 
-```text
-scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
-set lfo_main frequency_hz 1
-watch on
-play
-status
-# Repeat status until sample >= 420
-scope
-pause
-scope
-scope-save /tmp/lfo-scope.csv
-scope text
-reset
-scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
-scope
-quit
-```
-
-The Scope PTY regression executes this public command sequence with the sample
-hook removed and keeps its populated paused frame and same-capture CSV together.
-Its separate hooked watch case holds the partial input `sta` across a watched
-parameter change, completes it as `tus`, and waits until the visible sample
-count reaches 420 before rendering. That hooked run uses the sample-300 test
-hook and q=0.5; its reset/reselect at sample 461 is a receipt, not execution of
-this unhooked recipe or a fixed sample index for every live session.
+The same script runs a separate hooked proof with
+`OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE=300` and the watched Turing Machine
+inversion change `q=0.5`. It holds `sta` at the prompt across the actual
+sample-300 `ParameterChanged` watch receipt and multiple newer live images,
+observes the sample barrier from those images without typing into the held
+partial line, then completes `tus` as a fresh `status` command. Reedline Tab
+completion of `scope fr` must accept and submit `scope freeze`. This hooked
+case is separate from the public hook-free recipe and does not replace it.
 
 The plot uses 64 columns and seven rows per scalar selector, at most four
 selectors and six note lanes. `*` shows each bin's observed finite minimum to
 maximum; `?` means expected samples are missing and `!` marks invalid or
 inconsistent observations. Gate stays on 0..1; Float, Bipolar, and Raw retain
 their native units. Note lanes mark `[` onset, `]` offset, `|` a same-column
-pair, `>` open note, `!` retrigger, `c` cleanup, `<` retained left crop, and
-`?` release without a retained onset. Generated and software-sent MIDI notes
-are shown in separate lanes; `Sent` means the software sender accepted the
-bytes, not that hardware produced sound. The printable ASCII frame is limited to 80 bytes per
-line, 80 lines, and 12,000 bytes. Its shared axis is the newest retained
-nondecreasing sample segment, up to 1024 samples. A mixed FIFO may begin
+pair, `>` open note, `!` retrigger, `c` cleanup, `<` retained left crop, and `?`
+release without a retained onset. Generated and software-sent MIDI notes are
+shown in separate lanes; `Sent` means the software sender accepted the bytes,
+not that hardware produced sound. The printable ASCII frame is limited to 80
+bytes per line, 80 plot-body lines, and 12,000 plot-body bytes; up to three
+state metadata lines keep the total at 83 lines and 12,800 bytes. Its shared
+axis is the newest retained nondecreasing sample segment, up to 1024 samples.
+Known context boundaries set one shared first-record cutoff for axes, bins, and
+notes; they do not alter the raw capture or CSV. A mixed FIFO may begin
 mid-sample or mid-note; overwrite counts are records, clear/reselect drops
 history, and same-index resets cannot be detected without capture provenance.
 Long labels use `~` when clipped. `scope text`, finite `--scope-view`, and CSV

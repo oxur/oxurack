@@ -21,7 +21,7 @@ const STARTUP_LIMIT: Duration = Duration::from_secs(3);
 const GRACEFUL_LIMIT: Duration = Duration::from_millis(1_000);
 const KILL_REAP_LIMIT: Duration = Duration::from_millis(500);
 #[cfg(test)]
-const DATA_ENVELOPE_LIMIT: usize = RETAINED_OUTCOMES + 4;
+const DATA_ENVELOPE_LIMIT: usize = RETAINED_OUTCOMES + 5;
 const DATA_INBOX_LIMIT: usize = RETAINED_OUTCOMES + 4;
 const CONTROL_OUTBOX_LIMIT: usize = 64;
 const READ_BYTES_PER_TURN: usize = 64 * 1024;
@@ -107,6 +107,7 @@ struct SocketPump<T> {
     protected_outgoing: VecDeque<PendingFrame>,
     pending_watch: Option<PendingFrame>,
     pending_snapshot: Option<PendingFrame>,
+    pending_scope: Option<PendingFrame>,
     pending_notice: Option<PendingFrame>,
     active_non_protected: Option<PendingFrame>,
     completed_tags: VecDeque<FrontendRequestId>,
@@ -143,6 +144,7 @@ enum OutgoingClass {
     Protected,
     Watch,
     Snapshot,
+    Scope,
     Notice,
 }
 
@@ -167,6 +169,7 @@ where
             protected_outgoing: VecDeque::new(),
             pending_watch: None,
             pending_snapshot: None,
+            pending_scope: None,
             pending_notice: None,
             active_non_protected: None,
             completed_tags: VecDeque::new(),
@@ -216,6 +219,7 @@ where
                 self.pending_watch = Some(pending);
             }
             OutgoingClass::Snapshot => self.pending_snapshot = Some(pending),
+            OutgoingClass::Scope => self.pending_scope = Some(pending),
             OutgoingClass::Notice => self.pending_notice = Some(pending),
         }
         Ok(())
@@ -294,6 +298,7 @@ where
                     .pending_watch
                     .take()
                     .or_else(|| self.pending_snapshot.take())
+                    .or_else(|| self.pending_scope.take())
                     .or_else(|| self.pending_notice.take());
             }
             if self.active_non_protected.is_none() {
@@ -351,6 +356,7 @@ where
         self.protected_outgoing.len()
             + usize::from(self.pending_watch.is_some())
             + usize::from(self.pending_snapshot.is_some())
+            + usize::from(self.pending_scope.is_some())
             + usize::from(self.pending_notice.is_some())
             + usize::from(self.active_non_protected.is_some())
     }
@@ -733,10 +739,28 @@ impl ChildSupervisor {
     }
 
     pub(super) fn send_data(&mut self, message: &DataMessage) -> Result<(), SupervisorFailure> {
+        match message {
+            DataMessage::Protected {
+                scope_fence: Some(_),
+                ..
+            }
+            | DataMessage::ScopeUpdate { .. }
+                if serde_json::to_vec(message)
+                    .is_ok_and(|bytes| bytes.len() > super::protocol::MAX_REPLY_TEXT) =>
+            {
+                return Err(SupervisorFailure {
+                    stage: "IPC encode",
+                    message: "Scope update exceeds the combined 16384-byte serialized limit"
+                        .to_owned(),
+                });
+            }
+            _ => {}
+        }
         let (tag, class) = match message {
             DataMessage::Protected { id, .. } => (Some(*id), OutgoingClass::Protected),
             DataMessage::WatchPage { .. } => (None, OutgoingClass::Watch),
             DataMessage::Snapshot { .. } => (None, OutgoingClass::Snapshot),
+            DataMessage::ScopeUpdate { .. } => (None, OutgoingClass::Scope),
             DataMessage::Notice { .. } => (None, OutgoingClass::Notice),
             DataMessage::Ready { .. }
             | DataMessage::Request { .. }
@@ -1283,6 +1307,7 @@ mod tests {
                     status: super::super::protocol::ReplyStatus::Ok,
                     disposition: super::super::protocol::ExecutionDisposition::Completed,
                     text: format!("outcome {raw_id}"),
+                    scope_fence: None,
                 },
                 Some(FrontendRequestId(raw_id)),
                 OutgoingClass::Protected,
@@ -1331,6 +1356,7 @@ mod tests {
                 status: super::super::protocol::ReplyStatus::Ok,
                 disposition: super::super::protocol::ExecutionDisposition::Completed,
                 text: "must not enter".to_owned(),
+                scope_fence: None,
             },
             Some(FrontendRequestId(33)),
             OutgoingClass::Protected,
@@ -1379,7 +1405,85 @@ mod tests {
     }
 
     #[test]
+    fn partial_scope_frame_finishes_immutable_then_latest_scope_wins() {
+        use super::super::scope_live::{ScopeImage, ScopeMode, ScopeUpdate};
+
+        let (stream, mut peer) = UnixStream::pair().unwrap();
+        peer.set_nonblocking(true).unwrap();
+        let mut pump =
+            SocketPump::new(stream, MAX_DATA_FRAME, DATA_INBOX_LIMIT, RETAINED_OUTCOMES).unwrap();
+        let scope = |revision, id| DataMessage::ScopeUpdate {
+            update: ScopeUpdate {
+                revision,
+                mode: ScopeMode::Live,
+                image: Some(ScopeImage {
+                    id,
+                    captured_sample: id * 10,
+                    captured_epoch: 0,
+                    first_record: 0,
+                    capture_ordinal: id * 10,
+                    body: format!("frame={id}\n"),
+                }),
+                current_epoch: 0,
+            },
+        };
+        pump.enqueue_class(&scope(1, 1), None, OutgoingClass::Scope)
+            .unwrap();
+        assert_eq!(
+            pump.pump_write(1).unwrap(),
+            1,
+            "frame A begins but remains active"
+        );
+        pump.enqueue_class(
+            &DataMessage::Protected {
+                id: FrontendRequestId(1),
+                status: super::super::protocol::ReplyStatus::Ok,
+                disposition: super::super::protocol::ExecutionDisposition::Completed,
+                text: "fenced command".to_owned(),
+                scope_fence: None,
+            },
+            Some(FrontendRequestId(1)),
+            OutgoingClass::Protected,
+        )
+        .unwrap();
+        pump.enqueue_class(&scope(2, 2), None, OutgoingClass::Scope)
+            .unwrap();
+        pump.enqueue_class(&scope(3, 3), None, OutgoingClass::Scope)
+            .unwrap();
+        assert_eq!(pump.outgoing_envelopes(), 3);
+        pump.pump_write(READ_BYTES_PER_TURN).unwrap();
+        let mut wire = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            match peer.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(count) => wire.extend_from_slice(&chunk[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("peer read failed: {error}"),
+            }
+        }
+        let messages: Vec<DataMessage> = FrameDecoder::new(MAX_DATA_FRAME).push(&wire).unwrap();
+        assert!(matches!(messages.as_slice(), [
+            DataMessage::ScopeUpdate { update: ScopeUpdate { revision: 1, image: Some(ScopeImage { id: 1, body, .. }), .. } },
+            DataMessage::Protected { id: FrontendRequestId(1), .. },
+            DataMessage::ScopeUpdate { update: ScopeUpdate { revision: 3, image: Some(ScopeImage { id: 3, body: latest, .. }), .. } },
+        ] if body == "frame=1\n" && latest == "frame=3\n"));
+        assert!(!messages.iter().any(|message| matches!(
+            message,
+            DataMessage::ScopeUpdate {
+                update: ScopeUpdate { revision: 2, .. }
+            }
+        )));
+        assert_eq!(
+            pump.take_completed_tags().collect::<Vec<_>>(),
+            vec![FrontendRequestId(1)]
+        );
+    }
+
+    #[test]
     fn partial_snapshot_is_immutable_and_shared_data_budget_stops_second_pump() {
+        use super::super::scope_live::{ScopeMode, ScopeUpdate};
+
         let (stream, mut peer) = UnixStream::pair().unwrap();
         peer.set_nonblocking(true).unwrap();
         let mut pump =
@@ -1409,6 +1513,7 @@ mod tests {
                     status: super::super::protocol::ReplyStatus::Ok,
                     disposition: super::super::protocol::ExecutionDisposition::Completed,
                     text: format!("outcome {raw_id}"),
+                    scope_fence: None,
                 },
                 Some(FrontendRequestId(raw_id)),
                 OutgoingClass::Protected,
@@ -1429,6 +1534,19 @@ mod tests {
         pump.enqueue_class(&snapshot(2), None, OutgoingClass::Snapshot)
             .unwrap();
         pump.enqueue_class(
+            &DataMessage::ScopeUpdate {
+                update: ScopeUpdate {
+                    revision: 1,
+                    mode: ScopeMode::Off,
+                    image: None,
+                    current_epoch: 0,
+                },
+            },
+            None,
+            OutgoingClass::Scope,
+        )
+        .unwrap();
+        pump.enqueue_class(
             &DataMessage::Notice {
                 text: "notice".to_owned(),
             },
@@ -1443,6 +1561,7 @@ mod tests {
                 status: super::super::protocol::ReplyStatus::Ok,
                 disposition: super::super::protocol::ExecutionDisposition::Completed,
                 text: "must not enter".to_owned(),
+                scope_fence: None,
             },
             Some(FrontendRequestId(33)),
             OutgoingClass::Protected,
@@ -1501,6 +1620,13 @@ mod tests {
             })
             .collect();
         assert_eq!(snapshots, vec![1, 2]);
+        assert_eq!(
+            messages
+                .iter()
+                .filter(|message| matches!(message, DataMessage::ScopeUpdate { .. }))
+                .count(),
+            1
+        );
         assert_eq!(messages.len(), DATA_ENVELOPE_LIMIT);
     }
 
@@ -1518,6 +1644,7 @@ mod tests {
                 status: ReplyStatus::Ok,
                 disposition: ExecutionDisposition::Completed,
                 text: "bounded test outcome".to_owned(),
+                scope_fence: None,
             })
             .unwrap();
         let incoming = encode_frame(
@@ -1596,6 +1723,7 @@ mod tests {
                     status: ReplyStatus::Ok,
                     disposition: ExecutionDisposition::Completed,
                     text: "x".repeat(MAX_REPLY_TEXT),
+                    scope_fence: None,
                 })
                 .unwrap();
             let request = encode_frame(

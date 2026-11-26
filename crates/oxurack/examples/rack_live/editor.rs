@@ -25,6 +25,7 @@ use super::protocol::{
     MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REASON, MAX_REPLY_TEXT, PROTOCOL_VERSION,
     RETAINED_OUTCOMES, bounded_format, bounded_text, encode_frame,
 };
+use super::scope_live::{ScopeMode, ScopeUpdate};
 
 const IPC_POLL: Duration = Duration::from_millis(10);
 const EDITOR_POLL: Duration = Duration::from_millis(20);
@@ -249,11 +250,18 @@ fn gate_submit_event(event: ReedlineEvent, full: bool) -> ReedlineEvent {
 struct CreditPrompt {
     base: DefaultPrompt,
     credits: Arc<Mutex<ChildCreditBook>>,
+    scope: Arc<Mutex<ChildScopeSlot>>,
 }
 
 impl Prompt for CreditPrompt {
     fn render_prompt_left(&self) -> std::borrow::Cow<'_, str> {
-        self.base.render_prompt_left()
+        let base = self.base.render_prompt_left();
+        if let Ok(slot) = self.scope.lock()
+            && let Some(panel) = slot.latest.as_ref().and_then(format_scope_panel)
+        {
+            return format!("{base}\n{panel}").into();
+        }
+        base
     }
     fn render_prompt_right(&self) -> std::borrow::Cow<'_, str> {
         self.base.render_prompt_right()
@@ -286,6 +294,7 @@ struct ChildIo {
     events: Receiver<WorkerEvent>,
     watches: Receiver<DataMessage>,
     snapshot: Arc<Mutex<Option<DataMessage>>>,
+    scope: Arc<Mutex<ChildScopeSlot>>,
     notices: Receiver<String>,
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
@@ -299,6 +308,7 @@ struct IoWorkerChannels {
     events: SyncSender<WorkerEvent>,
     watches: SyncSender<DataMessage>,
     snapshot: Arc<Mutex<Option<DataMessage>>>,
+    scope: Arc<Mutex<ChildScopeSlot>>,
     notices: SyncSender<String>,
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
@@ -374,6 +384,8 @@ impl ChildIo {
         let (watch_tx, watch_rx) = mpsc::sync_channel(1);
         let snapshot = Arc::new(Mutex::new(None));
         let worker_snapshot = Arc::clone(&snapshot);
+        let scope = Arc::new(Mutex::new(ChildScopeSlot::default()));
+        let worker_scope = Arc::clone(&scope);
         let (notice_tx, notice_rx) = mpsc::sync_channel(1);
         let credits = Arc::new(Mutex::new(ChildCreditBook::default()));
         let urgent = Arc::new(UrgentState::default());
@@ -393,6 +405,7 @@ impl ChildIo {
                         events: event_tx.clone(),
                         watches: watch_tx,
                         snapshot: worker_snapshot,
+                        scope: worker_scope,
                         notices: notice_tx,
                         credits: worker_credits,
                         urgent: worker_urgent.clone(),
@@ -410,6 +423,7 @@ impl ChildIo {
             events: event_rx,
             watches: watch_rx,
             snapshot,
+            scope,
             notices: notice_rx,
             credits,
             urgent,
@@ -572,6 +586,7 @@ fn io_worker(
         events,
         watches,
         snapshot,
+        scope,
         notices,
         credits,
         urgent,
@@ -801,7 +816,30 @@ fn io_worker(
                                 )
                             })?;
                         }
-                        DataMessage::Protected { ref text, .. } if text.len() <= MAX_REPLY_TEXT => {
+                        DataMessage::Protected {
+                            ref text,
+                            ref scope_fence,
+                            ..
+                        } if text.len() <= MAX_REPLY_TEXT => {
+                            if let Some(fence) = scope_fence.as_ref() {
+                                if serde_json::to_vec(&message)
+                                    .map_err(|error| {
+                                        io::Error::new(
+                                            io::ErrorKind::InvalidData,
+                                            error.to_string(),
+                                        )
+                                    })?
+                                    .len()
+                                    > MAX_REPLY_TEXT
+                                {
+                                    return Err(io::Error::new(
+                                        io::ErrorKind::InvalidData,
+                                        "protected text and Scope fence exceed 16384 serialized bytes",
+                                    ));
+                                }
+                                apply_scope_message(&scope, fence.clone())?;
+                                repaint_scope(&credits)?;
+                            }
                             if pending_protected.len() == RETAINED_OUTCOMES {
                                 return Err(io::Error::new(
                                     io::ErrorKind::InvalidData,
@@ -817,6 +855,22 @@ fn io_worker(
                                     "parent sent a second watch page before watch ACK",
                                 ));
                             }
+                        }
+                        DataMessage::ScopeUpdate { ref update } => {
+                            if serde_json::to_vec(&message)
+                                .map_err(|error| {
+                                    io::Error::new(io::ErrorKind::InvalidData, error.to_string())
+                                })?
+                                .len()
+                                > MAX_REPLY_TEXT
+                            {
+                                return Err(io::Error::new(
+                                    io::ErrorKind::InvalidData,
+                                    "Scope update exceeds 16384 serialized bytes",
+                                ));
+                            }
+                            apply_scope_message(&scope, update.clone())?;
+                            repaint_scope(&credits)?;
                         }
                         DataMessage::Snapshot { .. } => {
                             if serde_json::to_vec(&message)
@@ -1070,7 +1124,15 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let mut ack_pending = VecDeque::new();
     let mut watch_ack_pending = false;
     let mut parser = PipeInput::new();
+    let mut scope_revision = 0u64;
     loop {
+        if let Some((revision, panel)) = current_scope_panel(&ipc.scope)?
+            && revision > scope_revision
+        {
+            writeln!(stdout, "{panel}")?;
+            stdout.flush()?;
+            scope_revision = revision;
+        }
         while let Ok(text) = ipc.notices.try_recv() {
             writeln!(stdout, "{text}")?;
             stdout.flush()?;
@@ -1082,6 +1144,13 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
                         return Err("startup notice entered the protected outcome queue".into());
                     }
                     DataMessage::Protected { id, text, .. } => {
+                        if let Some((revision, panel)) = current_scope_panel(&ipc.scope)?
+                            && revision > scope_revision
+                        {
+                            writeln!(stdout, "{panel}")?;
+                            stdout.flush()?;
+                            scope_revision = revision;
+                        }
                         if text.len() > MAX_REPLY_TEXT {
                             return Err("protected reply exceeds 16384 bytes".into());
                         }
@@ -1093,7 +1162,8 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
                     | DataMessage::InputRejected { .. }
                     | DataMessage::Ready { .. }
                     | DataMessage::WatchPage { .. }
-                    | DataMessage::Snapshot { .. } => {
+                    | DataMessage::Snapshot { .. }
+                    | DataMessage::ScopeUpdate { .. } => {
                         return Err(
                             "unexpected parent data message in protected outcome queue".into()
                         );
@@ -1308,6 +1378,137 @@ impl PipeInput {
     }
 }
 
+#[derive(Default)]
+struct ChildScopeSlot {
+    latest: Option<ScopeUpdate>,
+    highest_image_id: u64,
+}
+
+fn apply_scope_message(slot: &Arc<Mutex<ChildScopeSlot>>, update: ScopeUpdate) -> io::Result<bool> {
+    let mut slot = slot
+        .lock()
+        .map_err(|_| io::Error::other("Scope update slot poisoned"))?;
+    apply_scope_update(&mut slot, update)
+}
+
+fn apply_scope_update(slot: &mut ChildScopeSlot, update: ScopeUpdate) -> io::Result<bool> {
+    match (update.mode, update.image.as_ref()) {
+        (ScopeMode::Off, None) | (ScopeMode::Live, _) | (ScopeMode::Frozen, Some(_)) => {}
+        _ => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid Scope mode/image combination",
+            ));
+        }
+    }
+    if let Some(image) = update.image.as_ref() {
+        image
+            .validate()
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+        let panel = format_scope_panel(&update).expect("non-off Scope update has a panel");
+        let lines = panel.lines().count();
+        if lines > 83
+            || panel.len() > 12_800
+            || panel
+                .lines()
+                .any(|line| line.len() > 80 || !line.is_ascii())
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Scope pane exceeds its total geometry",
+            ));
+        }
+    }
+    if let Some(current) = slot.latest.as_ref() {
+        if update.revision < current.revision {
+            return Ok(false);
+        }
+        if update.revision == current.revision {
+            if update == *current {
+                return Ok(false);
+            }
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "conflicting Scope updates share a revision",
+            ));
+        }
+    }
+    if let Some(image) = update.image.as_ref() {
+        if image.id < slot.highest_image_id {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Scope image identifier regressed",
+            ));
+        }
+        if image.id == slot.highest_image_id {
+            let same_image = slot
+                .latest
+                .as_ref()
+                .and_then(|current| current.image.as_ref())
+                == Some(image);
+            if !same_image {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "conflicting Scope image identifier",
+                ));
+            }
+        } else {
+            slot.highest_image_id = image.id;
+        }
+    }
+    slot.latest = Some(update);
+    Ok(true)
+}
+
+fn format_scope_panel(update: &ScopeUpdate) -> Option<String> {
+    if update.mode == ScopeMode::Off {
+        return None;
+    }
+    let image = update.image.as_ref();
+    let mode = match update.mode {
+        ScopeMode::Off => "off",
+        ScopeMode::Live => "live",
+        ScopeMode::Frozen => "frozen",
+    };
+    let stale = image.is_some_and(|image| image.captured_epoch != update.current_epoch);
+    let image_id = image.map_or(0, |image| image.id);
+    let captured_sample = image.map_or(0, |image| image.captured_sample);
+    let captured_epoch = image.map_or(update.current_epoch, |image| image.captured_epoch);
+    let first_record = image.map_or(0, |image| image.first_record);
+    let mut panel = format!(
+        "scope mode={mode} revision={} image_id={image_id}\nsample={captured_sample} captured_epoch={captured_epoch}\ncurrent_epoch={} first_record={first_record} stale={stale}\n",
+        update.revision, update.current_epoch,
+    );
+    if let Some(image) = image {
+        panel.push_str(&image.body);
+    } else {
+        panel.push_str("Scope awaiting capture\n");
+    }
+    Some(panel)
+}
+
+fn current_scope_panel(scope: &Arc<Mutex<ChildScopeSlot>>) -> io::Result<Option<(u64, String)>> {
+    let slot = scope
+        .lock()
+        .map_err(|_| io::Error::other("Scope update slot poisoned"))?;
+    Ok(slot.latest.as_ref().map(|update| {
+        let panel = format_scope_panel(update)
+            .unwrap_or_else(|| format!("scope mode=off revision={}", update.revision));
+        (update.revision, panel)
+    }))
+}
+
+fn repaint_scope(credits: &Arc<Mutex<ChildCreditBook>>) -> io::Result<()> {
+    let repaint = credits
+        .lock()
+        .map_err(|_| io::Error::other("child credit book poisoned"))?
+        .repaint_after_unlock();
+    if let Some(repaint) = repaint {
+        repaint();
+    }
+    Ok(())
+}
+
 struct TtyCallback {
     sender: mpsc::SyncSender<String>,
     requests: SyncSender<FrontendRequest>,
@@ -1432,7 +1633,8 @@ impl TtyCallback {
                     | DataMessage::InputRejected { .. }
                     | DataMessage::Notice { .. }
                     | DataMessage::WatchPage { .. }
-                    | DataMessage::Snapshot { .. },
+                    | DataMessage::Snapshot { .. }
+                    | DataMessage::ScopeUpdate { .. },
                 ) => self.failed = true,
             }
         }
@@ -1633,6 +1835,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let prompt = CreditPrompt {
         base: DefaultPrompt::new(DefaultPromptSegment::Empty, DefaultPromptSegment::Empty),
         credits: Arc::clone(&credits),
+        scope: Arc::clone(&io.scope),
     };
     loop {
         if shutdown_rx.try_recv().is_ok() {
@@ -1702,6 +1905,39 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     use super::*;
     use reedline::{History, HistoryItem, HistoryItemId};
+
+    #[test]
+    fn scope_child_slot_ignores_stale_and_rejects_equal_conflicts() {
+        let image = |id, body: &str| super::super::scope_live::ScopeImage {
+            id,
+            captured_sample: id * 10,
+            captured_epoch: 0,
+            first_record: 0,
+            capture_ordinal: id * 10,
+            body: body.to_owned(),
+        };
+        let update = |revision, mode, image| ScopeUpdate {
+            revision,
+            mode,
+            image,
+            current_epoch: 0,
+        };
+        let mut slot = ChildScopeSlot::default();
+        let live = update(2, ScopeMode::Live, Some(image(1, "frame one\n")));
+        assert!(apply_scope_update(&mut slot, live.clone()).unwrap());
+        assert!(!apply_scope_update(&mut slot, live.clone()).unwrap());
+        assert!(
+            apply_scope_update(&mut slot, update(1, ScopeMode::Off, None),)
+                .is_ok_and(|applied| !applied)
+        );
+        let conflicting = update(2, ScopeMode::Live, Some(image(1, "different frame\n")));
+        assert!(apply_scope_update(&mut slot, conflicting).is_err());
+        let frozen = update(3, ScopeMode::Frozen, Some(image(2, "frozen\n")));
+        assert!(apply_scope_update(&mut slot, frozen).unwrap());
+        assert_eq!(slot.highest_image_id, 2);
+        let stale_image = update(4, ScopeMode::Frozen, Some(image(1, "old\n")));
+        assert!(apply_scope_update(&mut slot, stale_image).is_err());
+    }
 
     #[test]
     fn renderer_progress_is_credit_gated_rate_limited_and_renderer_owned() {
