@@ -10,7 +10,13 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current Slice09 correction02 —2026-11-26
+## Current endpoint — Slice09 accepted/closed,2026-11-26
+
+Project v3.104 / Arc07 v3.29: **all8LS DONE at77c9d92448862720c3957bce43eec7b28c62bcac,2/5 corrections**. Configured CDC6.1Sol/high independently accepted the selected CC6Luna/high's delivery: bounded live/freeze/resume/off/status in the existing editor, honest current/captured boundaries, complete real plots/current CSV and preserved terminal/MIDI behavior. Exact b3 current334/332/22blocks/all132names/lint/strict/builds/six suites/native oracles retained for README-only77;370 docs/MIDI unchanged-input proof stays dated. [Signed09 acceptance](arc07-live-interface/slice09-live-graphical-scope/cdc-verification.md), [CDC retrospective](arc07-live-interface/slice09-live-graphical-scope/cdc-retrospective.md), [closing/bubble-up](arc07-live-interface/slice09-live-graphical-scope/cdc-closing-report.md).
+
+Source remains local on codex/arc07-live-graphical-scope in reused X; accepted08cf/06ref124/Arc15/mainbcb/S9b/I7f preserved. CC released clean; CDC makes only final exact-path planning close then releases X/W/index. No active writer. **Current next action: report09 close and STOP before03/04.** They remain outlines, no directories/packets/implementation. All3Arc07/P01–P06 OPEN/P07unchanged; no higher-scale closure, main mutation/merge/push/PR/endpoint/release/new inquiry/memory/external message. Original audit remains forbidden/untouched/untracked. No Windows/hardware/listening/physical timing/human paint receipt claim.
+
+## Historical Slice09 correction02 —2026-11-26
 
 Project v3.103 / Arc07 v3.28. Independent b3e466ca current334/332/22, all132 names, quality/builds/six full suites/native CSV and corrected F01–F04 are supported. All8LS remain OPEN only for minimal [README correction02](arc07-live-interface/slice09-live-graphical-scope/cc-prompt-iteration02.md): explicitly unset both test hooks before the unchanged manual cargo launch. Code/harness/interactive commands remain byte-identical; retain exact b3 proof, no broad reruns. Correction1/5→2/5 on execution, same selected resumed Luna6/high CC, configured Sol6.1/high CDC independently closes/retro/bubble-up then STOP09. Serial ownership/HOLD until clean release; main/refs/S/I/audit protected. All3Arc07/P01–06OPEN/P07unchanged; no successor/endpoint/release/new inquiry.
 
@@ -167,7 +173,7 @@ with unstated route/OS/log/lock metadata left unstated. [Exact closure](arc14-tu
 and completed retrospectives preserve earlier pending cutoffs/failures/retention.
 Arcs09–12/P07 and Arc07/01–02/05 keep original acceptance pins; all accepted implementation through9b593c2 is now integrated/pushed in main5bca1aa.
 
-**Current next action:** report completed Arc15 integration/push and explain existing REPL patching. Arc07/06 remains the next roadmap delivery (full completion/edit/history/refreshed-snapshot/watch UX on accepted runtime seams), unissued and not authorized for execution by this integration request. Actual Duncan authority supersedes the prior no-main-action cutoff only for the completed accepted-candidate fast-forward/normal origin push. Same role settings remain selected; no new probe, research-branch merge, endpoint, release or successor execution is inferred.
+**Historical2026-11-04 next action (superseded by current09 close):** report completed Arc15 integration/push and explain existing REPL patching. Arc07/06 remains the next roadmap delivery (full completion/edit/history/refreshed-snapshot/watch UX on accepted runtime seams), unissued and not authorized for execution by this integration request. Actual Duncan authority supersedes the prior no-main-action cutoff only for the completed accepted-candidate fast-forward/normal origin push. Same role settings remain selected; no new probe, research-branch merge, endpoint, release or successor execution is inferred.
 
 Arc07/05 remains all8NHdone/1of5 at9b593c2, [signed review](arc07-live-interface/slice05-note-history/cdc-verification.md) and [retrospective](arc07-live-interface/slice05-note-history/cdc-retrospective.md). Its prior runtime/native proof retains source/date, not relabelled by integration. Both Arc07/project remaining criteria stayopen. Same Sol/high CDC +Luna/high CC settings. Arc07 has no current implementation assignment; all Arc15 CC/reviewer ownership is released after closure. No whole-project/release/endpoint/06implementation authority.
 
@@ -190,7 +196,7 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Accepted research — Arc07/07 | Runnable actualcontroller/Reedline PoC and bounded decision evidence | All8RR accepted7f0ab22/2of5, research branch only; negatives are not production acceptance |
 | Accepted/closed — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | All3 children/all26 rows and all7 arc rows independently accepted; sourcebcb56c5/review94f625c,2026-11-04. Strict UI/MIDI streams, bounded admission/trace/fault cleanup and usable recipe delivered; now integrated/pushed main/originbcb56c5 (was stale: local candidate only, main5b unchanged) |
 | Accepted local — [Arc07/06](arc07-live-interface/slice06-terminal-completion/cdc-verification.md) | Full current grammar/port/parameter/ID Tab selection, refreshed finite snapshots, editing/bounded history and watch-safe UX | All8TC accepted124c3d8/3of5, independent current entrypoint proof and dated feature retention; [retrospective](arc07-live-interface/slice06-terminal-completion/cdc-retrospective.md). Dedicated branch only; main integration not performed |
-| Accepted local Arc07/08;09 remains outline | Frozen synchronized native numeric/gate/pitch and decoded outgoing MIDI command view; text/CSV preserved | All8FS independently acceptedcf60656/2of5; implementation619 current324/322/allfiveprocessproof retained for README-onlycf. [Signed08review](arc07-live-interface/slice08-frozen-graphical-scope/cdc-verification.md). STOP before09;09refresh/freeze-resume outline-only/unissued; no main integration |
+| Accepted local — Arc07/08 and [09](arc07-live-interface/slice09-live-graphical-scope/cdc-verification.md) | Frozen and live synchronized native/gate/pitch/outgoing-note view, freeze/resume/off/status with current raw CSV/text and owned terminal | 08cf/all8FS/2of5;09 at77c9d924/all8LS/2of5 independently accepted. Current b3 proof334/332/22/all132/six suites/native artifacts retained for README-only77; signed close/retro complete. Local only, no main integration; STOP before03/04 |
 | Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 consumes current parameter/metadata API; 04 consumes accepted lifecycle plus actual RT bridge/endpoint ownership. CDC resolves unissued design; hardware evidence needs Duncan's setup |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
@@ -246,7 +252,7 @@ not an added MVP requirement; MIDI-in remains post-MVP.
   for each usable feature. [Arc08](arc08-validation-and-release/arc-plan.md) owns
   remaining aggregate checks; each slice owns its affected quality/docs now.
 
-For this continued Arc07/05 delivery the active Two-Contributor Autonomous authorization and
+For the now-completed Arc07/09 delivery the explicit Two-Contributor Autonomous authorization and
 framework **3.0.1** govern, alongside directive08's playable-first policy and
 current binding CDC designs. The older Three-Contributor/2.7.2 selection is
 historical, superseded for this run without weakening its acceptance gates.
@@ -1591,3 +1597,7 @@ Explicit Duncan continuation supersedes08STOP only for09 through complete indepe
 - v3.102 —2026-11-26: independent370positives with finite existing-contract correction01; all8LSopen,1of5onexecution, serialsameCCthenCDCclose/STOP09.
 
 - v3.103 —2026-11-26: b3 product independently supported; minimal README-only02 explicit hook-free launch, exact proof retained, final close/STOP09 pending.
+
+## Version3.104 — Slice09 close and bubble-up,2026-11-26
+
+Was09 authoring/open/correction pending; now all8LS independently DONE77/2of5, current graphical commands/artifacts/runbook/owned terminal/CSV/MIDI proof, CDC retrospective and exact source-qualified retention complete. Roadmap records08+09accepted locally;03/04remain outlines, all3Arc07/P01–06open/P07unchanged. Existing scope/dependencies/catalog/physical-release gates retained; no structural amendment/new slice or silent drop. STOP09; source/W/index released after scoped close, no main action/endpoint/release.

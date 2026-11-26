@@ -1,0 +1,18 @@
+{
+  "main": {
+    "head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+    "tracked_status": ""
+  },
+  "S": {
+    "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+    "tracked_status": ""
+  },
+  "I": {
+    "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "tracked_status": ""
+  },
+  "refs/remotes/origin/main": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "refs/heads/codex/arc07-terminal-completion": "124c3d8b062e0100310bb15b6aea1afc13911c87",
+  "refs/heads/codex/arc07-frozen-graphical-scope": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+  "successor_dirs_present": []
+}

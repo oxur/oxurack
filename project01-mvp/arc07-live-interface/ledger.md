@@ -8,9 +8,9 @@ Implementation status and commit pointers are in the project backlog.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH,06 124c3d8/all8TC,08 cf60656/all8FS; research07 7f0ab22/all8RR | Running session/notes/full06completion accepted; controller/transport and full composition remain |
-| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Accepted08 accounted; remaining09/03/04 and complete residual/composition walk required; no child-only arc acceptance |
-| A-07-03 | Frozen and live graphical Scope compose with the running terminal, shared simulation-axis lanes and honest bounded history | Demonstrate08 frozen plots then09 scrolling/freeze-resume, short-pulse preservation, outgoing note/gap/reset semantics and partial-input/protected-result coexistence | correctness-grade | Operator graphical Scope amendment2026-11-25 | open | 08cf60656/all8FS independently closed; signed child review/current implementation619 proof | Frozen08 accepted locally;09 issued/eightLSopen/0of5 and graphical composition remain |
+| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH,06 124c3d8/all8TC,08 cf60656/all8FS,09 77c9d924/all8LS; research07 7f0ab22/all8RR | Running session/notes/full06completion accepted; controller/transport and full composition remain |
+| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Accepted08/09 accounted; remaining03/04 and complete residual/composition walk required; no child-only arc acceptance |
+| A-07-03 | Frozen and live graphical Scope compose with the running terminal, shared simulation-axis lanes and honest bounded history | Demonstrate08 frozen plots then09 scrolling/freeze-resume, short-pulse preservation, outgoing note/gap/reset semantics and partial-input/protected-result coexistence | correctness-grade | Operator graphical Scope amendment2026-11-25 | open | 08cf60656/all8FS and09 77c9d924/all8LS independently accepted; signed child reviews/current b3 graphical/terminal/native proof | Frozen/live children accepted locally; full arc composition remains OPEN, no child-only arc acceptance |
 
 ## Workflow transition — 2026-09-17
 
@@ -126,3 +126,7 @@ Project3.102/Arc07v3.27. Independent370currentgates/nativeCSVpositives; all8LSOP
 ## Slice09 minimal README02 —2026-11-26
 
 Project3.103/Arc07v3.28. b3 product/full334/332/22/current132/six suites/native proof independently supported; all8LSOPEN only for explicit hook-free manual launch prose02.1of5→2of5 on execution; no code/harness/command sequence change/broad rerun. Same selected serialCC then CDC close/retro/bubble-up/STOP09. All parent rows open/P07unchanged.
+
+## Slice09 accepted child / composition remains open —2026-11-26
+
+Project3.104/Arc07v3.29: all8LS independently DONE77/2of5, CDC retrospective/signed close/silent-drop/bubble-up complete. All3canonicalarcrows remainOPEN;03/04and approved composition are remaining owners. No structural scope/dependency change/main/endpoint/release or successor. Source/W/index released after close; STOP09.

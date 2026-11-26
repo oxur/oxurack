@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.28,2026-11-26. ONLY09 minimal README02 after independently supported b3 product/current334/332/22/six suites/native proof; all8LSOPEN,1of5→2of5 on execution. Code/harness unchanged; exact proof retained. Same selected serialCC→CDC final close/retro/bubble-up then STOP09; all3arc rows open/protected bounds/no successor.
+Status: active —v3.29,2026-11-26. ONLY09 is now ACCEPTED/CLOSED77c9d924/all8LS/2of5, independent current334/332/22/all132/six suites/native artifact proof retained under README-only77. Signed09 close/CDC retrospective/bubble-up complete. Source local only; X/W/index released after scoped close. STOP09,03/04outline-only/unissued; all3arc rows OPEN, protected bounds/no main/endpoint/release/new inquiry.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -97,7 +97,7 @@ release. Keep A-07-01/A-07-02 open until the full capability composes.
 | Priority interruption — [Arc15](../arc15-interactive-runtime-foundations/arc-plan.md) | Production editor/rack/output ownership, typed protected outcomes/admission, trace policy and coordinated lifecycle | Was planned-only v1.0; now accepted/closedbcb56c5/all26child+all7arc with fresh94f625c. Now integrated/pushed main/originbcb56c5 by explicit subsequent authority |
 | 4 — slice06-terminal-completion | Full grammar/verb/module/port/parameter/ID Tab candidates, mutation-refreshed owned snapshots, line/history editing and live-watch UX | Independently accepted124c3d8/all8TC/3of5, local codex/arc07-terminal-completion; actual selected commands/edit/history/refresh/watch and four complete entrypoint suites pass, retained feature/RT scope qualified. No main integration |
 | 5 — [slice08-frozen-graphical-scope](slice08-frozen-graphical-scope/slice-plan.md) | `scope` draws one frozen synchronized viewport of selected numeric/LFO, clock/gate, pitch and decoded outgoing MIDI-note lanes; preserve CSV/text inspection access | Independently acceptedcf60656/all8FS/2of5, implementation619 current proof retained under README-only delta. Actual native plots/note/text/CSV/owned terminal pass; local branch only, no main integration |
-| 6 — slice09-live-graphical-scope (currently authoring) | Scrolling bounded refresh and freeze/resume for the same viewport through the existing editor owner | After accepted08cf; explicit09-only authority now permits detailed source-grounded authoring, then fresh CC. Owned finite coalescible snapshots/cadence and no rack lock; no current directory/packet until readiness |
+| 6 — [slice09-live-graphical-scope](slice09-live-graphical-scope/cdc-verification.md) | Scrolling bounded refresh and freeze/resume/off/status of the same viewport through the editor owner, independent current capture/CSV | Independently accepted77c9d924/all8LS/2of5. Parent100ms/no-catch-up, finite coalesced snapshots/protected fences/private known boundaries, actual public/hooked frames/MIDI/termios preserved. Local only, no main integration; STOP09 |
 | 7 — slice03-controller-config | MIDI-CC/controller mapping, user configuration, expanded/hierarchical tags and formatter policy | Existing scope retained; detail before issue |
 | 8 — slice04-external-transport | Separate power/external START/STOP/CONTINUE and clock-selection over RT bridge | Existing scope retained; design before issue; hardware timing remains Arc08 |
 
@@ -482,9 +482,11 @@ Subsequent explicit Duncan instruction completes accepted Arc15 integration/push
 
 Duncan authorizes the preceding modest roadmap proposal and immediate first-slice Autonomous work, selected CDC6.1Sol/high and CC6Luna/high. ONLY [06](slice06-terminal-completion/slice-plan.md) is now opened; all8TC rows start open, zero corrections. Finish its independent review/close/retro/bubble-up then STOP, overriding only the old06unissued cutoff. Arc15 is already main-integratedbcb; full06completion is still required. The current minimal verbs/get/set implementation does not satisfy it. Current scope/practical constraints/D14D5 are retained, except explicit Reedline and Arc15 ownership amendments already accepted.
 
-### Graphical Scope outlines and first-view boundary
+### Graphical Scope — accepted slices and historical first-view outline
 
-Currentv3.24 annotation:08 is now accepted/closedcf60656; the following datedv3.16 outline and initial no-directory boundary are preserved history, superseded only for08 by later authority.09 remains outline-only/unissued; its automatic refresh/freeze-resume was not implemented here. Accepted08 uses64columns/7rows, native extrema/coverage and finite independent G/S note state, with explicit history limits.
+Currentv3.29:08cf/all8FS and09 at77c9d924/all8LS are independently accepted locally.09 implements bounded100ms refresh/freeze/resume/off/status with current rawcapture independence and honest boundary metadata; signed child acceptance/CDC retrospective complete.03/04remain outlines; all3arc rows stayOPEN for composition, no successor work. The datedv3.16/v3.24 no-directory/unissued text below is history, superseded only for accepted08/09.
+
+Historicalv3.24 annotation:08 is now accepted/closedcf60656; the following datedv3.16 outline and initial no-directory boundary are preserved history, superseded only for08 by later authority.09 remains outline-only/unissued; its automatic refresh/freeze-resume was not implemented here. Accepted08 uses64columns/7rows, native extrema/coverage and finite independent G/S note state, with explicit history limits.
 
 Was: graphical plotting had no explicit delivery slot; Arc11 promised bounded capture, CSV and immutable latest/recent tables. Now08 adds the first graphical presentation immediately after06,09 adds scrolling refresh/freeze-resume, then03/04. IDs08/09 are the next available Arc07 IDs after accepted research07; numeric IDs are not execution order. Do not create their directories/open sets/CC packets at this stage. No full four-pane TUI or GUI.
 
@@ -541,3 +543,7 @@ CDC owns W/index and source branch preparation. On one recorded CC dispatch, CC 
 - v3.27 —2026-11-26: finite09iteration01 after independent370 currentpositiveproof; all8LSopen/1of5onexecution; no optionalredesign/successor.
 
 - v3.28 —2026-11-26: narrow README-only02 hook removal; independently supported b3 unchanged-input proof retained, final09 close pending.
+
+## Version3.29 —09 accepted/closed and parent reconciliation,2026-11-26
+
+All8LS independently DONE77/2of5. Signed final review, complete readable actual public/hooked artifacts and manual hook-free runbook, currentb3 334/332/22/all132/six suites/native proof and retained370 docs/MIDI inputs, CDC retrospective/closing/silent-drop walk complete. Body roadmap/current annotation now records delivered09; old dated outlines retained as history.03/04/controller/config/transport/Arc13/Arc08 scope and dependencies unchanged. All3arc rows OPEN/P01–06OPEN/P07unchanged; no child-only arc acceptance. STOP09, no successor/main/endpoint/release/new inquiry; X/W/index released after scopedclose.

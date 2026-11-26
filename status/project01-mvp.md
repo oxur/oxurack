@@ -1,6 +1,8 @@
 # project01-mvp — status
 
-> Current2026-11-26 —Project3.103/Arc07v3.28: b3 product independently supported/current334/332/22/all132/six suites/native CSV. All8LSOPEN only for README-only02 explicit hook-free manual launch; code/harness/commands unchanged, exact b3 proof retained/no broad rerun.1of5→2of5 on execution, same serial selected CC then CDC close/retro/bubble-up/STOP09. All parent rows open/P07unchanged/protected bounds.
+> Current2026-11-26 — Project3.104/Arc07v3.29: **09 ACCEPTED/CLOSED77c9d924/all8LS/2of5**. Independent b3 current334/332/22/all132/six suites/native CSV+complete realframe proof retained under exact README-only77; signed acceptance/CDC retro/closing/bubble-up complete. Dedicated local source branch only; mainbcb/refs/S/I/audit protected. No active writer, X/W/index released after close. **STOP09**, no03/04 directory/packet/implementation. All3arc/P01–06OPEN/P07unchanged; no main/endpoint/release/new inquiry. [Signed09 review](../project01-mvp/arc07-live-interface/slice09-live-graphical-scope/cdc-verification.md), [retro](../project01-mvp/arc07-live-interface/slice09-live-graphical-scope/cdc-retrospective.md).
+
+> Historical2026-11-26 —Project3.103/Arc07v3.28: b3 product independently supported/current334/332/22/all132/six suites/native CSV. All8LSOPEN only for README-only02 explicit hook-free manual launch; code/harness/commands unchanged, exact b3 proof retained/no broad rerun.1of5→2of5 on execution, same serial selected CC then CDC close/retro/bubble-up/STOP09. All parent rows open/P07unchanged/protected bounds.
 
 > Historical2026-11-26 —Project3.102/Arc07v3.27:09initial370NOTACCEPTED/all8LSOPEN, independent332/330/22+sixsuites/nativeCSVpositive; finiteiteration01boundary/status/artifact/resume-Off/manualrunbookcompletion,0of5→1of5onexecution. Same selectedresumedCCserialownership/rootCDCHOLD, independentclose/retro/bubble-upthenSTOP09. All3arc/P01–06open/P07unchanged;protectedbounds/no successor.
 

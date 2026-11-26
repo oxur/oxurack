@@ -1,0 +1,21 @@
+{
+  "source": "77c9d92448862720c3957bce43eec7b28c62bcac",
+  "w_before_close": "1446d192681f27e90363d9a4d0f7b859a9819e08",
+  "README_only": true,
+  "exact_single_env_prefix_delta": true,
+  "all_code_harness_and_interactive_commands_byte_identical_to_b3": true,
+  "README_sha256": "c4b6d8ca70e85198928db9e3bbc09f6ad1755433eda310c13153fbf206a03333",
+  "env_probe_args": [
+    "env",
+    "-u",
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
+    "-u",
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS",
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "-c",
+    "import os; assert 'OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE' not in os.environ; assert 'OXURACK_RACK_LIVE_TEST_POST_REAP_MS' not in os.environ; print('both hooks absent')"
+  ],
+  "env_probe_mode": "use_default",
+  "env_probe_exit": 0,
+  "retained_meaningful_proof": "independentb3/current334/332/22/132names/sixsuites/nativeoracles; independent370docs/MIDI builds at unchanged inputs"
+}

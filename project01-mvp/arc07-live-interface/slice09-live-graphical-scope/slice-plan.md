@@ -1,8 +1,8 @@
 # Slice09 — live graphical Scope
 
-Version1.0; opened2026-11-26. Status OPEN; eight LS rows open; zero of five corrections. ONLY09 Autonomous Two Contributors: configured CDC `/root/cdc_frozen_scope` gpt-6.1-sol/high and ONE fresh gpt-6-luna/high CC fork_none. Root coordinates. Complete independent acceptance/close/CDC retrospective/versioned bubble-up, then STOP before03/04/other scope. User selection is complete; no questionnaire.
+Version1.2; opened/closed2026-11-26. **ACCEPTED/CLOSED**, all8LS DONE at77c9d92448862720c3957bce43eec7b28c62bcac,2/5 corrections. Selected CDC6.1Sol/high independent acceptance after one fresh CC6Luna/high and two resumed corrections. Signed cdc-verification, canonical ledger, cdc-closing-report and CDC retrospective are current. No active contributor or successor; STOP09.
 
-## Authority, source and serial ownership
+## Original authority, baseline and serial ownership
 
 W=/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning (planning), P=W/project01-mvp. X=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations, actual new `codex/arc07-live-graphical-scope`, clean accepted08 `cf60656a11e94a5f553c24c0f4dc1b7c450644f5`. CDC created this branch without a new worktree; the pathname remains historically Arc15. Accepted08 branch,06ref124,Arc15/mainbcb, S9b/I7f remain protected. W authority commit882bd2797713586a03adadf190e82f48e655a816 supersedes prior STOP only for09. Original untracked P/artifacts/turing-machine-deep-dive-2026-10-28/ is forbidden input/mutation/staging/cleanup. No main mutation/merge/push/PR/endpoint/release/external messages/new inquiry/memory update.
 
@@ -79,3 +79,7 @@ Independent b3 product/F01–F04 and full334/332/22/current six suites/native ar
 ## Correction02 execution facts — 2026-11-26; CC proposal only
 
 The only source change is a one-line README prefix unsetting both rack-live test hooks before the unchanged manual cargo launch. Source commit `77c9d92448862720c3957bce43eec7b28c62bcac`, tree `03bf81744b737d6bb150edff951a78501391ef86`; exact patch and bounded env probe are in `slice09-live-graphical-scope/artifacts/cc-iteration02/`. Rust source and PTY harness are byte-identical to independently reviewed b3. No broad gates were rerun by design; CDC's signed corrected-b3 review already supports F01–F04, tests/populations, quality/builds, six process suites, native data and actual hook-free public execution. F05-only manual launch omission is addressed. Correction count2/5; all eight canonical rows remain OPEN until CDC final acceptance and close.
+
+## Version1.2 — final independent close,2026-11-26
+
+All8LS DONE77/2of5 after exact b3 current334/332/22/132names/sixsuites/native artifact proof and minimal77 README-only env qualification. Retained370 docs/MIDI inputs and dated0a proof remain qualified. Complete actual graphical runbook/78line artifact, CDC review/retrospective/silent-drop/bubble-up complete. Parentall3Arc07/P01–06OPEN/P07unchanged;03/04outline-only, no successor/main/endpoint/release. CDC releases X/W/index after scopedclose.
