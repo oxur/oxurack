@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current endpoint —06 accepted/closed,2026-11-25
+## Current Slice08 authority —2026-11-25
+
+Project3.96/Arc07v3.21. Duncan explicitly authorizes ONLY08 frozen graphical Scope in Autonomous Two Contributors: CDC /root/cdc_frozen_scope gpt-6.1-sol/high, one fresh CC gpt-6-luna/high fork_none. Complete implementation, independent review/corrections/acceptance/close/retro/versioned bubble-up then STOP before09. EightFS rows open/0of5;06 accepted124/all8TC/3of5 unchanged. X reused pathname codex-arc15-interactive-runtime-foundations on NEW codex/arc07-frozen-graphical-scope from124; W planning. Serial CDC authoring→CC sole X/index/named08 execution records→clean committed handback→CDC stable review. Root coordinates only; no overlapping writer/unstable-source review. Current packet project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt.md. Prior06STOP superseded ONLY for08.09 stays outline-only; no automatic successor or arc/project closure. Protect mainbcb/S9b/I7f/original audit (forbidden input). No main mutation/merge/push/PR/release/endpoint/research merge/memory edit/external message/new inquiry. Local scoped commits and affected current validation/authorized exact host retries allowed.
+
+## Historical endpoint —06 accepted/closed,2026-11-25
 
 Project3.95/Arc07v3.20. All8TCdone124c3d8/3of5, distinct selected Sol6.1/high CDC independentreview/CDCretro/bubble-up complete after Luna6/high CC implementation. Current four complete entrypoint scripts pass; d2parallel313/311/22populations/docs/lint/strict/builds retained under exact harness-only delta, old321/0a source-date proof qualified. Every prompt/failure/retry preserved. SourceX actualcodex/arc07-terminal-completion clean/localonly; mainbcb/S9b/I7f/acceptedArc15ref/originalauditunchanged. CDC owns only scoped local closure commit then releasesX/W/index; no current implementer/successor. STOP06: no08/09directory/packet/implementation, mainmerge/push/PR/endpoint/release/newinquiry. All3Arc07/P01–06open/P07unchanged;08frozenScope→09refresh/freeze-resume→03controls→04transport remains outline.
 
