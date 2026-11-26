@@ -1,0 +1,41 @@
+{
+  "source_commit": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+  "source_manifest_sha256": "efeef52b45479e90890d51aea88e96902dd4f4737b0b46f490c8d58c695f75ed",
+  "default": {
+    "complete_summary_blocks": 22,
+    "totals": [
+      334,
+      0,
+      0
+    ],
+    "rack_live_tests": 132
+  },
+  "no_default": {
+    "complete_summary_blocks": 22,
+    "totals": [
+      332,
+      0,
+      0
+    ],
+    "rack_live_tests": 132
+  },
+  "retention": {
+    "accepted08_122_all_preserved": true,
+    "initial370_130_all_preserved": true,
+    "removed_initial370_names": [],
+    "added_in_correction01": [
+      "editor::tests::scope_panel_geometry_includes_three_max_width_metadata_lines",
+      "scope_plot::tests::private_boundary_with_retained_records_reports_empty_view_not_empty_capture"
+    ],
+    "ancestry": "111 accepted06 -> 122 accepted08 -> 130 initial370 -> 132 corrected; exact block-17 stdout comparisons"
+  },
+  "raw_stdout": {
+    "default": "artifacts/cc-iteration01/final-gates/tests-default-final.stdout",
+    "no_default": "artifacts/cc-iteration01/final-gates/tests-no-default-final.stdout"
+  },
+  "name_walk": {
+    "default": "artifacts/cc-iteration01/final-gates/tests-default-final-rack-live-names.txt",
+    "no_default": "artifacts/cc-iteration01/final-gates/tests-no-default-final-rack-live-names.txt"
+  },
+  "mode": "require_escalated; RUST_TEST_THREADS unset"
+}

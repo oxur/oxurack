@@ -1,0 +1,48 @@
+{
+  "assignment": "Arc07 Slice09 correction01; proposed only",
+  "base_source_commit": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "source_branch": "codex/arc07-live-graphical-scope",
+  "manifest_algorithm": "sha256(path NUL file-sha256 LF for sorted allowlisted changed files)",
+  "changed_files": [
+    {
+      "path": "README.md",
+      "bytes": 60514,
+      "sha256": "7983578a8d662d4f7e4078441c3787da5ff9a07b83c67616a79d0622c2b191c7"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/control.rs",
+      "bytes": 271663,
+      "sha256": "50022eaaf75a3584148aadfba9b2a5fd1b51c54857baa1b1b90a0c3678f89259"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/editor.rs",
+      "bytes": 87554,
+      "sha256": "2700ab524ef7beca7c152917f478928991d89e3d91b4b1fc850685a7144dfd1a"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/scope_live.rs",
+      "bytes": 14476,
+      "sha256": "3b02508bf1e12fbff2802eec4ac4b8803915abc0e9c937d8a57f9aad8635d60a"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/scope_live_regression.py",
+      "bytes": 37661,
+      "sha256": "d75bce313f8cc27403190211b8438c8bdaa15e515fc0d6f37e40ae3d4ada4175"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/scope_plot.rs",
+      "bytes": 59587,
+      "sha256": "7290e6572fed43b391d094dc25d7bd974d5e737ae95c6e985b3867cc2c35d658"
+    },
+    {
+      "path": "crates/oxurack/examples/rack_live/supervisor.rs",
+      "bytes": 68234,
+      "sha256": "f9201339f96c1360324513937eaa7511faeef779fd60b7428617bf3e36430e44"
+    }
+  ],
+  "manifest_sha256": "efeef52b45479e90890d51aea88e96902dd4f4737b0b46f490c8d58c695f75ed",
+  "frozen_before_final_proof": true,
+  "delta_from_pre_format": "Rustfmt-only formatting in five changed Rust modules plus restored exact prior test name; README and harness unchanged from pre-format manifest.",
+  "source_commit": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+  "source_tree": "bc1e3f42db0629f671d1787659efdfe1c4999e86"
+}

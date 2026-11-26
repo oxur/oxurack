@@ -1,0 +1,1 @@
+AssertionError: terminal did not return to an empty prompt: exited=1 terminal_tail=b'rack-live: Operation not permitted (os error 1)\r\n'

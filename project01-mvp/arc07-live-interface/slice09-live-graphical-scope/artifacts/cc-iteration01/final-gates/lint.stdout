@@ -1,0 +1,121 @@
+[1;34mRunning linter checks...[0m
+[1;36m• Running clippy...[0m
+[1;32m✓ Clippy passed[0m
+[1;36m• Checking code formatting...[0m
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:1826:
+             let was_running = rack.is_running();
+             rack.start();
+             if !was_running && view.scope_boundary_deferred {
+[31m-                advance_scope_boundary(
+(B[m[31m-                    rack,
+(B[m[31m-                    view,
+(B[m[31m-                    super::scope_live::ScopeBoundaryReason::Play,
+(B[m[31m-                )?;
+(B[m[32m+                advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Play)?;
+(B[m                 view.scope_boundary_deferred = false;
+             }
+             writeln!(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:1870:
+             rack.execute_command(&CoreCommand::Panic)
+                 .map_err(|error| boxed(format!("reset failed: {error}")))?;
+             deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
+[31m-            advance_scope_boundary(
+(B[m[31m-                rack,
+(B[m[31m-                view,
+(B[m[31m-                super::scope_live::ScopeBoundaryReason::Reset,
+(B[m[31m-            )?;
+(B[m[32m+            advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Reset)?;
+(B[m             writeln!(
+                 diagnostics,
+                 "rack-live: reset at sample {}",
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:1979:
+                     rack.is_running(),
+                     view.scope_live.revision(),
+                     view.scope_live.current_epoch(),
+[31m-                    image.map_or_else(|| "none".to_owned(), |image| image.captured_epoch.to_string()),
+(B[m[32m+                    image.map_or_else(
+(B[m[32m+                        || "none".to_owned(),
+(B[m[32m+                        |image| image.captured_epoch.to_string()
+(B[m[32m+                    ),
+(B[m                     image.map_or_else(|| "none".to_owned(), |image| image.id.to_string()),
+[31m-                    image.map_or_else(|| "none".to_owned(), |image| image.captured_sample.to_string()),
+(B[m[32m+                    image.map_or_else(
+(B[m[32m+                        || "none".to_owned(),
+(B[m[32m+                        |image| image.captured_sample.to_string()
+(B[m[32m+                    ),
+(B[m                     rack.sample_time().completed_samples(),
+                     view.scope_live.first_record(),
+                     view.scope_live.boundary_reason().as_str(),
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1985:
+         assert_eq!(lines.len(), 83);
+         assert!(lines.iter().all(|line| line.is_ascii() && line.len() <= 80));
+         assert!(panel.len() <= 12_800);
+[31m-        assert!(lines[2].contains("epoch=18446744073709551615 cut=18446744073709551615 why=remove"));
+(B[m[31m-        let serialized = serde_json::to_vec(&DataMessage::ScopeUpdate { update: update.clone() }).unwrap();
+(B[m[32m+        assert!(
+(B[m[32m+            lines[2].contains("epoch=18446744073709551615 cut=18446744073709551615 why=remove")
+(B[m[32m+        );
+(B[m[32m+        let serialized = serde_json::to_vec(&DataMessage::ScopeUpdate {
+(B[m[32m+            update: update.clone(),
+(B[m[32m+        })
+(B[m[32m+        .unwrap();
+(B[m         assert!(serialized.len() <= super::super::protocol::MAX_REPLY_TEXT);
+         let mut slot = ChildScopeSlot::default();
+         assert!(apply_scope_update(&mut slot, update).unwrap());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:563:
+ pub(super) fn write_unavailable_live_view(writer: &mut impl Write) -> io::Result<()> {
+     let mut frame = Vec::new();
+     writeln!(frame, "Scope unavailable; no sample axis")?;
+[31m-    writeln!(frame, "limits: mixed FIFO may start mid-sample/note; resets may be undetected")?;
+(B[m[31m-    writeln!(frame, "overwritten counts records; clear/reselect drops prior history")?;
+(B[m[32m+    writeln!(
+(B[m[32m+        frame,
+(B[m[32m+        "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+(B[m[32m+    )?;
+(B[m[32m+    writeln!(
+(B[m[32m+        frame,
+(B[m[32m+        "overwritten counts records; clear/reselect drops prior history"
+(B[m[32m+    )?;
+(B[m     bounded_write(writer, frame, 80)
+ }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:601:
+             "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+         )?;
+         if context.is_some() {
+[31m-            writeln!(frame, "overwritten counts records; clear/reselect drops prior history")?;
+(B[m[32m+            writeln!(
+(B[m[32m+                frame,
+(B[m[32m+                "overwritten counts records; clear/reselect drops prior history"
+(B[m[32m+            )?;
+(B[m         }
+         return bounded_write(writer, frame, 80);
+     };
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:810:
+         );
+         let capture = rack.scope().unwrap();
+         let mut frame = Vec::new();
+[31m-        write_live_view(&mut frame, Path::new("patch"), rack.sample_time(), capture, 2).unwrap();
+(B[m[32m+        write_live_view(
+(B[m[32m+            &mut frame,
+(B[m[32m+            Path::new("patch"),
+(B[m[32m+            rack.sample_time(),
+(B[m[32m+            capture,
+(B[m[32m+            2,
+(B[m[32m+        )
+(B[m[32m+        .unwrap();
+(B[m         let frame = String::from_utf8(frame).unwrap();
+         assert!(frame.contains("retained=1"), "{frame}");
+[31m-        assert!(frame.contains("empty view since known UI boundary; no sample axis"), "{frame}");
+(B[m[32m+        assert!(
+(B[m[32m+            frame.contains("empty view since known UI boundary; no sample axis"),
+(B[m[32m+            "{frame}"
+(B[m[32m+        );
+(B[m         assert!(!frame.contains("empty capture; no sample axis"), "{frame}");
+[31m-        assert!(frame.ends_with("overwritten counts records; clear/reselect drops prior history\n"));
+(B[m[32m+        assert!(
+(B[m[32m+            frame.ends_with("overwritten counts records; clear/reselect drops prior history\n")
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]

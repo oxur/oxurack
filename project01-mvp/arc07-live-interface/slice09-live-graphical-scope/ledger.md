@@ -20,3 +20,21 @@ CDC authors and issues; CC sole X/index and named execution records while active
 ## Independent370 review / correction01 —2026-11-26
 
 All eight canonical statuses remain OPEN. Current370full332/330/22blocks, docs/quality/builds/sixprocesssuites and actual nativeCSV/grid/note proof independently pass, but F01–F05 boundary/status/artifact/resume-Off/manualrunbook gaps prevent closure. Signed cdc-verification is current verdict; CCclosing-report remains its proposalcutoff. Iteration01 is finite existing-contract correction;0/5→1/5 on execution.
+
+
+## CC correction01 evidence proposal — 2026-11-26
+
+CC proposed the following bounded evidence for CDC review. No row status has changed; all eight remain OPEN and acceptance is not claimed.
+
+| ID | Proposed correction01 evidence | Status |
+| --- | --- | --- |
+| LS-01 | F01/F02 current and captured context, pure status, frozen body/id and sample predicates | OPEN |
+| LS-02 | Retained 100ms/no-catch-up, viewport and native-bin proof plus corrected bounded pane frames | OPEN |
+| LS-03 | F01/F02 cutoff/reason, honest empty/private/unavailable states, missing-onset and lifecycle receipts | OPEN |
+| LS-04 | F04 delayed/equal-conflict child-slot, partial-frame/coalescing and no-credit/ACK fabrication tests | OPEN |
+| LS-05 | F04/F05 complete hook-free editor case plus separate hooked watch/partial-input/Tab proof | OPEN |
+| LS-06 | Retained exact 2000-sample/native CSV/replay receipts and paused frame/current CSV match | OPEN |
+| LS-07 | Current 334/332 22-block populations, 132-name walk, quality/build and six complete process suites | OPEN |
+| LS-08 | Usable README interaction, matching hook-free public commands, complete readable artifacts | OPEN |
+
+Canonical statuses remain OPEN. See `closing-report-iteration01.md` and `artifacts/cc-iteration01/execution-log.md`; CDC independently reproduces/disposes after clean release.

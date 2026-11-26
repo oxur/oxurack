@@ -1,0 +1,4 @@
+mode=require_escalated
+RUST_TEST_THREADS=unset
+command=cargo test --locked -p oxurack --all-targets
+exit_code=0
