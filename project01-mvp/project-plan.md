@@ -1,6 +1,13 @@
 # Project 01 — oxurack MVP
 
-## Current Slice03 authority and authoring —2026-11-26
+## Current Slice03 initial issue —2026-11-26
+
+Project v3.106 / Arc07 v3.31. Source-grounded nine-row03 packet is ready/issued: `arc07-live-interface/slice03-controller-config/cc-prompt.md`. D1 explicit bounded RON/config atomic save, D2 explicit opt-in CC queue/mapping/shared8action budget/epoch retirement, D3 additive hierarchy/exact compatibility and formatter lifetime retention, D4 child-owned optional persistent history are resolved in the slice plan. HardwareCC-09 remains OPEN awaiting Duncan's selected route/witness; no endpoint action is authorized by the unanswered question. All nine rows remain OPEN/0of5 before implementation. Parent rows/P01–06 OPEN/P07unchanged.
+
+One fresh selected gpt-6-luna/high CC implements after prospective manifest/readback. On dispatch it alone owns X/index and named03execution records; CDC/root HOLD overlapping W writes and unstable-source inspection until exact committed clean release. Configured gpt-6.1-sol/high CDC independently reviews/reproduces/corrects/accepts/closes/retrospective/bubble-up, then STOP03 before04/composition. Current X codex/arc07-controller-config remains clean77 at issuance; W planning. Prior09STOP and old current headers are dated history superseded only for03. Protectedrefs/main/S/I/audit and no-main/merge/push/PR/release/arbitraryendpoint/newinquiry/externalmessage/memory boundaries remain.
+
+
+## Historical Slice03 authority and authoring —2026-11-26
 
 Project v3.105 / Arc07 v3.30. Duncan explicitly requests: “awesome! Let's move on to Slice03 — controller/config — in the same Autonomous Mode, with CDC as 6.1 Sol High and CC as 6 Luna High :-D”. This supersedes the prior09 STOP ONLY for03: source-grounded design/open-set, implementation, independent review/corrections/acceptance, close/CDC retrospective/versioned bubble-up, then STOP before04, arc composition or other scope. CDC `/root/cdc_controller_config` is configured gpt-6.1-sol/high; ONE fresh gpt-6-luna/high CC fork_none will implement after engineering readiness. Root coordinates only. No new model/budget question; backend identity beyond configured settings is unknown. Five corrections maximum, preserved initial/numbered prompts.
 

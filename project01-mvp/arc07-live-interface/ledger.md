@@ -130,3 +130,7 @@ Project3.103/Arc07v3.28. b3 product/full334/332/22/current132/six suites/native 
 ## Slice09 accepted child / composition remains open —2026-11-26
 
 Project3.104/Arc07v3.29: all8LS independently DONE77/2of5, CDC retrospective/signed close/silent-drop/bubble-up complete. All3canonicalarcrows remainOPEN;03/04and approved composition are remaining owners. No structural scope/dependency change/main/endpoint/release or successor. Source/W/index released after close; STOP09.
+
+## Slice03 initial issue —2026-11-26
+
+Project3.106/Arc07v3.31. Nine CC childrows OPEN/0of5;03-only selectedserial Autonomous implementation/independentreview/close/retro/bubble-up thenSTOP. HardwareCC-09 explicitly awaits Duncan selectedroute/witness, no endpoint opened. All3 arcrows/P01–06remain OPEN/P07unchanged; no child-only composition or04scope.
