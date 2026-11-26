@@ -1,0 +1,21 @@
+{
+  "assignment": "cc-prompt-iteration02.md",
+  "prompt_sha256": "c64cb5a5e7f1f6da316eedf54b0bfa40618aaf31c745ae25ac86db3b0d642f37",
+  "source_worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "source_branch": "codex/arc07-controller-config",
+  "source_head_before_commit": "21805a823295ad514fef8b630535df2d6dcf6944",
+  "fmt_check": "cargo fmt --all -- --check passed before freeze; log gates/fmt-check-freeze.log",
+  "diff_check": "git diff --check passed before freeze",
+  "tracked_product_and_harness_paths": {
+    "README.md": "829ad58f468a0ba538d6021ee5ac670ebe056bcbe090aa0de24cc290c6030b10",
+    "crates/oxurack/examples/rack-live.rs": "3f7f928d24f0fa08217794945cb1ff5c025484d3ad7008a784f4b178877a3ca5",
+    "crates/oxurack/examples/rack_live/config.rs": "ae797d9be92b69f096d89fac80ff3f43ad98693ec8b623cc64dbfae1b0b45f5f",
+    "crates/oxurack/examples/rack_live/control.rs": "5b256a3d21b5aa3dfa2a915a95f3aad7d2c6cdab63d99e8347a2e54e5d62cac0",
+    "crates/oxurack/examples/rack_live/controller.rs": "e5abaee33af51f13d6defdbcbe751c7f76f199d5aef14a5a650b04c8cf9efb33",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "2bc8bea1429e6fdafae4a8ad1b72fc1aa270286955fc5b0f8cb89c73280e44ec",
+    "crates/oxurack/examples/rack_live/editor.rs": "a6dc6b0008674fd04db2dcf34a39f5e2864465abc7b7c1ceb54d9e15cfb1c7cc",
+    "crates/oxurack/src/observation.rs": "7e58cfe873be7564c19411a041c6c1bfdda1df4973afe3893c3bfee1e1e843a0"
+  },
+  "git_diff_binary_sha256": "e2397b6e318131fe03642bf2f69dca3cd1ab9c6427c597a9df2695faf3b877bd",
+  "notes": "This freeze follows final README discovery-runbook addition and controller owner argument/style fixes. Run gates for these exact bytes; if any source/harness edit follows, supersede this freeze and rerun affected gates. Prior failed attempts remain unchanged."
+}

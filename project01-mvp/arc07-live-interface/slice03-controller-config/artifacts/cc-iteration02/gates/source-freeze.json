@@ -1,0 +1,26 @@
+{
+  "freeze": "product and harness final-gate candidate after passing cargo fmt --all -- --check",
+  "source_worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "branch": "codex/arc07-controller-config",
+  "base_head": "21805a823295ad514fef8b630535df2d6dcf6944",
+  "tracked_diff_sha256": "9a96bb5efdd35a20b41863375bcc9e930dbd6bc48536e93a90cfb42581ee4495",
+  "changed_paths": [
+    "crates/oxurack/examples/rack_live/config.rs",
+    "crates/oxurack/examples/rack_live/control.rs",
+    "crates/oxurack/examples/rack_live/controller.rs",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py",
+    "crates/oxurack/examples/rack_live/editor.rs",
+    "crates/oxurack/src/observation.rs"
+  ],
+  "sha256": {
+    "crates/oxurack/examples/rack_live/config.rs": "ae797d9be92b69f096d89fac80ff3f43ad98693ec8b623cc64dbfae1b0b45f5f",
+    "crates/oxurack/examples/rack_live/control.rs": "205cffebdc1f8bed562a2c384c87d064b1fabc1da5878172a3e2b006fb1391bc",
+    "crates/oxurack/examples/rack_live/controller.rs": "e5abaee33af51f13d6defdbcbe751c7f76f199d5aef14a5a650b04c8cf9efb33",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "2bc8bea1429e6fdafae4a8ad1b72fc1aa270286955fc5b0f8cb89c73280e44ec",
+    "crates/oxurack/examples/rack_live/editor.rs": "a6dc6b0008674fd04db2dcf34a39f5e2864465abc7b7c1ceb54d9e15cfb1c7cc",
+    "crates/oxurack/src/observation.rs": "7e58cfe873be7564c19411a041c6c1bfdda1df4973afe3893c3bfee1e1e843a0"
+  },
+  "format_check": "passed before freeze",
+  "diff_check": "passed before freeze",
+  "pending_gates": "candidate may be corrected only if a gate fails; any correction invalidates this freeze and requires fmt check plus affected reruns"
+}

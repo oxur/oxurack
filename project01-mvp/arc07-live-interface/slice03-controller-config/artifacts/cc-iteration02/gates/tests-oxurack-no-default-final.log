@@ -1,0 +1,312 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: variable does not need to be mutable
+   --> crates/oxurack/src/cables.rs:414:17
+    |
+414 |             let mut core = {
+    |                 ----^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (lib test) generated 1 warning (run `cargo fix --lib -p oxurack --tests` to apply 1 suggestion)
+error[E0425]: cannot find value `session` in this scope
+  --> crates/oxurack/examples/rack_live/control.rs:96:23
+   |
+96 |     let mut session = session;
+   |                       ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `trace` in this scope
+   --> crates/oxurack/examples/rack_live/control.rs:108:13
+    |
+108 |             trace,
+    |             ^^^^^ not found in this scope
+
+error[E0425]: cannot find value `trace` in this scope
+   --> crates/oxurack/examples/rack_live/control.rs:134:9
+    |
+134 |         trace,
+    |         ^^^^^ not found in this scope
+
+error[E0061]: this function takes 7 arguments but 9 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:4169:22
+     |
+4169 |         let result = run_supervised::<RecordingSender, _>(
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+4173 |             &mut trace,
+     |             ---------- unexpected argument #4 of type `&mut OrderedShutdownTrace`
+...
+4178 |             None,
+     |             ---- unexpected argument #9 of type `std::option::Option<_>`
+     |
+note: expected `(Option<&mut Session<_>>, _)`, found `Option<&mut Session<RecordingSender>>`
+    --> crates/oxurack/examples/rack_live/control.rs:4172:13
+     |
+4172 |             Some(&mut session),
+     |             ^^^^^^^^^^^^^^^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<RecordingSender>>, &mut _)`
+                 found enum `std::option::Option<&mut playback::Session<RecordingSender>>`
+note: expected `(Option<&mut Ingress>, Option<&_>)`, found `Option<_>`
+    --> crates/oxurack/examples/rack_live/control.rs:4177:13
+     |
+4177 |             None,
+     |             ^^^^
+     = note: expected tuple `(std::option::Option<&mut Ingress>, std::option::Option<&config::UserConfig>)`
+                 found enum `std::option::Option<_>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:215:15
+     |
+ 215 |   pub(super) fn run_supervised<S, W>(
+     |                 ^^^^^^^^^^^^^^
+...
+ 218 |       owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |       -----------------------------------------------------
+...
+ 222 | /     controller: (
+ 223 | |         Option<&mut super::controller::Ingress>,
+ 224 | |         Option<&super::config::UserConfig>,
+ 225 | |     ),
+     | |_____-
+help: remove the extra arguments
+     |
+4172 ~             /* owner_io */,
+4173 |             "test startup",
+4174 |             &cancellation,
+4175 |             &mut supervisor,
+4176 ~             /* (Option<&mut Ingress>, Option<&UserConfig>) */,
+     |
+
+error[E0061]: this function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7252:22
+     |
+7252 |         let result = run::<RecordingSender, _, _>(
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7257 |             &mut diagnostics,
+     |             ---------------- unexpected argument #5 of type `&mut Vec<_>`
+     |
+note: expected `(Option<&mut Session<_>>, _)`, found `Option<_>`
+    --> crates/oxurack/examples/rack_live/control.rs:7255:13
+     |
+7255 |             None,
+     |             ^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<RecordingSender>>, &mut _)`
+                 found enum `std::option::Option<_>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: remove the extra argument
+     |
+7255 ~             /* owner_io */,
+7256 ~             &mut trace,
+     |
+
+error[E0061]: this function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7289:13
+     |
+7289 |             run::<RecordingSender, _, _>(
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7294 |                 &mut diagnostics,
+     |                 ---------------- unexpected argument #5 of type `&mut Vec<_>`
+     |
+note: expected `(Option<&mut Session<_>>, _)`, found `Option<_>`
+    --> crates/oxurack/examples/rack_live/control.rs:7292:17
+     |
+7292 |                 None,
+     |                 ^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<RecordingSender>>, &mut _)`
+                 found enum `std::option::Option<_>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: remove the extra argument
+     |
+7292 ~                 /* owner_io */,
+7293 ~                 &mut trace,
+     |
+
+error[E0061]: this function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7341:21
+     |
+7341 |         let error = run(
+     |                     ^^^
+...
+7346 |             &mut diagnostics,
+     |             ---------------- unexpected argument #5 of type `&mut FailWatchAfterTrace`
+     |
+note: expected `(Option<&mut Session<_>>, &mut _)`, found `Option<&mut Session<RecordingSender>>`
+    --> crates/oxurack/examples/rack_live/control.rs:7344:13
+     |
+7344 |             Some(&mut session),
+     |             ^^^^^^^^^^^^^^^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<_>>, &mut _)`
+                 found enum `std::option::Option<&mut playback::Session<RecordingSender>>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: remove the extra argument
+     |
+7344 ~             /* owner_io */,
+7345 ~             &mut trace,
+     |
+
+error[E0061]: this function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7375:21
+     |
+7375 |         let error = run::<RecordingSender, _, _>(
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+7380 |             &mut diagnostics,
+     |             ---------------- unexpected argument #5 of type `&mut Vec<_>`
+     |
+note: expected `(Option<&mut Session<_>>, _)`, found `Option<_>`
+    --> crates/oxurack/examples/rack_live/control.rs:7378:13
+     |
+7378 |             None,
+     |             ^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<RecordingSender>>, &mut _)`
+                 found enum `std::option::Option<_>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: remove the extra argument
+     |
+7378 ~             /* owner_io */,
+7379 ~             &mut trace,
+     |
+
+error[E0061]: this function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7402:21
+     |
+7402 |         let error = run(
+     |                     ^^^
+...
+7407 |             &mut diagnostics,
+     |             ---------------- unexpected argument #5 of type `&mut Vec<_>`
+     |
+note: expected `(Option<&mut Session<_>>, &mut _)`, found `Option<&mut Session<RecordingSender>>`
+    --> crates/oxurack/examples/rack_live/control.rs:7405:13
+     |
+7405 |             Some(&mut session),
+     |             ^^^^^^^^^^^^^^^^^^
+     = note: expected tuple `(std::option::Option<&mut playback::Session<_>>, &mut _)`
+                 found enum `std::option::Option<&mut playback::Session<RecordingSender>>`
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: remove the extra argument
+     |
+7405 ~             /* owner_io */,
+7406 ~             &mut trace,
+     |
+
+error[E0061]: function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7440:21
+     |
+7440 |         let error = run(
+     |                     ^^^
+     |
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: wrap these arguments in parentheses to construct a tuple
+     |
+7443 ~             (Some(&mut session),
+7444 ~             &mut trace),
+     |
+
+error[E0061]: function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7481:9
+     |
+7481 |         run::<RecordingSender, _, _>(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: wrap these arguments in parentheses to construct a tuple
+     |
+7484 ~             (None,
+7485 ~             &mut trace),
+     |
+
+error[E0061]: function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7510:21
+     |
+7510 |         let error = run::<RecordingSender, _, _>(
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: wrap these arguments in parentheses to construct a tuple
+     |
+7513 ~             (None,
+7514 ~             &mut trace),
+     |
+
+error[E0061]: function takes 6 arguments but 7 arguments were supplied
+    --> crates/oxurack/examples/rack_live/control.rs:7529:21
+     |
+7529 |         let error = run::<RecordingSender, _, _>(
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: function defined here
+    --> crates/oxurack/examples/rack_live/control.rs:83:15
+     |
+  83 | pub(super) fn run<S, W, E>(
+     |               ^^^
+...
+  86 |     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     |     -----------------------------------------------------
+help: wrap these arguments in parentheses to construct a tuple
+     |
+7532 ~             (None,
+7533 ~             &mut Vec::new()),
+     |
+
+Some errors have detailed explanations: E0061, E0425.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `oxurack` (example "rack-live" test) due to 13 previous errors

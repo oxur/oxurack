@@ -1,0 +1,60 @@
+    Checking bevy_tasks v0.18.1
+ Documenting oxurack-mod-turingmachine v0.2.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-turingmachine)
+ Documenting oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+ Documenting oxurack-mod-lfo v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-lfo)
+ Documenting oxurack-mod-clock v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-clock)
+ Documenting oxurack-rt v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-rt)
+warning: unresolved link to `bevy_reflect::Reflect`
+  --> crates/oxurack-midi/src/lib.rs:18:34
+   |
+18 | //! - **`reflect`** -- derives [`bevy_reflect::Reflect`] on [`MidiMessage`].
+   |                                  ^^^^^^^^^^^^^^^^^^^^^ no item named `bevy_reflect` in scope
+   |
+   = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unresolved link to `serde::Serialize`
+  --> crates/oxurack-midi/src/lib.rs:19:32
+   |
+19 | //! - **`serde`** -- derives [`serde::Serialize`] and [`serde::Deserialize`]
+   |                                ^^^^^^^^^^^^^^^^ no item named `serde` in scope
+
+warning: unresolved link to `serde::Deserialize`
+  --> crates/oxurack-midi/src/lib.rs:19:57
+   |
+19 | //! - **`serde`** -- derives [`serde::Serialize`] and [`serde::Deserialize`]
+   |                                                         ^^^^^^^^^^^^^^^^^^ no item named `serde` in scope
+
+warning: unresolved link to `ClockModule`
+ --> crates/oxurack-mod-clock/src/lib.rs:6:7
+  |
+6 | //! [`ClockModule`] adapter for the oxurack ECS.
+  |       ^^^^^^^^^^^ no item named `ClockModule` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+warning: unresolved link to `LfoModule`
+ --> crates/oxurack-mod-lfo/src/lib.rs:4:58
+  |
+4 | //! sample. Enable the optional `rack` feature for the [`LfoModule`] adapter.
+  |                                                          ^^^^^^^^^ no item named `LfoModule` in scope
+  |
+  = help: to escape `[` and `]` characters, add '\' before them like `\[` or `\]`
+  = note: `#[warn(rustdoc::broken_intra_doc_links)]` on by default
+
+    Checking bevy_ecs v0.18.1
+warning: `oxurack-midi` (lib doc) generated 3 warnings
+warning: `oxurack-mod-clock` (lib doc) generated 1 warning
+warning: `oxurack-mod-lfo` (lib doc) generated 1 warning
+    Checking bevy_app v0.18.1
+    Checking oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+    Checking bevy_time v0.18.1
+ Documenting oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+    Checking oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+ Documenting oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+ Documenting oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-graph)
+ Documenting oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.99s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+   Generated /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/doc/oxurack/index.html and 8 other files

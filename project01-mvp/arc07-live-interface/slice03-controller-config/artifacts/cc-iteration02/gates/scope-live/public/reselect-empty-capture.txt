@@ -1,0 +1,10 @@
+scope mode=live revision=38 image_id=30
+sample=2184 captured_epoch=3
+epoch=3 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=2184
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history

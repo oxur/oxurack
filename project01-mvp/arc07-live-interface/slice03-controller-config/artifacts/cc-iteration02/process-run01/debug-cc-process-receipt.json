@@ -1,0 +1,52 @@
+{
+  "source_binary_sha256": "43e95017a9bf1966f9b62d451fa58c72964c6d848880aa2cc78e9cbf05b30759",
+  "argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "--config",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-cc-fcujqpot/controller.ron"
+  ],
+  "environment": {
+    "TERM": "xterm-256color",
+    "NO_COLOR": "1",
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": "300"
+  },
+  "dimensions_before": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "dimensions_used": [
+    100,
+    100,
+    0,
+    0
+  ],
+  "commands": [
+    "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]",
+    "set lfo_main frequency_hz 1",
+    "watch on",
+    "scope live",
+    "play",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "[partial input] sta"
+  ],
+  "baseline": {
+    "revision": 7,
+    "image_id": 5,
+    "captured_sample": 209
+  },
+  "frames": [],
+  "exit": null,
+  "termios_restored": true,
+  "midi_rows": null,
+  "failure": "AssertionError('held line survived fewer than two complete, distinct increasing live Scope images after baseline (7, 5): [(7, 5, 209), (8, 6, 274)]')"
+}

@@ -1,0 +1,1 @@
+AssertionError("invalid persistent-history open was not reported: 1 b'rack-live: I/O error: Is a directory (os error 21); IPC worker cleanup failed: startup notice channel unavailable: sending on a closed channel\\r\\n'")

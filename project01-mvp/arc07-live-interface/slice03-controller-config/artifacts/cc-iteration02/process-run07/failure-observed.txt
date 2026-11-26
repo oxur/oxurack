@@ -1,0 +1,14 @@
+process-run07 result: FAILED; no full raw PTY artifact was written by the harness before the exception.
+
+Observed command: python3 crates/oxurack/examples/rack_live/controller_config_regression.py --artifact-dir .../artifacts/cc-iteration02/process-run07
+Host route: explicitly authorized require_escalated local PTY/IPC route.
+Prior subcases completed before this failure: normalized --write-config then --config default getter; unknown/oversized config rejection; mapped config refusal without explicit input; no-config pipe legacy; persistent history capacity/order; second process Up-recall/edit/submit.
+Failing assumption: a missing parent directory for the persistent history file would cause TTY startup to fail. The child instead reached a normal `[ready]>` prompt because Reedline 0.52.1 creates parent directories.
+
+Exact timeout/forced cleanup reported:
+AssertionError: PTY child timed out; terminal_tail=b'\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[busy; edit retained]> \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h\r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h'
+AssertionError: history-open failure did not restore complete termios state
+
+The PTY object's complete buffers were no longer available after the Python process exited, so the limited terminal_tail above is the only preserved byte excerpt for this failure. The timeout path killed the direct process; a follow-up host process listing found no rack-live/editor-worker/trace-worker survivor. No full termios restoration claim is made for this forced-killed attempt; its PTY master closed with the Python process. This is not a product terminal-restoration result.
+
+Pinned dependency source inspected after this observation: `/Users/oubiwann/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/reedline-0.52.1/src/history/file_backed.rs`, `FileBackedHistory::with_file` lines 324–330 creates parent directories and invokes sync; `sync` lines 209–224 also creates parents before opening the configured file. The next deterministic open-error fixture uses an owned directory at the file path, not an absent parent.

@@ -1,0 +1,29 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: variable does not need to be mutable
+   --> crates/oxurack/examples/rack_live/control.rs:224:5
+    |
+224 |     mut controller: (
+    |     ----^^^^^^^^^^
+    |     |
+    |     help: remove this `mut`
+    |
+    = note: `-D unused-mut` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(unused_mut)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/oxurack/examples/rack_live/control.rs:216:1
+    |
+216 | / pub(super) fn run_supervised<S, W>(
+217 | |     rack: &mut Oxurack,
+218 | |     patch: &Path,
+219 | |     session: Option<&mut playback::Session<S>>,
+...   |
+230 | |     S: playback::MidiSender,
+231 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `oxurack` (example "rack-live") due to 2 previous errors

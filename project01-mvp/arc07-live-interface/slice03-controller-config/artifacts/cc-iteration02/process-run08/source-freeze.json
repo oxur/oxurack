@@ -1,0 +1,26 @@
+{
+  "attempt": "process-run08",
+  "purpose": "full focused controller/config process regression with owned persistent-history open and sync obstructions",
+  "source_worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "source_branch": "codex/arc07-controller-config",
+  "source_head_before_attempt": "21805a823295ad514fef8b630535df2d6dcf6944",
+  "binary_path": "target/debug/examples/rack-live",
+  "binary_sha256": "86d422181c5505c5635298f62930eca952b34380a71e736d10a2936615152704",
+  "source_sha256": {
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "66cd5da15fce1a00646146a290d9154a1dd339445b8caa681d25e1e610689712",
+    "crates/oxurack/examples/rack_live/pty_regression.py": "6cea0f38e46b6c867a33bf6d8650c71c8f897aab1e23c89501c86ad0a7f47526",
+    "crates/oxurack/examples/rack_live/control.rs": "205cffebdc1f8bed562a2c384c87d064b1fabc1da5878172a3e2b006fb1391bc",
+    "crates/oxurack/examples/rack_live/controller.rs": "e285132932df3866d95cd262eee9cd3e992d40c1d49f747f7f8ea0df01b71ae1",
+    "crates/oxurack/src/observation.rs": "7e58cfe873be7564c19411a041c6c1bfdda1df4973afe3893c3bfee1e1e843a0"
+  },
+  "planning_worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning",
+  "planning_branch": "planning",
+  "planning_head_before_attempt": "95b3cfb92538d04a35ec3936e67d7258bf560a40",
+  "argv": [
+    "python3",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py",
+    "--artifact-dir",
+    ".../artifacts/cc-iteration02/process-run08"
+  ],
+  "attempt_result": "pending"
+}

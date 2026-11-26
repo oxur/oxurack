@@ -1,0 +1,13 @@
+{
+  "source_head": "21805a823295ad514fef8b630535df2d6dcf6944",
+  "source_branch": "codex/arc07-controller-config",
+  "binary_sha256": "43e95017a9bf1966f9b62d451fa58c72964c6d848880aa2cc78e9cbf05b30759",
+  "diff_sha256": "f2a6c654c5b8ef4df67ef6c74c66457ee1b521036061de18dcc116efc54e9c57",
+  "files": {
+    "crates/oxurack/examples/rack_live/control.rs": "18b891b7ac079fbae89faf57a0493f89875aaf306866c68f9e776f68e563bf3e",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "3bf514d3142a3b290e4e3adaa34c517e151bd95fe335d767a477b16c30ea79bc",
+    "crates/oxurack/src/observation.rs": "426e061a4df81666560b354e33c572ba28551cff91a13f93ca11bc7fb60ff854"
+  },
+  "planning_head": "95b3cfb92538d04a35ec3936e67d7258bf560a40",
+  "prompt_sha256": "c64cb5a5e7f1f6da316eedf54b0bfa40618aaf31c745ae25ac86db3b0d642f37"
+}\n

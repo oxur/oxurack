@@ -1,0 +1,1 @@
+rack-live: persistent editor history open failed for "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-cc-jo9k4rtn/history-is-directory": I/O error: Is a directory (os error 21); IPC worker cleanup failed: startup notice channel unavailable: sending on a closed channel

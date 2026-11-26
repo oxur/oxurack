@@ -1,0 +1,107 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: this function has too many arguments (9/7)
+   --> crates/oxurack/examples/rack_live/control.rs:216:1
+    |
+216 | / pub(super) fn run_supervised<S, W>(
+217 | |     rack: &mut Oxurack,
+218 | |     patch: &Path,
+219 | |     session: Option<&mut playback::Session<S>>,
+...   |
+228 | |     S: playback::MidiSender,
+229 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/control.rs:457:33
+    |
+457 | / ...                   if result.status == ReplyStatus::Ok && retires_controller_epoch {
+458 | | ...                       if let Some(ingress) = controller_ingress.as_deref() {
+459 | | ...                           if super::controller::advance_epoch(&ingress.epoch).is_err()
+...   |
+468 | | ...                   }
+    | |_______________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+457 ~                                 if result.status == ReplyStatus::Ok && retires_controller_epoch
+458 ~                                     && let Some(ingress) = controller_ingress.as_deref() {
+459 |                                         if super::controller::advance_epoch(&ingress.epoch).is_err()
+...
+466 |                                         }
+467 ~                                     }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/control.rs:458:37
+    |
+458 | / ...                   if let Some(ingress) = controller_ingress.as_deref() {
+459 | | ...                       if super::controller::advance_epoch(&ingress.epoch).is_err()
+460 | | ...                       {
+461 | | ...                           failure.push(
+...   |
+467 | | ...                   }
+    | |_______________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+458 ~                                     if let Some(ingress) = controller_ingress.as_deref()
+459 ~                                         && super::controller::advance_epoch(&ingress.epoch).is_err()
+460 |                                         {
+...
+465 |                                             stopping = true;
+466 ~                                         }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/control.rs:636:9
+    |
+636 | /         if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() {
+637 | |             if let Some(ingress) = controller_ingress.as_deref_mut() {
+638 | |                 let overflow = ingress.overflow.clone();
+639 | |                 if overflow.load(Ordering::Acquire) {
+...   |
+686 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+636 ~         if !stopping && pending_requests.is_empty() && !ui_budget.exhausted()
+637 ~             && let Some(ingress) = controller_ingress.as_deref_mut() {
+638 |                 let overflow = ingress.overflow.clone();
+...
+684 |                 }
+685 ~             }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack-live.rs:451:5
+    |
+451 | /     if controller_ingress.is_none()
+452 | |         && std::env::var("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE")
+453 | |             .ok()
+454 | |             .as_deref()
+...   |
+468 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+455 ~             == Some("300")
+456 ~         && user_config
+457 |             .as_ref()
+...
+465 |             ));
+466 ~         }
+    |
+
+error: could not compile `oxurack` (example "rack-live") due to 5 previous errors
