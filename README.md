@@ -567,8 +567,9 @@ cargo run --locked -p oxurack --example rack-live -- \
 At the prompt, select the four ports, set the LFO to 1 Hz, enable the observation
 watch, and start playback. Repeat `status` until its reported sample is at least
 420, then request the playing frame. This sample barrier crosses the fixture's
-observed note and cleanup events; it is not a wall-time guarantee. Pause, request
-the frozen frame, and save that same retained capture as CSV. Reset and
+first NoteOn; it is not a wall-time guarantee. Pause emits the outgoing note
+cleanup. Request the frozen frame and save that same retained capture as CSV.
+Reset and
 reselecting the same ports then demonstrates that reconfiguration drops the old
 records while preserving the sample cursor:
 
