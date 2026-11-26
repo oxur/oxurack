@@ -1,6 +1,6 @@
 # Slice03 controller/config — ledger
 
-Opened2026-11-26; all nine rows OPEN. CC provides attested proposals only; CDC independently dispositions. Hardware/listening CC-09 is pending Duncan setup/witness and cannot be supplied by injected/software proof. Five corrections maximum,0 executed before01;1/5 upon actual refinementexecution.
+Opened2026-11-26; all nine rows OPEN. CC provides attested proposals only; CDC independently dispositions. Hardware/listening CC-09 is pending Duncan setup/witness and cannot be supplied by injected/software proof. Five corrections maximum;2/5 executed, current03 makes3/5 on execution, no reset. Prior assignment history is retained below.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,3 +40,8 @@ These are CC's attested evidence/proposed dispositions only. The canonical Statu
 | CC-09 | No completion proposal. Duncan's intended nanoKONTROL2 first slider+first knob and Bus1→PatchWork→Zebra omni route are recorded, and a discovery/full-witness runbook is ready. CC did not open input/output endpoints; no current CC assignment, physical receipt, seeing/hearing result, or witness acceptance is claimed. | open |
 
 No parent row or slice acceptance is implied by this proposal.
+
+
+## Independent review / current refinement03 —2026-11-26
+
+All9 rows OPEN. CC02 proposals are not acceptance: actual README patch/config preflight fails; saved-reference independence/same-target chain, failclosedtermiosgate and CCvsSET evidence attribution require finite03. CDC independently reproduced358/22/alloldnames and both1+3doctests; actual four effective-control traces prove both current targets affect software q/MIDI, no hardware/hearing.2of5→3of5 on03execution, noreset. Only original03 scope; current human witness pending.

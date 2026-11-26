@@ -1,0 +1,16 @@
+{
+  "source": "c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1",
+  "command": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "crates/oxurack/examples/patches/turing-machine-midi.ron",
+    "--config",
+    "crates/oxurack/examples/rack-live-controller.ron",
+    "--controller-input-name",
+    "__nonexistent_review_port__"
+  ],
+  "mode": "default sandbox",
+  "exit": 1,
+  "binary_sha256": "b165e7fc72b454bb3486f7c0a0710ccd19899a965f8236082923e354428a75db",
+  "all_three_hooks_absent": true
+}

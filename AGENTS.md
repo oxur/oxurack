@@ -1,4 +1,10 @@
-## Current Slice03 refinement02 —2026-11-26
+## Current Slice03 refinement03 —2026-11-26
+
+Project v3.109 / Arc07 v3.34. CDC independently reviewed clean Xc6a4c6e/Wfdccc71; all9CC/all3arc/P01–06 OPEN/P07unchanged. Current immutable `arc07-live-interface/slice03-controller-config/cc-prompt-iteration03.md` corrects actual public patch/config mismatch, saved-reference/FIFO oracles, failclosedterminal gate and CCvsoldSET evidence attribution. Independent358/22/allancestralnames and both1+3doctests retained; four hook-free effective-control traces prove q+LFOrate affect q/MIDI without hardware/hearing. No runtime/engine/platform redesign.2of5→3of5 on actual03execution, noreset; same selected serial Luna6/high CC and Sol6.1/high CDC, root coordinates.
+
+Actual selected nanoKONTROL2 firstslider/firstknob→MIDI Bus1→PatchWork→Zebra omni (nano keyboard excluded) seeing/hearing remains pending after independent software review. CDC ownsW/index until dispatch; CC then solely ownsX/index+named03execution records/newcc-iteration03 artifacts, CDC/rootHOLD until exact committed clean release. Protected refs/main/S/I/forbidden audit and prior process/raw/freeze qualifications remain explicit. No main/merge/push/PR/release/new inquiry/externalmessage/memory action. Only03 through independent close/retro/versioned bubble-up, STOP before04/composition.
+
+## Historical Slice03 refinement02 —2026-11-26
 
 Project v3.108 / Arc07 v3.33. Clean diagnostic X21805a823295ad514fef8b630535df2d6dcf6944/Wd46c3f958e3022185c3fef0c454d353f737a4859 is not final delivery or acceptance. All9CC/all3arc/P01–06 remain OPEN/P07 unchanged. Current immutable `arc07-live-interface/slice03-controller-config/cc-prompt-iteration02.md` corrects focused PTY geometry to tested100×100, restores contracted find_tags_scoped API and finishes original D1–D4/01 proofs/gates. Independent controlled status/CSV diagnosis shows capture/parent publication advance with both0×0 and100×100; complete panes extract correctly at100×100. No Scope runtime redesign. Budget1/5→2/5 on actual02 execution; initial/01 preserved, same selected Luna6/high CC and Sol6.1/high CDC, root coordinates.
 

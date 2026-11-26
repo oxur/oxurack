@@ -1,0 +1,14 @@
+{
+  "manifest_file_matches": {
+    "README.md": true,
+    "crates/oxurack/examples/rack-live.rs": true,
+    "crates/oxurack/examples/rack_live/config.rs": true,
+    "crates/oxurack/examples/rack_live/control.rs": true,
+    "crates/oxurack/examples/rack_live/controller.rs": true,
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": true,
+    "crates/oxurack/examples/rack_live/editor.rs": true,
+    "crates/oxurack/src/observation.rs": true
+  },
+  "binary_diff_match": true,
+  "binary_diff_sha256": "e2397b6e318131fe03642bf2f69dca3cd1ab9c6427c597a9df2695faf3b877bd"
+}

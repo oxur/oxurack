@@ -1,0 +1,52 @@
+scope-select [("lfo_main","bipolar_out"),("tm_main","inversion_probability"),("tm_main","note"),("tm_main","note_valid")]
+set tm_main inversion_probability 0.25
+set lfo_main frequency_hz 0.5
+play
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+pause
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice03-controller-config/artifacts/cdc-review/review-c6a/effective-controls/slider-low/capture.csv
+quit

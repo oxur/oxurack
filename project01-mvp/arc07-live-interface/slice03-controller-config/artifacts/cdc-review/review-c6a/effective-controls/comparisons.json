@@ -1,0 +1,10 @@
+{
+  "slider": {
+    "effective_q_differs": true,
+    "midi_differs": true
+  },
+  "knob": {
+    "effective_q_differs": true,
+    "midi_differs": true
+  }
+}

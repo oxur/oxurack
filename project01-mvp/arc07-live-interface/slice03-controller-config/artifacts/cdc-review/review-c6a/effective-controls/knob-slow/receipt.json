@@ -1,0 +1,27 @@
+{
+  "source": "c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1",
+  "binary_sha256": "b165e7fc72b454bb3486f7c0a0710ccd19899a965f8236082923e354428a75db",
+  "q": "0.5",
+  "frequency_hz": "0.1",
+  "mode": "host, hook-free existing CLI, no native input/output flags",
+  "hooks_absent": true,
+  "status_barrier": 1012,
+  "exit": 0,
+  "termios_restored": true,
+  "midi_rows": 10,
+  "first1000_q_range": [
+    0.25,
+    0.5
+  ],
+  "first1000_q_unique": 1000,
+  "first1000_midi": [
+    "1|90 34 39",
+    "126|80 34 00",
+    "376|90 43 49",
+    "501|80 43 00",
+    "501|90 3E 13",
+    "626|80 3E 00",
+    "626|90 34 27",
+    "751|80 34 00"
+  ]
+}

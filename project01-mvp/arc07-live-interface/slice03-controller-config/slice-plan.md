@@ -1,6 +1,6 @@
 # Slice03 — controller and configuration
 
-Version1.2; opened2026-11-26. Project3.108/Arc07v3.33. Current diagnostic source21805a8 from entry77; active cc-prompt-iteration02.md, all9rows OPEN,1/5 executed→2/5 on02execution. Initial/01 prompts retained unchanged; partial checkpoints are not accepted.
+Version1.3; opened2026-11-26. Project3.109/Arc07v3.34. Current reviewed c6a4c6e/fdccc71; active cc-prompt-iteration03.md, all9rows OPEN,2/5 executed→3/5 on03execution. Initial/01/02 preserved unchanged; no acceptance.
 
 ## Outcome, authority and ownership
 
@@ -95,6 +95,8 @@ Readiness source-grounded: actual77 files/symbols and pinneddependencyabove; des
 
 - Initial cc-prompt.md —2026-11-26, no predecessor, issued5eed65e; returned as deliberately partial de26d44/Wb0996ad checkpoint, notaccepted. Preserved SHA3583241a917fb7bc9e48e020ad4910fce3dcdd9852b21690ea8a2b59b3de1cbe.
 - cc-prompt-iteration01.md —2026-11-26, predecessorinitial; returned diagnostic assignment for bounded setupdiagnostic + originalunfinishedcontract F01–F07/completion, sameCC. Budget0/5 before actual execution,1/5 on execution; all9rows OPEN. CDCauthoring→CCserialdispatch→cleanreturn→CDCindependentreview; no reset.
+- cc-prompt-iteration02.md —2026-11-26, predecessor01; issued95b3cfb for F08geometry/F09API/originalcompletion; returned c6a4c6e/Wfdccc71 for independent review, not accepted. Executed2/5; immutable SHA c64cb5a5e7f1f6da316eedf54b0bfa40618aaf31c745ae25ac86db3b0d642f37.
+- cc-prompt-iteration03.md —2026-11-26, predecessor02; current ACTIVE finite implementation assignment for F10–F13 actual runbook/oracle/cleanupgate/evidence gaps.2/5 executed→3/5 on execution, no reset; all9 rows OPEN. Immutable SHA eb8afb57256b44e1002fda057ab9b30cb1e24fdf19887d2ceb42b35b5a7e231b.
 
 ## Prospective CDC intake/readback and initial issuance
 
@@ -128,3 +130,10 @@ Current source-guided author readiness: actualde26 callback/status/owner/parser/
 Assignment history:01 returned clean diagnostic X21805a8/Wd46c3f9, original delivery unfinished; not accepted. Current concrete follow-up `cc-prompt-iteration02.md`, predecessor01, issued2026-11-26 for F08 faithful100×100 PTY method, F09 contracted find_tags_scoped name, and completion of original D1–D4/01 proofs/gates. Budget1/5→2/5 on actual02 execution; same selected CC, no reset. Signed CDC diagnosis and actual two-method artifacts are in cdc-verification.md/artifacts/cdc-review/diagnostic-218. No Scope runtime change indicated: current capture/publication advance even at inherited0×0, while complete panes advance visibly with explicit100×100. Missing past pre-run freezes remain missing; failed runs remain identifiable.
 
 Both qualifying held-input frames must be newer than pre-sta baseline and strictly increase revision/image/capturedsample; same-frame repaints cannot count. Full four-lane public witness states tested100rows×100columns. Parent rows remain OPEN/P07 unchanged; physical nanoKONTROL2/Bus1→PatchWork→Zebra omni seeing/hearing is still pending. Same sole-writer dispatch/clean release and only03 endpoint apply. Prior active01 prose above is dated assignment history superseded by THIS current02 entry. All original contracts/oracles remain binding, no optional work or new scope/platform.
+
+
+## Independent c6a review and refinement03 —2026-11-26
+
+Assignment history:02 returned clean Xc6a4c6e/Wfdccc71, CC proposals not accepted. Current `cc-prompt-iteration03.md`, predecessor02, issued2026-11-26 for actual F10broken patch/config runbook pairing, F11saved-reference independence/same-targetFIFO, F12failclosedtermiosgate, F13CCvsoldSET evidence attribution.2of5→3of5 on execution/noreset; same selected CC/CDC. Detailed signed source review/current358/22/ancestry/both1+3doctests, failed actualpreflight and four successful independent effective-control traces are retained in cdc-verification.md/artifacts/cdc-review/review-c6a. No new runtime/engine/platform or parameter choice. ActualLFOmodulation adds to q; both existing q+LFOrate targets change effectiveq and MIDI in controlled software traces. Human witness stillpending; no software trace becomes hearing. Historical02 active wording is superseded by THIS current03 entry.
+
+03 narrows product mutation to README/same userrunbook, controller TEST MODULE, focusedprocessharness and optional rack-live TEST MODULE preflight. Runtime/library paths HOLD. Original full acceptance matrix remains; exact unchanged-input evidence may retain source/date/applicability, changed oracles need fresh proof and CDC final matrix reproduction. Withdrawn history-staleness suspicion is not an assignment. All9child/all3arc/P01–06OPEN/P07unchanged; STOP03 before04/composition/mainaction.
