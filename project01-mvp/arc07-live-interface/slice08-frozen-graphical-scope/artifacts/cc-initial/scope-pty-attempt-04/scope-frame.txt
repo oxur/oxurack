@@ -1,0 +1,57 @@
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=389
+capacity=100000 retained=1560
+overwritten_records=0
+axis=0..389 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar min=0.0000e0 max=1.0000e0 invalid=0
+                              **********************
+                      *********                    *********
+                ******                                      ****
+           ******
+      ******
+  *****
+***
+                                                               ?
+1 clock_main.pulse
+type=gate min=0.0000e0 max=1.0000e0 invalid=0
+*                   *                    *                   *
+*                   *                    *                   *
+*                   *                    *                   *
+*                   *                    *                   *
+*                   *                    *                   *
+*                   *                    *                   *
+****************************************************************
+                                                               ?
+2 tm_main.note
+type=raw min=0.0000e0 max=6.9000e1 invalid=0
+                                         ***********************
+******************************************
+*
+*
+*
+*
+*
+                                                               ?
+3 tm_main.note_valid
+type=gate min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*
+*
+*
+*
+*
+*
+                                                               ?
+note G ch1 G4 incomplete=0
+                                                             [-]
+event G@376 90 43 41
+event G@389 80 43 00
+event G@389 B0 7B 00
+event G@389 B0 78 00
+units: Gate 0..1; float/bipolar/raw native values; * bin extrema
+MIDI: [ on, ] off, ? unmatched, > open, ! retrigger, c cleanup
+Sent means software accepted bytes, not hardware or sound
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history

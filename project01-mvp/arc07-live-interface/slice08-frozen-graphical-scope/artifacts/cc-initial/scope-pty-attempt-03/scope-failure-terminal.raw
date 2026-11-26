@@ -1,0 +1,198 @@
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 0; enter help for commands
+                                                                                rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+[23;1H[J[ready]> scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")][?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: Scope selectors updated
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> set lfo_main frequency_hz 1[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                lfo_main.frequency_hz=1
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> watch on[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: observation watch on
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> play[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: playing from sample 0
+                                                                                seq=34 batch=3 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h                                                                                seq=35 batch=4 last=true lifetime=1 sample=300 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.5), source: Command })
+[0m[?25l[24;1H[24;1H[J[ready]> sta[?25h[0m[?25l[24;1H[24;1H[J[ready]> status[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=343 running=true global_bpm=120
+                                                                                global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                module=clock_main kind=clock
+                                                                                  bpm=120
+                                                                                  ppqn=4
+                                                                                  pulse_width_ms=1
+                                                                                module=lfo_main kind=lfo
+                                                                                  frequency_hz=1
+                                                                                  phase_offset=0
+                                                                                  pulse_width=0.5
+                                                                                  waveform=sine
+                                                                                module=midi_main kind=midi_out
+                                                                                  channel=0
+                                                                                  noise_cc=-1
+                                                                                  note_cc=-1
+                                                                                  velocity_cc=-1
+                                                                                module=tm_main kind=turing_machine
+                                                                                  engine_version=mk2-v1
+                                                                                  inversion_probability=0.5
+                                                                                  length=8
+                                                                                  length_position=5
+                                                                                  note_max=72
+                                                                                  note_min=48
+                                                                                  root=0
+                                                                                  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                  scale_output_root=0
+                                                                                  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                  volts_weight_1=1
+                                                                                  volts_weight_2=1
+                                                                                  volts_weight_3=1
+                                                                                  volts_weight_4=1
+                                                                                  volts_weight_5=1
+                                                                                  write_mode=normal
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> scope[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+                                                                                completed_samples=363
+                                                                                capacity=100000 retained=1452
+                                                                                overwritten_records=0
+                                                                                axis=0..362 window<=1024
+                                                                                regressions=0 excluded_records=0
+                                                                                0 lfo_main.bipolar_out
+                                                                                type=bipolar min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                                                ************************        
+                                                                                                       **********                      *********
+                                                                                                 *******                                        
+                                                                                            ******                                              
+                                                                                       *****                                                    
+                                                                                  ******                                                        
+                                                                                ***                                                             
+                                                                                                                                                
+                                                                                1 clock_main.pulse
+                                                                                type=gate min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                *                     *                     *                   
+                                                                                *                     *                     *                   
+                                                                                *                     *                     *                   
+                                                                                *                     *                     *                   
+                                                                                *                     *                     *                   
+                                                                                *                     *                     *                   
+                                                                                ****************************************************************
+                                                                                                                                                
+                                                                                2 tm_main.note
+                                                                                type=raw min=0.0000e0 max=6.9000e1 invalid=0
+                                                                                                                            ********************
+                                                                                *********************************************                   
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                                                                                
+                                                                                3 tm_main.note_valid
+                                                                                type=gate min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                ****************************************************************
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                                                                                
+                                                                                units: Gate 0..1; float/bipolar/raw native values; * bin extrema
+                                                                                MIDI: [ on, ] off, ? unmatched, > open, ! retrigger, c cleanup
+                                                                                Sent means software accepted bytes, not hardware or sound
+                                                                                limits: mixed FIFO may start mid-sample/note; resets may be undetected
+                                                                                overwritten counts records; clear/reselect drops prior history
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> pause[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 391
+                                                                                seq=36 batch=5 last=true lifetime=1 sample=391 source=- change=RunningChanged { previous: true, running: false }
+                                                                                seq=37 batch=6 last=true lifetime=1 sample=391 source=Command change=Reset { source: Command }
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> scope[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+                                                                                completed_samples=391
+                                                                                capacity=100000 retained=1568
+                                                                                overwritten_records=0
+                                                                                axis=0..391 window<=1024
+                                                                                regressions=0 excluded_records=0
+                                                                                0 lfo_main.bipolar_out
+                                                                                type=bipolar min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                                              **********************            
+                                                                                                      *********                    *********    
+                                                                                                ******                                     *****
+                                                                                           ******                                               
+                                                                                      ******                                                    
+                                                                                  *****                                                         
+                                                                                ***                                                             
+                                                                                                                                               ?
+                                                                                1 clock_main.pulse
+                                                                                type=gate min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                *                   *                   *                    *  
+                                                                                *                   *                   *                    *  
+                                                                                *                   *                   *                    *  
+                                                                                *                   *                   *                    *  
+                                                                                *                   *                   *                    *  
+                                                                                *                   *                   *                    *  
+                                                                                ****************************************************************
+                                                                                                                                               ?
+                                                                                2 tm_main.note
+                                                                                type=raw min=0.0000e0 max=6.9000e1 invalid=0
+                                                                                                                        ************************
+                                                                                *****************************************                       
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                                                                               ?
+                                                                                3 tm_main.note_valid
+                                                                                type=gate min=0.0000e0 max=1.0000e0 invalid=0
+                                                                                ****************************************************************
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                *                                                               
+                                                                                                                                               ?
+                                                                                note G ch1 G4 incomplete=0
+                                                                                                                                             [-]
+                                                                                event G@376 90 43 41
+                                                                                event G@391 80 43 00
+                                                                                event G@391 B0 7B 00
+                                                                                event G@391 B0 78 00
+                                                                                units: Gate 0..1; float/bipolar/raw native values; * bin extrema
+                                                                                MIDI: [ on, ] off, ? unmatched, > open, ! retrigger, c cleanup
+                                                                                Sent means software accepted bytes, not hardware or sound
+                                                                                limits: mixed FIFO may start mid-sample/note; resets may be undetected
+                                                                                overwritten counts records; clear/reselect drops prior history
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+
+[22;1H[J[ready]> scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/artifacts/cc-initial/scope-pty-attempt-03/scope-capture.csv[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: saved Scope CSV to /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/artifacts/cc-initial/scope-pty-attempt-03/scope-capture.csv
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> scope text[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                Scope workbench
+                                                                                patch="/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron"
+                                                                                completed_samples=391 capacity=100000 retained=1568 overwritten=0
+                                                                                retained_sample_span=0..=391
+                                                                                retained_counts signal=1564 generated=4 sent=0
+                                                                                latest signals (selector order; retained window):
+                                                                                module="lfo_main" port="bipolar_out" sample=390 kind=bipolar value=0.637424
+                                                                                module="clock_main" port="pulse" sample=390 kind=gate value=false
+                                                                                module="tm_main" port="note" sample=390 kind=raw value=67
+                                                                                module="tm_main" port="note_valid" sample=390 kind=gate value=true
+                                                                                recent signals (last 12 retained; insertion order):
+                                                                                388 module="lfo_main" port="bipolar_out" kind=bipolar value=0.647056
+                                                                                388 module="clock_main" port="pulse" kind=gate value=false
+                                                                                388 module="tm_main" port="note" kind=raw value=67
+                                                                                388 module="tm_main" port="note_valid" kind=gate value=true
+                                                                                389 module="lfo_main" port="bipolar_out" kind=bipolar value=0.6422526
+                                                                                389 module="clock_main" port="pulse" kind=gate value=false
+                                                                                389 module="tm_main" port="note" kind=raw value=67
+                                                                                389 module="tm_main" port="note_valid" kind=gate value=true
+                                                                                390 module="lfo_main" port="bipolar_out" kind=bipolar value=0.637424
+                                                                                390 module="clock_main" port="pulse" kind=gate value=false
+                                                                                390 module="tm_main" port="note" kind=raw value=67
+                                                                                390 module="tm_main" port="note_valid" kind=gate value=true
+                                                                                recent MIDI (last 12 retained; insertion order):
+                                                                                376 generated 90 43 41
+                                                                                391 generated 80 43 00
+                                                                                391 generated B0 7B 00
+                                                                                391 generated B0 78 00
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> quit[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h                                                                                rack-live: command completed
+                                                                                seq=38 batch=7 last=true lifetime=1 sample=391 source=DirectApi change=Reset { source: DirectApi }
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h

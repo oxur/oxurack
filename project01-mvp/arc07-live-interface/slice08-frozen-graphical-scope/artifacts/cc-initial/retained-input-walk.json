@@ -1,0 +1,85 @@
+{
+  "candidate": {
+    "worktree": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+    "base": "124c3d8b062e0100310bb15b6aea1afc13911c87",
+    "branch": "codex/arc07-frozen-graphical-scope"
+  },
+  "historical_reference": {
+    "commit": "0a6ec83033901b596a3be79def08b922c9e52253",
+    "date": "2026-11-04",
+    "retained_observations_only": {
+      "core": 479,
+      "graph": 69,
+      "authorized_host_test": {
+        "passed": 1129,
+        "failed": 0,
+        "ignored": 3
+      },
+      "restricted_test": {
+        "passed": 1115,
+        "failed": 4,
+        "ignored": 3
+      }
+    },
+    "scope": "dated evidence; not a current run or Slice08 acceptance"
+  },
+  "fixed_unchanged_input_walk": {
+    "command": [
+      "git", "diff", "--quiet",
+      "0a6ec83033901b596a3be79def08b922c9e52253", "--",
+      "Cargo.toml", "Cargo.lock", "Makefile", "crates/oxurack/Cargo.toml",
+      "crates/oxurack/src", "crates/oxurack/tests",
+      "crates/oxurack/examples/patches", "crates/oxurack-core",
+      "crates/oxurack-graph", ".cargo/config.toml",
+      "crates/oxurack-mod-clock/Cargo.toml",
+      "crates/oxurack-mod-clock/README.md",
+      "crates/oxurack-mod-clock/src/clock.rs"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "module_tracked_path_denominator_from_signed_Slice06_walk": 28
+  },
+  "whole_tracked_delta_from_historical_reference": [
+    "README.md",
+    "crates/oxurack/examples/rack-live.rs",
+    "crates/oxurack/examples/rack_live/completion.rs",
+    "crates/oxurack/examples/rack_live/completion_regression.py",
+    "crates/oxurack/examples/rack_live/control.rs",
+    "crates/oxurack/examples/rack_live/editor.rs",
+    "crates/oxurack/examples/rack_live/protocol.rs",
+    "crates/oxurack/examples/rack_live/pty_regression.py",
+    "crates/oxurack/examples/rack_live/shutdown_regression.py",
+    "crates/oxurack/examples/rack_live/supervisor.rs",
+    "crates/oxurack/examples/rack_live/trace.rs"
+  ],
+  "actual_slice08_delta_from_candidate_base": {
+    "tracked": [
+      "README.md",
+      "crates/oxurack/examples/rack-live.rs",
+      "crates/oxurack/examples/rack_live/completion.rs",
+      "crates/oxurack/examples/rack_live/completion_regression.py",
+      "crates/oxurack/examples/rack_live/control.rs"
+    ],
+    "new_untracked_source": [
+      "crates/oxurack/examples/rack_live/scope_plot.rs",
+      "crates/oxurack/examples/rack_live/scope_regression.py"
+    ],
+    "unmodified_inherited_arc15_runtime_paths": [
+      "crates/oxurack/examples/rack_live/editor.rs",
+      "crates/oxurack/examples/rack_live/protocol.rs",
+      "crates/oxurack/examples/rack_live/pty_regression.py",
+      "crates/oxurack/examples/rack_live/shutdown_regression.py",
+      "crates/oxurack/examples/rack_live/supervisor.rs",
+      "crates/oxurack/examples/rack_live/trace.rs"
+    ],
+    "generated_bytecode": "Python created two local __pycache__ files while running complete regressions; both exact files were removed before the final inventory and are not part of the candidate delta."
+  },
+  "historical_source_and_receipt_links": [
+    "../../../slice06-terminal-completion/cdc-verification.md",
+    "../../../slice06-terminal-completion/artifacts/cdc-review/retained-input-walk.json",
+    "../../../slice06-terminal-completion/artifacts/cdc-review/final-entrypoints/stable-input-walk.json",
+    "../../../slice06-terminal-completion/closing-report.md"
+  ],
+  "qualification": "The unchanged walk retains the old Nov 4 source-date counts as historical evidence only. It does not claim those counts were rerun for Slice08, does not treat changed example/UI/README paths as unchanged, and does not independently accept any FS row."
+}
