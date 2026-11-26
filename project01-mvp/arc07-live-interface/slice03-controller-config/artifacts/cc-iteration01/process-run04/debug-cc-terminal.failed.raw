@@ -1,0 +1,106 @@
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 0; enter help for commands
+                                                                                rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+[23;1H[J[ready]> scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")][?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: Scope selectors updated
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> set lfo_main frequency_hz 1[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                lfo_main.frequency_hz=1
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> watch on[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: observation watch on
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> scope live[?25h[J
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+
+
+
+
+
+
+
+
+
+
+[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                rack-live: Scope live
+[0m[?25l[24;1H
+[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[24;1H[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> play[?25h[J
+[0m[?25l[24;1H
+
+
+
+
+
+
+
+
+
+
+[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[24;1H[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                rack-live: playing from sample 0
+                                                                                seq=34 batch=3 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+[0m[?25l[24;1H
+
+[13;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h
