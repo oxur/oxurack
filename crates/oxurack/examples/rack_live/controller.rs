@@ -912,8 +912,46 @@ mod tests {
         rack.save_patch(&saved).unwrap();
         let mut replay = configured_rack();
         replay.load_patch(&saved).unwrap();
+        assert_eq!(
+            replay
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(1.0)
+        );
+        let mapped_frequency = (0.1f64 + 4.9f64 * 64.0 / 127.0) as f32;
+        assert_eq!(
+            replay.parameter("lfo_main", "frequency_hz").unwrap(),
+            ParameterValue::Float(mapped_frequency)
+        );
         let mut fresh_reference = configured_rack();
-        fresh_reference.load_patch(&saved).unwrap();
+        fresh_reference
+            .execute_command(&CoreCommand::SetParameter {
+                module: "tm_main".into(),
+                param: "inversion_probability".into(),
+                value: ParameterValue::Float(1.0),
+            })
+            .unwrap();
+        fresh_reference
+            .execute_command(&CoreCommand::SetParameter {
+                module: "lfo_main".into(),
+                param: "frequency_hz".into(),
+                value: ParameterValue::Float(mapped_frequency),
+            })
+            .unwrap();
+        assert_eq!(
+            fresh_reference
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            replay
+                .parameter("tm_main", "inversion_probability")
+                .unwrap()
+        );
+        assert_eq!(
+            fresh_reference
+                .parameter("lfo_main", "frequency_hz")
+                .unwrap(),
+            replay.parameter("lfo_main", "frequency_hz").unwrap()
+        );
         let replay_trace = trace_1000(&mut replay);
         let reference_trace = trace_1000(&mut fresh_reference);
         assert_eq!(replay_trace, reference_trace);
@@ -941,9 +979,20 @@ mod tests {
             .execute_command(&CoreCommand::SetParameter {
                 module: "lfo_main".into(),
                 param: "frequency_hz".into(),
-                value: ParameterValue::Float((0.1f64 + 4.9f64 * 64.0 / 127.0) as f32),
+                value: ParameterValue::Float(mapped_frequency),
             })
             .unwrap();
+        assert_eq!(
+            wrong_control.parameter("lfo_main", "frequency_hz").unwrap(),
+            replay.parameter("lfo_main", "frequency_hz").unwrap(),
+            "wrong control holds the other mapped parameter fixed"
+        );
+        assert_eq!(
+            wrong_control
+                .parameter("tm_main", "inversion_probability")
+                .unwrap(),
+            ParameterValue::Float(0.25)
+        );
         let wrong_trace = trace_1000(&mut wrong_control);
         assert_ne!(
             replay_trace, wrong_trace,
@@ -956,6 +1005,94 @@ mod tests {
             &replay_trace.0[..replay_trace.0.len().min(8)]
         );
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn same_target_cc_fifo_preserves_both_changes_at_one_sample_boundary() {
+        let first = mapping(Conversion::Float { min: 0.0, max: 1.0 });
+        let second = Mapping {
+            channel: 1,
+            cc: 1,
+            module: first.module.clone(),
+            parameter: first.parameter.clone(),
+            value: Conversion::Float { min: 0.0, max: 1.0 },
+        };
+        let config = UserConfig {
+            mappings: vec![first.clone(), second],
+            ..UserConfig::default()
+        };
+        let mut rack = configured_rack();
+        preflight(&rack, &config).unwrap();
+        rack.start();
+        run_samples(&mut rack, 300);
+        let boundary = rack.sample_time().completed_samples();
+        let scope_before: Vec<_> = rack.scope().unwrap().records().copied().collect();
+        let mut cursor = rack.observe(ObservationStart::Now).unwrap();
+        let mut ingress = fixture(&config.mappings);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        ingress.receive_bytes_for_test(&[0xb0, 1, 0]);
+        ingress.service_pending(&mut rack, &config, 8, || true);
+
+        assert_eq!(ingress.accepted.load(Ordering::Relaxed), 2);
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 2);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 0);
+        assert_eq!(ingress.rejected.load(Ordering::Relaxed), 0);
+        assert_eq!(ingress.retired.load(Ordering::Relaxed), 0);
+        assert_eq!(rack.sample_time().completed_samples(), boundary);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(0.0)
+        );
+        assert!(
+            rack.drain_midi().next().is_none(),
+            "CC service emits no MIDI"
+        );
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            scope_before,
+            "CC service does not create Scope records"
+        );
+
+        let page = rack
+            .read_observations(&mut cursor, std::num::NonZeroUsize::new(8).unwrap())
+            .unwrap();
+        let changes: Vec<_> = page
+            .records
+            .iter()
+            .filter_map(|record| match &record.change {
+                ObservationChange::Core(oxurack_core::OwnedChange::ParameterChanged {
+                    module,
+                    param,
+                    previous,
+                    new,
+                    source: oxurack_core::ChangeSource::Command,
+                }) => Some((
+                    module.as_str(),
+                    param.to_string(),
+                    previous.clone(),
+                    new.clone(),
+                )),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            changes,
+            vec![
+                (
+                    "tm_main",
+                    "inversion_probability".to_string(),
+                    Some(ParameterValue::Float(0.25)),
+                    ParameterValue::Float(1.0)
+                ),
+                (
+                    "tm_main",
+                    "inversion_probability".to_string(),
+                    Some(ParameterValue::Float(1.0)),
+                    ParameterValue::Float(0.0)
+                )
+            ]
+        );
+        rack.stop();
     }
 
     #[test]

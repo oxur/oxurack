@@ -32,6 +32,7 @@ from scope_live_regression import (
 )
 
 CONFIG_FIXTURE = ROOT / "crates/oxurack/examples/rack-live-controller.ron"
+README = ROOT / "README.md"
 
 
 def write_artifact(directory: pathlib.Path | None, name: str, contents: bytes) -> None:
@@ -83,6 +84,100 @@ def command(run: PtyRun, text: str, expected: bytes, *, start: int | None = None
     run.wait_prompt()
 
 
+def require_termios_restored(restored: bool | None, context: str) -> None:
+    require(restored is True, f"{context}: complete termios state was not restored ({restored!r})")
+
+
+def test_termios_guard_rejects_false_and_unreadable() -> None:
+    for value in (False, None):
+        try:
+            require_termios_restored(value, "negative terminal-restoration oracle")
+        except AssertionError:
+            continue
+        raise AssertionError(f"terminal-restoration oracle accepted {value!r}")
+
+
+def readme_controller_recipe() -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    text = README.read_text(encoding="utf-8")
+    section = text.split("### Controller configuration and hierarchical tags", 1)[1].split("\n## Lineage", 1)[0]
+    copy_match = re.search(r"^cp\s+(\S+)\s+(\S+)\s*$", section, re.MULTILINE)
+    require(copy_match is not None, "README controller discovery does not copy the shipped config")
+    source = ROOT / copy_match.group(1)
+    destination = pathlib.Path(copy_match.group(2))
+    require(source == CONFIG_FIXTURE, f"README controller config source changed: {source}")
+    blocks = []
+    for marker in (
+        "# Controller discovery launch (no output selected)",
+        "# Controller live witness launch",
+    ):
+        require(section.count(marker) == 1, f"README controller launch marker must occur once: {marker}")
+        launch = section.split(marker, 1)[1].split("```", 1)[0].replace("\\\n", " ")
+        match = re.search(
+            r"target/debug/examples/rack-live\s+--patch\s+(\S+)\s+--config\s+(\S+)\s+--controller-input-index\s+N",
+            launch,
+        )
+        require(match is not None, f"README {marker} does not contain the expected patch/config/input arguments")
+        blocks.append(match.groups())
+    require(len(blocks) == 2, f"README must document exactly the discovery and live launch pairs: {blocks!r}")
+    patch_paths = [ROOT / patch for patch, _config in blocks]
+    config_paths = [config for _patch, config in blocks]
+    expected_patch = ROOT / "crates/oxurack/examples/patches/turing-machine-lfo.ron"
+    require(patch_paths == [expected_patch, expected_patch], f"README launch patches do not use the LFO fixture: {patch_paths!r}")
+    require(config_paths == [str(destination), str(destination)], f"README launch config paths differ from copied config: {config_paths!r}")
+    return source, destination, patch_paths[0]
+
+
+def run_readme_pair_preflight(artifact_dir: pathlib.Path | None) -> None:
+    source, _destination, patch = readme_controller_recipe()
+    with tempfile.TemporaryDirectory(prefix="rack-live-readme-pair-") as temporary:
+        copied_config = pathlib.Path(temporary) / "controller.ron"
+        copied_config.write_bytes(source.read_bytes())
+        env = base_env()
+        result = subprocess.run(
+            [
+                str(BINARY),
+                "--patch",
+                str(patch),
+                "--config",
+                str(copied_config),
+                "--controller-input-name",
+                "__nonexistent_review_port__",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            timeout=10,
+            check=False,
+        )
+        receipt = {
+            "argv": [str(BINARY), "--patch", str(patch), "--config", str(copied_config), "--controller-input-name", "__nonexistent_review_port__"],
+            "readme_patch": str(patch.relative_to(ROOT)),
+            "readme_config_source": str(source.relative_to(ROOT)),
+            "environment_hooks": {
+                name: env.get(name)
+                for name in (
+                    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
+                    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS",
+                    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE",
+                )
+            },
+            "exit": result.returncode,
+            "stdout_bytes": len(result.stdout),
+            "stderr_sha256": hashlib.sha256(result.stderr).hexdigest(),
+            "native_endpoint_opened": False,
+            "method": "explicit nonexistent input-name preflight; no output selector and no endpoint fallback",
+        }
+        if artifact_dir is not None:
+            write_artifact(artifact_dir, "readme-pair-preflight.stdout", result.stdout)
+            write_artifact(artifact_dir, "readme-pair-preflight.stderr", result.stderr)
+            write_artifact(artifact_dir, "readme-pair-preflight.json", (json.dumps(receipt, indent=2) + "\n").encode())
+        require(all(value is None for value in receipt["environment_hooks"].values()), "README preflight inherited a debug hook")
+        require(result.returncode != 0, f"nonexistent input unexpectedly succeeded: stdout={result.stdout!r} stderr={result.stderr!r}")
+        require(result.stdout == b"", f"preflight wrote strict MIDI stdout: {result.stdout!r}")
+        require(b"controller input name \"__nonexistent_review_port__\" must match exactly one port (matched 0)" in result.stderr, f"README patch/config pair did not reach exact safe input selection: {result.stderr!r}")
+        require(b"unknown module instance" not in result.stderr, f"README patch/config failed target preflight before port selection: {result.stderr!r}")
+
+
 def cli(*args: str, data: bytes = b"quit\n", **env: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
         [str(BINARY), "--patch", str(PATCH), *args], input=data,
@@ -98,6 +193,8 @@ def main() -> None:
     if artifact_dir is not None:
         artifact_dir.mkdir(parents=True, exist_ok=True)
     require(BINARY.is_file(), f"build rack-live first: {BINARY} is missing")
+    test_termios_guard_rejects_false_and_unreadable()
+    run_readme_pair_preflight(artifact_dir)
     with tempfile.TemporaryDirectory(prefix="rack-live-cc-") as temporary:
         root = pathlib.Path(temporary)
         written = root / "written.ron"
@@ -344,6 +441,7 @@ def main() -> None:
             "midi_rows": None,
             "failure": None,
         }
+        primary_error: BaseException | None = None
         try:
             set_pty_size(session)
             receipt["dimensions_used"] = list(
@@ -477,6 +575,7 @@ def main() -> None:
                 status_lines = [line for line in visible_terminal.splitlines() if b"rack-live: controller " in line]
                 write_artifact(artifact_dir, "debug-cc-counters.txt", b"\n".join(status_lines) + b"\n")
         except BaseException as error:
+            primary_error = error
             receipt["failure"] = repr(error)
             if artifact_dir is not None:
                 write_artifact(artifact_dir, "debug-cc-terminal.failed.raw", bytes(session.terminal))
@@ -484,29 +583,57 @@ def main() -> None:
             else:
                 print(f"RAW FAILED CONTROLLER PTY TERMINAL={bytes(session.terminal)!r}", file=sys.stderr)
                 print(f"RAW FAILED CONTROLLER PTY MIDI={bytes(session.trace)!r}", file=sys.stderr)
-            raise
         finally:
+            cleanup_errors: list[str] = []
             if session.process.poll() is None:
                 try:
                     session.send(b"\x15quit\r")
-                    session.finish(timeout=5)
-                except BaseException:
-                    session.close()
-                    raise
+                    code, terminal, trace = session.finish(timeout=5)
+                    receipt["cleanup_exit"] = code
+                    if receipt["exit"] is None:
+                        receipt["exit"] = code
+                    if receipt["midi_rows"] is None:
+                        receipt["cleanup_midi_rows"] = len(trace.splitlines())
+                    if not bytes(session.terminal):
+                        session.terminal.extend(terminal)
+                except BaseException as cleanup_error:
+                    cleanup_errors.append(repr(cleanup_error))
+                    try:
+                        session.close()
+                    except BaseException as close_error:
+                        cleanup_errors.append(f"close: {close_error!r}")
             try:
                 receipt["termios_restored"] = termios.tcgetattr(session.master) == session.baseline
             except OSError as cleanup_error:
                 receipt["termios_restored"] = None
-                receipt["cleanup_read_error"] = repr(cleanup_error)
-            if receipt["termios_restored"] is False:
-                receipt["failure"] = receipt["failure"] or "complete termios state was not restored"
+                cleanup_errors.append(f"termios read: {cleanup_error!r}")
+            if cleanup_errors:
+                receipt["cleanup_errors"] = cleanup_errors
+            if receipt["termios_restored"] is not True:
+                receipt["failure"] = receipt["failure"] or f"complete termios state was not restored ({receipt['termios_restored']!r})"
             if artifact_dir is not None:
                 write_artifact(
                     artifact_dir,
                     "debug-cc-process-receipt.json",
                     (json.dumps(receipt, indent=2) + "\n").encode(),
                 )
-            os.close(session.master)
+            try:
+                os.close(session.master)
+            except OSError as cleanup_error:
+                cleanup_errors.append(f"master close: {cleanup_error!r}")
+                receipt["cleanup_errors"] = cleanup_errors
+                if artifact_dir is not None:
+                    write_artifact(
+                        artifact_dir,
+                        "debug-cc-process-receipt.after-close-error.json",
+                        (json.dumps(receipt, indent=2) + "\n").encode(),
+                    )
+        if primary_error is not None:
+            if receipt.get("cleanup_errors"):
+                raise AssertionError(f"debug-CC primary failure {primary_error!r}; cleanup failures {receipt['cleanup_errors']!r}") from primary_error
+            raise primary_error
+        require_termios_restored(receipt["termios_restored"], "debug-CC process")
+        require(not receipt.get("cleanup_errors"), f"debug-CC process cleanup failed: {receipt.get('cleanup_errors')!r}")
     print("controller/config process regression passed (debug queue proves software wiring only)")
 
 
