@@ -1,0 +1,32 @@
+{
+  "script": "scope_live_regression.py separate hooked case",
+  "frozen_frame": {
+    "mode": "frozen",
+    "revision": 14,
+    "image": 12,
+    "captured_sample": 605,
+    "captured_epoch": 1,
+    "current_epoch": 1,
+    "first_record": 0,
+    "stale": "false"
+  },
+  "hooked": true,
+  "hook_name": "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
+  "hook_value": "300",
+  "q_value": 0.5,
+  "public_hook_free": false,
+  "pty_rows_columns": [
+    100,
+    100
+  ],
+  "partial_input": "sta held over actual sample-300 ParameterChanged watch page",
+  "live_revision_before": 7,
+  "live_revision_after": 11,
+  "live_revisions_crossed": 4,
+  "completion": "scope fr<Tab> accepted freeze, then submitted",
+  "status_barrier_minimum": 420,
+  "frozen_sample": 605,
+  "midi_rows": 8,
+  "process_exit": 0,
+  "pty_termios_restored": true
+}

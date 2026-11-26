@@ -1,0 +1,850 @@
+[1;34mRunning linter checks...[0m
+[1;36m• Running clippy...[0m
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+[1;32m✓ Clippy passed[0m
+[1;36m• Checking code formatting...[0m
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs:132:
+ mod playback;
+ #[path = "rack_live/protocol.rs"]
+ mod protocol;
+-#[path = "rack_live/scope_plot.rs"]
+-mod scope_plot;
+ #[path = "rack_live/scope_live.rs"]
+ mod scope_live;
++#[path = "rack_live/scope_plot.rs"]
++mod scope_plot;
+ #[cfg(unix)]
+ #[path = "rack_live/supervisor.rs"]
+ mod supervisor;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:550:
+                         status: ReplyStatus::Rejected,
+                         disposition: ExecutionDisposition::NotStarted,
+                         text: format!("rack-live: {reason}"),
+-                                            scope_fence: None,
++                        scope_fence: None,
+                     };
+                     if let Err(error) = credits.retain(outcome.clone()) {
+                         failure.push("retain rejected input", boxed(error.to_string()));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:666:
+                 }
+             }
+         }
+-        if !stopping
+-            && pending_requests.is_empty()
+-            && !ui_budget.exhausted()
+-        {
++        if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() {
+             let now = Instant::now();
+             match scope_capture_ordinal(rack) {
+-                Ok(capture_ordinal)
+-                    if view.scope_live.refresh_needed(now, capture_ordinal) =>
+-                {
++                Ok(capture_ordinal) if view.scope_live.refresh_needed(now, capture_ordinal) => {
+                     let mut bytes = Vec::new();
+                     let rendered = if let Some(capture) = rack.scope() {
+                         super::scope_plot::write_live_view(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:702:
+                             body,
+                         ) {
+                             Ok(Some(update)) => {
+-                                if let Err(error) = supervisor.send_data(
+-                                    &DataMessage::ScopeUpdate { update },
+-                                ) {
++                                if let Err(error) =
++                                    supervisor.send_data(&DataMessage::ScopeUpdate { update })
++                                {
+                                     failure.push("publish live Scope", boxed(error.to_string()));
+                                     stopping = true;
+                                 }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:941:
+         status: ReplyStatus::CancelledBeforeExecution,
+         disposition: ExecutionDisposition::NotStarted,
+         text: "rack-live: command cancelled before execution".to_owned(),
+-            scope_fence: None,
++        scope_fence: None,
+     };
+     if let Err(error) = credits.admit_expected(id) {
+         failure.push(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:2027:
+                     }
+                     Err(super::scope_live::ScopeCommandError::RequiresLiveOrFrozen) => {
+                         status = ReplyStatus::Rejected;
+-                        writeln!(diagnostics, "rack-live: freeze/resume requires Scope live or frozen")?;
++                        writeln!(
++                            diagnostics,
++                            "rack-live: freeze/resume requires Scope live or frozen"
++                        )?;
+                     }
+                     Err(error) => {
+                         return Err(boxed(format!("Scope transition failed: {error:?}")));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:2062:
+         },
+         "scope" => {
+             status = ReplyStatus::Rejected;
+-            writeln!(diagnostics, "rack-live: usage: scope [text|live|freeze|resume|off|status]")?;
++            writeln!(
++                diagnostics,
++                "rack-live: usage: scope [text|live|freeze|resume|off|status]"
++            )?;
+         }
+         "scope-select" => {
+             let capacity = view.capacity.max(1);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:2984:
+ ) -> io::Result<()> {
+     let capacity = view.capacity.max(1);
+     match rack.configure_scope(&view.selectors, capacity) {
+-        Ok(_) => {},
++        Ok(_) => {}
+         Err(error) => {
+             if invalid_selector(&error) {
+                 writeln!(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:3022:
+     )
+ }
+ 
+-fn advance_scope_boundary(
+-    rack: &Oxurack,
+-    view: &mut SessionView,
+-) -> Result<(), Box<dyn Error>> {
++fn advance_scope_boundary(rack: &Oxurack, view: &mut SessionView) -> Result<(), Box<dyn Error>> {
+     let epoch = view
+         .scope_live
+         .current_epoch()
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:3032:
+         .checked_add(1)
+         .ok_or_else(|| boxed("Scope context epoch exhausted"))?;
+     let first_record = scope_capture_ordinal(rack)?;
+-    let update = view.scope_live.set_boundary(epoch, first_record)
++    let update = view
++        .scope_live
++        .set_boundary(epoch, first_record)
+         .map_err(|error| boxed(format!("Scope revision failed: {error:?}")))?;
+     view.pending_scope_fence = Some(update);
+     Ok(())
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:3360:
+                 status: ReplyStatus::Ok,
+                 disposition: ExecutionDisposition::Completed,
+                 text: format!("request {id} completed"),
+-                            scope_fence: None,
++                scope_fence: None,
+             };
+             credits.retain(outcome.clone()).unwrap();
+             supervisor.send_data(&outcome).unwrap();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:3986:
+                 status: result.status,
+                 disposition: ExecutionDisposition::Completed,
+                 text: reply.into_text(),
+-                            scope_fence: None,
++                scope_fence: None,
+             };
+             credits.retain(outcome.clone()).unwrap();
+             credits.mark_published(id).unwrap();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:4040:
+             status: changed.status,
+             disposition: ExecutionDisposition::Completed,
+             text: reply.into_text(),
+-                    scope_fence: None,
++            scope_fence: None,
+         };
+         assert!(
+             matches!(&outcome, DataMessage::Protected { id: FrontendRequestId(33), status: ReplyStatus::Ok, disposition: ExecutionDisposition::Completed, text, .. } if text.contains("0.9"))
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:6327:
+         let _ = std::fs::remove_file(csv_path);
+         let (result, rejected) = bounded_command(&mut rack, &fixture, "scope scroll", &mut view);
+         assert!(matches!(result.unwrap().status, ReplyStatus::Rejected));
+-        assert!(rejected.into_text().contains("usage: scope [text|live|freeze|resume|off|status]"));
++        assert!(
++            rejected
++                .into_text()
++                .contains("usage: scope [text|live|freeze|resume|off|status]")
++        );
+         let (result, text) = bounded_command(&mut rack, &fixture, "scope text", &mut view);
+         assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
+         assert!(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:6408:
+         }
+         let frozen_at_200 = view_state.scope_live.image().unwrap().clone();
+         assert_eq!(frozen_at_200.captured_sample, 200);
+-        assert_eq!(view_state.scope_live.mode(), super::super::scope_live::ScopeMode::Frozen);
++        assert_eq!(
++            view_state.scope_live.mode(),
++            super::super::scope_live::ScopeMode::Frozen
++        );
+         let capture_at_200 = subject.scope().unwrap().records().count();
+         control
+             .set_parameter("clock_main", "bpm", ParameterValue::Float(90.0))
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:6588:
+             &mut view_state,
+         )
+         .unwrap();
+-        assert_eq!(view_state.scope_live.mode(), super::super::scope_live::ScopeMode::Live);
++        assert_eq!(
++            view_state.scope_live.mode(),
++            super::super::scope_live::ScopeMode::Live
++        );
+         assert!(view_state.scope_live.image().is_none());
+         let mut live_poll_now = Instant::now();
+         let mut live_poll_updates = 0usize;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:6597:
+             control_trace.extend(direct_sample_with_scope(&mut control));
+             live_poll_now += super::super::scope_live::MIN_REFRESH;
+             let capture_ordinal = scope_capture_ordinal(&subject).unwrap();
+-            if view_state.scope_live.refresh_needed(live_poll_now, capture_ordinal) {
++            if view_state
++                .scope_live
++                .refresh_needed(live_poll_now, capture_ordinal)
++            {
+                 let mut frame = Vec::new();
+                 super::super::scope_plot::write_live_view(
+                     &mut frame,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/control.rs:6628:
+         assert_eq!(control.sample_time().completed_samples(), 2000);
+         assert_eq!(subject_trace, control_trace);
+         assert_eq!(
+-            subject.scope().unwrap().records().copied().collect::<Vec<_>>(),
+-            control.scope().unwrap().records().copied().collect::<Vec<_>>()
++            subject
++                .scope()
++                .unwrap()
++                .records()
++                .copied()
++                .collect::<Vec<_>>(),
++            control
++                .scope()
++                .unwrap()
++                .records()
++                .copied()
++                .collect::<Vec<_>>()
+         );
+         assert_eq!(view_state.scope_live.image().unwrap().captured_sample, 2000);
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:20:
+ };
+ 
+ use super::completion::{self, CompletionSnapshot};
+-use super::scope_live::{ScopeMode, ScopeUpdate};
+ use super::protocol::{
+     ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
+     MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REASON, MAX_REPLY_TEXT, PROTOCOL_VERSION,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:27:
+     RETAINED_OUTCOMES, bounded_format, bounded_text, encode_frame,
+ };
++use super::scope_live::{ScopeMode, ScopeUpdate};
+ 
+ const IPC_POLL: Duration = Duration::from_millis(10);
+ const EDITOR_POLL: Duration = Duration::from_millis(20);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:816:
+                                 )
+                             })?;
+                         }
+-                        DataMessage::Protected { ref text, ref scope_fence, .. } if text.len() <= MAX_REPLY_TEXT => {
++                        DataMessage::Protected {
++                            ref text,
++                            ref scope_fence,
++                            ..
++                        } if text.len() <= MAX_REPLY_TEXT => {
+                             if let Some(fence) = scope_fence.as_ref() {
+                                 if serde_json::to_vec(&message)
+-                                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?
+-                                    .len() > MAX_REPLY_TEXT
++                                    .map_err(|error| {
++                                        io::Error::new(
++                                            io::ErrorKind::InvalidData,
++                                            error.to_string(),
++                                        )
++                                    })?
++                                    .len()
++                                    > MAX_REPLY_TEXT
+                                 {
+-                                    return Err(io::Error::new(io::ErrorKind::InvalidData, "protected text and Scope fence exceed 16384 serialized bytes"));
++                                    return Err(io::Error::new(
++                                        io::ErrorKind::InvalidData,
++                                        "protected text and Scope fence exceed 16384 serialized bytes",
++                                    ));
+                                 }
+                                 apply_scope_message(&scope, fence.clone())?;
+                                 repaint_scope(&credits)?;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:845:
+                         }
+                         DataMessage::ScopeUpdate { ref update } => {
+                             if serde_json::to_vec(&message)
+-                                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()))?
+-                                .len() > MAX_REPLY_TEXT
++                                .map_err(|error| {
++                                    io::Error::new(io::ErrorKind::InvalidData, error.to_string())
++                                })?
++                                .len()
++                                > MAX_REPLY_TEXT
+                             {
+-                                return Err(io::Error::new(io::ErrorKind::InvalidData, "Scope update exceeds 16384 serialized bytes"));
++                                return Err(io::Error::new(
++                                    io::ErrorKind::InvalidData,
++                                    "Scope update exceeds 16384 serialized bytes",
++                                ));
+                             }
+                             apply_scope_message(&scope, update.clone())?;
+                             repaint_scope(&credits)?;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1365:
+     highest_image_id: u64,
+ }
+ 
+-fn apply_scope_message(
+-    slot: &Arc<Mutex<ChildScopeSlot>>,
+-    update: ScopeUpdate,
+-) -> io::Result<bool> {
++fn apply_scope_message(slot: &Arc<Mutex<ChildScopeSlot>>, update: ScopeUpdate) -> io::Result<bool> {
+     let mut slot = slot
+         .lock()
+         .map_err(|_| io::Error::other("Scope update slot poisoned"))?;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1378:
+ fn apply_scope_update(slot: &mut ChildScopeSlot, update: ScopeUpdate) -> io::Result<bool> {
+     match (update.mode, update.image.as_ref()) {
+         (ScopeMode::Off, None) | (ScopeMode::Live, _) | (ScopeMode::Frozen, Some(_)) => {}
+-        _ => return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid Scope mode/image combination")),
++        _ => {
++            return Err(io::Error::new(
++                io::ErrorKind::InvalidData,
++                "invalid Scope mode/image combination",
++            ));
++        }
+     }
+     if let Some(image) = update.image.as_ref() {
+         image
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1386:
+             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+         let panel = format_scope_panel(&update).expect("non-off Scope update has a panel");
+         let lines = panel.lines().count();
+-        if lines > 83 || panel.len() > 12_800 || panel.lines().any(|line| line.len() > 80 || !line.is_ascii()) {
+-            return Err(io::Error::new(io::ErrorKind::InvalidData, "Scope pane exceeds its total geometry"));
++        if lines > 83
++            || panel.len() > 12_800
++            || panel
++                .lines()
++                .any(|line| line.len() > 80 || !line.is_ascii())
++        {
++            return Err(io::Error::new(
++                io::ErrorKind::InvalidData,
++                "Scope pane exceeds its total geometry",
++            ));
+         }
+     }
+     if let Some(current) = slot.latest.as_ref() {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1398:
+             if update == *current {
+                 return Ok(false);
+             }
+-            return Err(io::Error::new(io::ErrorKind::InvalidData, "conflicting Scope updates share a revision"));
++            return Err(io::Error::new(
++                io::ErrorKind::InvalidData,
++                "conflicting Scope updates share a revision",
++            ));
+         }
+     }
+     if let Some(image) = update.image.as_ref() {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1405:
+         if image.id < slot.highest_image_id {
+-            return Err(io::Error::new(io::ErrorKind::InvalidData, "Scope image identifier regressed"));
++            return Err(io::Error::new(
++                io::ErrorKind::InvalidData,
++                "Scope image identifier regressed",
++            ));
+         }
+         if image.id == slot.highest_image_id {
+-            let same_image = slot.latest.as_ref().and_then(|current| current.image.as_ref()) == Some(image);
++            let same_image = slot
++                .latest
++                .as_ref()
++                .and_then(|current| current.image.as_ref())
++                == Some(image);
+             if !same_image {
+-                return Err(io::Error::new(io::ErrorKind::InvalidData, "conflicting Scope image identifier"));
++                return Err(io::Error::new(
++                    io::ErrorKind::InvalidData,
++                    "conflicting Scope image identifier",
++                ));
+             }
+         } else {
+             slot.highest_image_id = image.id;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1435:
+     let first_record = image.map_or(0, |image| image.first_record);
+     let mut panel = format!(
+         "scope mode={mode} revision={} image_id={image_id}\nsample={captured_sample} captured_epoch={captured_epoch}\ncurrent_epoch={} first_record={first_record} stale={stale}\n",
+-        update.revision,
+-        update.current_epoch,
++        update.revision, update.current_epoch,
+     );
+     if let Some(image) = image {
+         panel.push_str(&image.body);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1446:
+     Some(panel)
+ }
+ 
+-fn current_scope_panel(
+-    scope: &Arc<Mutex<ChildScopeSlot>>,
+-) -> io::Result<Option<(u64, String)>> {
++fn current_scope_panel(scope: &Arc<Mutex<ChildScopeSlot>>) -> io::Result<Option<(u64, String)>> {
+     let slot = scope
+         .lock()
+         .map_err(|_| io::Error::other("Scope update slot poisoned"))?;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:1887:
+         let live = update(2, ScopeMode::Live, Some(image(1, "frame one\n")));
+         assert!(apply_scope_update(&mut slot, live.clone()).unwrap());
+         assert!(!apply_scope_update(&mut slot, live.clone()).unwrap());
+-        assert!(apply_scope_update(
+-            &mut slot,
+-            update(1, ScopeMode::Off, None),
+-        ).is_ok_and(|applied| !applied));
++        assert!(
++            apply_scope_update(&mut slot, update(1, ScopeMode::Off, None),)
++                .is_ok_and(|applied| !applied)
++        );
+         let conflicting = update(2, ScopeMode::Live, Some(image(1, "different frame\n")));
+         assert!(apply_scope_update(&mut slot, conflicting).is_err());
+         let frozen = update(3, ScopeMode::Frozen, Some(image(2, "frozen\n")));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/protocol.rs:340:
+     }
+ 
+     pub(super) fn retain(&mut self, outcome: DataMessage) -> Result<(), FrameError> {
+-        let DataMessage::Protected { id, ref text, ref scope_fence, .. } = outcome else {
++        let DataMessage::Protected {
++            id,
++            ref text,
++            ref scope_fence,
++            ..
++        } = outcome
++        else {
+             return Err(FrameError("only protected outcomes use credits"));
+         };
+         if text.len() > MAX_REPLY_TEXT {
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/protocol.rs:349:
+         if scope_fence.is_some()
+             && serde_json::to_vec(&outcome).is_ok_and(|bytes| bytes.len() > MAX_REPLY_TEXT)
+         {
+-            return Err(FrameError("protected reply and Scope fence exceed serialized limit"));
++            return Err(FrameError(
++                "protected reply and Scope fence exceed serialized limit",
++            ));
+         }
+         let slot = self
+             .slots
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/protocol.rs:499:
+                     status: ReplyStatus::Ok,
+                     disposition: ExecutionDisposition::Completed,
+                     text: format!("reply {}", id.0),
+-                                    scope_fence: None,
++                    scope_fence: None,
+                 })
+                 .unwrap();
+         }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/protocol.rs:531:
+             status: ReplyStatus::Error,
+             disposition: ExecutionDisposition::Completed,
+             text: "x".repeat(MAX_REPLY_TEXT + 1),
+-                    scope_fence: None,
++            scope_fence: None,
+         };
+         assert!(credits.retain(oversized).is_err());
+         assert_eq!(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_live.rs:248:
+     fn commands_keep_freeze_stable_and_refresh_without_catch_up() {
+         let start = Instant::now();
+         let mut scope = ScopeController::default();
+-        assert_eq!(scope.command(ScopeCommand::Freeze, start, 0, 0, Some(frame(0))), Err(ScopeCommandError::RequiresLiveOrFrozen));
+-        scope.command(ScopeCommand::Live, start, 0, 0, None).unwrap();
+-        let first = scope.refresh_due(start, true, true, 10, 10, frame(10)).unwrap().unwrap();
++        assert_eq!(
++            scope.command(ScopeCommand::Freeze, start, 0, 0, Some(frame(0))),
++            Err(ScopeCommandError::RequiresLiveOrFrozen)
++        );
++        scope
++            .command(ScopeCommand::Live, start, 0, 0, None)
++            .unwrap();
++        let first = scope
++            .refresh_due(start, true, true, 10, 10, frame(10))
++            .unwrap()
++            .unwrap();
+         assert_eq!(first.image.unwrap().captured_sample, 10);
+-        assert!(scope.refresh_due(start + Duration::from_millis(99), true, true, 20, 20, frame(20)).unwrap().is_none());
+-        let second = scope.refresh_due(start + Duration::from_millis(1_000), true, true, 20, 20, frame(20)).unwrap().unwrap();
++        assert!(
++            scope
++                .refresh_due(
++                    start + Duration::from_millis(99),
++                    true,
++                    true,
++                    20,
++                    20,
++                    frame(20)
++                )
++                .unwrap()
++                .is_none()
++        );
++        let second = scope
++            .refresh_due(
++                start + Duration::from_millis(1_000),
++                true,
++                true,
++                20,
++                20,
++                frame(20),
++            )
++            .unwrap()
++            .unwrap();
+         assert_eq!(second.image.unwrap().captured_sample, 20);
+-        assert!(scope.refresh_due(start + Duration::from_millis(1_099), true, true, 21, 21, frame(21)).unwrap().is_none());
+-        let third = scope.refresh_due(start + Duration::from_millis(1_100), true, true, 21, 21, frame(21)).unwrap().unwrap();
++        assert!(
++            scope
++                .refresh_due(
++                    start + Duration::from_millis(1_099),
++                    true,
++                    true,
++                    21,
++                    21,
++                    frame(21)
++                )
++                .unwrap()
++                .is_none()
++        );
++        let third = scope
++            .refresh_due(
++                start + Duration::from_millis(1_100),
++                true,
++                true,
++                21,
++                21,
++                frame(21),
++            )
++            .unwrap()
++            .unwrap();
+         assert_eq!(third.image.unwrap().captured_sample, 21);
+-        let frozen = scope.command(ScopeCommand::Freeze, start, 25, 25, Some(frame(25))).unwrap().unwrap();
++        let frozen = scope
++            .command(ScopeCommand::Freeze, start, 25, 25, Some(frame(25)))
++            .unwrap()
++            .unwrap();
+         assert_eq!(frozen.image.as_ref().unwrap().captured_sample, 25);
+-        assert!(scope.command(ScopeCommand::Freeze, start, 30, 30, Some(frame(30))).unwrap().is_none());
++        assert!(
++            scope
++                .command(ScopeCommand::Freeze, start, 30, 30, Some(frame(30)))
++                .unwrap()
++                .is_none()
++        );
+         assert_eq!(scope.image().unwrap().captured_sample, 25);
+-        assert!(scope.refresh_due(start + Duration::from_secs(2), true, true, 40, 40, frame(40)).unwrap().is_none());
+-        assert_eq!(scope.command(ScopeCommand::Status, start, 40, 40, None).unwrap(), None);
++        assert!(
++            scope
++                .refresh_due(
++                    start + Duration::from_secs(2),
++                    true,
++                    true,
++                    40,
++                    40,
++                    frame(40)
++                )
++                .unwrap()
++                .is_none()
++        );
++        assert_eq!(
++            scope
++                .command(ScopeCommand::Status, start, 40, 40, None)
++                .unwrap(),
++            None
++        );
+     }
+ 
+     #[test]
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_live.rs:270:
+     fn context_boundary_marks_frozen_image_stale_without_replacing_it() {
+         let start = Instant::now();
+         let mut scope = ScopeController::default();
+-        scope.command(ScopeCommand::Live, start, 0, 0, None).unwrap();
+-        scope.refresh_due(start, true, true, 10, 10, frame(10)).unwrap().unwrap();
+-        let frozen = scope.command(ScopeCommand::Freeze, start, 11, 11, Some(frame(11))).unwrap().unwrap();
++        scope
++            .command(ScopeCommand::Live, start, 0, 0, None)
++            .unwrap();
++        scope
++            .refresh_due(start, true, true, 10, 10, frame(10))
++            .unwrap()
++            .unwrap();
++        let frozen = scope
++            .command(ScopeCommand::Freeze, start, 11, 11, Some(frame(11)))
++            .unwrap()
++            .unwrap();
+         let image = frozen.image.unwrap();
+         let boundary = scope.set_boundary(1, 12).unwrap();
+         assert_eq!(boundary.mode, ScopeMode::Frozen);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_live.rs:287:
+     fn pause_defers_refresh_and_off_clears_display_only() {
+         let start = Instant::now();
+         let mut scope = ScopeController::default();
+-        scope.command(ScopeCommand::Live, start, 0, 0, None).unwrap();
+-        assert!(scope.refresh_due(start, false, true, 100, 100, frame(100)).unwrap().is_none());
+-        let update = scope.command(ScopeCommand::Off, start, 100, 100, None).unwrap().unwrap();
++        scope
++            .command(ScopeCommand::Live, start, 0, 0, None)
++            .unwrap();
++        assert!(
++            scope
++                .refresh_due(start, false, true, 100, 100, frame(100))
++                .unwrap()
++                .is_none()
++        );
++        let update = scope
++            .command(ScopeCommand::Off, start, 100, 100, None)
++            .unwrap()
++            .unwrap();
+         assert_eq!(update.mode, ScopeMode::Off);
+         assert!(update.image.is_none());
+-        assert!(scope.command(ScopeCommand::Off, start, 100, 100, None).unwrap().is_none());
++        assert!(
++            scope
++                .command(ScopeCommand::Off, start, 100, 100, None)
++                .unwrap()
++                .is_none()
++        );
+     }
+ 
+     #[test]
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_live.rs:299:
+     fn image_geometry_is_checked_before_state_changes() {
+         let start = Instant::now();
+         let mut scope = ScopeController::default();
+-        scope.command(ScopeCommand::Live, start, 0, 0, None).unwrap();
++        scope
++            .command(ScopeCommand::Live, start, 0, 0, None)
++            .unwrap();
+         let revision = scope.revision();
+-        let error = scope.command(ScopeCommand::Freeze, start, 1, 1, Some("x".repeat(MAX_FRAME_LINE_BYTES + 1))).unwrap_err();
+-        assert_eq!(error, ScopeCommandError::InvalidImage("scope frame line exceeds width limit"));
++        let error = scope
++            .command(
++                ScopeCommand::Freeze,
++                start,
++                1,
++                1,
++                Some("x".repeat(MAX_FRAME_LINE_BYTES + 1)),
++            )
++            .unwrap_err();
++        assert_eq!(
++            error,
++            ScopeCommandError::InvalidImage("scope frame line exceeds width limit")
++        );
+         assert_eq!(scope.mode(), ScopeMode::Live);
+         assert_eq!(scope.revision(), revision);
+     }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:51:
+ fn axis_from(capture: &ScopeCapture, first_record: u64) -> Option<Axis> {
+     // Capture records are retained from `overwritten`; the private boundary is
+     // an absolute ordinal, so translate it into this bounded deque's index.
+-    let first_record = usize::try_from(first_record.saturating_sub(capture.overwritten()))
+-        .unwrap_or(usize::MAX);
++    let first_record =
++        usize::try_from(first_record.saturating_sub(capture.overwritten())).unwrap_or(usize::MAX);
+     let mut first = first_record;
+     let mut last = None;
+     let mut minimum = u64::MAX;
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:787:
+             &mut rack,
+             10,
+             MidiDelivery::Generated,
+-            MidiMessage::NoteOn { channel: 0, note: 60, velocity: 90 },
++            MidiMessage::NoteOn {
++                channel: 0,
++                note: 60,
++                velocity: 90,
++            },
+         );
+         midi(
+             &mut rack,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:794:
+             20,
+             MidiDelivery::Generated,
+-            MidiMessage::NoteOff { channel: 0, note: 60, velocity: 0 },
++            MidiMessage::NoteOff {
++                channel: 0,
++                note: 60,
++                velocity: 0,
++            },
+         );
+         midi(
+             &mut rack,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:800:
+             30,
+             MidiDelivery::Generated,
+-            MidiMessage::NoteOn { channel: 0, note: 62, velocity: 90 },
++            MidiMessage::NoteOn {
++                channel: 0,
++                note: 62,
++                velocity: 90,
++            },
+         );
+         let capture = rack.scope().unwrap();
+         assert_eq!(capture.overwritten(), 1);
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:806:
+         let mut frame = Vec::new();
+-        write_live_view(&mut frame, Path::new("patch"), rack.sample_time(), capture, 2).unwrap();
++        write_live_view(
++            &mut frame,
++            Path::new("patch"),
++            rack.sample_time(),
++            capture,
++            2,
++        )
++        .unwrap();
+         let frame = String::from_utf8(frame).unwrap();
+         assert!(frame.contains("axis=30..30"), "{frame}");
+-        assert!(frame.contains("event G sample=30 ch1 NoteOn pitch=62(D4)"), "{frame}");
++        assert!(
++            frame.contains("event G sample=30 ch1 NoteOn pitch=62(D4)"),
++            "{frame}"
++        );
+         assert!(!frame.contains("sample=10"), "{frame}");
+         assert!(!frame.contains("sample=20"), "{frame}");
+-        assert!(frame.contains("note G ch1 D4\nr=0 crop=0 open=1"), "{frame}");
++        assert!(
++            frame.contains("note G ch1 D4\nr=0 crop=0 open=1"),
++            "{frame}"
++        );
+     }
+ 
+     #[test]
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:821:
+             &mut rack,
+             10,
+             MidiDelivery::Generated,
+-            MidiMessage::NoteOn { channel: 0, note: 60, velocity: 90 },
++            MidiMessage::NoteOn {
++                channel: 0,
++                note: 60,
++                velocity: 90,
++            },
+         );
+         midi(
+             &mut rack,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:828:
+             30,
+             MidiDelivery::Generated,
+-            MidiMessage::NoteOff { channel: 0, note: 60, velocity: 0 },
++            MidiMessage::NoteOff {
++                channel: 0,
++                note: 60,
++                velocity: 0,
++            },
+         );
+         let capture = rack.scope().unwrap();
+         let mut frame = Vec::new();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:834:
+-        write_live_view(&mut frame, Path::new("patch"), rack.sample_time(), capture, 1).unwrap();
++        write_live_view(
++            &mut frame,
++            Path::new("patch"),
++            rack.sample_time(),
++            capture,
++            1,
++        )
++        .unwrap();
+         let frame = String::from_utf8(frame).unwrap();
+         assert!(frame.contains("axis=30..30"), "{frame}");
+         assert!(!frame.contains("sample=10"), "{frame}");
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_plot.rs:838:
+-        assert!(frame.contains("event G sample=30 ch1 NoteOff pitch=60(C4)"), "{frame}");
++        assert!(
++            frame.contains("event G sample=30 ch1 NoteOff pitch=60(C4)"),
++            "{frame}"
++        );
+         let lines: Vec<_> = frame.lines().collect();
+-        let lane = lines.iter().position(|line| *line == "note G ch1 C4").unwrap();
++        let lane = lines
++            .iter()
++            .position(|line| *line == "note G ch1 C4")
++            .unwrap();
+         assert_eq!(lines[lane + 1], "r=0 crop=0 open=0");
+         assert_eq!(lines[lane + 2].chars().next(), Some('?'));
+         assert!(!lines[lane + 2].contains(']'));
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:740:
+ 
+     pub(super) fn send_data(&mut self, message: &DataMessage) -> Result<(), SupervisorFailure> {
+         match message {
+-            DataMessage::Protected { scope_fence: Some(_), .. }
++            DataMessage::Protected {
++                scope_fence: Some(_),
++                ..
++            }
+             | DataMessage::ScopeUpdate { .. }
+                 if serde_json::to_vec(message)
+                     .is_ok_and(|bytes| bytes.len() > super::protocol::MAX_REPLY_TEXT) =>
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:747:
+             {
+                 return Err(SupervisorFailure {
+                     stage: "IPC encode",
+-                    message: "Scope update exceeds the combined 16384-byte serialized limit".to_owned(),
++                    message: "Scope update exceeds the combined 16384-byte serialized limit"
++                        .to_owned(),
+                 });
+             }
+             _ => {}
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:1425:
+         };
+         pump.enqueue_class(&scope(1, 1), None, OutgoingClass::Scope)
+             .unwrap();
+-        assert_eq!(pump.pump_write(1).unwrap(), 1, "frame A begins but remains active");
++        assert_eq!(
++            pump.pump_write(1).unwrap(),
++            1,
++            "frame A begins but remains active"
++        );
+         pump.enqueue_class(
+             &DataMessage::Protected {
+                 id: FrontendRequestId(1),
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:1436:
+             },
+             Some(FrontendRequestId(1)),
+             OutgoingClass::Protected,
+-        ).unwrap();
++        )
++        .unwrap();
+         pump.enqueue_class(&scope(2, 2), None, OutgoingClass::Scope)
+             .unwrap();
+         pump.enqueue_class(&scope(3, 3), None, OutgoingClass::Scope)
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:1461:
+         ] if body == "frame=1\n" && latest == "frame=3\n"));
+         assert!(!messages.iter().any(|message| matches!(
+             message,
+-            DataMessage::ScopeUpdate { update: ScopeUpdate { revision: 2, .. } }
++            DataMessage::ScopeUpdate {
++                update: ScopeUpdate { revision: 2, .. }
++            }
+         )));
+-        assert_eq!(pump.take_completed_tags().collect::<Vec<_>>(), vec![FrontendRequestId(1)]);
++        assert_eq!(
++            pump.take_completed_tags().collect::<Vec<_>>(),
++            vec![FrontendRequestId(1)]
++        );
+     }
+ 
+     #[test]
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:1630:
+                 status: ReplyStatus::Ok,
+                 disposition: ExecutionDisposition::Completed,
+                 text: "bounded test outcome".to_owned(),
+-                            scope_fence: None,
++                scope_fence: None,
+             })
+             .unwrap();
+         let incoming = encode_frame(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs:1709:
+                     status: ReplyStatus::Ok,
+                     disposition: ExecutionDisposition::Completed,
+                     text: "x".repeat(MAX_REPLY_TEXT),
+-                                    scope_fence: None,
++                    scope_fence: None,
+                 })
+                 .unwrap();
+             let request = encode_frame(
+make: *** [lint] Error 1

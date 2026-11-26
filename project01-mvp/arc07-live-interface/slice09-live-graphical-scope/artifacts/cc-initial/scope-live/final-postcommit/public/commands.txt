@@ -1,0 +1,69 @@
+scope status
+scope freeze
+scope scroll
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+set lfo_main frequency_hz 1
+scope
+scope text
+watch on
+scope live
+play
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+scope freeze
+scope status
+scope-save /private/tmp/arc07-s09-scope-postcommit/public/frozen-before.csv
+status
+status
+scope-save /private/tmp/arc07-s09-scope-postcommit/public/frozen-after.csv
+scope freeze
+scope status
+scope resume
+scope off
+scope status
+scope status
+scope live
+pause
+scope freeze
+scope status
+scope-save /private/tmp/arc07-s09-scope-postcommit/public/paused-current.csv
+scope status
+reset
+scope status
+scope resume
+scope status
+scope-select [("missing_module","bad")]
+scope status
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+scope status
+load /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron
+scope status
+scope-save /private/tmp/arc07-s09-scope-postcommit/public/loaded-without-play.csv
+quit

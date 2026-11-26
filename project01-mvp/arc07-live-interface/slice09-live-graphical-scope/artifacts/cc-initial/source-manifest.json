@@ -1,0 +1,26 @@
+{
+  "issue": "W68c111e7db6c13ec82b328ea5b7953d3514fd1ce",
+  "prompt_sha256": "4983fd911fb3036843067ea34e0aa5b8e7d68ed49ac18e6f9cace25d9984861e",
+  "source_branch": "codex/arc07-live-graphical-scope",
+  "source_base": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+  "source_commit": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "source_tree_digest_sha256": "e970f62e305fa4394846442f9bdb707313b255f9c1c36f373f90e568d13c4168",
+  "files_sha256": {
+    "README.md": "6cbd31f4607f79d24024dac0d593538fa8b05786693a4895a64820ae71c3952e",
+    "crates/oxurack/examples/rack-live.rs": "fd4b4c1b67994d81b23ffa9569b349078a64247b605bcdceeb80dc3e2cf9591e",
+    "crates/oxurack/examples/rack_live/completion.rs": "31bf7c0bac0accd6e7d9952fb38455e29a19b68b1af61a945c68e01063c4b381",
+    "crates/oxurack/examples/rack_live/control.rs": "f3688c6eacff5a22de6aa79a53a64fdef2b57cf3604f6f7b5f0df4df1d00e321",
+    "crates/oxurack/examples/rack_live/editor.rs": "42bc0703c7205a0adf6d066d21c3425d0631282184e387519104560712a5b9e1",
+    "crates/oxurack/examples/rack_live/protocol.rs": "eeaa3b4df8c8668e208dd1b7b05afc940d8794b6df78b3dc6caa8200e87d3287",
+    "crates/oxurack/examples/rack_live/scope_live.rs": "db89a7d7ccf26a2e0808dbfcbce3f7772b36d6bd2044d7bcee599ae1427815fb",
+    "crates/oxurack/examples/rack_live/scope_live_regression.py": "1a19b6e4b71714f08e5ccd86fce1cf449bcb713c1a77a11ab1de069e51ab6d1b",
+    "crates/oxurack/examples/rack_live/scope_plot.rs": "a61ff923d2498fd9cad09a5c1b9156cc08535730404be9737326ef630a5e819b",
+    "crates/oxurack/examples/rack_live/supervisor.rs": "d7e980db1221a3c5aa8f4bcdcf1c3d9b8c698c78a24919f362119e6d8728fdd5"
+  },
+  "format_checkpoints": {
+    "mixed_checkpoint_sha256": "b0db39539429f9b707ab91e863d80d68e1ccb4a1c6cd4622127453fe4ed6ff34",
+    "post_rest_format_sha256": "8c80a989008809539fd339b1a2f99fd57be0b9820891de7f7c520586c6c1491f",
+    "post_if_let_chain_precommit_sha256": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+    "qualification": "The first supervisor.rs rustfmt happened before complete before-manifest capture; mixed_checkpoint is not a full pre-first-format tree. Exact retained blobs are not reconstructed."
+  }
+}

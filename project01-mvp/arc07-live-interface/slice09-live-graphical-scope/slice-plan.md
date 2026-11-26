@@ -56,3 +56,8 @@ Current W/AGENTS full327 (recovered145–180); status currentblock; project appl
 ## Version history
 
 - v1.0 —2026-11-26: CDC source-grounded09-only open-set and finite eight-row implementation contract;0/5 corrections, acceptance pending.
+
+
+## CC execution facts (2026-11-26; proposal only)
+
+X source commit `3702f95a2c53f8dacd1f4a2acab767013672bcfc`, exact ten-file manifest/tree digest, and test/gate identities are in `artifacts/cc-initial/source-manifest.json` and `execution-index.md`. Full final graphical frames, raw PTY, CSV, MIDI, env, commands, and receipts are under `artifacts/cc-initial/scope-live/final-postcommit/`. Failure/no-start/changed-method receipts are retained adjacent. All eight LS rows remain OPEN pending CDC.

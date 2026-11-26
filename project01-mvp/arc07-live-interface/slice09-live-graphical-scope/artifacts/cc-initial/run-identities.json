@@ -1,0 +1,88 @@
+{
+  "source_commit": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "process_suites": [
+    {
+      "script": "pty_regression.py",
+      "args": [],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+      "source_tree_digest": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "a6770bf97bc0b8dc9db25805dbd2c8d4cc21b5daad8bad886c14f8741509654b",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "outcome": "full existing editor/supervision PTY suite passed"
+    },
+    {
+      "script": "completion_regression.py",
+      "args": [],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+      "source_tree_digest": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "b717c6258e969631ba05fba4f9bda609aab03cb1054b8144ffbe94d376ea8f7c",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "outcome": "contextual completion and watch/partial-input PTY suite passed"
+    },
+    {
+      "script": "trace_regression.py",
+      "args": [],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+      "source_tree_digest": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "f3235cefd7c568e63f876d0c0d2177737c4f7925581059f47eefbad3105718e9",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "raw_result": "gates/trace-final-captured.raw",
+      "raw_sha256": "852be9a7434bc160eb57089b6571778328ce022ad60023fe485d8c93aa023d56",
+      "raw_bytes": 28930,
+      "outcome": "release/pressure/cancel/pipe/command-flood trace suite passed"
+    },
+    {
+      "script": "shutdown_regression.py",
+      "args": [],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+      "source_tree_digest": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "03866e5d7f849c99ca4cdbbc9c76ef0ba994db487144d753eeb39a907b93f54f",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "outcome": "shutdown, worker recovery, output closure and positive save/fresh workflow passed"
+    },
+    {
+      "script": "scope_regression.py",
+      "args": [
+        "--artifact-dir",
+        "/private/tmp/arc07-s09-scope-legacy-final"
+      ],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+      "source_tree_digest": "9188083b852b004944c3c6b57628d7a25b757612074cb38586dc1ecbfa036c2e",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "0eca290d47b5854ad6121f661838c8ef128d5043729cd083799aec1c814b5b05",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "outcome": "legacy frozen scope and hook-free paused-frame/CSV proof passed"
+    },
+    {
+      "script": "scope_live_regression.py",
+      "args": [
+        "--artifact-dir",
+        "/private/tmp/arc07-s09-scope-postcommit"
+      ],
+      "tool_mode": "require_escalated host",
+      "source_head_at_run": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+      "source_tree_digest": "e970f62e305fa4394846442f9bdb707313b255f9c1c36f373f90e568d13c4168",
+      "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18",
+      "harness_sha256": "1a19b6e4b71714f08e5ccd86fce1cf449bcb713c1a77a11ab1de069e51ab6d1b",
+      "fresh_build": "cargo build --locked -p oxurack --example rack-live",
+      "exit": 0,
+      "outcome": "hook-free public plus separate hooked case passed; public captured sample1243, csv rows5771->6333 while frozen image24 stable, paused rows7832; hooked partial input spanned 4 live revisions"
+    }
+  ],
+  "env": "The host wrappers inherited the tool process environment; no wrapper-side environment overrides. Each harness applies its documented controlled child environment. The public Scope child explicitly removes the sample hook; the separate hooked case sets its exact test hook and q=0.5.",
+  "pty_dimensions": "Scope cases own a 100x100 PTY; pty/completion/shutdown/trace use their existing harness PTY settings."
+}
