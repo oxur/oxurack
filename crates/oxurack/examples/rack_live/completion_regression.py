@@ -102,16 +102,58 @@ def run() -> None:
         run.send(b"\r")
         run.wait_for(b"tm_main.inversion_probability=0.5", start=start)
         run.wait_prompt()
+
+        # FullBuffer completion receives the text on both sides of the cursor;
+        # selection replaces the entire wrong token while preserving later args.
+        command(run, "set tm_main inversion_probability 0.25", b"tm_main.inversion_probability=0.25")
+        start = choose(run, b"get tm_main invZZ" + b"\x1b[D" * 2, b"INVERSION_PROBABILITY")
+        submit_selected(run, start, b"tm_main.inversion_probability=0.25")
+        start = choose(run, b"set tm_main invZZ 0.375" + b"\x1b[D" * 8, b"INVERSION_PROBABILITY")
+        submit_selected(run, start, b"tm_main.inversion_probability=0.375")
+        command(run, "get tm_main inversion_probability", b"tm_main.inversion_probability=0.375")
+
+        # The valid multibyte EM SPACE delimiter must not panic UTF-8 slicing;
+        # both module and parameter are selected and the command is executable.
+        start = len(run.terminal)
+        run.send("get\u2003tm_m".encode("utf-8") + b"\t")
+        run.wait_for(b"TM_MAIN", start=start)
+        run.send(b"\r")
+        run.send(b"inv\t")
+        run.wait_for(b"INVERSION_PROBABILITY", start=start)
+        run.send(b"\r")
+        submit_selected(run, start, b"tm_main.inversion_probability=0.375")
+
+        # Recalled history is an editable command: Up, insert 7 before the
+        # final 5 in 0.5, submit as 0.75, then read it through a fresh getter.
+        command(run, "set tm_main inversion_probability 0.5", b"tm_main.inversion_probability=0.5")
+        start = len(run.terminal)
         run.send(b"\x1b[A")
-        run.pump(0.05)
-        require(b"get tm_main inversion_probability" in visible(bytes(run.terminal[-700:])), "Up did not recall the latest submitted getter")
-        run.send(b"\x1b[C")
+        run.wait_for(b"set tm_main inversion_probability 0.5", start=start)
+        run.send(b"\x1b[D7\r")
+        run.wait_for(b"tm_main.inversion_probability=0.75", start=start)
+        run.wait_prompt()
+        command(run, "get tm_main inversion_probability", b"tm_main.inversion_probability=0.75")
+
+        # Up/Down also restores the saved empty draft; assert the final prompt
+        # is empty before starting the next command.
+        start = len(run.terminal)
+        run.send(b"\x1b[A")
         run.send(b"\x1b[B")
         run.pump(0.05)
+        draft = visible(bytes(run.terminal[start:]))
+        require(draft.rsplit(b"[ready]> ", 1)[-1].strip() == b"", f"Down did not restore the saved empty draft: {draft[-500:]!r}")
+        command(run, "get tm_main inversion_probability", b"tm_main.inversion_probability=0.75")
 
         # Unpatch the live route by its actual occurrence, then rebuild it with
         # directional output/module/input completion and verify the owner result.
-        start = choose(run, b"unpatch clock_main pulse tm_main clock ", b"0")
+        start = len(run.terminal)
+        run.send(b"unpatch clock_main pulse t\t")
+        run.wait_for(b"TM_MAIN", start=start)
+        run.send(b"\rcl\t")
+        run.wait_for(b"CLOCK", start=start)
+        run.send(b"\r\t")
+        run.wait_for(b"0", start=start)
+        run.send(b"\r")  # accept the occurrence; the next Enter submits
         submit_selected(run, start, b"disconnected occurrence 0")
         start = len(run.terminal)
         run.send(b"patch clock_main pu\t")

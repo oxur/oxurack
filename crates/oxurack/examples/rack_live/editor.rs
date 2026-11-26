@@ -14,9 +14,9 @@ use std::time::{Duration, Instant};
 use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
 use reedline::{
     ColumnarMenu, Completer, CompletionResult, DefaultPrompt, DefaultPromptSegment, EditMode,
-    Emacs, ExternalPrinter, FileBackedHistory, KeyCode, KeyModifiers, MenuBuilder, Prompt,
-    PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu, ReedlineRawEvent,
-    Signal, default_emacs_keybindings,
+    Emacs, ExternalPrinter, FileBackedHistory, InputMode, KeyCode, KeyModifiers, MenuBuilder,
+    Prompt, PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu,
+    ReedlineRawEvent, Signal, default_emacs_keybindings,
 };
 
 use super::completion::{self, CompletionSnapshot};
@@ -1594,7 +1594,9 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     let editor = Reedline::create()
         .with_completer(Box::new(LiveCompleter(completion_state)))
         .with_menu(ReedlineMenu::EngineCompleter(Box::new(
-            ColumnarMenu::default().with_name("completion_menu"),
+            ColumnarMenu::default()
+                .with_name("completion_menu")
+                .with_input_mode(InputMode::FullBuffer),
         )))
         .with_edit_mode(Box::new(CreditAwareEmacs {
             inner: Emacs::new(keybindings),

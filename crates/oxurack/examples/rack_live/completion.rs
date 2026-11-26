@@ -73,7 +73,7 @@ impl CompletionSnapshot {
             ["patch", source] | ["unpatch", source] => self
                 .module(source)
                 .map_or_else(Vec::new, |m| m.outputs.clone()),
-            ["patch", source, source_port] => {
+            ["patch", source, source_port] | ["unpatch", source, source_port] => {
                 if self
                     .module(source)
                     .is_some_and(|m| m.outputs.iter().any(|p| p == source_port))
@@ -214,14 +214,18 @@ pub(super) fn complete(snapshot: &CompletionSnapshot, line: &str, pos: usize) ->
     }
     let prefix = &line[..pos];
     let start = prefix
-        .rfind(char::is_whitespace)
-        .map_or(0, |index| index + 1);
+        .char_indices()
+        .rev()
+        .find(|(_, ch)| ch.is_whitespace())
+        .map_or(0, |(index, ch)| index + ch.len_utf8());
     let suffix = &line[pos..];
     let end = suffix
-        .find(char::is_whitespace)
+        .char_indices()
+        .find(|(_, ch)| ch.is_whitespace())
+        .map(|(index, _)| index)
         .map_or(line.len(), |index| pos + index);
-    let token = &line[start..end];
-    if token.chars().count() > MAX_TOKEN_CHARS {
+    let cursor_prefix = &line[start..pos];
+    if line[start..end].chars().count() > MAX_TOKEN_CHARS {
         return CompletionResult::fresh(Vec::new());
     }
     let prior = prefix[..start].split_whitespace().collect::<Vec<_>>();
@@ -241,7 +245,7 @@ pub(super) fn complete(snapshot: &CompletionSnapshot, line: &str, pos: usize) ->
     candidates.dedup();
     let mut matching = candidates
         .into_iter()
-        .filter(|candidate| candidate.starts_with(token))
+        .filter(|candidate| candidate.starts_with(cursor_prefix))
         .collect::<Vec<_>>();
     let mut omitted =
         snapshot.truncated || matching.iter().any(|candidate| !valid_token(candidate));
@@ -257,7 +261,8 @@ pub(super) fn complete(snapshot: &CompletionSnapshot, line: &str, pos: usize) ->
             value,
             span: Span { start, end },
             description: description.clone(),
-            append_whitespace: true,
+            append_whitespace: end == line.len()
+                || !line[end..].chars().next().is_some_and(char::is_whitespace),
             ..Suggestion::default()
         })
         .collect();
@@ -423,6 +428,94 @@ mod tests {
         assert!(values(&snapshot, "unpatch clock_main pulse tm_main clock 1", 40).is_empty());
         snapshot.modules.retain(|module| module.name != "λfo.main");
         assert!(values(&snapshot, "remove lfo", 10).is_empty());
+    }
+
+    #[test]
+    fn unpatch_completes_only_modules_with_input_ports_at_the_target_position() {
+        let snapshot = sample();
+        assert_eq!(
+            values(
+                &snapshot,
+                "unpatch clock_main pulse ",
+                "unpatch clock_main pulse ".len()
+            ),
+            vec!["tm_main", "λfo.main"]
+        );
+        assert!(
+            values(
+                &snapshot,
+                "unpatch clock_main clock",
+                "unpatch clock_main clock".len()
+            )
+            .is_empty()
+        );
+        assert!(
+            values(
+                &snapshot,
+                "unpatch clock_main pulse tm_main gate",
+                "unpatch clock_main pulse tm_main gate".len()
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn unicode_whitespace_delimiters_keep_valid_byte_boundaries() {
+        let snapshot = sample();
+        for delimiter in ['\u{00a0}', '\u{2003}', '\u{3000}'] {
+            let line = format!("get{delimiter}tm_m");
+            assert_eq!(
+                values(&snapshot, &line, line.len()),
+                vec!["tm_main"],
+                "{delimiter:?}"
+            );
+            let line = format!("get{delimiter}tm_main{delimiter}inv");
+            assert_eq!(
+                values(&snapshot, &line, line.len()),
+                vec!["inversion_probability"],
+                "{delimiter:?}"
+            );
+            let invalid = line.find(delimiter).unwrap() + 1;
+            assert!(complete(&snapshot, &line, invalid).suggestions().is_empty());
+        }
+    }
+
+    #[test]
+    fn same_token_right_suffix_is_filtered_by_cursor_prefix_and_replaced_whole() {
+        let snapshot = sample();
+        let get = "get tm_main invZZ";
+        let cursor = get.find("ZZ").unwrap();
+        let suggestion = complete(&snapshot, get, cursor).suggestions()[0].clone();
+        assert_eq!(suggestion.value, "inversion_probability");
+        assert_eq!(
+            suggestion.span,
+            Span {
+                start: 12,
+                end: get.len()
+            }
+        );
+        let mut applied = get.to_owned();
+        applied.replace_range(
+            suggestion.span.start..suggestion.span.end,
+            &suggestion.value,
+        );
+        if suggestion.append_whitespace {
+            applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
+        }
+        assert_eq!(applied, "get tm_main inversion_probability ");
+
+        let set = "set tm_main invZZ 0.375";
+        let cursor = set.find("ZZ").unwrap();
+        let suggestion = complete(&snapshot, set, cursor).suggestions()[0].clone();
+        assert_eq!(suggestion.value, "inversion_probability");
+        assert_eq!(suggestion.span, Span { start: 12, end: 17 });
+        assert!(!suggestion.append_whitespace);
+        let mut applied = set.to_owned();
+        applied.replace_range(
+            suggestion.span.start..suggestion.span.end,
+            &suggestion.value,
+        );
+        assert_eq!(applied, "set tm_main inversion_probability 0.375");
     }
 
     #[test]
