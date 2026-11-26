@@ -1,0 +1,101 @@
+{
+  "exit": 0,
+  "expected_exit": 0,
+  "rack_pid": 71827,
+  "rack_pid_gone": true,
+  "foreground_pgid": 71826,
+  "process_metadata_before_exit": [
+    {
+      "pid": 71826,
+      "ppid": 71788,
+      "sid": 71826,
+      "pgid": 71826,
+      "tpgid": 71826,
+      "command": "/Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -c \\012import os, subprocess, sys\\012pid_fd = int(sys.argv[1])\\012child = subprocess.Popen(sys.argv[2:], stdin=0, stdout=1, stderr=2, close_fds=True)\\012os.write(pid_fd, (str(child.pid) + \"\\n\").encode())\\012os.close(pid_fd)\\012raise SystemExit(child.wait())\\012 8 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 71827,
+      "ppid": 71826,
+      "sid": 71826,
+      "pgid": 71826,
+      "tpgid": 71826,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 71828,
+      "ppid": 71827,
+      "sid": 71826,
+      "pgid": 71826,
+      "tpgid": 71826,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-71827-1"
+    },
+    {
+      "pid": 71829,
+      "ppid": 71827,
+      "sid": 71826,
+      "pgid": 71826,
+      "tpgid": 71826,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-71827-1 --editor-mode tty"
+    }
+  ],
+  "children_seen": [
+    [
+      71828,
+      71827,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-71827-1"
+    ],
+    [
+      71829,
+      71827,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-71827-1 --editor-mode tty"
+    ]
+  ],
+  "remaining_recorded_child_pids": [],
+  "termios_full_equal": true,
+  "terminal_tail": "name: Some(\"Chromatic\") })\r\n\r                                                                                \r  volts_weight_1=1\r\n\r                                                                                \r  volts_weight_2=1\r\n\r                                                                                \r  volts_weight_3=1\r\n\r                                                                                \r  volts_weight_4=1\r\n\r                                                                                \r  volts_weight_5=1\r\n\r                                                                                \r  write_mode=normal\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> quit\u001b[?25h\u001b[J\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[ready]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\r                                                                                \rrack-live: command completed\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h",
+  "trace_failure_witness": null,
+  "stdout_bytes": 66241,
+  "stdout_sha256": "c745704253b827912edaf510cc56d8312fda2258070a3a8b6be9cfb50c7566fc",
+  "prefill_bytes": 65536,
+  "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e",
+  "release_elapsed_seconds": 0.08810716588050127,
+  "sample_witnesses": [
+    21,
+    48
+  ],
+  "sample_witness_elapsed_since_play": [
+    0.044126749970018864,
+    0.08810704108327627
+  ],
+  "status_elapsed_seconds": [
+    0.04410779196768999,
+    0.043975625187158585
+  ],
+  "product_trace_rows_after_prefill": 58,
+  "product_trace_sha256": "a511e16b152279153ce34d0d05e3e5720190cc2f7ea7fceb6137adcc17c7667e",
+  "parent_live_cleanup_witness": {
+    "parent_pid": 71827,
+    "parent_state_before_termios": "S+",
+    "parent_state_after_termios": "S+",
+    "trace_and_editor_helper_pids_reaped": [
+      71828,
+      71829
+    ],
+    "full_termios_equal_while_parent_alive": true,
+    "termios_read_bracketed_by_live_parent": true,
+    "foreground_pgid": 71826,
+    "rack_session_and_group_metadata": {
+      "pid": 71827,
+      "ppid": 71826,
+      "sid": 71826,
+      "pgid": 71826,
+      "tpgid": 71826,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    "elapsed_since_observation_origin_seconds": 0.2426112499088049
+  },
+  "source_head": "94b32d6157267cdc7141525ba6e1624d0e7a30cb",
+  "source_worktree_dirty_at_run": true,
+  "terminal_bytes": 8936,
+  "terminal_sha256": "c71c1e0eae3dec16a2c2919eba0c0a99f60c78380ae847b8622129111f11c158"
+}

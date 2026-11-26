@@ -1,0 +1,19 @@
+{
+  "runbook": "README.md Frozen graphical Scope prompt sequence",
+  "source_hook_removed_before_spawn": true,
+  "helper": "PtyRun from pty_regression.py; its base_env also removes the hook",
+  "status_barrier_minimum": 420,
+  "status_barrier_observed": 437,
+  "paused_completed_samples": 484,
+  "paused_axis": [
+    0,
+    484
+  ],
+  "frame_retained_records": 1940,
+  "csv_records": 1940,
+  "csv_axis_end": 484,
+  "reset_sample": 484,
+  "first_midi_row": "376|90 43 41",
+  "midi_rows": 4,
+  "process_exit": 0
+}

@@ -16,3 +16,20 @@ Opened2026-11-25. All eight rows open; zero of five corrections executed. CC evi
 ## CDC initial review / correction01 —2026-11-26UTC
 
 Candidate94/c068 not accepted. All8criteria remain open; F01–F06 in signed CDC review and preserved iteration01 are binding existing-contract gaps. Independent7renderer+1command positives, exact CSV/scalar-grid/strict-MIDI reconciliation and111⊂119names remain supported at94, not full acceptance. CC prior proposals/receipts remain historical attestation.0/5 executed before issue→1/5 on execution; same serial selected roles, then stable independent review/close/retro/STOP09.
+
+## CC correction01 proposed evidence — 2026-11-26
+
+Source identity: `619b675290621cf677e925eb098f388640297051` on `codex/arc07-frozen-graphical-scope`, parent `94b32d6157267cdc7141525ba5e1624d0e7a30cb`. Correction count1/5. All statuses below and in the canonical rows above remain **open**; this is CC attestation, not CDC acceptance.
+
+| ID | Correction01 proposal and retained evidence | Status |
+| --- | --- | --- |
+| FS-01 | Visible note keys selected after viewport intersection; retained onset and release-only edges have literal fixtures. Renderer semantic tests and current readable frame: [execution log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-02 | Shared-axis extrema, gate pulse coverage, actual LFO/native values, partial/nonfinite coverage retain literal lane/bin oracles; renderer tests and final source identity recorded in [execution log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-03 | One validated MIDI classifier drives pairing and complete event lines; malformed bytes cannot change valid state; compressed crop/open/unmatched states are explicit. Final public/hooked outputs and test population are retained in [execution log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-04 | ASCII/frame/line bounds, omission and writer-error cases remain covered by current renderer tests; raw all-target outputs are in [final-gates](artifacts/cc-iteration01/final-gates/). | open |
+| FS-05 | Graphical command is tested in the existing live-control test; complete current completion/PTY/trace/shutdown and Scope entrypoints are enumerated in [execution log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-06 | The actual graph query is inside the 2000-sample subject/control continuation/fresh replay test; before/after capture, sample and parameters plus exact old vectors remain asserted. | open |
+| FS-07 | Default/no-default all-target matrices, docs, lint, strict Clippy/rustdoc, four builds and all complete entrypoints pass on the final repaired identity; exact raw test logs/list are in [final-gates](artifacts/cc-iteration01/final-gates/). Historical Nov4 retention counts remain historical; boundary incident is disclosed in the [execution log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-08 | README's literal recipe was executed hook-free; the populated paused frame, same-capture CSV, strict MIDI stdout, command list and environment receipt are retained under [final Scope PTY](artifacts/cc-iteration01/scope-pty-final-03/). | open |
+
+CDC must independently verify current evidence and decide each row. Retrospective, any versioned parent-plan update, and Slice08 closure remain pending.

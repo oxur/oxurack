@@ -1,0 +1,14 @@
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+set lfo_main frequency_hz 1
+watch on
+play
+status (repeat until sample >= 420; actual visible sample 436)
+scope
+pause
+scope
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/artifacts/cc-iteration01/scope-pty-final-03/public-recipe/public-capture.csv
+scope text
+reset
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+scope
+quit

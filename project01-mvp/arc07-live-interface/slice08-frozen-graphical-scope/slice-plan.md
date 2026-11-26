@@ -93,3 +93,9 @@ CC completed its scoped implementation and final proof, then handed off for inde
 ## Assignment history — correction01 issuance
 
 2026-11-25 local/Nov26UTC: initial cc-prompt.md returned94b32d6/c068, proposed-only. Independent review requires correction F01–F06; current cc-prompt-iteration01.md issued, predecessor initial prompt,0/5 executed→1/5 on execution. Applied source/readiness: complete current renderer/script/delta inspected; state/decode/cap/crop interactions and direct oracles resolved in iteration; all6 author-readiness checks satisfied with exact source/artifact witnesses and unchanged scope. Six-glyph/lane semantics preserved; source inputs and required current gates portable. No Operator decision is held.
+
+## CC correction01 execution return — 2026-11-26
+
+This correction applies the existing signed F01–F06 review; it does not change the frozen design or acceptance oracle. Source is committed in X at `619b675290621cf677e925eb098f388640297051`, parent `94b32d6157267cdc7141525ba5e1624d0e7a30cb`. The exact pre-edit source-cited readback, repaired source identities, all gate receipts, operational failures/retries, same paused frame/CSV, hook-free public recipe, and command/environment transcript are in [CC correction01 execution log](artifacts/cc-iteration01/execution-log.md).
+
+CC proposes renewed evidence for FS01–08 only. Correction count is1/5. All eight rows stay open pending CDC reproduction and disposition. The corrected Scope query remains observational; old `scope text`/CSV and the eight-selector text rehearsal remain supported. The README public path is hook-free and executes pause → `scope` → same-capture CSV. The hooked q=0.5/sample-300 watch case is separately retained. No parent record, current CDC verification, prior attempt, prompt, accepted input walk, or project audit is changed. This proposal does not close Slice08 or authorize another slice.
