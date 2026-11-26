@@ -79,3 +79,46 @@ Scope-as-assigned was delivered: all current finite grammar contexts, exact rows
 **Scope-as-specified versus delivered.** All eight initial TC rows have proposed evidence and remain subject to independent review. No criterion or test population was silently dropped. The only final-state difference from the first source/harness freeze is the required single-file actual note edit/delete/history PTY strengthening; all original failed attempts and superseded oracle runs are retained. Full independent disposition is left to CDC.
 
 CC returns the candidate, evidence and explicitly released X/W ownership to CDC now. **Stop at this handback**; no follow-on iteration or Arc07 slice is started.
+
+## Correction01 CC return — 2026-11-25 — proposed only
+
+Current immutable assignment: [`cc-prompt-iteration01.md`](cc-prompt-iteration01.md), SHA256 `a854f06cb8d6cda2b4a9f91407a1a71d3d3dba0a197c5d39ca2a542bd5f2303b`, issued from planning `c99421b3723b814b797a88715c22f796997b67e`; predecessor `cc-prompt.md` SHA256 remains unchanged. Initial candidate `7c4d44bb6a4da5089981dc866443cc8c7ce2fb36` remains **not accepted** per signed CDC review. This correction answers exactly F01–F04; all eight TC rows remain open pending independent CDC reproduction and disposition.
+
+### Candidate and exact changes
+
+X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations`, branch `codex/arc07-terminal-completion`, source commit `321939db8dcab403a9ff65210b58d13393ec0f72`. It changes exactly:
+
+- `crates/oxurack/examples/rack_live/completion.rs`
+- `crates/oxurack/examples/rack_live/editor.rs`
+- `crates/oxurack/examples/rack_live/completion_regression.py`
+
+F01 adds only the parallel exact validated module-target branch for `patch`/`unpatch`. F02 finds the prior whitespace delimiter via `char_indices` and its `len_utf8`, preserving checked cursor boundaries. F03 configures public Reedline `InputMode::FullBuffer`; candidate filtering uses the cursor-left fragment while the suggestion span replaces the entire current token, and a suffix separator suppresses redundant appended whitespace. F04 adds actual history mutation edit/submit/readback and a separate Down-to-empty-draft assertion. No public API, dependency, parser, framework, controller, transport, visual Scope or ownership changes occurred. The initial CC cutoff, first review, independent negative probes and failed diagnostic cleanup remain immutable/preserved.
+
+### Final freeze and validation
+
+Final freeze02 source/harness hashes: [`source-freeze-02.sha256`](artifacts/cc-iteration01/source-freeze-02.sha256), based on `7c4d44b`; Rust and PTY harness remained unchanged thereafter. Freeze01 and its formatting-only `make lint` failure are retained at `source-freeze-01.sha256` and `final-make-lint.log`; rustfmt affected only the two changed Rust files and the complete gate set was rerun against freeze02.
+
+Default/no-default all-target gates: **313/0/0 and 311/0/0 across22 executable populations each**. Each feature configuration's doctests passed4/4. `make lint`, strict all-feature/all-target workspace Clippy (`-D warnings`), warning-denying workspace rustdoc, and all four rack-live/turing-machine-midi default/no-default builds passed. Completion PTY exited0 with exact F01 target-module Tab→port→occurrence selection and submit, F02 U+2003 module/parameter selections and getter, F03 wrong-tail getter `.25` and setter `.375` with readback, F04 recalled `.5→.75` edit/submit/getter and explicit blank Down draft; strict stdout was4 MIDI rows. Each full script had an immediate fresh default `rack-live` build. Canonical PTY exited0 (pipe ordering/burst/persistence, TTY/CtrlC/EOF, ACK/credit/failure and cleanup/termios); trace exited0 for all six cases (three expected negative-control exits, three expected successes, all helpers reaped); shutdown exited0 for all eight contracted cases (expected nonzero error branches, reaps, termios and foreground play/watch/save/fresh/quit). Exact output receipts, including per-case JSON and terminal summaries, are in `artifacts/cc-iteration01/`. The exact new artifact file set is indexed by [`artifact-inventory.txt`](artifacts/cc-iteration01/artifact-inventory.txt); it includes both failed development-PTY oracle logs, freeze01/freeze02 manifests, focused development proof and every final gate log.
+
+Warnings remain qualified: dependency `block 0.1.6` future-incompatibility notice and existing no-default `unused_mut` at `crates/oxurack/src/cables.rs:414`. No IPC-denial attempt was manufactured; final local IPC scripts used the authorized host execution. No native endpoint was opened. Original broad core/graph/RT evidence remains at its original 2026-11-04 source/date, with the prior exact consumed-input walk; it is not a fresh run or new acceptance claim.
+
+### Eight-row CC proposal
+
+All dispositions below are **proposed-done only**. Ledger status remains open until CDC signs its independent verification.
+
+| Row | CC proposed disposition | Current evidence |
+| --- | --- | --- |
+| TC-01 | Proposed-done — grammar-position completion, including unpatch target module; Tab alone does not execute. | final02 completion unit/PTy logs |
+| TC-02 | Proposed-done — actual direction/target/occurrence plus retained label, notes and Scope paths. | final02 completion PTY and all-target logs |
+| TC-03 | Proposed-done — existing finite owned-snapshot construction, truncation and refresh/lifecycle tests and actual refresh menus remain green. | final02 all-target and completion PTY logs |
+| TC-04 | Proposed-done — Unicode delimiter byte boundaries, invalid offsets, cursor-prefix/full-token suffix replacement, literal trailing setter argument and raw contexts. | final02 completion unit/PTy logs |
+| TC-05 | Proposed-done — configured bounded 1000 in-memory history test plus actual recalled-command edit, execution and Down draft restore. | final02 all-target and completion PTY logs |
+| TC-06 | Proposed-done — watch plus unfinished input/open menu, protected result, pipe protocol and strict MIDI stdout remain green. | final02 completion/canonical PTY and trace logs |
+| TC-07 | Proposed-done — complete frozen02 feature/doc/lint/build/process suites; unchanged broad evidence retained only at its dated source. | final02 gate logs and prior retained-input walk |
+| TC-08 | Proposed-done — README path, all-row evidence, limitations, failed attempts, exact artifacts/commits and clean handback recorded. | this correction section, slice plan, ledger, execution log |
+
+### Attempt chronology, artifacts and handback
+
+The first development PTY had a mistaken blank-draft prompt marker; the actual line showed `[ready]> ` and the oracle was narrowed accordingly. The next attempt showed target module, port and occurrence selected, but omitted the final submission Enter; that sequencing was corrected. A subsequent pass succeeded. The first final gate set was frozen as freeze01 and its make-lint format check failed; the formatting-only repair established freeze02 and every prescribed final gate was rerun. All attempts and outcomes are chronologically described in `artifacts/cc-iteration01/execution-log.md`; no failed attempt is relabeled as acceptance. New artifacts are restricted to `artifacts/cc-iteration01/` and this dated append; initial `cc-initial/` and signed `cdc-review/` files were not altered.
+
+W remains `/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning`, branch `planning`, at the recorded correction issuance ancestry plus exact CC evidence commit. W's tracked/index change set is limited to `slice-plan.md`, `ledger.md`, `closing-report.md`, and individually enumerated new `artifacts/cc-iteration01/*`; its only unrelated untracked path remains the protected original audit directory, which was never read/edited/staged/removed/normalized. X is clean tracked/index after `321939d`; W has no unrelated staged entries. CC explicitly releases X, W and both indexes to CDC for stable independent review. Canonical `cdc-verification.md` is pending that review and canonical `cdc-retrospective.md` is pending CDC closing analysis. **No self-acceptance, no main integration, and no next-slice work.**

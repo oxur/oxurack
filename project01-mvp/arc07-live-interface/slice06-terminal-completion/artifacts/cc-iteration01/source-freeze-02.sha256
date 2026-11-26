@@ -1,0 +1,5 @@
+source-base 7c4d44bb6a4da5089981dc866443cc8c7ce2fb36
+crates/oxurack/examples/rack_live/completion.rs f11f5b6101fd8db76ad9469435076fdd5ab9aa0abb978fa2d8f5c53755a9ad39
+crates/oxurack/examples/rack_live/editor.rs e4aa0d7318d5c68110cd27bc0f1195e04c82ae2ee1a177435b8c059e692dc680
+crates/oxurack/examples/rack_live/completion_regression.py a00f15567e16d0607ce6a270546293519270b83a40a9be33fce9175cd853375c
+freeze boundary: 2026-11-25 after format-only rustfmt repair. This supersedes `source-freeze-01.sha256` for final gates; no later source/harness changes permitted without another boundary and affected gate reruns.

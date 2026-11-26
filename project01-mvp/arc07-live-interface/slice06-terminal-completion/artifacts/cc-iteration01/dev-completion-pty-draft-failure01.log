@@ -1,0 +1,12 @@
+Command: PYTHONDONTWRITEBYTECODE=1 python3 crates/oxurack/examples/rack_live/completion_regression.py
+Source/harness state: correction in progress, development build previously exited0.
+Exit: 1
+
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 250, in <module>
+    run()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 143, in run
+    require(draft.rsplit(b"|", 1)[-1].strip() == b"", f"Down did not restore the saved empty draft: {draft[-500:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: Down did not restore the saved empty draft: b'[ready]> '

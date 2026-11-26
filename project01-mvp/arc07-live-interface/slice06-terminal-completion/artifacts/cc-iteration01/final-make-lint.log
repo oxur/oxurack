@@ -1,0 +1,120 @@
+[1;34mRunning linter checks...[0m
+[1;36m• Running clippy...[0m
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+[1;32m✓ Clippy passed[0m
+[1;36m• Checking code formatting...[0m
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion.rs:262:
+             span: Span { start, end },
+             description: description.clone(),
+             append_whitespace: end == line.len()
+-                || !line[end..]
+-                    .chars()
+-                    .next()
+-                    .is_some_and(char::is_whitespace),
++                || !line[end..].chars().next().is_some_and(char::is_whitespace),
+             ..Suggestion::default()
+         })
+         .collect();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion.rs:437:
+     fn unpatch_completes_only_modules_with_input_ports_at_the_target_position() {
+         let snapshot = sample();
+         assert_eq!(
+-            values(&snapshot, "unpatch clock_main pulse ", "unpatch clock_main pulse ".len()),
++            values(
++                &snapshot,
++                "unpatch clock_main pulse ",
++                "unpatch clock_main pulse ".len()
++            ),
+             vec!["tm_main", "λfo.main"]
+         );
+-        assert!(values(&snapshot, "unpatch clock_main clock", "unpatch clock_main clock".len()).is_empty());
+-        assert!(values(&snapshot, "unpatch clock_main pulse tm_main gate", "unpatch clock_main pulse tm_main gate".len()).is_empty());
++        assert!(
++            values(
++                &snapshot,
++                "unpatch clock_main clock",
++                "unpatch clock_main clock".len()
++            )
++            .is_empty()
++        );
++        assert!(
++            values(
++                &snapshot,
++                "unpatch clock_main pulse tm_main gate",
++                "unpatch clock_main pulse tm_main gate".len()
++            )
++            .is_empty()
++        );
+     }
+ 
+     #[test]
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion.rs:449:
+         let snapshot = sample();
+         for delimiter in ['\u{00a0}', '\u{2003}', '\u{3000}'] {
+             let line = format!("get{delimiter}tm_m");
+-            assert_eq!(values(&snapshot, &line, line.len()), vec!["tm_main"], "{delimiter:?}");
++            assert_eq!(
++                values(&snapshot, &line, line.len()),
++                vec!["tm_main"],
++                "{delimiter:?}"
++            );
+             let line = format!("get{delimiter}tm_main{delimiter}inv");
+-            assert_eq!(values(&snapshot, &line, line.len()), vec!["inversion_probability"], "{delimiter:?}");
++            assert_eq!(
++                values(&snapshot, &line, line.len()),
++                vec!["inversion_probability"],
++                "{delimiter:?}"
++            );
+             let invalid = line.find(delimiter).unwrap() + 1;
+             assert!(complete(&snapshot, &line, invalid).suggestions().is_empty());
+         }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion.rs:464:
+         let cursor = get.find("ZZ").unwrap();
+         let suggestion = complete(&snapshot, get, cursor).suggestions()[0].clone();
+         assert_eq!(suggestion.value, "inversion_probability");
+-        assert_eq!(suggestion.span, Span { start: 12, end: get.len() });
++        assert_eq!(
++            suggestion.span,
++            Span {
++                start: 12,
++                end: get.len()
++            }
++        );
+         let mut applied = get.to_owned();
+-        applied.replace_range(suggestion.span.start..suggestion.span.end, &suggestion.value);
++        applied.replace_range(
++            suggestion.span.start..suggestion.span.end,
++            &suggestion.value,
++        );
+         if suggestion.append_whitespace {
+             applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
+         }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion.rs:479:
+         assert_eq!(suggestion.span, Span { start: 12, end: 17 });
+         assert!(!suggestion.append_whitespace);
+         let mut applied = set.to_owned();
+-        applied.replace_range(suggestion.span.start..suggestion.span.end, &suggestion.value);
++        applied.replace_range(
++            suggestion.span.start..suggestion.span.end,
++            &suggestion.value,
++        );
+         assert_eq!(applied, "set tm_main inversion_probability 0.375");
+     }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs:14:
+ use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
+ use reedline::{
+     ColumnarMenu, Completer, CompletionResult, DefaultPrompt, DefaultPromptSegment, EditMode,
+-    Emacs, ExternalPrinter, FileBackedHistory, KeyCode, KeyModifiers, MenuBuilder, Prompt,
+-    InputMode, PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu,
+-    ReedlineRawEvent,
+-    Signal, default_emacs_keybindings,
++    Emacs, ExternalPrinter, FileBackedHistory, InputMode, KeyCode, KeyModifiers, MenuBuilder,
++    Prompt, PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu,
++    ReedlineRawEvent, Signal, default_emacs_keybindings,
+ };
+ 
+ use super::completion::{self, CompletionSnapshot};
+make: *** [lint] Error 1

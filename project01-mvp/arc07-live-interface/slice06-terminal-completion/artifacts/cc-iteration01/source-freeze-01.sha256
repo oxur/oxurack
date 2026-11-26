@@ -1,0 +1,5 @@
+source-base 7c4d44bb6a4da5089981dc866443cc8c7ce2fb36
+crates/oxurack/examples/rack_live/completion.rs aaef8293424bfa33966e8b35af988e583c8288f6c8bf79dececafa837245f9dc
+crates/oxurack/examples/rack_live/editor.rs b0498c66319cb70d78ac9ec3fb96eb9cc21ec605aa62309fdaf10fa18ea555b4
+crates/oxurack/examples/rack_live/completion_regression.py a00f15567e16d0607ce6a270546293519270b83a40a9be33fce9175cd853375c
+freeze boundary: 2026-11-25 after focused completion tests 9/9, `git diff --check`, and development completion PTY host run exit 0 / strict MIDI stdout rows 4. Rust+harness paths frozen together. No source/harness changes after this boundary; any required correction will get a new numbered freeze and affected reruns.

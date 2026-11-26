@@ -1,0 +1,16 @@
+Command: PYTHONDONTWRITEBYTECODE=1 python3 crates/oxurack/examples/rack_live/completion_regression.py
+Source/harness state: correction in progress; failed Down prompt-marker assertion repaired; default rack-live binary current for unformatted-but-compiling source.
+Exit: 1
+
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 250, in <module>
+    run()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 155, in run
+    submit_selected(run, start, b"disconnected occurrence 0")
+  File "/Users/oubiwann/lab/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 46, in submit_selected
+    run.wait_for(expected, start=start)
+  File "/Users/oubiwann/lab/oxurack/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 105, in wait_for
+    raise AssertionError(f"output {needle!r} did not arrive: exited={self.process.poll()} terminal_tail={bytes(self.terminal[-1200:])!r}")
+AssertionError: output b'disconnected occurrence 0' did not arrive: exited=None terminal_tail=b'[ready]> \x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> get tm_main inversion_probability\x1b[?25h\x1b[J\r\n\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h\r                                                                                \rtm_main.inversion_probability=0.75\r\n\x1b[0m\x1b[?25l\x1b[24;1H\x1b[24;1H\x1b[J[ready]> \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\r\n\x1b[23;1H\x1b[J| unpatch clock_main pulse t\x1b[24;1H\x1b[J>TM_MAIN            \x1b[?25h\x1b[0m\x1b[?25l\x1b[23;1H\x1b[J[ready]> unpatch clock_main pulse tm_main \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\x1b[23;1H\x1b[J| unpatch clock_main pulse tm_main cl\x1b[24;1H\x1b[J>CLOCK              \x1b[?25h\x1b[0m\x1b[?25l\x1b[23;1H\x1b[23;1H\x1b[J[ready]> unpatch clock_main pulse tm_main clock \x1b[?25h\x1b[0m\x1b[?25l\x1b[24;1H\x1b[23;1H\x1b[J| unpatch clock_main pulse tm_main clock \x1b[24;1H\x1b[J>0                  \x1b[?25h\x1b[0m\x1b[?25l\x1b[23;1H\x1b[J[ready]> unpatch clock_main pulse tm_main clock 0 \x1b[?25h'
+
+The raw terminal repr shows the selected target module `TM_MAIN`, port `CLOCK` and occurrence `0`. The harness had sent one Enter after the occurrence menu appeared; that accepted the occurrence and did not submit the command. The corrected harness adds a separate final submission Enter. This is a test key-sequencing failure, not a product failure.

@@ -16,3 +16,20 @@ Opened2026-11-25. Eight rows; historical initial CC returned all8 proposed-done 
 ## Independent initial review and correction01 —2026-11-25
 
 All8rows open at7c4d44b. CC evidence above retains its attested cutoff; not independent acceptance. F01blocksTC01/02, F02/F03blockTC04, F04blocksTC05; remainingTC03/06/07/08 await repaired full integration/reproduction. Signed CDC review/preserved iteration01 supply exact current oracles; no deferral/no-op/drop or changed acceptance.0/5 corrections executed before dispatch,1/5 on execution.
+
+## Correction01 CC proposed evidence — 2026-11-25
+
+All eight statuses remain **open** pending CDC independent reproduction/disposition. Current CC source candidate is `321939db8dcab403a9ff65210b58d13393ec0f72`; source is exactly three allowlisted paths. Final freeze is `artifacts/cc-iteration01/source-freeze-02.sha256`. Full raw command outputs are in sibling `artifacts/cc-iteration01/`; no doer evidence is promoted to independent acceptance.
+
+| ID | Correction01 CC proposal | Evidence pointer | CDC disposition |
+| --- | --- | --- | --- |
+| TC-01 | Proposed-done: exact command grammar and target module positions now include unpatch; Tab selection still does not submit. | `final02-all-targets-default.log` (9 completion tests); `final02-completion-pty-host.log` (Tab target/port/occurrence then Enter, README getter). | Pending |
+| TC-02 | Proposed-done: real unpatch target/port/occurrence and all retained direction, label, ID and Scope cases pass. | `final02-completion-pty-host.log`; all-target logs include completion/snapshot refresh cases. | Pending |
+| TC-03 | Proposed-done: source snapshot/budget/lifecycle tests and actual remove/unload/load/restart refresh remain green on repaired candidate. | `final02-all-targets-default.log`/`final02-all-targets-no-default.log`; `final02-completion-pty-host.log`. | Pending |
+| TC-04 | Proposed-done: U+00A0/U+2003/U+3000 byte-boundary matrix, invalid offsets, `inv|ZZ` full-token replacement and later argument preservation; real EM SPACE getter and wrong-tail getter/setter pass. | `final02-all-targets-default.log`; `final02-completion-pty-host.log`. | Pending |
+| TC-05 | Proposed-done: separate 1001-entry configured in-memory capacity test remains green; actual recalled `.5` command edit→`.75`, submit, getter and blank Down draft are exercised in PTY. | `final02-all-targets-default.log` (history construction test); `final02-completion-pty-host.log`. | Pending |
+| TC-06 | Proposed-done: live watch plus partial/menu redraw, protected command result, pipe and MIDI-only stdout behavior remain green. | `final02-completion-pty-host.log`; `final02-canonical-pty-host.log`; `final02-trace-host.log`. | Pending |
+| TC-07 | Proposed-done: final affected feature, docs, lint, build, canonical PTY, six trace, and eight shutdown gates passed; original broad core/graph/RT evidence remains dated 2026-11-04 and unchanged-input scoped, not rerun. | `final02-all-targets-*.log`, `final02-doc-*.log`, `final02-make-lint.log`, `final02-clippy-strict.log`, `final02-rustdoc.log`, four `final02-build-*.log`, `final02-canonical-pty-host.log`, `final02-trace-host.log`, `final02-shutdown-host.log`; original retained walk in `../cdc-review/retained-input-walk.json`. | Pending |
+| TC-08 | Proposed-done: README literal path, complete eight-row return, prompt/readback, failures, artifact inventory, scope limits and clean dual-worktree release are recorded; no main integration or future slice started. | `closing-report.md` Correction01 section; `slice-plan.md`; `artifacts/cc-iteration01/execution-log.md`. | Pending |
+
+F01 blocks were repaired for TC01/02; F02/F03 for TC04; F04 for TC05. TC03/06/07/08 remain subject to independent full candidate review. No row was dropped, deferred or weakened.
