@@ -45,3 +45,8 @@ Source commit `3702f95a2c53f8dacd1f4a2acab767013672bcfc` is on `codex/arc07-live
 ## Packaging wrapper qualification
 
 The first artifact-copy wrapper copied gates and successful public/legacy files, then stopped before attempt copies and reports with `TypeError: unsupported operand type(s) for /: 'str' and 'str'` in its attempt destination expression. The corrected copy checks every existing destination byte-for-byte before reuse, completed attempt copies, source manifest, execution index, plan append, and closing report. No existing W evidence was overwritten. `run-identities.json` contains the final six process-suite command/mode/source/binary/harness identities; raw trace output is retained separately.
+
+
+## W raw-evidence whitespace check qualification
+
+The exact scoped `git add` staged 159 named09 files. A blanket `git diff --cached --check` then exited2 because the byte-exact PTY captures and raw formatter transcripts contain intentional terminal padding/trailing spaces and empty terminal rows. Those raw artifacts were retained unchanged. Per-file staged checks of the 16 Markdown/JSON authored records passed; the scoped `git commit --only` then succeeded.
