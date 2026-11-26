@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 import time
 
 from pty_regression import ANSI, PATCH, PtyRun, assert_midi_only, require
@@ -21,7 +22,13 @@ def command(run: PtyRun, line: str, expected: bytes) -> None:
     run.wait_prompt()
 
 
-def choose(run: PtyRun, line: bytes, candidate: bytes, *, suffix: bytes = b"") -> int:
+def choose(
+    run: PtyRun,
+    line: bytes,
+    candidate: bytes,
+    *,
+    suffix: bytes = b"",
+) -> int:
     start = len(run.terminal)
     run.send(line)
     run.send(b"\t")
@@ -38,6 +45,13 @@ def submit_selected(run: PtyRun, start: int, expected: bytes) -> None:
     run.send(b"\r")
     run.wait_for(expected, start=start)
     run.wait_prompt()
+
+
+def choose_only_active_note(run: PtyRun, line: bytes) -> int:
+    start = choose(run, line, b"2")
+    shown = visible(bytes(run.terminal[start:]))
+    require(re.search(rb"(?<![0-9])1(?![0-9])", shown) is None, f"deleted note ID 1 appeared in active-ID menu: {shown[-600:]!r}")
+    return start
 
 
 def assert_no_candidate(run: PtyRun, line: bytes, stale: bytes) -> None:
@@ -127,8 +141,16 @@ def run() -> None:
         command(run, 'note add ("second", None)', b"note added")
         start = choose(run, b"note history 1", b"1")
         submit_selected(run, start, b"deleted=true")
-        start = choose(run, b"note edit ", b"2", suffix=b'("edited", None)')
+        start = choose_only_active_note(run, b"note edit ")
+        run.send(b'("edited", None)')
         submit_selected(run, start, b"note edited id=2")
+        start = choose(run, b"note history 2", b"2")
+        submit_selected(run, start, b'text=Some("edited")')
+        start = choose_only_active_note(run, b"note delete ")
+        run.send(b"None")
+        submit_selected(run, start, b"note deleted id=2")
+        start = choose(run, b"note history 2", b"2")
+        submit_selected(run, start, b"deleted=true")
 
         # A module removal refreshes the menu; unload empties it; load/restart
         # repopulate from the current rack rather than a prior generation.
