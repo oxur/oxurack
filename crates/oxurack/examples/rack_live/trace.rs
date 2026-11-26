@@ -1347,11 +1347,57 @@ mod unix {
             assert!(oversized.service(Instant::now()).is_err());
             assert!(oversized.core.rows.is_empty());
 
+            const TRUNCATED_EOF: &str = "trace IPC EOF: truncated frame at EOF";
+            let wait_for_truncated_eof = |trace: &mut ProcessTrace,
+                                          deadline: Instant|
+             -> Result<(), String> {
+                loop {
+                    let serviced_at = Instant::now();
+                    match trace.service(serviced_at) {
+                        Err(error) => {
+                            let message = error.to_string();
+                            if message == TRUNCATED_EOF {
+                                if serviced_at <= deadline {
+                                    return Ok(());
+                                }
+                                return Err("truncated EOF arrived after test deadline".into());
+                            }
+                            return Err(format!("unexpected trace service error: {message}"));
+                        }
+                        Ok(()) if serviced_at >= deadline => {
+                            return Err("truncated EOF not observed before test deadline".into());
+                        }
+                        Ok(()) => thread::sleep(Duration::from_millis(1)),
+                    }
+                }
+            };
+
             let (mut truncated, mut truncated_peer) = process_trace_pair();
             truncated_peer.write_all(&[0, 0]).unwrap();
             drop(truncated_peer);
-            assert!(truncated.service(Instant::now()).is_err());
+            wait_for_truncated_eof(&mut truncated, Instant::now() + Duration::from_millis(250))
+                .unwrap();
             assert!(truncated.core.rows.is_empty());
+
+            let (mut healthy, healthy_peer) = process_trace_pair();
+            let healthy_result =
+                wait_for_truncated_eof(&mut healthy, Instant::now() + Duration::from_millis(10));
+            assert_eq!(
+                healthy_result.unwrap_err(),
+                "truncated EOF not observed before test deadline"
+            );
+            assert!(healthy.core.rows.is_empty());
+            drop(healthy_peer);
+
+            let (mut complete_eof, complete_eof_peer) = process_trace_pair();
+            drop(complete_eof_peer);
+            let complete_eof_result = wait_for_truncated_eof(
+                &mut complete_eof,
+                Instant::now() + Duration::from_millis(250),
+            );
+            let complete_eof_error = complete_eof_result.unwrap_err();
+            assert!(complete_eof_error.contains("trace IPC peer closed before shutdown"));
+            assert!(complete_eof.core.rows.is_empty());
         }
 
         #[test]
