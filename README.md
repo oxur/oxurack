@@ -570,7 +570,7 @@ For a manual terminal session, use the fixed LFO fixture and send strict MIDI
 stdout to a file. The supervised editor remains on the terminal's stderr:
 
 ```bash
-cargo run --locked -p oxurack --example rack-live -- \
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS cargo run --locked -p oxurack --example rack-live -- \
   --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
   --scope-capacity 100000 \
   > /tmp/rack-live-midi.stdout
