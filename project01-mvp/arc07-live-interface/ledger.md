@@ -134,3 +134,7 @@ Project3.104/Arc07v3.29: all8LS independently DONE77/2of5, CDC retrospective/sig
 ## Slice03 initial issue —2026-11-26
 
 Project3.106/Arc07v3.31. Nine CC childrows OPEN/0of5;03-only selectedserial Autonomous implementation/independentreview/close/retro/bubble-up thenSTOP. HardwareCC-09 explicitly awaits Duncan selectedroute/witness, no endpoint opened. All3 arcrows/P01–06remain OPEN/P07unchanged; no child-only composition or04scope.
+
+## Slice03 partial checkpoint/refinement01 —2026-11-26
+
+All3arcrows remainOPEN.03de26/Wb0996ad is partial/unaccepted; nineCCrowsOPEN, same selectedCC refinement01/1of5onexecution, boundedreceivedCC setupdiagnostic and originalunfinishedcontracts. ExactactualnanoKfirstslider/knob +Bus1→PatchWork→Zebra chosen; hardware/listeningwitness notperformed. Fulloriginalsoftwaregates/independentreview/retro/bubble-upthenSTOP03, no04/composition/mainaction.

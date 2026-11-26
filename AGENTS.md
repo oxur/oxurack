@@ -1,4 +1,12 @@
-## Current Slice03 initial issue —2026-11-26
+## Current Slice03 refinement01 —2026-11-26
+
+Project v3.107 / Arc07 v3.32. Deliberately partial Xde26d44/Wb0996ad checkpoint is NOT accepted; all9CC/all3arc/P01–06 OPEN/P07 unchanged. SAME selected Luna6/high CC pauses/restarts only on preserved `arc07-live-interface/slice03-controller-config/cc-prompt-iteration01.md`; configuredSol6.1/high CDC owns source-guided planning/review, root coordinates. Budget0/5→1/5 on actual01execution, no reset. Boundedlast-valid receivedCC status enables actualfirstslider/knob setup without an assumedEditor or generalMIDI monitor; original unfinished callbackfilter/decode/order/cancel/epoch/formatter/query/Float/proof obligations are consolidated. No partialtest acceptance.
+
+Actual Duncan selects nanoKONTROL2 firstslider/firstknob and MIDI Bus1→PatchWork→Zebra omni, notes nano keyboard also connected. Availability/intent/route are recorded; exact current CCassignments/portnames and seeing/hearing witness remain pending. User will do final nativewitness after independent software review; current software checks open NO endpoint and never infer keyboard/transport support. Source remains codex/arc07-controller-config local only; protectedmain/refs/S/I and forbiddenaudit remain protected. CDC's earlier overbroad artifact-root READ query may have traversed forbiddenaudit (no auditoutput returned); unknownreadexposure and CCguard/rawreceipt qualifications are preserved in signedcheckpointreview, not erased or relabelled.
+
+CDCownsW/index through01issue. On dispatch CCsoleX/index+named03executionrecords/newartifacts; CDC/rootHOLDuntil exactcleancommittedrelease. Initialpromptimmutable/allattemptsidentifiable. Fulloriginalcurrentvalidation and freshliteralprocessproof remainbinding. ONLY03 throughindependentclose/retro/bubble-up thenSTOP before04/composition/main/merge/push/PR/release/newinquiry/memory/externalmessages. No newdependency/runtime/worker/generalmonitor or hardwareacceptance implied.
+
+## Historical Slice03 initial issue —2026-11-26
 
 Project v3.106 / Arc07 v3.31. Source-grounded nine-row03 packet is ready/issued: `arc07-live-interface/slice03-controller-config/cc-prompt.md`. D1 explicit bounded RON/config atomic save, D2 explicit opt-in CC queue/mapping/shared8action budget/epoch retirement, D3 additive hierarchy/exact compatibility and formatter lifetime retention, D4 child-owned optional persistent history are resolved in the slice plan. HardwareCC-09 remains OPEN awaiting Duncan's selected route/witness; no endpoint action is authorized by the unanswered question. All nine rows remain OPEN/0of5 before implementation. Parent rows/P01–06 OPEN/P07unchanged.
 
