@@ -50,12 +50,43 @@ impl ScopeImage {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum ScopeBoundaryReason {
+    #[default]
+    Initial,
+    Select,
+    Reset,
+    Play,
+    Load,
+    Restart,
+    Unload,
+    Remove,
+}
+
+impl ScopeBoundaryReason {
+    pub(super) fn as_str(self) -> &'static str {
+        match self {
+            Self::Initial => "initial",
+            Self::Select => "select",
+            Self::Reset => "reset",
+            Self::Play => "play",
+            Self::Load => "load",
+            Self::Restart => "restart",
+            Self::Unload => "unload",
+            Self::Remove => "remove",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct ScopeUpdate {
     pub(super) revision: u64,
     pub(super) mode: ScopeMode,
     pub(super) image: Option<ScopeImage>,
     pub(super) current_epoch: u64,
+    pub(super) current_first_record: u64,
+    pub(super) boundary_reason: ScopeBoundaryReason,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,6 +114,7 @@ pub(super) struct ScopeController {
     image: Option<ScopeImage>,
     current_epoch: u64,
     first_record: u64,
+    boundary_reason: ScopeBoundaryReason,
     next_refresh: Option<Instant>,
 }
 
@@ -107,10 +139,15 @@ impl ScopeController {
         self.first_record
     }
 
+    pub(super) fn boundary_reason(&self) -> ScopeBoundaryReason {
+        self.boundary_reason
+    }
+
     pub(super) fn set_boundary(
         &mut self,
         epoch: u64,
         first_record: u64,
+        reason: ScopeBoundaryReason,
     ) -> Result<ScopeUpdate, ScopeCommandError> {
         let revision = self
             .revision
@@ -118,6 +155,7 @@ impl ScopeController {
             .ok_or(ScopeCommandError::RevisionExhausted)?;
         self.current_epoch = epoch;
         self.first_record = first_record;
+        self.boundary_reason = reason;
         self.revision = revision;
         Ok(self.update())
     }
@@ -163,7 +201,7 @@ impl ScopeController {
                     captured_epoch: self.current_epoch,
                     first_record: self.first_record,
                     capture_ordinal,
-                    body: body.unwrap_or_else(|| "empty capture; no sample axis".to_owned()),
+                    body: body.unwrap_or_else(|| "Scope unavailable; no sample axis".to_owned()),
                 };
                 image.validate().map_err(ScopeCommandError::InvalidImage)?;
                 (ScopeMode::Frozen, Some(image), None, id)
@@ -232,6 +270,8 @@ impl ScopeController {
             mode: self.mode,
             image: self.image.clone(),
             current_epoch: self.current_epoch,
+            current_first_record: self.first_record,
+            boundary_reason: self.boundary_reason,
         }
     }
 }
@@ -359,9 +399,13 @@ mod tests {
             .unwrap()
             .unwrap();
         let image = frozen.image.unwrap();
-        let boundary = scope.set_boundary(1, 12).unwrap();
+        let boundary = scope
+            .set_boundary(1, 12, ScopeBoundaryReason::Reset)
+            .unwrap();
         assert_eq!(boundary.mode, ScopeMode::Frozen);
         assert_eq!(boundary.current_epoch, 1);
+        assert_eq!(boundary.current_first_record, 12);
+        assert_eq!(boundary.boundary_reason, ScopeBoundaryReason::Reset);
         assert_eq!(boundary.image, Some(image.clone()));
         assert_eq!(scope.image(), Some(&image));
         assert_eq!(scope.image().unwrap().captured_epoch, 0);

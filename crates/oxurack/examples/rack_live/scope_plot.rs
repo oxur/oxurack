@@ -560,6 +560,20 @@ pub(super) fn write_live_view(
     write_view_impl(writer, patch, time, capture, Some(first_record))
 }
 
+pub(super) fn write_unavailable_live_view(writer: &mut impl Write) -> io::Result<()> {
+    let mut frame = Vec::new();
+    writeln!(frame, "Scope unavailable; no sample axis")?;
+    writeln!(
+        frame,
+        "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+    )?;
+    writeln!(
+        frame,
+        "overwritten counts records; clear/reselect drops prior history"
+    )?;
+    bounded_write(writer, frame, 80)
+}
+
 fn write_view_impl(
     writer: &mut impl Write,
     patch: &Path,
@@ -583,11 +597,21 @@ fn write_view_impl(
     writeln!(frame, "overwritten_records={}", capture.overwritten())?;
     let first_record = context.unwrap_or(0);
     let Some(axis) = axis_from(capture, first_record) else {
-        writeln!(frame, "empty capture; no sample axis")?;
+        if context.is_some() && capture.records().next().is_some() {
+            writeln!(frame, "empty view since known UI boundary; no sample axis")?;
+        } else {
+            writeln!(frame, "empty capture; no sample axis")?;
+        }
         writeln!(
             frame,
             "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
         )?;
+        if context.is_some() {
+            writeln!(
+                frame,
+                "overwritten counts records; clear/reselect drops prior history"
+            )?;
+        }
         return bounded_write(writer, frame, 80);
     };
     writeln!(frame, "axis={}..{} window<=1024", axis.start, axis.end)?;
@@ -776,6 +800,42 @@ mod tests {
         assert!(
             frame.lines().any(|line| line == expected),
             "missing exact event line {expected:?} in:\n{frame}"
+        );
+    }
+
+    #[test]
+    fn private_boundary_with_retained_records_reports_empty_view_not_empty_capture() {
+        let mut rack = empty_capture();
+        rack.configure_scope(&[], 4).unwrap();
+        midi(
+            &mut rack,
+            10,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        let capture = rack.scope().unwrap();
+        let mut frame = Vec::new();
+        write_live_view(
+            &mut frame,
+            Path::new("patch"),
+            rack.sample_time(),
+            capture,
+            2,
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("retained=1"), "{frame}");
+        assert!(
+            frame.contains("empty view since known UI boundary; no sample axis"),
+            "{frame}"
+        );
+        assert!(!frame.contains("empty capture; no sample axis"), "{frame}");
+        assert!(
+            frame.ends_with("overwritten counts records; clear/reselect drops prior history\n")
         );
     }
 

@@ -17,15 +17,19 @@ import time
 
 sys.dont_write_bytecode = True
 
-from pty_regression import ANSI, PATCH, PtyRun, assert_midi_only, require
+from pty_regression import ANSI, PATCH, PtyRun, assert_midi_only, base_env, require
 
 HOOK = "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE"
+POST_REAP_HOOK = "OXURACK_RACK_LIVE_TEST_POST_REAP_MS"
+HOOK_NAMES = (HOOK, POST_REAP_HOOK)
 SELECTORS = 'scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]'
 PANEL = re.compile(
     rb"scope mode=(live|frozen) revision=(\d+) image_id=(\d+)\r?\n"
     rb"sample=(\d+) captured_epoch=(\d+)\r?\n"
-    rb"current_epoch=(\d+) first_record=(\d+) stale=(true|false)\r?\n"
-    rb"(Scope .*?)(?=overwritten counts records; clear/reselect drops prior history|limits: mixed FIFO may start mid-sample/note; resets may be undetected)",
+    rb"epoch=(\d+) cut=(\d+) why=(initial|select|reset|play|load|restart|unload|remove) stale=(true|false)\r?\n"
+    rb"(?P<body>Scope .*?)\r?\n"
+    rb"(?P<limits>limits: mixed FIFO may start mid-sample/note; resets may be undetected)\r?\n"
+    rb"(?P<overwritten>overwritten counts records; clear/reselect drops prior history)(?=\r?\n|$)",
     re.S,
 )
 
@@ -63,15 +67,50 @@ def latest_panel(run: PtyRun, mode: bytes | None = None) -> tuple[re.Match[bytes
     if not matches:
         return None
     match = matches[-1]
-    end = match.end()
-    for marker in (
-        b"overwritten counts records; clear/reselect drops prior history",
-        b"limits: mixed FIFO may start mid-sample/note; resets may be undetected",
+    return match, data[match.start():match.end()]
+
+
+def validate_panel_geometry(panel: bytes) -> None:
+    require(panel.endswith(b"overwritten counts records; clear/reselect drops prior history"),
+            "Scope artifact omitted the final overwrite/history limit")
+    lines = panel.splitlines()
+    require(len(lines) <= 83, f"Scope pane has {len(lines)} lines, over 83")
+    require(len(panel) <= 12_800, f"Scope pane has {len(panel)} bytes, over 12800")
+    require(all(line.isascii() and len(line) <= 80 for line in lines),
+            "Scope pane contains a non-ASCII or over-80-column line")
+
+
+def verify_extractor_contract() -> None:
+    header = (
+        b"scope mode=live revision=9 image_id=7\n"
+        b"sample=1200 captured_epoch=1\n"
+        b"epoch=2 cut=18446744073709551615 why=restart stale=true\n"
+    )
+    body = b"Scope fixture\ncompleted_samples=1200\naxis=1..1200 window<=1024\n"
+    limits = b"limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+    overwritten = b"overwritten counts records; clear/reselect drops prior history"
+    fixture = header + body + limits + b"\n" + overwritten
+
+    # The old parser stopped before the first footer and latest_panel appended
+    # only that first marker; this literal populated-pane fixture reproduced it.
+    first = min(fixture.index(limits), fixture.index(overwritten))
+    old_frame = fixture[: first + len(limits)]
+    require(not old_frame.endswith(overwritten), "old first-footer extractor unexpectedly kept the final trailer")
+
+    match = PANEL.search(fixture)
+    require(match is not None, "complete populated fixture did not match the new extractor")
+    extracted = fixture[match.start():match.end()]
+    validate_panel_geometry(extracted)
+    require(extracted.endswith(overwritten), "new extractor omitted the final populated-pane trailer")
+    for empty in (
+        b"Scope patch\nempty capture; no sample axis\n",
+        b"Scope patch\nempty view since known UI boundary; no sample axis\n",
+        b"Scope unavailable; no sample axis\n",
     ):
-        if data.startswith(marker, end):
-            end += len(marker)
-            break
-    return match, data[match.start():end]
+        candidate = header + empty + limits + b"\n" + overwritten
+        parsed = PANEL.search(candidate)
+        require(parsed is not None, f"complete empty/unavailable pane was not extracted: {empty!r}")
+        validate_panel_geometry(candidate[parsed.start():parsed.end()])
 
 
 def wait_for_panel(
@@ -80,6 +119,9 @@ def wait_for_panel(
     *,
     mode: bytes,
     minimum_image_id: int = 0,
+    minimum_revision: int = 0,
+    require_axis: bool = True,
+    body_marker: bytes | None = None,
     timeout: float = 20.0,
 ) -> tuple[re.Match[bytes], bytes]:
     deadline = time.monotonic() + timeout
@@ -88,9 +130,17 @@ def wait_for_panel(
         found = latest_panel(run, mode)
         if found is not None:
             match, frame = found
+            revision = int(match.group(2))
             image_id = int(match.group(3))
             captured = int(match.group(4))
-            if image_id >= minimum_image_id and captured >= minimum_sample and b"axis=" in frame:
+            visible_axis = b"axis=" in frame if require_axis else b"no sample axis" in frame
+            if (
+                revision >= minimum_revision
+                and image_id >= minimum_image_id
+                and captured >= minimum_sample
+                and visible_axis
+                and (body_marker is None or body_marker in frame)
+            ):
                 return match, frame
     tail = visible(bytes(run.terminal[-4000:]))
     raise AssertionError(
@@ -98,21 +148,28 @@ def wait_for_panel(
     )
 
 
-def scope_status(run: PtyRun, commands: list[str]) -> dict[str, int | str]:
+def scope_status(run: PtyRun, commands: list[str]) -> dict[str, int | str | bool | None]:
     output = command(run, "scope status", b"captured_sample=", commands)
     match = re.search(
-        rb"scope mode=(off|live|frozen) revision=(\d+) epoch=(\d+) image=(\d+) "
-        rb"captured_sample=(\d+) current_sample=(\d+)",
+        rb"scope mode=(off|live|frozen) running=(true|false) revision=(\d+) "
+        rb"current_epoch=(\d+) captured_epoch=(none|\d+) image=(none|\d+) "
+        rb"captured_sample=(none|\d+) current_sample=(\d+) cut=(\d+) "
+        rb"why=(initial|select|reset|play|load|restart|unload|remove)",
         output,
     )
     require(match is not None, f"scope status omitted private state: {output[-1000:]!r}")
+    number = lambda value: None if value == b"none" else int(value)
     return {
         "mode": match.group(1).decode("ascii"),
-        "revision": int(match.group(2)),
-        "epoch": int(match.group(3)),
-        "image": int(match.group(4)),
-        "captured_sample": int(match.group(5)),
-        "current_sample": int(match.group(6)),
+        "running": match.group(2) == b"true",
+        "revision": int(match.group(3)),
+        "current_epoch": int(match.group(4)),
+        "captured_epoch": number(match.group(5)),
+        "image": number(match.group(6)),
+        "captured_sample": number(match.group(7)),
+        "current_sample": int(match.group(8)),
+        "cut": int(match.group(9)),
+        "boundary_reason": match.group(10).decode("ascii"),
     }
 
 
@@ -131,7 +188,8 @@ def store_panel(path: pathlib.Path, panel: bytes) -> dict[str, int | str]:
     require(not path.exists(), f"refusing to overwrite {path}")
     match = PANEL.search(panel)
     require(match is not None, f"no complete readable Scope panel in {panel[-800:]!r}")
-    path.write_bytes(panel.rstrip(b"\r\n") + b"\n")
+    validate_panel_geometry(panel)
+    path.write_bytes(panel if panel.endswith(b"\n") else panel + b"\n")
     return {
         "mode": match.group(1).decode("ascii"),
         "revision": int(match.group(2)),
@@ -139,9 +197,56 @@ def store_panel(path: pathlib.Path, panel: bytes) -> dict[str, int | str]:
         "captured_sample": int(match.group(4)),
         "captured_epoch": int(match.group(5)),
         "current_epoch": int(match.group(6)),
-        "first_record": int(match.group(7)),
-        "stale": match.group(8).decode("ascii"),
+        "current_cut": int(match.group(7)),
+        "boundary_reason": match.group(8).decode("ascii"),
+        "stale": match.group(9).decode("ascii"),
     }
+
+
+def assert_manual_recipe_equivalence(commands: list[str]) -> list[str]:
+    start = commands.index(SELECTORS)
+    actual = []
+    for line in commands[start:]:
+        if line in ("status", "scope status"):
+            continue  # These are dynamic readiness/purity barriers in the README.
+        if line.startswith("scope-save "):
+            actual.append("scope-save <CSV>")
+        elif line.startswith("load "):
+            actual.append("load <FIXTURE>")
+        else:
+            actual.append(line)
+    expected = [
+        SELECTORS,
+        "set lfo_main frequency_hz 1",
+        "scope",
+        "scope text",
+        "watch on",
+        "scope live",
+        "play",
+        "scope freeze",
+        "scope-save <CSV>",
+        "scope-save <CSV>",
+        "scope freeze",
+        "scope resume",
+        "scope off",
+        "scope live",
+        "pause",
+        "scope freeze",
+        "scope-save <CSV>",
+        "scope-save <CSV>",
+        "scope-save <CSV>",
+        "scope text",
+        "reset",
+        "scope resume",
+        "scope-save <CSV>",
+        'scope-select [("missing_module","bad")]',
+        SELECTORS,
+        "load <FIXTURE>",
+        "scope-save <CSV>",
+        "quit",
+    ]
+    require(actual == expected, f"hook-free PTY command order diverged from README recipe: {actual!r}")
+    return actual
 
 
 def set_pty_size(run: PtyRun) -> None:
@@ -164,19 +269,36 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
         "commands": root / "commands.txt",
         "env": root / "env.json",
         "receipt": root / "receipt.json",
+        "later": root / "later-live-frame.txt",
+        "reset_empty": root / "reset-empty-view.txt",
+        "reselect_empty": root / "reselect-empty-capture.txt",
+        "load_empty": root / "load-empty-capture.txt",
+        "off_window": root / "off-pane-window.raw",
+        "status_csv_before": root / "status-purity-before.csv",
+        "status_csv_after": root / "status-purity-after.csv",
     }
     for path in paths.values():
         require(not path.exists(), f"refusing to overwrite existing artifact {path}")
 
-    os.environ.pop(HOOK, None)
-    hook_absent = HOOK not in os.environ
-    require(hook_absent, "public hook-free PTY inherited the sample hook")
+    for hook_name in HOOK_NAMES:
+        os.environ.pop(hook_name, None)
+    child_env = base_env()
+    child_hooks_absent = {name: name not in child_env for name in HOOK_NAMES}
+    require(all(child_hooks_absent.values()), f"public child env retained a test hook: {child_hooks_absent}")
     commands: list[str] = []
     run = PtyRun()
     set_pty_size(run)
     try:
         run.wait_prompt()
-        command(run, "scope status", b"scope mode=off", commands)
+        initial_status = scope_status(run, commands)
+        require(
+            initial_status["mode"] == "off"
+            and initial_status["running"] is False
+            and initial_status["image"] is None
+            and initial_status["captured_epoch"] is None
+            and initial_status["captured_sample"] is None,
+            f"Off/no-image status was ambiguous: {initial_status}",
+        )
         command(run, "scope freeze", b"requires Scope live or frozen", commands)
         command(run, "scope scroll", b"usage: scope", commands)
         command(run, SELECTORS, b"Scope selectors updated", commands)
@@ -211,6 +333,12 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
         later_sample = wait_for_sample(run, int(frozen_status["captured_sample"]) + 200, commands)
         after_rows = save_csv(run, paths["after_csv"], commands)
         require(len(after_rows) > len(before_rows), "raw capture/CSV did not grow while Scope was frozen")
+        playing_frozen_status = scope_status(run, commands)
+        require(playing_frozen_status["running"] is True, f"playing frozen status lost Rack running state: {playing_frozen_status}")
+        require(playing_frozen_status["current_sample"] > playing_frozen_status["captured_sample"],
+                f"playing frozen status did not distinguish current/captured samples: {playing_frozen_status}")
+        require(playing_frozen_status["captured_epoch"] == playing_frozen_status["current_epoch"],
+                f"unbounded frozen status unexpectedly stale: {playing_frozen_status}")
         command(run, "scope freeze", b"Scope frozen (unchanged)", commands)
         stable_status = scope_status(run, commands)
         require(stable_status["image"] == frozen_status["image"], "repeated Freeze replaced image identity")
@@ -228,13 +356,32 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
         )
         resumed_fields = store_panel(paths["resumed"], resumed_panel)
         require(resumed_fields["captured_sample"] >= later_sample, "Resume did not render the current capture")
+        later_match, later_panel = wait_for_panel(
+            run,
+            int(resumed_fields["captured_sample"]) + 1,
+            mode=b"live",
+            minimum_image_id=int(resumed_fields["image"]) + 1,
+            minimum_revision=int(resumed_fields["revision"]) + 1,
+        )
+        later_fields = store_panel(paths["later"], later_panel)
+        require(later_fields["revision"] > resumed_fields["revision"], "later resumed frame did not advance revision")
+        require(later_fields["image"] > resumed_fields["image"], "later resumed frame did not advance image identity")
+        require(later_fields["captured_sample"] > resumed_fields["captured_sample"], "later resumed frame did not advance captured sample")
 
         command(run, "scope off", b"Scope off", commands)
+        off_result_end = len(run.terminal)  # fresh protected Off result has reached the child
         off_status = scope_status(run, commands)
-        require(off_status["mode"] == "off" and off_status["image"] == 0, f"Off retained display state: {off_status}")
-        run.pump(0.25)
+        require(off_status["mode"] == "off" and off_status["image"] is None, f"Off retained display state: {off_status}")
+        off_sample = wait_for_sample(run, int(off_status["current_sample"]) + 100, commands)
+        off_window_raw = bytes(run.terminal[off_result_end:])
+        paths["off_window"].write_bytes(off_window_raw)
+        off_window = visible(off_window_raw)
+        require(
+            re.search(rb"scope mode=(?:live|frozen) revision=\d+ image_id=", off_window) is None,
+            f"child pane resurrected after protected Off while sample advanced to {off_sample}: {off_window[-2400:]!r}",
+        )
         off_after = scope_status(run, commands)
-        require(off_after["mode"] == "off", "a stale live update resurrected Scope after Off")
+        require(off_after["mode"] == "off" and off_after["image"] is None, "Off status changed before next explicit Live")
 
         command(run, "scope live", b"Scope live", commands)
         pause_output = command(run, "pause", b"paused at sample", commands)
@@ -249,7 +396,17 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
             run, paused_sample, mode=b"frozen", minimum_image_id=int(paused_status["image"]),
         )
         paused_fields = store_panel(paths["paused"], paused_panel)
+        paused_rows_before = save_csv(run, paths["status_csv_before"], commands)
+        midi_before_status = bytes(run.trace)
+        pure_status_a = scope_status(run, commands)
+        pure_status_b = scope_status(run, commands)
+        midi_after_status = bytes(run.trace)
+        paused_rows_after = save_csv(run, paths["status_csv_after"], commands)
+        require(pure_status_a == pure_status_b, f"repeated paused Scope status changed: {pure_status_a} != {pure_status_b}")
+        require(midi_before_status == midi_after_status, "read-only paused Scope status changed the MIDI stream")
+        require(paused_rows_before == paused_rows_after, "read-only paused Scope status changed current capture rows")
         paused_rows = save_csv(run, paths["paused_csv"], commands)
+        command(run, "scope text", b'module="lfo_main" port="bipolar_out"', commands)
         paused_axis = re.search(rb"axis=(\d+)\.\.(\d+)", paused_panel)
         paused_retained = re.search(rb"capacity=(\d+) retained=(\d+)", paused_panel)
         require(paused_axis is not None and paused_retained is not None, "paused frame lacks capture identity")
@@ -260,35 +417,89 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
         before_boundary = scope_status(run, commands)
         command(run, "reset", b"rack-live: reset at sample", commands)
         stale_status = scope_status(run, commands)
-        require(stale_status["epoch"] == before_boundary["epoch"] + 1, "reset did not advance context epoch")
+        require(stale_status["current_epoch"] == before_boundary["current_epoch"] + 1, "reset did not advance context epoch")
+        require(stale_status["running"] is False, f"paused reset status did not report stopped Rack: {stale_status}")
+        require(stale_status["captured_epoch"] == paused_status["captured_epoch"], "reset changed frozen image captured epoch")
+        require(stale_status["captured_epoch"] < stale_status["current_epoch"], "status did not expose frozen/current epoch distinction")
+        require(stale_status["boundary_reason"] == "reset", f"reset boundary reason was lost: {stale_status}")
         stale_match, stale_panel = wait_for_panel(
             run, paused_sample, mode=b"frozen", minimum_image_id=int(paused_status["image"]),
         )
         stale_fields = store_panel(root / "reset-stale-frozen.txt", stale_panel)
         require(stale_fields["stale"] == "true", "frozen frame did not report context staleness")
         command(run, "scope resume", b"Scope live", commands)
-        resumed_at = len(run.terminal)
-        run.wait_for(b"empty capture; no sample axis", timeout=8, start=resumed_at)
+        resume_after_reset = scope_status(run, commands)
+        _, reset_empty_panel = wait_for_panel(
+            run,
+            0,
+            mode=b"live",
+            minimum_image_id=int(resume_after_reset["image"] or 0),
+            minimum_revision=int(resume_after_reset["revision"]),
+            require_axis=False,
+            body_marker=b"empty view since known UI boundary; no sample axis",
+        )
+        reset_empty_fields = store_panel(paths["reset_empty"], reset_empty_panel)
+        require(b"empty view since known UI boundary; no sample axis" in reset_empty_panel,
+                f"reset with retained records was mislabeled: {reset_empty_panel!r}")
+        require(reset_empty_fields["boundary_reason"] == "reset", f"reset pane omitted boundary reason: {reset_empty_fields}")
+        require(reset_empty_fields["revision"] == resume_after_reset["revision"], "reset pane revision disagreed with fresh status")
+        require(reset_empty_fields["image"] == resume_after_reset["image"], "reset pane image disagreed with fresh status")
+        require(reset_empty_fields["current_epoch"] == stale_status["current_epoch"], "reset pane epoch disagreed with status")
+        require(reset_empty_fields["current_cut"] == stale_status["cut"], "reset pane current cutoff disagreed with status")
+        reset_rows = save_csv(run, root / "reset-retained-current.csv", commands)
+        require(bool(reset_rows), "reset boundary discarded raw retained capture/CSV")
         live_after_reset = scope_status(run, commands)
         require(live_after_reset["mode"] == "live", "Resume after reset failed")
 
-        epoch_before_bad_selector = live_after_reset["epoch"]
+        epoch_before_bad_selector = int(live_after_reset["current_epoch"])
         command(run, 'scope-select [("missing_module","bad")]', b"Scope selection failed", commands)
         unchanged = scope_status(run, commands)
-        require(unchanged["epoch"] == epoch_before_bad_selector, "failed selector changed context epoch")
-        selector_start = len(run.terminal)
+        require(
+            all(unchanged[key] == live_after_reset[key] for key in (
+                "mode", "revision", "current_epoch", "captured_epoch", "image",
+                "captured_sample", "cut", "boundary_reason",
+            )),
+            f"failed selector changed Scope boundary/image state: {live_after_reset} -> {unchanged}",
+        )
         command(run, SELECTORS, b"Scope selectors updated", commands)
-        run.wait_for(b"empty capture; no sample axis", timeout=8, start=selector_start)
+        selector_status = scope_status(run, commands)
+        _, reselect_panel = wait_for_panel(
+            run,
+            0,
+            mode=b"live",
+            minimum_image_id=int(selector_status["image"] or 0),
+            minimum_revision=int(selector_status["revision"]),
+            require_axis=False,
+            body_marker=b"empty capture; no sample axis",
+        )
+        reselected_empty_fields = store_panel(paths["reselect_empty"], reselect_panel)
+        require(b"empty capture; no sample axis" in reselect_panel, "successful same selector did not clear old capture")
         reselected = scope_status(run, commands)
-        require(reselected["epoch"] == epoch_before_bad_selector + 1, "same selector did not create a new context")
-        run.wait_for(b"empty capture; no sample axis", timeout=8, start=len(run.terminal) - 4000)
+        require(reselected["current_epoch"] == epoch_before_bad_selector + 1, "same selector did not create a new context")
+        require(reselected_empty_fields["revision"] == selector_status["revision"], "reselect pane revision disagreed with fresh status")
+        require(reselected_empty_fields["image"] == selector_status["image"], "reselect pane image disagreed with fresh status")
+        require(reselected["cut"] == 0 and reselected["boundary_reason"] == "select",
+                f"same selector pane did not show zero cutoff/select reason: {reselected_empty_fields}")
 
-        epoch_before_load = reselected["epoch"]
-        load_start = len(run.terminal)
+        epoch_before_load = int(reselected["current_epoch"])
         command(run, f"load {PATCH}", b"loaded", commands)
-        run.wait_for(b"empty capture; no sample axis", timeout=8, start=load_start)
+        load_status = scope_status(run, commands)
+        _, load_panel = wait_for_panel(
+            run,
+            0,
+            mode=b"live",
+            minimum_image_id=int(load_status["image"] or 0),
+            minimum_revision=int(load_status["revision"]),
+            require_axis=False,
+            body_marker=b"empty capture; no sample axis",
+        )
+        load_fields = store_panel(paths["load_empty"], load_panel)
+        require(b"empty capture; no sample axis" in load_panel, "empty new lifetime was not labeled as empty capture")
         loaded = scope_status(run, commands)
-        require(loaded["epoch"] == epoch_before_load + 1, "successful load did not advance context")
+        require(loaded["current_epoch"] == epoch_before_load + 1, "successful load did not advance context")
+        require(load_fields["revision"] == load_status["revision"], "load pane revision disagreed with fresh status")
+        require(load_fields["image"] == load_status["image"], "load pane image disagreed with fresh status")
+        require(load_fields["boundary_reason"] == "load", f"load pane omitted load boundary reason: {load_fields}")
         require(loaded["current_sample"] == 0, f"new patch lifetime did not start at sample zero: {loaded}")
         empty_rows = save_csv(run, paths["empty_csv"], commands)
         require(empty_rows == [], f"final CSV without play was not header-only: {empty_rows[:3]!r}")
@@ -304,9 +515,11 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
         paths["raw"].write_bytes(terminal)
         paths["midi"].write_bytes(trace)
         paths["commands"].write_text("\n".join(commands) + "\n")
+        manual_recipe = assert_manual_recipe_equivalence(commands)
         env_record = {
-            "public_hook_absent_before_spawn": hook_absent,
-            "hook_name": HOOK,
+            "public_hook_absent_before_spawn": all(child_hooks_absent.values()),
+            "child_hook_environment_absent": child_hooks_absent,
+            "hook_names": list(HOOK_NAMES),
             "pty_rows_columns": [100, 100],
             "TERM": "xterm-256color",
             "status_sample_barrier": 1200,
@@ -316,8 +529,14 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
             "frozen_capture_csv_rows_after": len(after_rows),
             "paused_sample": paused_sample,
             "paused_csv_rows": len(paused_rows),
-            "reset_epoch": stale_status["epoch"],
-            "reselected_epoch": reselected["epoch"],
+            "reset_epoch": stale_status["current_epoch"],
+            "reselected_epoch": reselected["current_epoch"],
+            "off_result_terminal_offset": off_result_end,
+            "off_window_current_sample": off_sample,
+            "off_window_live_or_frozen_headers": 0,
+            "status_pure": True,
+            "manual_readme_commands_match": True,
+            "manual_readme_normalized_commands": manual_recipe,
             "loaded_without_play_csv_rows": len(empty_rows),
             "midi_rows": midi_rows,
             "process_exit": code,
@@ -329,10 +548,13 @@ def run_public(root: pathlib.Path) -> dict[str, object]:
             "live_frame": live_fields,
             "frozen_frame": frozen_fields,
             "resumed_frame": resumed_fields,
+            "later_live_frame": later_fields,
             "paused_frame": paused_fields,
+            "reset_empty_frame": reset_empty_fields,
+            "reselect_empty_frame": reselected_empty_fields,
+            "load_empty_frame": load_fields,
+            "resume_live_frame": resumed_fields,
             "reset_stale_frame": stale_fields,
-            "resume_live_frame": {"revision": int(resumed_match.group(2)), "image": int(resumed_match.group(3))},
-            "later_live_frame": {"revision": int(resumed_match.group(2)), "image": int(resumed_match.group(3))},
             **env_record,
         }
         paths["receipt"].write_text(json.dumps(receipt, indent=2) + "\n")
@@ -483,6 +705,7 @@ def run_hooked(root: pathlib.Path) -> dict[str, object]:
 
 
 def main() -> None:
+    verify_extractor_contract()
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact-dir", type=pathlib.Path, required=True)
     args = parser.parse_args()

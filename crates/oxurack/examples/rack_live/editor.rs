@@ -1474,10 +1474,12 @@ fn format_scope_panel(update: &ScopeUpdate) -> Option<String> {
     let image_id = image.map_or(0, |image| image.id);
     let captured_sample = image.map_or(0, |image| image.captured_sample);
     let captured_epoch = image.map_or(update.current_epoch, |image| image.captured_epoch);
-    let first_record = image.map_or(0, |image| image.first_record);
     let mut panel = format!(
-        "scope mode={mode} revision={} image_id={image_id}\nsample={captured_sample} captured_epoch={captured_epoch}\ncurrent_epoch={} first_record={first_record} stale={stale}\n",
-        update.revision, update.current_epoch,
+        "scope mode={mode} revision={} image_id={image_id}\nsample={captured_sample} captured_epoch={captured_epoch}\nepoch={} cut={} why={} stale={stale}\n",
+        update.revision,
+        update.current_epoch,
+        update.current_first_record,
+        update.boundary_reason.as_str(),
     );
     if let Some(image) = image {
         panel.push_str(&image.body);
@@ -1921,22 +1923,78 @@ mod tests {
             mode,
             image,
             current_epoch: 0,
+            current_first_record: 0,
+            boundary_reason: super::super::scope_live::ScopeBoundaryReason::Initial,
         };
         let mut slot = ChildScopeSlot::default();
-        let live = update(2, ScopeMode::Live, Some(image(1, "frame one\n")));
-        assert!(apply_scope_update(&mut slot, live.clone()).unwrap());
-        assert!(!apply_scope_update(&mut slot, live.clone()).unwrap());
+        let live_a = update(1, ScopeMode::Live, Some(image(1, "live-A\n")));
+        assert!(apply_scope_update(&mut slot, live_a.clone()).unwrap());
+        let frozen_f = update(2, ScopeMode::Frozen, Some(image(2, "frozen-F\n")));
+        assert!(apply_scope_update(&mut slot, frozen_f.clone()).unwrap());
+        let off = ScopeUpdate {
+            revision: 3,
+            mode: ScopeMode::Off,
+            image: None,
+            current_epoch: 0,
+            current_first_record: 7,
+            boundary_reason: super::super::scope_live::ScopeBoundaryReason::Reset,
+        };
+        assert!(apply_scope_update(&mut slot, off.clone()).unwrap());
+        assert_eq!(slot.latest, Some(off.clone()));
+        assert!(!apply_scope_update(&mut slot, off).unwrap());
+
+        let resumed_b = update(4, ScopeMode::Live, Some(image(3, "live-B\n")));
+        assert!(apply_scope_update(&mut slot, resumed_b.clone()).unwrap());
+        assert!(!apply_scope_update(&mut slot, live_a).unwrap());
+        assert!(!apply_scope_update(&mut slot, frozen_f).unwrap());
+        assert!(!apply_scope_update(&mut slot, resumed_b.clone()).unwrap());
+        let conflict = update(4, ScopeMode::Live, Some(image(3, "conflicting-B\n")));
+        assert!(apply_scope_update(&mut slot, conflict).is_err());
+        let current = slot.latest.as_ref().unwrap();
+        assert_eq!(current.mode, ScopeMode::Live);
+        assert_eq!(current.image.as_ref().unwrap().id, 3);
+        assert_eq!(current.image.as_ref().unwrap().body, "live-B\n");
+    }
+
+    #[test]
+    fn scope_panel_geometry_includes_three_max_width_metadata_lines() {
+        use super::super::protocol::DataMessage;
+        use super::super::scope_live::{ScopeBoundaryReason, ScopeImage};
+
+        let body = (0..80)
+            .map(|_| "x".repeat(80))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let update = ScopeUpdate {
+            revision: u64::MAX,
+            mode: ScopeMode::Live,
+            image: Some(ScopeImage {
+                id: u64::MAX,
+                captured_sample: u64::MAX,
+                captured_epoch: u64::MAX,
+                first_record: u64::MAX,
+                capture_ordinal: u64::MAX,
+                body,
+            }),
+            current_epoch: u64::MAX,
+            current_first_record: u64::MAX,
+            boundary_reason: ScopeBoundaryReason::Remove,
+        };
+        let panel = format_scope_panel(&update).unwrap();
+        let lines = panel.lines().collect::<Vec<_>>();
+        assert_eq!(lines.len(), 83);
+        assert!(lines.iter().all(|line| line.is_ascii() && line.len() <= 80));
+        assert!(panel.len() <= 12_800);
         assert!(
-            apply_scope_update(&mut slot, update(1, ScopeMode::Off, None),)
-                .is_ok_and(|applied| !applied)
+            lines[2].contains("epoch=18446744073709551615 cut=18446744073709551615 why=remove")
         );
-        let conflicting = update(2, ScopeMode::Live, Some(image(1, "different frame\n")));
-        assert!(apply_scope_update(&mut slot, conflicting).is_err());
-        let frozen = update(3, ScopeMode::Frozen, Some(image(2, "frozen\n")));
-        assert!(apply_scope_update(&mut slot, frozen).unwrap());
-        assert_eq!(slot.highest_image_id, 2);
-        let stale_image = update(4, ScopeMode::Frozen, Some(image(1, "old\n")));
-        assert!(apply_scope_update(&mut slot, stale_image).is_err());
+        let serialized = serde_json::to_vec(&DataMessage::ScopeUpdate {
+            update: update.clone(),
+        })
+        .unwrap();
+        assert!(serialized.len() <= super::super::protocol::MAX_REPLY_TEXT);
+        let mut slot = ChildScopeSlot::default();
+        assert!(apply_scope_update(&mut slot, update).unwrap());
     }
 
     #[test]

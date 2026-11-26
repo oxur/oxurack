@@ -680,8 +680,7 @@ where
                             view.scope_live.first_record(),
                         )
                     } else {
-                        bytes.extend_from_slice(b"empty capture; no sample axis\n");
-                        Ok(())
+                        super::scope_plot::write_unavailable_live_view(&mut bytes)
                     };
                     match rendered.and_then(|()| {
                         String::from_utf8(bytes).map_err(|error| {
@@ -1827,7 +1826,7 @@ where
             let was_running = rack.is_running();
             rack.start();
             if !was_running && view.scope_boundary_deferred {
-                advance_scope_boundary(rack, view)?;
+                advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Play)?;
                 view.scope_boundary_deferred = false;
             }
             writeln!(
@@ -1867,7 +1866,7 @@ where
             rack.execute_command(&CoreCommand::Panic)
                 .map_err(|error| boxed(format!("reset failed: {error}")))?;
             deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
-            advance_scope_boundary(rack, view)?;
+            advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Reset)?;
             writeln!(
                 diagnostics,
                 "rack-live: reset at sample {}",
@@ -1968,12 +1967,22 @@ where
                 let image = view.scope_live.image();
                 writeln!(
                     diagnostics,
-                    "scope mode={mode} revision={} epoch={} image={} captured_sample={} current_sample={}",
+                    "scope mode={mode} running={} revision={} current_epoch={} captured_epoch={} image={} captured_sample={} current_sample={} cut={} why={}",
+                    rack.is_running(),
                     view.scope_live.revision(),
                     view.scope_live.current_epoch(),
-                    image.map_or(0, |image| image.id),
-                    image.map_or(0, |image| image.captured_sample),
+                    image.map_or_else(
+                        || "none".to_owned(),
+                        |image| image.captured_epoch.to_string()
+                    ),
+                    image.map_or_else(|| "none".to_owned(), |image| image.id.to_string()),
+                    image.map_or_else(
+                        || "none".to_owned(),
+                        |image| image.captured_sample.to_string()
+                    ),
                     rack.sample_time().completed_samples(),
+                    view.scope_live.first_record(),
+                    view.scope_live.boundary_reason().as_str(),
                 )?;
             } else {
                 let capture_ordinal = scope_capture_ordinal(rack)?;
@@ -1990,7 +1999,7 @@ where
                             view.scope_live.first_record(),
                         )?;
                     } else {
-                        bytes.extend_from_slice(b"empty capture; no sample axis\n");
+                        super::scope_plot::write_unavailable_live_view(&mut bytes)?;
                     }
                     Some(String::from_utf8(bytes).map_err(|error| boxed(error.to_string()))?)
                 } else {
@@ -2076,7 +2085,11 @@ where
                     Ok(_) => {
                         view.selectors = selectors;
                         view.capacity = capacity;
-                        advance_scope_boundary(rack, view)?;
+                        advance_scope_boundary(
+                            rack,
+                            view,
+                            super::scope_live::ScopeBoundaryReason::Select,
+                        )?;
                         writeln!(diagnostics, "rack-live: Scope selectors updated")?
                     }
                     Err(error) => {
@@ -2163,7 +2176,12 @@ where
                 Ok(()) => {
                     view.refresh(rack, Some(path.clone()));
                     deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
-                    reconfigure_scope(rack, view, diagnostics)?;
+                    reconfigure_scope(
+                        rack,
+                        view,
+                        diagnostics,
+                        super::scope_live::ScopeBoundaryReason::Load,
+                    )?;
                     writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
                 }
             },
@@ -2177,7 +2195,12 @@ where
                 Ok(()) => {
                     view.refresh(rack, None);
                     deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
-                    reconfigure_scope(rack, view, diagnostics)?;
+                    reconfigure_scope(
+                        rack,
+                        view,
+                        diagnostics,
+                        super::scope_live::ScopeBoundaryReason::Restart,
+                    )?;
                     writeln!(diagnostics, "rack-live: restarted at sample 0")?;
                 }
                 Err(error) => {
@@ -2196,7 +2219,11 @@ where
                     view.display_name = None;
                     rack.disable_scope();
                     deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
-                    advance_scope_boundary(rack, view)?;
+                    advance_scope_boundary(
+                        rack,
+                        view,
+                        super::scope_live::ScopeBoundaryReason::Unload,
+                    )?;
                     writeln!(diagnostics, "rack-live: unloaded")?
                 }
                 Err(error) => {
@@ -2224,9 +2251,18 @@ where
                                 .filter(|selector| selector.module != module)
                                 .cloned()
                                 .collect();
-                            reconfigure_scope(rack, view, diagnostics)?;
+                            reconfigure_scope(
+                                rack,
+                                view,
+                                diagnostics,
+                                super::scope_live::ScopeBoundaryReason::Remove,
+                            )?;
                         } else {
-                            advance_scope_boundary(rack, view)?;
+                            advance_scope_boundary(
+                                rack,
+                                view,
+                                super::scope_live::ScopeBoundaryReason::Remove,
+                            )?;
                         }
                         writeln!(diagnostics, "rack-live: removed {module}")?;
                     }
@@ -2982,6 +3018,7 @@ fn reconfigure_scope<E: Write>(
     rack: &mut Oxurack,
     view: &mut SessionView,
     diagnostics: &mut E,
+    reason: super::scope_live::ScopeBoundaryReason,
 ) -> io::Result<()> {
     let capacity = view.capacity.max(1);
     match rack.configure_scope(&view.selectors, capacity) {
@@ -3009,7 +3046,7 @@ fn reconfigure_scope<E: Write>(
             }
         }
     }
-    advance_scope_boundary(rack, view)
+    advance_scope_boundary(rack, view, reason)
         .map_err(|error| io::Error::other(format!("Scope boundary update failed: {error:?}")))
 }
 
@@ -3023,7 +3060,11 @@ fn invalid_selector(error: &oxurack::ScopeError) -> bool {
     )
 }
 
-fn advance_scope_boundary(rack: &Oxurack, view: &mut SessionView) -> Result<(), Box<dyn Error>> {
+fn advance_scope_boundary(
+    rack: &Oxurack,
+    view: &mut SessionView,
+    reason: super::scope_live::ScopeBoundaryReason,
+) -> Result<(), Box<dyn Error>> {
     let epoch = view
         .scope_live
         .current_epoch()
@@ -3032,7 +3073,7 @@ fn advance_scope_boundary(rack: &Oxurack, view: &mut SessionView) -> Result<(), 
     let first_record = scope_capture_ordinal(rack)?;
     let update = view
         .scope_live
-        .set_boundary(epoch, first_record)
+        .set_boundary(epoch, first_record, reason)
         .map_err(|error| boxed(format!("Scope revision failed: {error:?}")))?;
     view.pending_scope_fence = Some(update);
     Ok(())

@@ -1425,7 +1425,17 @@ mod tests {
                     body: format!("frame={id}\n"),
                 }),
                 current_epoch: 0,
+                current_first_record: 0,
+                boundary_reason: super::super::scope_live::ScopeBoundaryReason::Initial,
             },
+        };
+        let off_fence = ScopeUpdate {
+            revision: 2,
+            mode: ScopeMode::Off,
+            image: None,
+            current_epoch: 0,
+            current_first_record: 0,
+            boundary_reason: super::super::scope_live::ScopeBoundaryReason::Reset,
         };
         pump.enqueue_class(&scope(1, 1), None, OutgoingClass::Scope)
             .unwrap();
@@ -1440,7 +1450,7 @@ mod tests {
                 status: super::super::protocol::ReplyStatus::Ok,
                 disposition: super::super::protocol::ExecutionDisposition::Completed,
                 text: "fenced command".to_owned(),
-                scope_fence: None,
+                scope_fence: Some(off_fence.clone()),
             },
             Some(FrontendRequestId(1)),
             OutgoingClass::Protected,
@@ -1465,7 +1475,18 @@ mod tests {
         let messages: Vec<DataMessage> = FrameDecoder::new(MAX_DATA_FRAME).push(&wire).unwrap();
         assert!(matches!(messages.as_slice(), [
             DataMessage::ScopeUpdate { update: ScopeUpdate { revision: 1, image: Some(ScopeImage { id: 1, body, .. }), .. } },
-            DataMessage::Protected { id: FrontendRequestId(1), .. },
+            DataMessage::Protected {
+                id: FrontendRequestId(1),
+                scope_fence: Some(ScopeUpdate {
+                    revision: 2,
+                    mode: ScopeMode::Off,
+                    image: None,
+                    current_epoch: 0,
+                    current_first_record: 0,
+                    boundary_reason: super::super::scope_live::ScopeBoundaryReason::Reset,
+                }),
+                ..
+            },
             DataMessage::ScopeUpdate { update: ScopeUpdate { revision: 3, image: Some(ScopeImage { id: 3, body: latest, .. }), .. } },
         ] if body == "frame=1\n" && latest == "frame=3\n"));
         assert!(!messages.iter().any(|message| matches!(
@@ -1540,6 +1561,8 @@ mod tests {
                     mode: ScopeMode::Off,
                     image: None,
                     current_epoch: 0,
+                    current_first_record: 0,
+                    boundary_reason: super::super::scope_live::ScopeBoundaryReason::Initial,
                 },
             },
             None,
