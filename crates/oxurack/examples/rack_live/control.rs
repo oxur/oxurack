@@ -216,18 +216,21 @@ impl Write for BoundedReply {
 pub(super) fn run_supervised<S, W>(
     rack: &mut Oxurack,
     patch: &Path,
-    session: Option<&mut playback::Session<S>>,
-    trace: &mut W,
+    owner_io: (Option<&mut playback::Session<S>>, &mut W),
     startup_message: &str,
     cancellation: &AtomicBool,
     supervisor: &mut ChildSupervisor,
-    mut controller_ingress: Option<&mut super::controller::Ingress>,
-    controller_config: Option<&super::config::UserConfig>,
+    controller: (
+        Option<&mut super::controller::Ingress>,
+        Option<&super::config::UserConfig>,
+    ),
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
     W: TraceSink,
 {
+    let (session, trace) = owner_io;
+    let (mut controller_ingress, controller_config) = controller;
     let mut session = session;
     let mut view = SessionView::from_rack(rack, patch);
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
@@ -454,17 +457,16 @@ where
                         }
                         match result {
                             Ok(result) => {
-                                if result.status == ReplyStatus::Ok && retires_controller_epoch {
-                                    if let Some(ingress) = controller_ingress.as_deref() {
-                                        if super::controller::advance_epoch(&ingress.epoch).is_err()
-                                        {
-                                            failure.push(
-                                                "controller epoch exhaustion",
-                                                boxed("lifecycle action committed but controller epoch cannot advance; stopping and retiring queued input"),
-                                            );
-                                            stopping = true;
-                                        }
-                                    }
+                                if result.status == ReplyStatus::Ok
+                                    && retires_controller_epoch
+                                    && let Some(ingress) = controller_ingress.as_deref()
+                                    && super::controller::advance_epoch(&ingress.epoch).is_err()
+                                {
+                                    failure.push(
+                                        "controller epoch exhaustion",
+                                        boxed("lifecycle action committed but controller epoch cannot advance; stopping and retiring queued input"),
+                                    );
+                                    stopping = true;
                                 }
                                 let exit = matches!(result.action, InputAction::Exit);
                                 if result.status == ReplyStatus::Ok {
@@ -633,55 +635,56 @@ where
             supervisor,
             &mut failure,
         );
-        if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() {
-            if let Some(ingress) = controller_ingress.as_deref_mut() {
-                let overflow = ingress.overflow.clone();
-                if overflow.load(Ordering::Acquire) {
-                    failure.push(
-                        "controller ingress overflow",
-                        boxed("MIDI CC queue is full; session stopped"),
-                    );
-                    stopping = true;
-                } else if let Some(config) = controller_config {
-                    let allowance =
-                        super::controller::remaining_actions(requests, COMMANDS_PER_TURN);
-                    ingress.service_pending(rack, config, allowance, || {
-                        if !stopping {
-                            service_control_events(
-                                supervisor,
-                                &mut credits,
-                                &mut published,
-                                &mut watch_pending,
-                                &mut renderer_liveness,
-                                &mut failure,
-                                &mut stopping,
-                                &mut child_reported_fatal,
-                                &mut ui_budget,
-                                &mut ordered_eof_pending,
-                            );
-                            fail_expired_service(
-                                &renderer_liveness,
-                                &published,
-                                &mut failure,
-                                &mut stopping,
-                            );
-                            if cancellation.load(Ordering::SeqCst) {
-                                stopping = true;
-                            }
-                        }
-                        if !stopping && overflow.load(Ordering::Acquire) {
-                            failure.push(
-                                "controller ingress overflow",
-                                boxed("MIDI CC queue is full; session stopped"),
-                            );
+        if !stopping
+            && pending_requests.is_empty()
+            && !ui_budget.exhausted()
+            && let Some(ingress) = controller_ingress.as_deref_mut()
+        {
+            let overflow = ingress.overflow.clone();
+            if overflow.load(Ordering::Acquire) {
+                failure.push(
+                    "controller ingress overflow",
+                    boxed("MIDI CC queue is full; session stopped"),
+                );
+                stopping = true;
+            } else if let Some(config) = controller_config {
+                let allowance = super::controller::remaining_actions(requests, COMMANDS_PER_TURN);
+                ingress.service_pending(rack, config, allowance, || {
+                    if !stopping {
+                        service_control_events(
+                            supervisor,
+                            &mut credits,
+                            &mut published,
+                            &mut watch_pending,
+                            &mut renderer_liveness,
+                            &mut failure,
+                            &mut stopping,
+                            &mut child_reported_fatal,
+                            &mut ui_budget,
+                            &mut ordered_eof_pending,
+                        );
+                        fail_expired_service(
+                            &renderer_liveness,
+                            &published,
+                            &mut failure,
+                            &mut stopping,
+                        );
+                        if cancellation.load(Ordering::SeqCst) {
                             stopping = true;
                         }
-                        !stopping
-                            && !ordered_eof_pending
-                            && pending_requests.is_empty()
-                            && !ui_budget.exhausted()
-                    });
-                }
+                    }
+                    if !stopping && overflow.load(Ordering::Acquire) {
+                        failure.push(
+                            "controller ingress overflow",
+                            boxed("MIDI CC queue is full; session stopped"),
+                        );
+                        stopping = true;
+                    }
+                    !stopping
+                        && !ordered_eof_pending
+                        && pending_requests.is_empty()
+                        && !ui_budget.exhausted()
+                });
             }
         }
         if !stopping
@@ -2468,7 +2471,7 @@ where
         "find" => match parse_find_with_scope(rest) {
             Ok((mode, scope, tags)) => {
                 let tag_refs: Vec<_> = tags.iter().map(String::as_str).collect();
-                match rack.find_tags_with_scope(mode, scope, &tag_refs) {
+                match rack.find_tags_scoped(mode, scope, &tag_refs) {
                     Ok(targets) => {
                         for target in targets {
                             writeln!(
@@ -4167,13 +4170,11 @@ mod tests {
         let result = run_supervised::<RecordingSender, _>(
             &mut rack,
             &fixture,
-            Some(&mut session),
-            &mut trace,
+            (Some(&mut session), &mut trace),
             "test startup",
             &cancellation,
             &mut supervisor,
-            None,
-            None,
+            (None, None),
         );
         let (timely_cleanup, peer_alive_at_cleanup) = observer.join().unwrap();
         let peer_result = peer.join().unwrap();
@@ -6332,11 +6333,11 @@ mod tests {
         let text = String::from_utf8(output).unwrap();
         assert!(text.contains("sample=0 running=false global_bpm=120"));
         assert!(text.contains("global BPM is patch metadata"));
-        assert!(text.contains("module=clock_main kind=clock"));
+        assert!(text.contains("module=clock_main display_name=\"Clock Main\" kind=clock"));
         assert!(text.contains("bpm=90"));
-        assert!(text.contains("module=lfo_main kind=lfo"));
-        assert!(text.contains("module=midi_main kind=midi_out"));
-        assert!(text.contains("module=tm_main kind=turing_machine"));
+        assert!(text.contains("module=lfo_main display_name=\"LFO Main\" kind=lfo"));
+        assert!(text.contains("module=midi_main display_name=\"MIDI Main\" kind=midi_out"));
+        assert!(text.contains("module=tm_main display_name=\"Tm Main\" kind=turing_machine"));
         assert!(text.contains("get clock_main bpm"));
         assert!(text.contains("set clock_main bpm 90"));
         assert!(text.contains("get tm_main inversion_probability"));
@@ -7748,5 +7749,90 @@ mod tests {
         assert!(!rack.has_patch());
         assert!(sent.lock().unwrap().len() > before_unload);
         assert!(session_option.is_some());
+    }
+
+    #[test]
+    fn successful_lifecycle_commands_retire_queued_cc_but_failed_load_keeps_epoch() {
+        let config = super::super::config::UserConfig {
+            mappings: vec![super::super::config::Mapping {
+                channel: 1,
+                cc: 0,
+                module: "tm_main".into(),
+                parameter: "inversion_probability".into(),
+                value: super::super::config::Conversion::Float { min: 0.0, max: 1.0 },
+            }],
+            ..Default::default()
+        };
+        let patch = patch_path("turing-machine-lfo.ron");
+        for command in [
+            format!("load {}", patch.display()),
+            "restart".to_owned(),
+            "unload".to_owned(),
+            "remove tm_main".to_owned(),
+        ] {
+            let mut rack = build_rack(&patch, false);
+            let mut ingress = super::super::controller::fixture(&config.mappings);
+            ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+            let epoch_before = ingress.epoch.load(Ordering::Acquire);
+            let mut view = SessionView::from_rack(&mut rack, &patch);
+            let (result, _) = bounded_command(&mut rack, &patch, &command, &mut view);
+            assert_eq!(result.unwrap().status, ReplyStatus::Ok, "{command}");
+
+            // This is the exact post-command transition used by the owner loop.
+            super::super::controller::advance_epoch(&ingress.epoch).unwrap();
+            assert_eq!(ingress.epoch.load(Ordering::Acquire), epoch_before + 1);
+            ingress.service_pending(&mut rack, &config, 8, || true);
+            assert_eq!(ingress.retired.load(Ordering::Relaxed), 1, "{command}");
+            assert_eq!(ingress.applied.load(Ordering::Relaxed), 0, "{command}");
+            assert_eq!(rack.sample_time().completed_samples(), 0);
+            ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+            if matches!(command.as_str(), "unload" | "remove tm_main") {
+                let mut observation = rack.observe(oxurack::ObservationStart::Now).unwrap();
+                ingress.service_pending(&mut rack, &config, 8, || true);
+                assert_eq!(ingress.rejected.load(Ordering::Relaxed), 1, "{command}");
+                assert_eq!(ingress.applied.load(Ordering::Relaxed), 0, "{command}");
+                let page = rack
+                    .read_observations(&mut observation, std::num::NonZeroUsize::new(8).unwrap())
+                    .unwrap();
+                assert!(!page.records.iter().any(|record| matches!(
+                    &record.change,
+                    oxurack::ObservationChange::Core(
+                        oxurack_core::OwnedChange::ParameterChanged { .. }
+                    )
+                )));
+            } else {
+                ingress.service_pending(&mut rack, &config, 8, || true);
+                assert_eq!(ingress.applied.load(Ordering::Relaxed), 1, "{command}");
+                assert_eq!(
+                    rack.parameter("tm_main", "inversion_probability").unwrap(),
+                    oxurack::ParameterValue::Float(1.0),
+                    "current selector resolves after {command}"
+                );
+            }
+        }
+
+        let mut rack = build_rack(&patch, false);
+        let mut ingress = super::super::controller::fixture(&config.mappings);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        let epoch_before = ingress.epoch.load(Ordering::Acquire);
+        let mut view = SessionView::from_rack(&mut rack, &patch);
+        let (result, _) = bounded_command(
+            &mut rack,
+            &patch,
+            "load /definitely/missing/slice03-controller-epoch.ron",
+            &mut view,
+        );
+        assert!(match result {
+            Ok(result) => result.status != ReplyStatus::Ok,
+            Err(_) => true,
+        });
+        assert_eq!(ingress.epoch.load(Ordering::Acquire), epoch_before);
+        ingress.service_pending(&mut rack, &config, 8, || true);
+        assert_eq!(ingress.retired.load(Ordering::Relaxed), 0);
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 1);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            oxurack::ParameterValue::Float(1.0)
+        );
     }
 }

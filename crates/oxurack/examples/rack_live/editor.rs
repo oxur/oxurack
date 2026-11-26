@@ -35,6 +35,51 @@ const RENDER_PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const IO_QUEUE: usize = RETAINED_OUTCOMES;
 const LINE_READ: usize = 512;
 
+#[derive(Debug)]
+struct HistoryFileError {
+    operation: &'static str,
+    path: std::path::PathBuf,
+    source: Box<dyn std::error::Error>,
+}
+
+impl fmt::Display for HistoryFileError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "persistent editor history {} failed for {:?}: {}",
+            self.operation, self.path, self.source
+        )
+    }
+}
+
+impl std::error::Error for HistoryFileError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.source.as_ref())
+    }
+}
+
+#[derive(Debug)]
+struct EditorAndHistorySyncError {
+    primary: Box<dyn std::error::Error>,
+    sync: Box<dyn std::error::Error>,
+}
+
+impl fmt::Display for EditorAndHistorySyncError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{}; persistent editor history sync also failed: {}",
+            self.primary, self.sync
+        )
+    }
+}
+
+impl std::error::Error for EditorAndHistorySyncError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(self.primary.as_ref())
+    }
+}
+
 struct LiveCompleter(Arc<Mutex<CompletionSnapshot>>);
 
 impl Completer for LiveCompleter {
@@ -1802,6 +1847,18 @@ fn run_tty(
             ReedlineEvent::MenuNext,
         ]),
     );
+    let history = match history_file.as_ref() {
+        Some(path) => {
+            FileBackedHistory::with_file(history_capacity, path.clone()).map_err(|source| {
+                Box::new(HistoryFileError {
+                    operation: "open",
+                    path: path.clone(),
+                    source: Box::new(source),
+                }) as Box<dyn std::error::Error>
+            })?
+        }
+        None => FileBackedHistory::new(history_capacity)?,
+    };
     let editor = Reedline::create()
         .with_completer(Box::new(LiveCompleter(completion_state)))
         .with_menu(ReedlineMenu::EngineCompleter(Box::new(
@@ -1813,10 +1870,7 @@ fn run_tty(
             inner: Emacs::new(keybindings),
             credits: Arc::clone(&credits),
         }))
-        .with_history(Box::new(match history_file {
-            Some(path) => FileBackedHistory::with_file(history_capacity, path)?,
-            None => FileBackedHistory::new(history_capacity)?,
-        }))
+        .with_history(Box::new(history))
         .use_bracketed_paste(false)
         .use_kitty_keyboard_enhancement(false)
         .with_mouse_click(reedline::MouseClickMode::Disabled)
@@ -1914,16 +1968,22 @@ fn run_tty(
         }
         Ok(())
     })();
-    let sync_result = editor.sync_history();
+    let sync_result = editor.sync_history().map_err(|source| {
+        if let Some(path) = history_file.as_ref() {
+            Box::new(HistoryFileError {
+                operation: "sync",
+                path: path.clone(),
+                source: Box::new(source),
+            }) as Box<dyn std::error::Error>
+        } else {
+            Box::new(source) as Box<dyn std::error::Error>
+        }
+    });
     match (edit_result, sync_result) {
         (Ok(()), Ok(())) => Ok(()),
         (Err(primary), Ok(())) => Err(primary),
-        (Ok(()), Err(sync)) => Err(Box::new(io::Error::other(format!(
-            "history sync failed: {sync}"
-        )))),
-        (Err(primary), Err(sync)) => Err(Box::new(io::Error::other(format!(
-            "{primary}; history sync failed: {sync}"
-        )))),
+        (Ok(()), Err(sync)) => Err(sync),
+        (Err(primary), Err(sync)) => Err(Box::new(EditorAndHistorySyncError { primary, sync })),
     }
 }
 

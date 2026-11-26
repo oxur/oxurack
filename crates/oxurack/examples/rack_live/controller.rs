@@ -468,6 +468,7 @@ fn convert(
 mod tests {
     use super::super::config::{ChoiceValue, Conversion};
     use super::*;
+    use oxurack::{MidiDelivery, ObservationChange, ObservationStart, ScopeRecord, ScopeSelector};
     use oxurack_mod_clock::ClockModule;
     use oxurack_mod_lfo::LfoModule;
     use oxurack_mod_midiout::MidiOutModule;
@@ -483,17 +484,58 @@ mod tests {
         }
     }
 
-    fn loaded_rack() -> Oxurack {
+    fn rack_with_patch(patch: &std::path::Path) -> Oxurack {
         let mut rack = Oxurack::new();
         rack.try_install::<ClockModule>().unwrap();
         rack.try_install::<LfoModule>().unwrap();
         rack.try_install::<TuringMachineModule>().unwrap();
         rack.try_install::<MidiOutModule>().unwrap();
-        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-midi.ron");
-        rack.load_patch(&patch).unwrap();
+        rack.load_patch(patch).unwrap();
         rack.set_driver_mode(oxurack::SimulationDriver::Manual);
         rack
+    }
+
+    fn loaded_rack() -> Oxurack {
+        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("examples/patches/turing-machine-midi.ron");
+        rack_with_patch(&patch)
+    }
+
+    fn lfo_patch() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("examples/patches/turing-machine-lfo.ron")
+    }
+
+    fn configured_rack() -> Oxurack {
+        let mut rack = rack_with_patch(&lfo_patch());
+        rack.configure_scope(&[ScopeSelector::new("lfo_main", "bipolar_out")], 4096)
+            .unwrap();
+        rack
+    }
+
+    fn run_samples(rack: &mut Oxurack, count: usize) -> Vec<oxurack::MidiOutputEvent> {
+        let mut midi = Vec::new();
+        for _ in 0..count {
+            assert_eq!(rack.advance_samples(1).unwrap(), 1);
+            let sample_midi: Vec<_> = rack.drain_midi().collect();
+            for event in &sample_midi {
+                rack.record_scope_midi(*event, MidiDelivery::Generated);
+            }
+            midi.extend(sample_midi);
+        }
+        midi
+    }
+
+    fn trace_1000(rack: &mut Oxurack) -> (Vec<oxurack::MidiOutputEvent>, Vec<ScopeRecord>) {
+        if rack.scope().is_none() {
+            rack.configure_scope(&[ScopeSelector::new("lfo_main", "bipolar_out")], 4096)
+                .unwrap();
+        }
+        rack.start();
+        let midi = run_samples(rack, 1000);
+        let scope = rack.scope().unwrap().records().copied().collect();
+        rack.stop();
+        (midi, scope)
     }
 
     #[test]
@@ -737,5 +779,261 @@ mod tests {
         assert_eq!(epoch.load(Ordering::Acquire), u64::MAX);
         assert!(advance_epoch(&epoch).is_err());
         assert_eq!(epoch.load(Ordering::Acquire), u64::MAX);
+    }
+
+    #[test]
+    fn mapped_cc_fifo_emits_ordered_changes_and_saved_patch_replays_in_a_fresh_rack() {
+        let probability = mapping(Conversion::Float { min: 0.0, max: 1.0 });
+        let frequency = Mapping {
+            channel: 1,
+            cc: 16,
+            module: "lfo_main".into(),
+            parameter: "frequency_hz".into(),
+            value: Conversion::Float { min: 0.1, max: 5.0 },
+        };
+        let config = UserConfig {
+            mappings: vec![probability.clone(), frequency.clone()],
+            ..UserConfig::default()
+        };
+        let mut rack = configured_rack();
+        preflight(&rack, &config).unwrap();
+        let mut direct_control = configured_rack();
+        rack.start();
+        direct_control.start();
+        let mut mapped_midi = run_samples(&mut rack, 300);
+        let mut direct_midi = run_samples(&mut direct_control, 300);
+        assert_eq!(mapped_midi, direct_midi, "pre-edit 300-sample control");
+        assert_eq!(rack.sample_time().completed_samples(), 300);
+        assert_eq!(direct_control.sample_time().completed_samples(), 300);
+        let mut cursor = rack.observe(ObservationStart::Now).unwrap();
+        let before_time = rack.sample_time().completed_samples();
+        let scope_before: Vec<_> = rack.scope().unwrap().records().copied().collect();
+        let mut ingress = fixture(&config.mappings);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        ingress.receive_bytes_for_test(&[0xb0, 16, 64]);
+        ingress.service_pending(&mut rack, &config, 2, || true);
+        assert_eq!(ingress.accepted.load(Ordering::Relaxed), 2);
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 2);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 0);
+        assert_eq!(rack.sample_time().completed_samples(), before_time);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(1.0)
+        );
+        assert_eq!(
+            rack.parameter("lfo_main", "frequency_hz").unwrap(),
+            ParameterValue::Float((0.1f64 + 4.9f64 * 64.0 / 127.0) as f32)
+        );
+        assert_eq!(
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+            scope_before,
+            "CC application does not create samples or Scope records"
+        );
+        let page = rack
+            .read_observations(&mut cursor, std::num::NonZeroUsize::new(8).unwrap())
+            .unwrap();
+        let changes: Vec<_> = page
+            .records
+            .iter()
+            .filter_map(|record| match &record.change {
+                ObservationChange::Core(oxurack_core::OwnedChange::ParameterChanged {
+                    module,
+                    param,
+                    previous,
+                    new,
+                    source: oxurack_core::ChangeSource::Command,
+                }) => Some((
+                    module.as_str(),
+                    param.to_string(),
+                    previous.clone(),
+                    new.clone(),
+                )),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            changes,
+            vec![
+                (
+                    "tm_main",
+                    "inversion_probability".to_string(),
+                    Some(ParameterValue::Float(0.25)),
+                    ParameterValue::Float(1.0)
+                ),
+                (
+                    "lfo_main",
+                    "frequency_hz".to_string(),
+                    Some(ParameterValue::Float(0.5)),
+                    ParameterValue::Float((0.1f64 + 4.9f64 * 64.0 / 127.0) as f32)
+                )
+            ]
+        );
+
+        // Apply identical setters to the direct control at the same nonzero
+        // completed-sample boundary as the queued CC pair.
+        direct_control
+            .execute_command(&CoreCommand::SetParameter {
+                module: "tm_main".into(),
+                param: "inversion_probability".into(),
+                value: ParameterValue::Float(1.0),
+            })
+            .unwrap();
+        direct_control
+            .execute_command(&CoreCommand::SetParameter {
+                module: "lfo_main".into(),
+                param: "frequency_hz".into(),
+                value: ParameterValue::Float((0.1f64 + 4.9f64 * 64.0 / 127.0) as f32),
+            })
+            .unwrap();
+        mapped_midi.extend(run_samples(&mut rack, 700));
+        direct_midi.extend(run_samples(&mut direct_control, 700));
+        assert_eq!(mapped_midi, direct_midi);
+        rack.stop();
+        direct_control.stop();
+        let mapped_midstream = (
+            mapped_midi,
+            rack.scope().unwrap().records().copied().collect::<Vec<_>>(),
+        );
+        let direct_midstream = (
+            direct_midi,
+            direct_control
+                .scope()
+                .unwrap()
+                .records()
+                .copied()
+                .collect::<Vec<_>>(),
+        );
+        assert_eq!(mapped_midstream, direct_midstream);
+
+        let dir = std::env::temp_dir().join(format!("rack-live-cc-replay-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+        let saved = dir.join("mapped.ron");
+        rack.save_patch(&saved).unwrap();
+        let mut replay = configured_rack();
+        replay.load_patch(&saved).unwrap();
+        let mut fresh_reference = configured_rack();
+        fresh_reference.load_patch(&saved).unwrap();
+        let replay_trace = trace_1000(&mut replay);
+        let reference_trace = trace_1000(&mut fresh_reference);
+        assert_eq!(replay_trace, reference_trace);
+        let signals: Vec<_> = replay_trace
+            .1
+            .iter()
+            .filter_map(|record| match record {
+                ScopeRecord::Signal { sample, value, .. } => Some((*sample, *value)),
+                ScopeRecord::Midi { .. } => None,
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            signals.len(),
+            1000,
+            "complete Scope signal sample population"
+        );
+        assert!(signals.windows(2).all(|pair| pair[0].0 < pair[1].0));
+        assert!(signals.windows(2).any(|pair| pair[0].1 != pair[1].1));
+        assert!(!replay_trace.0.is_empty(), "saved patch emits MIDI");
+        assert!(replay_trace.0.windows(2).any(|pair| pair[0] != pair[1]));
+
+        let mut wrong_control = configured_rack();
+        wrong_control
+            .execute_command(&CoreCommand::SetParameter {
+                module: "lfo_main".into(),
+                param: "frequency_hz".into(),
+                value: ParameterValue::Float((0.1f64 + 4.9f64 * 64.0 / 127.0) as f32),
+            })
+            .unwrap();
+        let wrong_trace = trace_1000(&mut wrong_control);
+        assert_ne!(
+            replay_trace, wrong_trace,
+            "wrong probability control diverges"
+        );
+        println!(
+            "1000-sample CC replay: signals={} midi={} first-messages={:?}",
+            signals.len(),
+            replay_trace.0.len(),
+            &replay_trace.0[..replay_trace.0.len().min(8)]
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn stale_missing_type_and_domain_cc_targets_never_publish_parameter_success() {
+        let cases = [
+            (
+                "missing module",
+                Mapping {
+                    channel: 1,
+                    cc: 0,
+                    module: "missing_module".into(),
+                    parameter: "frequency_hz".into(),
+                    value: Conversion::Float { min: 0.0, max: 1.0 },
+                },
+                false,
+            ),
+            (
+                "type changed",
+                Mapping {
+                    channel: 1,
+                    cc: 0,
+                    module: "clock_main".into(),
+                    parameter: "ppqn".into(),
+                    value: Conversion::Float { min: 0.0, max: 1.0 },
+                },
+                false,
+            ),
+            (
+                "domain rejected",
+                Mapping {
+                    channel: 1,
+                    cc: 0,
+                    module: "lfo_main".into(),
+                    parameter: "frequency_hz".into(),
+                    value: Conversion::Float {
+                        min: 0.0,
+                        max: 200.0,
+                    },
+                },
+                false,
+            ),
+            (
+                "unloaded patch",
+                mapping(Conversion::Float { min: 0.0, max: 1.0 }),
+                true,
+            ),
+        ];
+        for (name, mapping, unload) in cases {
+            let config = UserConfig {
+                mappings: vec![mapping.clone()],
+                ..UserConfig::default()
+            };
+            let mut rack = rack_with_patch(&lfo_patch());
+            if unload {
+                rack.unload_patch().unwrap();
+            }
+            let before_sample = rack.sample_time().completed_samples();
+            let mut cursor = rack.observe(oxurack::ObservationStart::Now).unwrap();
+            let mut ingress = fixture(std::slice::from_ref(&mapping));
+            ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+            ingress.service_pending(&mut rack, &config, 8, || true);
+            assert_eq!(ingress.applied.load(Ordering::Relaxed), 0, "{name}");
+            assert_eq!(ingress.rejected.load(Ordering::Relaxed), 1, "{name}");
+            assert_eq!(
+                rack.sample_time().completed_samples(),
+                before_sample,
+                "{name}"
+            );
+            let page = rack
+                .read_observations(&mut cursor, std::num::NonZeroUsize::new(8).unwrap())
+                .unwrap();
+            assert!(
+                !page.records.iter().any(|record| matches!(
+                    &record.change,
+                    ObservationChange::Core(oxurack_core::OwnedChange::ParameterChanged { .. })
+                )),
+                "{name}"
+            );
+        }
     }
 }

@@ -207,9 +207,12 @@ pub enum TagMatch {
     All,
 }
 /// Scope used when matching a stored tag against a query.
+#[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TagScope {
+    /// Match only the exact tag spelling.
     Exact,
+    /// Match an exact path or a slash-delimited descendant.
     Subtree,
 }
 /// Typed tag-query error.
@@ -223,7 +226,7 @@ pub enum TagQueryError {
         tag: String,
         source: oxurack_core::TagError,
     },
-    /// A hierarchy query contains an empty path segment.
+    /// A hierarchy query contains an empty, trimmed, or controlled path segment.
     InvalidHierarchy(String),
     /// No loaded patch.
     Core(oxurack_core::CoreError),
@@ -583,11 +586,22 @@ impl super::Oxurack {
         mode: TagMatch,
         tags: &[&str],
     ) -> Result<Vec<ObservationTarget>, TagQueryError> {
-        self.find_tags_with_scope(mode, TagScope::Exact, tags)
+        self.find_tags_scoped(mode, TagScope::Exact, tags)
     }
 
     /// Finds current targets using exact tags or slash-delimited hierarchy.
-    pub fn find_tags_with_scope(
+    ///
+    /// Exact mode preserves the same case-sensitive legacy matching as
+    /// [`Self::find_tags`]. Subtree mode validates query paths and ignores
+    /// malformed stored paths while retaining their legacy Exact behavior.
+    /// Results preserve rack, sorted module, and sorted cable order.
+    ///
+    /// # Errors
+    ///
+    /// Returns `EmptyQuery`, `InvalidTag`, `InvalidHierarchy`,
+    /// `Core(NoPatchLoaded)`, or `Observation(CounterExhausted)` without
+    /// changing rack state.
+    pub fn find_tags_scoped(
         &mut self,
         mode: TagMatch,
         scope: TagScope,
@@ -671,19 +685,225 @@ impl super::Oxurack {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
+
+    use oxurack_core::{LabelKind, LabelTarget, LabelValue, Tag};
+    use oxurack_mod_clock::ClockModule;
+    use oxurack_mod_lfo::LfoModule;
+    use oxurack_mod_turingmachine::TuringMachineModule;
+
+    const PATCH: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/examples/patches/turing-machine-lfo.ron"
+    );
+
+    fn rack_with_patch(path: &Path) -> crate::Oxurack {
+        let mut rack = crate::Oxurack::new();
+        rack.try_install::<ClockModule>().unwrap();
+        rack.try_install::<LfoModule>().unwrap();
+        rack.try_install::<TuringMachineModule>().unwrap();
+        rack.try_install::<crate::MidiOutModule>().unwrap();
+        rack.load_patch(path).unwrap();
+        rack
+    }
+
+    fn tags(values: &[&str]) -> LabelValue {
+        LabelValue::Tags(
+            values
+                .iter()
+                .map(|value| Tag::new(*value).unwrap())
+                .collect(),
+        )
+    }
 
     #[test]
     fn malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available() {
         let mut rack = crate::Oxurack::new();
         for invalid in ["/voice", "voice/", "voice//lead"] {
             assert!(
-                matches!(rack.find_tags_with_scope(TagMatch::Any, TagScope::Subtree, &[invalid]), Err(TagQueryError::InvalidHierarchy(value)) if value == invalid)
+                matches!(rack.find_tags_scoped(TagMatch::Any, TagScope::Subtree, &[invalid]), Err(TagQueryError::InvalidHierarchy(value)) if value == invalid)
             );
         }
         assert!(matches!(
             rack.find_tags(TagMatch::Any, &["voice//lead"]),
             Err(TagQueryError::Core(oxurack_core::CoreError::NoPatchLoaded))
         ));
+    }
+
+    #[test]
+    fn scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths() {
+        let mut rack = rack_with_patch(Path::new(PATCH));
+        let occurrence = rack
+            .patch(
+                ("lfo_main", "bipolar_out"),
+                ("tm_main", "change_modulation"),
+                None,
+            )
+            .unwrap();
+        assert_eq!(occurrence, 1);
+        rack.set_label(
+            &LabelTarget::Rack,
+            LabelKind::Tags,
+            tags(&["voice", "tone", "other"]),
+        )
+        .unwrap();
+        rack.set_label(
+            &LabelTarget::Module("tm_main".into()),
+            LabelKind::Tags,
+            tags(&["voice/lead", "tone"]),
+        )
+        .unwrap();
+        rack.set_label(
+            &LabelTarget::Module("lfo_main".into()),
+            LabelKind::Tags,
+            tags(&["voice//lead", "tone"]),
+        )
+        .unwrap();
+        rack.set_label(
+            &LabelTarget::Module("clock_main".into()),
+            LabelKind::Tags,
+            tags(&["voiceover/lead", "tone"]),
+        )
+        .unwrap();
+        let cable_targets: Vec<_> = rack
+            .cables()
+            .unwrap()
+            .into_iter()
+            .filter(|cable| {
+                cable.cable.source == ("lfo_main".into(), "bipolar_out".into())
+                    && cable.cable.target == ("tm_main".into(), "change_modulation".into())
+            })
+            .collect();
+        assert_eq!(cable_targets.len(), 2);
+        assert_eq!(
+            cable_targets
+                .iter()
+                .map(|cable| cable.cable.occurrence)
+                .collect::<Vec<_>>(),
+            [0, 1]
+        );
+        for cable in &cable_targets {
+            rack.set_label(
+                &LabelTarget::Cable {
+                    source: cable.cable.source.clone(),
+                    target: cable.cable.target.clone(),
+                    occurrence: cable.cable.occurrence,
+                },
+                LabelKind::Tags,
+                tags(&["voice/lead/route", "tone"]),
+            )
+            .unwrap();
+        }
+
+        let before_time = rack.sample_time();
+        let mut cursor = rack.observe(ObservationStart::Now).unwrap();
+        let expected = rack
+            .find_tags_scoped(TagMatch::Any, TagScope::Subtree, &["voice"])
+            .unwrap();
+        assert_eq!(rack.sample_time(), before_time);
+        assert!(rack.drain_midi().next().is_none());
+        assert!(
+            rack.read_observations(&mut cursor, NonZeroUsize::new(32).unwrap())
+                .unwrap()
+                .records
+                .is_empty()
+        );
+        assert!(matches!(
+            expected[0].target,
+            oxurack_core::LogicalTarget::Rack
+        ));
+        assert!(matches!(
+            &expected[1].target,
+            oxurack_core::LogicalTarget::Module(name) if name == "tm_main"
+        ));
+        assert_eq!(
+            expected
+                .iter()
+                .filter_map(|target| match &target.target {
+                    oxurack_core::LogicalTarget::Cable(cable)
+                        if cable.source == ("lfo_main".into(), "bipolar_out".into())
+                            && cable.target == ("tm_main".into(), "change_modulation".into()) =>
+                    {
+                        Some(cable.occurrence)
+                    }
+                    _ => None,
+                })
+                .collect::<Vec<_>>(),
+            [0, 1]
+        );
+        assert_eq!(expected.len(), 4);
+        assert_eq!(
+            rack.find_tags_scoped(TagMatch::Any, TagScope::Subtree, &["voice", "voice"])
+                .unwrap(),
+            expected
+        );
+        assert_eq!(
+            rack.find_tags_scoped(TagMatch::All, TagScope::Subtree, &["tone", "voice", "tone"])
+                .unwrap(),
+            expected
+        );
+        assert_eq!(
+            rack.find_tags_scoped(TagMatch::All, TagScope::Subtree, &["voice", "other"])
+                .unwrap()
+                .iter()
+                .map(|target| target.target.clone())
+                .collect::<Vec<_>>(),
+            [oxurack_core::LogicalTarget::Rack]
+        );
+        assert_eq!(
+            rack.find_tags(TagMatch::Any, &["voice"]).unwrap(),
+            [expected[0].clone()]
+        );
+        assert_eq!(
+            rack.find_tags_scoped(TagMatch::Any, TagScope::Exact, &["voice"])
+                .unwrap(),
+            [expected[0].clone()]
+        );
+        assert_eq!(
+            rack.find_tags(TagMatch::Any, &["voice//lead"])
+                .unwrap()
+                .iter()
+                .map(|target| target.target.clone())
+                .collect::<Vec<_>>(),
+            [oxurack_core::LogicalTarget::Module("lfo_main".into())]
+        );
+        assert!(
+            !rack
+                .find_tags_scoped(TagMatch::Any, TagScope::Subtree, &["voice"])
+                .unwrap()
+                .iter()
+                .any(|target| target.target
+                    == oxurack_core::LogicalTarget::Module("lfo_main".into()))
+        );
+
+        let path = std::env::temp_dir().join(format!(
+            "oxurack-slice03-tags-{}-{}.ron",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        rack.save_patch(&path).unwrap();
+        let mut restored = rack_with_patch(&path);
+        assert_eq!(
+            restored
+                .find_tags(TagMatch::Any, &["voice//lead"])
+                .unwrap()
+                .iter()
+                .map(|target| target.target.clone())
+                .collect::<Vec<_>>(),
+            [oxurack_core::LogicalTarget::Module("lfo_main".into())]
+        );
+        assert!(
+            !restored
+                .find_tags_scoped(TagMatch::Any, TagScope::Subtree, &["voice"])
+                .unwrap()
+                .iter()
+                .any(|target| target.target
+                    == oxurack_core::LogicalTarget::Module("lfo_main".into()))
+        );
+        std::fs::remove_file(path).unwrap();
     }
 
     #[test]

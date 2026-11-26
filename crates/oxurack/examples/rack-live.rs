@@ -453,18 +453,11 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             .ok()
             .as_deref()
             == Some("300")
-    {
-        if user_config
+        && let Some(config) = user_config
             .as_ref()
-            .is_some_and(|config| !config.mappings.is_empty())
-        {
-            controller_ingress = Some(controller::fixture(
-                &user_config
-                    .as_ref()
-                    .ok_or("debug CC fixture requires --config")?
-                    .mappings,
-            ));
-        }
+            .filter(|config| !config.mappings.is_empty())
+    {
+        controller_ingress = Some(controller::fixture(&config.mappings));
     }
     let cancellation = Arc::new(AtomicBool::new(false));
     let handler_flag = Arc::clone(&cancellation);
@@ -530,25 +523,21 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             control::run_supervised(
                 &mut rack,
                 patch,
-                Some(&mut session),
-                &mut trace,
+                (Some(&mut session), &mut trace),
                 &startup_message,
                 &cancellation,
                 &mut supervisor,
-                controller_ingress.as_mut(),
-                user_config.as_ref(),
+                (controller_ingress.as_mut(), user_config.as_ref()),
             )
         } else {
             control::run_supervised::<NativeSender, _>(
                 &mut rack,
                 patch,
-                None,
-                &mut trace,
+                (None, &mut trace),
                 &startup_message,
                 &cancellation,
                 &mut supervisor,
-                controller_ingress.as_mut(),
-                user_config.as_ref(),
+                (controller_ingress.as_mut(), user_config.as_ref()),
             )
         };
         result.map_err(|error| Box::new(SupervisedRunFailure(error)) as Box<dyn Error>)

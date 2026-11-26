@@ -1285,12 +1285,29 @@ messages, then edit the RON channel/CC fields before relying on the bindings.
 cargo run --locked -p oxurack --example rack-live -- --list-inputs
 cargo run --locked -p oxurack --example rack-live -- --list-outputs
 cargo build --locked -p oxurack --example rack-live
+cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
   target/debug/examples/rack-live \
     --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
-    --config crates/oxurack/examples/rack-live-controller.ron \
+    --config /tmp/rack-live-controller-discovery.ron \
+    --controller-input-index N
+```
+
+For discovery, omit the MIDI output option as above. Keep the rack paused,
+move only the first slider, run `controller status`, and record the displayed
+`last_cc` channel and CC. Repeat with only the first knob. Edit the copy's two
+channel/CC assignments to those observed values, then start the live witness
+below. Do not infer assignments from the illustrative sample numbers.
+
+```bash
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+  target/debug/examples/rack-live \
+    --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
+    --config /tmp/rack-live-controller-discovery.ron \
     --controller-input-index N \
     --output-name "MIDI Bus 1" \
     > /tmp/rack-live-midi.stdout

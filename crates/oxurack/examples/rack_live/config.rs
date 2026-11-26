@@ -306,6 +306,40 @@ mod tests {
     }
 
     #[test]
+    fn atomic_temp_allocation_failure_preserves_existing_destination_bytes() {
+        let root =
+            std::env::temp_dir().join(format!("rack-live-config-collision-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir(&root).unwrap();
+        let path = root.join("existing.ron");
+        let original = b"existing destination bytes stay intact\n";
+        fs::write(&path, original).unwrap();
+        let mut blockers = Vec::new();
+        for attempt in 0..8 {
+            let blocker = root.join(format!(
+                ".existing.ron.{}.{}.tmp",
+                std::process::id(),
+                attempt
+            ));
+            fs::write(&blocker, format!("temporary collision {attempt}\n")).unwrap();
+            blockers.push((
+                blocker,
+                format!("temporary collision {attempt}\n").into_bytes(),
+            ));
+        }
+
+        assert!(UserConfig::default().write_atomic(&path).is_err());
+        assert_eq!(fs::read(&path).unwrap(), original);
+        for (blocker, bytes) in &blockers {
+            assert_eq!(fs::read(blocker).unwrap(), *bytes);
+        }
+        for (blocker, _) in blockers {
+            fs::remove_file(blocker).unwrap();
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn config_defaults_unknown_fields_versions_and_relative_history_are_explicit() {
         let root =
             std::env::temp_dir().join(format!("rack-live-config-load-{}", std::process::id()));
