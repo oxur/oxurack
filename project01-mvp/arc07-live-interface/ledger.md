@@ -122,3 +122,7 @@ Project3.101/Arc07v3.26; eightLSOPEN/0of5, selectedfreshCCserialhandoff thenCDCi
 ## Slice09 correction01 —2026-11-26
 
 Project3.102/Arc07v3.27. Independent370currentgates/nativeCSVpositives; all8LSOPENpending finiteexisting-contract boundary/status/artifact/resume-Off/manualrecipecompletion.0of5→1of5onexecution; same selectedserialCCthenCDCindependentclose/retro/bubble-up/STOP09. All3arc/P01–06OPEN/P07unchanged.
+
+## Slice09 minimal README02 —2026-11-26
+
+Project3.103/Arc07v3.28. b3 product/full334/332/22/current132/six suites/native proof independently supported; all8LSOPEN only for explicit hook-free manual launch prose02.1of5→2of5 on execution; no code/harness/command sequence change/broad rerun. Same selected serialCC then CDC close/retro/bubble-up/STOP09. All parent rows open/P07unchanged.

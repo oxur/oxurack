@@ -1,0 +1,16 @@
+{
+  "source": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+  "tag": "scope_regression",
+  "args": [
+    "python3",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_regression.py",
+    "--artifact-dir",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice09-live-graphical-scope/artifacts/cdc-review/final-b3/scope"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "require_escalated host",
+  "exit": 0,
+  "seconds": 3.871,
+  "stdout": "scope_regression.stdout",
+  "stderr": "scope_regression.stderr"
+}

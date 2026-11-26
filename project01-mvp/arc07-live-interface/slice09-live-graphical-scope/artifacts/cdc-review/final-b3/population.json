@@ -1,0 +1,45 @@
+{
+  "default": {
+    "blocks": 22,
+    "totals": [
+      334,
+      0,
+      0
+    ],
+    "missing": [],
+    "changes": [
+      {
+        "block": 17,
+        "baseline": 130,
+        "current": 132,
+        "added": [
+          "editor::tests::scope_panel_geometry_includes_three_max_width_metadata_lines",
+          "scope_plot::tests::private_boundary_with_retained_records_reports_empty_view_not_empty_capture"
+        ]
+      }
+    ],
+    "all_other_target_names_identical": true
+  },
+  "no-default": {
+    "blocks": 22,
+    "totals": [
+      332,
+      0,
+      0
+    ],
+    "missing": [],
+    "changes": [
+      {
+        "block": 17,
+        "baseline": 130,
+        "current": 132,
+        "added": [
+          "editor::tests::scope_panel_geometry_includes_three_max_width_metadata_lines",
+          "scope_plot::tests::private_boundary_with_retained_records_reports_empty_view_not_empty_capture"
+        ]
+      }
+    ],
+    "all_other_target_names_identical": true
+  },
+  "ancestry": "111 accepted06 \u2192122 accepted08 \u2192130 initial370 \u2192132 correctedb3; prior exact walks retained, all130 fresh subset here"
+}

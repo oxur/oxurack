@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.27,2026-11-26. ONLY09 correction01 issued, initial370NOTACCEPTED/all8LSOPEN,0of5→1of5onexecution. Independent332/330/22/sixsuites/nativeCSVpositive retained; finite boundary/status/artifact/resume-Off/manualrecipecompletion. Same selectedresumedLuna6/high CC→configuredSol6.1/high CDC independentclose/retro/bubble-upthenSTOP09. All3arcopen;protectedbounds/no main/endpoint/release/newinquiry.
+Status: active —v3.28,2026-11-26. ONLY09 minimal README02 after independently supported b3 product/current334/332/22/six suites/native proof; all8LSOPEN,1of5→2of5 on execution. Code/harness unchanged; exact proof retained. Same selected serialCC→CDC final close/retro/bubble-up then STOP09; all3arc rows open/protected bounds/no successor.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -539,3 +539,5 @@ CDC owns W/index and source branch preparation. On one recorded CC dispatch, CC 
 - v3.26 —2026-11-26: issue [09liveScope](slice09-live-graphical-scope/cc-prompt.md) concreteeightLScontract; same08scientificview, parentcadence/privateboundaries andeditorfences; actualpublic/hookedproofthenindependentclose/STOP09.
 
 - v3.27 —2026-11-26: finite09iteration01 after independent370 currentpositiveproof; all8LSopen/1of5onexecution; no optionalredesign/successor.
+
+- v3.28 —2026-11-26: narrow README-only02 hook removal; independently supported b3 unchanged-input proof retained, final09 close pending.

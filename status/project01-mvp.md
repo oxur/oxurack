@@ -1,6 +1,8 @@
 # project01-mvp — status
 
-> Current2026-11-26 —Project3.102/Arc07v3.27:09initial370NOTACCEPTED/all8LSOPEN, independent332/330/22+sixsuites/nativeCSVpositive; finiteiteration01boundary/status/artifact/resume-Off/manualrunbookcompletion,0of5→1of5onexecution. Same selectedresumedCCserialownership/rootCDCHOLD, independentclose/retro/bubble-upthenSTOP09. All3arc/P01–06open/P07unchanged;protectedbounds/no successor.
+> Current2026-11-26 —Project3.103/Arc07v3.28: b3 product independently supported/current334/332/22/all132/six suites/native CSV. All8LSOPEN only for README-only02 explicit hook-free manual launch; code/harness/commands unchanged, exact b3 proof retained/no broad rerun.1of5→2of5 on execution, same serial selected CC then CDC close/retro/bubble-up/STOP09. All parent rows open/P07unchanged/protected bounds.
+
+> Historical2026-11-26 —Project3.102/Arc07v3.27:09initial370NOTACCEPTED/all8LSOPEN, independent332/330/22+sixsuites/nativeCSVpositive; finiteiteration01boundary/status/artifact/resume-Off/manualrunbookcompletion,0of5→1of5onexecution. Same selectedresumedCCserialownership/rootCDCHOLD, independentclose/retro/bubble-upthenSTOP09. All3arc/P01–06open/P07unchanged;protectedbounds/no successor.
 
 > Historical2026-11-26 —Project3.101/Arc07v3.26:09 initialpacket issued, eightLSOPEN/0of5; onefreshLuna6/highCCafterintake, configuredSol6.1/highCDCindependentclose/retro/bubble-upthenSTOP09. Commands/live100msminimum/separateboundedScope+fences/privateknownboundaries settled; actualpublicPTY/CSV/replay/sixsuites required. SerialCCsoleX/index/named09records;root/CDCHOLDuntilcleanrelease. All3arc/P01–06open/P07unchanged;protectedboundaries/no successor.
 

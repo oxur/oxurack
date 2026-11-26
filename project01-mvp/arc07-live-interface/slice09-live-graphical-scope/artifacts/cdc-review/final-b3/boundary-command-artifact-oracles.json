@@ -1,0 +1,38 @@
+{
+  "source": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+  "first_resume": {
+    "mode": "live",
+    "revision": 28,
+    "image": 25,
+    "captured_sample": 1770,
+    "captured_epoch": 1,
+    "current_epoch": 1,
+    "current_cut": 0,
+    "boundary_reason": "select",
+    "stale": "false"
+  },
+  "later_resume": {
+    "mode": "live",
+    "revision": 29,
+    "image": 26,
+    "captured_sample": 1829,
+    "captured_epoch": 1,
+    "current_epoch": 1,
+    "current_cut": 0,
+    "boundary_reason": "select",
+    "stale": "false"
+  },
+  "raw_off_window_bytes": 19656,
+  "raw_off_window_matches_actual_stream": true,
+  "no_off_window_live_or_frozen_pane": true,
+  "frozen_body_identical_after_reset": true,
+  "reset_private_empty_raw_retained": 8586,
+  "captured_and_current_epochs_distinct": true,
+  "paused_status_csv_byte_identical": true,
+  "manual_README_literal_commands_match_actual_hook_free_session": true,
+  "child_hooks_removed": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": true,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": true
+  },
+  "remaining_manual_launch_qualification": "README cargo invocation itself does not unset the two hooks; narrow prose-only02 required"
+}

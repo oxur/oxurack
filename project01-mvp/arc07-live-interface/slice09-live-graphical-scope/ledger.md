@@ -38,3 +38,7 @@ CC proposed the following bounded evidence for CDC review. No row status has cha
 | LS-08 | Usable README interaction, matching hook-free public commands, complete readable artifacts | OPEN |
 
 Canonical statuses remain OPEN. See `closing-report-iteration01.md` and `artifacts/cc-iteration01/execution-log.md`; CDC independently reproduces/disposes after clean release.
+
+## Minimal correction02 —2026-11-26
+
+Independent b3 product/F01–F04 and full334/332/22/current six suites/native artifact proof supported. Sole remaining F05 manual launch must explicitly unset both test hooks; README-only02 preserves all commands/code/harness and retains exact b3 proof. All8LSOPEN;1of5→2of5 on execution. Same selected resumedCC serial ownership, then CDC final acceptance/close/retro/bubble-up/STOP09. No broad reruns or optional work.

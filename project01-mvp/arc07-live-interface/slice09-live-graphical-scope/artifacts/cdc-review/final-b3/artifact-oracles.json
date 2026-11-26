@@ -1,0 +1,126 @@
+[
+  {
+    "case": "independent",
+    "source": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+    "axis": [
+      1118,
+      2141
+    ],
+    "completed": 2141,
+    "records": 8586,
+    "midi_rows": 22,
+    "csv_wire_equals_stdout": true,
+    "scalar_oracles": [
+      {
+        "selector": "lfo_main.bipolar_out",
+        "native_kind": "bipolar",
+        "native_extrema": [
+          -1.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "clock_main.pulse",
+        "native_kind": "gate",
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "tm_main.note",
+        "native_kind": "raw",
+        "native_extrema": [
+          55.0,
+          72.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "tm_main.note_valid",
+        "native_kind": "gate",
+        "native_extrema": [
+          1.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      }
+    ],
+    "selected_note_lanes": [
+      "note G ch1 G3",
+      "note G ch1 D4",
+      "note G ch1 E4",
+      "note G ch1 G4",
+      "note G ch1 A4"
+    ],
+    "note_cells_and_decoded_tail_match": true,
+    "lines": 78,
+    "bytes": 4038,
+    "frame_sha256": "925766984ad2ad8f4fe8a83d6067d341bf0ca37cefbe3c765f3ff961cc563efc",
+    "artifact_qualification": "complete pane includes final overwrite/clear line"
+  },
+  {
+    "case": "doer",
+    "source": "b3e466ca3ae4eacd21a4ebcd7aaa45d904ce7002",
+    "axis": [
+      1159,
+      2182
+    ],
+    "completed": 2182,
+    "records": 8750,
+    "midi_rows": 22,
+    "csv_wire_equals_stdout": true,
+    "scalar_oracles": [
+      {
+        "selector": "lfo_main.bipolar_out",
+        "native_kind": "bipolar",
+        "native_extrema": [
+          -1.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "clock_main.pulse",
+        "native_kind": "gate",
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "tm_main.note",
+        "native_kind": "raw",
+        "native_extrema": [
+          55.0,
+          72.0
+        ],
+        "seven_rows_and_coverage_match": true
+      },
+      {
+        "selector": "tm_main.note_valid",
+        "native_kind": "gate",
+        "native_extrema": [
+          1.0,
+          1.0
+        ],
+        "seven_rows_and_coverage_match": true
+      }
+    ],
+    "selected_note_lanes": [
+      "note G ch1 G3",
+      "note G ch1 D4",
+      "note G ch1 E4",
+      "note G ch1 G4",
+      "note G ch1 A4"
+    ],
+    "note_cells_and_decoded_tail_match": true,
+    "lines": 78,
+    "bytes": 4038,
+    "frame_sha256": "947feff705d7d07d2dbe6418291adcc9d14484f82a9395886f721bad60d622de",
+    "artifact_qualification": "complete pane includes final overwrite/clear line"
+  }
+]

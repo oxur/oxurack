@@ -1,0 +1,78 @@
+scope mode=live revision=28 image_id=25
+sample=1770 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=1770
+capacity=100000 retained=7096
+overwritten_records=0
+axis=746..1769 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=-1.0000e0 max=1.0000e0 invalid=0
+                         *************                          
+                     *****           *****                      
+                 *****                   *****                  
+              ****                           ****               
+          *****                                 *****           
+      *****                                         *****       
+*******                                                 ********
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*       *      *       *       *       *       *      *       * 
+*       *      *       *       *       *       *      *       * 
+*       *      *       *       *       *       *      *       * 
+*       *      *       *       *       *       *      *       * 
+*       *      *       *       *       *       *      *       * 
+*       *      *       *       *       *       *      *       * 
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=4.8000e1 max=7.2000e1 invalid=0
+                               *********                        
+                               *       ****************         
+                               *                       ******** 
+                       *********                              * 
+               *********                                      **
+               *                                                
+****************                                                
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=1.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+note G ch1 C3
+r=0 crop=1 open=0
+[-------]                                                       
+note G ch1 G3
+r=0 crop=0 open=0
+               [-------]                                        
+note G ch1 E4
+r=0 crop=0 open=0
+                                                       [------] 
+note G ch1 G4
+r=0 crop=0 open=0
+                                               [-------]        
+note G ch1 A4
+r=0 crop=0 open=0
+                                       [-------]                
+event G sample=1376 ch1 NoteOn pitch=69(A4) velocity=105
+event G sample=1501 ch1 NoteOff pitch=69(A4) velocity=0
+event G sample=1501 ch1 NoteOn pitch=67(G4) velocity=83
+event G sample=1626 ch1 NoteOff pitch=67(G4) velocity=0
+event G sample=1626 ch1 NoteOn pitch=64(E4) velocity=39
+event G sample=1751 ch1 NoteOff pitch=64(E4) velocity=0
+omitted recent events=10
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history

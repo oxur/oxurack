@@ -10,7 +10,11 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current Slice09 correction01 —2026-11-26
+## Current Slice09 correction02 —2026-11-26
+
+Project v3.103 / Arc07 v3.28. Independent b3e466ca current334/332/22, all132 names, quality/builds/six full suites/native CSV and corrected F01–F04 are supported. All8LS remain OPEN only for minimal [README correction02](arc07-live-interface/slice09-live-graphical-scope/cc-prompt-iteration02.md): explicitly unset both test hooks before the unchanged manual cargo launch. Code/harness/interactive commands remain byte-identical; retain exact b3 proof, no broad reruns. Correction1/5→2/5 on execution, same selected resumed Luna6/high CC, configured Sol6.1/high CDC independently closes/retro/bubble-up then STOP09. Serial ownership/HOLD until clean release; main/refs/S/I/audit protected. All3Arc07/P01–06OPEN/P07unchanged; no successor/endpoint/release/new inquiry.
+
+## Historical Slice09 correction01 —2026-11-26
 
 Projectv3.102/Arc07v3.27. Initial3702f95/CCW63ca3ce is NOT ACCEPTED; all8LSOPEN/0of5→1of5 on correctionexecution. Independent current332/330/22blocks/all130names/docs/quality/builds/sixsuites/nativeCSVproof retained exact370. Finite [iteration01](arc07-live-interface/slice09-live-graphical-scope/cc-prompt-iteration01.md) completes honest boundary/statusmetadata, completeartifactextraction, genuine resumedrefresh/childOffproof, usablemanualREADME/publicequivalence. Same resumed selectedLuna6/high CC; configuredSol6.1/high CDC independentlyaccepts/closes/retro/bubble-upthenSTOP09. SerialCCsoleX/index/namedcorrectionrecords;root/CDCHOLDuntilcleanrelease. Protectedrefs/main/S/I/auditunchanged;no optionalredesign/newscope/endpoint/release/inquiry. All3Arc07/P01–06OPEN/P07unchanged.
 
@@ -1585,3 +1589,5 @@ Explicit Duncan continuation supersedes08STOP only for09 through complete indepe
 - v3.101 —2026-11-26: issue09-only concrete eightLS open-set; source-groundedlive/freeze/fence/lifecyclecontract and finite meaningfulgates; serialselectedfreshCC thenindependentclose/STOP09.
 
 - v3.102 —2026-11-26: independent370positives with finite existing-contract correction01; all8LSopen,1of5onexecution, serialsameCCthenCDCclose/STOP09.
+
+- v3.103 —2026-11-26: b3 product independently supported; minimal README-only02 explicit hook-free launch, exact proof retained, final close/STOP09 pending.
