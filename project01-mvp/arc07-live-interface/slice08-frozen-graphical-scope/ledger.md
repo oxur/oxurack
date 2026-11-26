@@ -37,3 +37,20 @@ CDC must independently verify current evidence and decide each row. Retrospectiv
 ## Slice08 correction02 —2026-11-26UTC
 
 All8statuses remain open; FS01–07 independently supported at619 with complete current gates/name populations and actual native CSV/note artifact oracles. FS08 needs only F07 truthful README barrier/cleanup prose. Iteration02 preserves commands/harness and all619 proof;1/5→2/5 on execution.
+
+## CC correction02 proposed evidence — 2026-11-26
+
+Implementation and current independent support for FS01–07 remain tied to source commit `619b675290621cf677e925eb098f388640297051`. FS08 adds a README-only commit `cf60656a11e94a5f553c24c0f4dc1b7c450644f5`; both command blocks and all prior619 artifacts/gates are retained unchanged. Correction count2/5. Every canonical row remains **open** pending CDC final review; no row is accepted by CC.
+
+| ID | Current proposal reference | Status |
+| --- | --- | --- |
+| FS-01 | Current619 renderer/model/frame proposal and independently retained literal viewport proofs: [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-02 | Current619 scalar/native/gate/coverage proposal and independent artifact oracle: [CDC verification](cdc-verification.md) and [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-03 | Current619 decoded MIDI/pairing/crop proposal and exact event/frame evidence: [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-04 | Current619 bounded frame and output-limit proposal; raw full test logs: [final gates](artifacts/cc-iteration01/final-gates/). | open |
+| FS-05 | Current619 command/TTY/entrypoint proposal and retained PTY receipts: [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-06 | Current619 query purity and actual2000-sample continuation/replay proposal: [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-07 | Current619 all-target/docs/lint/strict/build/entrypoint proposal and corrected population denominator: [final gates](artifacts/cc-iteration01/final-gates/) and [correction01 log](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-08 | Current619 public frame/CSV/strict MIDI proof, plus corrected barrier/cleanup wording at README commit `cf60656`: [correction02 execution log](artifacts/cc-iteration02/execution-log.md). | open |
+
+Independent CDC acceptance, retrospective, and any versioned parent update remain pending.

@@ -56,3 +56,28 @@ The earlier candidate's evidence above is historical and was not accepted. Corre
 The complete source-cited readback, correction/gate identities, preserved Clippy and IPC failures, corrected default/no-default population arithmetic, same paused frame/CSV proof, separate hooked witness and exact unhooked README command/environment receipt are in [CC correction01 execution log](artifacts/cc-iteration01/execution-log.md). Raw all-target logs and the test list are in [final-gates](artifacts/cc-iteration01/final-gates/); full final Scope artifacts are in [scope-pty-final-03](artifacts/cc-iteration01/scope-pty-final-03/), and all six trace receipts are in [trace-entrypoint-final-01](artifacts/cc-iteration01/trace-entrypoint-final-01/).
 
 This is a proposed-done handback only. CDC owns independent reproduction, row acceptance/rejection, closing verification and retrospective. No row is accepted here; Slice08, Arc07 and Project01 are not closed. No merge, push, PR, endpoint, release or Slice09 action is included.
+
+## Correction02 proposed-done return — 2026-11-26
+
+The correction02 change is limited to truthful public runbook prose. The independent619 fixture receipt shows first NoteOn376, visible barrier status430, and pause-generated NoteOff/CC123/CC120 cleanup at cursor476. README now attributes the barrier to crossing the first NoteOn and says pause emits outgoing cleanup. The launch and prompt command blocks are unchanged. X source/runbook history is implementation commit `619b675290621cf677e925eb098f388640297051` followed by README-only commit `cf60656a11e94a5f553c24c0f4dc1b7c450644f5`; no product code, harness, gate or terminal artifact changed in correction02. Exact pre-edit readback, diff and block hashes are in [correction02 execution log](artifacts/cc-iteration02/execution-log.md). Correction count2/5. All8 statuses remain **open**; this is not CDC acceptance.
+
+### Current row proposals for CDC
+
+| FS | Current proposal and retained source | Status |
+| --- | --- | --- |
+| FS-01 | Viewport eligibility, newest shared axis, bounded key selection and literal crop/edge witnesses at619; see [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-02 | Native extrema/pulse/coverage, real LFO and Raw-note oracle at619; see current [CDC verification](cdc-verification.md) and [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-03 | Shared validated MIDI decode, exact event lines, separate G/S pairing and compressed state markers at619; see [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-04 | Bounded printable frame, omission/uncertainty metadata and writer error at619; see [raw final gates](artifacts/cc-iteration01/final-gates/). | open |
+| FS-05 | Graphical/text command behavior and complete entrypoint/PTy receipts at619; see [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-06 | Graphical read in the existing2000-sample exact continuation/fresh replay test at619; see [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-07 | Default/no-default test populations, docs, lint, strict Clippy/rustdoc, builds and all complete scripts at619; see [raw gates](artifacts/cc-iteration01/final-gates/) and [correction01 record](artifacts/cc-iteration01/execution-log.md). | open |
+| FS-08 | Same-capture hook-free public frame/CSV/MIDI at619 plus truthful README prose at `cf60656`; see [correction02 record](artifacts/cc-iteration02/execution-log.md). | open |
+
+### Required bubble-up questions — pending CDC
+
+1. **Was the assigned frozen Slice08 increment delivered locally and left unmerged?** Yes. Implementation is local on X at619, followed only by the README prose correction at `cf60656`; no merge, push, PR, or release occurred.
+2. **What did the evidence require?** Six finite repairs to existing Slice08 contracts (F01–F06) and this truthful F07 barrier sentence. No new slice, dependency, feature sequence, or runtime/harness change was needed in correction02.
+3. **What must a silent-drop/change diff account for?** All eight FS rows are explicitly listed above and remain open until CDC disposes them; none is silently dropped. Keep the live interactive refresh assigned to existing Slice09; correction02 does not move or broaden that work.
+
+CDC still owns independent final verification, each row's acceptance/rejection, the retrospective, and any authorized versioned parent-plan bubble-up. This report does not close Slice08/Arc07/Project01 or authorize Slice09 execution.
