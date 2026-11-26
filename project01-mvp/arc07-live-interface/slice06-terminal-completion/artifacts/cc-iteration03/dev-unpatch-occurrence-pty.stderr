@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<stdin>", line 17, in <module>
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: accepted occurrence missing from full command: b'\r\n| unpatch clock_main pulse t>TM_MAIN            [ready]> unpatch clock_main pulse tm_main | unpatch clock_main pulse tm_main cl>CLOCK              [ready]> unpatch clock_main pulse tm_main clock | unpatch clock_main pulse tm_main clock >0                  '

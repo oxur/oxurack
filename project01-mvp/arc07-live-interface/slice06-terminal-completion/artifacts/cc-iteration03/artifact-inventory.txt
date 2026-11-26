@@ -1,0 +1,14 @@
+Correction03 CC-authored artifacts (raw attempt output preserved):
+- execution-log.md — pre-edit intake, scope, attempt chronology, gates and source commit
+- source-freeze-01.sha256 — source base, frozen script hash and pre-final-build binary hash
+- dev-numeric-controls.stdout/.stderr — initial deterministic control result
+- dev-unpatch-occurrence-pty.stdout/.stderr — first bounded PTY probe failure before pumping acceptance redraw
+- dev-unpatch-occurrence-pty-02.stdout/.stderr — successful bounded occurrence select/accept/submit case
+- final-dev-controls.stdout/.stderr — deterministic controls after last source edit
+- final-build.stdout/.stderr — default rack-live build immediately before complete final script
+- final-binary.sha256 — current binary hash
+- final-completion-pty.stdout/.stderr — complete final script output
+- final-command-status.txt — exact build and script exits
+- retained-input-walk.txt — one-file delta and unchanged runtime inputs
+- artifact-inventory.txt — this inventory
+Prospective readback is in slice-plan.md before the harness edit. CDC F06, prior correction artifacts and raw source/date records are unchanged.

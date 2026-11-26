@@ -1,0 +1,7 @@
+source_ref d2a05d8aeaa859f0cf9c5173c198acd7474f4f3f
+changed_paths
+crates/oxurack/examples/rack_live/completion_regression.py
+frozen_script_sha256
+ba4340065b98f5fea003797e0ea440e406975e5d8300f1525d50df050b676c95  crates/oxurack/examples/rack_live/completion_regression.py
+retained_default_binary_sha256
+84fdfafac1d8fd089157a06b70e5ff3f667b85e3d213b1e791283161297b2fe9  target/debug/examples/rack-live

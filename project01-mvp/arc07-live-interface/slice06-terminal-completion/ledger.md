@@ -58,3 +58,20 @@ Correction02 did not change any row acceptance threshold. TC01–TC06 functional
 ## Correction02 review / correction03 —2026-11-25
 
 All8rows remain open. Independent d2 parallel313/311/22populations, docs/lint/strict/builds passed; actual wholecompletionPTY failed raw numeric0 readiness before occurrence paint. Exact current failure and existing generic numeric waits require finite harness-only iteration03; previous positives/gates remain source-qualified. No criterion dropped/relaxed;2/5executed→3/5onexecution. See signed CDC F06 and preserved packet.
+
+## Correction03 CC proposal — 2026-11-25
+
+All8 rows remain open pending CDC independent review. Current source candidate is124c3d8, one completion PTY script only. Evidence is proposed CC evidence.
+
+| ID | Correction03 CC proposed disposition | Evidence pointer | CDC disposition |
+| --- | --- | --- | --- |
+| TC-01 | Proposed-done: current real completion PTY now waits for and visibly selects the numeric unpatch occurrence after its own Tab boundary, then verifies selection and separate submission; previous grammar proof retained. | artifacts/cc-iteration03/final-completion-pty.stdout, final-command-status.txt; correction01 F01 evidence remains at321/date. | Pending |
+| TC-02 | Proposed-done: current unpatch occurrence0 result and existing label occurrence/field plus note history/edit/delete ID paths pass under numeric visible-option readiness. | final-completion-pty.stdout; dev-unpatch-occurrence-pty-02.stdout; prior label/note proofs retained at321/date. | Pending |
+| TC-03 | Proposed-done: current full script retains remove/unload/load/restart stale-menu refresh proof; prior finite snapshot gates remain at d2/date. | final-completion-pty.stdout; retained-input-walk.txt; artifacts/cdc-review/final/commands.jsonl. | Pending |
+| TC-04 | Proposed-done: numeric oracle repair leaves prior Unicode and full-token suffix behavior unchanged; current full completion script exercises those same cases. | final-completion-pty.stdout; correction01 proof at321/date; retained-input-walk.txt. | Pending |
+| TC-05 | Proposed-done: current full script still passes recalled edit/submit/Down draft path; prior configured capacity evidence remains at321/date. | final-completion-pty.stdout; correction01 history receipt at321/date. | Pending |
+| TC-06 | Proposed-done: current complete script retains watch with partial/open menu, no execution from Tab alone, and strict four-row MIDI stdout. | final-completion-pty.stdout/stderr; final-command-status.txt. | Pending |
+| TC-07 | Proposed-done: d2 default313/no-default311 across22 populations, docs4+4, lint, strict Clippy/rustdoc and four builds are retained from current CDC receipts because only the PTY Python script changed; the complete affected script and preceding fresh default build pass at current harness source. | retained-input-walk.txt; artifacts/cdc-review/final/commands.jsonl; artifacts/cc-iteration03/final-build.stderr, final-binary.sha256, final-completion-pty.stdout and status. | Pending |
+| TC-08 | Proposed-done: correction03 intake, failures, source-date scope, artifacts, all-row proposals and clean handback are recorded; README remains unchanged and its previous literal recipe proof retains exact321/date. | slice-plan.md correction03 sections; closing-report.md correction03 section; artifacts/cc-iteration03/artifact-inventory.txt. | Pending |
+
+No threshold is changed. Current script success is CC evidence only; prior d2/321 results remain at their original source/date. Canonical cdc-verification.md is pending CDC independent review and cdc-retrospective.md pending CDC closing analysis.

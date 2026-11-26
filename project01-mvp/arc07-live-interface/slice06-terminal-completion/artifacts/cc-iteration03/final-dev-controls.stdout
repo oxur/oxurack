@@ -1,0 +1,2 @@
+numeric readiness controls: ANSI=reject; typed digits=reject; >10!=0/1; pre-boundary >2=reject; padded >0/>2=accept
+exit=0

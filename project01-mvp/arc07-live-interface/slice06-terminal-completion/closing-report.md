@@ -148,3 +148,40 @@ The row-level proposals, pointers and pending CDC dispositions are appended to l
 The prospective correction02 readback is in slice-plan.md and was recorded before the source edit. New files are enumerated in artifacts/cc-iteration02/artifact-inventory.txt; exact commands, ordered populations, outputs, warnings and hashes are in that directory. Initial and correction01 prompts/returns, signed CDC review, old failed run, and earlier artifacts were left unchanged. The protected original audit path in W was never inspected or touched. No endpoint was opened.
 
 CC commits are source d2a05d8aeaa859f0cf9c5173c198acd7474f4f3f and the following planning evidence commit, each scoped to named exact paths. X is clean at source handback. W is clean tracked/index after its evidence commit except the sole pre-existing protected untracked audit directory. CC now explicitly releases X/W/index ownership to CDC for independent source/test reproduction and review. Canonical cdc-verification.md remains pending CDC independent review; cdc-retrospective.md remains pending CDC closing analysis. Stop here; no new slice, main integration or acceptance claim.
+
+## Correction03 CC return — 2026-11-25 — proposed only
+
+Current immutable assignment: cc-prompt-iteration03.md, SHA256 70138c10e6ee1ea4c80824578028155747b0f4d111ec51eb8389969f6ee92458, issued at planning dc835b99f8d1691658c2537e0f46a852b0963027. This correction answers only the current numeric-menu visible-readiness failure. All8 TC rows remain open for independent CDC disposition; no acceptance is asserted.
+
+### One-file harness repair
+
+X is /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations on codex/arc07-terminal-completion. Source commit is 124c3d8b062e0100310bb15b6aea1afc13911c87 and changes only crates/oxurack/examples/rack_live/completion_regression.py. The local predicate strips ANSI and recognizes a highlighted exact numeric option, with an integer boundary and visible padding/line boundary. A local waiter uses the existing PtyRun pump and WATCHDOG. Numeric shared chooser paths and the direct unpatch occurrence path search only after the relevant Tab action boundary; nonnumeric choices retain their prior behavior. Unpatch module/port menu acceptance, occurrence0 acceptance, and final command submission are separate actions. The script awaits and asserts the complete accepted line unpatch clock_main pulse tm_main clock 0 before its separate final Enter.
+
+Four deterministic negative controls reject ANSI digits, typed command/prompt digits, >10 when expecting0/1, and a stale >2 preceding the action boundary. Two padded positive controls accept >0 and >2. The bounded real PTY selected visible >0, asserted the full accepted command, separately submitted it, and received disconnected occurrence0.
+
+The first bounded probe failed because the temporary probe inspected terminal bytes immediately after selection Enter without pumping the acceptance redraw. It already observed exact >0. That failure is preserved; the existing script oracle was tightened to wait for the complete accepted line, and the changed bounded probe then passed. An initial patch attempt also failed a context match without modifying source. An exact source git commit --only attempt was denied by sandbox X index-lock permissions; no index state changed. The authorized retry committed only the one allowlisted script. All attempts are chronicled in artifacts/cc-iteration03/execution-log.md.
+
+### Frozen proof and retained gates
+
+Freeze01 after the last source edit records script SHA256 ba4340065b98f5fea003797e0ea440e406975e5d8300f1525d50df050b676c95. The required fresh command cargo build --locked -p oxurack --example rack-live exited0 immediately before the full completion_regression.py script. Current default binary SHA256 is 84fdfafac1d8fd089157a06b70e5ff3f667b85e3d213b1e791283161297b2fe9. The complete script exited0, stderr empty; its stdout records all original completion grammar/editor/history/refresh/watch cases, four negative/two positive controls and strict MIDI stdout4 rows. Build and script raw stdout/stderr, binary hash, and status are in the artifact inventory.
+
+The exact d2 source/current CDC receipts independently passed default313/0/0 and no-default311/0/0 across22 populations each, doc4+4, make lint, strict Clippy, strict rustdoc and all four builds. They are retained at their d2 source/date and were not rerun because the only delta is the Python PTY harness. retained-input-walk.txt records that README, Rust/product sources, common PTY/other harnesses, manifests, lock, modules/libraries/tests and patch fixture are unchanged. The correction01 F01–F04/meaningful Right proof remains at321/date. No broad gate/current claim is fabricated.
+
+The original F06 full script failure is retained in artifacts/cdc-review/final/current-completion_regression.stderr/.stdout and commands.jsonl: source d2 default build exit0 then script exit1, stdout empty. Complete stderr is traceback plus repr of the last1200 terminal bytes; it is not a full terminal capture. Its old raw0 readiness preceded painted occurrence0 and led to normal not-enough-arguments. The earlier EOF failure remains280 pass/1 fail/18 reached with4 populations unrun and cause unassigned. Neither failure is rewritten or silently closed. Existing block0.1.6 future-compatibility warning remains. No endpoint was opened.
+
+### Eight-row CC proposal
+
+All dispositions are proposals only; ledger statuses remain open.
+
+| Row | CC proposal | Retained/current evidence |
+| --- | --- | --- |
+| TC-01 | Proposed-done: current exact grammar/target option menu and post-Tab occurrence readiness now select and submit correctly. | Final completion PTY; correction01 grammar/unpatch proof at321/date. |
+| TC-02 | Proposed-done: current occurrence0 unpatch and existing label/note numeric options select through visible bounded readiness. | Bounded and final completion PTY; prior direction/label/ID proofs at321/date. |
+| TC-03 | Proposed-done: lifecycle refresh paths pass in current complete PTY; finite snapshot tests/gates remain at d2/date. | Final completion PTY; retained-input walk and current CDC gate receipts. |
+| TC-04 | Proposed-done: Unicode and wrong-tail/suffix behavior remain unchanged and pass current complete PTY. | Final completion PTY; correction01 focused proof at321/date. |
+| TC-05 | Proposed-done: actual history edit/submit/Down draft and configured history bound remain supported. | Final completion PTY; configured-capacity unit evidence at321/date. |
+| TC-06 | Proposed-done: watch with partial/menu input, no Tab execution and strict MIDI stdout remain green. | Final completion PTY, four MIDI rows. |
+| TC-07 | Proposed-done: retain d2 full parallel/doc/lint/Clippy/rustdoc/build receipts because no Rust/runtime inputs changed; fresh default build and complete affected PTY pass. | CDC final commands.jsonl; retained-input walk; final build/script receipts. |
+| TC-08 | Proposed-done: exact readback, failures, limitations, inventory, row table and clean handback are recorded. | This section, slice-plan, ledger and cc-iteration03 artifacts. |
+
+No threshold is relaxed or row dropped. Canonical cdc-verification.md remains pending CDC independent review; cdc-retrospective.md remains pending CDC closing analysis. The W evidence commit follows the source commit. Upon exact commits and clean status, CC releases X/W/index ownership to CDC for independent reproduction. Stop here; no future slice, main integration or self-acceptance.

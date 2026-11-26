@@ -1,0 +1,26 @@
+source_base=d2a05d8aeaa859f0cf9c5173c198acd7474f4f3f
+changed_paths=crates/oxurack/examples/rack_live/completion_regression.py 
+changed_lines=66	5	crates/oxurack/examples/rack_live/completion_regression.py
+source_diff_check=pass
+unchanged=README.md
+unchanged=Cargo.lock
+unchanged=Cargo.toml
+unchanged=crates/oxurack/Cargo.toml
+unchanged=crates/oxurack/src
+unchanged=crates/oxurack/tests
+unchanged=crates/oxurack/examples/rack-live.rs
+unchanged=crates/oxurack/examples/rack_live/completion.rs
+unchanged=crates/oxurack/examples/rack_live/editor.rs
+unchanged=crates/oxurack/examples/rack_live/protocol.rs
+unchanged=crates/oxurack/examples/rack_live/trace.rs
+unchanged=crates/oxurack/examples/rack_live/pty_regression.py
+unchanged=crates/oxurack/examples/rack_live/trace_regression.py
+unchanged=crates/oxurack/examples/rack_live/shutdown_regression.py
+unchanged=crates/oxurack/examples/patches/turing-machine-lfo.ron
+frozen_inputs_sha256
+ba4340065b98f5fea003797e0ea440e406975e5d8300f1525d50df050b676c95  crates/oxurack/examples/rack_live/completion_regression.py
+a6770bf97bc0b8dc9db25805dbd2c8d4cc21b5daad8bad886c14f8741509654b  crates/oxurack/examples/rack_live/pty_regression.py
+84fdfafac1d8fd089157a06b70e5ff3f667b85e3d213b1e791283161297b2fe9  target/debug/examples/rack-live
+final_command_status
+build_exit=0
+completion_pty_exit=0
