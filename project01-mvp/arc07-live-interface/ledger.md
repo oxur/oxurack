@@ -110,3 +110,7 @@ All3arc rows remain open;08 product619/current meaningful proof supported, but c
 ## Slice08 accepted/closed —2026-11-26UTC
 
 All8FS donecf60656/2of5, signed independent review/retro and arc/project body-version updates complete. Frozen view/text/CSV/native scalar/note/terminal behavior supported locally; existing09refresh/freeze-resume and03/04/full composition remain. All3arc rows stayopen; no child-only arc acceptance.
+
+## Slice09 authority —2026-11-26
+
+All3arc rows remain open; accepted08cf unchanged. Only09 now authorized through independent child close/retro/bubble-up, thenSTOP03/04. CDC authoring; no09acceptance or packet yet.

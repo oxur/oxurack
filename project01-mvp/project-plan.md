@@ -10,7 +10,17 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current endpoint — Slice08 accepted/closed,2026-11-26UTC
+## Current Slice09 authority and authoring —2026-11-26
+
+Project v3.100 / Arc07 v3.25. Duncan explicitly requests: “awesome! Let's move on to Slice09 — live refresh and freeze/resume — in the same Autonomous Mode, with CDC as 6.1 Sol High and CC as 6 Luna High :-D”. This supersedes the prior STOP only for09: design/open-set, implementation, independent review/corrections/acceptance, close/CDC retrospective/versioned bubble-up, then STOP before03/04 or any other scope. CDC /root/cdc_frozen_scope remains configured gpt-6.1-sol/high; ONE fresh gpt-6-luna/high CC fork_none will implement after source-grounded readiness. Root coordinates only. No model/budget questionnaire; unknown backend identity is not invented.
+
+W remains planning, baseline f3dc74f. X reuses /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations from accepted08 cf60656a11e94a5f553c24c0f4dc1b7c450644f5 on NEW dedicated codex/arc07-live-graphical-scope (created from cf; tracked/index clean; accepted08 branch ref preserved). Accepted08/06/Arc15 refs and protected main bcb56c5, S9b593c2, I7f0ab22 stay intact. Sole original untracked project audit is forbidden input/mutation/staging/cleanup. No main mutation/merge/push/PR/endpoint/release/external message/new inquiry/memory edit.
+
+Current phase: CDC authoring; no09 directory/prompt or CC dispatch yet. Resolve actual owned snapshot/editor delivery, cadence/freeze/lifecycle/command semantics and discriminating oracles before opening09. The approved intent is bounded scrolling refresh of the SAME accepted08 view, about10Hz target without physical timing claim; capture/simulation/MIDI stay parent-owned. No full TUI/GUI/audio/external-input/schema/engine/drain/runtime redesign. Current08 native/validity/crop/cap/text/CSV and06 editing/completion/history behavior remain preservation obligations. A material unresolved architecture/scope choice returns to Operator before affected work.
+
+CDC owns W/index and source branch preparation. On one recorded CC dispatch, CC alone owns X/index and explicitly named09 execution records; CDC/root HOLD overlapping W writes and unstable-source inspection until exact committed clean release. CDC then independently verifies/repairs/accepts/closes09 with retrospective and bubble-up. Five corrections for09, no resets. Every source write/Cargo/Git command must verify absolute X cwd/branch; preserve08 path/intake/reporting incidents and all original evidence. Local exact-path commits and affected meaningful validation/necessary exact host retries authorized. All3 Arc07/P01–06 remain open; P07 unchanged. No successor work or higher-scale acceptance.
+
+## Historical endpoint — Slice08 accepted/closed,2026-11-26UTC
 
 Version3.99. Project3.99/Arc07v3.24:08 ACCEPTED/CLOSED cf60656a11e94a5f553c24c0f4dc1b7c450644f5/all8FS/2of5. Implementation619 independently passes324/322tests across22targets,122rack-live/all111prior names, docs/lint/strict/builds and allfivecompleteprocesssuites; cf is prose-only with exact retained applicability. Actual public60line frame/nativeCSV/note proof, signed review, CDC retrospective and versioned bubble-up complete. Dedicated local branch only; X/W/index released after scoped close. STOP before09, no successor directory/packet/implementation or main/merge/push/endpoint/release. All3Arc07/P01–06open/P07unchanged;09→03→04 retained. Both path incidents/intake/reporting qualifications preserved.
 
@@ -1559,3 +1569,7 @@ Slice08 independent619 proof repairs F01–F06 and reconciles all populations; o
 ## Version3.99 — Slice08 close/bubble-up,2026-11-26UTC
 
 Slice08 delivers its frozen graphical capability locally atcf60656/all8FS/2of5 with independent619 native CSV/note/current complete feature/process proof, signed final review/retrospective. Body/roadmap now distinguish accepted08 from outline09; existing sequence/dependencies/03controller/04transport/Arc13/catalog/Arc08quality remain unchanged. No new slice or structural scope amendment surfaced. All3Arc07/P01–06open/P07unchanged; no successor/main/release authority.
+
+## Version3.100 — ONLY Slice09 authority,2026-11-26
+
+Explicit Duncan continuation supersedes08STOP only for09 through complete independent close/retro/bubble-up, thenSTOP03/04. Retain accepted08/06/Arc15 and all current delivery/quality/ownership scope. CDC source-grounded authoring before fresh selected CC; no new inquiry or blanket execution.
