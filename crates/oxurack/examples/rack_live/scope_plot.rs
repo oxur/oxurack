@@ -1,6 +1,5 @@
 //! Frozen, bounded ASCII rendering for the private rack-live Scope command.
 
-use std::collections::BTreeSet;
 use std::io::{self, Write};
 use std::path::Path;
 
@@ -227,9 +226,14 @@ fn lane(
         "none".into()
     };
     writeln!(out, "{label}")?;
+    let scale = if type_name == "gate" {
+        "fixed0..1"
+    } else {
+        "auto"
+    };
     writeln!(
         out,
-        "type={type_name} min={min_text} max={max_text} invalid={invalid_count}"
+        "type={type_name} scale={scale} min={min_text} max={max_text} invalid={invalid_count}"
     )?;
     let rows = paint(&cells, scale_min, scale_max);
     for line in rows {
@@ -243,107 +247,257 @@ fn lane(
     writeln!(out, "{}", coverage.iter().collect::<String>())
 }
 
-fn midi_key(delivery: MidiDelivery, status: u8, pitch: u8) -> Option<Key> {
+#[derive(Clone, Copy, Debug)]
+enum MidiKind {
+    NoteOn {
+        key: Key,
+        velocity: u8,
+    },
+    NoteOff {
+        key: Key,
+        velocity: u8,
+    },
+    Cleanup {
+        delivery: u8,
+        channel: u8,
+        controller: u8,
+        value: u8,
+    },
+    Other {
+        delivery: u8,
+        channel: u8,
+        status: u8,
+        data1: u8,
+        data2: u8,
+    },
+    Invalid {
+        delivery: u8,
+        reason: &'static str,
+    },
+    UnsupportedDelivery,
+}
+
+fn classify_midi(delivery: MidiDelivery, status: u8, data1: u8, data2: u8) -> MidiKind {
     let delivery = match delivery {
         MidiDelivery::Generated => 0,
         MidiDelivery::Sent => 1,
-        _ => return None,
+        _ => return MidiKind::UnsupportedDelivery,
     };
-    Some(Key {
+    if !(0x80..0xf0).contains(&status) {
+        return MidiKind::Invalid {
+            delivery,
+            reason: "status",
+        };
+    }
+    if data1 > 0x7f {
+        return MidiKind::Invalid {
+            delivery,
+            reason: "data1",
+        };
+    }
+    if data2 > 0x7f {
+        return MidiKind::Invalid {
+            delivery,
+            reason: "data2",
+        };
+    }
+    let channel = status & 0x0f;
+    let key = Key {
         delivery,
-        channel: status & 0x0f,
-        pitch,
-    })
+        channel,
+        pitch: data1,
+    };
+    match status & 0xf0 {
+        0x90 if data2 > 0 => MidiKind::NoteOn {
+            key,
+            velocity: data2,
+        },
+        0x80 | 0x90 => MidiKind::NoteOff {
+            key,
+            velocity: data2,
+        },
+        0xb0 if matches!(data1, 120 | 123) => MidiKind::Cleanup {
+            delivery,
+            channel,
+            controller: data1,
+            value: data2,
+        },
+        _ => MidiKind::Other {
+            delivery,
+            channel,
+            status,
+            data1,
+            data2,
+        },
+    }
+}
+
+const KEY_COUNT: usize = 2 * 16 * 128;
+
+#[derive(Clone, Copy, Debug, Default)]
+struct KeyState {
+    onset: Option<u64>,
+    visible: bool,
+}
+
+fn key_index(key: Key) -> usize {
+    usize::from(key.delivery) * 16 * 128 + usize::from(key.channel) * 128 + usize::from(key.pitch)
+}
+
+fn key_at(index: usize) -> Key {
+    Key {
+        delivery: (index / (16 * 128)) as u8,
+        channel: ((index / 128) % 16) as u8,
+        pitch: (index % 128) as u8,
+    }
+}
+
+fn delivery_name(delivery: u8) -> &'static str {
+    if delivery == 0 { "G" } else { "S" }
+}
+
+fn event_label(sample: u64, kind: MidiKind) -> String {
+    match kind {
+        MidiKind::NoteOn { key, velocity } => format!(
+            "event {} sample={sample} ch{} NoteOn pitch={}({}) velocity={velocity}",
+            delivery_name(key.delivery),
+            key.channel + 1,
+            key.pitch,
+            note_name(key.pitch)
+        ),
+        MidiKind::NoteOff { key, velocity } => format!(
+            "event {} sample={sample} ch{} NoteOff pitch={}({}) velocity={velocity}",
+            delivery_name(key.delivery),
+            key.channel + 1,
+            key.pitch,
+            note_name(key.pitch)
+        ),
+        MidiKind::Cleanup {
+            delivery,
+            channel,
+            controller,
+            value,
+        } => {
+            let name = if controller == 120 {
+                "AllSoundOff"
+            } else {
+                "AllNotesOff"
+            };
+            format!(
+                "event {} sample={sample} ch{} CC{controller} {name} value={value}",
+                delivery_name(delivery),
+                channel + 1
+            )
+        }
+        MidiKind::Other {
+            delivery,
+            channel,
+            status,
+            data1,
+            data2,
+        } => format!(
+            "event {} sample={sample} ch{} other status={status:02X} data1={data1} data2={data2}",
+            delivery_name(delivery),
+            channel + 1
+        ),
+        MidiKind::Invalid { delivery, reason } => format!(
+            "event {} sample={sample} invalid {reason}",
+            delivery_name(delivery)
+        ),
+        MidiKind::UnsupportedDelivery => {
+            format!("event ? sample={sample} unsupported delivery")
+        }
+    }
+}
+
+fn draw_interval(marks: &mut [char; WIDTH], start: u64, end: u64, axis: Axis, marker: char) {
+    let first = x(start, axis);
+    let last = x(end, axis);
+    for cell in marks.iter_mut().take(last).skip(first) {
+        if *cell == ' ' {
+            *cell = '-';
+        }
+    }
+    marks[last] = marker;
 }
 
 fn note_lane(capture: &ScopeCapture, axis: Axis, key: Key, out: &mut impl Write) -> io::Result<()> {
     let mut marks = [' '; WIDTH];
-    let mut active: Option<(u64, bool)> = None;
+    let mut active: Option<u64> = None;
     let mut retriggers = 0usize;
+    let mut cropped = false;
+    let mut open = false;
     for record in capture.records().skip(axis.first) {
         let ScopeRecord::Midi { event, delivery } = *record else {
             continue;
         };
         let [status, data1, data2] = event.message.to_bytes();
-        let family = status & 0xf0;
-        if family == 0xb0
-            && matches!(data1, 120 | 123)
-            && (status & 0x0f) == key.channel
-            && midi_key(delivery, 0x90 | key.channel, key.pitch) == Some(key)
-        {
-            match active.take() {
-                Some((on, left_cropped)) if event.sample >= axis.start => {
-                    let start = x(on, axis);
-                    let end = x(event.sample, axis);
-                    if left_cropped {
-                        marks[start] = '<';
+        match classify_midi(delivery, status, data1, data2) {
+            MidiKind::NoteOn { key: found, .. } if found == key => {
+                if let Some(on) = active.take()
+                    && event.sample >= axis.start
+                {
+                    if on < axis.start {
+                        cropped = true;
+                        marks[x(on, axis)] = '<';
                     }
-                    for mark in marks.iter_mut().take(end).skip(start) {
-                        if *mark == ' ' {
-                            *mark = '-';
-                        }
-                    }
-                    marks[end] = 'c';
-                }
-                _ => {}
-            }
-            continue;
-        }
-        if !matches!(family, 0x80 | 0x90)
-            || data1 != key.pitch
-            || (status & 0x0f) != key.channel
-            || midi_key(delivery, status, data1) != Some(key)
-        {
-            continue;
-        }
-        let is_on = family == 0x90 && data2 > 0;
-        let col = x(event.sample, axis);
-        if is_on {
-            let mut retriggered = false;
-            match active.take() {
-                Some((on, left_cropped)) if event.sample >= axis.start => {
-                    let start = x(on, axis);
-                    if left_cropped {
-                        marks[start] = '<';
-                    }
-                    for mark in marks.iter_mut().take(col).skip(start) {
-                        if *mark == ' ' {
-                            *mark = '-';
-                        }
-                    }
-                    marks[col] = '!';
+                    draw_interval(&mut marks, on, event.sample, axis, '!');
                     retriggers += 1;
-                    retriggered = true;
                 }
-                _ => {}
-            }
-            active = Some((event.sample, event.sample < axis.start));
-            if event.sample >= axis.start && !retriggered {
-                marks[col] = '[';
-            }
-        } else if let Some((on, left_cropped)) = active.take() {
-            if event.sample >= axis.start {
-                let start = x(on, axis);
-                if left_cropped {
-                    marks[start] = '<';
+                active = Some(event.sample);
+                if event.sample >= axis.start && marks[x(event.sample, axis)] != '!' {
+                    marks[x(event.sample, axis)] = '[';
                 }
-                for mark in marks.iter_mut().take(col).skip(start) {
-                    if *mark == ' ' {
-                        *mark = '-';
+            }
+            MidiKind::NoteOff { key: found, .. } if found == key => {
+                if let Some(on) = active.take() {
+                    if event.sample >= axis.start {
+                        if on < axis.start {
+                            cropped = true;
+                            marks[x(on, axis)] = '<';
+                        }
+                        draw_interval(
+                            &mut marks,
+                            on,
+                            event.sample,
+                            axis,
+                            if x(on, axis) == x(event.sample, axis) {
+                                '|'
+                            } else {
+                                ']'
+                            },
+                        );
                     }
+                } else if event.sample >= axis.start {
+                    marks[x(event.sample, axis)] = '?';
                 }
-                marks[col] = if start == col { '|' } else { ']' };
             }
-        } else if event.sample >= axis.start {
-            marks[col] = '?';
+            MidiKind::Cleanup {
+                delivery: found_delivery,
+                channel,
+                ..
+            } if found_delivery == key.delivery && channel == key.channel => {
+                if let Some(on) = active.take()
+                    && event.sample >= axis.start
+                {
+                    if on < axis.start {
+                        cropped = true;
+                        marks[x(on, axis)] = '<';
+                    }
+                    draw_interval(&mut marks, on, event.sample, axis, 'c');
+                }
+            }
+            _ => {}
         }
     }
-    if let Some((on, left_cropped)) = active {
-        let end = x(axis.end, axis);
-        let start = x(on, axis);
-        if left_cropped {
-            marks[start] = '<';
+    if let Some(on) = active {
+        open = true;
+        if on < axis.start {
+            cropped = true;
+            marks[x(on, axis)] = '<';
         }
+        let start = x(on, axis);
+        let end = x(axis.end, axis);
         for mark in marks.iter_mut().take(end + 1).skip(start) {
             if *mark == ' ' {
                 *mark = '-';
@@ -358,7 +512,12 @@ fn note_lane(capture: &ScopeCapture, axis: Axis, key: Key, out: &mut impl Write)
         key.channel + 1,
         note_name(key.pitch)
     )?;
-    writeln!(out, "r={retriggers}")?;
+    writeln!(
+        out,
+        "r={retriggers} crop={} open={}",
+        u8::from(cropped),
+        u8::from(open)
+    )?;
     writeln!(out, "{}", marks.iter().collect::<String>())
 }
 
@@ -419,45 +578,63 @@ pub(super) fn write_view(
             selectors.len() - MAX_SCALARS
         )?;
     }
-    let mut keys = BTreeSet::new();
+    let mut key_states = vec![KeyState::default(); KEY_COUNT];
     let mut recent = Vec::new();
     let mut midi_count = 0usize;
     let mut non_note = 0usize;
     let mut invalid_wire = 0usize;
+    let mut unsupported_delivery = 0usize;
     let mut unsupported = 0usize;
     for record in capture.records().skip(axis.first) {
         if let ScopeRecord::Midi { event, delivery } = *record {
             midi_count += 1;
             let [status, data1, data2] = event.message.to_bytes();
-            let family = status & 0xf0;
-            if !(0x80..0xf0).contains(&status) || data1 > 0x7f || data2 > 0x7f {
-                invalid_wire += 1;
-            } else if family != 0x80 && family != 0x90 {
-                non_note += 1;
-            }
-            if let (true, Some(key)) = (
-                matches!(family, 0x80 | 0x90),
-                midi_key(delivery, status, data1),
-            ) {
-                keys.insert(key);
+            let kind = classify_midi(delivery, status, data1, data2);
+            match kind {
+                MidiKind::NoteOn { key, .. } => {
+                    let state = &mut key_states[key_index(key)];
+                    if event.sample >= axis.start {
+                        state.visible = true;
+                    }
+                    state.onset = Some(event.sample);
+                }
+                MidiKind::NoteOff { key, .. } => {
+                    let state = &mut key_states[key_index(key)];
+                    if event.sample >= axis.start {
+                        state.visible = true;
+                    }
+                    state.onset = None;
+                }
+                MidiKind::Cleanup {
+                    delivery, channel, ..
+                } => {
+                    let base = usize::from(delivery) * 16 * 128 + usize::from(channel) * 128;
+                    for state in &mut key_states[base..base + 128] {
+                        if state.onset.take().is_some() && event.sample >= axis.start {
+                            state.visible = true;
+                        }
+                    }
+                    non_note += 1;
+                }
+                MidiKind::Other { .. } => non_note += 1,
+                MidiKind::Invalid { .. } => invalid_wire += 1,
+                MidiKind::UnsupportedDelivery => unsupported_delivery += 1,
             }
             if recent.len() == 6 {
                 recent.remove(0);
             }
-            recent.push(format!(
-                "{}@{} {:02X} {:02X} {:02X}",
-                if matches!(delivery, MidiDelivery::Generated) {
-                    "G"
-                } else {
-                    "S"
-                },
-                event.sample,
-                status,
-                data1,
-                data2
-            ));
+            recent.push(event_label(event.sample, kind));
         } else if !matches!(record, ScopeRecord::Signal { .. }) {
             unsupported += 1;
+        }
+    }
+    let mut keys = Vec::new();
+    for (index, state) in key_states.iter_mut().enumerate() {
+        if state.onset.is_some() {
+            state.visible = true;
+        }
+        if state.visible {
+            keys.push(key_at(index));
         }
     }
     for key in keys.iter().take(MAX_NOTE_LANES) {
@@ -467,16 +644,19 @@ pub(super) fn write_view(
         writeln!(frame, "omitted note lanes={}", keys.len() - MAX_NOTE_LANES)?;
     }
     for event in &recent {
-        writeln!(frame, "event {}", event)?;
+        writeln!(frame, "{event}")?;
     }
     if midi_count > recent.len() {
         writeln!(frame, "omitted recent events={}", midi_count - recent.len())?;
     }
-    writeln!(frame, "MIDI non-note={non_note} invalid={invalid_wire}")?;
+    writeln!(
+        frame,
+        "MIDI non-note={non_note} invalid={invalid_wire} unsupported_delivery={unsupported_delivery}"
+    )?;
     writeln!(frame, "unsupported records={unsupported}")?;
     writeln!(
         frame,
-        "Gate 0..1; others native; * extrema; G=Generated S=Sent"
+        "Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound"
     )?;
     writeln!(
         frame,
@@ -484,7 +664,7 @@ pub(super) fn write_view(
     )?;
     writeln!(
         frame,
-        "G=Generated S=Sent; software accepted, not hardware/sound; < crop keeps onset"
+        "crop=1 retained onset pre-view; open=1 no retained release; not audio"
     )?;
     writeln!(
         frame,
@@ -542,6 +722,30 @@ mod tests {
                 message: message.to_wire().unwrap(),
             },
             delivery,
+        );
+    }
+
+    fn raw_midi(rack: &mut Oxurack, sample: u64, bytes: [u8; 3]) {
+        let mut message = MidiMessage::NoteOn {
+            channel: 0,
+            note: 60,
+            velocity: 90,
+        }
+        .to_wire()
+        .unwrap();
+        message.status = bytes[0];
+        message.data1 = bytes[1];
+        message.data2 = bytes[2];
+        rack.record_scope_midi(
+            oxurack::MidiOutputEvent { sample, message },
+            MidiDelivery::Generated,
+        );
+    }
+
+    fn assert_event_line(frame: &str, expected: &str) {
+        assert!(
+            frame.lines().any(|line| line == expected),
+            "missing exact event line {expected:?} in:\n{frame}"
         );
     }
 
@@ -694,6 +898,7 @@ mod tests {
         let text = String::from_utf8(out).unwrap();
         assert!(text.is_ascii());
         assert!(text.lines().all(|line| line.len() <= 80));
+        assert!(text.contains("type=bipolar scale=auto"));
         assert!(text.contains("limits: mixed FIFO"));
     }
 
@@ -755,6 +960,7 @@ mod tests {
             .unwrap();
         assert_eq!(lines[lfo + 9].as_bytes()[0], b'?');
         assert_eq!(lines[clock + 9].as_bytes()[0], b' ');
+        assert!(lines[clock + 1].contains("scale=fixed0..1"));
     }
 
     #[test]
@@ -902,6 +1108,7 @@ mod tests {
         let text = String::from_utf8(out).unwrap();
         assert!(text.contains("note G ch1 C4"));
         assert!(text.contains("note S ch1 C4"));
+        assert_event_line(&text, "event G sample=90 ch1 CC123 AllNotesOff value=0");
         assert!(text.contains("r=1"));
         assert!(text.contains("note G ch2 C4"));
         assert!(text.contains("!"));
@@ -985,6 +1192,360 @@ mod tests {
                 .nth(2)
                 .unwrap()
                 .contains('c')
+        );
+
+        let mut labels = empty_capture();
+        midi(
+            &mut labels,
+            10,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        midi(
+            &mut labels,
+            30,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut labels,
+            40,
+            G,
+            MidiMessage::ControlChange {
+                channel: 0,
+                controller: 120,
+                value: 0,
+            },
+        );
+        midi(
+            &mut labels,
+            50,
+            G,
+            MidiMessage::ControlChange {
+                channel: 0,
+                controller: 123,
+                value: 0,
+            },
+        );
+        let mut out = Vec::new();
+        write_view(
+            &mut out,
+            Path::new("decoded-events"),
+            labels.sample_time(),
+            labels.scope().unwrap(),
+        )
+        .unwrap();
+        let labels = String::from_utf8(out).unwrap();
+        assert_event_line(
+            &labels,
+            "event G sample=10 ch1 NoteOn pitch=60(C4) velocity=90",
+        );
+        assert_event_line(
+            &labels,
+            "event G sample=30 ch1 NoteOff pitch=60(C4) velocity=0",
+        );
+        assert_event_line(&labels, "event G sample=40 ch1 CC120 AllSoundOff value=0");
+        assert_event_line(&labels, "event G sample=50 ch1 CC123 AllNotesOff value=0");
+    }
+
+    #[test]
+    fn visible_note_keys_are_selected_after_window_intersection() {
+        use MidiDelivery::Generated as G;
+
+        let mut old = empty_capture();
+        for pitch in 0..6 {
+            midi(
+                &mut old,
+                u64::from(pitch) * 2,
+                G,
+                MidiMessage::NoteOn {
+                    channel: 0,
+                    note: pitch,
+                    velocity: 80,
+                },
+            );
+            midi(
+                &mut old,
+                u64::from(pitch) * 2 + 1,
+                G,
+                MidiMessage::NoteOff {
+                    channel: 0,
+                    note: pitch,
+                    velocity: 0,
+                },
+            );
+        }
+        midi(
+            &mut old,
+            1800,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        midi(
+            &mut old,
+            1900,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut old,
+            2000,
+            G,
+            MidiMessage::ControlChange {
+                channel: 0,
+                controller: 1,
+                value: 0,
+            },
+        );
+        let mut frame = Vec::new();
+        write_view(
+            &mut frame,
+            Path::new("old-keys"),
+            old.sample_time(),
+            old.scope().unwrap(),
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("axis=977..2000"));
+        assert!(frame.contains("note G ch1 C4"));
+        assert!(!frame.contains("note G ch1 C-1"));
+        assert!(!frame.contains("omitted note lanes="));
+
+        let mut context = empty_capture();
+        midi(
+            &mut context,
+            900,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        midi(
+            &mut context,
+            980,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 61,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut context,
+            2000,
+            G,
+            MidiMessage::ControlChange {
+                channel: 0,
+                controller: 1,
+                value: 0,
+            },
+        );
+        let mut frame = Vec::new();
+        write_view(
+            &mut frame,
+            Path::new("retained-context"),
+            context.sample_time(),
+            context.scope().unwrap(),
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(
+            frame.contains("note G ch1 C4"),
+            "retained open onset vanished: {frame}"
+        );
+        assert!(
+            frame.contains("note G ch1 C#4"),
+            "visible unmatched release vanished: {frame}"
+        );
+        assert!(frame.contains("r=0 crop=1 open=1"));
+        assert!(frame.contains("r=0 crop=0 open=0"));
+    }
+
+    #[test]
+    fn crop_open_and_unmatched_states_survive_compressed_marker_collisions() {
+        use MidiDelivery::Generated as G;
+
+        let mut rack = empty_capture();
+        midi(
+            &mut rack,
+            900,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 80,
+            },
+        );
+        midi(
+            &mut rack,
+            900,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 63,
+                velocity: 80,
+            },
+        );
+        midi(
+            &mut rack,
+            977,
+            G,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 61,
+                velocity: 80,
+            },
+        );
+        midi(
+            &mut rack,
+            980,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut rack,
+            980,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 61,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut rack,
+            980,
+            G,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 62,
+                velocity: 0,
+            },
+        );
+        midi(
+            &mut rack,
+            2000,
+            G,
+            MidiMessage::ControlChange {
+                channel: 0,
+                controller: 1,
+                value: 0,
+            },
+        );
+        let capture = rack.scope().unwrap();
+        let current_axis = axis(capture).unwrap();
+        assert_eq!(current_axis.start, 977);
+        let draw = |pitch| {
+            let mut out = Vec::new();
+            note_lane(
+                capture,
+                current_axis,
+                Key {
+                    delivery: 0,
+                    channel: 0,
+                    pitch,
+                },
+                &mut out,
+            )
+            .unwrap();
+            String::from_utf8(out).unwrap()
+        };
+        let cropped_pair = draw(60);
+        assert!(cropped_pair.contains("r=0 crop=1 open=0"));
+        assert_eq!(cropped_pair.lines().nth(2).unwrap().as_bytes()[0], b'|');
+        let short_pair = draw(61);
+        assert!(short_pair.contains("r=0 crop=0 open=0"));
+        assert_eq!(short_pair.lines().nth(2).unwrap().as_bytes()[0], b'|');
+        let orphan = draw(62);
+        assert!(orphan.contains("r=0 crop=0 open=0"));
+        assert_eq!(orphan.lines().nth(2).unwrap().as_bytes()[0], b'?');
+        let cropped_open = draw(63);
+        assert!(cropped_open.contains("r=0 crop=1 open=1"));
+        assert_eq!(cropped_open.lines().nth(2).unwrap().as_bytes()[0], b'<');
+        assert_eq!(cropped_open.lines().nth(2).unwrap().as_bytes()[63], b'>');
+    }
+
+    #[test]
+    fn invalid_wire_bytes_are_diagnostic_and_never_change_valid_note_state() {
+        let mut rack = empty_capture();
+        midi(
+            &mut rack,
+            10,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOn {
+                channel: 0,
+                note: 60,
+                velocity: 90,
+            },
+        );
+        raw_midi(&mut rack, 20, [0x90, 60, 200]);
+        raw_midi(&mut rack, 21, [0x90, 200, 90]);
+        raw_midi(&mut rack, 22, [0xf8, 60, 90]);
+        midi(
+            &mut rack,
+            30,
+            MidiDelivery::Generated,
+            MidiMessage::NoteOff {
+                channel: 0,
+                note: 60,
+                velocity: 0,
+            },
+        );
+        raw_midi(&mut rack, 1023, [0xb0, 1, 0]);
+        let mut frame = Vec::new();
+        write_view(
+            &mut frame,
+            Path::new("invalid-wire"),
+            rack.sample_time(),
+            rack.scope().unwrap(),
+        )
+        .unwrap();
+        let frame = String::from_utf8(frame).unwrap();
+        assert!(frame.contains("MIDI non-note=1 invalid=3"));
+        assert_event_line(&frame, "event G sample=20 invalid data2");
+        assert_event_line(&frame, "event G sample=21 invalid data1");
+        assert_event_line(&frame, "event G sample=22 invalid status");
+        assert_event_line(
+            &frame,
+            "event G sample=30 ch1 NoteOff pitch=60(C4) velocity=0",
+        );
+        assert!(frame.contains("note G ch1 C4"));
+        assert!(!frame.contains("note G ch1 G#15"));
+        assert!(frame.contains("r=0 crop=0 open=0"));
+        let lane = frame.lines().collect::<Vec<_>>();
+        let at = lane
+            .iter()
+            .position(|line| *line == "note G ch1 C4")
+            .unwrap();
+        assert_eq!(
+            lane[at + 2].as_bytes()[x(10, axis(rack.scope().unwrap()).unwrap())],
+            b'['
+        );
+        assert_eq!(
+            lane[at + 2].as_bytes()[x(30, axis(rack.scope().unwrap()).unwrap())],
+            b']'
         );
     }
 

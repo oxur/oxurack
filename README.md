@@ -556,27 +556,24 @@ cargo run -p oxurack --example turing-machine-midi -- \
 #### Frozen graphical Scope
 
 `scope` renders one frozen read of the current capture while the rack keeps its
-normal sample loop. This offline example selects the LFO, 1 ms clock pulse,
+normal sample loop. This offline example uses the LFO, 1 ms clock pulse,
 native Turing Machine note, and its separate validity gate:
 
 ```bash
 cargo run --locked -p oxurack --example rack-live -- \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
-  --scope-port lfo_main.bipolar_out \
-  --scope-port clock_main.pulse \
-  --scope-port tm_main.note \
-  --scope-port tm_main.note_valid
+  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron
 ```
 
-At the prompt, set the LFO to 1 Hz, enable the observation watch, and start
-playback. Repeat `status` until its reported sample is at least 420, then
-request the playing frame. This sample barrier crosses the fixture's observed
-note and cleanup events; it is not a wall-time guarantee. Pause and compare the
-unchanged text workbench or save the same retained capture as CSV. Reset and
-reselecting the same ports then demonstrates that reconfiguration drops the
-old records while preserving the sample cursor:
+At the prompt, select the four ports, set the LFO to 1 Hz, enable the observation
+watch, and start playback. Repeat `status` until its reported sample is at least
+420, then request the playing frame. This sample barrier crosses the fixture's
+observed note and cleanup events; it is not a wall-time guarantee. Pause, request
+the frozen frame, and save that same retained capture as CSV. Reset and
+reselecting the same ports then demonstrates that reconfiguration drops the old
+records while preserving the sample cursor:
 
 ```text
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
 set lfo_main frequency_hz 1
 watch on
 play
@@ -584,6 +581,7 @@ status
 # Repeat status until sample >= 420
 scope
 pause
+scope
 scope-save /tmp/lfo-scope.csv
 scope text
 reset
@@ -592,10 +590,13 @@ scope
 quit
 ```
 
-The PTY regression also holds the partial input `sta` across a watched
+The Scope PTY regression executes this public command sequence with the sample
+hook removed and keeps its populated paused frame and same-capture CSV together.
+Its separate hooked watch case holds the partial input `sta` across a watched
 parameter change, completes it as `tus`, and waits until the visible sample
-count reaches 420 before rendering. That run reset/reselected at sample 461;
-these are receipts, not fixed sample indices for every live session.
+count reaches 420 before rendering. That hooked run uses the sample-300 test
+hook and q=0.5; its reset/reselect at sample 461 is a receipt, not execution of
+this unhooked recipe or a fixed sample index for every live session.
 
 The plot uses 64 columns and seven rows per scalar selector, at most four
 selectors and six note lanes. `*` shows each bin's observed finite minimum to

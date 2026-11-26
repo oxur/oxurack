@@ -6282,6 +6282,36 @@ mod tests {
 
         let save = temp_path("continuing-live.ron");
         let csv = temp_path("continuing-scope.csv");
+        let query_time = subject.sample_time();
+        let query_records = subject
+            .scope()
+            .unwrap()
+            .records()
+            .copied()
+            .collect::<Vec<_>>();
+        let query_clock = subject.parameter("clock_main", "bpm").unwrap();
+        let query_lfo = subject.parameter("lfo_main", "frequency_hz").unwrap();
+        let mut graphical = Vec::new();
+        command(&mut subject, &fixture, "scope", &mut graphical);
+        let graphical = String::from_utf8(graphical).unwrap();
+        assert!(graphical.contains("Scope "));
+        assert!(graphical.contains("axis="));
+        assert!(graphical.contains("type=bipolar scale=auto"));
+        assert_eq!(subject.sample_time(), query_time);
+        assert_eq!(
+            subject
+                .scope()
+                .unwrap()
+                .records()
+                .copied()
+                .collect::<Vec<_>>(),
+            query_records
+        );
+        assert_eq!(subject.parameter("clock_main", "bpm").unwrap(), query_clock);
+        assert_eq!(
+            subject.parameter("lfo_main", "frequency_hz").unwrap(),
+            query_lfo
+        );
         let mut view = Vec::new();
         command(&mut subject, &fixture, "scope text", &mut view);
         command(
