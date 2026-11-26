@@ -150,3 +150,7 @@ Source commit and planning-note/artifact commit are the next scoped actions; thi
 ## Exact return commits
 
 Scoped source commit: `c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1` on X `codex/arc07-controller-config`, parent `21805a823295ad514fef8b630535df2d6dcf6944`. It contains exactly the eight frozen product/documentation/harness paths above. Scoped planning evidence commit is recorded immediately after its commit receipt below. No other branch/ref was changed.
+
+Planning evidence/artifact commit: `7a509e8b84029a6c326656e6090ba20f9386e4ad` on W branch `planning`, parent `95b3cfb92538d04a35ec3936e67d7258bf560a40`. It contains only the named Slice03 `execution-notes.md`, `ledger.md`, `closing-report.md`, and `artifacts/cc-iteration02/`. The pre-existing untracked Project01 audit artifact was not inspected, staged, modified, or cleaned.
+
+Clean ownership release: X=`codex/arc07-controller-config` at `c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1`, clean index/worktree; W=`planning` at `7a509e8b84029a6c326656e6090ba20f9386e4ad`, clean index/worktree except the untouched pre-existing untracked Project01 audit artifact. The shared Git index is clean. CC releases X/W/index to CDC for independent stable inspection now. All9 Slice03 rows remain OPEN; no human witness or acceptance is claimed.
