@@ -1,0 +1,26 @@
+{
+  "baseline": "slice09-live-graphical-scope/artifacts/cdc-review/final-b3/tests-default.stdout",
+  "current": "slice03-controller-config/artifacts/cc-iteration03/gates/tests-oxurack-default.log",
+  "blocks": 22,
+  "current_totals": [
+    359,
+    0,
+    0
+  ],
+  "baseline_totals": [
+    334,
+    0,
+    0
+  ],
+  "zero_blocks": 2,
+  "singular_blocks": 1,
+  "per_block_removed_names": [],
+  "rack_live": {
+    "block": 17,
+    "baseline_count": 0,
+    "current_count": 0,
+    "baseline_names": [],
+    "current_names": [],
+    "added": []
+  }
+}

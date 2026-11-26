@@ -19,3 +19,30 @@ The earlier guard lapse, broad path traversal exposure admission, missing histor
 Source implementation is committed at `c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1` on `codex/arc07-controller-config`; its parent is the frozen base recorded above. The planning evidence/artifact commit receipt will be appended to the execution notes after that commit.
 
 Planning handback commit: `7a509e8b84029a6c326656e6090ba20f9386e4ad` on `planning`, parent `95b3cfb92538d04a35ec3936e67d7258bf560a40`; it contains the named Slice03 records and `artifacts/cc-iteration02/`. X and W are cleanly released to CDC for independent review; the unrelated pre-existing untracked audit artifact remains untouched. All Slice03 rows are still OPEN.
+
+
+# Slice03 CC handback — refinement03 (2026-11-26)
+
+## Proposed state
+
+CC proposes software evidence for CC-01 through CC-08 only. All nine canonical ledger rows remain OPEN for CDC disposition; CC-09 additionally awaits Duncan's actual physical seeing/hearing witness. This is a proposed handback, not acceptance or Slice03 completion.
+
+## Refinement03 corrections and proof
+
+- The README discovery and live commands now pair the shipped controller RON with the actual `turing-machine-lfo.ron` fixture. The discovery process is explicitly quit before its copied RON is edited. The witness recipe gives the full four-selector Scope sequence, watch/get/play/status observations, 100×100 terminal minimum, strict MIDI stdout redirection, paused save and fresh saved-patch reload. It retains Duncan's current MIDI Bus 1→PatchWork→Zebra omni route and expressly excludes the separate nano keyboard. CC0/CC16/channel1 remain sample values, not observed device assignments.
+- The focused harness parses both actual README patch/config launch pairs and runs the LFO patch with a copied shipped config against only `--controller-input-name __nonexistent_review_port__`, without an output selector. The host run reached the exact no-match result after target preflight (exit1, stdout empty, all hooks unset); no endpoint was opened.
+- The mapped/direct 1,000-sample equality now compares the saved replay against an independent original-fixture rack edited through public setters; both saved getters are asserted. Wrong control keeps mapped frequency equal and only q differs. The added sample300 same-target test observes exact `.25→1.0→0.0` FIFO `Command` changes, counters2 admitted/applied, zero pending/rejected/retired, no sample/Scope advancement and no MIDI output.
+- The debug PTY harness now writes failure raw before cleanup, records primary and cleanup errors, and fails on terminal state false or unreadable. The exact same guard has direct false and None negative checks. The real focused successful process restores complete termios and exits0.
+- F13 attribution is corrected in chronological `execution-notes.md`: the old Scope hooked SET q=.5 and actual focused CC sample300 q=.25→1 are distinct. The latter's exact status has accepted1/applied1/ignored1/rejected0/retired0 and last unmapped CC(3,74,17). This software-only fixture emitted zero MIDI rows and is not an audible/controller-reception witness. The no-default02 `cargo doc` log was API generation, not doctest execution; both executable doctest modes were freshly run in03 and passed1 normal plus3 compile-fail doctests each.
+
+## Frozen evidence and gates
+
+Source base was `c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1`, branch `codex/arc07-controller-config`. Final fmt check preceded freeze. Exact file hashes and binary diff are in `artifacts/cc-iteration03/source-freeze.json`; gate logs and complete population comparison are in `artifacts/cc-iteration03/gates/`. Default/no-default all-target runs each have22 complete blocks, including two zero-test blocks and a singular block; totals are359 and357 passed, no failures. Comparing actual per-block expanded names against the expressly named accepted b3 stdout files removed no names; all132 old rack-live test names remain and current rack-live has152 (+20). Both doctest modes, strict workspace Clippy, whole host `make test`, and `make lint` passed. Fresh focused host process run passed after a fresh default build. Restricted focused run01's MIDI-support initialization failure remains preserved separately; no cause is inferred.
+
+Earlier02 full completion, PTY, trace, shutdown, Scope and live-Scope suites, docs and build receipts are retained with applicability because 03 changed no runtime or those suite sources; the changed focused suite was rerun fresh. The exact full host `make test` and lint gate are also fresh in03. All prior failures and limitations remain in the execution notes.
+
+## Human witness and boundary
+
+Duncan's requested exact input is the listed nanoKONTROL2 first slider and first knob; his intended output is MIDI Bus1→PatchWork→Zebra omni. The first slider/knob current assignments must be observed and used to edit the config; the nano keyboard is never a fallback. The README now provides the literal discovery and witness sequence. CC has opened no input/output endpoint. Physical parameter-change observation, seeing/hearing and acceptance remain pending under CC-09.
+
+Source implementation is committed as 72bac54b07cf493451a1e11c8f3b2279f490ee32 on codex/arc07-controller-config (parent c6a4c6e06eb37c91e7e5dcee1cc82718c9178fb1). The planning records/artifacts commit and exact clean X/W/index release are recorded in the final execution-note receipt. No row is marked done or accepted; CDC is the independent reviewer.
