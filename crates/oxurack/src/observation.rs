@@ -206,6 +206,12 @@ pub enum TagMatch {
     /// Every requested tag.
     All,
 }
+/// Scope used when matching a stored tag against a query.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TagScope {
+    Exact,
+    Subtree,
+}
 /// Typed tag-query error.
 #[non_exhaustive]
 #[derive(Debug)]
@@ -217,6 +223,8 @@ pub enum TagQueryError {
         tag: String,
         source: oxurack_core::TagError,
     },
+    /// A hierarchy query contains an empty path segment.
+    InvalidHierarchy(String),
     /// No loaded patch.
     Core(oxurack_core::CoreError),
     /// Observation unavailable.
@@ -228,6 +236,9 @@ impl std::fmt::Display for TagQueryError {
         match self {
             Self::EmptyQuery => formatter.write_str("at least one tag is required"),
             Self::InvalidTag { tag, source } => write!(formatter, "invalid tag {tag:?}: {source}"),
+            Self::InvalidHierarchy(tag) => {
+                write!(formatter, "invalid hierarchical tag query {tag:?}")
+            }
             Self::Core(error) => write!(formatter, "tag query failed: {error}"),
             Self::Observation(error) => write!(formatter, "tag query unavailable: {error}"),
         }
@@ -572,11 +583,26 @@ impl super::Oxurack {
         mode: TagMatch,
         tags: &[&str],
     ) -> Result<Vec<ObservationTarget>, TagQueryError> {
+        self.find_tags_with_scope(mode, TagScope::Exact, tags)
+    }
+
+    /// Finds current targets using exact tags or slash-delimited hierarchy.
+    pub fn find_tags_with_scope(
+        &mut self,
+        mode: TagMatch,
+        scope: TagScope,
+        tags: &[&str],
+    ) -> Result<Vec<ObservationTarget>, TagQueryError> {
         if tags.is_empty() {
             return Err(TagQueryError::EmptyQuery);
         }
         let mut wanted = std::collections::BTreeSet::new();
         for raw in tags {
+            if scope == TagScope::Subtree
+                && (raw.starts_with('/') || raw.ends_with('/') || raw.contains("//"))
+            {
+                return Err(TagQueryError::InvalidHierarchy((*raw).to_owned()));
+            }
             let tag = oxurack_core::Tag::new(*raw).map_err(|source| TagQueryError::InvalidTag {
                 tag: (*raw).to_owned(),
                 source,
@@ -593,7 +619,7 @@ impl super::Oxurack {
         let world = self.app.world_mut();
         let mut result = Vec::new();
         if let Some(meta) = world.get_resource::<oxurack_core::RackMeta>()
-            && super::queries::tags_match(&meta.tags, &wanted, mode)
+            && super::queries::tags_match(&meta.tags, &wanted, mode, scope)
         {
             result.push(ObservationTarget {
                 lifetime,
@@ -609,7 +635,7 @@ impl super::Oxurack {
         for (name, entity) in modules {
             if world
                 .get::<oxurack_core::Tags>(entity)
-                .is_some_and(|set| super::queries::tags_match(&set.0, &wanted, mode))
+                .is_some_and(|set| super::queries::tags_match(&set.0, &wanted, mode, scope))
             {
                 result.push(ObservationTarget {
                     lifetime,
@@ -627,7 +653,7 @@ impl super::Oxurack {
         for entity in cable_entities {
             if world
                 .get::<oxurack_core::Tags>(entity)
-                .is_some_and(|set| super::queries::tags_match(&set.0, &wanted, mode))
+                .is_some_and(|set| super::queries::tags_match(&set.0, &wanted, mode, scope))
                 && let Some(cable) = oxurack_core::observation::describe_cable(world, entity)
             {
                 cable_targets.push(cable);
@@ -647,6 +673,20 @@ impl super::Oxurack {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available() {
+        let mut rack = crate::Oxurack::new();
+        for invalid in ["/voice", "voice/", "voice//lead"] {
+            assert!(
+                matches!(rack.find_tags_with_scope(TagMatch::Any, TagScope::Subtree, &[invalid]), Err(TagQueryError::InvalidHierarchy(value)) if value == invalid)
+            );
+        }
+        assert!(matches!(
+            rack.find_tags(TagMatch::Any, &["voice//lead"]),
+            Err(TagQueryError::Core(oxurack_core::CoreError::NoPatchLoaded))
+        ));
+    }
 
     #[test]
     fn facade_counter_exhaustion_is_typed_and_terminal() {

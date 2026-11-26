@@ -1,0 +1,9 @@
+(
+    version: 1,
+    mappings: [
+        (channel: 1, cc: 0, module: "tm_main", parameter: "inversion_probability", value: Float(min: 0.0, max: 1.0)),
+        (channel: 1, cc: 16, module: "lfo_main", parameter: "frequency_hz", value: Float(min: 0.1, max: 5.0)),
+    ],
+    history: (capacity: 1000, file: None),
+    formatter: (acronyms: {"tm": "TM"}, separators: ['_', '-']),
+)

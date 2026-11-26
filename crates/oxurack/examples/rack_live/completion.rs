@@ -68,7 +68,9 @@ impl CompletionSnapshot {
                 .module(module)
                 .map_or_else(Vec::new, |row| row.parameters.clone()),
             ["watch"] => vec!["on".into(), "off".into()],
-            ["find"] => vec!["any".into(), "all".into()],
+            ["controller"] => vec!["status".into()],
+            ["find"] => vec!["exact".into(), "subtree".into(), "any".into(), "all".into()],
+            ["find", "exact"] | ["find", "subtree"] => vec!["any".into(), "all".into()],
             ["patch"] | ["unpatch"] => self.module_names_with(|m| &m.outputs),
             ["patch", source] | ["unpatch", source] => self
                 .module(source)

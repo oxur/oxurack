@@ -10,7 +10,11 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 use clap::{ArgGroup, Parser};
-use midir::{MidiOutput, MidiOutputConnection};
+use midir::{MidiInput, MidiOutput, MidiOutputConnection};
+#[path = "rack_live/config.rs"]
+mod config;
+#[path = "rack_live/controller.rs"]
+mod controller;
 use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
@@ -147,17 +151,33 @@ mod workbench;
 #[derive(Debug, Parser)]
 #[command(about = "Run an editable oxurack MIDI rack in the terminal")]
 #[command(group(ArgGroup::new("output-selection").args(["output_name", "output_index"]).multiple(false)))]
+#[command(group(ArgGroup::new("controller-selection").args(["controller_input_name", "controller_input_index"]).multiple(false)))]
 struct Cli {
     /// RON patch to load.
     #[arg(
         long,
-        required_unless_present_any = ["list_outputs", "editor_worker", "trace_worker"],
+        required_unless_present_any = ["list_outputs", "list_inputs", "write_config", "editor_worker", "trace_worker"],
         conflicts_with = "list_outputs"
     )]
     patch: Option<PathBuf>,
     /// List current MIDI output names and exit.
     #[arg(long, conflicts_with_all = ["output_name", "output_index"])]
     list_outputs: bool,
+    /// List current MIDI input names and exit without connecting.
+    #[arg(long, conflicts_with_all = ["controller_input_name", "controller_input_index", "config", "write_config"])]
+    list_inputs: bool,
+    /// Select one exact, unambiguous MIDI input for configured CC mappings.
+    #[arg(long, value_parser = nonempty, requires = "config")]
+    controller_input_name: Option<String>,
+    /// Select a zero-based MIDI input position for configured CC mappings.
+    #[arg(long, requires = "config")]
+    controller_input_index: Option<usize>,
+    /// Explicit user configuration RON path.
+    #[arg(long, conflicts_with = "list_outputs")]
+    config: Option<PathBuf>,
+    /// Atomically write normalized effective configuration and exit.
+    #[arg(long)]
+    write_config: Option<PathBuf>,
     /// Select one exact, unambiguous MIDI output name.
     #[arg(long, value_parser = nonempty)]
     output_name: Option<String>,
@@ -185,7 +205,7 @@ struct Cli {
     #[arg(long, value_parser = trace_capacity, conflicts_with = "list_outputs")]
     trace_capacity: Option<usize>,
     /// Hidden supervised editor helper mode.
-    #[arg(long, hide = true, requires = "editor_mode", conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity", "trace_capacity", "trace_worker"])]
+    #[arg(long, hide = true, requires = "editor_mode", conflicts_with_all = ["patch", "list_outputs", "list_inputs", "config", "write_config", "controller_input_name", "controller_input_index", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity", "trace_capacity", "trace_worker"])]
     editor_worker: Option<PathBuf>,
     /// Hidden supervised editor frontend selection.
     #[arg(long, hide = true, value_enum, requires = "editor_worker")]
@@ -193,6 +213,12 @@ struct Cli {
     /// Hidden bounded trace writer process mode.
     #[arg(long, hide = true, conflicts_with_all = ["patch", "list_outputs", "output_name", "output_index", "scope_port", "scope_view", "scope_capacity", "trace_capacity", "editor_worker", "editor_mode"])]
     trace_worker: Option<PathBuf>,
+    /// Hidden child history capacity.
+    #[arg(long, hide = true, requires = "editor_worker")]
+    history_capacity: Option<usize>,
+    /// Hidden child-only history file.
+    #[arg(long, hide = true, requires = "editor_worker")]
+    history_file: Option<PathBuf>,
 }
 
 fn trace_capacity(value: &str) -> Result<usize, String> {
@@ -297,6 +323,8 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         return editor::run_worker(
             directory,
             cli.editor_mode.ok_or("--editor-mode is required")?,
+            cli.history_capacity.unwrap_or(1000),
+            cli.history_file.clone(),
         );
     }
     #[cfg(not(unix))]
@@ -306,8 +334,98 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     if cli.list_outputs {
         return list_outputs();
     }
+    if let Some(path) = cli.write_config.as_deref() {
+        let effective = cli
+            .config
+            .as_deref()
+            .map(config::UserConfig::load)
+            .transpose()?
+            .unwrap_or_default();
+        effective.write_atomic(path)?;
+        return Ok(());
+    }
+    if cli.list_inputs {
+        #[cfg(not(unix))]
+        return Err("native controller input listing is available only on Unix".into());
+        #[cfg(unix)]
+        {
+            let input = MidiInput::new("oxurack rack-live")?;
+            let (ports, names) = controller::input_names(&input)?;
+            let mut stdout = io::stdout().lock();
+            for (index, name) in names.iter().enumerate() {
+                writeln!(stdout, "{index}|{name}")?;
+            }
+            stdout.flush()?;
+            drop(ports);
+            return Ok(());
+        }
+    }
+    let user_config = cli
+        .config
+        .as_deref()
+        .map(config::UserConfig::load)
+        .transpose()?;
+    #[cfg(not(unix))]
+    if user_config
+        .as_ref()
+        .is_some_and(|config| config.history.file.is_some())
+    {
+        return Err("persistent editor history is available only on Unix".into());
+    }
+    #[cfg(all(unix, debug_assertions))]
+    let cc_fixture_requested = std::env::var("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE")
+        .ok()
+        .as_deref()
+        == Some("300");
+    #[cfg(not(all(unix, debug_assertions)))]
+    let cc_fixture_requested = false;
+    if user_config
+        .as_ref()
+        .is_some_and(|config| !config.mappings.is_empty())
+        && cli.controller_input_name.is_none()
+        && cli.controller_input_index.is_none()
+        && !cc_fixture_requested
+    {
+        return Err("--config contains CC mappings; select an input with --controller-input-name or --controller-input-index".into());
+    }
+    #[cfg(not(unix))]
+    if cli.controller_input_name.is_some() || cli.controller_input_index.is_some() {
+        return Err("native controller input is available only on Unix".into());
+    }
     let patch = cli.patch.as_deref().ok_or("--patch is required")?;
     let mut rack = prepare_rack(&cli)?;
+    if let Some(config) = &user_config {
+        #[cfg(unix)]
+        controller::preflight(&rack, config)?;
+        let mut formatter = rack.display_name_formatter();
+        for (key, value) in &config.formatter.acronyms {
+            formatter.acronyms.insert(key.clone(), value.clone());
+        }
+        formatter.separators = config.formatter.separators.clone();
+        rack.set_display_name_formatter(formatter);
+    }
+    #[cfg(unix)]
+    let mut controller_ingress = if let Some(name) = &cli.controller_input_name {
+        Some(controller::connect(name, None)?)
+    } else if let Some(index) = cli.controller_input_index {
+        Some(controller::connect("", Some(index))?)
+    } else {
+        None
+    };
+    #[cfg(all(unix, debug_assertions))]
+    if controller_ingress.is_none()
+        && std::env::var("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE")
+            .ok()
+            .as_deref()
+            == Some("300")
+    {
+        if user_config
+            .as_ref()
+            .is_some_and(|config| !config.mappings.is_empty())
+        {
+            controller_ingress = Some(controller::fixture());
+        }
+    }
     let cancellation = Arc::new(AtomicBool::new(false));
     let handler_flag = Arc::clone(&cancellation);
     ctrlc::try_set_handler(move || handler_flag.store(true, std::sync::atomic::Ordering::SeqCst))?;
@@ -348,7 +466,16 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         } else {
             protocol::FrontendMode::Pipe
         };
-        let mut supervisor = match supervisor::ChildSupervisor::spawn(mode) {
+        let history = user_config.as_ref().map(|config| &config.history);
+        let mut supervisor = match supervisor::ChildSupervisor::spawn(
+            mode,
+            history.map_or(1000, |settings| settings.capacity),
+            if mode == protocol::FrontendMode::Tty {
+                history.and_then(|settings| settings.file.clone())
+            } else {
+                None
+            },
+        ) {
             Ok(supervisor) => supervisor,
             Err(supervisor::SpawnFailure::BeforeChild(error)) => {
                 return Err(trace_startup_failure(Box::new(error), &mut trace));
@@ -368,6 +495,8 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
                 &startup_message,
                 &cancellation,
                 &mut supervisor,
+                controller_ingress.as_mut(),
+                user_config.as_ref(),
             )
         } else {
             control::run_supervised::<NativeSender, _>(
@@ -378,6 +507,8 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
                 &startup_message,
                 &cancellation,
                 &mut supervisor,
+                controller_ingress.as_mut(),
+                user_config.as_ref(),
             )
         };
         result.map_err(|error| Box::new(SupervisedRunFailure(error)) as Box<dyn Error>)

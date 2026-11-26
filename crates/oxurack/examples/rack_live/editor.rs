@@ -29,10 +29,11 @@ use super::scope_live::{ScopeMode, ScopeUpdate};
 
 const IPC_POLL: Duration = Duration::from_millis(10);
 const EDITOR_POLL: Duration = Duration::from_millis(20);
+#[cfg(test)]
+const HISTORY_CAPACITY: usize = 1000;
 const RENDER_PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const IO_QUEUE: usize = RETAINED_OUTCOMES;
 const LINE_READ: usize = 512;
-const HISTORY_CAPACITY: usize = 1000;
 
 struct LiveCompleter(Arc<Mutex<CompletionSnapshot>>);
 
@@ -1049,6 +1050,8 @@ fn bounded_reason(reason: &str) -> String {
 pub(super) fn run_worker(
     directory: &Path,
     mode: FrontendMode,
+    history_capacity: usize,
+    history_file: Option<std::path::PathBuf>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let metadata = fs::metadata(directory)?;
     if !metadata.is_dir() {
@@ -1073,7 +1076,7 @@ pub(super) fn run_worker(
         };
     }
     let frontend_result = match mode {
-        FrontendMode::Tty => run_tty(&mut io),
+        FrontendMode::Tty => run_tty(&mut io, history_capacity, history_file),
         FrontendMode::Pipe => run_pipe(&mut io),
     };
     if let Err(error) = &frontend_result {
@@ -1754,7 +1757,11 @@ fn nonempty_reply(text: String) -> String {
     }
 }
 
-fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
+fn run_tty(
+    io: &mut ChildIo,
+    history_capacity: usize,
+    history_file: Option<std::path::PathBuf>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let printer = ExternalPrinter::<String>::new(2);
     let sender = printer.sender();
     let (shutdown_tx, shutdown_rx) = mpsc::sync_channel(1);
@@ -1806,7 +1813,10 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             inner: Emacs::new(keybindings),
             credits: Arc::clone(&credits),
         }))
-        .with_history(Box::new(FileBackedHistory::new(HISTORY_CAPACITY)?))
+        .with_history(Box::new(match history_file {
+            Some(path) => FileBackedHistory::with_file(history_capacity, path)?,
+            None => FileBackedHistory::new(history_capacity)?,
+        }))
         .use_bracketed_paste(false)
         .use_kitty_keyboard_enhancement(false)
         .with_mouse_click(reedline::MouseClickMode::Disabled)
@@ -1833,74 +1843,88 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
     if let Ok(mut credits) = credits.lock() {
         credits.install_repaint(repaint);
     }
-    let mut ending = false;
-    let prompt = CreditPrompt {
-        base: DefaultPrompt::new(DefaultPromptSegment::Empty, DefaultPromptSegment::Empty),
-        credits: Arc::clone(&credits),
-        scope: Arc::clone(&io.scope),
-    };
-    loop {
-        if shutdown_rx.try_recv().is_ok() {
-            ending = true;
-        }
-        if urgent.shutdown.load(Ordering::Acquire) {
-            break_signal.store(true, Ordering::Release);
-        }
-        if break_signal.load(Ordering::Acquire) {
-            break;
-        }
-        match editor.read_line(&prompt) {
-            Ok(Signal::Success(line))
-                if !ending && !urgent.stop_admission.load(Ordering::Acquire) =>
-            {
-                match io.try_submit(FrontendPayload::Line(line))? {
-                    Admission::Submitted => {}
-                    Admission::Full(FrontendPayload::Line(line))
-                    | Admission::NotReady(FrontendPayload::Line(line)) => {
-                        let mut pending = pending_line
-                            .lock()
-                            .map_err(|_| io::Error::other("pending editor line poisoned"))?;
-                        if pending.replace(line).is_some() {
-                            return Err("editor held more than one unsubmitted line".into());
+    let edit_result = (|| -> Result<(), Box<dyn std::error::Error>> {
+        let mut ending = false;
+        let prompt = CreditPrompt {
+            base: DefaultPrompt::new(DefaultPromptSegment::Empty, DefaultPromptSegment::Empty),
+            credits: Arc::clone(&credits),
+            scope: Arc::clone(&io.scope),
+        };
+        loop {
+            if shutdown_rx.try_recv().is_ok() {
+                ending = true;
+            }
+            if urgent.shutdown.load(Ordering::Acquire) {
+                break_signal.store(true, Ordering::Release);
+            }
+            if break_signal.load(Ordering::Acquire) {
+                break;
+            }
+            match editor.read_line(&prompt) {
+                Ok(Signal::Success(line))
+                    if !ending && !urgent.stop_admission.load(Ordering::Acquire) =>
+                {
+                    match io.try_submit(FrontendPayload::Line(line))? {
+                        Admission::Submitted => {}
+                        Admission::Full(FrontendPayload::Line(line))
+                        | Admission::NotReady(FrontendPayload::Line(line)) => {
+                            let mut pending = pending_line
+                                .lock()
+                                .map_err(|_| io::Error::other("pending editor line poisoned"))?;
+                            if pending.replace(line).is_some() {
+                                return Err("editor held more than one unsubmitted line".into());
+                            }
+                        }
+                        Admission::Stopped(FrontendPayload::Line(_)) => {
+                            return Err(
+                                "editor stopped before a completed command could be admitted"
+                                    .into(),
+                            );
+                        }
+                        Admission::Full(_) | Admission::NotReady(_) | Admission::Stopped(_) => {
+                            return Err("editor returned a non-line command payload".into());
                         }
                     }
-                    Admission::Stopped(FrontendPayload::Line(_)) => {
-                        return Err(
-                            "editor stopped before a completed command could be admitted".into(),
-                        );
-                    }
-                    Admission::Full(_) | Admission::NotReady(_) | Admission::Stopped(_) => {
-                        return Err("editor returned a non-line command payload".into());
-                    }
+                }
+                Ok(Signal::CtrlC) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
+                    io.cancel("frontend_ctrl_c");
+                    ending = true;
+                }
+                Ok(Signal::CtrlD) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
+                    io.cancel("frontend_eof");
+                    ending = true;
+                }
+                Ok(Signal::ExternalBreak(_)) if urgent.shutdown.load(Ordering::Acquire) => break,
+                Ok(Signal::ExternalBreak(_)) => {
+                    return Err(
+                        "unexpected Reedline external break; staged outcomes are unpainted".into(),
+                    );
+                }
+                Ok(Signal::Success(_)) | Ok(Signal::CtrlC) | Ok(Signal::CtrlD) => {}
+                Ok(_) => return Err("unsupported Reedline signal".into()),
+                Err(error) => {
+                    io.cancel(&format!("editor_error: {error}"));
+                    return Err(Box::new(error));
                 }
             }
-            Ok(Signal::CtrlC) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
-                io.cancel("frontend_ctrl_c");
-                ending = true;
-            }
-            Ok(Signal::CtrlD) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
-                io.cancel("frontend_eof");
-                ending = true;
-            }
-            Ok(Signal::ExternalBreak(_)) if urgent.shutdown.load(Ordering::Acquire) => break,
-            Ok(Signal::ExternalBreak(_)) => {
-                return Err(
-                    "unexpected Reedline external break; staged outcomes are unpainted".into(),
-                );
-            }
-            Ok(Signal::Success(_)) | Ok(Signal::CtrlC) | Ok(Signal::CtrlD) => {}
-            Ok(_) => return Err("unsupported Reedline signal".into()),
-            Err(error) => {
-                io.cancel(&format!("editor_error: {error}"));
-                return Err(Box::new(error));
-            }
+            let _ = shutdown_rx.try_recv();
         }
-        let _ = shutdown_rx.try_recv();
+        if let Some(message) = urgent.failure() {
+            return Err(message.into());
+        }
+        Ok(())
+    })();
+    let sync_result = editor.sync_history();
+    match (edit_result, sync_result) {
+        (Ok(()), Ok(())) => Ok(()),
+        (Err(primary), Ok(())) => Err(primary),
+        (Ok(()), Err(sync)) => Err(Box::new(io::Error::other(format!(
+            "history sync failed: {sync}"
+        )))),
+        (Err(primary), Err(sync)) => Err(Box::new(io::Error::other(format!(
+            "{primary}; history sync failed: {sync}"
+        )))),
     }
-    if let Some(message) = urgent.failure() {
-        return Err(message.into());
-    }
-    Ok(())
 }
 
 #[cfg(test)]

@@ -38,15 +38,15 @@ def require(condition: bool, message: str) -> None:
 def base_env(**extra: str) -> dict[str, str]:
     env = os.environ.copy()
     env["TERM"] = "xterm-256color"
-    for name in ("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE", "OXURACK_RACK_LIVE_TEST_POST_REAP_MS"):
+    for name in ("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE", "OXURACK_RACK_LIVE_TEST_POST_REAP_MS", "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE"):
         env.pop(name, None)
     env.update(extra)
     return env
 
 
-def launch_pipe(data: bytes, *, patch: pathlib.Path = PATCH, **extra: str) -> subprocess.CompletedProcess[bytes]:
+def launch_pipe(data: bytes, *, patch: pathlib.Path = PATCH, arguments: tuple[str, ...] = (), **extra: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        [str(BINARY), "--patch", str(patch)],
+        [str(BINARY), "--patch", str(patch), *arguments],
         input=data,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -57,7 +57,7 @@ def launch_pipe(data: bytes, *, patch: pathlib.Path = PATCH, **extra: str) -> su
 
 
 class PtyRun:
-    def __init__(self, **extra: str) -> None:
+    def __init__(self, *arguments: str, **extra: str) -> None:
         self.master, slave = pty.openpty()
         self.baseline = termios.tcgetattr(self.master)
 
@@ -66,7 +66,7 @@ class PtyRun:
             fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 
         self.process = subprocess.Popen(
-            [str(BINARY), "--patch", str(PATCH)],
+            [str(BINARY), "--patch", str(PATCH), *arguments],
             stdin=slave,
             stdout=subprocess.PIPE,
             stderr=slave,

@@ -21,7 +21,8 @@ from pty_regression import ANSI, PATCH, PtyRun, assert_midi_only, base_env, requ
 
 HOOK = "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE"
 POST_REAP_HOOK = "OXURACK_RACK_LIVE_TEST_POST_REAP_MS"
-HOOK_NAMES = (HOOK, POST_REAP_HOOK)
+CC_HOOK = "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE"
+HOOK_NAMES = (HOOK, POST_REAP_HOOK, CC_HOOK)
 SELECTORS = 'scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]'
 PANEL = re.compile(
     rb"scope mode=(live|frozen) revision=(\d+) image_id=(\d+)\r?\n"

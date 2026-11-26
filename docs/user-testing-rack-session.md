@@ -84,12 +84,30 @@ cargo run --locked -p oxurack --no-default-features --example rack-live -- \
   > /tmp/oxurack-session-no-graph-midi.txt
 ```
 
-The line-oriented input reader does not provide Tab completion or history
-editing; those belong to later Arc07 slices. Watch text can interleave with
-terminal echo until that editor integration exists. Scope output and synchronous
-file writes can delay wall-clock pacing; the owner admits at most one due sample
-per turn and discards accumulated lateness. This is not a physical MIDI routing
-or listening test.
+The pipe reader does not provide Tab completion or interactive history editing;
+those are TTY editor functions. Watch text can interleave with terminal echo in
+pipe mode. Scope output and synchronous file writes can delay wall-clock pacing;
+the owner admits at most one due sample per turn and discards accumulated
+lateness. This is not a physical MIDI routing or listening test.
+
+## Optional controller/configuration check
+
+First run `rack-live --list-inputs` and copy the exact unambiguous name/index
+for the nanoKONTROL2 slider/knob port; never select the separate nano keyboard.
+Run `--list-outputs` and select Duncan's current MIDI Bus 1 → Patchwork (Zebra,
+omni) output by its exact displayed name/index. The sample config is at
+`crates/oxurack/examples/rack-live-controller.ron`. Launch a TTY with
+`--config PATH --controller-input-name EXACT_NAME` (or `--controller-input-index
+N`), then use `controller status` and `get` to observe software state. This
+runbook does not choose a native MIDI endpoint. The listener should record the
+actual controller's channel/CC values and the separate MIDI output path used
+for hearing. Debug-fixture test results are not a physical or listening witness.
+The sample's channel 1/CC 0 slider and CC 16 knob selectors are unverified
+expectations; confirm actual settings in KORG KONTROL Editor or with an actual
+observed event and edit the RON before use. The [official nanoKONTROL2
+Parameter Guide, pages 4–7](https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf)
+documents configurable channels and CC assignments, not numeric factory
+first-slider/knob defaults.
 
 Report the operating system and terminal, whether the stdout/stderr split held,
 any unexpected gap or reply, whether the sample/lifetime behavior matched, and

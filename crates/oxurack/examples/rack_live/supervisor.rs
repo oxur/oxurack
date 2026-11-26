@@ -513,7 +513,11 @@ impl ChildSupervisor {
         Ok((supervisor, peer_data, peer_control, child_stdin))
     }
 
-    pub(super) fn spawn(mode: FrontendMode) -> Result<Self, SpawnFailure> {
+    pub(super) fn spawn(
+        mode: FrontendMode,
+        history_capacity: usize,
+        history_file: Option<PathBuf>,
+    ) -> Result<Self, SpawnFailure> {
         let mut child_started = false;
         let result = (|| -> Result<Self, SupervisorFailure> {
             let directory = create_private_directory()?;
@@ -568,6 +572,15 @@ impl ChildSupervisor {
                     FrontendMode::Tty => "tty",
                     FrontendMode::Pipe => "pipe",
                 })
+                .arg("--history-capacity")
+                .arg(history_capacity.to_string())
+                .args(
+                    history_file
+                        .as_ref()
+                        .map(|path| ["--history-file", path.to_str().unwrap_or("")])
+                        .into_iter()
+                        .flatten(),
+                )
                 .stdin(Stdio::inherit())
                 .stdout(Stdio::inherit())
                 .stderr(Stdio::inherit());

@@ -1,6 +1,18 @@
-use oxurack_core::{ChangeSource, CoreError, LabelKind, LabelTarget, LabelValue};
+use oxurack_core::{
+    ChangeSource, CoreError, DisplayNameFormatter, LabelKind, LabelTarget, LabelValue,
+};
 
 impl super::Oxurack {
+    /// Returns the current fallback display-name formatter policy.
+    pub fn display_name_formatter(&self) -> DisplayNameFormatter {
+        self.app.world().resource::<DisplayNameFormatter>().clone()
+    }
+
+    /// Replaces fallback display-name formatting for the current rack.
+    pub fn set_display_name_formatter(&mut self, formatter: DisplayNameFormatter) {
+        self.app.world_mut().insert_resource(formatter);
+    }
+
     /// Reads one raw label value from the active rack, module, or cable.
     ///
     /// Entity-level empty text and tag components are observable until cleared;
@@ -228,6 +240,29 @@ mod tests {
                 ("label", ChangeSource::Command),
             ]
         );
+    }
+
+    #[test]
+    fn formatter_policy_survives_candidate_lifetimes_and_failed_load() {
+        let mut rack = loaded_rack();
+        let mut formatter = rack.display_name_formatter();
+        formatter.acronyms.insert("tm".into(), "TM".into());
+        formatter.separators.push('.');
+        rack.set_display_name_formatter(formatter);
+        let expected = "TM Main";
+        assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
+
+        assert!(
+            rack.load_patch(Path::new("/definitely/missing/formatter-policy.ron"))
+                .is_err()
+        );
+        assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
+        rack.restart().unwrap();
+        assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
+        rack.unload_patch().unwrap();
+        assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
+        rack.load_patch(Path::new(FIXTURE)).unwrap();
+        assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
     }
 
     #[test]

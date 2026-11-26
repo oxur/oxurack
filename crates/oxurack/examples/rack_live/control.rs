@@ -221,6 +221,8 @@ pub(super) fn run_supervised<S, W>(
     startup_message: &str,
     cancellation: &AtomicBool,
     supervisor: &mut ChildSupervisor,
+    mut controller_ingress: Option<&mut super::controller::Ingress>,
+    controller_config: Option<&super::config::UserConfig>,
 ) -> Result<(), Box<dyn Error>>
 where
     S: playback::MidiSender,
@@ -243,11 +245,20 @@ where
     let mut forced_recovery = false;
     let mut watch_pending = false;
     let mut ordered_eof_pending = false;
+    let mut controller_closed = false;
+    let mut _controller_retired = 0usize;
     let mut pending_requests = VecDeque::new();
     #[cfg(debug_assertions)]
     let mut sample_fixture_fired = false;
     #[cfg(debug_assertions)]
     let sample_fixture_requested = std::env::var("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE")
+        .ok()
+        .as_deref()
+        == Some("300");
+    #[cfg(debug_assertions)]
+    let mut cc_fixture_fired = false;
+    #[cfg(debug_assertions)]
+    let cc_fixture_requested = std::env::var("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE")
         .ok()
         .as_deref()
         == Some("300");
@@ -304,7 +315,12 @@ where
         } else {
             match supervisor.take_events_with_budget(
                 if pending_requests.is_empty() {
-                    COMMANDS_PER_TURN
+                    super::controller::frontend_limit(
+                        controller_ingress
+                            .as_ref()
+                            .is_some_and(|ingress| ingress.pending.load(Ordering::Acquire) > 0),
+                        COMMANDS_PER_TURN,
+                    )
                 } else {
                     0
                 },
@@ -383,6 +399,10 @@ where
                 }
                 ParentEvent::Request { id, line } => {
                     requests += 1;
+                    let retires_controller_epoch = matches!(
+                        line.split_whitespace().next(),
+                        Some("load" | "restart" | "unload" | "remove")
+                    );
                     fail_expired_service(
                         &renderer_liveness,
                         &published,
@@ -404,6 +424,9 @@ where
                             &mut failure,
                         );
                         continue;
+                    }
+                    if let Some(ingress) = controller_ingress.as_deref() {
+                        view.controller_status = Some(ingress.status());
                     }
                     if let Err(error) = credits.admit_expected(id) {
                         failure.push("frontend outcome credit/identity", boxed(error.to_string()));
@@ -431,6 +454,11 @@ where
                         }
                         match result {
                             Ok(result) => {
+                                if result.status == ReplyStatus::Ok && retires_controller_epoch {
+                                    if let Some(ingress) = controller_ingress.as_deref() {
+                                        ingress.epoch.fetch_add(1, Ordering::AcqRel);
+                                    }
+                                }
                                 let exit = matches!(result.action, InputAction::Exit);
                                 if result.status == ReplyStatus::Ok {
                                     completion_generation = completion_generation.saturating_add(1);
@@ -642,6 +670,29 @@ where
                     }
                 }
             }
+            #[cfg(debug_assertions)]
+            if !stopping
+                && cc_fixture_requested
+                && !cc_fixture_fired
+                && rack.sample_time().completed_samples() == 300
+            {
+                cc_fixture_fired = true;
+                match (
+                    controller_ingress.as_deref(),
+                    controller_config.and_then(|config| config.mappings.first()),
+                ) {
+                    (Some(ingress), Some(mapping)) => {
+                        ingress.inject(mapping.channel, mapping.cc, 127)
+                    }
+                    _ => {
+                        failure.push(
+                            "sample-300 CC fixture",
+                            boxed("debug CC hook requires a configured mapping and ingress"),
+                        );
+                        stopping = true;
+                    }
+                }
+            }
         }
         if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() && !watch_pending {
             match take_watch_page(rack, &mut view) {
@@ -663,6 +714,79 @@ where
                 Err(error) => {
                     failure.push("watch page", boxed(error.to_string()));
                     stopping = true;
+                }
+            }
+        }
+        if !stopping && !ui_budget.exhausted() {
+            if let Some(ingress) = controller_ingress.as_deref_mut() {
+                if ingress.overflow.load(Ordering::Acquire) {
+                    failure.push(
+                        "controller ingress overflow",
+                        boxed("MIDI CC queue is full; session stopped"),
+                    );
+                    stopping = true;
+                } else if let Some(config) = controller_config {
+                    let allowance =
+                        super::controller::remaining_actions(requests, COMMANDS_PER_TURN);
+                    for _ in 0..allowance {
+                        match ingress.receiver.try_recv() {
+                            Ok(event) => {
+                                ingress.pending.fetch_sub(1, Ordering::AcqRel);
+                                if event.epoch != ingress.epoch.load(Ordering::Acquire) {
+                                    super::controller::saturating_inc(&ingress.retired);
+                                    continue;
+                                }
+                                if let Some(mapping) = config.mappings.iter().find(|mapping| {
+                                    mapping.channel == event.channel && mapping.cc == event.cc
+                                }) {
+                                    match super::controller::apply(rack, mapping, event.value) {
+                                        Ok(()) => {
+                                            super::controller::saturating_inc(&ingress.applied)
+                                        }
+                                        Err(error) => {
+                                            super::controller::saturating_inc(&ingress.rejected);
+                                            if let Ok(mut last) = ingress.last_error.lock() {
+                                                *last = Some(
+                                                    error.to_string().chars().take(256).collect(),
+                                                );
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    super::controller::saturating_inc(&ingress.ignored);
+                                }
+                            }
+                            Err(
+                                std::sync::mpsc::TryRecvError::Empty
+                                | std::sync::mpsc::TryRecvError::Disconnected,
+                            ) => break,
+                        }
+                        if cancellation.load(Ordering::SeqCst) {
+                            stopping = true;
+                            break;
+                        }
+                        service_control_events(
+                            supervisor,
+                            &mut credits,
+                            &mut published,
+                            &mut watch_pending,
+                            &mut renderer_liveness,
+                            &mut failure,
+                            &mut stopping,
+                            &mut child_reported_fatal,
+                            &mut ui_budget,
+                            &mut ordered_eof_pending,
+                        );
+                        fail_expired_service(
+                            &renderer_liveness,
+                            &published,
+                            &mut failure,
+                            &mut stopping,
+                        );
+                        if stopping || ui_budget.exhausted() {
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -723,6 +847,12 @@ where
             }
         }
         if stopping && !stop_admission_sent {
+            if !controller_closed {
+                if let Some(ingress) = controller_ingress.as_deref_mut() {
+                    _controller_retired = ingress.close_and_retire();
+                }
+                controller_closed = true;
+            }
             if let Err(error) =
                 supervisor.send_control(super::protocol::ControlMessage::StopAdmission)
             {
@@ -1085,6 +1215,7 @@ fn completion_snapshot(rack: &mut Oxurack, generation: u64) -> DataMessage {
         "label",
         "note",
         "find",
+        "controller",
         "watch",
         "get",
         "set",
@@ -1508,6 +1639,7 @@ pub(super) struct SessionView {
     scope_live: super::scope_live::ScopeController,
     pending_scope_fence: Option<super::scope_live::ScopeUpdate>,
     scope_boundary_deferred: bool,
+    controller_status: Option<String>,
 }
 
 impl SessionView {
@@ -1807,7 +1939,7 @@ where
         "help" if rest.is_empty() => {
             writeln!(
                 diagnostics,
-                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find any|all [RON_TAGS] | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope [text] | scope live|freeze|resume|off|status | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
+                "help | play | pause | reset | load PATH | unload | restart | remove MODULE | patch SM SP TM TP [RON_OPTION_TRANSFORM] | unpatch SM SP TM TP OCC | cables | label get|set|clear TARGET FIELD [RON_VALUE] | note list|add|edit|delete|history | find [exact|subtree] any|all [RON_TAGS] | controller status | watch on|off | get MODULE PARAM | set MODULE PARAM VALUE | status | scope [text] | scope live|freeze|resume|off|status | scope-select [(MODULE, PORT), ...] | save PATH | scope-save PATH | quit\n\
                  examples: get clock_main bpm; set clock_main bpm 90; get tm_main inversion_probability; set tm_main inversion_probability 0.5; set tm_main write_mode force_one; scope-select [(\"tm_main\", \"register_bits\"), (\"tm_main\", \"gate\")]; save /tmp/live-patch.ron\n\
                  notes: note add (\"motif\", Some(\"Duncan\")); note edit 1 (\"new text\", None); note delete 1 Some(\"Marjorie\"); note history 1. IDs persist in patch schema 1.1; authors are explicit and may be None; empty text is valid; deletions retain tombstones. Full-list label replacement gets fresh IDs. Older readers may ignore journal history; saving with them can lose it.\n\
                  pause stops and silences at the current sample without rewinding; reset silences while preserving running state\n\
@@ -2339,10 +2471,10 @@ where
                 writeln!(diagnostics, "rack-live: {message}")?
             }
         },
-        "find" => match parse_find(rest) {
-            Ok((mode, tags)) => {
+        "find" => match parse_find_with_scope(rest) {
+            Ok((mode, scope, tags)) => {
                 let tag_refs: Vec<_> = tags.iter().map(String::as_str).collect();
-                match rack.find_tags(mode, &tag_refs) {
+                match rack.find_tags_with_scope(mode, scope, &tag_refs) {
                     Ok(targets) => {
                         for target in targets {
                             writeln!(
@@ -2364,6 +2496,17 @@ where
                 writeln!(diagnostics, "rack-live: {message}")?
             }
         },
+        "controller" if one_word(rest) == Some("status") => {
+            writeln!(
+                diagnostics,
+                "rack-live: controller {}",
+                view.controller_status.as_deref().unwrap_or("disabled")
+            )?;
+        }
+        "controller" => {
+            status = ReplyStatus::Rejected;
+            writeln!(diagnostics, "rack-live: usage: controller status")?;
+        }
         "note" => match handle_note(rack, rest, diagnostics) {
             Ok(()) => {
                 view.refresh(rack, None);
@@ -2989,6 +3132,7 @@ fn one_word(raw: &str) -> Option<&str> {
     words.next().is_none().then_some(word)
 }
 
+#[cfg(test)]
 fn parse_find(raw: &str) -> Result<(oxurack::TagMatch, Vec<String>), &'static str> {
     let (mode, values) = word(raw).ok_or("usage: find any|all [RON_TAGS]")?;
     let mode = match mode {
@@ -3002,6 +3146,29 @@ fn parse_find(raw: &str) -> Result<(oxurack::TagMatch, Vec<String>), &'static st
         return Err("find requires a nonempty RON string list");
     }
     Ok((mode, tags))
+}
+
+fn parse_find_with_scope(
+    raw: &str,
+) -> Result<(oxurack::TagMatch, oxurack::TagScope, Vec<String>), &'static str> {
+    let (first, tail) = word(raw).ok_or("usage: find [exact|subtree] any|all [RON_TAGS]")?;
+    let (scope, rest) = match first {
+        "exact" => (oxurack::TagScope::Exact, tail),
+        "subtree" => (oxurack::TagScope::Subtree, tail),
+        _ => (oxurack::TagScope::Exact, raw),
+    };
+    let (mode, values) = word(rest).ok_or("usage: find [exact|subtree] any|all [RON_TAGS]")?;
+    let mode = match mode {
+        "any" => oxurack::TagMatch::Any,
+        "all" => oxurack::TagMatch::All,
+        _ => return Err("usage: find [exact|subtree] any|all [RON_TAGS]"),
+    };
+    let tags: Vec<String> =
+        ron::from_str(values).map_err(|_| "find tags must be a RON string list")?;
+    if tags.is_empty() {
+        return Err("find requires at least one tag");
+    }
+    Ok((mode, scope, tags))
 }
 
 fn parse_scope_select(raw: &str) -> Result<Vec<oxurack::ScopeSelector>, String> {
@@ -3831,6 +3998,8 @@ mod tests {
             "test startup",
             &cancellation,
             &mut supervisor,
+            None,
+            None,
         );
         let (timely_cleanup, peer_alive_at_cleanup) = observer.join().unwrap();
         let peer_result = peer.join().unwrap();

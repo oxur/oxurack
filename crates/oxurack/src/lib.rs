@@ -32,7 +32,7 @@ pub use handles::{Handle, KnobRef, ModuleRef, PortRef};
 pub use observation::{
     CableInfo, LifetimeId, Observation, ObservationBatchId, ObservationChange, ObservationCounter,
     ObservationCursor, ObservationError, ObservationGap, ObservationPage, ObservationSequence,
-    ObservationStart, ObservationTarget, PatchInfo, PatchOrigin, TagMatch, TagQueryError,
+    ObservationStart, ObservationTarget, PatchInfo, PatchOrigin, TagMatch, TagQueryError, TagScope,
     UnloadReason,
 };
 pub use oxurack_core::{NoteError, NoteId, NoteJournal, NoteRecord, NoteRevision};
@@ -50,9 +50,9 @@ pub use oxurack_graph;
 pub use oxurack_core::OxurackModule as Module;
 
 pub use oxurack_core::{
-    ChangeSource, CoreCommand, CoreError, CorePlugin, CorePluginFixed, LabelKind, LabelTarget,
-    LabelValue, ModuleSpawnContext, PatchHandle, SampleStart, SampleTime, Scale, SimulationRunning,
-    Tag, TagError, TickError,
+    ChangeSource, CoreCommand, CoreError, CorePlugin, CorePluginFixed, DisplayNameFormatter,
+    LabelKind, LabelTarget, LabelValue, ModuleSpawnContext, PatchHandle, SampleStart, SampleTime,
+    Scale, SimulationRunning, Tag, TagError, TickError,
 };
 
 pub use oxurack_mod_midiout::{MidiOutModule, MidiOutputBuffer, MidiOutputEvent};

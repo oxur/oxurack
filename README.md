@@ -570,7 +570,7 @@ For a manual terminal session, use the fixed LFO fixture and send strict MIDI
 stdout to a file. The supervised editor remains on the terminal's stderr:
 
 ```bash
-env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS cargo run --locked -p oxurack --example rack-live -- \
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE cargo run --locked -p oxurack --example rack-live -- \
   --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
   --scope-capacity 100000 \
   > /tmp/rack-live-midi.stdout
@@ -1258,6 +1258,63 @@ a disconnected endpoint or forced process termination can prevent delivery.
 Live samples are paced at 1 ms and do not catch up in bursts after a slow rack
 step or MIDI send. The sample-indexed trace records successfully sent patch
 messages only; it does not prove that a synthesizer rendered or recorded them.
+
+### Controller configuration and hierarchical tags
+
+User preferences live in an explicit RON file, separate from the musical
+Patch. Omitted `--config` keeps the existing defaults. Write a normalized
+starter file with `--write-config PATH`, or copy the worked example at
+[`crates/oxurack/examples/rack-live-controller.ron`](crates/oxurack/examples/rack-live-controller.ron).
+Configuration is loaded only from the path named by `--config`; invalid or
+unknown settings fail before a controller or editor helper is opened. Config
+writes use a same-directory temporary file and atomic rename.
+
+List available input/output names without connecting, then select Duncan's
+nanoKONTROL2 slider/knob input and MIDI Bus 1 output explicitly. Use the exact
+displayed name when unique; if duplicate names appear, use the chosen printed
+index. Never select the separately plugged-in nano keyboard. The sample config
+maps channel 1/CC 0 to `tm_main.inversion_probability` and channel 1/CC 16 to
+`lfo_main.frequency_hz` (0.1–5 Hz). Those CC numbers are sample expectations,
+not verified device defaults. Korg's [nanoKONTROL2 Parameter Guide, pp. 4–7](https://cdn.korg.com/us/support/download/files/c8d0cd6808e12d3672845cadcdbbfe9b.pdf)
+says CC assignments and channel settings are configurable; it does not list a
+numeric factory assignment for the first slider/knob. Confirm those two
+assignments in KORG KONTROL Editor or from Duncan's actual observed controller
+messages, then edit the RON channel/CC fields before relying on the bindings.
+
+```bash
+cargo run --locked -p oxurack --example rack-live -- --list-inputs
+cargo run --locked -p oxurack --example rack-live -- --list-outputs
+cargo build --locked -p oxurack --example rack-live
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+  target/debug/examples/rack-live \
+    --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
+    --config crates/oxurack/examples/rack-live-controller.ron \
+    --controller-input-index N \
+    --output-name "MIDI Bus 1" \
+    > /tmp/rack-live-midi.stdout
+```
+
+Replace `N` with the displayed index for the nanoKONTROL2 slider/knob input,
+after confirming the host name refers to that port rather than the nano
+keyboard. If its displayed output name differs from `MIDI Bus 1`, copy the
+exact name of Duncan's intended bus. At the prompt, use `controller status` to see the selected input and bounded
+accepted/applied/ignored/rejected/retired counters, then `get` to inspect the
+current configured value. `find any [...]` remains an exact legacy query;
+`find subtree any [...]` matches the tag or slash-delimited descendants.
+Without an explicit MIDI output selection, stdout is the sample-indexed MIDI
+trace. Add an output only after choosing the intended listening route; input
+selection and output/listening are separate decisions. The CC debug hook used
+by automated tests proves software queue wiring only. It does not prove a
+physical controller message was received or that MIDI was heard.
+
+An optional `history.file` in the RON config persists only TTY command recall
+in the supervised editor child. `history.capacity` is 1 through 1000; omit the
+file to keep history in memory. Pipe mode never opens or writes the history
+file. Use `controller status`, `play`, `set`, `get`, and `quit` as a minimal
+terminal check. For the human-witness run, record the host's exact displayed
+input name/index and the separately selected MIDI output/listening path.
 
 ## Lineage
 
