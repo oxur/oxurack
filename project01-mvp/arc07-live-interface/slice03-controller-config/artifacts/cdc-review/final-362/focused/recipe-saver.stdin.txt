@@ -1,0 +1,4 @@
+set tm_main inversion_probability 0.75
+set lfo_main frequency_hz 3
+save /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-readme-shapes-mh6b1ecs/saved-controller-witness.ron
+quit

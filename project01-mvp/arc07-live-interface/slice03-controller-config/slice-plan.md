@@ -1,6 +1,6 @@
 # Slice03 — controller and configuration
 
-Version1.4; opened2026-11-26. Project3.110/Arc07v3.35. Current reviewed72bac54/e48f9f7; CC01–07 DONE/softwareaccepted, CC08/09OPEN. Active cc-prompt-iteration04.md;3/5executed→4/5on04execution, noreset; priorpromptsimmutable.
+Version1.5; opened2026-11-26. Project3.111/Arc07v3.36. Current source3626634: CC01–08 independently DONE, CC09 OPEN. No active CC assignment;4/5 corrections executed, one remains, no reset; issued prompts immutable.
 
 ## Outcome, authority and ownership
 
@@ -144,3 +144,9 @@ Assignment history:02 returned clean Xc6a4c6e/Wfdccc71, CC proposals not accepte
 ## Independent72 acceptance and finite recipe04 —2026-11-26
 
 Current canonical softwareCC01–07 independently DONE at72, CC08/09OPEN; Slice03UNCLOSED. Full current independent matrix/sourcegrade and actual3rd-launch failure are signed in cdc-verification.md/artifacts/cdc-review/final-72.04 WITHIN03 (not successorSlice04) corrects ONLY actual three-launch recipe/checker: discoverystrictstdout, live launch BEFORE promptsteps, freshPatch-only reload omits mappedconfig/nativeflags. Author supplies complete literalblocks and controlledpositive/negative executedshapes; no extrauserchoice/runtimework.3of5→4of5 on actualexecution/noreset, oneleft. Retain exact72 proof for unchangedRust/runtime/sixsuite inputs, freshchangedfocusedoracle and CDCreview. Same selectedserialroles/HOLD/cleanrelease; actualDuncanwitness before03close/retro/bubbleup/STOP. All3arc/P01–06 remainOPEN/P07unchanged.
+
+## Current software review release / human witness pending —2026-11-26
+
+Project v3.111 / Arc07 v3.36. CDC independently accepts CC01–08 at source3626634c4399afc9f5cfd1226df350b02beca8aa; CC09 remains OPEN for Duncan's actual nanoKONTROL2 first-slider/first-knob physical control, seeing/hearing and clean-stop witness on MIDI Bus1→PatchWork→Zebra omni. Slice03 remains UNCLOSED. Four of five correction passes executed; one remains, no reset. Fresh final362 fmt/build/full focused suite and all three actual README launch shapes pass. Unchanged Rust/runtime/six-suite inputs retain the full independent72 matrix; the fresh default binary is byte-identical. No active CC assignment. Source/W/index are released after the scoped software acceptance commit; root may deliver the concrete witness runbook. All three arc rows and P01–06 remain OPEN; P07 unchanged. No successor Slice04, arc composition, main mutation, merge/push/PR/release, new inquiry, external message or memory update. Full Slice03 closure, CDC retrospective and final bubble-up await CC09's actual result/disposition.
+
+Canonical public runbook: X/README.md:1281 (build/list/copy/discovery), :1312 (selected live launch), :1362 (fresh Patch-only reload). Use actual listed nanoKONTROL2 input, never the separate keyboard. Observe each actual first-slider/knob last_cc tuple while paused; sample assignments are illustrative. Full pane geometry tested100columns×100rows. No software proof is native reception, hearing or RT jitter proof.

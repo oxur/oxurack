@@ -1,0 +1,4 @@
+controller status
+get tm_main inversion_probability
+get lfo_main frequency_hz
+quit

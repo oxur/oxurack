@@ -1,0 +1,29 @@
+{
+  "main": {
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack",
+    "head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+    "tracked_status": ""
+  },
+  "protected-S": {
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-oxurack-module-behavior-installation",
+    "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+    "tracked_status": ""
+  },
+  "protected-I": {
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-main-integration-2026-10-31",
+    "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "tracked_status": ""
+  },
+  "source": {
+    "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+    "head": "3626634c4399afc9f5cfd1226df350b02beca8aa",
+    "tracked_status": ""
+  },
+  "refs": {
+    "refs/remotes/origin/main": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+    "codex/arc07-terminal-completion": "124c3d8b062e0100310bb15b6aea1afc13911c87",
+    "codex/arc07-frozen-graphical-scope": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+    "codex/arc07-live-graphical-scope": "77c9d92448862720c3957bce43eec7b28c62bcac"
+  },
+  "qualification": "Read-only exact refs/tracked status; does not inspect forbidden audit or establish its byte identity; earlier read exposure remains unknown."
+}

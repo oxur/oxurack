@@ -1,0 +1,21 @@
+{
+  "case": "recipe-saver",
+  "execution_mode": "host",
+  "argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron"
+  ],
+  "stdout_redirection": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice03-controller-config/artifacts/cdc-review/final-362/focused/recipe-saver.stdout",
+  "environment_hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "exit": 0,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "7ce1e00520f17b7f615f23b3452de07627fd8f0ddefaa32e04bf47c67e9d3826",
+  "endpoint_opened": false,
+  "raw_preserved_before_assertions": true
+}

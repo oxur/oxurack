@@ -1,0 +1,17 @@
+{
+  "source": "3626634c4399afc9f5cfd1226df350b02beca8aa",
+  "command": [
+    "cargo",
+    "build",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--example",
+    "rack-live"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "authorized host",
+  "exit": 0,
+  "seconds": 0.3692619800567627,
+  "hooks_unset": true
+}

@@ -1,0 +1,6 @@
+{
+  "README.md": true,
+  "crates/oxurack/examples/rack_live/controller_config_regression.py": true,
+  "docs/user-testing-rack-session.md": true,
+  "binarydiff": true
+}

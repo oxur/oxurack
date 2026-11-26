@@ -1,0 +1,16 @@
+{
+  "source": "3626634c4399afc9f5cfd1226df350b02beca8aa",
+  "command": [
+    "python3",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py",
+    "--artifact-dir",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice03-controller-config/artifacts/cdc-review/final-362/focused",
+    "--execution-mode",
+    "host"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "authorized host",
+  "exit": 0,
+  "seconds": 3.595072031021118,
+  "hooks_unset": true
+}
