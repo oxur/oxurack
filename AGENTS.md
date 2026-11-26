@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current correction01 —2026-11-25
+## Current correction02 —2026-11-25
+
+Project3.93/Arc07v3.18. F01–F04 now supported independently at321939d/currentwholePTY+actualRight proof; mandatory parallel gate failed unchangedtraceEOF test (280pass/1fail/18reached,4downstreamunrun). Root expressly authorizes ONLY cfg(test) trace.rs target test-region readiness/oracle repair in [iteration02](project01-mvp/arc07-live-interface/slice06-terminal-completion/cc-prompt-iteration02.md), strict intendedEOF plus healthy/wrongEOF negatives, no product deadline or serial-only substitution. All8TCopen,1/5executed→2/5onexecution. Same serialSol/high CDC+resumedLuna/high CC; CDC/root freeze overlapping mutations/unstable-source review on dispatch. No newinquiry/optionalwork/future08/09packet or main/endpoint/release. Protectmainbcb/S9b/I7f/originalaudit, preserve every prior prompt/observation/source-date acceptance. STOPafter06independentclose/retro.
+
+## Historical correction01 issuance —2026-11-25
 
 Project3.92/Arc07v3.17. Initial06 candidate7c4d44b/Wfbde09d returned clean but CDC independently reproduced missing unpatch-target module completion, Unicode-whitespace editor panic and same-token suffix corruption; actual edited-history execution proof is also missing. All8TC open; [iteration01](project01-mvp/arc07-live-interface/slice06-terminal-completion/cc-prompt-iteration01.md) is the current assignment,0/5 corrections before dispatch→1/5 on execution. Same resumed Luna/high CC solely owns X/index/named06records while running; CDC/root hold mutations/unstable-source review until committed clean handback. Initialprompt/CCcutoff/failed and positive receipts preserved. No scope change, new inquiry or source repair byCDC; ONLY06 through independent close/retro thenSTOP. Future08/09outlines/03/04 and all3Arc07/P01–06 remain open; mainbcb/S9b/I7f/originalaudit protected.
 

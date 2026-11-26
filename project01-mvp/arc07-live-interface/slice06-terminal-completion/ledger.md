@@ -33,3 +33,7 @@ All eight statuses remain **open** pending CDC independent reproduction/disposit
 | TC-08 | Proposed-done: README literal path, complete eight-row return, prompt/readback, failures, artifact inventory, scope limits and clean dual-worktree release are recorded; no main integration or future slice started. | `closing-report.md` Correction01 section; `slice-plan.md`; `artifacts/cc-iteration01/execution-log.md`. | Pending |
 
 F01 blocks were repaired for TC01/02; F02/F03 for TC04; F04 for TC05. TC03/06/07/08 remain subject to independent full candidate review. No row was dropped, deferred or weakened.
+
+## Correction01 independent review / correction02 —2026-11-25
+
+F01–F04 source/currentPTY/actualRight proof supported at321939d, but required parallel defaultgate failed knownunchangedone-shot traceEOF assertion.280pass/1fail/18reached,4downstreamnotrun. No serial-only substitute or blindretry. Root-authorized narrow test-only iteration02 retains all8rowsopen/1of5executed→2of5onexecution and adds strict intendedEOF readiness/sensitivity proof. Current functional proof stays at321/date; no fresh or independent status is inferred from CCgreenlogs.

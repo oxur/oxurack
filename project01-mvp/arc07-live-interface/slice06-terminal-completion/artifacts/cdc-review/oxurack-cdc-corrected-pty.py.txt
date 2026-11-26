@@ -1,0 +1,22 @@
+from pathlib import Path
+import subprocess,time,json,sys,os
+X=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations');D=X.parent/'planning/project01-mvp/arc07-live-interface/slice06-terminal-completion/artifacts/cdc-review'
+env=os.environ.copy();env['PYTHONDONTWRITEBYTECODE']='1'
+for tag,args in [('corrected-build',['cargo','build','--locked','-p','oxurack','--example','rack-live']),('corrected-completion-pty',['python3','crates/oxurack/examples/rack_live/completion_regression.py'])]:
+ t=time.monotonic()
+ with (D/(tag+'.stdout')).open('wb') as o,(D/(tag+'.stderr')).open('wb') as e:r=subprocess.run(args,cwd=X,stdout=o,stderr=e,env=env,timeout=180)
+ v={'source':'321939d','tag':tag,'args':args,'exit':r.returncode,'seconds':time.monotonic()-t,'mode':'actual require_escalated host'}
+ with (D/'commands.jsonl').open('a') as f:f.write(json.dumps(v)+'\n')
+ print(json.dumps(v),flush=True)
+ if r.returncode:raise SystemExit(r.returncode)
+sys.path.insert(0,str(X/'crates/oxurack/examples/rack_live'))
+import pty_regression as p
+r=p.PtyRun()
+try:
+ r.wait_prompt();s=len(r.terminal);r.send(b'set tm_main inversion_probability 0.05'+b'\x1b[D'*2+b'\x1b[C'+b'\x7f7\r');r.wait_for(b'tm_main.inversion_probability=0.75',start=s);r.wait_prompt()
+ s=len(r.terminal);r.send(b'get tm_main inversion_probability\r');r.wait_for(b'tm_main.inversion_probability=0.75',start=s);r.wait_prompt();r.send(b'quit\r')
+ code,term,out=r.finish();p.require(code==0,'Right-key smoke failed');p.assert_midi_only(out,nonempty=False)
+ (D/'corrected-right-key.terminal.bin').write_bytes(term);(D/'corrected-right-key.stdout.bin').write_bytes(out)
+ v={'source':'321939d','case':'actual Left2 Right1 Backspace Insert7: 0.05 -> 0.75, fresh getter0.75, quit0','exit':code,'full_termios_equal':__import__('termios').tcgetattr(r.master)==r.baseline,'mode':'actual require_escalated host'}
+ (D/'corrected-right-key.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v),flush=True)
+finally:r.close()

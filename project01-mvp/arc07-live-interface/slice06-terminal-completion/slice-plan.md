@@ -1,6 +1,6 @@
 # Terminal completion — Slice06
 
-Status: CORRECTION01 ISSUED v1.1,2026-11-25. Initial7c4d44b NOT accepted: F01–F04 block full06. All8TC open;0/5 corrections executed before dispatch,1/5 on execution. CC evidence remains proposed until CDC reproduction.
+Status: CORRECTION02 ISSUED v1.2,2026-11-25. F01–F04 supported at321939d; required parallel gate fails unchanged one-shot traceEOF test. All8TCopen;1/5 corrections executed,2/5 on execution. Test-only trace region exception expressly authorized; same06-only endpoint.
 
 ## Authority, endpoint and owners
 
@@ -101,3 +101,9 @@ The issued correction01 was read back at the pre-edit section above. CC implemen
 F01–F04 are now answered by the implementation and actual point-of-use checks described in the CC close: exact `patch|unpatch` validated module branch; multibyte whitespace uses scalar byte width; FullBuffer plus cursor-prefix filtering replaces the whole token span without duplicating existing separators; actual recalled set command was edited `.5→.75`, submitted, read back, and Down restored an asserted blank prompt. Focused completion unit tests passed9/9; default/no-default all-target gates passed313/311 across22 populations each; docs4/4 in each feature configuration; `make lint`, strict workspace Clippy, warning-denying rustdoc, all4 example builds, full completion and canonical PTY, six trace cases, and eight shutdown cases passed. Full logs and expected negative-control exits are retained in the new artifact directory.
 
 Iteration history update: `cc-prompt-iteration01.md`, issued2026-11-25 from `c99421b3723b814b797a88715c22f796997b67e`, predecessor initial `cc-prompt.md`, reason CDC independently reproduced F01–F03 and identified F04's missing oracle; now returned to CDC for review, not accepted. First frozen attempt `source-freeze-01.sha256` had a formatting-only `make lint` failure; it is preserved, and final gates use distinct `source-freeze-02.sha256` after rustfmt. No manifest mismatch or scope deviation. CC releases X/W/index ownership upon the commits and clean-status check reported in its return; CDC independently reproduces all eight rows. No acceptance signature is supplied here. `cdc-verification.md` remains CDC-owned; canonical `cdc-retrospective.md` remains pending CDC closing analysis.
+
+## Current correction02 —2026-11-25
+
+Iteration01 returned321939d/W329e40c clean. Independent wholecompletionPTY/actualRight proof supportsF01–F04; fullparallel defaultgate fails at unchangedtrace.rs1353 single-service EOF assertion,280pass/1fail across18reached (four downstream unrun). Root authorizes narrow cfg(test)-only oracle repair, not serial substitution or product timing change. Current `cc-prompt-iteration02.md` supersedes current work only; preserve initial/iteration01 prompts/cutoffs/failures.1/5 executed→2/5 on execution, all8TCopen pending current quality/reproduction. Same resumed Luna/high CC serialX/Wrecords/index then independentCDC. No newinquiry/futureScope/main/endpoint/release.
+
+Iteration02 immutable SHA256 `e3b61aeaa029a220894fdea069b2be633e0a256e91c0282bd9b8a019a1047840`; exact issuance commit supplied on dispatch. Required prospective readback and local predicate/realhealthy/wrongEOF sensitivity/parallel test recipe in packet.

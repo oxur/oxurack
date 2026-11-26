@@ -1,0 +1,7 @@
+{
+  "source": "321939d",
+  "case": "actual Left2 Right1 Backspace Insert7: 0.05 -> 0.75, fresh getter0.75, quit0",
+  "exit": 0,
+  "full_termios_equal": true,
+  "mode": "actual require_escalated host"
+}
