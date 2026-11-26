@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.26,2026-11-26. ONLY09 initial packet issued/eightLSOPEN/0of5, selected freshLuna6/high CC implements; configuredSol6.1/high CDC independentlycloses/retro/bubble-up thenSTOP09. Separate100msminimum ownedScope/fencedfreeze/publicPTYcontract settled. Accepted08cf/all8FS/2of5 retained; all3arc rows open. SerialCCownership/HOLDuntilcleanrelease. No main/endpoint/release/new inquiry.
+Status: active —v3.27,2026-11-26. ONLY09 correction01 issued, initial370NOTACCEPTED/all8LSOPEN,0of5→1of5onexecution. Independent332/330/22/sixsuites/nativeCSVpositive retained; finite boundary/status/artifact/resume-Off/manualrecipecompletion. Same selectedresumedLuna6/high CC→configuredSol6.1/high CDC independentclose/retro/bubble-upthenSTOP09. All3arcopen;protectedbounds/no main/endpoint/release/newinquiry.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -537,3 +537,5 @@ Current phase: CDC authoring; no09 directory/prompt or CC dispatch yet. Resolve 
 CDC owns W/index and source branch preparation. On one recorded CC dispatch, CC alone owns X/index and explicitly named09 execution records; CDC/root HOLD overlapping W writes and unstable-source inspection until exact committed clean release. CDC then independently verifies/repairs/accepts/closes09 with retrospective and bubble-up. Five corrections for09, no resets. Every source write/Cargo/Git command must verify absolute X cwd/branch; preserve08 path/intake/reporting incidents and all original evidence. Local exact-path commits and affected meaningful validation/necessary exact host retries authorized. All3 Arc07/P01–06 remain open; P07 unchanged. No successor work or higher-scale acceptance.
 
 - v3.26 —2026-11-26: issue [09liveScope](slice09-live-graphical-scope/cc-prompt.md) concreteeightLScontract; same08scientificview, parentcadence/privateboundaries andeditorfences; actualpublic/hookedproofthenindependentclose/STOP09.
+
+- v3.27 —2026-11-26: finite09iteration01 after independent370 currentpositiveproof; all8LSopen/1of5onexecution; no optionalredesign/successor.

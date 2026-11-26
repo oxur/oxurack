@@ -1,0 +1,29 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/deps/oxurack-5b15a874a055ef4d)
+     Running tests/cables.rs (target/debug/deps/cables-f6a2e6544bf1f115)
+     Running tests/clock.rs (target/debug/deps/clock-310f85c7cbcf691b)
+     Running tests/expanders.rs (target/debug/deps/expanders-8ab44eba24f5eaa8)
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-01766d922eef572a)
+     Running tests/labels.rs (target/debug/deps/labels-92662aab92637279)
+     Running tests/lfo.rs (target/debug/deps/lfo-47d94240bb98f4cb)
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-93a7e2d8693fe622)
+     Running tests/midi_output.rs (target/debug/deps/midi_output-252e353930aa7318)
+     Running tests/module_installation.rs (target/debug/deps/module_installation-d74b45236ac9b798)
+     Running tests/observations.rs (target/debug/deps/observations-cfa250a67a15e939)
+     Running tests/persistence.rs (target/debug/deps/persistence-033dcc4067c1417a)
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-1a40fcc8d877a0e5)
+     Running tests/scope.rs (target/debug/deps/scope-75c560fdbd79df7e)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-1b5ff1ef20eee5b2)
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-0e929712e69dce6a)
+     Running unittests examples/annotate-live-patch.rs (target/debug/examples/annotate_live_patch-5216774dd7f7bbe4)
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-2ce3da51697b5d13)
+     Running unittests examples/rewire-live-patch.rs (target/debug/examples/rewire_live_patch-4749b835eb984121)
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-7c62aa4b610ef652)
+     Running unittests examples/turing-machine-midi.rs (target/debug/examples/turing_machine_midi-51f8201d4f3dfd07)

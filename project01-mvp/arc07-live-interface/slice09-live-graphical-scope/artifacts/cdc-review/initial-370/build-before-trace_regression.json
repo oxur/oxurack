@@ -1,0 +1,20 @@
+{
+  "source": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "tag": "build-before-trace_regression",
+  "args": [
+    "cargo",
+    "build",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--example",
+    "rack-live"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "require_escalated host",
+  "exit": 0,
+  "seconds": 0.142,
+  "stdout": "build-before-trace_regression.stdout",
+  "stderr": "build-before-trace_regression.stderr",
+  "binary_sha256": "b9e491aa0cca29076393f13f2660b5ce9827a6800da27ccdd15b6228f07d6d18"
+}

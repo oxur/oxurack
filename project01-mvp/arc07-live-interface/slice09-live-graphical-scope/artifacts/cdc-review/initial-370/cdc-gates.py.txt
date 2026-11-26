@@ -1,0 +1,35 @@
+from pathlib import Path
+import subprocess,time,json,os,re,hashlib,concurrent.futures
+X=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations')
+D=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice09-live-graphical-scope/artifacts/cdc-review/initial-370');D.mkdir(parents=True)
+SOURCE='3702f95a2c53f8dacd1f4a2acab767013672bcfc'
+base=os.environ.copy();base['PYTHONDONTWRITEBYTECODE']='1';base['OXURACK_TRACE_RECEIPT_DIR']=str(D/'trace')
+for key in ['RUST_TEST_THREADS','OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE','OXURACK_RACK_LIVE_TEST_POST_REAP_STALL']:base.pop(key,None)
+def guard():
+ assert X.resolve()==X
+ assert subprocess.check_output(['git','branch','--show-current'],cwd=X,text=True).strip()=='codex/arc07-live-graphical-scope'
+ assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=X,text=True).strip()==SOURCE
+ assert not subprocess.check_output(['git','status','--porcelain'],cwd=X,text=True).strip()
+def run(job):
+ tag,args,updates=job;guard();env=base.copy();env.update(updates);start=time.monotonic()
+ out=D/(tag+'.stdout');err=D/(tag+'.stderr')
+ with out.open('wb') as o,err.open('wb') as e:
+  result=subprocess.run(args,cwd=X,env=env,stdout=o,stderr=e,timeout=300)
+ raw=out.read_bytes();pop=[tuple(map(int,m)) for m in re.findall(rb'test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;',raw)]
+ row={'source':SOURCE,'tag':tag,'args':args,'cwd':str(X),'mode':'require_escalated host','exit':result.returncode,'seconds':round(time.monotonic()-start,3),'stdout':out.name,'stderr':err.name}
+ if pop:row['blocks']=len(pop);row['totals']=[sum(v[i] for v in pop) for i in range(3)]
+ if tag.startswith('build-before'):row['binary_sha256']=hashlib.sha256((X/'target/debug/examples/rack-live').read_bytes()).hexdigest()
+ with (D/(tag+'.json')).open('w') as f:json.dump(row,f,indent=2)
+ print(json.dumps(row),flush=True)
+ if result.returncode:raise RuntimeError(tag+' exit '+str(result.returncode))
+ return row
+parallel=[('tests-default',['cargo','test','--locked','-p','oxurack','--all-targets'],{}),('tests-no-default',['cargo','test','--locked','-p','oxurack','--all-targets','--no-default-features'],{})]
+with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(run,parallel))
+jobs=[('doc-default',['cargo','test','--locked','-p','oxurack','--doc'],{}),('doc-no-default',['cargo','test','--locked','-p','oxurack','--doc','--no-default-features'],{}),('make-lint',['make','lint'],{}),('strict-clippy',['cargo','clippy','--locked','--workspace','--all-features','--all-targets','--','-D','warnings'],{}),('strict-doc',['cargo','doc','--locked','--workspace','--all-features','--no-deps'],{'RUSTDOCFLAGS':'-D warnings'}),('build-live-no-default',['cargo','build','--locked','-p','oxurack','--example','rack-live','--no-default-features'],{}),('build-midi-no-default',['cargo','build','--locked','-p','oxurack','--example','turing-machine-midi','--no-default-features'],{}),('build-midi-default',['cargo','build','--locked','-p','oxurack','--example','turing-machine-midi'],{})]
+for name in ['completion_regression','pty_regression','trace_regression','shutdown_regression','scope_regression','scope_live_regression']:
+ jobs.append(('build-before-'+name,['cargo','build','--locked','-p','oxurack','--example','rack-live'],{}))
+ args=['python3',str(X/'crates/oxurack/examples/rack_live'/str(name+'.py'))]
+ if name in ['scope_regression','scope_live_regression']:args+=['--artifact-dir',str(D/('scope' if name=='scope_regression' else 'scope-live'))]
+ jobs.append((name,args,{}))
+for job in jobs:run(job)
+print('ALL_CURRENT_GATES_COMPLETE',flush=True)

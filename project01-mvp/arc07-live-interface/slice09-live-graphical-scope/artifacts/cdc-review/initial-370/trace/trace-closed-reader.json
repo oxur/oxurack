@@ -1,0 +1,100 @@
+{
+  "exit": 1,
+  "expected_exit": 1,
+  "rack_pid": 3090,
+  "rack_pid_gone": true,
+  "foreground_pgid": 3089,
+  "process_metadata_before_exit": [
+    {
+      "pid": 3089,
+      "ppid": 2814,
+      "sid": 3089,
+      "pgid": 3089,
+      "tpgid": 3089,
+      "command": "/Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -c \\012import os, subprocess, sys\\012pid_fd = int(sys.argv[1])\\012child = subprocess.Popen(sys.argv[2:], stdin=0, stdout=1, stderr=2, close_fds=True)\\012os.write(pid_fd, (str(child.pid) + \"\\n\").encode())\\012os.close(pid_fd)\\012raise SystemExit(child.wait())\\012 7 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 3090,
+      "ppid": 3089,
+      "sid": 3089,
+      "pgid": 3089,
+      "tpgid": 3089,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 3091,
+      "ppid": 3090,
+      "sid": 3089,
+      "pgid": 3089,
+      "tpgid": 3089,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-3090-1"
+    },
+    {
+      "pid": 3092,
+      "ppid": 3090,
+      "sid": 3089,
+      "pgid": 3089,
+      "tpgid": 3089,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-3090-1 --editor-mode tty"
+    }
+  ],
+  "children_seen": [
+    [
+      3091,
+      3090,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-3090-1"
+    ],
+    [
+      3092,
+      3090,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-3090-1 --editor-mode tty"
+    ]
+  ],
+  "remaining_recorded_child_pids": [],
+  "termios_full_equal": true,
+  "terminal_tail": "                                           \rrack-live: playing from sample 0\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25h\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> \u001b[?25hrack-live: bounded trace service: trace helper write failed: stdout write failed: Broken pipe (os error 32); shutdown MIDI delivery: MIDI trace admission: trace sink has failed: trace helper write failed: stdout write failed: Broken pipe (os error 32); forced trace recovery: forced trace helper recovery; exit status: 1; trace accounting: trace capacity=4096 reserved=0 committed_rows=1 stdout_write_acked_rows=0 queued_not_inflight_rows=0 in_flight_unknown_rows=1 high_water=1 generated=4 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=3 failure=trace helper write failed: stdout write failed: Broken pipe (os error 32) last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(256))) paths_removed=true\r\n",
+  "trace_failure_witness": {
+    "summary": "[busy; edit retained]> [busy; edit retained]> rack-live: bounded trace service: trace helper write failed: stdout write failed: Broken pipe (os error 32); shutdown MIDI delivery: MIDI trace admission: trace sink has failed: trace helper write failed: stdout write failed: Broken pipe (os error 32); forced trace recovery: forced trace helper recovery; exit status: 1; trace accounting: trace capacity=4096 reserved=0 committed_rows=1 stdout_write_acked_rows=0 queued_not_inflight_rows=0 in_flight_unknown_rows=1 high_water=1 generated=4 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=3 failure=trace helper write failed: stdout write failed: Broken pipe (os error 32) last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(256))) paths_removed=true",
+    "counts": {
+      "committed_rows": 1,
+      "stdout_write_acked_rows": 0,
+      "queued_not_inflight_rows": 0,
+      "in_flight_unknown_rows": 1,
+      "last_ipc_frame_bytes_sent": 84,
+      "batch_frame_written_without_stdout_ACK_rows": 1
+    },
+    "helper_exit": "Some(ExitStatus(unix_wait_status(256)))",
+    "editor_status_exposed": false,
+    "editor_status_note": "the editor-owned Fatal precedes its own reap; recorded child PID disappearance is checked separately",
+    "paths_removed": true
+  },
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_reader_closed_before_spawn": true,
+  "exit_is_explicit_failure": true,
+  "parent_live_cleanup_witness": {
+    "parent_pid": 3090,
+    "parent_state_before_termios": "S+",
+    "parent_state_after_termios": "S+",
+    "trace_and_editor_helper_pids_reaped": [
+      3091,
+      3092
+    ],
+    "full_termios_equal_while_parent_alive": true,
+    "termios_read_bracketed_by_live_parent": true,
+    "foreground_pgid": 3089,
+    "rack_session_and_group_metadata": {
+      "pid": 3090,
+      "ppid": 3089,
+      "sid": 3089,
+      "pgid": 3089,
+      "tpgid": 3089,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    "elapsed_since_observation_origin_seconds": 1.5926504153758287
+  },
+  "source_head": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "source_worktree_dirty_at_run": false,
+  "terminal_bytes": 2233,
+  "terminal_sha256": "7b81b45d2827e4e94e04bcd04bf73cd83a502fc07405ad89694bdc06e98a3b34"
+}

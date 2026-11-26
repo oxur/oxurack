@@ -1,0 +1,14 @@
+{
+  "source": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "tag": "completion_regression",
+  "args": [
+    "python3",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "require_escalated host",
+  "exit": 0,
+  "seconds": 6.049,
+  "stdout": "completion_regression.stdout",
+  "stderr": "completion_regression.stderr"
+}

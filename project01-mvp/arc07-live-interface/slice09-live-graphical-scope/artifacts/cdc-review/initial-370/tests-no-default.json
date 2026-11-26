@@ -1,0 +1,25 @@
+{
+  "source": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "tag": "tests-no-default",
+  "args": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--all-targets",
+    "--no-default-features"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "require_escalated host",
+  "exit": 0,
+  "seconds": 18.084,
+  "stdout": "tests-no-default.stdout",
+  "stderr": "tests-no-default.stderr",
+  "blocks": 22,
+  "totals": [
+    330,
+    0,
+    0
+  ]
+}

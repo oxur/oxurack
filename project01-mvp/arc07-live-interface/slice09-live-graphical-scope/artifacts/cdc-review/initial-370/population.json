@@ -1,0 +1,62 @@
+{
+  "default": {
+    "blocks": 22,
+    "totals": [
+      332,
+      0,
+      0
+    ],
+    "missing": [],
+    "changes": [
+      {
+        "block": 17,
+        "old_count": 122,
+        "new_count": 130,
+        "added": [
+          "editor::tests::scope_child_slot_ignores_stale_and_rejects_equal_conflicts",
+          "scope_live::tests::commands_keep_freeze_stable_and_refresh_without_catch_up",
+          "scope_live::tests::context_boundary_marks_frozen_image_stale_without_replacing_it",
+          "scope_live::tests::image_geometry_is_checked_before_state_changes",
+          "scope_live::tests::pause_defers_refresh_and_off_clears_display_only",
+          "scope_plot::tests::private_context_cutoff_drops_pre_boundary_midi_after_ring_overwrite",
+          "scope_plot::tests::private_context_cutoff_never_pairs_a_pre_boundary_on_with_post_boundary_off",
+          "supervisor::tests::partial_scope_frame_finishes_immutable_then_latest_scope_wins"
+        ]
+      }
+    ],
+    "other_target_names_identical": true
+  },
+  "no-default": {
+    "blocks": 22,
+    "totals": [
+      330,
+      0,
+      0
+    ],
+    "missing": [],
+    "changes": [
+      {
+        "block": 17,
+        "old_count": 122,
+        "new_count": 130,
+        "added": [
+          "editor::tests::scope_child_slot_ignores_stale_and_rejects_equal_conflicts",
+          "scope_live::tests::commands_keep_freeze_stable_and_refresh_without_catch_up",
+          "scope_live::tests::context_boundary_marks_frozen_image_stale_without_replacing_it",
+          "scope_live::tests::image_geometry_is_checked_before_state_changes",
+          "scope_live::tests::pause_defers_refresh_and_off_clears_display_only",
+          "scope_plot::tests::private_context_cutoff_drops_pre_boundary_midi_after_ring_overwrite",
+          "scope_plot::tests::private_context_cutoff_never_pairs_a_pre_boundary_on_with_post_boundary_off",
+          "supervisor::tests::partial_scope_frame_finishes_immutable_then_latest_scope_wins"
+        ]
+      }
+    ],
+    "other_target_names_identical": true
+  },
+  "ancestral111": {
+    "accepted08_retained_namewalk": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/artifacts/cdc-review/final-619/population-and-retention.json",
+    "source": "619b675290621cf677e925eb098f388640297051",
+    "all122_currently_preserved": true,
+    "chain": "111 accepted06 \u2192122 accepted08 \u2192130 current370"
+  }
+}

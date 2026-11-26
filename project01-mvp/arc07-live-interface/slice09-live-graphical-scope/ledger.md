@@ -16,3 +16,7 @@ Opened2026-11-26. Eight rows OPEN;0/5 corrections. CC evidence remains proposed 
 ## Issue and ownership
 
 CDC authors and issues; CC sole X/index and named execution records while active. Exact issue commit is obtained from git log after commit, not fabricated here. Initial correction count0/5. Preserve all attempts and proposed cutoffs.
+
+## Independent370 review / correction01 —2026-11-26
+
+All eight canonical statuses remain OPEN. Current370full332/330/22blocks, docs/quality/builds/sixprocesssuites and actual nativeCSV/grid/note proof independently pass, but F01–F05 boundary/status/artifact/resume-Off/manualrunbook gaps prevent closure. Signed cdc-verification is current verdict; CCclosing-report remains its proposalcutoff. Iteration01 is finite existing-contract correction;0/5→1/5 on execution.

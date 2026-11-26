@@ -1,0 +1,24 @@
+{
+  "source": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "tag": "doc-default",
+  "args": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--doc"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "require_escalated host",
+  "exit": 0,
+  "seconds": 1.996,
+  "stdout": "doc-default.stdout",
+  "stderr": "doc-default.stderr",
+  "blocks": 2,
+  "totals": [
+    4,
+    0,
+    0
+  ]
+}

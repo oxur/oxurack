@@ -1,0 +1,33 @@
+{
+  "source": "3702f95a2c53f8dacd1f4a2acab767013672bcfc",
+  "false_empty_retained": [
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820,
+    7820
+  ],
+  "truncated_frame_final_lines": [
+    "crop=1 retained onset pre-view; open=1 no retained release; not audio",
+    "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+  ],
+  "resume_live_frame": {
+    "revision": 28,
+    "image": 25
+  },
+  "later_live_frame": {
+    "revision": 28,
+    "image": 25
+  }
+}

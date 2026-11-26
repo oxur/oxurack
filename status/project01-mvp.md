@@ -1,6 +1,8 @@
 # project01-mvp — status
 
-> Current2026-11-26 —Project3.101/Arc07v3.26:09 initialpacket issued, eightLSOPEN/0of5; onefreshLuna6/highCCafterintake, configuredSol6.1/highCDCindependentclose/retro/bubble-upthenSTOP09. Commands/live100msminimum/separateboundedScope+fences/privateknownboundaries settled; actualpublicPTY/CSV/replay/sixsuites required. SerialCCsoleX/index/named09records;root/CDCHOLDuntilcleanrelease. All3arc/P01–06open/P07unchanged;protectedboundaries/no successor.
+> Current2026-11-26 —Project3.102/Arc07v3.27:09initial370NOTACCEPTED/all8LSOPEN, independent332/330/22+sixsuites/nativeCSVpositive; finiteiteration01boundary/status/artifact/resume-Off/manualrunbookcompletion,0of5→1of5onexecution. Same selectedresumedCCserialownership/rootCDCHOLD, independentclose/retro/bubble-upthenSTOP09. All3arc/P01–06open/P07unchanged;protectedbounds/no successor.
+
+> Historical2026-11-26 —Project3.101/Arc07v3.26:09 initialpacket issued, eightLSOPEN/0of5; onefreshLuna6/highCCafterintake, configuredSol6.1/highCDCindependentclose/retro/bubble-upthenSTOP09. Commands/live100msminimum/separateboundedScope+fences/privateknownboundaries settled; actualpublicPTY/CSV/replay/sixsuites required. SerialCCsoleX/index/named09records;root/CDCHOLDuntilcleanrelease. All3arc/P01–06open/P07unchanged;protectedboundaries/no successor.
 
 > Historical2026-11-26 — Project3.100/Arc07v3.25: Duncan authorizes ONLY09 live refresh/freeze-resume through independent close/retro/bubble-up thenSTOP before03/04. Same configured Sol6.1/high CDC, one fresh Luna6/high CC after source-grounded design. CDC authoring; no09packet/dispatch yet. Reuse X on new codex/arc07-live-graphical-scope from accepted08cf; preserve refs/protected boundaries. Parent retains rack/capture/MIDI, editor owns stderr; accepted08/06 behavior remains. Local scoped commits/current checks allowed, no main/endpoint/release/new inquiry. All3Arc07/P01–06open/P07unchanged.
 

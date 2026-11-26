@@ -1,0 +1,65 @@
+from pathlib import Path
+import csv,json,re,struct,math,hashlib
+S=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice09-live-graphical-scope')
+D=S/'artifacts/cdc-review/initial-370'
+cases=[('independent',D/'scope-live/public'),('doer',S/'artifacts/cc-initial/scope-live/final-postcommit/public')]
+results=[]
+for name,folder in cases:
+ raw=(folder/'paused-frame.txt').read_bytes();text=raw.decode();lines=text.splitlines();rows=list(csv.DictReader((folder/'paused-current.csv').open()));trace=(folder/'midi.stdout').read_bytes()
+ a,b=map(int,re.search(r'axis=(\d+)\.\.(\d+)',text).groups());span=b-a+1;completed=int(re.search(r'completed_samples=(\d+)',text).group(1));retained=int(re.search(r'retained=(\d+)',text).group(1))
+ assert retained==len(rows) and max(int(r['sample']) for r in rows)==b==completed
+ assert len(lines)<=83 and len(raw)<=12800 and all(len(l)<=80 and all(32<=ord(c)<127 for c in l) for l in lines)
+ midi=[r for r in rows if r['record']!='signal']; observed=b''.join(f"{r['sample']}|{int(r['status'],16):02X} {int(r['data1'],16):02X} {int(r['data2'],16):02X}\n".encode() for r in midi);assert observed==trace
+ expected=[sum((s-a)*64//span==i for s in range(a,b+1)) for i in range(64)]
+ scalar=[]
+ for i,(module,port) in enumerate([('lfo_main','bipolar_out'),('clock_main','pulse'),('tm_main','note'),('tm_main','note_valid')]):
+  data=[r for r in rows if r['record']=='signal' and(r['module'],r['port'])==(module,port)and a<=int(r['sample'])<=b];bins=[[]for _ in range(64)]
+  for r in data:
+   kind=r['value_kind'];v=1. if r['value']=='true' else 0. if r['value']=='false' else float(r['value'])
+   if kind in('float','bipolar'):v=struct.unpack('f',struct.pack('f',v))[0]
+   bins[(int(r['sample'])-a)*64//span].append(v)
+  lo=min(v for vs in bins for v in vs);hi=max(v for vs in bins for v in vs);low,high=(0.,1.)if kind=='gate'else(lo,hi);grid=[[' ']*64 for _ in range(7)]
+  for col,vs in enumerate(bins):
+   if not vs:continue
+   q=lambda v:3 if high==low else max(0,min(6,math.floor((high-v)/(high-low)*6+.5)))
+   for y in range(q(max(vs)),q(min(vs))+1):grid[y][col]='*'
+  coverage=''.join('?'if len(v)<want else ' 'for v,want in zip(bins,expected));at=lines.index(f'{i} {module}.{port}')
+  assert [''.join(r)for r in grid]==[r.ljust(64)for r in lines[at+2:at+9]],(name,port,'grid')
+  assert coverage==lines[at+9].ljust(64),(name,port,'coverage')
+  if port=='pulse':
+   highs=[int(r['sample'])for r in data if r['value']=='true'];assert highs==[n for n in range(a,b)if n%125==0];assert all(grid[0][(n-a)*64//span]=='*'for n in highs)
+  scalar.append({'selector':module+'.'+port,'native_kind':kind,'native_extrema':[lo,hi],'seven_rows_and_coverage_match':True})
+ # Independent interval list from complete retained wire rows; actual public capture has Generated only, channel1.
+ active={};segments={};tail=[]
+ notes=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+ nn=lambda n:notes[n%12]+str(n//12-1)
+ for r in midi:
+  t=int(r['sample']);st=int(r['status'],16);p=int(r['data1'],16);v=int(r['data2'],16);key=(st&15,p);kind=st&240
+  assert p<=127 and v<=127
+  if kind==144 and v:
+   assert key not in active,'real fixture should have no retriggers';active[key]=t
+   label=f'event G sample={t} ch{key[0]+1} NoteOn pitch={p}({nn(p)}) velocity={v}'
+  elif kind in(128,144):
+   assert key in active,'complete public history should have onset';start=active.pop(key);segments.setdefault(key,[]).append((start,t,']'));label=f'event G sample={t} ch{key[0]+1} NoteOff pitch={p}({nn(p)}) velocity={v}'
+  elif kind==176 and p in(120,123):
+   for k,on in list(active.items()):
+    if k[0]==key[0]:segments.setdefault(k,[]).append((on,t,'c'));del active[k]
+   label=f'event G sample={t} ch{key[0]+1} CC{p} '+('AllSoundOff'if p==120 else'AllNotesOff')+f' value={v}'
+  else:raise AssertionError('unexpected fixture wirekind')
+  if t>=a:tail.append(label)
+ assert not active
+ visible={k:[seg for seg in ss if seg[1]>=a and seg[0]<=b]for k,ss in segments.items()};visible={k:v for k,v in visible.items()if v};selected=sorted(visible)[:6]
+ actual=[l for l in lines if l.startswith('note ')];assert actual==[f'note G ch{ch+1} {nn(p)}'for ch,p in selected],(actual,selected)
+ for k in selected:
+  marks=[' ']*64;crop=False
+  for on,off,ending in visible[k]:
+   x=lambda t:max(0,min(63,(t-a)*64//span));left,right=x(on),x(off)
+   if on<a:crop=True;marks[left]='<'
+   elif marks[left]!='!':marks[left]='['
+   for col in range(left,right):
+    if marks[col]==' ':marks[col]='-'
+   marks[right]='|'if left==right else ending
+  at=lines.index(f'note G ch{k[0]+1} {nn(k[1])}');assert lines[at+1]==f'r=0 crop={int(crop)} open=0';assert lines[at+2].ljust(64)==''.join(marks),(name,k,'note cells')
+ assert [l for l in lines if l.startswith('event ')]==tail[-6:]
+ results.append({'case':name,'source':'3702f95a2c53f8dacd1f4a2acab767013672bcfc','axis':[a,b],'completed':completed,'records':len(rows),'midi_rows':len(midi),'csv_wire_equals_stdout':True,'scalar_oracles':scalar,'selected_note_lanes':actual,'note_cells_and_decoded_tail_match':True,'lines':len(lines),'bytes':len(raw),'frame_sha256':hashlib.sha256(raw).hexdigest(),'artifact_qualification':'extractor omits final overwrite/clear line; full raw terminal includes it'})
+(D/'artifact-oracles.json').write_text(json.dumps(results,indent=2)+'\n');print(json.dumps([{k:r[k]for k in('case','axis','records','midi_rows','lines','bytes')}for r in results],indent=2))

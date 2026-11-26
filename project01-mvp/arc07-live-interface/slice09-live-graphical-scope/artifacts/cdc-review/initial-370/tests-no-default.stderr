@@ -1,0 +1,39 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: variable does not need to be mutable
+   --> crates/oxurack/src/cables.rs:414:17
+    |
+414 |             let mut core = {
+    |                 ----^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (lib test) generated 1 warning (run `cargo fix --lib -p oxurack --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/deps/oxurack-9feac399b19b2786)
+     Running tests/cables.rs (target/debug/deps/cables-813a0c57ff9e5dba)
+     Running tests/clock.rs (target/debug/deps/clock-3a91fec4ab38ea93)
+     Running tests/expanders.rs (target/debug/deps/expanders-7432c174a5490adb)
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-470b7102a43120e7)
+     Running tests/labels.rs (target/debug/deps/labels-63f7a21783b9ba0e)
+     Running tests/lfo.rs (target/debug/deps/lfo-24360636fc11b4c8)
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-bb48d0568a5c7914)
+     Running tests/midi_output.rs (target/debug/deps/midi_output-c312817c3d2621ae)
+     Running tests/module_installation.rs (target/debug/deps/module_installation-4ad8c0877ce7afbe)
+     Running tests/observations.rs (target/debug/deps/observations-e0d57c233f625bd5)
+     Running tests/persistence.rs (target/debug/deps/persistence-080e81d67762e3aa)
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-c640cd3fe7f0f5a9)
+     Running tests/scope.rs (target/debug/deps/scope-b65be6841ce4791e)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-ed06a4743a998018)
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-f52581043004d388)
+     Running unittests examples/annotate-live-patch.rs (target/debug/examples/annotate_live_patch-e8364a552295849d)
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-08389f1d21b5281c)
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-988b1acc4e3f3f66)
+     Running unittests examples/rewire-live-patch.rs (target/debug/examples/rewire_live_patch-2f0a1617caaf1581)
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-562e200157a006a7)
+     Running unittests examples/turing-machine-midi.rs (target/debug/examples/turing_machine_midi-c89fab082b5c3d59)

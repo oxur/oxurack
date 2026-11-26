@@ -61,3 +61,7 @@ Current W/AGENTS full327 (recovered145–180); status currentblock; project appl
 ## CC execution facts (2026-11-26; proposal only)
 
 X source commit `3702f95a2c53f8dacd1f4a2acab767013672bcfc`, exact ten-file manifest/tree digest, and test/gate identities are in `artifacts/cc-initial/source-manifest.json` and `execution-index.md`. Full final graphical frames, raw PTY, CSV, MIDI, env, commands, and receipts are under `artifacts/cc-initial/scope-live/final-postcommit/`. Failure/no-start/changed-method receipts are retained adjacent. All eight LS rows remain OPEN pending CDC.
+
+## CDC initial370 disposition and correction01 —2026-11-26
+
+Version1.1. Independent full370gates/nativeCSV proof pass but F01–F05 existing contract gaps keep all8LSOPEN. See signed cdc-verification and preserved cc-prompt-iteration01.0/5→1/5 on execution; same selected resumedCCserialhandoff, thenindependentacceptance/close/retro/bubble-up/STOP09. Initialcontract/prompt/CCcutoff/rawpositives preserved. No new scope.
