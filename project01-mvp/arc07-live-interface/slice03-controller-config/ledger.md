@@ -17,3 +17,8 @@ Opened2026-11-26; all nine rows OPEN. CC provides attested proposals only; CDC i
 ## Partial checkpoint and refinement01 —2026-11-26
 
 No rows accepted atde26d44/Wb0996ad. Current signed checkpointreview identifies originalunfinished F01–F07; boundedlastvalidCC setupdiagnostic authorized byroot within03, no generalmonitor/newscope. Active preserved01;0of5→1of5 on execution. Actual nanoKONTROL2 firstslider/knob + Bus1→PatchWork→Zebra omni setup selected, witnessnotperformed. All9rows remain OPEN; allparentrows remainOPEN.
+
+
+## Diagnostic checkpoint/refinement02 —2026-11-26
+
+All9 rows OPEN at218/Wd46. Independent two-method diagnostic proves current capture/parent publication advance; focused complete-pane method needs explicit100×100 geometry, not Scope runtime repair. F09 restores contracted find_tags_scoped API. Original substantive facade/lifecycle/replay/config/history/current gates remain unfinished. Current02,1of5 executed→2of5 on execution, no reset; prior01 records retained. Selected human witness remains pending.

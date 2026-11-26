@@ -1,0 +1,101 @@
+{
+  "source": "21805a823295ad514fef8b630535df2d6dcf6944",
+  "binary_sha256": "4cbd704e026beca163a58238c50f7e02e13209c5cab38caa08d1b388015a7e0c",
+  "dimensions_before": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "env": {
+    "TERM": "xterm-256color",
+    "NO_COLOR": "1",
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": "300",
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null
+  },
+  "dimensions_used": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "sample_barrier": 467,
+  "exit": 0,
+  "termios_restored": true,
+  "midi_rows": 0,
+  "panels": [
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ],
+    [
+      "live",
+      "3",
+      "1",
+      "0",
+      "1",
+      "1"
+    ]
+  ]
+}

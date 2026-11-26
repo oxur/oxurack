@@ -1,6 +1,6 @@
 # Slice03 — controller and configuration
 
-Version1.1; opened2026-11-26. Project3.107/Arc07v3.32. Current source checkpointde26d44 from entry77; active cc-prompt-iteration01.md, all9rows OPEN,0/5 before execution→1/5 on execution. Initial prompt is retained unchanged, partial checkpoint not accepted.
+Version1.2; opened2026-11-26. Project3.108/Arc07v3.33. Current diagnostic source21805a8 from entry77; active cc-prompt-iteration02.md, all9rows OPEN,1/5 executed→2/5 on02execution. Initial/01 prompts retained unchanged; partial checkpoints are not accepted.
 
 ## Outcome, authority and ownership
 
@@ -94,7 +94,7 @@ Readiness source-grounded: actual77 files/symbols and pinneddependencyabove; des
 ## Assignment history
 
 - Initial cc-prompt.md —2026-11-26, no predecessor, issued5eed65e; returned as deliberately partial de26d44/Wb0996ad checkpoint, notaccepted. Preserved SHA3583241a917fb7bc9e48e020ad4910fce3dcdd9852b21690ea8a2b59b3de1cbe.
-- cc-prompt-iteration01.md —2026-11-26, predecessorinitial; currentACTIVE assignment for bounded setupdiagnostic + originalunfinishedcontract F01–F07/completion, sameCC. Budget0/5 before actual execution,1/5 on execution; all9rows OPEN. CDCauthoring→CCserialdispatch→cleanreturn→CDCindependentreview; no reset.
+- cc-prompt-iteration01.md —2026-11-26, predecessorinitial; returned diagnostic assignment for bounded setupdiagnostic + originalunfinishedcontract F01–F07/completion, sameCC. Budget0/5 before actual execution,1/5 on execution; all9rows OPEN. CDCauthoring→CCserialdispatch→cleanreturn→CDCindependentreview; no reset.
 
 ## Prospective CDC intake/readback and initial issuance
 
@@ -121,3 +121,10 @@ Runbook has an executable discovery route, not assumed Editor availability: list
 Complete original tests/gates rather than stop after addedfield. Required real-Rack mapping/one observation/base getter/FIFO/rejection/1000sample exact MIDI+Scope/control/savedfreshreplay, actual lifecycle epoch outcomes/failure and fairness/cancel/budget proof, tag/rack/modules/cables literal ordered results and invalidlegacy boundary, formatter explicitlabel/clear/lifetimes/nodefault/rawschema, history/error/defaultpipe/no-file and full native quality/process matrix remain pending. No earlier checkpoint test acceptance is inferred. Full raw debug success/failure captures and actual distinct complete Scope images replace the weak substring count. Reuse PANEL/visible/validate_panel_geometry from existing Scope suite; two distinct revision/image/capturedsample identities after held sta, duplicate rendered sameframe cannot pass. Preserve current retryunknowns; do not infer cause from later pass.
 
 Current source-guided author readiness: actualde26 callback/status/owner/parser/config/publicformatter/query/harness seams were read, pinnedLFO77 supports physicalknobrange, Korgguide fields checked; no product edit byCDC. Newdiagnostic policy and originalcompletion are design-complete, concreteprivateproducer/atomic/service shapes and existingtestfixtures executable, literal discriminators reject dropped ignored-data/prefix/stale-frame/after-sample/cancel-tail errors; bounded newmanifest reuses completed initial intake. Source freeze only after required formatting; current mandatory gates complete before review. Current observed facts/unknown read exposure are retained in signed checkpointreview. Artifact home artifacts/cc-iteration01 for NEW receipts; prior cc-initial stays immutable.
+
+
+## Diagnostic checkpoint and refinement02 —2026-11-26
+
+Assignment history:01 returned clean diagnostic X21805a8/Wd46c3f9, original delivery unfinished; not accepted. Current concrete follow-up `cc-prompt-iteration02.md`, predecessor01, issued2026-11-26 for F08 faithful100×100 PTY method, F09 contracted find_tags_scoped name, and completion of original D1–D4/01 proofs/gates. Budget1/5→2/5 on actual02 execution; same selected CC, no reset. Signed CDC diagnosis and actual two-method artifacts are in cdc-verification.md/artifacts/cdc-review/diagnostic-218. No Scope runtime change indicated: current capture/publication advance even at inherited0×0, while complete panes advance visibly with explicit100×100. Missing past pre-run freezes remain missing; failed runs remain identifiable.
+
+Both qualifying held-input frames must be newer than pre-sta baseline and strictly increase revision/image/capturedsample; same-frame repaints cannot count. Full four-lane public witness states tested100rows×100columns. Parent rows remain OPEN/P07 unchanged; physical nanoKONTROL2/Bus1→PatchWork→Zebra omni seeing/hearing is still pending. Same sole-writer dispatch/clean release and only03 endpoint apply. Prior active01 prose above is dated assignment history superseded by THIS current02 entry. All original contracts/oracles remain binding, no optional work or new scope/platform.
