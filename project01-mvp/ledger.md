@@ -196,3 +196,7 @@ Subsequent explicit Duncan instruction completes exact acceptedbcb56c5 fast-forw
 ## Graphical Scope ownership /06 authorization —2026-11-25
 
 Project3.91/Arc07v3.16 explicitly insert frozen08 and live-refresh09 after06 before03/04, addingA-07-03 at arc scale. P01–06 remain open/P07 retains original72fe6b5/65522f1acceptance; no historical DoD or evidence is overwritten. ONLY06 is opened/executed to independent close/retro thenSTOP; plotting/controller/transport/release stay unimplemented and unaccepted. Arc15 input is integrated mainbcb56c5; stale local-only roadmap phrase corrected without rewriting dated receipts.
+
+## Arc07/Slice06 independently accepted —2026-11-25
+
+All8TCdone124c3d8/3of5, [signed verification](arc07-live-interface/slice06-terminal-completion/cdc-verification.md), [retrospective](arc07-live-interface/slice06-terminal-completion/cdc-retrospective.md). Full terminal selection/edit/history/refreshed-snapshot/watch increment delivered on local branch only; current actual feature/CLI/process gates plus dated unchanged core/RT evidence support P01/P02/P05/P06 without closing them. P01–06 remainopen/P07originalacceptance unchanged. All3Arc07rows/08/09graphical/03controls/04transport/Arc13catalog/Arc08hardwarequalityrelease remain. Mainbcb/protectedS/I/auditunchanged; STOP06, no mainmerge/push/endpoint/release/successorpacket.

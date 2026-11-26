@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current correction03 —2026-11-25
+## Current endpoint —06 accepted/closed,2026-11-25
+
+Project3.95/Arc07v3.20. All8TCdone124c3d8/3of5, distinct selected Sol6.1/high CDC independentreview/CDCretro/bubble-up complete after Luna6/high CC implementation. Current four complete entrypoint scripts pass; d2parallel313/311/22populations/docs/lint/strict/builds retained under exact harness-only delta, old321/0a source-date proof qualified. Every prompt/failure/retry preserved. SourceX actualcodex/arc07-terminal-completion clean/localonly; mainbcb/S9b/I7f/acceptedArc15ref/originalauditunchanged. CDC owns only scoped local closure commit then releasesX/W/index; no current implementer/successor. STOP06: no08/09directory/packet/implementation, mainmerge/push/PR/endpoint/release/newinquiry. All3Arc07/P01–06open/P07unchanged;08frozenScope→09refresh/freeze-resume→03controls→04transport remains outline.
+
+## Historical correction03 —2026-11-25
 
 Project3.94/Arc07v3.19. Currentd2parallel313/311/22populations each plus docs/lint/strict/builds independently pass. WholecompletionPTY failed raw numeric0 readiness before actual option paint. Root authorizes ONLY numeric readiness in completion_regression.py, fresh post-Tab visible exact-option predicate and deterministic negatives; no product edit/newscenario/blindretry. All8TCopen/2of5→3of5onexecution; preserved iteration03/same serial selectedroles, then independent unfinishedentrypointproof/close/retro/bubble-up/STOP06. Protectmainbcb/S9b/I7f/originalaudit and all oldevidence; no08/09packet/main/endpoint/release.
 

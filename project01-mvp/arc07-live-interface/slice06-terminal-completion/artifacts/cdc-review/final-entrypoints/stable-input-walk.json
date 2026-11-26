@@ -1,0 +1,41 @@
+{
+  "main": {
+    "head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+    "branch": "main",
+    "status": "",
+    "index": ""
+  },
+  "source": {
+    "head": "124c3d8b062e0100310bb15b6aea1afc13911c87",
+    "branch": "codex/arc07-terminal-completion",
+    "status": "",
+    "index": ""
+  },
+  "planning": {
+    "head": "93335e78025b62fccfd09f403592e976c4551ec5",
+    "branch": "planning",
+    "status": "?? project01-mvp/arc07-live-interface/slice06-terminal-completion/artifacts/cdc-review/final-entrypoints/\n?? project01-mvp/artifacts/turing-machine-deep-dive-2026-10-28/",
+    "index": ""
+  },
+  "protected-note": {
+    "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+    "branch": "codex/oxurack-module-behavior-installation",
+    "status": "",
+    "index": ""
+  },
+  "protected-research": {
+    "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+    "branch": "codex/reedline-integration-poc",
+    "status": "",
+    "index": ""
+  },
+  "prompts": {
+    "cc-prompt.md": "3815f6b22e212e80f0ad719dc7cdf764f17f809b7959948411f8b86d3ff60c42",
+    "cc-prompt-iteration01.md": "a854f06cb8d6cda2b4a9f91407a1a71d3d3dba0a197c5d39ca2a542bd5f2303b",
+    "cc-prompt-iteration02.md": "e3b61aeaa029a220894fdea069b2be633e0a256e91c0282bd9b8a019a1047840",
+    "cc-prompt-iteration03.md": "70138c10e6ee1ea4c80824578028155747b0f4d111ec51eb8389969f6ee92458"
+  },
+  "runtime_retention_delta": [
+    "crates/oxurack/examples/rack_live/completion_regression.py"
+  ]
+}

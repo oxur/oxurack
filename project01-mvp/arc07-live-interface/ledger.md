@@ -8,8 +8,8 @@ Implementation status and commit pointers are in the project backlog.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH; research07 7f0ab22/all8RR | Partial running session/note capability certified; real completion/controller/transport and full composition remain |
-| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Remaining06/03/04 and complete residual/composition walk required; no child-only arc acceptance |
+| A-07-01 | CLI, REPL and MIDI controller edits operate a persisted running patch | Demonstrate load/save/connect/set/get/watch and controller mapping against a running rack | correctness-grade | Project roadmap; historical plans | open | Accepted01e582aed,02 095494e/e9a1fe9,05 9b593c2/all8NH,06 124c3d8/all8TC; research07 7f0ab22/all8RR | Running session/notes/full06completion accepted; controller/transport and full composition remain |
+| A-07-02 | Child work and deferred findings are accounted for at arc composition | Walk current child ledgers and project backlog; compare delivered scope with arc capability | serious | Framework composition discipline | open | Accepted01/02/05 child ledgers; Arc14 interruption closed95d5085 | Remaining08/09/03/04 and complete residual/composition walk required; no child-only arc acceptance |
 | A-07-03 | Frozen and live graphical Scope compose with the running terminal, shared simulation-axis lanes and honest bounded history | Demonstrate08 frozen plots then09 scrolling/freeze-resume, short-pulse preservation, outgoing note/gap/reset semantics and partial-input/protected-result coexistence | correctness-grade | Operator graphical Scope amendment2026-11-25 | open | — | Outline08/09 after06 before03/04; no implementation/acceptance yet |
 
 ## Workflow transition — 2026-09-17
@@ -90,3 +90,7 @@ Duncan prioritizes all five recommendations from accepted07 research. [Arc15](..
 ## Graphical amendment and06 opening —2026-11-25
 
 Project3.91/Arc07v3.16 add explicit visual08/09 outlines and newA-07-03 without changing originalA-07-01/A-07-02. Allthree arc rows remain open.06alone now executes under selected Two-Contributor Autonomous roles through independent close/retro; eightTC rows open, no future packet/directories.03/04 and full composition stay required. Original child/research/Arc15 evidence remains at its original pins/dates.
+
+## Slice06 independently accepted / endpoint —2026-11-25
+
+All8TCdone124c3d8/3of5, [signedreview](slice06-terminal-completion/cdc-verification.md), [CCclose](slice06-terminal-completion/closing-report.md), [retro](slice06-terminal-completion/cdc-retrospective.md). Full current completion/edit/history/finite snapshots/watch capability delivered locally; mainbcb unchanged. All3A07rows remainopen: graphical08/09, controller03/externaltransport04 and fullcomposition required. No criterion closed from child-only evidence; no futurepacket or authority extension.

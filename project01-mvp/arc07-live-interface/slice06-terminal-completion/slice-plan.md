@@ -1,6 +1,6 @@
 # Terminal completion — Slice06
 
-Status: CORRECTION03 ISSUED v1.3,2026-11-25. Current d2a05d8 parallel313/311 quality gates pass; affected completionPTY exposes raw numeric readiness oracle. All8TCopen;2/5 corrections executed,3/5 on execution. Harness-only correction, same06-only endpoint.
+Status: ACCEPTED / CLOSED v1.4, 2026-11-25. Source 124c3d8b062e0100310bb15b6aea1afc13911c87; all 8 TC rows done, 3/5 corrections. Independent review, retrospective and project/arc bubble-up complete. STOP before 08; local candidate, no main integration.
 
 ## Authority, endpoint and owners
 
@@ -155,3 +155,7 @@ The first bounded temporary probe failed because it inspected accumulated PTY by
 Prior CDC-verified d2 all-target313/311 across22 populations, docs4+4, lint, strict Clippy/rustdoc and all four builds are retained at their exact current source/date per retained-input-walk and cdc-review/final/commands.jsonl; they were not rerun because this is a one-file Python harness-only change. README, Rust/runtime, manifests, dependencies, lock, fixtures, and other harnesses are unchanged. Correction01 F01–F04 functional proof stays at321/date. The F06 source-d2 exit1 with empty stdout/1200-byte terminal-tail repr and earlier cause-unassigned EOF280/1/18-reached failure remain preserved.
 
 All8TC proposals remain CC proposed only and open for independent CDC review. TC01/02 current numeric post-Tab occurrence/label/ID path and retained earlier grammar/direction evidence; TC03 current full-script lifecycle refresh plus prior finite snapshot gates; TC04/05 retained earlier suffix/Unicode/editor/history proof; TC06 current watch/partial/no-Tab/MIDI-only full script; TC07 retained d2 broad gate receipts plus current fresh completion script; TC08 this close, readback, artifact inventory and preserved history are proposed. The full row-by-row table is appended to ledger.md. Canonical cdc-verification.md remains pending independent review; cdc-retrospective.md remains pending CDC closing analysis.
+
+## Final CDC close —2026-11-25
+
+Current assignment iteration03 completed and independently accepted at124c3d8; latest CC evidence93335e7 and explicit clean ownership release preceded review. Allfour prompt hashes unchanged. Independent current complete completion/canonical/six-case trace/eight-route shutdown gates pass, immediate builds/binary hashes/logs in artifacts/cdc-review/final-entrypoints; d2parallel313/311/22populations, docs/lint/strict/builds retained under exact Python-only delta,321meaningfulRight proof retained separately. All8done/0deferred/0no-op/3of5, signed cdc-verification and real cdc-retrospective are current. Earlier sections are dated cutoffs. Project3.95/Arc07v3.20 bubble-up accepted06local and retain08/09outlines→03/04/all3arcrows/P01–06open/P07unchanged. CDC owns only exact-path closure commit then releasesX/W/index; no active implementer/currentassignment afterclose. STOP06, no futurepacket/source/main/endpoint/release.
