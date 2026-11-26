@@ -1,0 +1,49 @@
+from pathlib import Path
+import csv,json,re,struct,math,hashlib
+P=Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope')
+D=P/'artifacts/cdc-review/final-619'
+cases=[('cdc-public',D/'scope/public-recipe','public'),('cdc-hooked',D/'scope','scope'),('cc-public',P/'artifacts/cc-iteration01/scope-pty-final-03/public-recipe','public')]
+results=[]
+for name,folder,prefix in cases:
+ raw=(folder/f'{prefix}-frame.txt').read_bytes();lines=raw.decode().splitlines(); rows=list(csv.DictReader((folder/f'{prefix}-capture.csv').open()));trace=(folder/f'{prefix}-midi.stdout').read_bytes()
+ a,b=map(int,re.search(r'axis=(\d+)\.\.(\d+)',raw.decode()).groups());span=b-a+1
+ retained=int(re.search(r'retained=(\d+)',raw.decode()).group(1));completed=int(re.search(r'completed_samples=(\d+)',raw.decode()).group(1))
+ assert retained==len(rows) and max(int(r['sample']) for r in rows)==b==completed
+ assert len(lines)<=80 and len(raw)<=12000 and all(len(l)<=80 and all(32<=ord(c)<127 for c in l) for l in lines)
+ midi=[r for r in rows if r['record']!='signal']; observed=b''.join(f"{r['sample']}|{int(r['status']):02X} {int(r['data1']):02X} {int(r['data2']):02X}\n".encode() for r in midi)
+ assert observed==trace
+ expected_count=[sum((s-a)*64//span==i for s in range(a,b+1)) for i in range(64)]
+ lanes=[]
+ for idx,(module,port) in enumerate([('lfo_main','bipolar_out'),('clock_main','pulse'),('tm_main','note'),('tm_main','note_valid')]):
+  data=[r for r in rows if r['record']=='signal' and (r['module'],r['port'])==(module,port) and a<=int(r['sample'])<=b]
+  bins=[[] for _ in range(64)]
+  for r in data:
+   kind=r['value_kind'];v=1. if r['value']=='true' else 0. if r['value']=='false' else float(r['value'])
+   if kind in ('float','bipolar'):v=struct.unpack('f',struct.pack('f',v))[0]
+   bins[(int(r['sample'])-a)*64//span].append(v)
+  lo=min(v for bin in bins for v in bin);hi=max(v for bin in bins for v in bin)
+  low,high=(0.,1.) if kind=='gate' else (lo,hi)
+  grid=[[' ']*64 for _ in range(7)]
+  for col,vs in enumerate(bins):
+   if not vs:continue
+   q=lambda v:3 if high==low else max(0,min(6,math.floor((high-v)/(high-low)*6+.5)))
+   for y in range(q(max(vs)),q(min(vs))+1):grid[y][col]='*'
+  coverage=''.join('?' if len(v)<wanted else ' ' for v,wanted in zip(bins,expected_count))
+  pos=lines.index(f'{idx} {module}.{port}')
+  assert [''.join(r) for r in grid]==[r.ljust(64) for r in lines[pos+2:pos+9]],(name,module,'plot')
+  assert coverage==lines[pos+9].ljust(64),(name,module,'coverage')
+  assert ('scale=fixed0..1' if kind=='gate' else 'scale=auto') in lines[pos+1]
+  lane={'selector':f'{module}.{port}','kind':kind,'records':len(data),'native_extrema':[lo,hi],'all_seven_rows_match':True,'coverage_matches':True,'missing_columns':[i for i,c in enumerate(coverage) if c=='?']}
+  if port=='pulse':
+   highs=[int(r['sample']) for r in data if r['value']=='true'];assert highs==[0,125,250,375]
+   lane.update(high_samples=highs,high_columns=[(s-a)*64//span for s in highs])
+  lanes.append(lane)
+ # The actual offline run has one Generated G4 interval; decoded tail and wave are independently literal.
+ assert [(int(r['sample']),int(r['status']),int(r['data1']),int(r['data2'])) for r in midi]==[(376,144,67,65),(b,128,67,0),(b,176,123,0),(b,176,120,0)]
+ at=lines.index('note G ch1 G4'); marks=[' ']*64;on=(376-a)*64//span;off=(b-a)*64//span
+ marks[on]='['
+ for col in range(on+1,off):marks[col]='-'
+ marks[off]=']';assert lines[at+1]=='r=0 crop=0 open=0' and lines[at+2].ljust(64)==''.join(marks)
+ for event in [f'event G sample=376 ch1 NoteOn pitch=67(G4) velocity=65',f'event G sample={b} ch1 NoteOff pitch=67(G4) velocity=0',f'event G sample={b} ch1 CC123 AllNotesOff value=0',f'event G sample={b} ch1 CC120 AllSoundOff value=0']:assert event in lines
+ results.append({'case':name,'axis':[a,b],'completed':completed,'records':len(rows),'frame_sha256':hashlib.sha256(raw).hexdigest(),'frame_lines':len(lines),'frame_bytes':len(raw),'max_line_bytes':max(map(len,lines)),'scalar_oracles':lanes,'csv_midi_equals_strict_stdout':True,'note_wave_and_decoded_lines_match':True,'method':'independent CSV/native f32 decode, integer shared-bin equation and seven-row quantization; no renderer helper'})
+(D/'artifact-oracles.json').write_text(json.dumps(results,indent=2)+'\n');print(json.dumps([{k:r[k] for k in ['case','axis','records','frame_sha256','frame_lines','frame_bytes','max_line_bytes']} for r in results],indent=2))

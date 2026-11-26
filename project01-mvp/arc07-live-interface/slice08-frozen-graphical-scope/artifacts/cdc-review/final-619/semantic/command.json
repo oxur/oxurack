@@ -1,0 +1,17 @@
+{
+  "source": "619b675290621cf677e925eb098f388640297051",
+  "compile_args": [
+    "rustc",
+    "--edition=2024",
+    "/tmp/oxurack-slice08-semantic-probe.rs",
+    "--extern",
+    "oxurack=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/deps/liboxurack-7683730c1185a659.rlib",
+    "--extern",
+    "oxurack_core=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/deps/liboxurack_core-7bb4e6c9ce3ad817.rlib",
+    "-L",
+    "dependency=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/deps",
+    "-o",
+    "/tmp/oxurack-slice08-semantic-probe-619"
+  ],
+  "compile_exit": 0
+}

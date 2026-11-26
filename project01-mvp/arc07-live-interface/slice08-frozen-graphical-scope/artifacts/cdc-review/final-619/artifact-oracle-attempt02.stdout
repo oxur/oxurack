@@ -1,0 +1,38 @@
+[
+  {
+    "case": "cdc-public",
+    "axis": [
+      0,
+      476
+    ],
+    "records": 1908,
+    "frame_sha256": "a1c95bf5aabd1334d2d127b1dc5890906855433bb19d95c253f73066d73c0754",
+    "frame_lines": 60,
+    "frame_bytes": 2401,
+    "max_line_bytes": 76
+  },
+  {
+    "case": "cdc-hooked",
+    "axis": [
+      0,
+      476
+    ],
+    "records": 1908,
+    "frame_sha256": "a1c95bf5aabd1334d2d127b1dc5890906855433bb19d95c253f73066d73c0754",
+    "frame_lines": 60,
+    "frame_bytes": 2401,
+    "max_line_bytes": 76
+  },
+  {
+    "case": "cc-public",
+    "axis": [
+      0,
+      483
+    ],
+    "records": 1936,
+    "frame_sha256": "2763461f674474135eec9cdbad5af144a8157874d77cc677e46f50e5fbcd3491",
+    "frame_lines": 60,
+    "frame_bytes": 2391,
+    "max_line_bytes": 76
+  }
+]

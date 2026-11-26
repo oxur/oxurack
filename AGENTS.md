@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current08 correction01 —2026-11-26UTC
+## Current08 correction02 —2026-11-26UTC
+
+Project3.98/Arc07v3.23. Source619/283 independently supports frozen08 product/current324/322gates/allfiveprocesssuites/nativeCSVplots/note semantics; all8FSstatusesopen pending F07 README prose-only correction02. Same selected serial Sol6.1/high CDC and resumed Luna6/high CC;1/5→2/5. Commands/source/harness unchanged; retain exact619 proof. Finish08 close/retro/bubble-up thenSTOP09. Mainbcb and audit protected; both prior path incidents/reporting mistakes preserved. All3arc/P01–06open/P07unchanged; no main/endpoint/release/new inquiry. Packet project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt-iteration02.md.
+
+## Historical08 correction01 —2026-11-26UTC
 
 Project3.97/Arc07v3.22. Initial94/c068 not accepted; all8FS open,0/5→1/5 on execution. Current preserved packet project01-mvp/arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt-iteration01.md repairs only signed existing-contract private MIDI/window/crop/invalid semantics plus graph replay/auto/runbook proof. Same Sol6.1/high CDC /root/cdc_frozen_scope and SAME resumed Luna6/high CC; root coordinates. Serial CDC issue→CC sole X/index/named correction records→committed clean handback→CDC stable review/close/retro/bubble-up thenSTOP09. X94 actualcodex/arc07-frozen-graphical-scope; protect mainbcb/S9b/I7f/audit. Main was temporarily edited then exactly restored; never relabel as untouched throughout. No parent/audit/source overlap, optional redesign/new family/inquiry, main action/endpoint/release/09 work.
 

@@ -1,0 +1,260 @@
+[
+  {
+    "case": "cdc-public",
+    "axis": [
+      0,
+      476
+    ],
+    "completed": 476,
+    "records": 1908,
+    "frame_sha256": "a1c95bf5aabd1334d2d127b1dc5890906855433bb19d95c253f73066d73c0754",
+    "frame_lines": 60,
+    "frame_bytes": 2401,
+    "max_line_bytes": 76,
+    "scalar_oracles": [
+      {
+        "selector": "lfo_main.bipolar_out",
+        "kind": "bipolar",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "clock_main.pulse",
+        "kind": "gate",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ],
+        "high_samples": [
+          0,
+          125,
+          250,
+          375
+        ],
+        "high_columns": [
+          0,
+          16,
+          33,
+          50
+        ]
+      },
+      {
+        "selector": "tm_main.note",
+        "kind": "raw",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          69.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "tm_main.note_valid",
+        "kind": "gate",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      }
+    ],
+    "csv_midi_equals_strict_stdout": true,
+    "note_wave_and_decoded_lines_match": true,
+    "method": "independent CSV/native f32 decode, integer shared-bin equation and seven-row quantization; no renderer helper"
+  },
+  {
+    "case": "cdc-hooked",
+    "axis": [
+      0,
+      476
+    ],
+    "completed": 476,
+    "records": 1908,
+    "frame_sha256": "a1c95bf5aabd1334d2d127b1dc5890906855433bb19d95c253f73066d73c0754",
+    "frame_lines": 60,
+    "frame_bytes": 2401,
+    "max_line_bytes": 76,
+    "scalar_oracles": [
+      {
+        "selector": "lfo_main.bipolar_out",
+        "kind": "bipolar",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "clock_main.pulse",
+        "kind": "gate",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ],
+        "high_samples": [
+          0,
+          125,
+          250,
+          375
+        ],
+        "high_columns": [
+          0,
+          16,
+          33,
+          50
+        ]
+      },
+      {
+        "selector": "tm_main.note",
+        "kind": "raw",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          69.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "tm_main.note_valid",
+        "kind": "gate",
+        "records": 476,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      }
+    ],
+    "csv_midi_equals_strict_stdout": true,
+    "note_wave_and_decoded_lines_match": true,
+    "method": "independent CSV/native f32 decode, integer shared-bin equation and seven-row quantization; no renderer helper"
+  },
+  {
+    "case": "cc-public",
+    "axis": [
+      0,
+      483
+    ],
+    "completed": 483,
+    "records": 1936,
+    "frame_sha256": "2763461f674474135eec9cdbad5af144a8157874d77cc677e46f50e5fbcd3491",
+    "frame_lines": 60,
+    "frame_bytes": 2391,
+    "max_line_bytes": 76,
+    "scalar_oracles": [
+      {
+        "selector": "lfo_main.bipolar_out",
+        "kind": "bipolar",
+        "records": 483,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "clock_main.pulse",
+        "kind": "gate",
+        "records": 483,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ],
+        "high_samples": [
+          0,
+          125,
+          250,
+          375
+        ],
+        "high_columns": [
+          0,
+          16,
+          33,
+          49
+        ]
+      },
+      {
+        "selector": "tm_main.note",
+        "kind": "raw",
+        "records": 483,
+        "native_extrema": [
+          0.0,
+          69.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      },
+      {
+        "selector": "tm_main.note_valid",
+        "kind": "gate",
+        "records": 483,
+        "native_extrema": [
+          0.0,
+          1.0
+        ],
+        "all_seven_rows_match": true,
+        "coverage_matches": true,
+        "missing_columns": [
+          63
+        ]
+      }
+    ],
+    "csv_midi_equals_strict_stdout": true,
+    "note_wave_and_decoded_lines_match": true,
+    "method": "independent CSV/native f32 decode, integer shared-bin equation and seven-row quantization; no renderer helper"
+  }
+]

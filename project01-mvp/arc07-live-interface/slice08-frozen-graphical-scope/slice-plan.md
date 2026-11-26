@@ -1,8 +1,10 @@
 # Slice08 — frozen graphical Scope
 
-Version1.1 —2026-11-25 local. Status: initial94 candidate CHANGES REQUIRED; eightFS rows remain open. Current assignment: `cc-prompt-iteration01.md`;0/5 executed before dispatch,1/5 on correction execution. Source94b32d6/new dedicated branch; only08 through independent close/retro/bubble-up thenSTOP09.
+Version1.2 —2026-11-26UTC. Current assignment `cc-prompt-iteration02.md`: README explanatory sentence only; actual619 product/gates independently supported, FS08 wording awaits final disposition. EightFS statusesopen;1/5→2/5 on execution. Same selected serial CDC/CC; finish08 close/retro/bubble-up thenSTOP09.
 
-## Current correction01 / serial handoff
+Historical Version1.1 —2026-11-25 local. Status: initial94 candidate CHANGES REQUIRED; eightFS rows remain open. Current assignment: `cc-prompt-iteration01.md`;0/5 executed before dispatch,1/5 on correction execution. Source94b32d6/new dedicated branch; only08 through independent close/retro/bubble-up thenSTOP09.
+
+## Historical correction01 / serial handoff
 
 Independent review after clean94/c068 handback reproduced offscreen-key cap starvation, crop collision and invalid-note plotting; decoded event tail, graphical2000sample proof, auto label and literal public recipe also need the existing-contract correction. [Signed current review](cdc-verification.md) contains actual witnesses and supported7+1/current-frame/native pulse positives, all retained at94. [Iteration01](cc-prompt-iteration01.md) is the finite assignment; initial prompt/CC close/source-date assertions are preserved. CDC owns W/index through issue then the SAME resumed selected Luna/high CC solely owns X/index/named correction records; root/CDC HOLD overlaps until committed clean handback. No CDC product fix or acceptance. No new scope/engine/schema/worker/control family or investigation.
 
@@ -99,3 +101,7 @@ CC completed its scoped implementation and final proof, then handed off for inde
 This correction applies the existing signed F01–F06 review; it does not change the frozen design or acceptance oracle. Source is committed in X at `619b675290621cf677e925eb098f388640297051`, parent `94b32d6157267cdc7141525ba5e1624d0e7a30cb`. The exact pre-edit source-cited readback, repaired source identities, all gate receipts, operational failures/retries, same paused frame/CSV, hook-free public recipe, and command/environment transcript are in [CC correction01 execution log](artifacts/cc-iteration01/execution-log.md).
 
 CC proposes renewed evidence for FS01–08 only. Correction count is1/5. All eight rows stay open pending CDC reproduction and disposition. The corrected Scope query remains observational; old `scope text`/CSV and the eight-selector text rehearsal remain supported. The README public path is hook-free and executes pause → `scope` → same-capture CSV. The hooked q=0.5/sample-300 watch case is separately retained. No parent record, current CDC verification, prior attempt, prompt, accepted input walk, or project audit is changed. This proposal does not close Slice08 or authorize another slice.
+
+## Assignment history — correction02 issuance
+
+2026-11-26UTC: clean619/283 handback independently reproduced all current meaningful gates and actual scalar/note/public recipe proof; F01–F06 repaired. F07 README incorrectly attributes pause cleanup to420barrier. New preserved iteration02 is prose-only with source/harness/command sequence unchanged, existing exact619 evidence retained; same CC resumes1/5→2/5. CDC author has traced actual public source/trace, supplied precise replacement and unchanged-byte/diff oracle; all six readiness checks apply proportionately. No held Operator question, no new family/gates/inquiry. CDC owns W issue then CC solely owns README/index/named execution records until clean committed release.

@@ -1,0 +1,1 @@
+CDC diagnostic setup: CSV MIDI wire fields were incorrectly parsed as decimal; ValueError on status 'B0'. This is not a product failure. Correct parser uses base16 for status/data1/data2; raw CSV unchanged.

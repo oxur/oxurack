@@ -10,7 +10,11 @@
 | source baseline | `main` and `origin/main` at `bcb56c5cb1f6c36128b10445227842faa0e14788`: accepted Arc15 fast-forwarded from prior integrated5bca1aa and normally pushed2026-11-04 by explicit Duncan authority; tree equals independently accepted candidate. All earlier accepted implementation remains ancestral; original acceptance pins/dates unchanged. See [delivery receipt](arc15-interactive-runtime-foundations/artifacts/main-integration-2026-11-04.json). |
 | planning home | `planning` branch, `.worktrees/planning/project01-mvp` |
 
-## Current Slice08 correction01 —2026-11-25 local / Nov26UTC
+## Current Slice08 correction02 —2026-11-26UTC
+
+Version3.98. Project3.98/Arc07v3.23. Source619/283 independently supports frozen08 product/current324/322gates/allfiveprocesssuites/nativeCSVplots/note semantics; all8FSstatusesopen pending F07 README prose-only correction02. Same selected serial Sol6.1/high CDC and resumed Luna6/high CC;1/5→2/5. Commands/source/harness unchanged; retain exact619 proof. Finish08 close/retro/bubble-up thenSTOP09. Mainbcb and audit protected; both prior path incidents/reporting mistakes preserved. All3arc/P01–06open/P07unchanged; no main/endpoint/release/new inquiry.
+
+## Historical Slice08 correction01 —2026-11-25 local / Nov26UTC
 
 Version3.97. Initial94b32d6/c068 candidate is proposed-only, not accepted. Independent CDC review reproduced current-note cap starvation, compressed crop-state loss and invalid-wire note plotting; decoded tail/auto label/actual graph replay/public recipe proof need finite existing-contract completion. Current [iteration01](arc07-live-interface/slice08-frozen-graphical-scope/cc-prompt-iteration01.md), all8FS rows open,0/5 before dispatch→1/5 on execution. Supported94 actual native grids/pulses/CSV/strict stdout and111⊂119names remain source-qualified. Same selected Sol6.1/high CDC /root/cdc_frozen_scope plus SAME resumed Luna6/high CC; root coordinates. Serial issue→CC sole X/index/named correction records→clean handback→independent review/close/retro/bubble-up thenSTOP09. X actualcodex/arc07-frozen-graphical-scope94; mainbcb restored/clean after documented temporary README incident. No optional display redesign/new family/inquiry or main/endpoint/release action. Prior03/04/09 and all3Arc07/P01–06 remain open/P07 unchanged.
 
@@ -1543,3 +1547,7 @@ Duncan explicitly continues only frozen graphical Scope after accepted06. Open e
 ## Version3.97 — Slice08 correction01,2026-11-26UTC
 
 Initial08 independent review surfaces existing-contract MIDI/window/crop/invalid semantics and graph/runbook evidence gaps despite current focused positives. Issue one finite preserved correction under same selected roles, without changing scope/limits or losing initial receipts. Finish08 independent close/retro thenSTOP09.
+
+## Version3.98 — Slice08 correction02,2026-11-26UTC
+
+Slice08 independent619 proof repairs F01–F06 and reconciles all populations; only F07 explanatory README sentence remains. Narrow iteration02 preserves command/source/harness proof and all original history, no roadmap scope/sequence change.

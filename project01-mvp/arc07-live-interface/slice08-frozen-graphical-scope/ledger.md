@@ -33,3 +33,7 @@ Source identity: `619b675290621cf677e925eb098f388640297051` on `codex/arc07-froz
 | FS-08 | README's literal recipe was executed hook-free; the populated paused frame, same-capture CSV, strict MIDI stdout, command list and environment receipt are retained under [final Scope PTY](artifacts/cc-iteration01/scope-pty-final-03/). | open |
 
 CDC must independently verify current evidence and decide each row. Retrospective, any versioned parent-plan update, and Slice08 closure remain pending.
+
+## Slice08 correction02 —2026-11-26UTC
+
+All8statuses remain open; FS01–07 independently supported at619 with complete current gates/name populations and actual native CSV/note artifact oracles. FS08 needs only F07 truthful README barrier/cleanup prose. Iteration02 preserves commands/harness and all619 proof;1/5→2/5 on execution.

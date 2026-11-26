@@ -1,0 +1,32 @@
+{
+  "exit": 0,
+  "expected_exit": 0,
+  "command_flood": "64 status commands in one pipe write while playing",
+  "completed_status_outcomes": 64,
+  "status_sample_first_last": [
+    7,
+    507
+  ],
+  "status_samples_monotonic": true,
+  "product_trace_rows": 268,
+  "stdout_sha256": "8ca52aeae5151e5f0b0478f98e61ce4082286b01f32b1533f2667e81bf7760b8",
+  "stderr_sha256": "58beb628a611b399e6f854d27478c456b6f49491cd0f868a7abb73a73fe2955a",
+  "children_seen": [
+    [
+      76089,
+      76087,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-76087-1"
+    ],
+    [
+      76090,
+      76087,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-76087-1 --editor-mode pipe"
+    ]
+  ],
+  "remaining_recorded_child_pids": [],
+  "protected_credit_high_water_externally_observed": false,
+  "source_head": "619b675290621cf677e925eb098f388640297051",
+  "source_worktree_dirty_at_run": false,
+  "terminal_bytes": 72709,
+  "terminal_sha256": "58beb628a611b399e6f854d27478c456b6f49491cd0f868a7abb73a73fe2955a"
+}

@@ -1,0 +1,70 @@
+{
+  "default": {
+    "blocks": 22,
+    "accepted06_totals": [
+      313,
+      0,
+      0
+    ],
+    "current_totals": [
+      324,
+      0,
+      0
+    ],
+    "old_rack_live_names": 111,
+    "current_rack_live_names": 122,
+    "missing": [],
+    "added": [
+      "control::tests::graphical_scope_query_is_frozen_and_text_compatibility_is_explicit",
+      "scope_plot::tests::crop_open_and_unmatched_states_survive_compressed_marker_collisions",
+      "scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit",
+      "scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers",
+      "scope_plot::tests::invalid_wire_bytes_are_diagnostic_and_never_change_valid_note_state",
+      "scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty",
+      "scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin",
+      "scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal",
+      "scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema",
+      "scope_plot::tests::visible_note_keys_are_selected_after_window_intersection",
+      "scope_plot::tests::writer_failure_propagates"
+    ],
+    "all_other_target_name_populations_identical": true
+  },
+  "no-default": {
+    "blocks": 22,
+    "accepted06_totals": [
+      311,
+      0,
+      0
+    ],
+    "current_totals": [
+      322,
+      0,
+      0
+    ],
+    "old_rack_live_names": 111,
+    "current_rack_live_names": 122,
+    "missing": [],
+    "added": [
+      "control::tests::graphical_scope_query_is_frozen_and_text_compatibility_is_explicit",
+      "scope_plot::tests::crop_open_and_unmatched_states_survive_compressed_marker_collisions",
+      "scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit",
+      "scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers",
+      "scope_plot::tests::invalid_wire_bytes_are_diagnostic_and_never_change_valid_note_state",
+      "scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty",
+      "scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin",
+      "scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal",
+      "scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema",
+      "scope_plot::tests::visible_note_keys_are_selected_after_window_intersection",
+      "scope_plot::tests::writer_failure_propagates"
+    ],
+    "all_other_target_name_populations_identical": true
+  },
+  "historical_retention": {
+    "source": "0a6ec83033901b596a3be79def08b922c9e52253",
+    "date": "2026-11-04",
+    "fixed_13_paths_unchanged": true,
+    "module_tracked_paths": 28,
+    "all_module_paths_unchanged": true,
+    "scope": "dated unchanged core/graph/module/source inputs only; no current global/hardware proof"
+  }
+}

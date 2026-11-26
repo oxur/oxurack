@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.22,2026-11-25 local/Nov26UTC. Initial08 candidate94/c068 not accepted; eightFS open, correction01 issued0/5→1/5 on execution. Same selected serial CDC/CC; complete08 independent close/retro thenSTOP09. All3arc rows remain open;06/all prior acceptance unchanged.
+Status: active —v3.23,2026-11-26UTC. Project3.98/Arc07v3.23. Source619/283 independently supports frozen08 product/current324/322gates/allfiveprocesssuites/nativeCSVplots/note semantics; all8FSstatusesopen pending F07 README prose-only correction02. Same selected serial Sol6.1/high CDC and resumed Luna6/high CC;1/5→2/5. Commands/source/harness unchanged; retain exact619 proof. Finish08 close/retro/bubble-up thenSTOP09. Mainbcb and audit protected; both prior path incidents/reporting mistakes preserved. All3arc/P01–06open/P07unchanged; no main/endpoint/release/new inquiry.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -515,3 +515,7 @@ Actual Duncan explicitly continues08 in Autonomous Two-Contributor mode with CDC
 ## Version3.22 —08 independent review/correction01,2026-11-26UTC
 
 Source94 proposed-only; [signed08review](slice08-frozen-graphical-scope/cdc-verification.md) confirms offscreen-key cap starvation, compressed crop-state loss, invalid-note plotting and decoded-tail/graph replay/auto/public-recipe gaps in the existing specification. Preserved iteration01 repairs only these private renderer/test/docs obligations; no new display/control family, schema/engine/MIDI owner or investigation. Initial94 positives/raw receipts and all prior source-date evidence retained. EightFS/all3arc rows open; same serial selected roles,0/5→1/5 on execution, close08/retro/bubble-up thenSTOP09.
+
+## Version3.23 —08 correction02,2026-11-26UTC
+
+619 product/gates/native artifact proof independently reproduced; F07 README explanation needs prose-only iteration02. EightFS/all3arc remain open, same08-only endpoint and retained09 outline; no structural amendment or new dependency.
