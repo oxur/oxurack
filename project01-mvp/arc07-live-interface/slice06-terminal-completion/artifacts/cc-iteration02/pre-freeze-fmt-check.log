@@ -1,0 +1,61 @@
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:1348:
+             assert!(oversized.core.rows.is_empty());
+ 
+             const TRUNCATED_EOF: &str = "trace IPC EOF: truncated frame at EOF";
+-            let wait_for_truncated_eof =
+-                |trace: &mut ProcessTrace, deadline: Instant| -> Result<(), String> {
+-                    loop {
+-                        let serviced_at = Instant::now();
+-                        match trace.service(serviced_at) {
+-                            Err(error) => {
+-                                let message = error.to_string();
+-                                if message == TRUNCATED_EOF {
+-                                    if serviced_at <= deadline {
+-                                        return Ok(());
+-                                    }
+-                                    return Err("truncated EOF arrived after test deadline".into());
++            let wait_for_truncated_eof = |trace: &mut ProcessTrace,
++                                          deadline: Instant|
++             -> Result<(), String> {
++                loop {
++                    let serviced_at = Instant::now();
++                    match trace.service(serviced_at) {
++                        Err(error) => {
++                            let message = error.to_string();
++                            if message == TRUNCATED_EOF {
++                                if serviced_at <= deadline {
++                                    return Ok(());
+                                 }
+-                                return Err(format!("unexpected trace service error: {message}"));
++                                return Err("truncated EOF arrived after test deadline".into());
+                             }
+-                            Ok(()) if serviced_at >= deadline => {
+-                                return Err("truncated EOF not observed before test deadline".into());
+-                            }
+-                            Ok(()) => thread::sleep(Duration::from_millis(1)),
++                            return Err(format!("unexpected trace service error: {message}"));
+                         }
++                        Ok(()) if serviced_at >= deadline => {
++                            return Err("truncated EOF not observed before test deadline".into());
++                        }
++                        Ok(()) => thread::sleep(Duration::from_millis(1)),
+                     }
+-                };
++                }
++            };
+ 
+             let (mut truncated, mut truncated_peer) = process_trace_pair();
+             truncated_peer.write_all(&[0, 0]).unwrap();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs:1379:
+             assert!(truncated.core.rows.is_empty());
+ 
+             let (mut healthy, healthy_peer) = process_trace_pair();
+-            let healthy_result = wait_for_truncated_eof(
+-                &mut healthy,
+-                Instant::now() + Duration::from_millis(10),
+-            );
++            let healthy_result =
++                wait_for_truncated_eof(&mut healthy, Instant::now() + Duration::from_millis(10));
+             assert_eq!(
+                 healthy_result.unwrap_err(),
+                 "truncated EOF not observed before test deadline"

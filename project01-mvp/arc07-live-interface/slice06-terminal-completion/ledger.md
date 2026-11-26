@@ -37,3 +37,20 @@ F01 blocks were repaired for TC01/02; F02/F03 for TC04; F04 for TC05. TC03/06/07
 ## Correction01 independent review / correction02 —2026-11-25
 
 F01–F04 source/currentPTY/actualRight proof supported at321939d, but required parallel defaultgate failed knownunchangedone-shot traceEOF assertion.280pass/1fail/18reached,4downstreamnotrun. No serial-only substitute or blindretry. Root-authorized narrow test-only iteration02 retains all8rowsopen/1of5executed→2of5onexecution and adds strict intendedEOF readiness/sensitivity proof. Current functional proof stays at321/date; no fresh or independent status is inferred from CCgreenlogs.
+
+## Correction02 CC proposal — 2026-11-25
+
+All eight rows remain open pending CDC independent review. Source candidate d2a05d8 is a test-only trace.rs oracle repair. All gate evidence is proposed CC evidence only.
+
+| ID | Correction02 CC proposed disposition | Evidence pointer | CDC disposition |
+| --- | --- | --- | --- |
+| TC-01 | Retain prior independently supported F01 correction01 functional evidence; correction02 changes only a trace test and leaves current command behavior unaffected. | Correction01 final PTY at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-02 | Retain prior independently supported directional-port/occurrence/ID and Scope evidence; runtime inputs unchanged by this correction. | Correction01 final PTY at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-03 | Retain prior independently supported bounded snapshot/refresh and lifecycle evidence; source diff is cfg(test)-only. | Correction01 all-target and final PTY receipts at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-04 | Retain prior independently supported Unicode/suffix/editor evidence; no completion/editor/harness change. | Correction01 all-target and PTY receipts at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-05 | Retain prior independently supported configured-capacity plus actual history edit/submit/Down-draft evidence. | Correction01 all-target and PTY receipts at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-06 | Retain prior independently supported watch/partial/menu, protected outcomes, pipe and strict MIDI stdout proof; trace-only test source does not alter runtime. | Correction01 completion/canonical PTY receipts at321/date; correction02 retained-input-walk.txt. | Pending |
+| TC-07 | Proposed-done for correction02's fresh required quality gates: focused actual IPC oracle, both full parallel all-target feature configurations, make lint and strict all-feature/all-target Clippy pass. Previously dated broad core/graph/RT evidence remains unchanged and is not fresh. | Correction02 final focused/default/no-default/make-lint/strict-Clippy logs, population summary, freeze and retained-input walk. | Pending |
+| TC-08 | Proposed-done for exact bounded test repair, retained failed attempts, source-date limits, complete artifact inventory, all-row proposals and clean handback. README behavior proof is retained from correction01 because README and runtime are unchanged. | Correction02 execution log/inventory, this close, slice-plan, correction02 artifacts. Canonical CDC files remain pending. | Pending |
+
+Correction02 did not change any row acceptance threshold. TC01–TC06 functional proofs remain explicitly at correction01 source321/date. TC07's passing gates do not upgrade any independent disposition. Canonical cdc-verification.md is pending CDC independent review; cdc-retrospective.md is pending CDC closing analysis.

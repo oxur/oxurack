@@ -1,0 +1,15 @@
+Correction02 artifacts authored by CC (raw logs are preserved):
+- artifacts/cc-iteration02/execution-log.md — prospective readback, all attempts and gate chronology
+- artifacts/cc-iteration02/focused-trace-eof.log — first focused intended/healthy/wrong EOF local proof before formatting
+- artifacts/cc-iteration02/pre-freeze-fmt-check.log — preserved initial formatting-check diff
+- artifacts/cc-iteration02/pre-freeze-fmt-check02.log — whole-workspace formatting check after allowed-file rustfmt
+- artifacts/cc-iteration02/source-freeze-01.sha256 — frozen source and unchanged PTY harness hashes
+- artifacts/cc-iteration02/final-focused-trace-eof.log — focused test rerun at frozen source
+- artifacts/cc-iteration02/final-all-targets-default.log — complete default parallel gate
+- artifacts/cc-iteration02/final-all-targets-no-default.log — complete no-default parallel gate
+- artifacts/cc-iteration02/final-make-lint.log — make lint Clippy and format
+- artifacts/cc-iteration02/final-clippy-strict.log — strict workspace Clippy
+- artifacts/cc-iteration02/final-gate-populations.txt — exact gate commands/counts/warnings
+- artifacts/cc-iteration02/retained-input-walk.txt — exact diff and unchanged input walk
+- artifacts/cc-iteration02/artifact-inventory.txt — this inventory
+Initial intake is also in the new slice-plan section, before any source edit. Prior initial/iteration01 and signed CDC review artifacts are unchanged.
