@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 188, in <module>
+    run()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 61, in run
+    run.wait_prompt()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 116, in wait_prompt
+    raise AssertionError(f"terminal did not return to an empty prompt: exited={self.process.poll()} terminal_tail={bytes(self.terminal[-1200:])!r}")
+AssertionError: terminal did not return to an empty prompt: exited=1 terminal_tail=b'rack-live: Operation not permitted (os error 1)\r\n'

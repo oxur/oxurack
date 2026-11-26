@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-c4486b10375bd1c8)
+
+running 6 tests
+test completion::tests::omitted_unrepresentable_candidate_is_explained ... ok
+test completion::tests::current_state_filters_directions_and_deleted_note_ids ... ok
+test completion::tests::spans_replace_the_full_utf8_token_and_preserve_suffix ... ok
+test completion::tests::completion_uses_exact_context_and_never_falls_back_to_verbs ... ok
+test completion::tests::truncation_is_explained_and_candidate_list_is_capped ... ok
+test completion::tests::every_finite_argument_family_and_raw_boundary_is_explicit ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 101 filtered out; finished in 0.00s
+

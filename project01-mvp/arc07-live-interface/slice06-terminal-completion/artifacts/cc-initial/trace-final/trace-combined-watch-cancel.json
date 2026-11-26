@@ -1,0 +1,107 @@
+{
+  "exit": 1,
+  "expected_exit": 1,
+  "rack_pid": 26134,
+  "rack_pid_gone": true,
+  "foreground_pgid": 26133,
+  "process_metadata_before_exit": [
+    {
+      "pid": 26133,
+      "ppid": 26028,
+      "sid": 26133,
+      "pgid": 26133,
+      "tpgid": 26133,
+      "command": "/Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python -c \\012import os, subprocess, sys\\012pid_fd = int(sys.argv[1])\\012child = subprocess.Popen(sys.argv[2:], stdin=0, stdout=1, stderr=2, close_fds=True)\\012os.write(pid_fd, (str(child.pid) + \"\\n\").encode())\\012os.close(pid_fd)\\012raise SystemExit(child.wait())\\012 8 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 26134,
+      "ppid": 26133,
+      "sid": 26133,
+      "pgid": 26133,
+      "tpgid": 26133,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    {
+      "pid": 26135,
+      "ppid": 26134,
+      "sid": 26133,
+      "pgid": 26133,
+      "tpgid": 26133,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-26134-1"
+    },
+    {
+      "pid": 26136,
+      "ppid": 26134,
+      "sid": 26133,
+      "pgid": 26133,
+      "tpgid": 26133,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-26134-1 --editor-mode tty"
+    }
+  ],
+  "children_seen": [
+    [
+      26135,
+      26134,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --trace-worker /tmp/oxurack-trace-26134-1"
+    ],
+    [
+      26136,
+      26134,
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --editor-worker /tmp/oxurack-ui-26134-1 --editor-mode tty"
+    ]
+  ],
+  "remaining_recorded_child_pids": [],
+  "termios_full_equal": true,
+  "terminal_tail": " last=true lifetime=1 sample=56 source=- change=RunningChanged { previous: true, running: false }\r\n\r                                                                                \rseq=31 batch=6 last=true lifetime=1 sample=56 source=DirectApi change=Reset { source: DirectApi }\r\n\u001b[0m\u001b[?25l\u001b[24;1H\u001b[24;1H\u001b[J[busy; edit retained]> sta\u001b[?25hrack-live: bounded trace service: oldest committed trace row exceeded 500ms observed-service deadline; forced trace recovery: forced trace helper recovery; signal: 9 (SIGKILL); trace accounting: trace capacity=4096 reserved=0 committed_rows=30 stdout_write_acked_rows=0 queued_not_inflight_rows=29 in_flight_unknown_rows=1 high_water=30 generated=30 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=0 failure=oldest committed trace row exceeded 500ms observed-service deadline last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(9))) paths_removed=true\r\n",
+  "trace_failure_witness": {
+    "summary": "[busy; edit retained]> starack-live: bounded trace service: oldest committed trace row exceeded 500ms observed-service deadline; forced trace recovery: forced trace helper recovery; signal: 9 (SIGKILL); trace accounting: trace capacity=4096 reserved=0 committed_rows=30 stdout_write_acked_rows=0 queued_not_inflight_rows=29 in_flight_unknown_rows=1 high_water=30 generated=30 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=0 failure=oldest committed trace row exceeded 500ms observed-service deadline last_ipc_frame_bytes_sent=84 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=false helper_exit=Some(ExitStatus(unix_wait_status(9))) paths_removed=true",
+    "counts": {
+      "committed_rows": 30,
+      "stdout_write_acked_rows": 0,
+      "queued_not_inflight_rows": 29,
+      "in_flight_unknown_rows": 1,
+      "last_ipc_frame_bytes_sent": 84,
+      "batch_frame_written_without_stdout_ACK_rows": 1
+    },
+    "helper_exit": "Some(ExitStatus(unix_wait_status(9)))",
+    "editor_status_exposed": false,
+    "editor_status_note": "the editor-owned Fatal precedes its own reap; recorded child PID disappearance is checked separately",
+    "paths_removed": true
+  },
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "combined held stdout, painted partial sta, watch, and direct parent SIGINT",
+  "partial_input": "sta",
+  "partial_painted_before_signal": true,
+  "parent_sigint_seconds_after_play": 0.04180683381855488,
+  "reset_watch_after_partial": true,
+  "stdout_unread_through_exit": true,
+  "prefill_bytes": 65536,
+  "prefill_sha256": "c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e",
+  "parent_live_cleanup_witness": {
+    "parent_pid": 26134,
+    "parent_state_before_termios": "S+",
+    "parent_state_after_termios": "S+",
+    "trace_and_editor_helper_pids_reaped": [
+      26135,
+      26136
+    ],
+    "full_termios_equal_while_parent_alive": true,
+    "termios_read_bracketed_by_live_parent": true,
+    "foreground_pgid": 26133,
+    "rack_session_and_group_metadata": {
+      "pid": 26134,
+      "ppid": 26133,
+      "sid": 26133,
+      "pgid": 26133,
+      "tpgid": 26133,
+      "command": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+    },
+    "elapsed_since_observation_origin_seconds": 1.580223792232573
+  },
+  "binary_sha256": "c21a85f7bfa8b385f7f1d4eb34eaa6e62c3affe206d22d6d90b3de9049cbfac0",
+  "source_head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+  "source_worktree_dirty_at_run": true,
+  "terminal_bytes": 2849,
+  "terminal_sha256": "f26293f7f3e6534582c4a249c0e0e4306e0e7aa610dff7877691bceebd7b18eb"
+}

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 183, in <module>
+    run()
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py", line 161, in run
+    require(b"> sta" in redrawn, f"watch did not repaint the unfinished status prefix: {redrawn[-1200:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: watch did not repaint the unfinished status prefix: b'\r\n| sta>STATUS             | sta>STATUS             \r                                                                                \rseq=124 batch=16 last=true lifetime=4 sample=300 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.5), source: Command })\r\n'

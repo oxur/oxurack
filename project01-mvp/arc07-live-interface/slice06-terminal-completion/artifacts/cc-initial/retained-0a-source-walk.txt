@@ -1,0 +1,13 @@
+Retained Arc15 broad gates — exact source/date/input walk
+
+Historical source/date receipt: commit 0a6ec83033901b596a3be79def08b922c9e52253, independently run 2026-11-04. The accepted Arc15 verification records `oxurack-core` 479 (463+5+9+2), graph 69 (68+1), and authorized host `make test` 1129/0/3 across 37 populations, including actual host RT 150/0/3. Its distinct restricted run was 1115/4/3 across 27 populations, including RT 146/4/3 and CoreMIDI-init denials; it is not treated as the host result. Original population receipts are `project01-mvp/arc15-interactive-runtime-foundations/artifacts/cdc-0a6ec83/`; the later verified retained manifest is `artifacts/fresh-composition/retention.json` (65 entries, zero mismatches). The source/date and warning/failure qualifications remain unchanged.
+
+CC repeated this exact working-tree dependency walk from X:
+
+```sh
+git diff --quiet 0a6ec83033901b596a3be79def08b922c9e52253 -- Cargo.toml Cargo.lock Makefile crates/oxurack/Cargo.toml crates/oxurack/src crates/oxurack/tests crates/oxurack/examples/patches crates/oxurack-core crates/oxurack-graph crates/oxurack-mod-* .cargo/config.toml
+```
+
+Exit 0: no current difference in workspace/crate manifests, lockfile/config, core library/tests, graph library/tests, installed module crates (including RT and tests), or patch fixtures. The exact broader tracked diff from 0a to this frozen checkout is limited to README, the rack-live example entrypoint/control/editor/protocol/supervisor/PTY files, plus the earlier accepted shutdown regression change. Current Slice06 additions are the private completion module and focused completion PTY script. Current affected example/default/no-default/music/doc/lint/strict Clippy/rustdoc/process checks were rerun from the frozen tree; their logs are enumerated in `execution-log.md`. Therefore only the separately recorded unchanged core/graph/RT/host populations are retained at their original 0a/date, not represented as fresh executions.
+
+This walk opens no native endpoint and makes no hardware, Windows, cross-host, physical MIDI or universal timing claim.
