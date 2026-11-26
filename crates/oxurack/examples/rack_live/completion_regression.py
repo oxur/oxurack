@@ -8,11 +8,57 @@ import pathlib
 import re
 import time
 
-from pty_regression import ANSI, PATCH, PtyRun, assert_midi_only, require
+from pty_regression import ANSI, PATCH, WATCHDOG, PtyRun, assert_midi_only, require
 
 
 def visible(data: bytes) -> bytes:
     return ANSI.sub(b"", data).replace(b"\x1b7", b"").replace(b"\x1b8", b"")
+
+
+def numeric_option_painted(data: bytes, candidate: bytes) -> bool:
+    if not candidate or not candidate.isdigit():
+        return False
+    option = rb">" + re.escape(candidate) + rb"(?: {2,}|(?=\r?\n|$))"
+    return re.search(option, visible(data)) is not None
+
+
+def wait_numeric_option(run: PtyRun, candidate: bytes, start: int) -> None:
+    deadline = time.monotonic() + WATCHDOG
+    while time.monotonic() < deadline:
+        run.pump(0.025)
+        if numeric_option_painted(bytes(run.terminal[start:]), candidate):
+            return
+        if run.process.poll() is not None:
+            break
+    raise AssertionError(
+        f"visible numeric option >{candidate!r} did not arrive: "
+        f"exited={run.process.poll()} terminal_tail={bytes(run.terminal[-1200:])!r}"
+    )
+
+
+def assert_numeric_option_controls() -> None:
+    ansi_digits = b"\x1b[0m\x1b[24;1H\x1b[0m"
+    require(not numeric_option_painted(ansi_digits, b"0"), "ANSI digits alone satisfied numeric option readiness")
+
+    typed_digits = b"[ready]> note history 1"
+    require(not numeric_option_painted(typed_digits, b"1"), "typed command/prompt digit satisfied numeric option readiness")
+
+    wrong_integer = b">10    "
+    require(
+        not numeric_option_painted(wrong_integer, b"1")
+        and not numeric_option_painted(wrong_integer, b"0"),
+        ">10 satisfied a different numeric option",
+    )
+
+    prior_menu = b">2    [ready]> "
+    action_boundary = prior_menu.index(b"[ready]>")
+    require(
+        not numeric_option_painted(prior_menu[action_boundary:], b"2"),
+        "pre-action highlighted option survived the numeric action boundary",
+    )
+
+    require(numeric_option_painted(b"\x1b[?25l\r\n>0       \x1b[0m", b"0"), "padded highlighted option >0 was not recognized")
+    require(numeric_option_painted(b"\r\n>2       \x1b[0m", b"2"), "padded highlighted option >2 was not recognized")
 
 
 def command(run: PtyRun, line: str, expected: bytes) -> None:
@@ -31,8 +77,13 @@ def choose(
 ) -> int:
     start = len(run.terminal)
     run.send(line)
-    run.send(b"\t")
-    run.wait_for(candidate.upper(), start=start)
+    if candidate.isdigit():
+        numeric_start = len(run.terminal)
+        run.send(b"\t")
+        wait_numeric_option(run, candidate, numeric_start)
+    else:
+        run.send(b"\t")
+        run.wait_for(candidate.upper(), start=start)
     run.send(b"\r")  # accept the highlighted menu item, without submitting
     if suffix:
         run.send(suffix)
@@ -70,6 +121,8 @@ def assert_no_candidate(run: PtyRun, line: bytes, stale: bytes) -> None:
 
 
 def run() -> None:
+    assert_numeric_option_controls()
+    print("numeric menu readiness controls: 4 negative and 2 positive checks passed")
     run = PtyRun(OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE="300")
     try:
         run.wait_prompt()
@@ -151,9 +204,17 @@ def run() -> None:
         run.wait_for(b"TM_MAIN", start=start)
         run.send(b"\rcl\t")
         run.wait_for(b"CLOCK", start=start)
-        run.send(b"\r\t")
-        run.wait_for(b"0", start=start)
+        run.send(b"\r")
+        occurrence_start = len(run.terminal)
+        run.send(b"\t")
+        wait_numeric_option(run, b"0", occurrence_start)
         run.send(b"\r")  # accept the occurrence; the next Enter submits
+        run.wait_for(b"unpatch clock_main pulse tm_main clock 0", start=start)
+        accepted = visible(bytes(run.terminal[start:]))
+        require(
+            b"unpatch clock_main pulse tm_main clock 0" in accepted,
+            f"Tab acceptance did not insert occurrence 0 into the complete unpatch command: {accepted[-900:]!r}",
+        )
         submit_selected(run, start, b"disconnected occurrence 0")
         start = len(run.terminal)
         run.send(b"patch clock_main pu\t")
