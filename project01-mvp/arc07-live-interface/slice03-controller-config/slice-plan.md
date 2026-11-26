@@ -1,6 +1,6 @@
 # Slice03 — controller and configuration
 
-Version1.3; opened2026-11-26. Project3.109/Arc07v3.34. Current reviewed c6a4c6e/fdccc71; active cc-prompt-iteration03.md, all9rows OPEN,2/5 executed→3/5 on03execution. Initial/01/02 preserved unchanged; no acceptance.
+Version1.4; opened2026-11-26. Project3.110/Arc07v3.35. Current reviewed72bac54/e48f9f7; CC01–07 DONE/softwareaccepted, CC08/09OPEN. Active cc-prompt-iteration04.md;3/5executed→4/5on04execution, noreset; priorpromptsimmutable.
 
 ## Outcome, authority and ownership
 
@@ -96,7 +96,9 @@ Readiness source-grounded: actual77 files/symbols and pinneddependencyabove; des
 - Initial cc-prompt.md —2026-11-26, no predecessor, issued5eed65e; returned as deliberately partial de26d44/Wb0996ad checkpoint, notaccepted. Preserved SHA3583241a917fb7bc9e48e020ad4910fce3dcdd9852b21690ea8a2b59b3de1cbe.
 - cc-prompt-iteration01.md —2026-11-26, predecessorinitial; returned diagnostic assignment for bounded setupdiagnostic + originalunfinishedcontract F01–F07/completion, sameCC. Budget0/5 before actual execution,1/5 on execution; all9rows OPEN. CDCauthoring→CCserialdispatch→cleanreturn→CDCindependentreview; no reset.
 - cc-prompt-iteration02.md —2026-11-26, predecessor01; issued95b3cfb for F08geometry/F09API/originalcompletion; returned c6a4c6e/Wfdccc71 for independent review, not accepted. Executed2/5; immutable SHA c64cb5a5e7f1f6da316eedf54b0bfa40618aaf31c745ae25ac86db3b0d642f37.
-- cc-prompt-iteration03.md —2026-11-26, predecessor02; current ACTIVE finite implementation assignment for F10–F13 actual runbook/oracle/cleanupgate/evidence gaps.2/5 executed→3/5 on execution, no reset; all9 rows OPEN. Immutable SHA eb8afb57256b44e1002fda057ab9b30cb1e24fdf19887d2ceb42b35b5a7e231b.
+- cc-prompt-iteration03.md —2026-11-26, predecessor02; returned72bac54/We48f9f7 after F10–F13 corrections, executed3/5; software01–07 accepted, actualF14runbookgap remains. Immutable SHAeb8afb57256b44e1002fda057ab9b30cb1e24fdf19887d2ceb42b35b5a7e231b.
+- cc-prompt-iteration04.md —2026-11-26, predecessor03; current ACTIVE finite F14three-launch/runbookchecker assignment,3of5→4of5 on execution/noreset. Exact literal ordered blocks/source rationale supplied; no runtime change. Immutable SHA40432058c2812800d30e2d329eeee5a43cbebf8308f50f17243bf8ee31a690e6.
+
 
 ## Prospective CDC intake/readback and initial issuance
 
@@ -137,3 +139,8 @@ Both qualifying held-input frames must be newer than pre-sta baseline and strict
 Assignment history:02 returned clean Xc6a4c6e/Wfdccc71, CC proposals not accepted. Current `cc-prompt-iteration03.md`, predecessor02, issued2026-11-26 for actual F10broken patch/config runbook pairing, F11saved-reference independence/same-targetFIFO, F12failclosedtermiosgate, F13CCvsoldSET evidence attribution.2of5→3of5 on execution/noreset; same selected CC/CDC. Detailed signed source review/current358/22/ancestry/both1+3doctests, failed actualpreflight and four successful independent effective-control traces are retained in cdc-verification.md/artifacts/cdc-review/review-c6a. No new runtime/engine/platform or parameter choice. ActualLFOmodulation adds to q; both existing q+LFOrate targets change effectiveq and MIDI in controlled software traces. Human witness stillpending; no software trace becomes hearing. Historical02 active wording is superseded by THIS current03 entry.
 
 03 narrows product mutation to README/same userrunbook, controller TEST MODULE, focusedprocessharness and optional rack-live TEST MODULE preflight. Runtime/library paths HOLD. Original full acceptance matrix remains; exact unchanged-input evidence may retain source/date/applicability, changed oracles need fresh proof and CDC final matrix reproduction. Withdrawn history-staleness suspicion is not an assignment. All9child/all3arc/P01–06OPEN/P07unchanged; STOP03 before04/composition/mainaction.
+
+
+## Independent72 acceptance and finite recipe04 —2026-11-26
+
+Current canonical softwareCC01–07 independently DONE at72, CC08/09OPEN; Slice03UNCLOSED. Full current independent matrix/sourcegrade and actual3rd-launch failure are signed in cdc-verification.md/artifacts/cdc-review/final-72.04 WITHIN03 (not successorSlice04) corrects ONLY actual three-launch recipe/checker: discoverystrictstdout, live launch BEFORE promptsteps, freshPatch-only reload omits mappedconfig/nativeflags. Author supplies complete literalblocks and controlledpositive/negative executedshapes; no extrauserchoice/runtimework.3of5→4of5 on actualexecution/noreset, oneleft. Retain exact72 proof for unchangedRust/runtime/sixsuite inputs, freshchangedfocusedoracle and CDCreview. Same selectedserialroles/HOLD/cleanrelease; actualDuncanwitness before03close/retro/bubbleup/STOP. All3arc/P01–06 remainOPEN/P07unchanged.

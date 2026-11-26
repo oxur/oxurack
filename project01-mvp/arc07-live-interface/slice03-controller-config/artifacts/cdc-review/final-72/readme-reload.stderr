@@ -1,0 +1,1 @@
+rack-live: --config contains CC mappings; select an input with --controller-input-name or --controller-input-index

@@ -1,0 +1,15 @@
+{
+  "source": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "command": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/slice03-reload-review-3pl30a4i/saved.ron",
+    "--config",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/slice03-reload-review-3pl30a4i/mapping.ron"
+  ],
+  "mode": "authorized host",
+  "exit": 1,
+  "hooks_unset": true,
+  "method": "current README fresh-reload argument shape with controlled existing LFO patch and shipped mapped-config copies; no input/output selection",
+  "metadata_correction": "initial receipt literal incorrectly said default sandbox; actual encompassing exec used require_escalated host route; corrected before review commit, raw stdout/stderr unchanged"
+}

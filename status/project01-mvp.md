@@ -1,6 +1,8 @@
 # project01-mvp — status
 
-> Current2026-11-26 —Project3.109/Arc07v3.34: only03 refinement03 from reviewedc6a/Wfdccc; all9CC/all3arc/P01–06 OPEN/P07unchanged. Actualrunbook/oracle/cleanupgate/evidencecorrections,2of5→3of5onexecution/noreset. Independent358/22/alloldnames/both1+3doctests/effectivecontroltraces retained with exactscope. Same selectedserialroles/HOLD; actualnanoK→Bus1/PatchWork/Zebra omni witnesspending; no endpoint/main/push/release/04/composition.
+> Current2026-11-26 —Project3.110/Arc07v3.35: only03refinement04, CC01–07independentlyDONEat72/fullmatrix, CC08actual3launchrecipeOPEN/CC09actualwitnessOPEN; Slice03UNCLOSED.3of5→4of5on04execution/noreset. Exactorderedblocks, validnoinputPatch-onlyreload; docs/harnessonly, unchangedRust/runtime72proof retained. All3arc/P01–06OPEN/P07unchanged; same selectedserialroles/HOLD, no endpoint/main/push/release/04successor/composition.
+
+> Historical2026-11-26 —Project3.109/Arc07v3.34: only03 refinement03 from reviewedc6a/Wfdccc; all9CC/all3arc/P01–06 OPEN/P07unchanged. Actualrunbook/oracle/cleanupgate/evidencecorrections,2of5→3of5onexecution/noreset. Independent358/22/alloldnames/both1+3doctests/effectivecontroltraces retained with exactscope. Same selectedserialroles/HOLD; actualnanoK→Bus1/PatchWork/Zebra omni witnesspending; no endpoint/main/push/release/04/composition.
 
 > Historical2026-11-26 —Project3.108/Arc07v3.33: only03 refinement02 from clean diagnostic218/Wd46, all9child/all3arc/P01–06 OPEN/P07unchanged;1of5→2of5 on02execution/noreset. Independent geometry/status/CSV diagnosis retained; faithful100×100 focused proof + contracted API + original unfinished gates remain. Same selected serial roles/HOLD; nanoKfirstslider+knob→Bus1/PatchWork/Zebra omni physical witness pending, no endpoint/main/push/release/04/composition. Prior process/raw/freeze qualifications preserved.
 

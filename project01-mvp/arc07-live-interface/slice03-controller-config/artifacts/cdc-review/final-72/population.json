@@ -1,0 +1,135 @@
+{
+  "source": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "modes": {
+    "default": {
+      "blocks": 22,
+      "passed": 359,
+      "failed": 0,
+      "ignored": 0,
+      "zero_blocks": 2,
+      "singular_blocks": 1,
+      "rack_live_names": 152,
+      "changes": [
+        {
+          "block": 0,
+          "old": 73,
+          "current": 78,
+          "missing": [],
+          "added": [
+            "labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load",
+            "observation::tests::malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available",
+            "observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths",
+            "queries::tests::subtree_excludes_invalid_stored_paths_but_exact_keeps_legacy_values",
+            "queries::tests::subtree_matching_respects_slashes_case_and_any_all"
+          ]
+        },
+        {
+          "block": 17,
+          "old": 132,
+          "current": 152,
+          "missing": [],
+          "added": [
+            "config::tests::atomic_temp_allocation_failure_preserves_existing_destination_bytes",
+            "config::tests::atomic_write_round_trips_and_preserves_old_file_when_parent_missing",
+            "config::tests::config_defaults_unknown_fields_versions_and_relative_history_are_explicit",
+            "config::tests::shipped_controller_example_is_valid_and_contains_the_documented_selectors",
+            "config::tests::validates_config_bounds_and_selector_uniqueness",
+            "control::tests::exhausted_ui_budget_and_expired_renderer_gate_controller_application",
+            "control::tests::real_peer_cancel_between_controller_events_stops_before_next_apply",
+            "control::tests::successful_lifecycle_commands_retire_queued_cc_but_failed_load_keeps_epoch",
+            "controller::tests::cc_conversion_boundaries_and_full_integer_range_are_exact",
+            "controller::tests::choices_use_floor_partition_and_reject_type_mismatch",
+            "controller::tests::decoder_accepts_only_three_byte_control_change_messages",
+            "controller::tests::epoch_advancement_is_checked_and_never_wraps",
+            "controller::tests::fixed_queue_latches_overflow_and_close_retires_queued_work",
+            "controller::tests::mapped_cc_fifo_emits_ordered_changes_and_saved_patch_replays_in_a_fresh_rack",
+            "controller::tests::pending_controller_work_reserves_four_of_the_same_eight_actions",
+            "controller::tests::raw_ingress_records_unmapped_cc_before_filter_without_queueing",
+            "controller::tests::same_target_cc_fifo_preserves_both_changes_at_one_sample_boundary",
+            "controller::tests::service_respects_the_remaining_four_actions_and_keeps_fifo_tail",
+            "controller::tests::service_uses_same_fifo_and_admission_gate_before_each_event",
+            "controller::tests::stale_missing_type_and_domain_cc_targets_never_publish_parameter_success"
+          ]
+        }
+      ],
+      "any_missing": false,
+      "doctest_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s"
+      ]
+    },
+    "no-default": {
+      "blocks": 22,
+      "passed": 357,
+      "failed": 0,
+      "ignored": 0,
+      "zero_blocks": 2,
+      "singular_blocks": 1,
+      "rack_live_names": 152,
+      "changes": [
+        {
+          "block": 0,
+          "old": 71,
+          "current": 76,
+          "missing": [],
+          "added": [
+            "labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load",
+            "observation::tests::malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available",
+            "observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths",
+            "queries::tests::subtree_excludes_invalid_stored_paths_but_exact_keeps_legacy_values",
+            "queries::tests::subtree_matching_respects_slashes_case_and_any_all"
+          ]
+        },
+        {
+          "block": 17,
+          "old": 132,
+          "current": 152,
+          "missing": [],
+          "added": [
+            "config::tests::atomic_temp_allocation_failure_preserves_existing_destination_bytes",
+            "config::tests::atomic_write_round_trips_and_preserves_old_file_when_parent_missing",
+            "config::tests::config_defaults_unknown_fields_versions_and_relative_history_are_explicit",
+            "config::tests::shipped_controller_example_is_valid_and_contains_the_documented_selectors",
+            "config::tests::validates_config_bounds_and_selector_uniqueness",
+            "control::tests::exhausted_ui_budget_and_expired_renderer_gate_controller_application",
+            "control::tests::real_peer_cancel_between_controller_events_stops_before_next_apply",
+            "control::tests::successful_lifecycle_commands_retire_queued_cc_but_failed_load_keeps_epoch",
+            "controller::tests::cc_conversion_boundaries_and_full_integer_range_are_exact",
+            "controller::tests::choices_use_floor_partition_and_reject_type_mismatch",
+            "controller::tests::decoder_accepts_only_three_byte_control_change_messages",
+            "controller::tests::epoch_advancement_is_checked_and_never_wraps",
+            "controller::tests::fixed_queue_latches_overflow_and_close_retires_queued_work",
+            "controller::tests::mapped_cc_fifo_emits_ordered_changes_and_saved_patch_replays_in_a_fresh_rack",
+            "controller::tests::pending_controller_work_reserves_four_of_the_same_eight_actions",
+            "controller::tests::raw_ingress_records_unmapped_cc_before_filter_without_queueing",
+            "controller::tests::same_target_cc_fifo_preserves_both_changes_at_one_sample_boundary",
+            "controller::tests::service_respects_the_remaining_four_actions_and_keeps_fifo_tail",
+            "controller::tests::service_uses_same_fifo_and_admission_gate_before_each_event",
+            "controller::tests::stale_missing_type_and_domain_cc_targets_never_publish_parameter_success"
+          ]
+        }
+      ],
+      "any_missing": false,
+      "doctest_summaries": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s"
+      ]
+    }
+  },
+  "workspace": {
+    "summary_blocks": 37,
+    "passed": 1134,
+    "failed": 0,
+    "ignored": 3
+  },
+  "cc_freeze_keys": [
+    "base_head",
+    "branch",
+    "worktree",
+    "paths",
+    "binary_diff_sha256",
+    "binary_diff_bytes",
+    "fmt_check",
+    "generated_bytecode"
+  ]
+}

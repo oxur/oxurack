@@ -1,4 +1,10 @@
-## Current Slice03 refinement03 —2026-11-26
+## Current Slice03 refinement04 / software01–07 accepted —2026-11-26
+
+Project v3.110 / Arc07 v3.35. Independent clean72 source/full current matrix supports CC01–07 DONE/softwareaccepted; CC08OPEN for actual3-launch runbook convergence, CC09OPEN actualDuncanphysical/listening/cleanstop. Slice03UNCLOSED. Current immutable `arc07-live-interface/slice03-controller-config/cc-prompt-iteration04.md` supplies exact ordered discovery/live/reload blocks, strictstdout and validPatch-only reload, plus executed3shapechecker. ONLY docs/focusedharness, no runtime/architecture change.3of5executed→4of5on04execution/noreset, oneleft; same selectedLuna6/highCC/Sol6.1/highCDC, rootcoordinates. Independent359/357/22/all132oldnames/152racklive, workspace1134/37/3preexistingignored, both1+3doctests/quality/builds/ALLSIX+focused retained with exact72 inputs/date.
+
+Actual selected nanoKONTROL2 firstslider/knob→Bus1/PatchWork/Zebra omni (nano keyboard excluded) remains intent/setup until real witness. CDCownsW/index until dispatch; CCthen soleX/index+named03records/newcc-iteration04 artifacts, CDC/rootHOLDuntil cleancommittedrelease. Protectedrefs/main/S/I/forbiddenaudit/priorprocessqualifications unchanged. No main/merge/push/PR/release/newinquiry/externalmessage/memory/nextSlice/arccomposition. Actualwitness required before03close/retro/finalbubble-up/STOP03.
+
+## Historical Slice03 refinement03 —2026-11-26
 
 Project v3.109 / Arc07 v3.34. CDC independently reviewed clean Xc6a4c6e/Wfdccc71; all9CC/all3arc/P01–06 OPEN/P07unchanged. Current immutable `arc07-live-interface/slice03-controller-config/cc-prompt-iteration03.md` corrects actual public patch/config mismatch, saved-reference/FIFO oracles, failclosedterminal gate and CCvsoldSET evidence attribution. Independent358/22/allancestralnames and both1+3doctests retained; four hook-free effective-control traces prove q+LFOrate affect q/MIDI without hardware/hearing. No runtime/engine/platform redesign.2of5→3of5 on actual03execution, noreset; same selected serial Luna6/high CC and Sol6.1/high CDC, root coordinates.
 

@@ -1,0 +1,39 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/deps/oxurack-54659fa77fcee52a)
+     Running tests/cables.rs (target/debug/deps/cables-4a5e9d66c8d730b5)
+     Running tests/clock.rs (target/debug/deps/clock-557f887a6c205866)
+     Running tests/expanders.rs (target/debug/deps/expanders-854ca32ee06f90e6)
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-b7c532e9f896a1d7)
+     Running tests/labels.rs (target/debug/deps/labels-ec95666d0a42c758)
+     Running tests/lfo.rs (target/debug/deps/lfo-22e37031e20ead2e)
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-6cb62ff9a1304da3)
+     Running tests/midi_output.rs (target/debug/deps/midi_output-b75e8bbd70c8ddf1)
+     Running tests/module_installation.rs (target/debug/deps/module_installation-bb8b11509af17ca1)
+     Running tests/observations.rs (target/debug/deps/observations-225111c9a64ef46d)
+     Running tests/persistence.rs (target/debug/deps/persistence-5fc1d515e932327e)
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-d46ffd1ff1bc9d16)
+     Running tests/scope.rs (target/debug/deps/scope-fe933c515860cab3)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-7aa6ed4c748768fc)
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-9e27dd88ebc91b73)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_core-a4e89bf3acce8e24)
+     Running tests/integration_full_cycle.rs (target/debug/deps/integration_full_cycle-1f711d6612da0448)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-b09cb9415e550921)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_graph-6ea21388029ebf1c)
+     Running tests/patch_load_populates_graph.rs (target/debug/deps/patch_load_populates_graph-e47658800dae155d)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_midi-0d89fd13245d877e)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_clock-f47e8dcc92c9078c)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_lfo-7df5784e78824943)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_midiout-1051c3c252a3cbef)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_turingmachine-862ddae710a082f5)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_rt-53bd066685c41f91)
+   Doc-tests oxurack
+   Doc-tests oxurack_core
+   Doc-tests oxurack_graph
+   Doc-tests oxurack_midi
+   Doc-tests oxurack_mod_clock
+   Doc-tests oxurack_mod_lfo
+   Doc-tests oxurack_mod_midiout
+   Doc-tests oxurack_mod_turingmachine
+   Doc-tests oxurack_rt

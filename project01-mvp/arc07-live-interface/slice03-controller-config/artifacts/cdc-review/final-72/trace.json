@@ -1,0 +1,17 @@
+{
+  "source": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "command": [
+    "python3",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py"
+  ],
+  "mode": "authorized host",
+  "environment": {
+    "RUST_TEST_THREADS": null,
+    "RUSTDOCFLAGS": null,
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "OXURACK_TRACE_RECEIPT_DIR": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice03-controller-config/artifacts/cdc-review/final-72/trace"
+  },
+  "exit": 0,
+  "seconds": 10.150060176849365
+}

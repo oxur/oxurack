@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "--config",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-readme-pair-_2bnh7rh/controller.ron",
+    "--controller-input-name",
+    "__nonexistent_review_port__"
+  ],
+  "readme_patch": "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+  "readme_config_source": "crates/oxurack/examples/rack-live-controller.ron",
+  "environment_hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "exit": 1,
+  "stdout_bytes": 0,
+  "stderr_sha256": "615366994a1ad2a8893f820d7788256ebe059d47df22f42c9727296f3f43eb81",
+  "native_endpoint_opened": false,
+  "method": "explicit nonexistent input-name preflight; no output selector and no endpoint fallback"
+}

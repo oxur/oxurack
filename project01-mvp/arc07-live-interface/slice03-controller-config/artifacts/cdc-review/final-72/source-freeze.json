@@ -1,0 +1,29 @@
+{
+  "source": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "branch": "codex/arc07-controller-config",
+  "tree": "b241a811ee5c65097deb55a7d3374e6849bcd4ef",
+  "mode": "authorized host",
+  "fmt_check_before_freeze": "cargo fmt --all -- --check exit0 before this manifest",
+  "RUST_TEST_THREADS_absent": true,
+  "three_hooks_absent": true,
+  "files": {
+    "README.md": "246b9363ffcab61e483662d17db11e58035675525112cc73a40ac08d8a3016b2",
+    "crates/oxurack/examples/rack-live-controller.ron": "61dc6dcc024b214a8b4b1a2c1158428826f82d038b19665f9341dede95c172e8",
+    "crates/oxurack/examples/rack-live.rs": "3f7f928d24f0fa08217794945cb1ff5c025484d3ad7008a784f4b178877a3ca5",
+    "crates/oxurack/examples/rack_live/completion.rs": "8bbfdbab3b7f3ef694cc1a3b51afd9db1566cf55519b23ab522eee42de7ad23c",
+    "crates/oxurack/examples/rack_live/config.rs": "ae797d9be92b69f096d89fac80ff3f43ad98693ec8b623cc64dbfae1b0b45f5f",
+    "crates/oxurack/examples/rack_live/control.rs": "5b256a3d21b5aa3dfa2a915a95f3aad7d2c6cdab63d99e8347a2e54e5d62cac0",
+    "crates/oxurack/examples/rack_live/controller.rs": "afe220a44243d782dcdaee025f18c7ff9bb57b8f00d629c380b338f955016393",
+    "crates/oxurack/examples/rack_live/controller_config_regression.py": "400abd11ac760f365bd0b1979d00a9a8320073cbaf5b22fab35fa63551474cb0",
+    "crates/oxurack/examples/rack_live/editor.rs": "a6dc6b0008674fd04db2dcf34a39f5e2864465abc7b7c1ceb54d9e15cfb1c7cc",
+    "crates/oxurack/examples/rack_live/pty_regression.py": "6cea0f38e46b6c867a33bf6d8650c71c8f897aab1e23c89501c86ad0a7f47526",
+    "crates/oxurack/examples/rack_live/scope_live_regression.py": "b600ce37afa5831692a5572dd8dff4f723d5657b4ae7752d66bd7b916f315218",
+    "crates/oxurack/examples/rack_live/supervisor.rs": "ca517ffb52f7ff1a5115b79c5e4b8e27dd463612c1183c8a33fdbebeaa52ae70",
+    "crates/oxurack/src/labels.rs": "1676721b4a7dfa99ee586638fd449a941bfbbe89f4bf207494ff4aefb2498721",
+    "crates/oxurack/src/lib.rs": "e898ce1f23fdb442bcef11dc309892e99fd8b0ed7e0ca023a8a9df4c87954777",
+    "crates/oxurack/src/lifecycle.rs": "b4da46e53c81e49f683de0cc7f1d556546e894b15c329432ef79ef0d948f9461",
+    "crates/oxurack/src/observation.rs": "7e58cfe873be7564c19411a041c6c1bfdda1df4973afe3893c3bfee1e1e843a0",
+    "crates/oxurack/src/queries.rs": "362fef74ee7fbecc5e8761b84893d2628cd865ad87005ac0c848118838d1800a",
+    "docs/user-testing-rack-session.md": "cea8d1c79a35a5397cf8445b42a6658a4981cd6f7a73226717d896cd361ba973"
+  }
+}

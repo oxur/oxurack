@@ -1,0 +1,21 @@
+{
+  "source": "72bac54b07cf493451a1e11c8f3b2279f490ee32",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--no-default-features",
+    "--all-targets"
+  ],
+  "mode": "authorized host",
+  "environment": {
+    "RUST_TEST_THREADS": null,
+    "RUSTDOCFLAGS": null,
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "exit": 0,
+  "seconds": 13.855364084243774
+}
