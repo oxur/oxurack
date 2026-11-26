@@ -1,0 +1,18 @@
+# Slice09 ledger
+
+Opened2026-11-26. Eight rows OPEN;0/5 corrections. CC evidence remains proposed until CDC independently accepts after clean committed release. Parent all3Arc07/P01–06open/P07unchanged. See slice-plan and initial cc-prompt for exact contract/serial ownership.
+
+| ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LS-01 | Pure commands, stable frozen identity and resume/off/status | Actual persistent command transitions and unchanged sample/capture/parameters/MIDI; exact repeated-freeze body/id | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-02 | Bounded rolling same scientific viewport and cadence | Fake100ms/no catch-up oracles plus actual rolling PTY; retained native bins/pulses/G/S/crop | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-03 | Known lifecycle and history boundaries are honest | Exact cutoff/missing-onset tests, frozen stale epochs, public pause/reset/reload/reselect/failure commands | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-04 | Separate coalescible owned frames and protected fences | Partial socket A/C, separate completion, stale/equal-conflict negatives, credits/ACK/budget preservation | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-05 | Actual editor pane coexists with input/watch/pipe | Real full frames and hooked partial input/Tab/watch; strict stdout/reaps/termios | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-06 | Music, raw CSV, legacy graph/text and replay remain exact | Extended persistent2000 oracle with original assertions plus actual paused same-capture CSV/frame/MIDI | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-07 | Current feature, quality and required entrypoint gates | Complete parallel populations/name preservation, docs/lint/strict/builds, all six full scripts | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+| LS-08 | Usable public recipe, concrete artifacts and honest close | Literal hook-free README run, readable frames/raw receipts; independent close/retro/bubble-up and no silent drops | correctness-grade | Operator09; slice-planv1.0 | open | — | CDC acceptance pending |
+
+## Issue and ownership
+
+CDC authors and issues; CC sole X/index and named execution records while active. Exact issue commit is obtained from git log after commit, not fabricated here. Initial correction count0/5. Preserve all attempts and proposed cutoffs.

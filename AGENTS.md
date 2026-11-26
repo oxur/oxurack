@@ -1,6 +1,10 @@
+## Current Slice09 issue —2026-11-26
+
+Projectv3.101/Arc07v3.26: source-grounded [09packet](project01-mvp/arc07-live-interface/slice09-live-graphical-scope/cc-prompt.md) issued; eightLSrows OPEN,0/5 corrections. Commands scope live/freeze/resume/off/status preserve legacygraph/text/currentCSV. Parent100msminimum ownedimages, same64×7/newest1024sample model, separate latestScope slot and protectedrevisionfences; command-timefreezeindependentofcapture/pause, privateknownboundarycuts. OnefreshselectedLuna6/high CC implements afterprospectiveintake; configuredSol6.1/high CDC independentlyaccepts/closes/retrospective/bubble-upthenSTOP09. SerialCCsoleX/index/named09records,CDC/rootHOLDuntilcleancommittedrelease. Xcodex/arc07-live-graphical-scopefromcf; protectedrefs/audit/main/S/Iunchanged. All3Arc07/P01–06open/P07unchanged;03/04outlineonly. No main/endpoint/release/newinquiry.
+
 # Planning worktree
 
-## Current Slice09 authority and authoring —2026-11-26
+## Historical Slice09 authority and authoring —2026-11-26
 
 Project v3.100 / Arc07 v3.25. Duncan explicitly requests: “awesome! Let's move on to Slice09 — live refresh and freeze/resume — in the same Autonomous Mode, with CDC as 6.1 Sol High and CC as 6 Luna High :-D”. This supersedes the prior STOP only for09: design/open-set, implementation, independent review/corrections/acceptance, close/CDC retrospective/versioned bubble-up, then STOP before03/04 or any other scope. CDC /root/cdc_frozen_scope remains configured gpt-6.1-sol/high; ONE fresh gpt-6-luna/high CC fork_none will implement after source-grounded readiness. Root coordinates only. No model/budget questionnaire; unknown backend identity is not invented.
 

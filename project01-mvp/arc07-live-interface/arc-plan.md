@@ -1,6 +1,6 @@
 # Live interface
 
-Status: active —v3.25,2026-11-26. ONLY09 live refresh/freeze-resume now authorized through independent close/retro/bubble-up, thenSTOP before03/04. CDC Sol6.1/high authors/reviews; one fresh Luna6/high CC after readiness. Accepted08cf/all8FS/2of5 retained. Current phase authoring, no09packet/dispatch yet; all3arc rows open. Local scoped commits/checks only; no main/endpoint/release/new inquiry.
+Status: active —v3.26,2026-11-26. ONLY09 initial packet issued/eightLSOPEN/0of5, selected freshLuna6/high CC implements; configuredSol6.1/high CDC independentlycloses/retro/bubble-up thenSTOP09. Separate100msminimum ownedScope/fencedfreeze/publicPTYcontract settled. Accepted08cf/all8FS/2of5 retained; all3arc rows open. SerialCCownership/HOLDuntilcleanrelease. No main/endpoint/release/new inquiry.
 
 
 ## Completed Reedline research authorization —2026-11-02
@@ -535,3 +535,5 @@ W remains planning, baseline f3dc74f. X reuses /Users/oubiwann/lab/oxur/oxurack/
 Current phase: CDC authoring; no09 directory/prompt or CC dispatch yet. Resolve actual owned snapshot/editor delivery, cadence/freeze/lifecycle/command semantics and discriminating oracles before opening09. The approved intent is bounded scrolling refresh of the SAME accepted08 view, about10Hz target without physical timing claim; capture/simulation/MIDI stay parent-owned. No full TUI/GUI/audio/external-input/schema/engine/drain/runtime redesign. Current08 native/validity/crop/cap/text/CSV and06 editing/completion/history behavior remain preservation obligations. A material unresolved architecture/scope choice returns to Operator before affected work.
 
 CDC owns W/index and source branch preparation. On one recorded CC dispatch, CC alone owns X/index and explicitly named09 execution records; CDC/root HOLD overlapping W writes and unstable-source inspection until exact committed clean release. CDC then independently verifies/repairs/accepts/closes09 with retrospective and bubble-up. Five corrections for09, no resets. Every source write/Cargo/Git command must verify absolute X cwd/branch; preserve08 path/intake/reporting incidents and all original evidence. Local exact-path commits and affected meaningful validation/necessary exact host retries authorized. All3 Arc07/P01–06 remain open; P07 unchanged. No successor work or higher-scale acceptance.
+
+- v3.26 —2026-11-26: issue [09liveScope](slice09-live-graphical-scope/cc-prompt.md) concreteeightLScontract; same08scientificview, parentcadence/privateboundaries andeditorfences; actualpublic/hookedproofthenindependentclose/STOP09.
