@@ -132,7 +132,7 @@ impl Oxurack {
             return Ok(());
         }
         let cleanup = prepare_silence(self.app.world())?;
-        let formatter = self.display_name_formatter();
+        let formatter = self.display_name_formatter().clone();
         let mut next = build_base_app()?;
         self.replay_installations(&mut next);
         validate_candidate(&next)?;
@@ -177,7 +177,7 @@ impl Oxurack {
         self.require_stopped_and_drained()?;
         let identity = super::persistence::LoadedIdentity::from_patch(patch, origin);
         let cleanup = prepare_silence(self.app.world())?;
-        let formatter = self.display_name_formatter();
+        let formatter = self.display_name_formatter().clone();
         let mut next = build_base_app()?;
         self.replay_installations(&mut next);
         apply_in_candidate(&mut next, patch, source)?;

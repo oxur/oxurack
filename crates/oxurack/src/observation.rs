@@ -598,9 +598,7 @@ impl super::Oxurack {
         }
         let mut wanted = std::collections::BTreeSet::new();
         for raw in tags {
-            if scope == TagScope::Subtree
-                && (raw.starts_with('/') || raw.ends_with('/') || raw.contains("//"))
-            {
+            if scope == TagScope::Subtree && !super::queries::valid_hierarchical_path(raw) {
                 return Err(TagQueryError::InvalidHierarchy((*raw).to_owned()));
             }
             let tag = oxurack_core::Tag::new(*raw).map_err(|source| TagQueryError::InvalidTag {

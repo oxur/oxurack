@@ -10,10 +10,19 @@ import subprocess
 import sys
 import tempfile
 import time
+sys.dont_write_bytecode = True
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from pty_regression import ANSI, BINARY, PATCH, PtyRun, assert_midi_only, base_env, require
+from scope_live_regression import (
+    PANEL,
+    SELECTORS,
+    validate_panel_geometry,
+    visible as scope_visible,
+    wait_for_panel,
+    wait_for_sample,
+)
 
 CONFIG_FIXTURE = ROOT / "crates/oxurack/examples/rack-live-controller.ron"
 
@@ -23,6 +32,25 @@ def write_artifact(directory: pathlib.Path | None, name: str, contents: bytes) -
         return
     with (directory / name).open("xb") as output:
         output.write(contents)
+
+
+def distinct_live_scope_pair(data: bytes) -> list[tuple[int, int, int]]:
+    cleaned = scope_visible(data)
+    frames: list[tuple[int, int, int]] = []
+    for match in PANEL.finditer(cleaned):
+        if match.group(1) != b"live":
+            continue
+        validate_panel_geometry(cleaned[match.start():match.end()])
+        identity = (int(match.group(2)), int(match.group(3)), int(match.group(4)))
+        if frames and identity[0] > frames[-1][0] and identity[1] > frames[-1][1] and identity[2] >= frames[-1][2]:
+            frames.append(identity)
+        elif not frames:
+            frames.append(identity)
+    return frames
+
+
+def has_two_distinct_live_scope_frames(data: bytes) -> bool:
+    return len(distinct_live_scope_pair(data)) >= 2
 
 
 def command(run: PtyRun, text: str, expected: bytes, *, start: int | None = None) -> None:
@@ -132,29 +160,64 @@ def main() -> None:
         session = PtyRun("--config", str(config), OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE="300")
         try:
             session.wait_prompt()
-            command(session, "scope live", b"Scope live")
-            command(session, 'scope-select [("lfo_main","bipolar_out")]', b"Scope selectors updated")
+            command(session, SELECTORS, b"Scope selectors updated")
+            command(session, "set lfo_main frequency_hz 1", b"lfo_main.frequency_hz=1")
             command(session, "watch on", b"observation watch on")
+            command(session, "scope live", b"Scope live")
             command(session, "play", b"playing from sample")
+            setup_commands: list[str] = []
+            wait_for_sample(session, 150, setup_commands)
+            live_before = wait_for_panel(session, 150, mode=b"live")
+            baseline_revision = int(live_before[0].group(2))
+            baseline_image_id = int(live_before[0].group(3))
             partial_start = len(session.terminal)
+            if artifact_dir is not None:
+                write_artifact(
+                    artifact_dir,
+                    "debug-cc-partial-start.txt",
+                    f"offset={partial_start} baseline_revision={baseline_revision} baseline_image_id={baseline_image_id} baseline_sample={live_before[0].group(4).decode()}\n".encode(),
+                )
             session.send(b"sta")
             session.wait_for(b"sample=300", start=partial_start, timeout=10)
             session.wait_for(b"ParameterChanged", start=partial_start, timeout=10)
             session.wait_for(b"revision=", start=partial_start, timeout=10)
-            deadline = time.monotonic() + 3
-            while time.monotonic() < deadline and ANSI.sub(b"", session.terminal[partial_start:]).count(b"revision=") < 2:
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline and not has_two_distinct_live_scope_frames(bytes(session.terminal[partial_start:])):
                 session.pump(0.025)
-            require(ANSI.sub(b"", session.terminal[partial_start:]).count(b"revision=") >= 2, "held line survived fewer than two live Scope revisions")
+            frames = distinct_live_scope_pair(bytes(session.terminal[partial_start:]))
+            require(
+                len(frames) >= 2
+                and frames[0][0] >= baseline_revision
+                and frames[0][1] >= baseline_image_id
+                and frames[1][0] >= baseline_revision + 2
+                and frames[1][1] >= baseline_image_id + 2,
+                f"held line survived fewer than two complete, distinct increasing live Scope images after baseline {(baseline_revision, baseline_image_id)}: {frames!r}",
+            )
+            first_frame = next(match for match in PANEL.finditer(scope_visible(bytes(session.terminal[partial_start:]))) if (int(match.group(2)), int(match.group(3)), int(match.group(4))) == frames[0])
+            one_frame = scope_visible(bytes(session.terminal[partial_start:]))[first_frame.start():first_frame.end()]
+            require(not has_two_distinct_live_scope_frames(one_frame + b"\r\n" + one_frame), "duplicate same-frame repaint passed the complete-image identity predicate")
             # Complete the pre-existing partial word after the async CC outcome.
             command(session, "tus", b"patch=", start=partial_start)
-            command(session, "controller status", b"accepted=1 applied=1")
+            command(session, "controller status", b"accepted=1 applied=1 ignored=1")
+            require(b"last_cc=(channel=3,cc=74,value=17)" in scope_visible(bytes(session.terminal)), "controller status omitted the last valid unmapped CC tuple")
             command(session, "get tm_main inversion_probability", b"inversion_probability=1")
+            terminal_before_quit = scope_visible(bytes(session.terminal))
+            changed_lines = [line for line in terminal_before_quit.splitlines() if b"ParameterChanged" in line]
+            require(len(changed_lines) == 1 and b"sample=300" in changed_lines[0], f"expected exactly one mapped ParameterChanged at completed sample 300: {changed_lines!r}")
             session.send(b"quit\r")
             code, terminal, trace = session.finish()
             require(code == 0, f"debug-CC session failed: {code} {bytes(terminal[-1200:])!r}")
             assert_midi_only(bytes(trace), nonempty=False)
-            require(b"input=debug fixture" in ANSI.sub(b"", terminal), "software-only debug source was not identified")
-            require(b"overflow=false" in ANSI.sub(b"", terminal), "debug ingress reported queue overflow")
+            visible_terminal = scope_visible(terminal)
+            require(b"input=debug fixture" in visible_terminal, "software-only debug source was not identified")
+            require(b"overflow=false" in visible_terminal, "debug ingress reported queue overflow")
+            require(b"last_cc=(channel=3,cc=74,value=17)" in visible_terminal, "final raw capture omitted the last valid unmapped CC")
+            if artifact_dir is not None:
+                write_artifact(artifact_dir, "debug-cc-terminal.raw", terminal)
+                write_artifact(artifact_dir, "debug-cc-midi.stdout", trace)
+                write_artifact(artifact_dir, "debug-cc-identities.txt", ("\n".join(f"revision={r} image_id={i} sample={s}" for r, i, s in frames) + "\n").encode())
+                status_lines = [line for line in visible_terminal.splitlines() if b"rack-live: controller " in line]
+                write_artifact(artifact_dir, "debug-cc-counters.txt", b"\n".join(status_lines) + b"\n")
         except BaseException:
             if artifact_dir is not None:
                 write_artifact(artifact_dir, "debug-cc-terminal.failed.raw", bytes(session.terminal))

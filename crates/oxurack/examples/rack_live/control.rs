@@ -456,7 +456,14 @@ where
                             Ok(result) => {
                                 if result.status == ReplyStatus::Ok && retires_controller_epoch {
                                     if let Some(ingress) = controller_ingress.as_deref() {
-                                        ingress.epoch.fetch_add(1, Ordering::AcqRel);
+                                        if super::controller::advance_epoch(&ingress.epoch).is_err()
+                                        {
+                                            failure.push(
+                                                "controller epoch exhaustion",
+                                                boxed("lifecycle action committed but controller epoch cannot advance; stopping and retiring queued input"),
+                                            );
+                                            stopping = true;
+                                        }
                                     }
                                 }
                                 let exit = matches!(result.action, InputAction::Exit);
@@ -626,6 +633,57 @@ where
             supervisor,
             &mut failure,
         );
+        if !stopping && pending_requests.is_empty() && !ui_budget.exhausted() {
+            if let Some(ingress) = controller_ingress.as_deref_mut() {
+                let overflow = ingress.overflow.clone();
+                if overflow.load(Ordering::Acquire) {
+                    failure.push(
+                        "controller ingress overflow",
+                        boxed("MIDI CC queue is full; session stopped"),
+                    );
+                    stopping = true;
+                } else if let Some(config) = controller_config {
+                    let allowance =
+                        super::controller::remaining_actions(requests, COMMANDS_PER_TURN);
+                    ingress.service_pending(rack, config, allowance, || {
+                        if !stopping {
+                            service_control_events(
+                                supervisor,
+                                &mut credits,
+                                &mut published,
+                                &mut watch_pending,
+                                &mut renderer_liveness,
+                                &mut failure,
+                                &mut stopping,
+                                &mut child_reported_fatal,
+                                &mut ui_budget,
+                                &mut ordered_eof_pending,
+                            );
+                            fail_expired_service(
+                                &renderer_liveness,
+                                &published,
+                                &mut failure,
+                                &mut stopping,
+                            );
+                            if cancellation.load(Ordering::SeqCst) {
+                                stopping = true;
+                            }
+                        }
+                        if !stopping && overflow.load(Ordering::Acquire) {
+                            failure.push(
+                                "controller ingress overflow",
+                                boxed("MIDI CC queue is full; session stopped"),
+                            );
+                            stopping = true;
+                        }
+                        !stopping
+                            && !ordered_eof_pending
+                            && pending_requests.is_empty()
+                            && !ui_budget.exhausted()
+                    });
+                }
+            }
+        }
         if !stopping
             && pending_requests.is_empty()
             && !ui_budget.exhausted()
@@ -677,20 +735,27 @@ where
                 && rack.sample_time().completed_samples() == 300
             {
                 cc_fixture_fired = true;
-                match (
-                    controller_ingress.as_deref(),
-                    controller_config.and_then(|config| config.mappings.first()),
-                ) {
-                    (Some(ingress), Some(mapping)) => {
-                        ingress.inject(mapping.channel, mapping.cc, 127)
-                    }
-                    _ => {
-                        failure.push(
-                            "sample-300 CC fixture",
-                            boxed("debug CC hook requires a configured mapping and ingress"),
-                        );
-                        stopping = true;
-                    }
+                let selector_present = controller_config.is_some_and(|config| {
+                    config
+                        .mappings
+                        .iter()
+                        .any(|mapping| mapping.channel == 1 && mapping.cc == 0)
+                        && !config
+                            .mappings
+                            .iter()
+                            .any(|mapping| mapping.channel == 3 && mapping.cc == 74)
+                });
+                if let Some(ingress) = controller_ingress.as_deref()
+                    && selector_present
+                {
+                    ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+                    ingress.receive_bytes_for_test(&[0xb2, 74, 17]);
+                } else {
+                    failure.push(
+                        "sample-300 CC fixture",
+                        boxed("debug CC hook requires channel 1 CC 0 mapped and channel 3 CC 74 unmapped"),
+                    );
+                    stopping = true;
                 }
             }
         }
@@ -714,79 +779,6 @@ where
                 Err(error) => {
                     failure.push("watch page", boxed(error.to_string()));
                     stopping = true;
-                }
-            }
-        }
-        if !stopping && !ui_budget.exhausted() {
-            if let Some(ingress) = controller_ingress.as_deref_mut() {
-                if ingress.overflow.load(Ordering::Acquire) {
-                    failure.push(
-                        "controller ingress overflow",
-                        boxed("MIDI CC queue is full; session stopped"),
-                    );
-                    stopping = true;
-                } else if let Some(config) = controller_config {
-                    let allowance =
-                        super::controller::remaining_actions(requests, COMMANDS_PER_TURN);
-                    for _ in 0..allowance {
-                        match ingress.receiver.try_recv() {
-                            Ok(event) => {
-                                ingress.pending.fetch_sub(1, Ordering::AcqRel);
-                                if event.epoch != ingress.epoch.load(Ordering::Acquire) {
-                                    super::controller::saturating_inc(&ingress.retired);
-                                    continue;
-                                }
-                                if let Some(mapping) = config.mappings.iter().find(|mapping| {
-                                    mapping.channel == event.channel && mapping.cc == event.cc
-                                }) {
-                                    match super::controller::apply(rack, mapping, event.value) {
-                                        Ok(()) => {
-                                            super::controller::saturating_inc(&ingress.applied)
-                                        }
-                                        Err(error) => {
-                                            super::controller::saturating_inc(&ingress.rejected);
-                                            if let Ok(mut last) = ingress.last_error.lock() {
-                                                *last = Some(
-                                                    error.to_string().chars().take(256).collect(),
-                                                );
-                                            }
-                                        }
-                                    }
-                                } else {
-                                    super::controller::saturating_inc(&ingress.ignored);
-                                }
-                            }
-                            Err(
-                                std::sync::mpsc::TryRecvError::Empty
-                                | std::sync::mpsc::TryRecvError::Disconnected,
-                            ) => break,
-                        }
-                        if cancellation.load(Ordering::SeqCst) {
-                            stopping = true;
-                            break;
-                        }
-                        service_control_events(
-                            supervisor,
-                            &mut credits,
-                            &mut published,
-                            &mut watch_pending,
-                            &mut renderer_liveness,
-                            &mut failure,
-                            &mut stopping,
-                            &mut child_reported_fatal,
-                            &mut ui_budget,
-                            &mut ordered_eof_pending,
-                        );
-                        fail_expired_service(
-                            &renderer_liveness,
-                            &published,
-                            &mut failure,
-                            &mut stopping,
-                        );
-                        if stopping || ui_budget.exhausted() {
-                            break;
-                        }
-                    }
                 }
             }
         }
@@ -2066,8 +2058,10 @@ where
                 for module in modules {
                     writeln!(
                         diagnostics,
-                        "module={} kind={}",
-                        module.instance_name, module.kind
+                        "module={} display_name={:?} kind={}",
+                        module.instance_name,
+                        rack.module_display_name(&module.instance_name)?,
+                        module.kind
                     )?;
                     let mut parameters: Vec<_> = module.parameters.iter().collect();
                     parameters.sort_by(|left, right| left.0.cmp(right.0));
@@ -2500,7 +2494,9 @@ where
             writeln!(
                 diagnostics,
                 "rack-live: controller {}",
-                view.controller_status.as_deref().unwrap_or("disabled")
+                view.controller_status
+                    .as_deref()
+                    .unwrap_or("disabled epoch=1 last_cc=none")
             )?;
         }
         "controller" => {
@@ -3516,6 +3512,184 @@ mod tests {
         }
         assert_eq!(credits.len(), 0, "only valid ACKs release the credits");
         drop(child_stdin);
+    }
+
+    #[cfg(all(unix, debug_assertions))]
+    #[test]
+    fn real_peer_cancel_between_controller_events_stops_before_next_apply() {
+        use super::super::protocol::{ControlMessage, MAX_CONTROL_FRAME};
+
+        let (mut supervisor, _peer_data, mut peer_control, _child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        let map = super::super::config::Mapping {
+            channel: 1,
+            cc: 0,
+            module: "tm_main".into(),
+            parameter: "inversion_probability".into(),
+            value: super::super::config::Conversion::Float { min: 0.0, max: 1.0 },
+        };
+        let config = super::super::config::UserConfig {
+            mappings: vec![map.clone()],
+            ..Default::default()
+        };
+        let mut ingress = super::super::controller::fixture(std::slice::from_ref(&map));
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 0]);
+        let fixture = fast_midi_fixture();
+        let mut rack = build_rack(&fixture, false);
+        let mut credits = OutcomeCredits::default();
+        let mut published = BTreeMap::new();
+        let mut watch_pending = false;
+        let mut renderer = RendererLiveness::new(Instant::now());
+        let mut failure = LiveFailure::default();
+        let mut stopping = false;
+        let mut child_reported_fatal = false;
+        let mut ordered_eof_pending = false;
+        let mut ui_budget = UiTurnBudget::new();
+        let mut gates = 0;
+
+        ingress.service_pending(&mut rack, &config, COMMANDS_PER_TURN, || {
+            gates += 1;
+            if gates == 3 {
+                write_test_frame(
+                    &mut peer_control,
+                    &ControlMessage::Cancel {
+                        reason: "cancel between CC events".into(),
+                    },
+                    MAX_CONTROL_FRAME,
+                )
+                .unwrap();
+            }
+            service_control_events(
+                &mut supervisor,
+                &mut credits,
+                &mut published,
+                &mut watch_pending,
+                &mut renderer,
+                &mut failure,
+                &mut stopping,
+                &mut child_reported_fatal,
+                &mut ui_budget,
+                &mut ordered_eof_pending,
+            );
+            fail_expired_service(&renderer, &published, &mut failure, &mut stopping);
+            !stopping && !ui_budget.exhausted() && !ordered_eof_pending
+        });
+
+        assert!(
+            stopping,
+            "the real peer Cancel path must stop controller admission"
+        );
+        assert_eq!(gates, 3, "Cancel is observed before the second dequeue");
+        assert!(failure.is_empty(), "unexpected shutdown failure: {failure}");
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(1.0),
+            "only the first event is applied before Cancel"
+        );
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 1);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 1);
+        assert_eq!(rack.sample_time().completed_samples(), 0);
+        ingress.close_and_retire();
+        assert_eq!(ingress.retired.load(Ordering::Relaxed), 1);
+    }
+
+    #[cfg(all(unix, debug_assertions))]
+    #[test]
+    fn exhausted_ui_budget_and_expired_renderer_gate_controller_application() {
+        let map = super::super::config::Mapping {
+            channel: 1,
+            cc: 0,
+            module: "tm_main".into(),
+            parameter: "inversion_probability".into(),
+            value: super::super::config::Conversion::Float { min: 0.0, max: 1.0 },
+        };
+        let config = super::super::config::UserConfig {
+            mappings: vec![map.clone()],
+            ..Default::default()
+        };
+        let fixture = fast_midi_fixture();
+        let mut rack = build_rack(&fixture, false);
+        let initial = rack.parameter("tm_main", "inversion_probability").unwrap();
+
+        let (mut supervisor, _peer_data, _peer_control, _child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        let mut ingress = super::super::controller::fixture(std::slice::from_ref(&map));
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        let mut budget = UiTurnBudget::new();
+        budget.exhaust_for_test();
+        let mut credits = OutcomeCredits::default();
+        let mut published = BTreeMap::new();
+        let mut watch_pending = false;
+        let mut renderer = RendererLiveness::new(Instant::now());
+        let mut failure = LiveFailure::default();
+        let mut stopping = false;
+        let mut child_reported_fatal = false;
+        let mut ordered_eof_pending = false;
+        ingress.service_pending(&mut rack, &config, COMMANDS_PER_TURN, || {
+            service_control_events(
+                &mut supervisor,
+                &mut credits,
+                &mut published,
+                &mut watch_pending,
+                &mut renderer,
+                &mut failure,
+                &mut stopping,
+                &mut child_reported_fatal,
+                &mut budget,
+                &mut ordered_eof_pending,
+            );
+            fail_expired_service(&renderer, &published, &mut failure, &mut stopping);
+            !stopping && !budget.exhausted()
+        });
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 0);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 1);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            initial
+        );
+        ingress.close_and_retire();
+
+        let (mut supervisor, _peer_data, _peer_control, _child_stdin) =
+            super::super::supervisor::ChildSupervisor::test_with_peer().unwrap();
+        let mut ingress = super::super::controller::fixture(std::slice::from_ref(&map));
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        let mut budget = UiTurnBudget::new();
+        let mut credits = OutcomeCredits::default();
+        let mut published = BTreeMap::new();
+        let mut watch_pending = false;
+        let mut renderer = RendererLiveness::new(
+            Instant::now() - RENDER_PROGRESS_LIMIT - Duration::from_millis(1),
+        );
+        let mut failure = LiveFailure::default();
+        let mut stopping = false;
+        let mut child_reported_fatal = false;
+        let mut ordered_eof_pending = false;
+        ingress.service_pending(&mut rack, &config, COMMANDS_PER_TURN, || {
+            service_control_events(
+                &mut supervisor,
+                &mut credits,
+                &mut published,
+                &mut watch_pending,
+                &mut renderer,
+                &mut failure,
+                &mut stopping,
+                &mut child_reported_fatal,
+                &mut budget,
+                &mut ordered_eof_pending,
+            );
+            fail_expired_service(&renderer, &published, &mut failure, &mut stopping);
+            !stopping && !budget.exhausted()
+        });
+        assert!(stopping);
+        assert!(failure.to_string().contains("renderer progress"));
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 0);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 1);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            initial
+        );
+        ingress.close_and_retire();
     }
 
     #[cfg(unix)]

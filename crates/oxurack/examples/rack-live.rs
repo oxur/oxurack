@@ -260,9 +260,25 @@ fn scope_selector(value: &str) -> Result<ScopeSelector, String> {
     Ok(ScopeSelector::new(module, port))
 }
 
+#[cfg(test)]
 fn prepare_rack(cli: &Cli) -> Result<Oxurack, Box<dyn Error>> {
+    prepare_rack_with_config(cli, None)
+}
+
+fn prepare_rack_with_config(
+    cli: &Cli,
+    config: Option<&config::UserConfig>,
+) -> Result<Oxurack, Box<dyn Error>> {
     let patch = cli.patch.as_deref().ok_or("--patch is required")?;
     let mut rack = Oxurack::new();
+    if let Some(config) = config {
+        let mut formatter = rack.display_name_formatter().clone();
+        for (key, value) in &config.formatter.acronyms {
+            formatter.acronyms.insert(key.clone(), value.clone());
+        }
+        formatter.separators = config.formatter.separators.clone();
+        rack.set_display_name_formatter(formatter);
+    }
     rack.try_install::<ClockModule>()?;
     rack.try_install::<LfoModule>()?;
     rack.try_install::<TuringMachineModule>()?;
@@ -379,6 +395,17 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         == Some("300");
     #[cfg(not(all(unix, debug_assertions)))]
     let cc_fixture_requested = false;
+    let controller_selected =
+        cli.controller_input_name.is_some() || cli.controller_input_index.is_some();
+    if controller_selected
+        && !user_config
+            .as_ref()
+            .is_some_and(|config| !config.mappings.is_empty())
+    {
+        return Err(
+            "an explicit controller input requires a config with at least one mapping".into(),
+        );
+    }
     if user_config
         .as_ref()
         .is_some_and(|config| !config.mappings.is_empty())
@@ -393,22 +420,30 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         return Err("native controller input is available only on Unix".into());
     }
     let patch = cli.patch.as_deref().ok_or("--patch is required")?;
-    let mut rack = prepare_rack(&cli)?;
+    let mut rack = prepare_rack_with_config(&cli, user_config.as_ref())?;
     if let Some(config) = &user_config {
         #[cfg(unix)]
         controller::preflight(&rack, config)?;
-        let mut formatter = rack.display_name_formatter();
-        for (key, value) in &config.formatter.acronyms {
-            formatter.acronyms.insert(key.clone(), value.clone());
-        }
-        formatter.separators = config.formatter.separators.clone();
-        rack.set_display_name_formatter(formatter);
     }
     #[cfg(unix)]
     let mut controller_ingress = if let Some(name) = &cli.controller_input_name {
-        Some(controller::connect(name, None)?)
+        Some(controller::connect(
+            name,
+            None,
+            &user_config
+                .as_ref()
+                .ok_or("controller input requires --config")?
+                .mappings,
+        )?)
     } else if let Some(index) = cli.controller_input_index {
-        Some(controller::connect("", Some(index))?)
+        Some(controller::connect(
+            "",
+            Some(index),
+            &user_config
+                .as_ref()
+                .ok_or("controller input requires --config")?
+                .mappings,
+        )?)
     } else {
         None
     };
@@ -423,7 +458,12 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             .as_ref()
             .is_some_and(|config| !config.mappings.is_empty())
         {
-            controller_ingress = Some(controller::fixture());
+            controller_ingress = Some(controller::fixture(
+                &user_config
+                    .as_ref()
+                    .ok_or("debug CC fixture requires --config")?
+                    .mappings,
+            ));
         }
     }
     let cancellation = Arc::new(AtomicBool::new(false));

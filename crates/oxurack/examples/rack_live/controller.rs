@@ -1,4 +1,5 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError};
 
 use midir::{MidiInput, MidiInputConnection, MidiInputPort};
@@ -23,6 +24,12 @@ pub(super) fn saturating_inc(counter: &std::sync::atomic::AtomicU64) {
     });
 }
 
+pub(super) fn advance_epoch(epoch: &std::sync::atomic::AtomicU64) -> Result<u64, u64> {
+    epoch.try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+        value.checked_add(1)
+    })
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(super) struct CcEvent {
     pub channel: u8,
@@ -42,9 +49,67 @@ pub(super) struct Ingress {
     pub rejected: std::sync::Arc<std::sync::atomic::AtomicU64>,
     pub retired: std::sync::Arc<std::sync::atomic::AtomicU64>,
     pub last_error: std::sync::Arc<std::sync::Mutex<Option<String>>>,
-    sender: Option<SyncSender<CcEvent>>,
+    producer: Producer,
     route: Option<String>,
     connection: Option<MidiInputConnection<()>>,
+}
+
+const LAST_CC_VALID: u32 = 1 << 24;
+
+#[derive(Clone)]
+pub(super) struct Producer {
+    sender: SyncSender<CcEvent>,
+    selectors: std::sync::Arc<HashSet<(u8, u8)>>,
+    active: std::sync::Arc<AtomicBool>,
+    last_cc: std::sync::Arc<AtomicU32>,
+    pending: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    epoch: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    accepted: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    ignored: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    overflow: std::sync::Arc<AtomicBool>,
+}
+
+impl Producer {
+    pub fn receive_bytes(&self, bytes: &[u8]) {
+        if !self.active.load(Ordering::Acquire) {
+            return;
+        }
+        let Some((channel, cc, value)) = decode(bytes) else {
+            saturating_inc(&self.ignored);
+            return;
+        };
+        self.last_cc.store(
+            LAST_CC_VALID | (u32::from(channel) << 16) | (u32::from(cc) << 8) | u32::from(value),
+            Ordering::Release,
+        );
+        if !self.selectors.contains(&(channel, cc)) {
+            saturating_inc(&self.ignored);
+            return;
+        }
+        let event = CcEvent {
+            channel,
+            cc,
+            value,
+            epoch: self.epoch.load(Ordering::Acquire),
+        };
+        self.pending.fetch_add(1, Ordering::AcqRel);
+        match self.sender.try_send(event) {
+            Ok(()) => saturating_inc(&self.accepted),
+            Err(TrySendError::Full(_)) | Err(TrySendError::Disconnected(_)) => {
+                self.pending.fetch_sub(1, Ordering::AcqRel);
+                self.overflow.store(true, Ordering::Release);
+            }
+        }
+    }
+
+    fn last_received(&self) -> Option<(u8, u8, u8)> {
+        let packed = self.last_cc.load(Ordering::Acquire);
+        (packed & LAST_CC_VALID != 0).then_some((
+            ((packed >> 16) & 0xff) as u8,
+            ((packed >> 8) & 0xff) as u8,
+            (packed & 0xff) as u8,
+        ))
+    }
 }
 
 pub(super) fn input_names(
@@ -58,16 +123,11 @@ pub(super) fn input_names(
     Ok((ports, names))
 }
 
-fn decode(bytes: &[u8], epoch: u64) -> Option<CcEvent> {
+fn decode(bytes: &[u8]) -> Option<(u8, u8, u8)> {
     if bytes.len() != 3 || !(0xB0..=0xBF).contains(&bytes[0]) || bytes[1] > 127 || bytes[2] > 127 {
         return None;
     }
-    Some(CcEvent {
-        channel: (bytes[0] & 0x0f) + 1,
-        cc: bytes[1],
-        value: bytes[2],
-        epoch,
-    })
+    Some(((bytes[0] & 0x0f) + 1, bytes[1], bytes[2]))
 }
 
 pub(super) fn preflight(
@@ -108,6 +168,7 @@ pub(super) fn preflight(
 pub(super) fn connect(
     name: &str,
     index: Option<usize>,
+    mappings: &[Mapping],
 ) -> Result<Ingress, Box<dyn std::error::Error>> {
     let input = MidiInput::new("oxurack rack-live controller")?;
     let (ports, names) = input_names(&input)?;
@@ -135,38 +196,34 @@ pub(super) fn connect(
     let selected = &ports[selected_index];
     let (sender, receiver) = std::sync::mpsc::sync_channel(QUEUE_CAPACITY);
     let overflow = std::sync::Arc::new(AtomicBool::new(false));
-    let callback_overflow = overflow.clone();
     let pending = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let callback_pending = pending.clone();
     let epoch = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(1));
-    let callback_epoch = epoch.clone();
     let accepted = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
-    let callback_accepted = accepted.clone();
     let ignored = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
-    let callback_ignored = ignored.clone();
-    let debug_sender = sender.clone();
+    let active = std::sync::Arc::new(AtomicBool::new(true));
+    let last_cc = std::sync::Arc::new(AtomicU32::new(0));
+    let producer = Producer {
+        sender: sender.clone(),
+        selectors: std::sync::Arc::new(
+            mappings
+                .iter()
+                .map(|mapping| (mapping.channel, mapping.cc))
+                .collect(),
+        ),
+        active,
+        last_cc,
+        pending: pending.clone(),
+        epoch: epoch.clone(),
+        accepted: accepted.clone(),
+        ignored: ignored.clone(),
+        overflow: overflow.clone(),
+    };
+    let callback_producer = producer.clone();
     let connection = input.connect(
         selected,
         "oxurack rack-live controller",
         move |_stamp, bytes, _| {
-            let Some(event) = decode(bytes, callback_epoch.load(Ordering::Acquire)) else {
-                saturating_inc(&callback_ignored);
-                return;
-            };
-            callback_pending.fetch_add(1, Ordering::AcqRel);
-            match sender.try_send(event) {
-                Ok(()) => {
-                    saturating_inc(&callback_accepted);
-                }
-                Err(TrySendError::Full(_)) => {
-                    callback_pending.fetch_sub(1, Ordering::AcqRel);
-                    callback_overflow.store(true, Ordering::Release);
-                }
-                Err(TrySendError::Disconnected(_)) => {
-                    callback_pending.fetch_sub(1, Ordering::AcqRel);
-                    callback_overflow.store(true, Ordering::Release);
-                }
-            }
+            callback_producer.receive_bytes(bytes);
         },
         (),
     )?;
@@ -181,51 +238,60 @@ pub(super) fn connect(
         rejected: Default::default(),
         retired: Default::default(),
         last_error: Default::default(),
+        producer,
         connection: Some(connection),
-        sender: Some(debug_sender),
         route: Some(format!("{selected_index}|{}", names[selected_index])),
     })
 }
 
 #[cfg(debug_assertions)]
-pub(super) fn fixture() -> Ingress {
+pub(super) fn fixture(mappings: &[Mapping]) -> Ingress {
     let (sender, receiver) = std::sync::mpsc::sync_channel(QUEUE_CAPACITY);
+    let pending = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let epoch = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(1));
+    let accepted = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let ignored = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let overflow = std::sync::Arc::new(AtomicBool::new(false));
+    let producer = Producer {
+        sender: sender.clone(),
+        selectors: std::sync::Arc::new(
+            mappings
+                .iter()
+                .map(|mapping| (mapping.channel, mapping.cc))
+                .collect(),
+        ),
+        active: std::sync::Arc::new(AtomicBool::new(true)),
+        last_cc: std::sync::Arc::new(AtomicU32::new(0)),
+        pending: pending.clone(),
+        epoch: epoch.clone(),
+        accepted: accepted.clone(),
+        ignored: ignored.clone(),
+        overflow: overflow.clone(),
+    };
     Ingress {
         receiver,
-        overflow: Default::default(),
-        pending: Default::default(),
-        epoch: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(1)),
-        accepted: Default::default(),
+        producer,
+        overflow,
+        pending,
+        epoch,
+        accepted,
         applied: Default::default(),
-        ignored: Default::default(),
+        ignored,
         rejected: Default::default(),
         retired: Default::default(),
         last_error: Default::default(),
         connection: None,
-        sender: Some(sender),
         route: Some("debug fixture".into()),
     }
 }
 
 impl Ingress {
     #[cfg(debug_assertions)]
-    pub fn inject(&self, channel: u8, cc: u8, value: u8) {
-        self.pending.fetch_add(1, Ordering::AcqRel);
-        let event = CcEvent {
-            channel,
-            cc,
-            value,
-            epoch: self.epoch.load(Ordering::Acquire),
-        };
-        match self.sender.as_ref().map(|sender| sender.try_send(event)) {
-            Some(Ok(())) => saturating_inc(&self.accepted),
-            _ => {
-                self.pending.fetch_sub(1, Ordering::AcqRel);
-                self.overflow.store(true, Ordering::Release);
-            }
-        }
+    pub fn receive_bytes_for_test(&self, bytes: &[u8]) {
+        self.producer.receive_bytes(bytes);
     }
     pub fn close_and_retire(&mut self) -> usize {
+        self.producer.active.store(false, Ordering::Release);
         if let Some(connection) = self.connection.take() {
             let _ = connection.close();
         }
@@ -249,9 +315,16 @@ impl Ingress {
             .ok()
             .and_then(|value| value.clone())
             .unwrap_or_else(|| "none".into());
+        let last_cc = self
+            .producer
+            .last_received()
+            .map(|(channel, cc, value)| format!("(channel={channel},cc={cc},value={value})"))
+            .unwrap_or_else(|| "none".into());
         format!(
-            "input={} accepted={} applied={} ignored={} rejected={} retired={} overflow={} last_rejection={error}",
+            "input={} epoch={} last_cc={} accepted={} applied={} ignored={} rejected={} retired={} overflow={} last_rejection={error}",
             self.route.as_deref().unwrap_or("unknown"),
+            self.epoch.load(Ordering::Acquire),
+            last_cc,
             self.accepted.load(Ordering::Relaxed),
             self.applied.load(Ordering::Relaxed),
             self.ignored.load(Ordering::Relaxed),
@@ -259,6 +332,55 @@ impl Ingress {
             self.retired.load(Ordering::Relaxed),
             self.overflow.load(Ordering::Acquire)
         )
+    }
+
+    pub fn service_pending<F>(
+        &mut self,
+        rack: &mut Oxurack,
+        config: &UserConfig,
+        allowance: usize,
+        mut admit: F,
+    ) where
+        F: FnMut() -> bool,
+    {
+        for _ in 0..allowance {
+            if !admit() {
+                break;
+            }
+            let event = match self.receiver.try_recv() {
+                Ok(event) => event,
+                Err(
+                    std::sync::mpsc::TryRecvError::Empty
+                    | std::sync::mpsc::TryRecvError::Disconnected,
+                ) => break,
+            };
+            self.pending.fetch_sub(1, Ordering::AcqRel);
+            if !admit() {
+                saturating_inc(&self.retired);
+                break;
+            }
+            if event.epoch != self.epoch.load(Ordering::Acquire) {
+                saturating_inc(&self.retired);
+                continue;
+            }
+            if let Some(mapping) = config
+                .mappings
+                .iter()
+                .find(|mapping| mapping.channel == event.channel && mapping.cc == event.cc)
+            {
+                match apply(rack, mapping, event.value) {
+                    Ok(()) => saturating_inc(&self.applied),
+                    Err(error) => {
+                        saturating_inc(&self.rejected);
+                        if let Ok(mut last) = self.last_error.lock() {
+                            *last = Some(error.to_string().chars().take(256).collect());
+                        }
+                    }
+                }
+            } else {
+                saturating_inc(&self.ignored);
+            }
+        }
     }
 }
 
@@ -290,7 +412,14 @@ fn convert(
 ) -> Result<ParameterValue, Box<dyn std::error::Error>> {
     Ok(match (&mapping.value, current) {
         (Conversion::Float { min, max }, ParameterValue::Float(_)) => {
-            ParameterValue::Float((min + (max - min) * f64::from(value) / 127.0) as f32)
+            let mapped = match value {
+                0 => *min,
+                127 => *max,
+                value => {
+                    (*min as f64 + (*max as f64 - *min as f64) * f64::from(value) / 127.0) as f32
+                }
+            };
+            ParameterValue::Float(mapped)
         }
         (Conversion::Int { min, max }, ParameterValue::Int(_)) => {
             let span = i128::from(*max) - i128::from(*min);
@@ -339,15 +468,32 @@ fn convert(
 mod tests {
     use super::super::config::{ChoiceValue, Conversion};
     use super::*;
+    use oxurack_mod_clock::ClockModule;
+    use oxurack_mod_lfo::LfoModule;
+    use oxurack_mod_midiout::MidiOutModule;
+    use oxurack_mod_turingmachine::TuringMachineModule;
 
     fn mapping(value: Conversion) -> Mapping {
         Mapping {
             channel: 1,
             cc: 0,
             module: "tm_main".into(),
-            parameter: "p".into(),
+            parameter: "inversion_probability".into(),
             value,
         }
+    }
+
+    fn loaded_rack() -> Oxurack {
+        let mut rack = Oxurack::new();
+        rack.try_install::<ClockModule>().unwrap();
+        rack.try_install::<LfoModule>().unwrap();
+        rack.try_install::<TuringMachineModule>().unwrap();
+        rack.try_install::<MidiOutModule>().unwrap();
+        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("examples/patches/turing-machine-midi.ron");
+        rack.load_patch(&patch).unwrap();
+        rack.set_driver_mode(oxurack::SimulationDriver::Manual);
+        rack
     }
 
     #[test]
@@ -361,8 +507,20 @@ mod tests {
         );
         assert_eq!(
             convert(&float, ParameterValue::Float(0.25), 64).unwrap(),
-            ParameterValue::Float(64.0 / 127.0)
+            ParameterValue::Float((64.0 / 127.0) as f32)
         );
+        let wide = mapping(Conversion::Float {
+            min: -f32::MAX,
+            max: f32::MAX,
+        });
+        for value in 0..=127 {
+            let ParameterValue::Float(mapped) =
+                convert(&wide, ParameterValue::Float(0.0), value).unwrap()
+            else {
+                unreachable!()
+            };
+            assert!(mapped.is_finite());
+        }
         let common_int = mapping(Conversion::Int { min: 2, max: 16 });
         assert_eq!(
             convert(&common_int, ParameterValue::Int(2), 0).unwrap(),
@@ -419,19 +577,8 @@ mod tests {
 
     #[test]
     fn decoder_accepts_only_three_byte_control_change_messages() {
-        assert_eq!(
-            decode(&[0xb0, 0, 0], 7).map(|event| (
-                event.channel,
-                event.cc,
-                event.value,
-                event.epoch
-            )),
-            Some((1, 0, 0, 7))
-        );
-        assert_eq!(
-            decode(&[0xbf, 0, 64], 9).map(|event| (event.channel, event.cc, event.value)),
-            Some((16, 0, 64))
-        );
+        assert_eq!(decode(&[0xb0, 0, 0]), Some((1, 0, 0)));
+        assert_eq!(decode(&[0xbf, 0, 64]), Some((16, 0, 64)));
         for bytes in [
             &[0xb0, 0][..],
             &[0xb0, 0, 0, 1][..],
@@ -439,18 +586,18 @@ mod tests {
             &[0xb0, 128, 0][..],
             &[0xf8][..],
         ] {
-            assert!(decode(bytes, 1).is_none());
+            assert!(decode(bytes).is_none());
         }
     }
 
     #[test]
     fn fixed_queue_latches_overflow_and_close_retires_queued_work() {
-        let mut ingress = fixture();
+        let mut ingress = fixture(&[mapping(Conversion::Float { min: 0.0, max: 1.0 })]);
         for _ in 0..QUEUE_CAPACITY {
-            ingress.inject(1, 0, 64);
+            ingress.receive_bytes_for_test(&[0xb0, 0, 64]);
         }
         assert_eq!(ingress.pending.load(Ordering::Acquire), QUEUE_CAPACITY);
-        ingress.inject(1, 0, 65);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 65]);
         assert!(ingress.overflow.load(Ordering::Acquire));
         assert_eq!(
             ingress.accepted.load(Ordering::Relaxed),
@@ -462,6 +609,116 @@ mod tests {
             ingress.retired.load(Ordering::Relaxed),
             QUEUE_CAPACITY as u64
         );
+        let closed = ingress.status();
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        assert_eq!(ingress.status(), closed);
+    }
+
+    #[test]
+    fn raw_ingress_records_unmapped_cc_before_filter_without_queueing() {
+        let map = mapping(Conversion::Float { min: 0.0, max: 1.0 });
+        let mut ingress = fixture(std::slice::from_ref(&map));
+        for index in 0..=QUEUE_CAPACITY {
+            ingress.receive_bytes_for_test(&[0xb2, 74, (index % 128) as u8]);
+        }
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 0);
+        assert_eq!(ingress.accepted.load(Ordering::Relaxed), 0);
+        assert_eq!(
+            ingress.ignored.load(Ordering::Relaxed),
+            (QUEUE_CAPACITY + 1) as u64
+        );
+        assert!(!ingress.overflow.load(Ordering::Acquire));
+        assert!(
+            ingress
+                .status()
+                .contains("last_cc=(channel=3,cc=74,value=0)")
+        );
+        for invalid in [
+            &[0xb2, 74][..],
+            &[0xb2, 74, 127, 0][..],
+            &[0xb2, 128, 0][..],
+            &[0x90, 60, 1][..],
+            &[0xf8][..],
+        ] {
+            ingress.receive_bytes_for_test(invalid);
+        }
+        assert_eq!(
+            ingress.ignored.load(Ordering::Relaxed),
+            (QUEUE_CAPACITY + 6) as u64
+        );
+        assert!(
+            ingress
+                .status()
+                .contains("last_cc=(channel=3,cc=74,value=0)")
+        );
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 1);
+        assert_eq!(ingress.accepted.load(Ordering::Relaxed), 1);
+        assert_eq!(ingress.receiver.try_recv().unwrap().value, 127);
+        ingress.pending.store(0, Ordering::Release);
+        ingress.close_and_retire();
+        let closed = ingress.status();
+        ingress.receive_bytes_for_test(&[0xb0, 0, 1]);
+        assert_eq!(ingress.status(), closed);
+    }
+
+    #[test]
+    fn service_uses_same_fifo_and_admission_gate_before_each_event() {
+        let map = mapping(Conversion::Float { min: 0.0, max: 1.0 });
+        let config = UserConfig {
+            mappings: vec![map.clone()],
+            ..UserConfig::default()
+        };
+        let mut ingress = fixture(std::slice::from_ref(&map));
+        ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
+        ingress.receive_bytes_for_test(&[0xb0, 0, 0]);
+        let mut rack = loaded_rack();
+        let mut gates = 0;
+        ingress.service_pending(&mut rack, &config, 8, || {
+            gates += 1;
+            gates < 3
+        });
+        assert_eq!(gates, 3);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(1.0)
+        );
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 1);
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 1);
+        assert_eq!(ingress.accepted.load(Ordering::Relaxed), 2);
+        assert_eq!(rack.sample_time().completed_samples(), 0);
+        ingress.close_and_retire();
+        assert_eq!(ingress.retired.load(Ordering::Relaxed), 1);
+    }
+
+    #[test]
+    fn service_respects_the_remaining_four_actions_and_keeps_fifo_tail() {
+        let map = mapping(Conversion::Float { min: 0.0, max: 1.0 });
+        let config = UserConfig {
+            mappings: vec![map.clone()],
+            ..UserConfig::default()
+        };
+        let mut ingress = fixture(std::slice::from_ref(&map));
+        for value in 0..8 {
+            ingress.receive_bytes_for_test(&[0xb0, 0, value * 16]);
+        }
+        let mut rack = loaded_rack();
+        let front_limit = frontend_limit(true, 8);
+        let remaining = remaining_actions(front_limit, 8);
+        let mut gates = 0;
+        ingress.service_pending(&mut rack, &config, remaining, || {
+            gates += 1;
+            true
+        });
+        assert_eq!(front_limit, 4);
+        assert_eq!(remaining, 4);
+        assert_eq!(ingress.applied.load(Ordering::Relaxed), 4);
+        assert_eq!(ingress.pending.load(Ordering::Acquire), 4);
+        assert_eq!(gates, 8);
+        assert_eq!(
+            rack.parameter("tm_main", "inversion_probability").unwrap(),
+            ParameterValue::Float(48.0 / 127.0)
+        );
     }
 
     #[test]
@@ -471,5 +728,14 @@ mod tests {
         assert_eq!(remaining_actions(4, 8), 4);
         assert_eq!(frontend_limit(true, 8) + remaining_actions(4, 8), 8);
         assert_eq!(remaining_actions(8, 8), 0);
+    }
+
+    #[test]
+    fn epoch_advancement_is_checked_and_never_wraps() {
+        let epoch = std::sync::atomic::AtomicU64::new(u64::MAX - 1);
+        assert_eq!(advance_epoch(&epoch), Ok(u64::MAX - 1));
+        assert_eq!(epoch.load(Ordering::Acquire), u64::MAX);
+        assert!(advance_epoch(&epoch).is_err());
+        assert_eq!(epoch.load(Ordering::Acquire), u64::MAX);
     }
 }

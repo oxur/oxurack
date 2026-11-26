@@ -1,16 +1,38 @@
 use oxurack_core::{
-    ChangeSource, CoreError, DisplayNameFormatter, LabelKind, LabelTarget, LabelValue,
+    ChangeSource, CoreError, DisplayName, DisplayNameFormatter, LabelKind, LabelTarget, LabelValue,
+    PatchHandle, display_name_of,
 };
 
 impl super::Oxurack {
     /// Returns the current fallback display-name formatter policy.
-    pub fn display_name_formatter(&self) -> DisplayNameFormatter {
-        self.app.world().resource::<DisplayNameFormatter>().clone()
+    pub fn display_name_formatter(&self) -> &DisplayNameFormatter {
+        self.app.world().resource::<DisplayNameFormatter>()
     }
 
     /// Replaces fallback display-name formatting for the current rack.
     pub fn set_display_name_formatter(&mut self, formatter: DisplayNameFormatter) {
         self.app.world_mut().insert_resource(formatter);
+    }
+
+    /// Resolves a current module's explicit or fallback display name without graph access.
+    pub fn module_display_name(&self, name: &str) -> Result<String, CoreError> {
+        if !self.has_patch() {
+            return Err(CoreError::NoPatchLoaded);
+        }
+        let world = self.app.world();
+        let handle = world
+            .get_resource::<PatchHandle>()
+            .ok_or(CoreError::NoPatchLoaded)?;
+        let entity = handle
+            .modules
+            .get(name)
+            .copied()
+            .ok_or_else(|| CoreError::UnknownModule(name.to_owned()))?;
+        Ok(display_name_of(
+            world.resource::<DisplayNameFormatter>(),
+            world.get::<DisplayName>(entity),
+            name,
+        ))
     }
 
     /// Reads one raw label value from the active rack, module, or cable.
@@ -245,12 +267,29 @@ mod tests {
     #[test]
     fn formatter_policy_survives_candidate_lifetimes_and_failed_load() {
         let mut rack = loaded_rack();
-        let mut formatter = rack.display_name_formatter();
+        let mut formatter = rack.display_name_formatter().clone();
         formatter.acronyms.insert("tm".into(), "TM".into());
         formatter.separators.push('.');
         rack.set_display_name_formatter(formatter);
         let expected = "TM Main";
         assert_eq!(rack.display_name_formatter().format("tm.main"), expected);
+        assert_eq!(rack.module_display_name("tm_main").unwrap(), expected);
+        let module = super::LabelTarget::Module("tm_main".into());
+        rack.set_label(
+            &module,
+            super::LabelKind::DisplayName,
+            super::LabelValue::Text("Lead".into()),
+        )
+        .unwrap();
+        assert_eq!(rack.module_display_name("tm_main").unwrap(), "Lead");
+        rack.set_label(
+            &module,
+            super::LabelKind::DisplayName,
+            super::LabelValue::Text(String::new()),
+        )
+        .unwrap();
+        assert_eq!(rack.module_display_name("tm_main").unwrap(), expected);
+        assert!(rack.module_display_name("missing").is_err());
 
         assert!(
             rack.load_patch(Path::new("/definitely/missing/formatter-policy.ron"))

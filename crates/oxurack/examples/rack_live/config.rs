@@ -35,8 +35,8 @@ pub(super) struct Mapping {
 #[serde(deny_unknown_fields)]
 pub(super) enum Conversion {
     Float {
-        min: f64,
-        max: f64,
+        min: f32,
+        max: f32,
     },
     Int {
         min: i64,
@@ -164,7 +164,7 @@ impl UserConfig {
                 return Err("duplicate channel/CC selector".into());
             }
             match &mapping.value {
-                Conversion::Float { min, max } if !min.is_finite() || !max.is_finite() || min > max => return Err("Float endpoints must be finite and min <= max".into()),
+                Conversion::Float { min, max } if !min.is_finite() || !max.is_finite() || min > max => return Err("Float endpoints must be finite f32 values and min <= max".into()),
                 Conversion::Int { min, max } if min > max => return Err("Int endpoints must satisfy min <= max".into()),
                 Conversion::Bool { threshold } if !(1..=127).contains(threshold) => return Err("Bool threshold must be 1..=127".into()),
                 Conversion::Choice { values } if values.is_empty() || values.len() > 128 => return Err("Choice requires 1..=128 values".into()),
@@ -320,6 +320,8 @@ mod tests {
         fs::write(&path, "(version:2)").unwrap();
         assert!(UserConfig::load(&path).is_err());
         fs::write(&path, "(version:1,unknown:true)").unwrap();
+        assert!(UserConfig::load(&path).is_err());
+        fs::write(&path, "(mappings:[(channel:1,cc:0,module:\"tm_main\",parameter:\"p\",value:Float(min:0.0,max:1e100))])").unwrap();
         assert!(UserConfig::load(&path).is_err());
         fs::remove_dir_all(root).unwrap();
     }
