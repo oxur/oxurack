@@ -1,0 +1,6 @@
+[0m[?25l[24;1H[24;1H[J[busy; edit retained]> [?25h[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: paused at sample 0; enter help for commands
+                                                                                rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h[0m[?25l[24;1H
+[23;1H[J| get tm_main invZZ[24;1H[J>INVERSION_PROBABILITY [?25h[0m[?25l[23;1H[J[ready]> get tm_main inversion_probability ZZ[?25h[0m[?25l[23;1H[J[ready]> get tm_main inversion_probability ZZ[?25h[JZZ
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h                                                                                rack-live: usage: get MODULE PARAM
+[0m[?25l[24;1H[24;1H[J[ready]> [?25h

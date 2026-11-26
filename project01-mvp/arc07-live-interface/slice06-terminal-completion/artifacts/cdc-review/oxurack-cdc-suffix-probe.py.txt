@@ -1,0 +1,14 @@
+import sys,pathlib,json,signal,time
+X=pathlib.Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations');D=X.parent/'planning/project01-mvp/arc07-live-interface/slice06-terminal-completion/artifacts/cdc-review'
+sys.path.insert(0,str(X/'crates/oxurack/examples/rack_live'))
+import pty_regression as p
+r=p.PtyRun()
+try:
+ r.wait_prompt();start=len(r.terminal)
+ r.send(b'get tm_main invZZ'+b'\x1b[D'*2+b'\t');r.wait_for(b'INVERSION_PROBABILITY',start=start)
+ r.send(b'\r');r.pump(.1);r.send(b'\r');r.wait_for(b'usage: get MODULE PARAM',start=start)
+ r.process.send_signal(signal.SIGINT);code,terminal,trace=r.finish()
+ (D/'same-token-suffix.terminal.bin').write_bytes(terminal);(D/'same-token-suffix.stdout.bin').write_bytes(trace)
+ res={'source':'7c4d44bb6a4da5089981dc866443cc8c7ce2fb36','input':'get tm_main inv|ZZ, Tab, Enter select, Enter submit','expected':'get tm_main inversion_probability getter0.25; ZZ replaced','observed_usage_rejection':b'usage: get MODULE PARAM' in terminal,'exit_after_owned_parent_signal':code,'visible_tail':p.ANSI.sub(b'',terminal[-1700:]).decode(errors='replace')}
+ (D/'same-token-suffix.json').write_text(json.dumps(res,indent=2)+'\n');print(json.dumps(res))
+finally:r.close()

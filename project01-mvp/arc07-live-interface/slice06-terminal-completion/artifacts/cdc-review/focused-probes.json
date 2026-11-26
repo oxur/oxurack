@@ -1,0 +1,32 @@
+[
+  {
+    "case": "unpatch-target",
+    "keys": "b'unpatch clock_main pulse \\t'",
+    "expected_menu": "TM_MAIN",
+    "menu_seen": false,
+    "exit": 0,
+    "elapsed": 1.1108359573408961,
+    "panic_seen": false,
+    "visible_tail": "[busy; edit retained]> [ready]> \r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n[ready]> \r\n| unpatch clock_main pulse NO RECORDS FOUND"
+  },
+  {
+    "case": "mid-token-tail",
+    "keys": "b'get tm_main invZZ\\x1b[D\\x1b[D\\t'",
+    "expected_menu": "INVERSION_PROBABILITY",
+    "menu_seen": true,
+    "exit": 0,
+    "elapsed": 0.6944277910515666,
+    "panic_seen": false,
+    "visible_tail": "[busy; edit retained]> [ready]> \r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n[ready]> \r\n| get tm_main invZZ>INVERSION_PROBABILITY "
+  },
+  {
+    "case": "unicode-whitespace",
+    "keys": "b'get\\xe2\\x80\\x83\\t'",
+    "expected_menu": null,
+    "menu_seen": null,
+    "exit": 1,
+    "elapsed": 0.0595953743904829,
+    "panic_seen": true,
+    "visible_tail": "[busy; edit retained]> [ready]> \r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n[ready]> \nthread 'main' (123962772) panicked at crates/oxurack/examples/rack_live/completion.rs:223:22:\nstart byte index 4 is not a char boundary; it is inside '\\u{2003}' (bytes 3..6 of string)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  }
+]

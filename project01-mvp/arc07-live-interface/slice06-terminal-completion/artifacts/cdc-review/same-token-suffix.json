@@ -1,0 +1,8 @@
+{
+  "source": "7c4d44bb6a4da5089981dc866443cc8c7ce2fb36",
+  "input": "get tm_main inv|ZZ, Tab, Enter select, Enter submit",
+  "expected": "get tm_main inversion_probability getter0.25; ZZ replaced",
+  "observed_usage_rejection": true,
+  "exit_after_owned_parent_signal": 0,
+  "visible_tail": "[busy; edit retained]> [ready]> \r                                                                                \rrack-live: paused at sample 0; enter help for commands\r\n\r                                                                                \rrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n[ready]> \r\n| get tm_main invZZ>INVERSION_PROBABILITY [ready]> get tm_main inversion_probability ZZ[ready]> get tm_main inversion_probability ZZZZ\r\n[ready]> \r                                                                                \rrack-live: usage: get MODULE PARAM\r\n[ready]> "
+}

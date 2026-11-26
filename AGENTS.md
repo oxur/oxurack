@@ -1,6 +1,10 @@
 # Planning worktree
 
-## Current planning and Slice06 authority — 2026-11-25
+## Current correction01 —2026-11-25
+
+Project3.92/Arc07v3.17. Initial06 candidate7c4d44b/Wfbde09d returned clean but CDC independently reproduced missing unpatch-target module completion, Unicode-whitespace editor panic and same-token suffix corruption; actual edited-history execution proof is also missing. All8TC open; [iteration01](project01-mvp/arc07-live-interface/slice06-terminal-completion/cc-prompt-iteration01.md) is the current assignment,0/5 corrections before dispatch→1/5 on execution. Same resumed Luna/high CC solely owns X/index/named06records while running; CDC/root hold mutations/unstable-source review until committed clean handback. Initialprompt/CCcutoff/failed and positive receipts preserved. No scope change, new inquiry or source repair byCDC; ONLY06 through independent close/retro thenSTOP. Future08/09outlines/03/04 and all3Arc07/P01–06 remain open; mainbcb/S9b/I7f/originalaudit protected.
+
+## Historical initial planning/issuance — 2026-11-25
 
 Duncan approved the modest graphical terminal Scope amendment, then immediate first-slice Autonomous execution, explicitly CDC gpt-6.1-sol/high and CC gpt-6-luna/high. Project v3.91 / Arc07 v3.16. Execute ONLY Arc07/Slice06 to independent acceptance/close/retro/bubble-up, then STOP. Order: accepted Arc15 →06 terminal completion →08 frozen graphical Scope →09 live refresh/freeze-resume →03 controller/config →04 external transport.08/09 are outlines only; no future directories/packets/implementation now. Prior Nov4 STOP is superseded only within this authority; all dated records remain.
 

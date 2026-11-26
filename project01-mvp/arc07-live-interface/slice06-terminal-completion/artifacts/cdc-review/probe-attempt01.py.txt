@@ -1,0 +1,27 @@
+import sys,pathlib,time,json,os,termios
+X=pathlib.Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations')
+D=X.parent/'planning/project01-mvp/arc07-live-interface/slice06-terminal-completion/artifacts/cdc-review'
+sys.path.insert(0,str(X/'crates/oxurack/examples/rack_live'))
+import pty_regression as p
+
+def visible(b): return p.ANSI.sub(b'',b).replace(b'\x1b7',b'').replace(b'\x1b8',b'')
+results=[]
+for name,keys,expected in [
+ ('unpatch-target',b'unpatch clock_main pulse \t',b'TM_MAIN'),
+ ('mid-token-tail',b'get tm_main invZZ'+b'\x1b[D'*2+b'\t',b'INVERSION_PROBABILITY'),
+ ('unicode-whitespace','get\u2003\t'.encode(),None),
+]:
+ r=p.PtyRun();t=time.monotonic()
+ try:
+  r.wait_prompt();start=len(r.terminal);r.send(keys)
+  end=time.monotonic()+(3 if expected is None else .6)
+  while time.monotonic()<end and r.process.poll() is None:r.pump(.025)
+  before=bytes(r.terminal[start:]);candidate_seen=expected in before if expected else None
+  if r.process.poll() is None:
+   r.send(b'\x1b\x15quit\r')
+  code,terminal,trace=r.finish()
+  (D/(name+'.terminal.bin')).write_bytes(terminal);(D/(name+'.stdout.bin')).write_bytes(trace)
+  row={'case':name,'keys':repr(keys),'expected_menu':None if expected is None else expected.decode(),'menu_seen':candidate_seen,'exit':code,'elapsed':time.monotonic()-t,'panic_seen':b'byte index' in terminal,'visible_tail':visible(terminal[-1800:]).decode(errors='replace')}
+  results.append(row);print(json.dumps(row),flush=True)
+ finally:r.close()
+(D/'focused-probes.json').write_text(json.dumps(results,indent=2)+'\n')

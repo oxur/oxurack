@@ -1,6 +1,6 @@
 # Terminal completion — Slice06
 
-Status: INITIAL ISSUANCE v1.0, 2026-11-25. All eight TC rows open; zero of five corrective iterations executed. CC work remains proposed-done until CDC independent acceptance.
+Status: CORRECTION01 ISSUED v1.1,2026-11-25. Initial7c4d44b NOT accepted: F01–F04 block full06. All8TC open;0/5 corrections executed before dispatch,1/5 on execution. CC evidence remains proposed until CDC reproduction.
 
 ## Authority, endpoint and owners
 
@@ -66,3 +66,11 @@ Author self-review complete before issuance, not implementation acceptance:
 4. Executable: four-installed-type schema enumeration works with no-default features; private completion module/protocol/editor/control construction sites and actual README/PTY delivery are named. Static schemas are not a generic plugin discovery contract.
 5. Falsifiable: every grammar table row has exact matrix observations, plausible stale/wrong-direction/deleted-ID/raw-context/suffix errors are excluded, and actual Tab-select/Enter/getter/watch/history/refresh processes cover point of use. Fresh affected commands are explicit; unchanged broad native evidence requires pinned dependency walk rather than new attestation.
 6. Coherent/portable: nine-file planning amendment/open set, all8TC, bounded manifest/source population and intake/readback home align. K/U paths are full resolvable installed paths. Required current packet and source work leave implementation/recovery headroom; unrelated giant history is reference-only. All failed/clipped setup attempts are retained above; no unread omitted current contract is asserted complete. No unresolved scope/architecture/inquiry choice at issue.
+
+## Current correction01 assignment —2026-11-25
+
+Initial CC returned7c4d44b/Wfbde09d clean and released ownership. Independent CDC source/actual-PTY review finds missing unpatch target-module completion, Unicode-whitespace panic, same-token right-suffix survival under CursorPrefix/full-token filtering, and missing actual edited-history execution oracle. Existing6matrix and completePTY pass independently yet miss these cases. [Signed initial review](cdc-verification.md) preserves exact positives/negatives and first diagnostic-cleanup setup failure. All8TC stayopen; no source repair byCDC. Current assignment is `cc-prompt-iteration01.md`; predecessor initialprompt stays immutable. Same resumed selected Luna/high CC solely ownsX/index and named06 iteration records on dispatch; CDC/root hold mutable-source review/W writes until clean committed handback. Threefile repair only, all original final gates/99runtime assertions/source-date evidence retained. No new scope/inquiry; STOP after06close/retro.
+
+Assignment history append: initial cc-prompt.md issuedb28aa3c, returned7c4d44b with planningfbde09d, NOTaccepted by CDC; now superseded for current work by iteration01 (not erased). Iteration01 issued2026-11-25 forF01–F04, active on dispatch,0/5 executed→1/5 on execution. Exact packet hash/hash-containing issuance commit supplied at handoff.
+
+Iteration01 immutable SHA256 `a854f06cb8d6cda2b4a9f91407a1a71d3d3dba0a197c5d39ca2a542bd5f2303b`. Six author readiness checks are in the iteration prompt; actual source/negative proof and pinned API/source sections loaded before issue.

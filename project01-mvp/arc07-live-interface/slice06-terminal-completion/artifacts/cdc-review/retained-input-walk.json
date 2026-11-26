@@ -1,0 +1,43 @@
+{
+  "source": "7c4d44b",
+  "reference": "0a6ec83033901b596a3be79def08b922c9e52253",
+  "command_fixed_paths": [
+    "git",
+    "diff",
+    "--quiet",
+    "0a6ec83033901b596a3be79def08b922c9e52253",
+    "--",
+    "Cargo.toml",
+    "Cargo.lock",
+    "Makefile",
+    "crates/oxurack/Cargo.toml",
+    "crates/oxurack/src",
+    "crates/oxurack/tests",
+    "crates/oxurack/examples/patches",
+    "crates/oxurack-core",
+    "crates/oxurack-graph",
+    ".cargo/config.toml",
+    "crates/oxurack-mod-clock/Cargo.toml",
+    "crates/oxurack-mod-clock/README.md",
+    "crates/oxurack-mod-clock/src/clock.rs"
+  ],
+  "module_tracked_paths": 28,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "whole_tracked_delta_from_0a": {
+    "exit": 0,
+    "paths": [
+      "README.md",
+      "crates/oxurack/examples/rack-live.rs",
+      "crates/oxurack/examples/rack_live/completion.rs",
+      "crates/oxurack/examples/rack_live/completion_regression.py",
+      "crates/oxurack/examples/rack_live/control.rs",
+      "crates/oxurack/examples/rack_live/editor.rs",
+      "crates/oxurack/examples/rack_live/protocol.rs",
+      "crates/oxurack/examples/rack_live/pty_regression.py",
+      "crates/oxurack/examples/rack_live/shutdown_regression.py",
+      "crates/oxurack/examples/rack_live/supervisor.rs"
+    ]
+  }
+}
