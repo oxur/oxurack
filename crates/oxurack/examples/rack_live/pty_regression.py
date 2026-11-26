@@ -699,8 +699,8 @@ def run_controlled_full_book_tty() -> None:
         control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("Ready")
         hello = control_reader.require_frame("Hello")
-        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected helper Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         wait_visible_suffix(run, b"[ready]> ", start=0)
 
@@ -841,8 +841,8 @@ def run_failed_paint_has_no_ack() -> None:
         control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("Ready")
         hello = control_reader.require_frame("Hello")
-        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected failed-paint Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
 
         def pump(timeout: float = 0.02) -> None:
@@ -983,8 +983,8 @@ def run_child_sigint_uses_urgent_cancel() -> None:
         control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("SIGINT Ready")
         hello = control_reader.require_frame("SIGINT Hello")
-        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected SIGINT Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         run = PtyRun.__new__(PtyRun)
         run.master = master
@@ -1100,8 +1100,8 @@ def run_healthy_fatal_is_rendered() -> None:
         control_reader = ControlFrameReader(control)
         ready = data_reader.require_frame("healthy Fatal Ready")
         hello = control_reader.require_frame("healthy Fatal Hello")
-        require(ready == {"type": "ready", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Ready: {ready!r}")
-        require(hello == {"type": "hello", "version": 2, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Hello: {hello!r}")
+        require(ready == {"type": "ready", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Ready: {ready!r}")
+        require(hello == {"type": "hello", "version": 3, "process_id": process.pid, "mode": "tty"}, f"unexpected healthy Fatal Hello: {hello!r}")
         send_frame(control, {"type": "initial_credits", "count": 32})
         run = PtyRun.__new__(PtyRun)
         run.master = master

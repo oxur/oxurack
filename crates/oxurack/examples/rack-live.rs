@@ -108,6 +108,9 @@ fn trace_startup_failure_with_limit<W: TraceSink>(
     Box::new(TraceStartupFailure { primary, cleanup })
 }
 
+#[cfg(unix)]
+#[path = "rack_live/completion.rs"]
+mod completion;
 #[path = "rack_live/control.rs"]
 mod control;
 #[cfg(unix)]

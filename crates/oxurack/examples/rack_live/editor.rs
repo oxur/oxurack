@@ -16,9 +16,10 @@ use reedline::{
     ColumnarMenu, Completer, CompletionResult, DefaultPrompt, DefaultPromptSegment, EditMode,
     Emacs, ExternalPrinter, FileBackedHistory, KeyCode, KeyModifiers, MenuBuilder, Prompt,
     PromptEditMode, PromptHistorySearch, Reedline, ReedlineEvent, ReedlineMenu, ReedlineRawEvent,
-    Signal, Span, Suggestion, default_emacs_keybindings,
+    Signal, default_emacs_keybindings,
 };
 
+use super::completion::{self, CompletionSnapshot};
 use super::protocol::{
     ControlMessage, DataMessage, FrameDecoder, FrontendMode, FrontendRequestId, MAX_CONTROL_FRAME,
     MAX_DATA_FRAME, MAX_INPUT_LINE, MAX_REASON, MAX_REPLY_TEXT, PROTOCOL_VERSION,
@@ -30,54 +31,17 @@ const EDITOR_POLL: Duration = Duration::from_millis(20);
 const RENDER_PROGRESS_INTERVAL: Duration = Duration::from_millis(100);
 const IO_QUEUE: usize = RETAINED_OUTCOMES;
 const LINE_READ: usize = 512;
-
-#[derive(Clone, Default)]
-struct CompletionSnapshot {
-    generation: u64,
-    commands: Vec<String>,
-    modules: Vec<String>,
-    parameters: Vec<String>,
-    truncated: bool,
-}
+const HISTORY_CAPACITY: usize = 1000;
 
 struct LiveCompleter(Arc<Mutex<CompletionSnapshot>>);
 
 impl Completer for LiveCompleter {
     fn complete(&mut self, line: &str, pos: usize) -> CompletionResult {
-        let Some(prefix) = line.get(..pos) else {
-            return CompletionResult::fresh(Vec::new());
-        };
-        let start = prefix
-            .rfind(char::is_whitespace)
-            .map_or(0, |index| index + 1);
-        let token = &prefix[start..];
-        let prior: Vec<_> = prefix[..start].split_whitespace().collect();
         let snapshot = self.0.lock().map_or_else(
             |_| CompletionSnapshot::default(),
             |snapshot| snapshot.clone(),
         );
-        let candidates = match prior.as_slice() {
-            [] => snapshot.commands.clone(),
-            ["remove"] | ["get"] | ["set"] => snapshot.modules.clone(),
-            ["get", module] | ["set", module] => {
-                let parameter_prefix = format!("{module}.");
-                snapshot
-                    .parameters
-                    .iter()
-                    .filter_map(|candidate| candidate.strip_prefix(&parameter_prefix))
-                    .map(str::to_owned)
-                    .collect()
-            }
-            _ => snapshot.commands.clone(),
-        };
-        let suggestions = candidates.iter().filter(|candidate| candidate.starts_with(token)).take(64).map(|value| Suggestion {
-            value: value.clone(),
-            span: Span { start, end: pos },
-            description: snapshot.truncated.then(|| "completion snapshot is truncated; use get or status to inspect current values".to_owned()),
-            append_whitespace: true,
-            ..Suggestion::default()
-        }).collect::<Vec<_>>();
-        CompletionResult::fresh(suggestions)
+        completion::complete(&snapshot, line, pos)
     }
 }
 
@@ -1477,7 +1441,8 @@ impl TtyCallback {
                 generation,
                 commands,
                 modules,
-                parameters,
+                cables,
+                notes,
                 truncated,
             }) = slot.take()
             && let Ok(mut snapshot) = self.completion_state.lock()
@@ -1487,7 +1452,8 @@ impl TtyCallback {
                 generation,
                 commands,
                 modules,
-                parameters,
+                cables,
+                notes,
                 truncated,
             };
         }
@@ -1634,7 +1600,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
             inner: Emacs::new(keybindings),
             credits: Arc::clone(&credits),
         }))
-        .with_history(Box::new(FileBackedHistory::new(1000)?))
+        .with_history(Box::new(FileBackedHistory::new(HISTORY_CAPACITY)?))
         .use_bracketed_paste(false)
         .use_kitty_keyboard_enhancement(false)
         .with_mouse_click(reedline::MouseClickMode::Disabled)
@@ -1733,6 +1699,7 @@ fn run_tty(io: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use reedline::{History, HistoryItem, HistoryItemId};
 
     #[test]
     fn renderer_progress_is_credit_gated_rate_limited_and_renderer_owned() {
@@ -2049,8 +2016,16 @@ mod tests {
         let snapshot = Arc::new(Mutex::new(CompletionSnapshot {
             generation: 4,
             commands: vec!["get".to_owned(), "quit".to_owned()],
-            modules: vec!["tm_main".to_owned()],
-            parameters: vec!["tm_main.inversion_probability".to_owned()],
+            modules: vec![super::super::protocol::ModuleRow {
+                name: "tm_main".to_owned(),
+                kind: "turing_machine".to_owned(),
+                parameters: vec!["inversion_probability".to_owned()],
+                inputs: vec!["clock".to_owned()],
+                outputs: vec!["gate".to_owned()],
+                scope_ports: vec!["gate".to_owned()],
+            }],
+            cables: Vec::new(),
+            notes: Vec::new(),
             truncated: false,
         }));
         let mut completer = LiveCompleter(Arc::clone(&snapshot));
@@ -2067,5 +2042,29 @@ mod tests {
         assert_eq!(parameters.len(), 1);
         assert_eq!(parameters[0].value, "inversion_probability");
         assert_eq!(parameters[0].span.start, 12);
+    }
+
+    #[test]
+    fn configured_history_keeps_newest_thousand_entries_in_memory() {
+        let mut history = FileBackedHistory::new(HISTORY_CAPACITY).unwrap();
+        for index in 0..=HISTORY_CAPACITY {
+            history
+                .save(HistoryItem::from_command_line(format!("command-{index}")))
+                .unwrap();
+        }
+        assert_eq!(history.count_all().unwrap(), HISTORY_CAPACITY as i64);
+        assert_eq!(
+            history.load(HistoryItemId(0)).unwrap().command_line,
+            "command-1"
+        );
+        assert_eq!(
+            history
+                .load(HistoryItemId((HISTORY_CAPACITY - 1) as i64))
+                .unwrap()
+                .command_line,
+            format!("command-{HISTORY_CAPACITY}")
+        );
+        // The consumed Reedline constructor is `new(capacity)` (in-memory);
+        // the editor never calls `with_file`, so these entries have no path to persist to.
     }
 }

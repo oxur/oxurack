@@ -294,6 +294,25 @@ up and exit. Add `--output-name EXACT_NAME` or
 flag the example writes the deterministic MIDI trace and does not enumerate or
 open MIDI devices.
 
+In the Unix TTY editor, press Tab to complete the current command argument;
+use the menu arrows and Enter to accept a selection, then Enter again to run
+the edited command. Left/Right move the cursor, Backspace edits, and Up/Down
+recall the in-memory command history (the newest 1000 commands; it is not
+saved between runs). For example, `get tm_main inv<Tab>` fills the parameter
+name, and `patch clock_main pu<Tab>` offers the current Clock output. Later
+arguments use current port directions, actual cable occurrences, and current
+note IDs; `note history` includes deleted-note tombstones while `note edit` and
+`note delete` offer active IDs only. A one-selector `scope-select` RON template
+can be completed, while multi-selector RON remains manually editable.
+
+Completion reads a finite owned snapshot refreshed after successful commands.
+It does not query the rack while typing. If the snapshot is truncated, a
+candidate is unavailable, or the context contains a path, parameter value,
+label/note payload, or arbitrary RON, edit that text normally; the menu does
+not invent file names or free values. While playback and `watch` are active,
+watch pages repaint the unfinished command line. Tab edits the line only: the
+selected command runs when you submit it with Enter.
+
 Run the finite Unix helper and terminal regressions after building the default
 example with `python3 crates/oxurack/examples/rack_live/pty_regression.py`.
 Its unread-output recovery case runs with a separate Python controlling-session

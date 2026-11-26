@@ -12,15 +12,21 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use oxurack::{CoreCommand, MidiDelivery, MidiOutputEvent, Oxurack, ParameterValue, PatchOrigin};
+use oxurack::{
+    CoreCommand, MidiDelivery, MidiOutputEvent, Module as OxurackModule, Oxurack, ParameterValue,
+    PatchOrigin, PortDirection, ValueKind,
+};
 
+#[cfg(unix)]
+use super::completion::{MAX_CABLES, MAX_MODULE_ITEMS, MAX_MODULES, MAX_NOTES, MAX_TOKEN_CHARS};
 use super::input::Input;
 #[cfg(test)]
 use super::protocol::RETAINED_OUTCOMES;
 use super::protocol::ReplyStatus;
 #[cfg(any(unix, test))]
 use super::protocol::{
-    DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REASON, OutcomeCredits,
+    CableRow, DataMessage, ExecutionDisposition, FrontendRequestId, MAX_REASON, ModuleRow, NoteRow,
+    OutcomeCredits,
 };
 use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
@@ -39,10 +45,6 @@ const COMMANDS_PER_TURN: usize = 8;
 const PROTECTED_ACK_LIMIT: Duration = Duration::from_secs(2);
 #[cfg(unix)]
 const RENDER_PROGRESS_LIMIT: Duration = Duration::from_millis(1500);
-#[cfg(unix)]
-const COMPLETION_ITEMS: usize = 64;
-#[cfg(unix)]
-const COMPLETION_TOKEN_CHARS: usize = 128;
 
 #[cfg(unix)]
 #[derive(Debug)]
@@ -1034,35 +1036,165 @@ fn completion_snapshot(rack: &mut Oxurack, generation: u64) -> DataMessage {
     ];
     let commands = COMMANDS.iter().map(|value| (*value).to_owned()).collect();
     let mut modules = Vec::new();
-    let mut parameters = Vec::new();
+    let mut cables = Vec::new();
+    let mut notes = Vec::new();
     let mut truncated = false;
+    if !rack.has_patch() {
+        return DataMessage::Snapshot {
+            generation,
+            commands,
+            modules,
+            cables,
+            notes,
+            truncated: false,
+        };
+    }
     if let Ok(snapshot) = rack.snapshot_patch() {
         let mut module_rows: Vec<_> = snapshot.modules.iter().collect();
         module_rows.sort_by(|left, right| left.instance_name.cmp(&right.instance_name));
         for module in module_rows {
-            if modules.len() >= 32 {
+            if modules.len() >= MAX_MODULES {
                 truncated = true;
                 break;
             }
-            if module.instance_name.chars().count() > COMPLETION_TOKEN_CHARS {
+            if !valid_completion_token(&module.instance_name)
+                || !valid_completion_token(&module.kind)
+            {
                 truncated = true;
                 continue;
             }
-            modules.push(module.instance_name.clone());
-            let mut names: Vec<_> = module.parameters.keys().collect();
-            names.sort();
-            for name in names {
-                if parameters.len() >= COMPLETION_ITEMS {
-                    truncated = true;
-                    break;
-                }
-                let value = format!("{}.{}", module.instance_name, name);
-                if value.chars().count() > COMPLETION_TOKEN_CHARS {
-                    truncated = true;
-                    continue;
-                }
-                parameters.push(value);
+            let mut parameters: Vec<_> = module.parameters.keys().cloned().collect();
+            parameters.sort();
+            if parameters.len() > MAX_MODULE_ITEMS {
+                parameters.truncate(MAX_MODULE_ITEMS);
+                truncated = true;
             }
+            parameters.retain(|name| {
+                let valid = valid_completion_token(name);
+                truncated |= !valid;
+                valid
+            });
+            let schema = completion_schema(&module.kind);
+            if schema.is_none() {
+                truncated = true;
+            }
+            let mut inputs = Vec::new();
+            let mut outputs = Vec::new();
+            let mut scope_ports = Vec::new();
+            if let Some(schema) = schema {
+                for port in schema {
+                    if !valid_completion_token(port.name) {
+                        truncated = true;
+                        continue;
+                    }
+                    match port.direction {
+                        PortDirection::Input => inputs.push(port.name.to_owned()),
+                        PortDirection::Output => outputs.push(port.name.to_owned()),
+                        _ => truncated = true,
+                    }
+                    if matches!(
+                        port.value_kind,
+                        ValueKind::Float | ValueKind::Bipolar | ValueKind::Gate | ValueKind::Raw
+                    ) {
+                        match ron::to_string(&vec![(module.instance_name.as_str(), port.name)]) {
+                            Ok(template)
+                                if valid_completion_token(port.name)
+                                    && valid_completion_token(&template) =>
+                            {
+                                scope_ports.push(port.name.to_owned());
+                            }
+                            _ => truncated = true,
+                        }
+                    }
+                }
+            }
+            for category in [&mut inputs, &mut outputs, &mut scope_ports] {
+                if category.len() > MAX_MODULE_ITEMS {
+                    category.truncate(MAX_MODULE_ITEMS);
+                    truncated = true;
+                }
+            }
+            modules.push(ModuleRow {
+                name: module.instance_name.clone(),
+                kind: module.kind.clone(),
+                parameters,
+                inputs,
+                outputs,
+                scope_ports,
+            });
+        }
+        match rack.cables() {
+            Ok(current) => {
+                let mut route_rows = current
+                    .into_iter()
+                    .map(|cable| CableRow {
+                        source_module: cable.cable.source.0,
+                        source_port: cable.cable.source.1,
+                        target_module: cable.cable.target.0,
+                        target_port: cable.cable.target.1,
+                        occurrence: cable.cable.occurrence,
+                    })
+                    .collect::<Vec<_>>();
+                route_rows.sort_by(|left, right| {
+                    (
+                        &left.source_module,
+                        &left.source_port,
+                        &left.target_module,
+                        &left.target_port,
+                        left.occurrence,
+                    )
+                        .cmp(&(
+                            &right.source_module,
+                            &right.source_port,
+                            &right.target_module,
+                            &right.target_port,
+                            right.occurrence,
+                        ))
+                });
+                route_rows.retain(|row| {
+                    let valid = [
+                        &row.source_module,
+                        &row.source_port,
+                        &row.target_module,
+                        &row.target_port,
+                    ]
+                    .into_iter()
+                    .all(|part| valid_completion_token(part));
+                    truncated |= !valid;
+                    valid
+                });
+                route_rows.retain(|row| {
+                    let present = route_modules_present(row, &modules);
+                    truncated |= !present;
+                    present
+                });
+                if route_rows.len() > MAX_CABLES {
+                    route_rows.truncate(MAX_CABLES);
+                    truncated = true;
+                }
+                cables = route_rows;
+            }
+            Err(_) => truncated = true,
+        }
+        match rack.notes() {
+            Ok(current) => {
+                let mut note_rows = current
+                    .into_iter()
+                    .filter_map(|note| {
+                        note.revisions.last().map(|revision| NoteRow {
+                            id: note.id.get(),
+                            active: revision.text.is_some(),
+                        })
+                    })
+                    .collect::<Vec<_>>();
+                note_rows.sort_by_key(|row| row.id);
+                if note_rows.len() > MAX_NOTES {
+                    note_rows.truncate(MAX_NOTES);
+                    truncated = true;
+                }
+                notes = note_rows;
+            }
+            Err(_) => truncated = true,
         }
     } else {
         truncated = true;
@@ -1071,9 +1203,46 @@ fn completion_snapshot(rack: &mut Oxurack, generation: u64) -> DataMessage {
         generation,
         commands,
         modules,
-        parameters,
+        cables,
+        notes,
         truncated,
     })
+}
+
+#[cfg(unix)]
+fn valid_completion_token(value: &str) -> bool {
+    !value.is_empty()
+        && value.chars().count() <= MAX_TOKEN_CHARS
+        && !value.chars().any(char::is_whitespace)
+}
+
+#[cfg(unix)]
+fn route_modules_present(route: &CableRow, modules: &[ModuleRow]) -> bool {
+    modules
+        .iter()
+        .any(|module| module.name == route.source_module)
+        && modules
+            .iter()
+            .any(|module| module.name == route.target_module)
+}
+
+#[cfg(unix)]
+fn completion_schema(kind: &str) -> Option<&'static [oxurack::PortSchema]> {
+    match kind {
+        <super::ClockModule as OxurackModule>::KIND => {
+            Some(<super::ClockModule as OxurackModule>::port_schema())
+        }
+        <super::LfoModule as OxurackModule>::KIND => {
+            Some(<super::LfoModule as OxurackModule>::port_schema())
+        }
+        <super::TuringMachineModule as OxurackModule>::KIND => {
+            Some(<super::TuringMachineModule as OxurackModule>::port_schema())
+        }
+        <oxurack::MidiOutModule as OxurackModule>::KIND => {
+            Some(<oxurack::MidiOutModule as OxurackModule>::port_schema())
+        }
+        _ => None,
+    }
 }
 
 #[cfg(unix)]
@@ -1085,7 +1254,8 @@ fn fit_snapshot_budget(mut message: DataMessage) -> DataMessage {
         let DataMessage::Snapshot {
             commands,
             modules,
-            parameters,
+            cables,
+            notes,
             truncated,
             ..
         } = &mut message
@@ -1093,10 +1263,24 @@ fn fit_snapshot_budget(mut message: DataMessage) -> DataMessage {
             return message;
         };
         *truncated = true;
-        if parameters.pop().is_some() {
+        if cables.pop().is_some() {
             continue;
         }
-        if modules.pop().is_some() {
+        if notes.pop().is_some() {
+            continue;
+        }
+        if let Some(last) = modules.last_mut()
+            && (last.parameters.pop().is_some()
+                || last.inputs.pop().is_some()
+                || last.outputs.pop().is_some()
+                || last.scope_ports.pop().is_some())
+        {
+            continue;
+        }
+        if let Some(module) = modules.pop() {
+            cables.retain(|route| {
+                route.source_module != module.name && route.target_module != module.name
+            });
             continue;
         }
         if commands.pop().is_some() {
@@ -3797,7 +3981,7 @@ mod tests {
         let mut rack = build_rack(&fixture, true);
         let initial = completion_snapshot(&mut rack, 1);
         assert!(
-            matches!(&initial, DataMessage::Snapshot { generation: 1, commands, modules, parameters, .. } if commands.contains(&"get".to_owned()) && modules.contains(&"tm_main".to_owned()) && parameters.contains(&"tm_main.inversion_probability".to_owned()))
+            matches!(&initial, DataMessage::Snapshot { generation: 1, commands, modules, .. } if commands.contains(&"get".to_owned()) && modules.iter().any(|module| module.name == "tm_main" && module.parameters.contains(&"inversion_probability".to_owned())))
         );
 
         let mut view = SessionView::from_rack(&mut rack, &fixture);
@@ -3817,27 +4001,32 @@ mod tests {
         assert_eq!(result.status, ReplyStatus::Ok);
         let refreshed = completion_snapshot(&mut rack, 2);
         assert!(
-            matches!(refreshed, DataMessage::Snapshot { generation: 2, ref modules, .. } if !modules.iter().any(|module| module == "midi_main"))
+            matches!(refreshed, DataMessage::Snapshot { generation: 2, ref modules, .. } if !modules.iter().any(|module| module.name == "midi_main"))
         );
     }
 
     #[test]
     fn completion_snapshot_byte_budget_drops_whole_escaped_candidates() {
         let candidates = (0..64)
-            .map(|index| format!("module.parameter{index}.{}", "\"".repeat(240)))
+            .map(|index| format!("parameter{index}_{}", "x".repeat(240)))
             .collect::<Vec<_>>();
         let fitted = fit_snapshot_budget(DataMessage::Snapshot {
             generation: 7,
             commands: vec!["get".to_owned()],
-            modules: vec!["module".to_owned()],
-            parameters: candidates.clone(),
+            modules: vec![ModuleRow {
+                name: "module".to_owned(),
+                kind: "clock".to_owned(),
+                parameters: candidates.clone(),
+                inputs: Vec::new(),
+                outputs: Vec::new(),
+                scope_ports: Vec::new(),
+            }],
+            cables: Vec::new(),
+            notes: Vec::new(),
             truncated: false,
         });
         let DataMessage::Snapshot {
-            modules,
-            parameters,
-            truncated,
-            ..
+            modules, truncated, ..
         } = fitted
         else {
             panic!("snapshot type changed")
@@ -3846,7 +4035,8 @@ mod tests {
             truncated,
             "dropping candidates must be visible to completion users"
         );
-        assert_eq!(modules, vec!["module"]);
+        assert_eq!(modules.len(), 1);
+        let parameters = &modules[0].parameters;
         assert!(!parameters.is_empty());
         assert!(parameters.len() < candidates.len());
         assert!(
@@ -3859,12 +4049,199 @@ mod tests {
                 generation: 7,
                 commands: vec!["get".to_owned()],
                 modules,
-                parameters,
+                cables: Vec::new(),
+                notes: Vec::new(),
                 truncated,
             })
             .unwrap()
             .len()
                 <= MAX_REPLY_TEXT
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn completion_routes_never_reference_omitted_modules() {
+        let modules = vec![ModuleRow {
+            name: "clock_main".to_owned(),
+            kind: "clock".to_owned(),
+            parameters: Vec::new(),
+            inputs: Vec::new(),
+            outputs: vec!["pulse".to_owned()],
+            scope_ports: Vec::new(),
+        }];
+        let route = CableRow {
+            source_module: "clock_main".to_owned(),
+            source_port: "pulse".to_owned(),
+            target_module: "omitted_module".to_owned(),
+            target_port: "clock".to_owned(),
+            occurrence: 0,
+        };
+        assert!(!route_modules_present(&route, &modules));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn owned_completion_snapshot_refreshes_live_routes_notes_and_lifecycle() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let mut rack = build_rack(&fixture, true);
+        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut session: Option<&mut playback::Session<RecordingSender>> = None;
+        let mut trace = Vec::new();
+        let mut reply = Vec::new();
+        let initial = completion_snapshot(&mut rack, 1);
+        let DataMessage::Snapshot {
+            modules,
+            cables,
+            notes,
+            ..
+        } = initial
+        else {
+            panic!("snapshot type changed")
+        };
+        assert_eq!(modules.len(), 4);
+        assert!(
+            modules
+                .iter()
+                .any(|m| m.name == "clock_main" && m.kind == "clock" && m.outputs == ["pulse"])
+        );
+        assert!(modules.iter().any(|m| m.name == "lfo_main"
+            && m.inputs.contains(&"freq_in".to_owned())
+            && m.outputs.contains(&"bipolar_out".to_owned())
+            && m.scope_ports.contains(&"bipolar_out".to_owned())));
+        assert!(modules.iter().any(|m| m.name == "tm_main"
+            && m.inputs.contains(&"clock".to_owned())
+            && m.outputs.contains(&"gate".to_owned())
+            && m.scope_ports.contains(&"gate".to_owned())));
+        assert!(modules.iter().any(|m| m.name == "midi_main"
+            && m.inputs.contains(&"noise_cc".to_owned())
+            && m.scope_ports.contains(&"noise_cc".to_owned())));
+        assert!(cables.iter().any(|c| c.source_module == "clock_main"
+            && c.source_port == "pulse"
+            && c.target_module == "tm_main"
+            && c.target_port == "clock"
+            && c.occurrence == 0));
+        assert!(notes.is_empty());
+
+        macro_rules! command {
+            ($line:expr) => {
+                handle_input_with_watch_typed(
+                    &mut rack,
+                    &fixture,
+                    Input::Line($line.to_owned()),
+                    &mut session,
+                    &mut trace,
+                    &mut reply,
+                    &mut view,
+                )
+                .unwrap()
+            };
+        }
+        assert_eq!(
+            command!("unpatch clock_main pulse tm_main clock 0").status,
+            ReplyStatus::Ok
+        );
+        let DataMessage::Snapshot { cables, .. } = completion_snapshot(&mut rack, 2) else {
+            panic!("snapshot type changed")
+        };
+        assert!(
+            !cables
+                .iter()
+                .any(|c| c.source_module == "clock_main" && c.target_module == "tm_main")
+        );
+        assert_eq!(
+            command!("patch clock_main pulse tm_main clock").status,
+            ReplyStatus::Ok
+        );
+        let DataMessage::Snapshot { cables, .. } = completion_snapshot(&mut rack, 3) else {
+            panic!("snapshot type changed")
+        };
+        assert!(cables.iter().any(|c| c.source_module == "clock_main"
+            && c.target_module == "tm_main"
+            && c.occurrence == 0));
+
+        assert_eq!(
+            command!("note add (\"first\", None)").status,
+            ReplyStatus::Ok
+        );
+        let DataMessage::Snapshot { notes, .. } = completion_snapshot(&mut rack, 4) else {
+            panic!("snapshot type changed")
+        };
+        assert_eq!(
+            notes,
+            vec![NoteRow {
+                id: 1,
+                active: true
+            }]
+        );
+        assert_eq!(command!("note delete 1 None").status, ReplyStatus::Ok);
+        assert_eq!(
+            command!("note add (\"second\", None)").status,
+            ReplyStatus::Ok
+        );
+        let DataMessage::Snapshot { notes, .. } = completion_snapshot(&mut rack, 5) else {
+            panic!("snapshot type changed")
+        };
+        assert_eq!(
+            notes,
+            vec![
+                NoteRow {
+                    id: 1,
+                    active: false
+                },
+                NoteRow {
+                    id: 2,
+                    active: true
+                }
+            ]
+        );
+
+        assert_eq!(
+            command!("label set module tm_main display_name \"Machine\"").status,
+            ReplyStatus::Ok
+        );
+        let DataMessage::Snapshot {
+            generation,
+            modules,
+            ..
+        } = completion_snapshot(&mut rack, 6)
+        else {
+            panic!("snapshot type changed")
+        };
+        assert_eq!(generation, 6);
+        assert!(modules.iter().any(|m| m.name == "tm_main"));
+
+        assert_eq!(command!("unload").status, ReplyStatus::Ok);
+        let DataMessage::Snapshot {
+            modules,
+            cables,
+            notes,
+            ..
+        } = completion_snapshot(&mut rack, 7)
+        else {
+            panic!("snapshot type changed")
+        };
+        assert!(modules.is_empty() && cables.is_empty() && notes.is_empty());
+        assert_eq!(
+            command!(format!("load {}", fixture.display())).status,
+            ReplyStatus::Ok
+        );
+        assert_eq!(command!("restart").status, ReplyStatus::Ok);
+        let DataMessage::Snapshot {
+            generation,
+            modules,
+            cables,
+            ..
+        } = completion_snapshot(&mut rack, 9)
+        else {
+            panic!("snapshot type changed")
+        };
+        assert_eq!(generation, 9);
+        assert!(modules.iter().any(|m| m.name == "tm_main"));
+        assert!(
+            cables
+                .iter()
+                .any(|c| c.source_module == "clock_main" && c.target_module == "tm_main")
         );
     }
 

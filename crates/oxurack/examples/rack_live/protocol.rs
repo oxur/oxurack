@@ -3,7 +3,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-pub(super) const PROTOCOL_VERSION: u16 = 2;
+pub(super) const PROTOCOL_VERSION: u16 = 3;
 pub(super) const MAX_DATA_FRAME: usize = 131_072;
 pub(super) const MAX_CONTROL_FRAME: usize = 4_096;
 pub(super) const MAX_INPUT_LINE: usize = 8_192;
@@ -114,10 +114,36 @@ pub(super) enum DataMessage {
     Snapshot {
         generation: u64,
         commands: Vec<String>,
-        modules: Vec<String>,
-        parameters: Vec<String>,
+        modules: Vec<ModuleRow>,
+        cables: Vec<CableRow>,
+        notes: Vec<NoteRow>,
         truncated: bool,
     },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct ModuleRow {
+    pub(super) name: String,
+    pub(super) kind: String,
+    pub(super) parameters: Vec<String>,
+    pub(super) inputs: Vec<String>,
+    pub(super) outputs: Vec<String>,
+    pub(super) scope_ports: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct CableRow {
+    pub(super) source_module: String,
+    pub(super) source_port: String,
+    pub(super) target_module: String,
+    pub(super) target_port: String,
+    pub(super) occurrence: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(super) struct NoteRow {
+    pub(super) id: u64,
+    pub(super) active: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, clap::ValueEnum)]

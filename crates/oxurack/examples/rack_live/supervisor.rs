@@ -1295,7 +1295,8 @@ mod tests {
                     generation,
                     commands: vec![format!("command-{generation}")],
                     modules: Vec::new(),
-                    parameters: Vec::new(),
+                    cables: Vec::new(),
+                    notes: Vec::new(),
                     truncated: false,
                 },
                 None,
@@ -1387,7 +1388,8 @@ mod tests {
             generation,
             commands: vec![format!("command-{generation}")],
             modules: Vec::new(),
-            parameters: Vec::new(),
+            cables: Vec::new(),
+            notes: Vec::new(),
             truncated: false,
         };
         pump.enqueue_class(&snapshot(1), None, OutgoingClass::Snapshot)
