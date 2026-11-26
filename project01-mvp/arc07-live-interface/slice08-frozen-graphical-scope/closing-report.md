@@ -1,5 +1,7 @@
 # Slice08 frozen graphical Scope — CC proposed-done
 
+**CDC current disposition2026-11-26UTC: accepted/closed cf60656/all8FS/2of5. The CC-authored proposal/cutoff sections below are preserved history. Final independent verdict is [cdc-verification.md](cdc-verification.md), with [CDC retrospective](cdc-retrospective.md).**
+
 **Disposition:** implementation and the assigned final gates are complete; CC proposes all eight FS rows for CDC independent review. The ledger deliberately keeps every row `open`. This report is not a CDC acceptance, Arc07 closure, release, or authorization for Slice09 work.
 
 ## Assignment and committed change
@@ -81,3 +83,7 @@ The correction02 change is limited to truthful public runbook prose. The indepen
 3. **What must a silent-drop/change diff account for?** All eight FS rows are explicitly listed above and remain open until CDC disposes them; none is silently dropped. Keep the live interactive refresh assigned to existing Slice09; correction02 does not move or broaden that work.
 
 CDC still owns independent final verification, each row's acceptance/rejection, the retrospective, and any authorized versioned parent-plan bubble-up. This report does not close Slice08/Arc07/Project01 or authorize Slice09 execution.
+
+## CDC closing cross-reference —2026-11-26UTC
+
+Independent all8row acceptance, silent-drop/bubble-up/inventory check and retained619→cf applicability are signed in cdc-verification.md; mandatory cdc-retrospective.md is complete. CC did not self-accept. Parent Arc07v3.24/Project3.99 now record accepted local08 and STOP before09. No higher-scale/main/release claim.

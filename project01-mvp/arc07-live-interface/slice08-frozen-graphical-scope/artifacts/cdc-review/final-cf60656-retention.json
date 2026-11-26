@@ -1,0 +1,30 @@
+{
+  "accepted_candidate": "cf60656a11e94a5f553c24c0f4dc1b7c450644f5",
+  "implementation_proof_source": "619b675290621cf677e925eb098f388640297051",
+  "delta": [
+    "README.md prose only"
+  ],
+  "both_command_blocks_identical": true,
+  "command_block_sha256": [
+    "ffb170fa09bcebf9f946d6b11b81ef70bf934a3e907d484f53190e496fe13bc5",
+    "82f1a34954fef3b7ce9ecd8d676ee32c28f5bcfcd80c514c3e43923a5507cfcf"
+  ],
+  "README_sha256": "7af054c62abbb5b1d9e43469becf52c80f2a99989b0139abdc9a23fcac4a240f",
+  "all_non_README_tracked_bytes_identical": true,
+  "retained_proof": "final-619 full independent gates/semantic/artifact oracles valid because source/harness/fixture/dependency/command bytes unchanged; no new tests required for prose",
+  "boundaries": {
+    "main": {
+      "head": "bcb56c5cb1f6c36128b10445227842faa0e14788",
+      "tracked_index_clean": true
+    },
+    "protectedS": {
+      "head": "9b593c218f4d03af252ec86216149f365d056e4c",
+      "tracked_index_clean": true
+    },
+    "protectedI": {
+      "head": "7f0ab22cf9ade704409c7af43c717ef8cad8c791",
+      "tracked_index_clean": true
+    }
+  },
+  "no09_directory": true
+}

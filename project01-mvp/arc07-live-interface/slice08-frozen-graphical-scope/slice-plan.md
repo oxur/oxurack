@@ -1,6 +1,8 @@
 # Slice08 — frozen graphical Scope
 
-Version1.2 —2026-11-26UTC. Current assignment `cc-prompt-iteration02.md`: README explanatory sentence only; actual619 product/gates independently supported, FS08 wording awaits final disposition. EightFS statusesopen;1/5→2/5 on execution. Same selected serial CDC/CC; finish08 close/retro/bubble-up thenSTOP09.
+Version1.3 —2026-11-26UTC. ACCEPTED/CLOSED cf60656a11e94a5f553c24c0f4dc1b7c450644f5, all8FS done,2/5 corrections. No active CC assignment; every issued prompt preserved. Current619 proof retained under independently checked README-only cf delta. CDC close/retro/bubble-up completed; local dedicated branch only. STOP before09.
+
+Historical Version1.2 —2026-11-26UTC. Current assignment `cc-prompt-iteration02.md`: README explanatory sentence only; actual619 product/gates independently supported, FS08 wording awaits final disposition. EightFS statusesopen;1/5→2/5 on execution. Same selected serial CDC/CC; finish08 close/retro/bubble-up thenSTOP09.
 
 Historical Version1.1 —2026-11-25 local. Status: initial94 candidate CHANGES REQUIRED; eightFS rows remain open. Current assignment: `cc-prompt-iteration01.md`;0/5 executed before dispatch,1/5 on correction execution. Source94b32d6/new dedicated branch; only08 through independent close/retro/bubble-up thenSTOP09.
 
@@ -109,3 +111,7 @@ CC proposes renewed evidence for FS01–08 only. Correction count is1/5. All eig
 ## CC correction02 execution return — 2026-11-26
 
 Correction02 is the finite F07 clarification under the existing contract. Independent source evidence distinguishes status barrier sample430 (after first NoteOn376) from pause cursor476, where NoteOff and CC123/CC120 cleanup are emitted. README now says the barrier crosses the first NoteOn and pause emits outgoing cleanup. Both fenced command blocks and sequence remain byte-identical; no source/harness, test, artifact, or gate changed. X README-only commit is `cf60656a11e94a5f553c24c0f4dc1b7c450644f5`, parent `619b675290621cf677e925eb098f388640297051`. Prospective readback, exact diff, hashes, and blocked-sandbox/authorized-host index retry are in [CC correction02 execution log](artifacts/cc-iteration02/execution-log.md). Correction count2/5; all8 rows remain open pending CDC final disposition. No Slice09 work is pulled forward.
+
+## Final closure and authority release —2026-11-26UTC
+
+Current implementation619 plus README-onlycf accepted independently; CC recordsc3a2fdd. All8criteria fulfilled as written, no deferral/new dependency/sequence change. Signed verification/CDC retrospective/current parent versions contain final evidence and analysis. Closing planning commit is identified by Git/final handback (this record cannot contain its own hash). After that exact local commit X/W/index are released; no implementer or successor packet. Future09 remains outline-only, requires new execution authority; no automatic advance. All original artifacts/history/audit boundary preserved.
