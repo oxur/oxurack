@@ -187,3 +187,9 @@ AllthreeArc07compositionrows remainOPEN. Child10all5DONE supports onlyinstrument
 Project3.116/Arc07v3.41: OperatorapprovedONLYSlice11Scopeviewportfix afterconfirmed62×244; sourcebranchcodex/arc07-scope-viewport-sizing fromaccaa51(rootCTLR_INPUT/coreMIDIfixes). FiveVProwsOPEN/0of5; child-onlywholeblockfit/reserve5ordinarycommandrows/explicitomissions, immutablecapture/CSV/native semantics preserved. OnefreshselectedLuna6/highCC aftersource-guidedcompactpacket; CDCsameSol6.1/high independentlyreviews/closes/retro/bubbleupthenSTOP11. Root/CDC HOLDduringCCsoleX/index+named11records untilcommittedrelease. ProtectedREADME9f44495... untouched/unstaged, main/refs/S/I/audit protected. Accepted10remainsclosed762; original03CC09OPEN/4of5unchanged; no04/main/merge/push/nativeplayback/Ratatui/views/arccomposition.
 
 AllthreeArc07compositionrowsremainOPEN; thisindependentnewfixdoesnotreset03budget orassertphysical/visualacceptance.
+
+
+## Slice11 policy and viewport amendment —v3.42
+
+Project3.117 / Arc07v3.42: Slice11 continues under preserved amendment01. The Operator requires Rust-only, discussed-first public demos in examples. Move only the current new viewport helper to private src/rack_live and new Python regression to tests/rack_live; add a short repository AGENTS policy. Existing rack-live and eight legacy Python harnesses remain placement debt, not a silent migration. Complete final-LF, truthful omissions and actual-cell oracle corrections; all six VP rows remain open,1/5 on execution, no reset. Same selected CDC/CC and serial ownership. Original03 remains8DONE/CC09OPEN/4of5; accepted10 unchanged. No main/native/04/Ratatui/publicAPI/newbinary scope.
+All three arc composition rows remain open.
