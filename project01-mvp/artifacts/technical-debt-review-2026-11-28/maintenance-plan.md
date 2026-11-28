@@ -1,0 +1,11 @@
+# Application migration and debt cleanup
+
+Duncan authorized Autonomous execution on 2026-11-28: an oxurack binary in the existing umbrella package, an empty REPL by default, --patch preload, and oxurack run for finite operation. This supersedes the separate application-crate proposal and the assessment-only hold, only for this maintenance increment. Scope11 stays parked at41ec357; original03 CC09 remains open with its existing budget. No roadmap or renderer work is included.
+
+CDC Sol6.1/high designs and independently accepts; one fresh CC Luna6/high implements. Five finite correction passes maximum for this maintenance assignment, initially0/5. Source starts00c0d05 on codex/terminal-tech-debt-cleanup in the existing X. CDC owns planning until issue; CC then solely owns X/index and execution-notes.md, closing-report.md, ledger proposed evidence and artifacts/cc-initial. CDC/root hold overlapping writes until explicit committed release.
+
+Complete TD01–07 against the ledger. TD08 remains DEFERRED to the future renderer decision; neither the visual defect nor parked viewport work is accepted. Preserve public library/standalone/embedding contracts, persisted data, deterministic outputs and existing bounded runtime ownership. No native endpoint, main, merge, push, release, new app crate, new library, or Scope implementation.
+
+Use private src/app modules under an optional app feature, the real src/main.rs binary, resources/patches and resources/rack-live-controller.ron, Rust integration tests with private tests/support, and tests/support/midi_oracle.rs. Duncan's subsequent no-Python rule supersedes the unissued relocation draft: preserve useful coverage from all eight legacy harnesses in Rust, then delete their tracked sources; do not translate the paused Scope observer. Policy is committed at048b0550e66d1d7b4f9cb8d0782e1fd3e8527b47, the implementation baseline. Keep focused Rust API demos. The oracle's same-package test-only source inclusion is permitted; no public test API or cross-crate include.
+
+Read the immutable cc-prompt.md for exact scope, oracles and gates. Retain every actual failure/retry and raw receipt; never whitespace-check raw evidence. Independent CDC review, finite corrections, signed acceptance, concise retrospective and current-status handoff complete this increment, then STOP.
