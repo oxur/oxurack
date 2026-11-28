@@ -1,0 +1,13 @@
+# Repository guidance
+
+## Examples
+
+The `crates/oxurack/examples` directory is reserved for small Rust demonstrations of public features and APIs. Examples should teach basic usage or clearly highlight an agreed feature.
+
+Discuss each proposed example with Duncan and obtain his agreement before adding it. The UX and API are still being settled, so do not introduce new examples without that prior discussion and agreement.
+
+Do not add Python or any other programming language's source code to the examples directory. Rust is the only programming language permitted there.
+
+Test harnesses belong in appropriate test or tool directories. Prototype and application implementation belongs in an appropriate source or tool location, rather than using examples as its permanent home.
+
+The existing large rack-live prototype and eight legacy Python harnesses under examples are known placement debt. They do not establish an exception for adding more implementation or test scaffolding there. Relocating existing files requires a separately agreed plan; do not silently migrate the application as part of another fix.
