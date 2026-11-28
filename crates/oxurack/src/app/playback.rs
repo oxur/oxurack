@@ -496,7 +496,7 @@ mod tests {
         use oxurack_mod_turingmachine::TuringMachineModule;
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-midi.ron");
+            .join("resources/patches/turing-machine-midi.ron");
         let mut patch = deserialize_patch(&std::fs::read_to_string(fixture).unwrap()).unwrap();
         patch.modules[0]
             .parameters

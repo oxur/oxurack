@@ -9,14 +9,50 @@ repository  = "https://github.com/oxur/oxurack"
 [features]
 default = ["graph"]
 graph   = ["dep:oxurack-graph"]
+app = [
+    "dep:clap",
+    "dep:ctrlc",
+    "dep:midir",
+    "dep:nix",
+    "dep:oxurack-mod-clock",
+    "dep:oxurack-mod-lfo",
+    "dep:oxurack-mod-turingmachine",
+    "dep:reedline",
+    "dep:ron",
+    "dep:serde",
+    "dep:serde_json",
+]
+
+[[bin]]
+name = "oxurack"
+path = "src/main.rs"
+required-features = ["app"]
+
+[[test]]
+name = "app_cli"
+path = "tests/app_cli.rs"
+required-features = ["app"]
 
 [dependencies]
 oxurack-core  = { version = "0.1.0", path = "../oxurack-core" }
 oxurack-mod-midiout = { version = "0.1.0", path = "../oxurack-mod-midiout" }
 oxurack-graph = { version = "0.1.0", path = "../oxurack-graph", optional = true }
+oxurack-mod-clock = { version = "0.1.0", path = "../oxurack-mod-clock", features = ["rack"], optional = true }
+oxurack-mod-lfo = { version = "0.1.0", path = "../oxurack-mod-lfo", features = ["rack"], optional = true }
+oxurack-mod-turingmachine = { version = "0.2.0", path = "../oxurack-mod-turingmachine", features = ["rack"], optional = true }
 bevy_app      = { version = "0.18", default-features = false, features = ["std"] }
 bevy_ecs      = { version = "0.18", default-features = false, features = ["std"] }
 bevy_time     = { version = "0.18", default-features = false, features = ["std"] }
+clap = { version = "4", features = ["derive"], optional = true }
+ctrlc = { version = "3.5", optional = true }
+midir = { version = "0.11", optional = true }
+reedline = { version = "=0.52.1", features = ["external_printer"], optional = true }
+ron = { version = "0.12", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "=1.0.149", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "=0.30.1", features = ["term", "poll"], optional = true }
 
 [dev-dependencies]
 pretty_assertions = "1"

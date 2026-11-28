@@ -80,9 +80,10 @@ impl RendererLiveness {
 }
 
 #[cfg(any(test, not(unix)))]
-pub(super) fn run<S, W, E>(
+pub(super) fn run<'a, S, W, E>(
     rack: &mut Oxurack,
-    patch: &Path,
+    patch: impl Into<Option<&'a Path>> + Copy,
+    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
     session: Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -94,11 +95,12 @@ where
     W: TraceSink,
     E: Write,
 {
+    let patch = patch.into();
     let mut session = session;
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut pending = None;
     let mut failure = LiveFailure::default();
-    let mut view = SessionView::from_rack(rack, patch);
+    let mut view = SessionView::from_rack_with_preferences(rack, patch, scope_preferences);
 
     loop {
         let mut clock = Instant::now;
@@ -213,9 +215,10 @@ impl Write for BoundedReply {
 /// The child only submits bounded input and renders retained parent outcomes;
 /// the rack and native sender stay in this process.
 #[cfg(unix)]
-pub(super) fn run_supervised<S, W>(
+pub(super) fn run_supervised<'a, S, W>(
     rack: &mut Oxurack,
-    patch: &Path,
+    patch: impl Into<Option<&'a Path>> + Copy,
+    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
     owner_io: (Option<&mut playback::Session<S>>, &mut W),
     startup_message: &str,
     cancellation: &AtomicBool,
@@ -229,10 +232,11 @@ where
     S: playback::MidiSender,
     W: TraceSink,
 {
+    let patch = patch.into();
     let (session, trace) = owner_io;
     let (mut controller_ingress, controller_config) = controller;
     let mut session = session;
-    let mut view = SessionView::from_rack(rack, patch);
+    let mut view = SessionView::from_rack_with_preferences(rack, patch, scope_preferences);
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut credits = OutcomeCredits::default();
     let mut published = BTreeMap::<FrontendRequestId, Instant>::new();
@@ -1638,15 +1642,30 @@ pub(super) struct SessionView {
 }
 
 impl SessionView {
-    fn from_rack(rack: &mut Oxurack, startup_path: &Path) -> Self {
+    #[cfg(test)]
+    fn from_rack<'a>(rack: &mut Oxurack, startup_path: impl Into<Option<&'a Path>>) -> Self {
+        Self::from_rack_with_preferences(rack, startup_path, None)
+    }
+
+    fn from_rack_with_preferences<'a>(
+        rack: &mut Oxurack,
+        startup_path: impl Into<Option<&'a Path>>,
+        scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+    ) -> Self {
+        let startup_path = startup_path.into();
+        let (selectors, capacity) = scope_preferences.unwrap_or_else(|| {
+            (
+                rack.scope()
+                    .map_or_else(Vec::new, |capture| capture.selectors().to_vec()),
+                rack.scope().map_or(100_000, |capture| capture.capacity()),
+            )
+        });
         let mut view = Self {
-            capacity: rack.scope().map_or(100_000, |capture| capture.capacity()),
-            selectors: rack
-                .scope()
-                .map_or_else(Vec::new, |capture| capture.selectors().to_vec()),
+            capacity,
+            selectors,
             ..Self::default()
         };
-        view.refresh(rack, Some(startup_path.to_path_buf()));
+        view.refresh(rack, startup_path.map(Path::to_path_buf));
         view
     }
 
@@ -1736,9 +1755,9 @@ enum OwnerTurn {
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(any(test, not(unix)))]
-fn owner_turn<S, W, E, C>(
+fn owner_turn<'a, S, W, E, C>(
     rack: &mut Oxurack,
-    patch: &Path,
+    patch: impl Into<Option<&'a Path>> + Copy,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -1754,6 +1773,7 @@ where
     E: Write,
     C: FnMut() -> Instant,
 {
+    let patch = patch.into();
     owner_turn_with_watch(
         rack,
         patch,
@@ -1771,9 +1791,9 @@ where
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(any(test, not(unix)))]
-fn owner_turn_with_watch<S, W, E, C>(
+fn owner_turn_with_watch<'a, S, W, E, C>(
     rack: &mut Oxurack,
-    patch: &Path,
+    patch: impl Into<Option<&'a Path>> + Copy,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -1790,6 +1810,7 @@ where
     E: Write,
     C: FnMut() -> Instant,
 {
+    let patch = patch.into();
     if cancellation.load(Ordering::SeqCst) {
         return Ok(OwnerTurn::Exit);
     }
@@ -1838,9 +1859,9 @@ where
 }
 
 #[cfg(any(test, not(unix)))]
-fn handle_input<S, W, E>(
+fn handle_input<'a, S, W, E>(
     rack: &mut Oxurack,
-    patch: &Path,
+    patch: impl Into<Option<&'a Path>> + Copy,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -1863,9 +1884,9 @@ where
 }
 
 #[cfg(any(test, not(unix)))]
-fn handle_input_with_watch<S, W, E>(
+fn handle_input_with_watch<'a, S, W, E>(
     rack: &mut Oxurack,
-    _patch: &Path,
+    _patch: impl Into<Option<&'a Path>> + Copy,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -1881,9 +1902,9 @@ where
         .map(|result| result.action)
 }
 
-fn handle_input_with_watch_typed<S, W, E>(
+fn handle_input_with_watch_typed<'a, S, W, E>(
     rack: &mut Oxurack,
-    _patch: &Path,
+    _patch: impl Into<Option<&'a Path>> + Copy,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -3823,7 +3844,7 @@ mod tests {
 
     fn patch_path(name: &str) -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches")
+            .join("resources/patches")
             .join(name)
     }
 
@@ -5556,6 +5577,40 @@ mod tests {
         assert_eq!(rack.scope().unwrap().capacity(), 4096);
         assert_eq!(rack.scope().unwrap().selectors()[0].module, "a_lfo");
         assert_eq!(view.origin, Some(PatchOrigin::File(other)));
+    }
+
+    #[test]
+    fn empty_session_keeps_scope_preferences_until_first_successful_load() {
+        let fixture = patch_path("turing-machine-lfo.ron");
+        let selectors = vec![ScopeSelector::new("lfo_main", "bipolar_out")];
+        let mut rack = Oxurack::new();
+        rack.try_install::<ClockModule>().unwrap();
+        rack.try_install::<LfoModule>().unwrap();
+        rack.try_install::<TuringMachineModule>().unwrap();
+        rack.try_install::<oxurack::MidiOutModule>().unwrap();
+        rack.set_driver_mode(SimulationDriver::Manual);
+
+        let mut view = SessionView::from_rack_with_preferences(
+            &mut rack,
+            None,
+            Some((selectors.clone(), 64)),
+        );
+        assert!(!rack.has_patch());
+        assert_eq!(view.origin, None);
+        assert_eq!(view.selectors, selectors);
+        assert_eq!(view.capacity, 64);
+
+        rack.load_patch(&fixture).unwrap();
+        reconfigure_scope(
+            &mut rack,
+            &mut view,
+            &mut Vec::new(),
+            super::scope_live::ScopeBoundaryReason::Load,
+        )
+        .unwrap();
+        let capture = rack.scope().expect("load activates remembered capture");
+        assert_eq!(capture.capacity(), 64);
+        assert_eq!(capture.selectors(), selectors);
     }
 
     #[test]

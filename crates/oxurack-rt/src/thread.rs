@@ -128,9 +128,13 @@ pub(crate) fn rt_thread_main(
                             output_port_index,
                             message,
                         } => {
-                            let bytes = message.to_bytes();
-                            let len = message.length as usize;
-                            let _ = midi_ports.send(output_port_index, &bytes[..len]);
+                            send_midi_command(
+                                &mut queues,
+                                &mut midi_ports,
+                                output_port_index,
+                                message,
+                                &mut consecutive_overflows,
+                            );
                         }
                         crate::EcsCommand::SendTransport(transport) => {
                             match transport {
@@ -252,9 +256,13 @@ pub(crate) fn rt_thread_main(
                             output_port_index,
                             message,
                         } => {
-                            let bytes = message.to_bytes();
-                            let len = message.length as usize;
-                            let _ = midi_ports.send(output_port_index, &bytes[..len]);
+                            send_midi_command(
+                                &mut queues,
+                                &mut midi_ports,
+                                output_port_index,
+                                message,
+                                &mut consecutive_overflows,
+                            );
                         }
                         crate::EcsCommand::SetTempo { .. } => {
                             // In passthrough mode, tempo is determined by the
@@ -448,9 +456,13 @@ pub(crate) fn rt_thread_main(
                             output_port_index,
                             message,
                         } => {
-                            let bytes = message.to_bytes();
-                            let len = message.length as usize;
-                            let _ = midi_ports.send(output_port_index, &bytes[..len]);
+                            send_midi_command(
+                                &mut queues,
+                                &mut midi_ports,
+                                output_port_index,
+                                message,
+                                &mut consecutive_overflows,
+                            );
                         }
                         crate::EcsCommand::SetTempo { .. } => {
                             // In slave mode, tempo is determined by the
@@ -613,6 +625,31 @@ fn push_event(queues: &mut RtSideQueues, event: crate::RtEvent, consecutive_over
             *consecutive_overflows = 0;
         }
     }
+}
+
+/// Validate a compact MIDI wire message before slicing its fixed-size payload.
+fn valid_midi_bytes(message: crate::MidiMessage) -> Option<([u8; 3], usize)> {
+    let len = usize::from(message.length);
+    (1..=3).contains(&len).then(|| (message.to_bytes(), len))
+}
+
+/// Send a queued MIDI command without allowing corrupt lengths to panic the RT thread.
+fn send_midi_command(
+    queues: &mut RtSideQueues,
+    midi_ports: &mut crate::midi_io::MidiPorts,
+    output_port_index: u8,
+    message: crate::MidiMessage,
+    consecutive_overflows: &mut u32,
+) {
+    let Some((bytes, len)) = valid_midi_bytes(message) else {
+        push_event(
+            queues,
+            crate::RtEvent::NonFatalError(crate::RtErrorCode::InvalidMidiMessage),
+            consecutive_overflows,
+        );
+        return;
+    };
+    let _ = midi_ports.send(output_port_index, &bytes[..len]);
 }
 
 /// Drains all pending raw MIDI events from the input ports, classifies
@@ -1760,5 +1797,114 @@ mod tests {
             overflows, 1,
             "slave-mode ClockTick push to full queue should increment consecutive_overflows"
         );
+    }
+
+    #[test]
+    fn test_midi_wire_length_validation_preserves_supported_bytes() {
+        for (length, expected) in [
+            (1, [0xF8, 0, 0]),
+            (2, [0xC0, 7, 0]),
+            (3, [0x90, 60, 100]),
+        ] {
+            let message = crate::MidiMessage {
+                status: expected[0],
+                data1: expected[1],
+                data2: expected[2],
+                length,
+            };
+            let (bytes, len) = valid_midi_bytes(message).expect("valid MIDI length");
+            assert_eq!(&bytes[..len], &expected[..usize::from(length)]);
+        }
+
+        for length in [0, 4, u8::MAX] {
+            let message = crate::MidiMessage {
+                status: 0x90,
+                data1: 60,
+                data2: 100,
+                length,
+            };
+            assert!(valid_midi_bytes(message).is_none(), "accepted length {length}");
+        }
+    }
+
+    #[test]
+    fn test_invalid_midi_messages_are_nonfatal_in_every_clock_mode() {
+        let modes = [
+            crate::ClockMode::Master {
+                tempo_bpm: 120.0,
+                send_transport: false,
+            },
+            crate::ClockMode::Slave {
+                clock_input_port: String::new(),
+                timeout_ns: 1_000_000_000,
+            },
+            crate::ClockMode::Passthrough {
+                clock_input_port: String::new(),
+                timeout_ns: 1_000_000_000,
+                multiply: 1,
+                divide: 1,
+            },
+        ];
+
+        for clock_mode in modes {
+            let config = crate::RuntimeConfig {
+                clock_mode,
+                outputs: Vec::new(),
+                inputs: Vec::new(),
+                event_queue_capacity: 1024,
+                command_queue_capacity: 16,
+                allow_normal_priority: true,
+            };
+            let (mut runtime, mut handles) = crate::Runtime::start(config).unwrap();
+
+            for length in [0, 4, u8::MAX] {
+                let cmd = crate::EcsCommand::SendMidi {
+                    output_port_index: 0,
+                    message: crate::MidiMessage {
+                        status: 0x90,
+                        data1: 60,
+                        data2: 100,
+                        length,
+                    },
+                };
+                while handles.commands.push(cmd).is_err() {
+                    std::thread::yield_now();
+                }
+            }
+            let later_command = crate::EcsCommand::SendTransport(crate::TransportEvent::Start);
+            while handles.commands.push(later_command).is_err() {
+                std::thread::yield_now();
+            }
+
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            let mut invalid_count = 0;
+            let mut saw_later_command = false;
+            let mut saw_queue_overflow = false;
+            while std::time::Instant::now() < deadline
+                && (invalid_count < 3 || !saw_later_command)
+            {
+                match handles.events.pop() {
+                    Ok(crate::RtEvent::NonFatalError(
+                        crate::RtErrorCode::InvalidMidiMessage,
+                    )) => invalid_count += 1,
+                    Ok(crate::RtEvent::NonFatalError(crate::RtErrorCode::QueueOverflow)) => {
+                        saw_queue_overflow = true;
+                    }
+                    Ok(crate::RtEvent::Transport(crate::TransportEvent::Start)) => {
+                        saw_later_command = true;
+                    }
+                    Ok(_) | Err(_) => std::thread::yield_now(),
+                }
+            }
+            assert_eq!(invalid_count, 3, "not all malformed messages were rejected");
+            assert!(saw_later_command, "RT worker did not process a later command");
+            assert!(!saw_queue_overflow, "invalid message was mislabeled as queue overflow");
+
+            let shutdown = crate::EcsCommand::Shutdown;
+            while handles.commands.push(shutdown).is_err() {
+                std::thread::yield_now();
+            }
+            runtime.stop().unwrap();
+        }
     }
 }

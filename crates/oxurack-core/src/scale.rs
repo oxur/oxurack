@@ -92,6 +92,7 @@ impl Scale {
     /// preferred. The result is clamped to the MIDI range 0--127.
     #[must_use]
     pub fn quantize(&self, raw_note: u8) -> u8 {
+        let raw_note = raw_note.min(127);
         if self.is_in_scale(raw_note) {
             return raw_note;
         }
@@ -456,6 +457,22 @@ mod tests {
         // Note 1 = C#. Nearest in-scale: C(0) below, D(2) above.
         // Tie: prefer lower -> 0.
         assert_eq!(scale.quantize(1), 0);
+    }
+
+    #[test]
+    fn quantize_clamps_all_u8_values_to_the_midi_range() {
+        let scale = Scale::major(0);
+        for raw in 0..=u8::MAX {
+            let quantized = scale.quantize(raw);
+            assert!(quantized <= 127, "quantize({raw}) returned {quantized}");
+            if raw <= 127 && scale.is_in_scale(raw) {
+                assert_eq!(quantized, raw, "valid scale note {raw} changed");
+            }
+        }
+        assert_eq!(scale.quantize(128), 127);
+        assert_eq!(scale.quantize(255), 127);
+        assert_eq!(scale.quantize(61), 60);
+        assert_eq!(Scale::major(2).quantize(60), 59);
     }
 
     // ── is_in_scale ─────────────────────────────────────────────

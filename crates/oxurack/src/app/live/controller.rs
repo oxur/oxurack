@@ -497,13 +497,13 @@ mod tests {
 
     fn loaded_rack() -> Oxurack {
         let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-midi.ron");
+            .join("resources/patches/turing-machine-midi.ron");
         rack_with_patch(&patch)
     }
 
     fn lfo_patch() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron")
+            .join("resources/patches/turing-machine-lfo.ron")
     }
 
     fn configured_rack() -> Oxurack {

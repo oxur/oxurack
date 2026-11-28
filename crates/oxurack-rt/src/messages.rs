@@ -179,6 +179,8 @@ pub(crate) fn classify_midi(bytes: &[u8]) -> Option<MidiClassification> {
 /// Error codes for non-fatal conditions reported by the RT thread.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RtErrorCode {
+    /// A queued MIDI message had a length outside the supported 1..=3 byte range.
+    InvalidMidiMessage,
     /// A MIDI output port was disconnected or became unavailable.
     OutputPortLost,
     /// A MIDI input port was disconnected or became unavailable.

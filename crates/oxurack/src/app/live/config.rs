@@ -362,7 +362,7 @@ mod tests {
 
     #[test]
     fn shipped_controller_example_is_valid_and_contains_the_documented_selectors() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/rack-live-controller.ron");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/rack-live-controller.ron");
         let config = UserConfig::load(&path).unwrap();
         assert_eq!(config.mappings.len(), 2);
         assert!(

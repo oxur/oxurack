@@ -11,16 +11,14 @@ use std::sync::atomic::AtomicBool;
 
 use clap::{ArgGroup, Parser};
 use midir::{MidiInput, MidiOutput, MidiOutputConnection};
-#[path = "rack_live/config.rs"]
 mod config;
-#[path = "rack_live/controller.rs"]
 mod controller;
 use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
 #[cfg(unix)]
-use trace::TraceSink;
+use self::trace::TraceSink;
 
 #[cfg(unix)]
 #[derive(Debug)]
@@ -113,43 +111,23 @@ fn trace_startup_failure_with_limit<W: TraceSink>(
 }
 
 #[cfg(unix)]
-#[path = "rack_live/completion.rs"]
 mod completion;
-#[path = "rack_live/control.rs"]
 mod control;
 #[cfg(unix)]
-#[path = "rack_live/editor.rs"]
 mod editor;
-#[path = "rack_live/input.rs"]
 mod input;
 #[cfg(test)]
-#[path = "turing_machine_midi/oracle.rs"]
+#[path = "../../../tests/support/midi_oracle.rs"]
 mod oracle;
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "rack-live reuses the playback session; finite-runner helpers stay available to the sibling example"
-    )
-)]
-#[path = "turing_machine_midi/playback.rs"]
-mod playback;
-#[path = "rack_live/protocol.rs"]
+use super::{playback, workbench};
 mod protocol;
-#[path = "rack_live/scope_live.rs"]
 mod scope_live;
-#[path = "rack_live/scope_plot.rs"]
 mod scope_plot;
 #[cfg(unix)]
-#[path = "rack_live/supervisor.rs"]
 mod supervisor;
-#[path = "rack_live/trace.rs"]
 mod trace;
 #[cfg(unix)]
-#[path = "rack_live/ui_diagnostics.rs"]
 mod ui_diagnostics;
-#[path = "turing_machine_midi/workbench.rs"]
-mod workbench;
 
 #[derive(Debug, Parser)]
 #[command(about = "Run an editable oxurack MIDI rack in the terminal")]
@@ -157,11 +135,7 @@ mod workbench;
 #[command(group(ArgGroup::new("controller-selection").args(["controller_input_name", "controller_input_index"]).multiple(false)))]
 struct Cli {
     /// RON patch to load.
-    #[arg(
-        long,
-        required_unless_present_any = ["list_outputs", "list_inputs", "write_config", "editor_worker", "trace_worker"],
-        conflicts_with = "list_outputs"
-    )]
+    #[arg(long, conflicts_with = "list_outputs")]
     patch: Option<PathBuf>,
     /// List current MIDI output names and exit.
     #[arg(long, conflicts_with_all = ["output_name", "output_index"])]
@@ -278,7 +252,6 @@ fn prepare_rack_with_config(
     cli: &Cli,
     config: Option<&config::UserConfig>,
 ) -> Result<Oxurack, Box<dyn Error>> {
-    let patch = cli.patch.as_deref().ok_or("--patch is required")?;
     let mut rack = Oxurack::new();
     if let Some(config) = config {
         let mut formatter = rack.display_name_formatter().clone();
@@ -292,9 +265,11 @@ fn prepare_rack_with_config(
     rack.try_install::<LfoModule>()?;
     rack.try_install::<TuringMachineModule>()?;
     rack.try_install::<MidiOutModule>()?;
-    rack.load_patch(patch)?;
+    if let Some(patch) = cli.patch.as_deref() {
+        rack.load_patch(patch)?;
+        rack.configure_scope(&cli.scope_port, cli.scope_capacity.unwrap_or(100_000))?;
+    }
     rack.set_driver_mode(SimulationDriver::Manual);
-    rack.configure_scope(&cli.scope_port, cli.scope_capacity.unwrap_or(100_000))?;
     Ok(rack)
 }
 
@@ -410,6 +385,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         .as_deref()
         .map(config::UserConfig::load)
         .transpose()?;
+    let patch = cli.patch.as_deref();
     #[cfg(not(unix))]
     if user_config
         .as_ref()
@@ -426,6 +402,9 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     let cc_fixture_requested = false;
     let controller_selected =
         cli.controller_input_name.is_some() || cli.controller_input_index.is_some();
+    if controller_selected && patch.is_none() {
+        return Err("an explicit controller input requires --patch".into());
+    }
     if controller_selected
         && !user_config
             .as_ref()
@@ -435,7 +414,8 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             "an explicit controller input requires a config with at least one mapping".into(),
         );
     }
-    if user_config
+    if patch.is_some()
+        && user_config
         .as_ref()
         .is_some_and(|config| !config.mappings.is_empty())
         && cli.controller_input_name.is_none()
@@ -448,11 +428,19 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     if cli.controller_input_name.is_some() || cli.controller_input_index.is_some() {
         return Err("native controller input is available only on Unix".into());
     }
-    let patch = cli.patch.as_deref().ok_or("--patch is required")?;
+    if patch.is_none() && (cli.output_name.is_some() || cli.output_index.is_some()) {
+        return Err("selected MIDI output requires --patch".into());
+    }
+    let scope_preferences = Some((
+        cli.scope_port.clone(),
+        cli.scope_capacity.unwrap_or(100_000),
+    ));
     let mut rack = prepare_rack_with_config(&cli, user_config.as_ref())?;
     if let Some(config) = &user_config {
         #[cfg(unix)]
-        controller::preflight(&rack, config)?;
+        if patch.is_some() {
+            controller::preflight(&rack, config)?;
+        }
     }
     #[cfg(unix)]
     let mut controller_ingress = if let Some(name) = &cli.controller_input_name {
@@ -553,6 +541,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             control::run_supervised(
                 &mut rack,
                 patch,
+                scope_preferences,
                 (Some(&mut session), &mut trace),
                 &startup_message,
                 &cancellation,
@@ -563,6 +552,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             control::run_supervised::<NativeSender, _>(
                 &mut rack,
                 patch,
+                scope_preferences,
                 (None, &mut trace),
                 &startup_message,
                 &cancellation,
@@ -584,6 +574,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             control::run(
                 &mut rack,
                 patch,
+                scope_preferences,
                 Some(&mut session),
                 &mut trace,
                 &mut diagnostics,
@@ -594,6 +585,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             control::run::<NativeSender, _, _>(
                 &mut rack,
                 patch,
+                scope_preferences,
                 None,
                 &mut trace,
                 &mut diagnostics,
@@ -606,8 +598,15 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     }
 }
 
-fn main() -> ExitCode {
-    let cli = Cli::parse();
+pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> ExitCode {
+    let cli = match Cli::try_parse_from(std::iter::once(std::ffi::OsString::from("oxurack")).chain(args)) {
+        Ok(cli) => cli,
+        Err(error) => {
+            let exit_code = error.exit_code();
+            let _ = error.print();
+            return ExitCode::from(exit_code as u8);
+        }
+    };
     #[cfg(unix)]
     let editor_worker = cli.editor_worker.is_some();
     let outcome = run(cli);
@@ -718,7 +717,7 @@ mod tests {
         assert!(Cli::try_parse_from(["rack-live", "--patch", "x"]).is_ok());
         assert!(Cli::try_parse_from(["rack-live", "--list-outputs"]).is_ok());
         assert!(Cli::try_parse_from(["rack-live", "--trace-worker", "/tmp/owned"]).is_ok());
-        assert!(Cli::try_parse_from(["rack-live"]).is_err());
+        assert!(Cli::try_parse_from(["oxurack"]).is_ok());
         assert!(Cli::try_parse_from(["rack-live", "--patch", "x", "--output-name", ""]).is_err());
         assert!(
             Cli::try_parse_from([
@@ -785,7 +784,7 @@ mod tests {
     #[test]
     fn prepare_rack_enables_scope_by_default_and_honors_capacity_and_selectors() {
         let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let plain =
             Cli::try_parse_from(["rack-live", "--patch", fixture.to_str().unwrap()]).unwrap();
         let rack = prepare_rack(&plain).unwrap();

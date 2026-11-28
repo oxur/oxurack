@@ -763,7 +763,7 @@ mod tests {
         rack.try_install::<oxurack_mod_midiout::MidiOutModule>()
             .unwrap();
         let patch =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
         rack.load_patch(&patch).unwrap();
         rack.configure_scope(&[], 128).unwrap();
         rack
@@ -1060,7 +1060,7 @@ mod tests {
         rack.try_install::<oxurack_mod_midiout::MidiOutModule>()
             .unwrap();
         let patch =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
         rack.load_patch(&patch).unwrap();
         rack.set_driver_mode(SimulationDriver::Manual);
         rack.configure_scope(&[ScopeSelector::new("lfo_main", "bipolar_out")], 4096)

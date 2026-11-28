@@ -82,6 +82,7 @@ pub fn convert_core_midi(msg: &crate::MidiMessage) -> Option<oxurack_rt::MidiMes
 impl From<oxurack_rt::RtErrorCode> for crate::RtWarningCode {
     fn from(code: oxurack_rt::RtErrorCode) -> Self {
         match code {
+            oxurack_rt::RtErrorCode::InvalidMidiMessage => Self::InvalidMidiMessage,
             oxurack_rt::RtErrorCode::PriorityElevationFailed => Self::PriorityElevationFailed,
             oxurack_rt::RtErrorCode::ClockDropout => Self::ClockDropout,
             oxurack_rt::RtErrorCode::ClockNotLocked => Self::ClockNotLocked,

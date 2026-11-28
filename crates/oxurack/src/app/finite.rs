@@ -14,12 +14,9 @@ use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
 
 #[cfg(test)]
-#[path = "turing_machine_midi/oracle.rs"]
+#[path = "../../tests/support/midi_oracle.rs"]
 mod oracle;
-#[path = "turing_machine_midi/playback.rs"]
-mod playback;
-#[path = "turing_machine_midi/workbench.rs"]
-mod workbench;
+use super::{playback, workbench};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -287,8 +284,16 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     }
 }
 
-fn main() -> ExitCode {
-    match run(Cli::parse()) {
+pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> ExitCode {
+    let cli = match Cli::try_parse_from(std::iter::once(std::ffi::OsString::from("oxurack run")).chain(args)) {
+        Ok(cli) => cli,
+        Err(error) => {
+            let exit_code = error.exit_code();
+            let _ = error.print();
+            return ExitCode::from(exit_code as u8);
+        }
+    };
+    match run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("turing-machine-midi: {error}");
@@ -490,7 +495,7 @@ mod tests {
     #[test]
     fn csv_export_runs_after_primary_failure_and_keeps_that_failure() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let mut rack = prepare_rack(&patch).unwrap();
         rack.configure_scope(&[], 4).unwrap();
         let path =
@@ -518,7 +523,7 @@ mod tests {
     #[test]
     fn scope_preflight_rejects_selector_and_file_before_start() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let mut rack = prepare_rack(&patch).unwrap();
         let selector_cli = Cli::try_parse_from([
             "example",
@@ -576,7 +581,7 @@ mod tests {
     #[test]
     fn finalizer_attempts_each_report_in_order_and_preserves_primary_failure() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let cli = Cli::try_parse_from([
             "example",
             "--patch",
@@ -624,7 +629,7 @@ mod tests {
     #[test]
     fn finalizer_keeps_one_successful_report_when_the_other_output_fails() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let cli = Cli::try_parse_from([
             "example",
             "--patch",
@@ -688,7 +693,7 @@ mod tests {
     #[test]
     fn actual_play_failure_is_finalized_after_cleanup_and_keeps_generated_sent_prefix() {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-midi.ron");
+            .join("resources/patches/turing-machine-midi.ron");
         let mut parsed =
             oxurack_core::deserialize_patch(&std::fs::read_to_string(&source).unwrap()).unwrap();
         parsed.modules[0]
@@ -773,7 +778,7 @@ mod tests {
     #[test]
     fn actual_cancelled_play_renders_stopped_partial_capture_without_more_drain() {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-midi.ron");
+            .join("resources/patches/turing-machine-midi.ron");
         let mut parsed =
             oxurack_core::deserialize_patch(&std::fs::read_to_string(&source).unwrap()).unwrap();
         parsed.modules[0]
@@ -850,7 +855,7 @@ mod tests {
     fn clear_and_continue_recipe_drains_each_sample_and_preserves_phase()
     -> Result<(), Box<dyn Error>> {
         let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let mut rack = prepare_rack(&fixture)?;
         rack.configure_scope(&[ScopeSelector::new("lfo_main", "bipolar_out")], 1000)?;
         rack.start();

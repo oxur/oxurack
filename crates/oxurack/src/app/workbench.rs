@@ -204,7 +204,7 @@ mod tests {
 
     fn patch_path() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron")
+            .join("resources/patches/turing-machine-lfo.ron")
     }
 
     fn temp_path(suffix: &str) -> std::path::PathBuf {

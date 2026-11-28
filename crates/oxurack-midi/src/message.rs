@@ -124,7 +124,10 @@ impl MidiMessage {
             }
 
             Self::PitchBend { channel, value } => {
-                let biased = (*value + 8192) as u16;
+                if !(-8192..=8191).contains(value) {
+                    return None;
+                }
+                let biased = (i32::from(*value) + 8192) as u16;
                 let lsb = (biased & 0x7F) as u8;
                 let msb = ((biased >> 7) & 0x7F) as u8;
                 Some(MidiWire::pitch_bend(*channel, lsb, msb))
@@ -265,6 +268,30 @@ mod tests {
         let wire = msg.to_wire().expect("PitchBend should convert");
         // Centre: value 0 => biased = 8192 => lsb = 0, msb = 64
         assert_eq!(wire, MidiWire::pitch_bend(0, 0, 64));
+    }
+
+    #[test]
+    fn pitch_bend_round_trips_every_valid_value_and_rejects_out_of_range() {
+        for value in -8192i16..=8191 {
+            let wire = MidiMessage::PitchBend { channel: 3, value }
+                .to_wire()
+                .expect("valid pitch bend should convert");
+            let biased = (i32::from(value) + 8192) as u16;
+            assert_eq!(
+                wire,
+                MidiWire::pitch_bend(3, (biased & 0x7f) as u8, (biased >> 7) as u8)
+            );
+            assert_eq!(
+                wire.to_message(),
+                Some(MidiMessage::PitchBend { channel: 3, value })
+            );
+        }
+
+        for value in [i16::MIN, -8193, 8192, i16::MAX] {
+            assert!(MidiMessage::PitchBend { channel: 0, value }
+                .to_wire()
+                .is_none());
+        }
     }
 
     #[test]

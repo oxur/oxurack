@@ -313,6 +313,8 @@ pub struct RtWarning {
 /// Classification of non-fatal warnings from the RT thread.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RtWarningCode {
+    /// A queued MIDI message had an invalid wire length and was rejected.
+    InvalidMidiMessage,
     /// RT priority elevation failed; timing jitter may be higher.
     PriorityElevationFailed,
     /// The slave clock detected a dropout in the external clock signal.
