@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import fcntl
 import json
 import os
@@ -54,6 +55,226 @@ def save_attempt(path: pathlib.Path, *, terminal: bytes, midi: bytes, stderr: by
     (path / "terminal.raw").write_bytes(terminal)
     (path / "midi.raw").write_bytes(midi)
     (path / "stderr.raw").write_bytes(stderr)
+
+
+def _identity(payload: dict[str, object]) -> tuple[int, int]:
+    return (int(payload["revision"]), int(payload["image_id"] or 0))
+
+
+def _panel_shape(text: str) -> dict[str, object]:
+    return {
+        "byte_len": len(text.encode("utf-8")),
+        "cr_count": text.count("\r"),
+        "lf_count": text.count("\n"),
+        "line_lengths": [len(line.encode("utf-8")) for line in text.splitlines()],
+        "tab_count": text.count("\t"),
+        "esc_count": text.count("\x1b"),
+    }
+
+
+def validate_scope_correlation(
+    logs: dict[str, list[dict[str, object]]],
+) -> dict[str, object]:
+    """Validate causal transport for every receipt and exact text for every requested panel."""
+    parent = logs["parent.jsonl"]
+    ipc = logs["editor-ipc.jsonl"]
+    main = logs["editor-main.jsonl"]
+    desired = [r["payload"] for r in parent if r["event"] == "scope_enqueue_desired"]
+    wire = [r["payload"] for r in parent if r["event"] == "scope_wire_frame_completed"]
+    received = [r["payload"] for r in ipc if r["event"] == "scope_received"]
+    outcomes = [r["payload"] for r in ipc if r["event"] == "scope_apply_result"]
+    panels = [r["payload"] for r in main if r["event"] == "scope_prompt_panel_requested"]
+    desired_by_id = {_identity(item): item for item in desired}
+    wire_by_id = {_identity(item): item for item in wire}
+    received_by_id = {_identity(item): item for item in received}
+    outcomes_by_id = {_identity(item): item for item in outcomes}
+    require(len(desired_by_id) == len(desired), "duplicate desired Scope identity")
+    require(len(wire_by_id) == len(wire), "duplicate completed-wire Scope identity")
+    require(len(received_by_id) == len(received), "duplicate child receipt Scope identity")
+
+    for receipt in received:
+        identity = _identity(receipt)
+        target = desired_by_id.get(identity)
+        completed = wire_by_id.get(identity)
+        require(target is not None, f"child receipt {identity} has no parent desired update")
+        require(completed is not None, f"child receipt {identity} has no completed parent wire frame")
+        for field in (
+            "revision", "image_id", "captured_sample", "captured_epoch", "current_epoch",
+            "first_record", "current_first_record", "mode", "boundary_reason", "body",
+        ):
+            require(receipt.get(field) == target.get(field),
+                    f"child receipt {identity} changed {field}")
+        for field in ("revision", "image_id", "captured_sample", "current_epoch", "current_first_record", "carrier"):
+            require(completed.get(field) == target.get(field),
+                    f"completed wire {identity} changed {field}")
+    for identity in received_by_id:
+        require(identity in outcomes_by_id, f"child receipt {identity} has no apply outcome")
+    accepted_ids = {
+        identity for identity, outcome in outcomes_by_id.items()
+        if outcome.get("result") == "accepted"
+    }
+    require(accepted_ids, "no child Scope update was accepted")
+    require(accepted_ids.issubset(received_by_id), "accepted Scope update has no child receipt")
+
+    requested_ids: set[tuple[int, int]] = set()
+    live_requested_bodies: list[str] = []
+    for panel in panels:
+        text = str(panel["text"])
+        lines = text.split("\n", 3)
+        require(len(lines) == 4, "requested panel does not have the four-line metadata prefix")
+        header = re.fullmatch(r"scope mode=(live|frozen|off) revision=(\d+) image_id=(\d+)", lines[0])
+        sample = re.fullmatch(r"sample=(\d+) captured_epoch=(\d+)", lines[1])
+        state = re.fullmatch(r"epoch=(\d+) cut=(\d+) why=([a-z_]+) stale=(true|false)", lines[2])
+        require(header is not None and sample is not None and state is not None,
+                f"unparseable requested Scope panel metadata: {lines[:3]!r}")
+        identity = (int(header.group(2)), int(header.group(3)))
+        require(identity in accepted_ids, f"requested panel {identity} has no accepted update")
+        target = desired_by_id[identity]
+        image_id = int(target["image_id"] or 0)
+        require(identity[1] == image_id, f"requested panel {identity} has unknown image identity")
+        require(header.group(1) == target["mode"], f"requested panel {identity} changed mode")
+        expected_sample = int(target["captured_sample"] or 0)
+        expected_captured_epoch = int(target["captured_epoch"] or target["current_epoch"])
+        expected_stale = "true" if target["captured_epoch"] is not None and target["captured_epoch"] != target["current_epoch"] else "false"
+        require((int(sample.group(1)), int(sample.group(2))) == (expected_sample, expected_captured_epoch),
+                f"requested panel {identity} changed sample metadata")
+        require((int(state.group(1)), int(state.group(2)), state.group(3), state.group(4)) == (
+            int(target["current_epoch"]), int(target["current_first_record"]),
+            target["boundary_reason"], expected_stale,
+        ), f"requested panel {identity} changed current boundary metadata")
+        expected_body = target["body"] if target["body"] is not None else "Scope awaiting capture\n"
+        require(lines[3] == expected_body, f"requested panel body diverged for {identity}")
+        for key, expected in _panel_shape(text).items():
+            require(panel.get(key) == expected, f"requested panel {identity} has incorrect {key}")
+        requested_ids.add(identity)
+        if target["mode"] == "live" and target["body"]:
+            live_requested_bodies.append(str(target["body"]))
+
+    require(panels, "no Scope prompt panels were actually requested")
+    selectors = ("lfo_main.bipolar_out", "clock_main.pulse", "tm_main.note", "tm_main.note_valid")
+    require(any("axis=" in body and all(name in body for name in selectors) for body in live_requested_bodies),
+            "no requested live panel contains the four selected lanes and sample axis")
+    require(any(
+        target.get("carrier") == "protected_fence" and target.get("mode") == "frozen"
+        and identity in accepted_ids
+        for identity, target in desired_by_id.items()
+    ), "no accepted frozen protected-fence update was observed")
+    accepted_unrequested = sorted(
+        [list(identity) for identity in accepted_ids if identity[1] and identity not in requested_ids]
+    )
+    return {
+        "accepted_transport_identities": len(accepted_ids),
+        "requested_panel_records": len(panels),
+        "requested_panel_identities": len(requested_ids),
+        "accepted_image_not_requested": accepted_unrequested,
+    }
+
+
+def _control_logs() -> dict[str, list[dict[str, object]]]:
+    body = "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n"
+    desired = []
+    wire = []
+    received = []
+    outcomes = []
+    panels = []
+    updates = [
+        (10, 10, "live", "scope_update"),
+        (11, 11, "live", "scope_update"),
+        (12, 12, "frozen", "protected_fence"),
+    ]
+    for revision, image_id, mode, carrier in updates:
+        payload = {
+            "revision": revision, "image_id": image_id, "captured_sample": image_id * 10,
+            "captured_epoch": 1, "current_epoch": 1, "first_record": 0,
+            "current_first_record": 0, "mode": mode, "boundary_reason": "select", "body": body,
+            "carrier": carrier,
+        }
+        desired.append({"event": "scope_enqueue_desired", "payload": payload})
+        wire.append({"event": "scope_wire_frame_completed", "payload": {
+            key: payload[key] for key in ("revision", "image_id", "captured_sample", "current_epoch", "current_first_record", "carrier")
+        }})
+        received.append({"event": "scope_received", "payload": {k: payload[k] for k in (
+            "revision", "image_id", "captured_sample", "captured_epoch", "current_epoch", "first_record",
+            "current_first_record", "mode", "boundary_reason", "body",
+        )}})
+        outcomes.append({"event": "scope_apply_result", "payload": {"revision": revision, "image_id": image_id, "result": "accepted"}})
+        if image_id != 10:
+            text = (
+                f"scope mode={mode} revision={revision} image_id={image_id}\n"
+                f"sample={image_id * 10} captured_epoch=1\nepoch=1 cut=0 why=select stale=false\n{body}"
+            )
+            panels.append({"event": "scope_prompt_panel_requested", "payload": {"text": text, **_panel_shape(text)}})
+    return {
+        "parent.jsonl": desired + wire,
+        "editor-ipc.jsonl": received + outcomes,
+        "editor-main.jsonl": panels,
+    }
+
+
+def correlation_controls() -> dict[str, object]:
+    valid = validate_scope_correlation(_control_logs())
+    require(valid["accepted_image_not_requested"] == [[10, 10]],
+            "valid latest-slot coalescing control did not report the older accepted image")
+    missing_wire = _control_logs()
+    missing_wire["parent.jsonl"] = [r for r in missing_wire["parent.jsonl"]
+                                    if not (r["event"] == "scope_wire_frame_completed"
+                                            and _identity(r["payload"]) == (10, 10))]
+    try:
+        validate_scope_correlation(missing_wire)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("missing wire for an unrequested accepted image was accepted")
+    corrupt_body = _control_logs()
+    corrupt_body["editor-main.jsonl"][0]["payload"]["text"] += "corrupted\n"
+    try:
+        validate_scope_correlation(corrupt_body)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("corrupted requested panel body was accepted")
+    no_panels = _control_logs()
+    no_panels["editor-main.jsonl"] = []
+    try:
+        validate_scope_correlation(no_panels)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("empty requested-panel population was accepted")
+    unknown = _control_logs()
+    unknown_panel = copy.deepcopy(unknown["editor-main.jsonl"][0])
+    unknown_panel["payload"]["text"] = unknown_panel["payload"]["text"].replace("revision=11", "revision=99")
+    unknown["editor-main.jsonl"].append(unknown_panel)
+    try:
+        validate_scope_correlation(unknown)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("unknown requested identity was accepted")
+    return {
+        "valid_accepted_but_unrequested": "pass",
+        "missing_unrequested_wire": "rejected",
+        "corrupt_requested_body": "rejected",
+        "empty_requested_panels": "rejected",
+        "unknown_requested_identity": "rejected",
+        "fixture": "synthesized finite control only; no mutation of preserved raw logs",
+    }
+
+
+def termios_observation(run: PtyRun) -> dict[str, object]:
+    try:
+        matches = termios.tcgetattr(run.master) == run.baseline
+        return {"verified": matches, "error": None}
+    except OSError as error:
+        return {"verified": None, "error": f"{type(error).__name__}: {error}"}
+
+
+def observed_resize(geometry: list[dict[str, object]]) -> bool:
+    first_size = next((i for i, item in enumerate(geometry)
+                       if item.get("rows") == 24 and item.get("cols") == 80), None)
+    second_size = next((i for i, item in enumerate(geometry)
+                        if item.get("rows") == 40 and item.get("cols") == 120), None)
+    return first_size is not None and second_size is not None and first_size < second_size
 
 def run_scope_flow(root: pathlib.Path) -> dict[str, object]:
     """Exercise the already accepted 100x100 hook-backed Scope fixture with diagnostics enabled."""
@@ -128,8 +349,16 @@ def run_scope_flow(root: pathlib.Path) -> dict[str, object]:
         (root / "terminal.raw").write_bytes(terminal)
         (root / "midi.stdout").write_bytes(midi)
         (root / "commands.txt").write_text("\n".join(commands) + "\n")
+        termios_result = termios_observation(run)
+        (root / "process-result.json").write_text(json.dumps({
+            "exit": code,
+            "termios_restore_verified": termios_result["verified"],
+            "termios_error": termios_result["error"],
+            "midi_bytes": len(midi),
+        }, indent=2) + "\n")
         require(code == 0, f"100x100 Scope flow exited {code}: {terminal[-1600:]!r}")
-        require(termios.tcgetattr(run.master) == run.baseline, "100x100 Scope flow did not restore full PTY termios")
+        require(termios_result["verified"] is True,
+                f"100x100 Scope flow did not restore full PTY termios: {termios_result}")
         midi_rows = assert_midi_only(midi, nonempty=True)
 
         logs = read_logs(diagnostics)
@@ -139,55 +368,20 @@ def run_scope_flow(root: pathlib.Path) -> dict[str, object]:
                 "TTY parent TERM did not match the test terminal")
         require(editor_startup["payload"]["environment"]["TERM"]["value"] == "dumb",
                 "TTY editor helper did not preserve the forced TERM=dumb policy")
-        parent_desired = [r for r in logs["parent.jsonl"] if r["event"] == "scope_enqueue_desired"]
-        wire_done = [r for r in logs["parent.jsonl"] if r["event"] == "scope_wire_frame_completed"]
-        child_received = [r for r in logs["editor-ipc.jsonl"] if r["event"] == "scope_received"]
-        child_accepted = [r for r in logs["editor-ipc.jsonl"]
-                          if r["event"] == "scope_apply_result" and r["payload"]["result"] == "accepted"]
-        panel_events = [r for r in logs["editor-main.jsonl"] if r["event"] == "scope_prompt_panel_requested"]
-        joined = []
-        for accepted in child_accepted:
-            metadata = accepted["payload"]
-            if metadata["image_id"] is None:
-                continue
-            identity = (metadata["revision"], metadata["image_id"])
-            desired = next((r for r in parent_desired
-                            if (r["payload"]["revision"], r["payload"]["image_id"]) == identity), None)
-            wire = next((r for r in wire_done
-                         if (r["payload"]["revision"], r["payload"]["image_id"]) == identity), None)
-            received = next((r for r in child_received
-                             if (r["payload"]["revision"], r["payload"]["image_id"]) == identity), None)
-            panel = next((r for r in panel_events
-                          if re.search(
-                              rf"scope mode=(?:live|frozen) revision={identity[0]} image_id={identity[1]}",
-                              r["payload"]["text"],
-                          )), None)
-            require(desired is not None and wire is not None and received is not None and panel is not None,
-                    f"accepted image {identity} lacked desired/wire/receipt/prompt correlation")
-            body = desired["payload"]["body"]
-            require(received["payload"]["body"] == body, f"Scope body changed in IPC for {identity}")
-            text = panel["payload"]["text"]
-            panel_body = text.split("\n", 3)[3]
-            require(panel_body == body, f"formatted requested panel body diverged for {identity}")
-            joined.append({"revision": identity[0], "image_id": identity[1], "exact_body": True})
-        require(joined, "no accepted image correlated through desired, wire, receipt and prompt")
-        full_body = next((item["payload"]["body"] for item in parent_desired
-                          if item["payload"]["body"]
-                          and all(signal in item["payload"]["body"] for signal in (
-                              "lfo_main.bipolar_out", "clock_main.pulse", "tm_main.note", "tm_main.note_valid"
-                          ))
-                          and "axis=" in item["payload"]["body"]), None)
-        require(full_body is not None, "no requested exact body contained all four selected signal panels")
+        correlation = validate_scope_correlation(logs)
 
         queued_acks = [r for r in logs["editor-main.jsonl"] if r["event"] == "protected_paint_ack_queued"]
         received_acks = [r for r in logs["parent.jsonl"] if r["event"] == "protected_paint_ack_received"]
-        ack_ids = {r["payload"]["request_id"] for r in received_acks}
-        require(queued_acks and any(r["payload"]["request_id"] in ack_ids for r in queued_acks),
-                "no protected ACK queued/received id correlation")
-        require(any(r["event"] == "renderer_progress_published" for r in logs["editor-main.jsonl"]),
-                "renderer progress was not published")
-        require(any(r["event"] == "renderer_progress_received" for r in logs["parent.jsonl"]),
-                "renderer progress was not received")
+        queued_ack_ids = {r["payload"]["request_id"] for r in queued_acks}
+        received_ack_ids = {r["payload"]["request_id"] for r in received_acks}
+        require(queued_ack_ids and queued_ack_ids == received_ack_ids,
+                f"protected ACK identities differ: queued={sorted(queued_ack_ids)}, received={sorted(received_ack_ids)}")
+        published_progress = {r["payload"]["progress_epoch"] for r in logs["editor-main.jsonl"]
+                             if r["event"] == "renderer_progress_published"}
+        received_progress = {r["payload"]["progress_epoch"] for r in logs["parent.jsonl"]
+                             if r["event"] == "renderer_progress_received"}
+        require(received_progress and received_progress.issubset(published_progress),
+                f"received renderer progress lacks publication: {sorted(received_progress - published_progress)}")
         require(any(r["event"] == "termios_restore_verify" and r["payload"]["result"] == "verified"
                     for r in logs["parent.jsonl"]), "termios restore/verify was not recorded")
         require(any(r["event"] == "editor_child_exit_observed" and r["payload"]["success"]
@@ -207,17 +401,22 @@ def run_scope_flow(root: pathlib.Path) -> dict[str, object]:
             "held_partial_input": "sta",
             "live_revision_before": baseline_revision,
             "live_revision_after": observed_revision,
-            "correlated_scope_images": joined,
+            "correlation": correlation,
             "protected_ack_count": len(queued_acks),
             "renderer_progress_published": sum(r["event"] == "renderer_progress_published" for r in logs["editor-main.jsonl"]),
             "renderer_progress_received": sum(r["event"] == "renderer_progress_received" for r in logs["parent.jsonl"]),
-            "termios_verified": True,
+            "termios_verified": termios_result["verified"],
             "role_file_stats": role_stats,
             "midi_rows": midi_rows,
             "exit": code,
             "duration_seconds": round(time.monotonic() - started, 3),
             "limitations": ["requested prompt panel is not proof of final screen cells or human receipt"],
         }
+        receipt["protected_ack_queued_ids"] = sorted(queued_ack_ids)
+        receipt["protected_ack_received_ids"] = sorted(received_ack_ids)
+        receipt["renderer_progress_published_epochs"] = sorted(published_progress)
+        receipt["renderer_progress_received_epochs"] = sorted(received_progress)
+        receipt["termios_result"] = termios_result
         (root / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
         return receipt
     except BaseException as error:
@@ -253,6 +452,9 @@ def main() -> int:
         "term": "xterm-256color",
         "cases": [],
     }
+    controls = correlation_controls()
+    (args.artifacts / "correlation-controls.json").write_text(json.dumps(controls, indent=2) + "\n")
+    manifest["correlation_controls"] = controls
 
     default_dir = args.artifacts / "disabled-diagnostics"
     run = launch_pipe(b"status\nquit\n")
@@ -273,6 +475,9 @@ def main() -> int:
     )
     (negative_dir / "existing.stderr.raw").write_bytes(rejected.stderr)
     require(rejected.returncode != 0, "existing diagnostics directory was accepted")
+    startup_error = rejected.stderr.decode("utf-8", errors="replace")
+    require("create diagnostics directory" in startup_error and str(existing) in startup_error,
+            f"existing-directory failure omitted operation/path context: {startup_error!r}")
     require(list(existing.iterdir()) == [], "existing diagnostics directory was modified")
     symlink_target = negative_dir / "symlink-target"
     symlink_target.mkdir(mode=0o700)
@@ -285,6 +490,9 @@ def main() -> int:
     )
     (negative_dir / "symlink.stderr.raw").write_bytes(rejected_link.stderr)
     require(rejected_link.returncode != 0, "symlink diagnostics target was accepted")
+    symlink_error = rejected_link.stderr.decode("utf-8", errors="replace")
+    require("create diagnostics directory" in symlink_error and str(symlink) in symlink_error,
+            f"symlink failure omitted operation/path context: {symlink_error!r}")
     require(list(symlink_target.iterdir()) == [], "existing symlink target was followed or modified")
     require(subprocess.run([str(BINARY), "--list-outputs", "--ui-diagnostics", str(negative_dir / "invalid")],
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=base_env(), timeout=10).returncode != 0,
@@ -339,16 +547,23 @@ def main() -> int:
         pty.wait_prompt()
         pty.send(b"scope live\r")
         pty.wait_prompt()
+        before_first_status = len(pty.terminal)
         pty.send(b"status\r")
-        pty.wait_for(b"patch=", timeout=35)
+        pty.wait_for(b"patch=", start=before_first_status, timeout=35)
         pty.wait_prompt()
         fcntl.ioctl(pty.master, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
+        before_resized_status = len(pty.terminal)
         pty.send(b"status\r")
-        pty.wait_for(b"patch=", timeout=35)
+        pty.wait_for(b"patch=", start=before_resized_status, timeout=35)
         pty.wait_prompt()
         pty.send(b"quit\r")
         code, terminal, midi = pty.finish(timeout=35)
         save_attempt(tty_dir / "raw", terminal=terminal, midi=midi)
+        termios_result = termios_observation(pty)
+        (tty_dir / "process-result.json").write_text(json.dumps({
+            "exit": code, "termios_restore_verified": termios_result["verified"],
+            "termios_error": termios_result["error"], "midi_bytes": len(midi),
+        }, indent=2) + "\n")
     finally:
         if not (tty_dir / "raw").exists():
             save_attempt(tty_dir / "raw", terminal=bytes(pty.terminal), midi=bytes(pty.trace))
@@ -356,11 +571,12 @@ def main() -> int:
     require(code == 0, f"enabled TTY failed ({code})")
     tty_logs = read_logs(diag_tty)
     geometry = stdin_geometry(tty_logs, "editor-main.jsonl")
-    require(any(g.get("rows") == 24 and g.get("cols") == 80 for g in geometry), f"initial geometry missing: {geometry}")
-    require(any(g.get("rows") == 40 and g.get("cols") == 120 for g in geometry), f"resized geometry missing: {geometry}")
+    require(observed_resize(geometry), f"chronological 24x80 then 40x120 geometry missing: {geometry}")
+    require(termios_result["verified"] is True, f"enabled TTY did not restore full termios: {termios_result}")
     midi_rows = assert_midi_only(midi, nonempty=False)
     manifest["cases"].append({"case": "enabled_tty_resize", "returncode": code, "midi_rows": midi_rows,
                               "observed_stdin_geometry": geometry,
+                              "termios_restore_verified": termios_result["verified"],
                               "term_policy": "inherited parent TERM; child remains existing dumb policy"})
 
     tty_off_dir = args.artifacts / "enabled-tty-scope-off"
@@ -370,16 +586,23 @@ def main() -> int:
     try:
         fcntl.ioctl(tty_off.master, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
         tty_off.wait_prompt()
+        before_first_status = len(tty_off.terminal)
         tty_off.send(b"status\r")
-        tty_off.wait_for(b"patch=", timeout=35)
+        tty_off.wait_for(b"patch=", start=before_first_status, timeout=35)
         tty_off.wait_prompt()
         fcntl.ioctl(tty_off.master, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
+        before_resized_status = len(tty_off.terminal)
         tty_off.send(b"status\r")
-        tty_off.wait_for(b"patch=", timeout=35)
+        tty_off.wait_for(b"patch=", start=before_resized_status, timeout=35)
         tty_off.wait_prompt()
         tty_off.send(b"quit\r")
         off_code, off_terminal, off_midi = tty_off.finish(timeout=35)
         save_attempt(tty_off_dir / "raw", terminal=off_terminal, midi=off_midi)
+        off_termios_result = termios_observation(tty_off)
+        (tty_off_dir / "process-result.json").write_text(json.dumps({
+            "exit": off_code, "termios_restore_verified": off_termios_result["verified"],
+            "termios_error": off_termios_result["error"], "midi_bytes": len(off_midi),
+        }, indent=2) + "\n")
     finally:
         if not (tty_off_dir / "raw").exists():
             save_attempt(tty_off_dir / "raw", terminal=bytes(tty_off.terminal), midi=bytes(tty_off.trace))
@@ -387,10 +610,12 @@ def main() -> int:
     require(off_code == 0, f"Scope-off TTY failed ({off_code})")
     off_logs = read_logs(off_diag)
     off_geometry = stdin_geometry(off_logs, "editor-main.jsonl")
-    require(any(g.get("rows") == 24 and g.get("cols") == 80 for g in off_geometry), f"Scope-off prompt geometry missing: {off_geometry}")
-    require(any(g.get("rows") == 40 and g.get("cols") == 120 for g in off_geometry), f"Scope-off resized geometry missing: {off_geometry}")
+    require(observed_resize(off_geometry), f"Scope-off chronological 24x80 then 40x120 geometry missing: {off_geometry}")
+    require(off_termios_result["verified"] is True,
+            f"Scope-off TTY did not restore full termios: {off_termios_result}")
     manifest["cases"].append({"case": "enabled_tty_scope_off_resize", "returncode": off_code,
-                              "observed_stdin_geometry": off_geometry})
+                              "observed_stdin_geometry": off_geometry,
+                              "termios_restore_verified": off_termios_result["verified"]})
     scope_flow = run_scope_flow(args.artifacts / "enabled-100x100-scope-flow")
     manifest["cases"].append(scope_flow)
     manifest["limitations"] = ["no attached Reedline painter snapshot or cursor anchor", "geometry is sampled at startup, prompt, IPC and serviced parent boundaries",

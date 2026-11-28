@@ -1,51 +1,86 @@
 # Recording rack-live terminal diagnostics
 
-The diagnostics option writes bounded local JSONL files for investigating a terminal session. It records the values rack-live asked Reedline to show, the Scope messages that crossed the existing parent/editor boundary, and sampled terminal properties. It does not repair display output or capture Reedline's final screen cells.
+The opt-in diagnostics record what rack-live asked Reedline to show, the Scope messages crossing the existing parent/editor boundary, and sampled terminal properties. They help compare the requested panel with its input and transport history. They do not repair display output or capture Reedline's final screen cells.
 
-## Build and run
+## Primary reproduction: the working controller and output route
 
-Build the example and choose a new, unique directory path. rack-live creates that directory itself with mode 0700; it will fail if the path already exists.
+Use the same successful native command and device route that already reproduces the display problem. Keep its exact patch, config path, controller selector, output spelling and other working arguments. The example below shows the known route intent and placeholders; replace `N` and any differing paths or spellings with values copied from that successful command. Do not overwrite an edited controller mapping. If the working command uses `--controller-input-name`, retain that selector and omit `--controller-input-index`.
+
+The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The nanoKONTROL2 keyboard is a separate route and is not part of this reproduction.
 
 ```sh
-cargo build -p oxurack --example rack-live
-diag_root=$(mktemp -d /tmp/oxurack-ui.XXXXXX)
-target/debug/examples/rack-live \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
-  --ui-diagnostics "$diag_root/run" \
-  > "$diag_root/midi.stdout"
+cargo build --locked -p oxurack --example rack-live
+ui_diag_parent=$(mktemp -d /tmp/oxurack-ui.XXXXXX)
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+  target/debug/examples/rack-live \
+    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+    --config /tmp/rack-live-controller-discovery.ron \
+    --controller-input-index N \
+    --output-name "MIDI Bus 1" \
+    --ui-diagnostics "$ui_diag_parent/run" \
+    > "$ui_diag_parent/midi.stdout"
+run_status=$?
+printf 'Logs: %s\n' "$ui_diag_parent/run"
+exit "$run_status"
 ```
 
-After Scope starts, capture a short reproduction (about 15–30 seconds), then quit cleanly. The redirected file remains strict MIDI trace output; diagnostics go only to the selected directory. Give each attempt its own new directory. If a file ends with `log_limit`, later events are absent from that file because its cap was reached; their absence does not establish that the event did not happen.
+At the rack-live prompt, select the same four diagnostic lanes, enable watch, start Scope and play:
 
-For an existing controller/output setup, retain the already selected route and append `--ui-diagnostics NEW_DIR`. If you need to reconstruct exact current names, use the existing `--list-outputs` discovery and the user's selected controller configuration first. Replace any placeholders in your own command with those actual selections; the diagnostics option does not select or open a device.
+```text
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+watch on
+scope live
+play
+```
+
+After Scope starts, reproduce the display issue for 15–30 seconds using the same controls and actual geometry, font and resize actions. Do not clear or resize the terminal to hide the issue. Then pause and quit; the shell prints the log directory after rack-live exits. Make a full-terminal macOS screen recording with Shift-Command-5, starting before the reproduction and continuing through quit. Keep that video with all three JSONL files and `midi.stdout`; report any final diagnostics warning. This records a new run and does not complete the earlier Slice03 physical/listening witness or establish that the visual fault is fixed.
+
+## Secondary offline example
+
+This hook-free LFO run checks the local diagnostics path and file format without a native input or output. It may not reproduce the G+S controller route or its panel growth, so it is not the primary reproduction.
+
+```sh
+ui_diag_parent=$(mktemp -d /tmp/oxurack-ui-offline.XXXXXX)
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+  -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+  -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+  target/debug/examples/rack-live \
+    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+    --ui-diagnostics "$ui_diag_parent/offline" \
+    > "$ui_diag_parent/offline-midi.stdout"
+run_status=$?
+printf 'Logs: %s\n' "$ui_diag_parent/offline"
+exit "$run_status"
+```
+
+Use a new, unique child directory for each run. rack-live creates the diagnostics directory itself with mode 0700 and three role files with mode 0600; startup fails if a requested directory or role file already exists. Both commands explicitly unset the three test-only hooks. The redirected file remains strict MIDI trace output.
 
 ## Files and events
 
-A successful run creates exactly three files:
+A successful run creates exactly three JSONL files:
 
-- `parent.jsonl`: desired Scope updates, queue/coalescing outcomes, completed IPC writes, parent environment and terminal observations.
-- `editor-main.jsonl`: requested prompt-panel text and byte-shape counts, sampled geometry changes, editor startup and terminal-related observations.
-- `editor-ipc.jsonl`: decoded Scope receipt/application result and the existing protected ACK/progress traffic observed at the IPC worker boundary.
+- `parent.jsonl`: desired Scope updates, queue/coalescing results, completed IPC writes, parent environment and terminal observations.
+- `editor-main.jsonl`: requested prompt-panel text and byte-shape counts, sampled geometry changes, editor startup and terminal observations.
+- `editor-ipc.jsonl`: decoded Scope receipts and apply outcomes, plus existing protected ACK and renderer-progress traffic at the IPC worker boundary.
 
-Each row has `schema_version`, `role`, `pid`, a strictly increasing per-file `seq`, per-role monotonic `elapsed_ns`, `event`, and named `payload`. Correlate existing Scope `revision`, `image_id`, captured sample/epoch and boundary values. Monotonic clocks begin independently in each process/thread, so timestamps do not define a single total order across files.
-
-A representative record looks like:
+Each row has `schema_version`, `role`, `pid`, per-file increasing `seq`, per-role monotonic `elapsed_ns`, `event` and named `payload`. Existing Scope revision, image, sample and boundary fields correlate stages. Per-role clocks start independently and do not define one total order across files.
 
 ```json
 {"schema_version":1,"role":"editor_ipc","pid":12345,"seq":8,"elapsed_ns":9321001,"event":"scope_apply_result","payload":{"revision":4,"image_id":3,"result":"accepted","reason":null}}
 ```
 
-The trace distinguishes a requested Scope update, a queued or coalesced update, a completed socket frame, child receipt and child acceptance. A protected `PaintAck` acknowledges its existing protected request id; it is not an ACK for a Scope frame or proof of a completed paint. A renderer-progress row is the existing liveness callback, not proof that a person saw the result.
+The files distinguish a desired update, enqueue/coalescing, a completed socket frame, child receipt and acceptance, and each panel actually requested from Reedline. Latest-slot Scope updates may be coalesced before a panel request; an accepted update without a requested panel is not by itself transport loss. A protected `PaintAck` acknowledges only its existing protected request ID, and renderer progress is the existing liveness callback. Neither proves a completed Scope paint or that a person saw the result.
 
-## Privacy, bounds and failure behavior
+## Privacy, limits and failure behavior
 
-Only `TERM`, `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `COLORTERM`, `COLUMNS`, and `LINES` values are recorded, each capped at 256 characters with a truncation flag; SSH and tmux are recorded as presence booleans. Stream TTY flags and sampled stdin/stderr window sizes are also recorded. The child retains the existing `TERM=dumb` policy. Geometry is observed only at selected startup and prompt boundaries, not for every operating-system resize event.
+Only `TERM`, `TERM_PROGRAM`, `TERM_PROGRAM_VERSION`, `COLORTERM`, `COLUMNS` and `LINES` values are recorded, each capped at 256 bytes with a truncation flag. SSH and tmux are recorded as presence booleans. Stream TTY flags and sampled stdin/stderr window sizes are also recorded. The child keeps its existing `TERM=dumb` policy on TTY; when stdin is a pipe, the child inherits the parent's TERM. Geometry is sampled only at selected startup, prompt, IPC and serviced parent boundaries, not for every operating-system resize event.
 
-Exact Scope and formatted panel text can contain patch/module labels and musical values. Treat the directory as local diagnostic data; inspect it before sharing. The recorder does not add command text, history, completion/watch text, or a full environment dump.
+Exact Scope bodies and requested panel text can contain patch/module labels and musical values. Treat these local files as diagnostic data and inspect them before sharing. The recorder does not add command text, history, completion/watch text or a full environment dump.
 
-Each role file is limited to 16 MiB including a final `log_limit` marker. Encoded records are limited to 32 KiB, with 8 KiB buffering and explicit flushes at startup, frame-bearing boundaries and shutdown. A record too large for the event limit becomes bounded `record_oversize` metadata; its body is not silently truncated. Runtime write/flush failures disable that recorder only. One bounded warning is emitted after the editor/run has ended. Buffered tail data may be lost on forced termination or process failure; there is no fsync or power-loss durability promise. Enabled disk logging can affect timing.
+Each role file is capped at 16 MiB including a final `log_limit` marker. Encoded records are capped at 32 KiB, with 8 KiB buffering and explicit flushes at startup, frame-bearing boundaries and shutdown. If a file ends with `log_limit`, later records are absent from that file; their absence does not establish that an event did not happen. An event too large for its record limit becomes bounded `record_oversize` metadata rather than silently truncated text. Runtime write or flush failures disable only that role's recorder and produce at most one bounded warning for that affected role after the run/editor has ended. Buffered tail data can be lost on forced termination or process failure; there is no `fsync` or power-loss durability promise. Enabled disk logging can affect timing.
 
 ## What the trace cannot show
 
-The attached Reedline instance does not expose a supported final painter snapshot, ANSI output stream, cursor anchor or paint-success callback. Thus these files cannot establish final terminal cells, repaint completion, the root cause of a visual defect, or human receipt. For a visual reproduction, make a full-terminal macOS screen recording with Shift-Command-5. Keep frames from before/during the issue and after quitting, alongside all three JSONL files and the MIDI trace. Avoid cropping to only the active text region.
-
+The attached Reedline instance exposes no supported final painter snapshot, ANSI output stream, cursor anchor or paint-success callback. The files cannot establish final terminal cells, repaint completion, the root cause of a visual defect or human receipt. Use the full-terminal video to preserve the visible reproduction alongside the software-boundary records.

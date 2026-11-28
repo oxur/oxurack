@@ -846,11 +846,14 @@ impl ChildSupervisor {
             _ => None,
         };
         let had_pending_scope = self.data.pending_scope.is_some();
-        let replaced_scope = self
-            .data
-            .pending_scope
-            .as_ref()
-            .and_then(|frame| frame.diagnostic_scope.clone());
+        let replaced_scope = if super::ui_diagnostics::active() {
+            self.data
+                .pending_scope
+                .as_ref()
+                .and_then(|frame| frame.diagnostic_scope.clone())
+        } else {
+            None
+        };
         if let Some((update, carrier)) = scope_update {
             super::ui_diagnostics::critical("scope_enqueue_desired", || {
                 serde_json::json!({
@@ -871,7 +874,7 @@ impl ChildSupervisor {
         }
         let result = self.data.enqueue_class(message, tag, class);
         if let Some((update, carrier)) = scope_update {
-            if result.is_ok() {
+            if result.is_ok() && super::ui_diagnostics::active() {
                 let metadata = serde_json::json!({
                     "carrier": carrier,
                     "revision": update.revision,
@@ -1376,6 +1379,98 @@ mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::net::UnixStream;
+
+    #[test]
+    fn send_data_keeps_scope_diagnostics_metadata_absent_when_recording_is_off() {
+        use super::super::protocol::{ExecutionDisposition, ReplyStatus};
+        use super::super::scope_live::{ScopeBoundaryReason, ScopeImage, ScopeMode, ScopeUpdate};
+
+        let (mut supervisor, mut peer_data, _peer_control, child_stdin) =
+            ChildSupervisor::test_with_peer().unwrap();
+        peer_data.set_nonblocking(true).unwrap();
+        let update = |revision, id, mode| ScopeUpdate {
+            revision,
+            mode,
+            image: Some(ScopeImage {
+                id,
+                captured_sample: id * 100,
+                captured_epoch: 1,
+                first_record: 0,
+                capture_ordinal: id,
+                body: format!("image-{id}\n"),
+            }),
+            current_epoch: 1,
+            current_first_record: 0,
+            boundary_reason: ScopeBoundaryReason::Select,
+        };
+
+        supervisor
+            .send_data(&DataMessage::ScopeUpdate {
+                update: update(1, 1, ScopeMode::Live),
+            })
+            .unwrap();
+        assert!(
+            supervisor
+                .data
+                .pending_scope
+                .as_ref()
+                .is_some_and(|frame| frame.diagnostic_scope.is_none())
+        );
+        supervisor
+            .send_data(&DataMessage::Protected {
+                id: FrontendRequestId(1),
+                status: ReplyStatus::Ok,
+                disposition: ExecutionDisposition::Completed,
+                text: "freeze".to_owned(),
+                scope_fence: Some(update(2, 2, ScopeMode::Frozen)),
+            })
+            .unwrap();
+        assert!(
+            supervisor
+                .data
+                .protected_outgoing
+                .back()
+                .is_some_and(|frame| frame.diagnostic_scope.is_none())
+        );
+        supervisor
+            .send_data(&DataMessage::ScopeUpdate {
+                update: update(3, 3, ScopeMode::Live),
+            })
+            .unwrap();
+        assert!(
+            supervisor
+                .data
+                .pending_scope
+                .as_ref()
+                .is_some_and(|frame| frame.diagnostic_scope.is_none())
+        );
+
+        supervisor.data.pump_write(READ_BYTES_PER_TURN).unwrap();
+        let mut wire = Vec::new();
+        let mut chunk = [0u8; 8192];
+        loop {
+            match peer_data.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(count) => wire.extend_from_slice(&chunk[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) => panic!("peer read failed: {error}"),
+            }
+        }
+        let messages = FrameDecoder::new(MAX_DATA_FRAME).push(&wire).unwrap();
+        assert!(matches!(
+            messages.as_slice(),
+            [
+                DataMessage::Protected {
+                    scope_fence: Some(ScopeUpdate { revision: 2, .. }),
+                    ..
+                },
+                DataMessage::ScopeUpdate {
+                    update: ScopeUpdate { revision: 3, .. }
+                }
+            ]
+        ));
+        drop(child_stdin);
+    }
 
     #[test]
     fn private_directory_uses_short_owned_unique_name() {

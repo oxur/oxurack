@@ -7,6 +7,42 @@ use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+#[derive(Debug)]
+struct DiagnosticIoContext {
+    operation: &'static str,
+    path: PathBuf,
+    source: io::Error,
+}
+
+impl std::fmt::Display for DiagnosticIoContext {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "could not {} {}: {}",
+            self.operation,
+            self.path.display(),
+            self.source
+        )
+    }
+}
+
+impl std::error::Error for DiagnosticIoContext {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.source)
+    }
+}
+
+fn contextual_io_error(operation: &'static str, path: &Path, source: io::Error) -> io::Error {
+    io::Error::new(
+        source.kind(),
+        DiagnosticIoContext {
+            operation,
+            path: path.to_path_buf(),
+            source,
+        },
+    )
+}
+
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -51,6 +87,7 @@ struct Recorder<W: Write> {
     record_limit: usize,
     marker_reserve: u64,
     failure: Option<String>,
+    failure_source: Option<io::Error>,
     role: Role,
     pid: u32,
 }
@@ -66,6 +103,7 @@ impl<W: Write> Recorder<W> {
             record_limit,
             marker_reserve: MARKER_RESERVE.min(file_limit / 4),
             failure: None,
+            failure_source: None,
             role,
             pid: std::process::id(),
         }
@@ -74,6 +112,17 @@ impl<W: Write> Recorder<W> {
     fn disable(&mut self, context: &str) {
         if self.failure.is_none() {
             self.failure = Some(context.chars().take(160).collect());
+        }
+        if let Some(writer) = self.writer.take() {
+            let (inner, _buffer) = writer.into_parts();
+            drop(inner);
+        }
+    }
+
+    fn disable_io(&mut self, context: &str, source: io::Error) {
+        if self.failure.is_none() {
+            self.failure = Some(context.chars().take(160).collect());
+            self.failure_source = Some(source);
         }
         if let Some(writer) = self.writer.take() {
             let (inner, _buffer) = writer.into_parts();
@@ -134,13 +183,13 @@ impl<W: Write> Recorder<W> {
             .expect("writer exists")
             .write_all(&line);
         if let Err(error) = write {
-            self.disable(&format!("write: {error}"));
+            self.disable_io(&format!("write: {error}"), error);
             return;
         }
         self.bytes += line.len() as u64;
         self.seq = next;
         if flush && let Err(error) = self.writer.as_mut().expect("writer exists").flush() {
-            self.disable(&format!("flush: {error}"));
+            self.disable_io(&format!("flush: {error}"), error);
         }
     }
 
@@ -166,7 +215,7 @@ impl<W: Write> Recorder<W> {
                     self.bytes += line.len() as u64;
                     self.seq = self.seq.saturating_add(1);
                 }
-                Err(error) => self.disable(&format!("limit marker: {error}")),
+                Err(error) => self.disable_io(&format!("limit marker: {error}"), error),
             }
         }
     }
@@ -175,7 +224,7 @@ impl<W: Write> Recorder<W> {
         if let Some(writer) = self.writer.as_mut()
             && let Err(error) = writer.flush()
         {
-            self.disable(&format!("finish flush: {error}"));
+            self.disable_io(&format!("finish flush: {error}"), error);
         }
         if let Some(writer) = self.writer.take() {
             drop(writer);
@@ -205,16 +254,24 @@ pub(super) fn prepare_parent(directory: &Path) -> io::Result<PathBuf> {
     let absolute = if directory.is_absolute() {
         directory.to_path_buf()
     } else {
-        std::env::current_dir()?.join(directory)
+        std::env::current_dir()
+            .map_err(|error| {
+                contextual_io_error("resolve diagnostics directory", directory, error)
+            })?
+            .join(directory)
     };
     let mut builder = fs::DirBuilder::new();
     builder.mode(0o700);
-    builder.create(&absolute)?;
-    let metadata = fs::symlink_metadata(&absolute)?;
+    builder
+        .create(&absolute)
+        .map_err(|error| contextual_io_error("create diagnostics directory", &absolute, error))?;
+    let metadata = fs::symlink_metadata(&absolute)
+        .map_err(|error| contextual_io_error("inspect diagnostics directory", &absolute, error))?;
     if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "diagnostics path is not a new directory",
+        return Err(contextual_io_error(
+            "inspect diagnostics directory",
+            &absolute,
+            io::Error::new(io::ErrorKind::InvalidInput, "path is not a new directory"),
         ));
     }
     install(&absolute, Role::Parent)?;
@@ -222,9 +279,12 @@ pub(super) fn prepare_parent(directory: &Path) -> io::Result<PathBuf> {
 }
 
 pub(super) fn install(directory: &Path, role: Role) -> io::Result<()> {
+    let role_path = directory.join(role.filename());
     let mut options = OpenOptions::new();
     options.write(true).create_new(true).mode(0o600);
-    let file = options.open(directory.join(role.filename()))?;
+    let file = options
+        .open(&role_path)
+        .map_err(|error| contextual_io_error("open diagnostics role file", &role_path, error))?;
     let mut recorder = Recorder::new(file, role, FILE_LIMIT, RECORD_LIMIT);
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -251,10 +311,16 @@ pub(super) fn install(directory: &Path, role: Role) -> io::Result<()> {
         }),
         true,
     );
-    if let Some(error) = recorder.failure.as_deref() {
-        return Err(io::Error::other(format!(
-            "could not write diagnostics startup record: {error}"
-        )));
+    if let Some(error) = recorder.failure.take() {
+        let source = recorder
+            .failure_source
+            .take()
+            .unwrap_or_else(|| io::Error::other(error));
+        return Err(contextual_io_error(
+            "write diagnostics startup record",
+            &role_path,
+            source,
+        ));
     }
     RECORDER.with(|slot| *slot.borrow_mut() = Some(recorder));
     DIRECTORY.with(|slot| *slot.borrow_mut() = Some(directory.to_path_buf()));
@@ -337,6 +403,10 @@ fn enabled_now() -> bool {
     })
 }
 
+pub(super) fn active() -> bool {
+    enabled_now()
+}
+
 pub(super) fn finish() -> Option<DiagnosticWarning> {
     let warning = RECORDER.with(|slot| {
         let warning = slot.borrow_mut().as_mut().and_then(Recorder::finish);
@@ -366,7 +436,8 @@ pub(super) fn geometry(fd: std::os::fd::RawFd) -> Value {
         ws_xpixel: 0,
         ws_ypixel: 0,
     };
-    // SAFETY: TIOCGWINSZ only reads the initialized winsize buffer for this existing terminal fd.
+    // SAFETY: TIOCGWINSZ reads window metadata and writes the initialized, writable winsize buffer;
+    // the pointer is valid for this call. It does not read terminal input or change terminal mode.
     let result = unsafe { nix::libc::ioctl(fd, nix::libc::TIOCGWINSZ, &mut size) };
     if result == 0 {
         json!({"rows": size.ws_row, "cols": size.ws_col, "pixels_x": size.ws_xpixel, "pixels_y": size.ws_ypixel, "error": null})
@@ -438,6 +509,46 @@ mod tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn startup_role_open_error_has_context_and_preserves_original_file() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let directory = std::env::temp_dir().join(format!(
+            "rack-live-ui-diagnostics-open-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let role_path = directory.join(Role::EditorIpc.filename());
+        std::fs::write(&role_path, b"preserve this role file\n").unwrap();
+
+        let error = install(&directory, Role::EditorIpc).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        let context = error.to_string();
+        assert!(context.contains("open diagnostics role file"), "{context}");
+        assert!(
+            context.contains(&role_path.display().to_string()),
+            "{context}"
+        );
+        let context_error = error.get_ref().expect("context error is retained");
+        let original =
+            std::error::Error::source(context_error).expect("original I/O error is retained");
+        assert_eq!(
+            original.downcast_ref::<io::Error>().map(io::Error::kind),
+            Some(io::ErrorKind::AlreadyExists)
+        );
+        assert_eq!(
+            std::fs::read(&role_path).unwrap(),
+            b"preserve this role file\n"
+        );
+        std::fs::remove_file(role_path).unwrap();
+        std::fs::remove_dir(directory).unwrap();
     }
 
     #[test]
