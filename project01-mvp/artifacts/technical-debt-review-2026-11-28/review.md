@@ -83,3 +83,9 @@ First settle rack-live's intended role: prototype of the eventual standard appli
 Repair the three small public input/range contracts with failing-before/fixed-after regressions and explicit compatibility notes. Then extract application/test ownership against the agreed role, update the normal validation entrypoints, and document supported versus provisional APIs. Reconsider the parked Scope work only after that. This is a debt-cleanup recommendation, not a new feature roadmap, issued slice, or completed cleanup claim.
 
 Remaining coverage is explicit: detailed function-level behavior of all engines, all operating-system backends, real MIDI hardware, release timing/performance and a full public API compatibility checker were not re-audited. Prior accepted evidence retains its original revision/date/limits. No new hardware/domain-fidelity claim is made.
+
+## Operator decision: umbrella application — 2026-11-28
+
+Duncan clarified that rack-live was an implementation choice, not his requested product. The intended application is an `oxurack` binary in the existing umbrella crate, and development should proceed on that basis. Iteration and evolution are an explicit operating premise. `make build` must build that executable and copy it from Cargo target output into repository `./bin/oxurack`. These decisions supersede the separate unpublished application-crate proposal above; the original assessment is retained as history.
+
+The library and application now share a package by explicit choice. Private application modules and appropriately gated application dependencies should preserve the distinction between library consumer API and application internals. The exact no-argument startup and finite/headless entrypoint remain discussion points; no additional terminal renderer or parked Scope feature was accepted by this decision.
