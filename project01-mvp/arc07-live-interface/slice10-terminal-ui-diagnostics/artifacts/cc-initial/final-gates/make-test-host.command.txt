@@ -1,0 +1,2 @@
+mode=HOST_AUTHORIZED
+command=make test

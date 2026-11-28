@@ -1,0 +1,9 @@
+completion_regression.py --help: exit 1; first its numeric menu readiness controls reported 4 negative and 2 positive checks passed. Then it launched and failed waiting for empty prompt. Exact failure: AssertionError: terminal did not return to an empty prompt: exited=1 terminal_tail=b'rack-live: Operation not permitted (os error 1)\\r\\n'. Python traceback: run() at line313 -> run.wait_prompt() line128 -> pty_regression.PtyRun.wait_prompt line116. No attribution/cause inferred.
+
+pty_regression.py --help: exit 0, actual usage output showed --session-leader-boundary and described it as the retained failing self-session-leader blocked-output boundary.
+
+trace_regression.py --help: exit 1. It launched `run_released_before_deadline` and failed in `wait_for` for `[ready]> `; actual terminal tail was `rack-live: Operation not permitted (os error 1)\\r\\n`. Its emitted JSON actual result: case released-failed; children_seen []; exit_at_capture 1; failure AssertionError missing terminal output; foreground_pgid29116; prefill_bytes65536; prefill_sha256 c7633f493d321dc9598cdf52c909e4120995496c151a14ae802176812115ce7e; rack_pid29117; source_head3626634c4399afc9f5cfd1226df350b02beca8aa; source_worktree_dirty_at_run true; terminal_bytes49; terminal_sha256 e16d5ba7fc947d0ceba374d6765eca8de5085be918024342ee5528e7c1e08d6a; terminal_tail `rack-live: Operation not permitted (os error 1)\\r\\n`; termios_full_equal_at_capture true. No cause inferred.
+
+shutdown_regression.py --help: not executed because `&&` followed trace's nonzero exit.
+
+scope_regression.py --help, scope_live_regression.py --help, controller_config_regression.py --help: each exit 0 and printed argparse usage/options only.

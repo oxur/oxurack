@@ -1,0 +1,21 @@
+{
+  "case": "recipe-reload",
+  "execution_mode": "host",
+  "argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-readme-shapes-z_2zjw78/saved-controller-witness.ron"
+  ],
+  "stdout_redirection": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-initial/final-gates-02/process-controller-config/artifacts/recipe-reload.stdout",
+  "environment_hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "exit": 0,
+  "stdout_bytes": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "8401875dfa9659a285864b8f3d52075a487a919fb0df4acf014a94ae992d818d",
+  "endpoint_opened": false,
+  "raw_preserved_before_assertions": true
+}

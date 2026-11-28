@@ -1,0 +1,78 @@
+{
+  "binary": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+  "patch": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+  "source": "3626634c4399afc9f5cfd1226df350b02beca8aa",
+  "term": "xterm-256color",
+  "cases": [
+    {
+      "case": "default_off_pipe",
+      "returncode": 0,
+      "midi_rows": 0
+    },
+    {
+      "case": "startup_negatives",
+      "existing_directory_rejected": true,
+      "existing_symlink_rejected": true,
+      "list_mode_conflict_rejected": true
+    },
+    {
+      "case": "enabled_pipe",
+      "returncode": 0,
+      "midi_rows": 0,
+      "role_record_counts": {
+        "parent.jsonl": 12,
+        "editor-main.jsonl": 8,
+        "editor-ipc.jsonl": 15
+      },
+      "scope_parent_requests": 1,
+      "scope_child_receipts": 3
+    },
+    {
+      "case": "enabled_tty_resize",
+      "returncode": 0,
+      "midi_rows": 0,
+      "observed_stdin_geometry": [
+        {
+          "cols": 80,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 24
+        },
+        {
+          "cols": 120,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 40
+        }
+      ],
+      "term_policy": "inherited parent TERM; child remains existing dumb policy"
+    },
+    {
+      "case": "enabled_tty_scope_off_resize",
+      "returncode": 0,
+      "observed_stdin_geometry": [
+        {
+          "cols": 80,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 24
+        },
+        {
+          "cols": 120,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 40
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "no attached Reedline painter snapshot or cursor anchor",
+    "geometry is sampled at prompt boundaries",
+    "no final-screen-cell, ANSI-completion, or human-receipt claim"
+  ]
+}

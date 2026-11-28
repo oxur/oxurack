@@ -1,0 +1,5 @@
+command: python3 .../ui_diagnostics_regression.py --artifacts .../ui-diagnostics-attempt05
+mode: HOST authorized IPC/PTY route
+environment: base_env TERM=xterm-256color; enabled pipe secret sentinel must-not-appear
+source HEAD: 3626634c4399afc9f5cfd1226df350b02beca8aa; working files identified by attempt05-input-sha256.txt
+protected README: unchanged SHA256 c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88

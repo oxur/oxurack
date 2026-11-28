@@ -1,0 +1,11 @@
+mode=HOST_AUTHORIZED
+command=cargo build -p oxurack --example rack-live && python3 crates/oxurack/examples/rack_live/pty_regression.py
+TERM=dumb
+freeze_manifest_sha256=38f1f53d2a2c7086a158cea91fdc57a4e74c7c289eeb36541930ab3ef1bac391  /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-initial/final-gates-02/final-freeze.txt
+input_sha256:
+7801af255dd9bff34f19174ff0b185b3b35172b979ffa3803aa40b11d5179d6f  crates/oxurack/examples/rack-live.rs
+4b7cd8bc214f7b7ec3421ea62cd8368f0b59ac0cc82141bdc05e7cc6f94c1c2a  crates/oxurack/examples/rack_live/ui_diagnostics.rs
+2ab0724e90c3ed291e4e1bcfc63acfc2bbb6c3d27a61e73da101ebcba53e3a7c  crates/oxurack/examples/rack_live/ui_diagnostics_regression.py
+4ca7646f556257cb41800086a841f2d5d9f97a7a3b3c70bc8ff6e90a918e7b6b  crates/oxurack/examples/rack_live/editor.rs
+8d8a7b68ae979bd51703aa3453fe5149e15d68d06840520f2f997550be7f23a6  crates/oxurack/examples/rack_live/supervisor.rs
+6cea0f38e46b6c867a33bf6d8650c71c8f897aab1e23c89501c86ad0a7f47526  crates/oxurack/examples/rack_live/pty_regression.py

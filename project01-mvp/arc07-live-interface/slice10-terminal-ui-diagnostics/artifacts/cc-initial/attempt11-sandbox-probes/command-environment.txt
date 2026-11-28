@@ -1,0 +1,10 @@
+mode=SANDBOX_DEFAULT
+attempt=unintended CLI-shape probes; no --help support on two scripts caused actual process attempts
+commands:
+python3 crates/oxurack/examples/rack_live/completion_regression.py --help
+python3 crates/oxurack/examples/rack_live/pty_regression.py --help
+python3 crates/oxurack/examples/rack_live/trace_regression.py --help
+python3 crates/oxurack/examples/rack_live/shutdown_regression.py --help (not reached after trace exit 1)
+python3 crates/oxurack/examples/rack_live/scope_regression.py --help
+python3 crates/oxurack/examples/rack_live/scope_live_regression.py --help
+python3 crates/oxurack/examples/rack_live/controller_config_regression.py --help

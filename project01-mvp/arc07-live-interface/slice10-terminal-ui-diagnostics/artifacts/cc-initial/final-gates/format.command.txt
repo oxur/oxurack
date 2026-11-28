@@ -1,0 +1,2 @@
+mode=HOST
+command=git rev-parse --abbrev-ref HEAD; git rev-parse HEAD; cargo fmt --all -- --check

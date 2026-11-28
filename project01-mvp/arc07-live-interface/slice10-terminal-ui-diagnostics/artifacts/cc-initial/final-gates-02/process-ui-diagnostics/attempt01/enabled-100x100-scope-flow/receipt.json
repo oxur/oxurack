@@ -1,0 +1,116 @@
+{
+  "case": "hook-backed 100x100 live Scope flow",
+  "commands": [
+    "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]",
+    "set lfo_main frequency_hz 1",
+    "watch on",
+    "scope live",
+    "play",
+    "status",
+    "status",
+    "status",
+    "status",
+    "[partial input] sta held through sample-300 watch mutation",
+    "[complete partial status] tus + Enter",
+    "status",
+    "scope freeze",
+    "scope status",
+    "scope resume",
+    "scope off",
+    "scope status",
+    "pause",
+    "quit"
+  ],
+  "held_partial_input": "sta",
+  "live_revision_before": 7,
+  "live_revision_after": 11,
+  "correlated_scope_images": [
+    {
+      "revision": 3,
+      "image_id": 1,
+      "exact_body": true
+    },
+    {
+      "revision": 4,
+      "image_id": 2,
+      "exact_body": true
+    },
+    {
+      "revision": 5,
+      "image_id": 3,
+      "exact_body": true
+    },
+    {
+      "revision": 6,
+      "image_id": 4,
+      "exact_body": true
+    },
+    {
+      "revision": 7,
+      "image_id": 5,
+      "exact_body": true
+    },
+    {
+      "revision": 8,
+      "image_id": 6,
+      "exact_body": true
+    },
+    {
+      "revision": 9,
+      "image_id": 7,
+      "exact_body": true
+    },
+    {
+      "revision": 10,
+      "image_id": 8,
+      "exact_body": true
+    },
+    {
+      "revision": 11,
+      "image_id": 9,
+      "exact_body": true
+    },
+    {
+      "revision": 12,
+      "image_id": 10,
+      "exact_body": true
+    },
+    {
+      "revision": 13,
+      "image_id": 11,
+      "exact_body": true
+    },
+    {
+      "revision": 15,
+      "image_id": 12,
+      "exact_body": true
+    }
+  ],
+  "protected_ack_count": 18,
+  "renderer_progress_published": 15,
+  "renderer_progress_received": 15,
+  "termios_verified": true,
+  "role_file_stats": {
+    "parent.jsonl": {
+      "bytes": 53868,
+      "records": 86,
+      "limit_bytes": 16777216
+    },
+    "editor-main.jsonl": {
+      "bytes": 198929,
+      "records": 88,
+      "limit_bytes": 16777216
+    },
+    "editor-ipc.jsonl": {
+      "bytes": 48717,
+      "records": 67,
+      "limit_bytes": 16777216
+    }
+  },
+  "midi_rows": 6,
+  "exit": 0,
+  "duration_seconds": 1.63,
+  "limitations": [
+    "requested prompt panel is not proof of final screen cells or human receipt"
+  ]
+}

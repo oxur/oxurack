@@ -1,0 +1,1 @@
+AssertionError: accepted image (13, 11) lacked desired/wire/receipt/prompt correlation

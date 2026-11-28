@@ -1,0 +1,4 @@
+Attempt03 provenance correction, written 2026-11-27.
+
+The run's `manifest.json` incorrectly recorded the planning worktree HEAD (`a3caef53b2db78dc7e2ca7c17e1846fe8d5b322d`) as its source because the regression inherited W as its working directory. This is a metadata error; the observed process output and raw files are preserved unchanged. The source worktree was branch `codex/arc07-terminal-ui-diagnostics` at committed HEAD `3626634c4399afc9f5cfd1226df350b02beca8aa`, with the six named files in the sibling `attempt03-input-sha256.txt` identifying the dirty inputs used for that invocation. The binary was rebuilt after those product-source edits; the attempt tested the default-off/enabled pipe and 24x80→40x120 selected-Scope panel behavior. This did not test Scope-off prompt geometry, which was added as a distinct attempt04 case. The initial attempt02 geometry failure and attempt01/attempt02 raw receipts remain unchanged.
+

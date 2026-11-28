@@ -1,0 +1,5 @@
+command: python3 .../ui_diagnostics_regression.py --artifacts .../ui-diagnostics-attempt04
+mode: HOST via approved IPC/PTY route
+environment: helper base_env; TERM=xterm-256color; OXURACK_DIAGNOSTICS_SENTINEL=must-not-appear for enabled pipe
+source: X branch codex/arc07-terminal-ui-diagnostics at 3626634c4399afc9f5cfd1226df350b02beca8aa plus recorded six-path hashes
+expected preexisting user state: source README modified SHA256 c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88, not edited/staged

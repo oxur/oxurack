@@ -1,0 +1,2 @@
+mode=SANDBOX_DEFAULT
+command=cargo test --locked -p oxurack --no-default-features --all-targets

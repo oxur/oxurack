@@ -1,0 +1,2 @@
+mode=SANDBOX_DEFAULT
+command=make test

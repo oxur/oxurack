@@ -1,0 +1,508 @@
+warning: variable does not need to be mutable
+   --> crates/oxurack/src/cables.rs:414:17
+    |
+414 |             let mut core = {
+    |                 ----^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (lib test) generated 1 warning (run `cargo fix --lib -p oxurack --tests` to apply 1 suggestion)
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.67s
+warning: the following packages contain code that will be rejected by a future version of Rust: block v0.1.6
+note: to see what the problems were, use the option `--future-incompat-report`, or run `cargo report future-incompatibilities --id 1`
+     Running unittests src/lib.rs (target/debug/deps/oxurack-9feac399b19b2786)
+
+running 76 tests
+test commands::tests::identifier_exhaustion_does_not_accept_or_wrap ... ok
+test commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection ... ok
+test cables::tests::configured_parameter_is_visible_through_facade_without_a_tick ... ok
+test labels::tests::direct_and_command_events_have_exact_fields_and_call_order ... ok
+test cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink ... ok
+test commands::tests::command_load_uses_command_provenance ... ok
+test commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately ... ok
+test lifecycle::tests::removal_despawns_owned_grandchildren ... ok
+test labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load ... ok
+test lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages ... ok
+test corrective_observation_availability_tests::exhausted_observation_keeps_new_authoritative_origin_through_restart ... ok
+test observation::tests::facade_counter_exhaustion_is_typed_and_terminal ... ok
+test observation::tests::first_terminal_failure_is_preserved_across_later_failures ... ok
+test observation::tests::foreign_cursor_precedes_exhaustion_and_failed_reads_keep_position ... ok
+test notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts ... ok
+test lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it ... ok
+test observation::tests::staging_failures_keep_their_typed_counter_mapping ... ok
+test observation::tests::malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available ... ok
+test persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing ... ok
+test observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths ... ok
+test lifecycle::tests::in_place_removal_preserves_the_first_output_fault ... ok
+test lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed ... ok
+test persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity ... ok
+test notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history ... ok
+test persistence::tests::missing_getter_fails_snapshot_and_preserves_existing_file ... ok
+test notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic ... ok
+test persistence::tests::parallel_cable_entity_fallback_is_saved_as_reload_order ... ok
+test queries::tests::subtree_excludes_invalid_stored_paths_but_exact_keeps_legacy_values ... ok
+test queries::tests::subtree_matching_respects_slashes_case_and_any_all ... ok
+test persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv ... ok
+test scope::tests::configuration_rejects_missing_and_wrong_current_values ... ok
+test scope::tests::csv_has_header_for_empty_capture ... ok
+test persistence::tests::snapshot_uses_only_active_handle_and_accepts_empty_loaded_patch ... ok
+test persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels ... ok
+test scope::tests::csv_propagates_writer_errors ... ok
+test scope::tests::csv_escapes_signal_labels ... ok
+test tests::facade_reports_consume_fault_after_failing_sample_finalizes ... ok
+test tests::empty_unload_retires_owner_then_repeated_noops_preserve_fault_and_hooks ... ok
+test persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time ... ok
+test tests::installation_recipe_replays_once_across_restart_unload_and_reload ... ok
+test tests::installed_sink_without_sink_instances_keeps_grouped_advancement ... ok
+test tests::midi_facade_denies_unread_next_sample_before_either_clock_advances ... ok
+test tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries ... ok
+test tests::ordinary_stop_preserves_pending_output_and_resumes_after_drain ... ok
+test tests::nonempty_unload_cleanup_blocks_repeat_until_the_pending_batch_is_drained ... ok
+test persistence::tests::parallel_cable_tie_order_survives_snapshot_and_fresh_load ... ok
+test tests::live_driver_replacement_rebases_time_without_catch_up ... ok
+test tests::test_install_populates_registry ... ok
+test tests::public_running_observation_tracks_start_and_stop_without_advancing ... ok
+test tests::test_driver_transitions_discard_overstep_without_catch_up ... ok
+test tests::test_install_then_apply_patch_spawns_entities ... ok
+test tests::pending_output_rejects_lifecycle_and_reset_preserves_then_cleans_exact_state ... ok
+test tests::test_load_patch_stores_handle ... ok
+test tests::test_new_has_simulation_running_false ... ok
+test tests::test_load_patch_replaces_previous_handle ... ok
+test tests::test_new_has_module_registry ... ok
+test tests::test_new_has_time_fixed_at_1ms ... ok
+test tests::test_live_transitions_and_stop_start_discard_catch_up ... ok
+test tests::test_load_patch_unregistered_kind_errors ... ok
+test tests::test_step_does_not_panic ... ok
+test tests::test_propagation_runs_in_fixed_update_not_update ... ok
+test tests::test_reinstall_after_parameter_edit_preserves_loaded_state ... ok
+test tests::test_stop_accounting_false_then_true_allows_next_sample ... ok
+test tests::test_stop_accounting_live_error_precedes_mutation_for_all_counts ... ok
+test tests::test_stop_accounting_repeated_stopped_calls_are_full_noops ... ok
+test tests::test_stop_accounting_stops_at_sample_one_with_two_complete_samples ... ok
+test tests::test_stop_accounting_stops_in_consume_after_one_complete_sample ... ok
+test tests::test_stop_accounting_start_resumes_against_uninterrupted_reference ... ok
+test tests::test_stop_accounting_stops_in_observe_after_one_complete_sample ... ok
+test tests::test_stop_accounting_stops_in_produce_after_one_complete_sample ... ok
+test tests::test_stop_accounting_uninterrupted_manual_and_zero_count ... ok
+test tests::real_backpressure_fault_recovers_through_load_restart_and_unload ... ok
+test cables::tests::live_rewire_preserves_engines_scope_and_pending_sample ... ok
+test cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal ... ok
+test labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi ... ok
+test persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation ... ok
+
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/cables.rs (target/debug/deps/cables-813a0c57ff9e5dba)
+
+running 3 tests
+test invalid_edits_are_typed_and_do_not_advance_the_rack ... ok
+test live_patch_unpatch_and_labels_follow_exact_occurrences ... ok
+test edited_patch_saves_literal_configuration_and_replays_fresh ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s
+
+     Running tests/clock.rs (target/debug/deps/clock-3a91fec4ab38ea93)
+
+running 5 tests
+test installed_clocks_drive_the_complete_expected_trace ... ok
+test reinstall_after_progress_does_not_duplicate_or_reset_behavior ... ok
+test pause_resume_stop_while_high_and_stopped_requests_match_reference ... ok
+test reversed_fixture_has_the_same_full_trace ... ok
+test manual_and_live_groupings_match_full_trace_and_sample_time ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/expanders.rs (target/debug/deps/expanders-7432c174a5490adb)
+
+running 6 tests
+test old_lfo_patch_defaults_and_persists_all_five_volts_weights ... ok
+test public_fixture_has_literal_pulses_volts_midi_and_saved_weights ... ok
+test public_rewire_uses_stage_seven_and_module_removal_releases_voice ... ok
+test live_weight_edit_preserves_main_outputs_and_invalid_edits_are_atomic ... ok
+test saved_expander_patch_replays_in_a_fresh_process_against_original_patch ... ok
+test failed_public_weight_edits_preserve_live_state_and_full_continuation ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-470b7102a43120e7)
+
+running 14 tests
+test reference_parsing_rejects_ambiguous_dots_and_tuple_names_preserve_them ... ok
+test command_labels_and_cables_use_real_live_apis ... ok
+test command_bpm_is_patch_metadata_and_invalid_values_do_not_mutate ... ok
+test direct_reset_cancellation_occupies_its_queue_slot_until_processed ... ok
+test bound_ports_do_not_turn_into_unbound_references_after_removal ... ok
+test removing_every_module_leaves_a_loaded_empty_patch_header ... ok
+test command_queue_is_fifo_bounded_and_reset_cancels_only_pending_slots ... ok
+test failed_replacement_keeps_existing_handle_and_successful_restart_stales_it ... ok
+test handles_are_type_checked_instance_bound_and_retired_independently ... ok
+test removing_unselected_module_preserves_survivor_scope_records ... ok
+test successful_unload_stales_handles_even_for_the_same_name_after_reload ... ok
+test removal_admission_errors_preserve_the_live_owner ... ok
+test midi_sink_removal_queues_its_final_cleanup_without_rewinding_time ... ok
+test unconnected_lfo_removal_matches_uninterrupted_survivor_control ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/labels.rs (target/debug/deps/labels-63f7a21783b9ba0e)
+
+running 4 tests
+test failed_value_validation_does_not_change_raw_state ... ok
+test public_label_reads_writes_and_clear_semantics ... ok
+test no_patch_and_unknown_active_target_errors_are_typed ... ok
+test labels_are_snapshotted_saved_and_reloaded_as_raw_metadata ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/lfo.rs (target/debug/deps/lfo-24360636fc11b4c8)
+
+running 12 tests
+test new_and_original_patch_files_are_parseable ... ok
+test installed_lfo_runs_once_per_sample_and_honors_core_gating_in_update ... ok
+test installed_lfo_runs_once_per_sample_and_honors_core_gating_in_fixed_update ... ok
+test installed_lfo_keeps_typed_nonfinite_cv_neutral_in_both_schedules ... ok
+test update_schedule_rejects_wrong_sync_input_type - should panic ... ok
+test update_schedule_rejects_wrong_frequency_input_type - should panic ... ok
+test fixed_update_schedule_rejects_wrong_frequency_input_type - should panic ... ok
+test fixed_update_schedule_rejects_wrong_sync_input_type - should panic ... ok
+test setters_getters_edits_validation_and_failed_spawn_are_atomic ... ok
+test clock_sync_offsets_stop_resume_and_idempotent_reinstall_are_observed ... ok
+test loaded_accelerated_patch_matches_independent_probability_and_midi_oracles ... ok
+test unchanged_lfo_fixture_has_repeatable_ten_thousand_sample_trace ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-bb48d0568a5c7914)
+
+running 11 tests
+test install_recipes_keep_order_reinstall_and_collision_contract ... ok
+test candidate_sink_reservations_are_isolated_from_the_live_owner ... ok
+test lifecycle_admission_precedence_and_candidate_replacement ... ok
+test stopped_pending_output_blocks_replacement_without_clearing_events ... ok
+test reset_appends_channel_silence_and_restart_uses_live_snapshot ... ok
+test repeated_real_patch_replacement_matches_fresh_structure_and_graph ... ok
+test stopped_pending_cleanup_precedes_load_restart_and_unload_and_preserves_old_owner ... ok
+test late_spawner_failure_isolated_and_old_engine_continues ... ok
+test stop_start_and_reset_at_sample_300_match_continuous_controls ... ok
+test edited_saved_lifetime_replay_matches_fresh_trace_and_scope ... ok
+test edited_live_snapshot_restart_matches_independent_expected_trace_and_scope ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/midi_output.rs (target/debug/deps/midi_output-c312817c3d2621ae)
+
+running 2 tests
+test unread_output_denies_the_next_sample_and_reports_completed_progress ... ok
+test installed_seeded_trace_matches_standalone_and_literal_transition_test ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/module_installation.rs (target/debug/deps/module_installation-4ad8c0877ce7afbe)
+
+running 5 tests
+test old_install_panics_clearly_but_try_install_is_typed ... ok
+test same_type_reinstall_before_edit_keeps_system_single_and_accessors_registered ... ok
+test conflicting_type_returns_before_mutation_and_original_behavior_survives ... ok
+test installed_systems_execute_each_loaded_instance_on_fixed_update ... ok
+test installations_are_rack_local_and_legacy_modules_still_load ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/observations.rs (target/debug/deps/observations-e0d57c233f625bd5)
+
+running 12 tests
+test direct_and_command_parameter_aliases_publish_once_with_their_source ... ok
+test actual_load_producers_publish_one_ordered_owned_batch ... ok
+test failed_file_candidate_preserves_current_observation_owner_and_tag_queries_are_exact ... ok
+test cursors_are_independent_and_wrong_rack_does_not_advance_them ... ok
+test direct_and_command_label_cable_bpm_and_reset_paths_preserve_provenance ... ok
+test late_private_candidate_failure_preserves_old_owner_and_cursor ... ok
+test parallel_cable_identity_survives_occurrence_reindexing ... ok
+test unload_and_restart_publish_boundaries_and_restart_keeps_file_origin ... ok
+test slow_cursor_reports_exact_eviction_gap_after_live_metadata_writes ... ok
+test retirement_uses_old_lifetime_and_sample_and_empty_identity_is_zero ... ok
+test oversized_actual_clock_candidate_keeps_the_exact_staging_offset_gap ... ok
+test live_remove_keeps_evicted_stage_positions_and_retained_cable_ids ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/persistence.rs (target/debug/deps/persistence-080e81d67762e3aa)
+
+running 2 tests
+test live_parameter_api_returns_existing_error_classes ... ok
+test live_configuration_saves_and_replays_in_fresh_racks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-c640cd3fe7f0f5a9)
+
+running 5 tests
+test last_wins_is_name_stable_with_spawn_permutation_and_unrelated_entity ... ok
+test manual_pipeline_has_indexed_latency_and_phase_order ... ok
+test stopped_manual_and_live_requests_do_not_change_sample_state ... ok
+test live_reentry_has_no_zero_elapsed_catch_up_sample ... ok
+test manual_and_controlled_live_drives_match_grouping ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/scope.rs (target/debug/deps/scope-b65be6841ce4791e)
+
+running 6 tests
+test scope_csv_schema_has_typed_signal_and_generated_midi_rows ... ok
+test observes_selected_loaded_ports_at_the_latched_sample_index ... ok
+test consume_stop_keeps_the_already_latched_sample_observation ... ok
+test invalid_reconfiguration_preserves_capture_and_patch_lifecycle ... ok
+test capacity_clear_resume_and_mixed_midi_fifo_are_bounded ... ok
+test midi_only_capture_preserves_loaded_lfo_trace_and_never_marks_sent_offline ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-ed06a4743a998018)
+
+running 1 test
+test public_umbrella_load_delivers_context_before_state_construction ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-f52581043004d388)
+
+running 9 tests
+test canonical_rack_seed42_raw_and_midi_trace_matches_literal_oracle ... ok
+test public_fixture_has_complete_delayed_trace_and_standalone_oracle ... ok
+test facade_invalid_candidate_preserves_control_and_embedded_root_applies_atomically ... ok
+test changed_seed_and_instance_name_change_trace ... ok
+test stop_pending_resume_and_reinstall_preserve_progress ... ok
+test facade_note_zero_atomic_configuration_save_replay_and_cleanup ... ok
+test fresh_process_replays_canonical_trace_twice ... ok
+test manual_live_groupings_and_reversed_patch_order_match ... ok
+test public_load_rejection_preserves_stopped_rack_and_manual_migrations_are_canonical ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running unittests examples/annotate-live-patch.rs (target/debug/examples/annotate_live_patch-e8364a552295849d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/rack-live.rs (target/debug/examples/rack_live-08389f1d21b5281c)
+
+running 156 tests
+test completion::tests::unpatch_completes_only_modules_with_input_ports_at_the_target_position ... ok
+test completion::tests::same_token_right_suffix_is_filtered_by_cursor_prefix_and_replaced_whole ... ok
+test completion::tests::current_state_filters_directions_and_deleted_note_ids ... ok
+test completion::tests::spans_replace_the_full_utf8_token_and_preserve_suffix ... ok
+test completion::tests::unicode_whitespace_delimiters_keep_valid_byte_boundaries ... ok
+test completion::tests::omitted_unrepresentable_candidate_is_explained ... ok
+test completion::tests::completion_uses_exact_context_and_never_falls_back_to_verbs ... ok
+test completion::tests::truncation_is_explained_and_candidate_list_is_capped ... ok
+test completion::tests::every_finite_argument_family_and_raw_boundary_is_explicit ... ok
+test config::tests::validates_config_bounds_and_selector_uniqueness ... ok
+test control::tests::command_grammars_preserve_string_tail_and_reject_extras ... ok
+test control::tests::bounded_reply_writer_rejects_overflow_without_truncating_success ... ok
+test control::tests::combining_owner_and_reader_shutdown_errors_keeps_both_causes ... ok
+test control::tests::completion_routes_never_reference_omitted_modules ... ok
+test config::tests::shipped_controller_example_is_valid_and_contains_the_documented_selectors ... ok
+test control::tests::completion_snapshot_byte_budget_drops_whole_escaped_candidates ... ok
+test control::tests::failed_load_preserves_the_paused_owner_and_observation_position ... ok
+test control::tests::finish_owner_core_runs_session_cleanup_after_trace_flush_failure_and_is_idempotent ... ok
+test config::tests::config_defaults_unknown_fields_versions_and_relative_history_are_explicit ... ok
+test config::tests::atomic_temp_allocation_failure_preserves_existing_destination_bytes ... ok
+test control::tests::live_get_set_and_save_use_typed_live_values_and_bad_commands_recover ... ok
+test control::tests::note_grammar_uses_nonzero_decimal_ids_and_complete_ron_values ... ok
+test control::tests::malformed_ron_is_recoverable_and_leaves_live_metadata_unchanged ... ok
+test control::tests::graphical_scope_query_is_frozen_and_text_compatibility_is_explicit ... ok
+test control::tests::owned_completion_snapshot_refreshes_after_module_removal ... ok
+test control::tests::failures_preserve_primary_and_cleanup_causes_and_still_silence_dirty_native_voice ... ok
+test control::tests::ordered_eof_waits_for_three_request_fetched_tail_across_prepasses ... ok
+test control::tests::pause_reset_and_resume_have_one_cleanup_boundary_and_keep_the_rack_running_state ... ok
+test control::tests::owned_completion_snapshot_refreshes_live_routes_notes_and_lifecycle ... ok
+test config::tests::atomic_write_round_trips_and_preserves_old_file_when_parent_missing ... ok
+test control::tests::exhausted_ui_budget_and_expired_renderer_gate_controller_application ... ok
+test control::tests::production_turn_bounds_watch_backlog_after_one_due_sample ... ok
+test control::tests::production_turn_preserves_due_sample_across_repeated_play_and_long_status ... ok
+test control::tests::production_turn_services_commands_then_admits_one_due_sample_without_burst ... ok
+test control::tests::public_note_handler_recovers_from_bad_lines_and_records_only_success ... ok
+test control::tests::ready_input_is_capped_at_eight_fifo_messages ... ok
+test control::tests::native_failure_commits_only_successful_prefix_and_releases_reservation ... ok
+test control::tests::renderer_liveness_rejects_zero_ignores_stale_epochs_and_uses_exact_deadline ... ok
+test control::tests::quit_while_reader_is_blocked_on_full_bounded_channel_does_not_hang ... ok
+test control::tests::reader_error_is_visible_and_uses_common_cleanup ... ok
+test control::tests::retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation ... ok
+test control::tests::renderer_primary_and_first_native_cleanup_error_preserve_all_cleanup_attempts ... ok
+test control::tests::real_peer_cancel_between_controller_events_stops_before_next_apply ... ok
+test control::tests::session_view_keeps_scope_capacity_and_selection_across_unload_reload ... ok
+test control::tests::performance_capacity_rejection_sends_nothing_but_cleanup_keeps_attempting ... ok
+test control::tests::status_and_help_report_sorted_live_parameters_and_clock_bpm_distinction ... ok
+test control::tests::structured_command_tails_use_complete_ron_values ... ok
+test control::tests::owner_ticks_while_terminal_reader_is_blocked_in_stdin ... ok
+test control::tests::scope_export_collision_and_save_keep_current_capture_and_sample_cursor ... ok
+test control::tests::restart_and_unload_drain_through_the_same_live_sender_session ... ok
+test control::tests::successful_lifecycle_commands_retire_queued_cc_but_failed_load_keeps_epoch ... ok
+test control::tests::quit_and_eof_stop_and_cleanup_the_active_owner ... ok
+test control::tests::watch_cursor_starts_now_and_off_releases_it ... ok
+test control::tests::typed_real_handler_results_separate_success_rejection_and_domain_error ... ok
+test control::tests::typed_note_label_and_watch_presentations_fail_bounded_without_partial_success ... ok
+test controller::tests::cc_conversion_boundaries_and_full_integer_range_are_exact ... ok
+test controller::tests::choices_use_floor_partition_and_reject_type_mismatch ... ok
+test controller::tests::decoder_accepts_only_three_byte_control_change_messages ... ok
+test controller::tests::epoch_advancement_is_checked_and_never_wraps ... ok
+test controller::tests::fixed_queue_latches_overflow_and_close_retires_queued_work ... ok
+test control::tests::stopping_accounts_exhausted_fetched_tail_once_before_credit_release ... ok
+test controller::tests::pending_controller_work_reserves_four_of_the_same_eight_actions ... ok
+test controller::tests::raw_ingress_records_unmapped_cc_before_filter_without_queueing ... ok
+test control::tests::watch_gap_reports_current_state_recovery_without_advancing_music ... ok
+test controller::tests::service_respects_the_remaining_four_actions_and_keeps_fifo_tail ... ok
+test controller::tests::service_uses_same_fifo_and_admission_gate_before_each_event ... ok
+test control::tests::watch_writer_failure_still_cleans_up_dirty_midi_session ... ok
+test editor::tests::actual_scope_apply_helper_logs_accepted_duplicate_stale_conflict_and_invalid_shape ... ok
+test editor::tests::busy_emacs_gate_suppresses_only_nested_submit_events ... ok
+test editor::tests::child_credit_reservation_is_nonblocking_and_does_not_advance_on_full ... ok
+test editor::tests::configured_history_keeps_newest_thousand_entries_in_memory ... ok
+test editor::tests::owned_completion_snapshot_supplies_command_module_and_parameter_candidates ... ok
+test editor::tests::pipe_chunk_suffix_resumes_after_the_thirty_third_line_is_backpressured ... ok
+test editor::tests::progress_frames_coalesce_but_started_frame_finishes_before_control ... ok
+test editor::tests::renderer_progress_is_credit_gated_rate_limited_and_renderer_owned ... ok
+test editor::tests::scope_child_slot_ignores_stale_and_rejects_equal_conflicts ... ok
+test editor::tests::scope_panel_geometry_includes_three_max_width_metadata_lines ... ok
+test editor::tests::watch_coalescing_reports_the_exact_discarded_sequence_interval ... ok
+test input::tests::bounded_lines_recover_after_long_and_invalid_input ... ok
+test input::tests::completed_reader_panic_is_reported_by_shutdown ... ok
+test input::tests::reader_stops_after_receiver_is_dropped_while_send_is_blocked ... ok
+test controller::tests::stale_missing_type_and_domain_cc_targets_never_publish_parameter_success ... ok
+test control::tests::frontend_pause_and_resumed_engines_match_a_public_control_after_1000_samples ... ok
+test playback::tests::deadline_rebases_from_dispatch_and_finish_times ... ok
+test playback::tests::exact_name_selector_requires_one_match ... ok
+test controller::tests::same_target_cc_fifo_preserves_both_changes_at_one_sample_boundary ... ok
+test playback::tests::failed_first_note_on_marks_channel_used_but_not_active ... ok
+test playback::tests::failed_note_off_keeps_note_active_for_cleanup_retry ... ok
+test playback::tests::cancellation_after_success_keeps_generated_batch_and_sent_prefix ... ok
+test playback::tests::finish_orders_cleanup_attempts_continues_and_is_idempotent ... ok
+test playback::tests::production_runner_keeps_primary_send_failure_and_runs_cleanup ... ok
+test playback::tests::failed_send_marks_only_successful_prefix_sent_and_excludes_cleanup ... ok
+test playback::tests::successful_note_off_clears_ownership_before_a_later_failed_note_on ... ok
+test playback::tests::zero_sample_runner_finishes_without_sends ... ok
+test protocol::tests::decoder_handles_split_header_body_and_multiple_frames ... ok
+test protocol::tests::decoder_rejects_zero_oversize_truncated_invalid_json_and_version ... ok
+test protocol::tests::outcome_credits_reserve_before_execution_and_release_only_valid_ack ... ok
+test protocol::tests::protocol_caps_are_checked_without_truncating_protected_results ... ok
+test scope_live::tests::commands_keep_freeze_stable_and_refresh_without_catch_up ... ok
+test scope_live::tests::context_boundary_marks_frozen_image_stale_without_replacing_it ... ok
+test scope_live::tests::image_geometry_is_checked_before_state_changes ... ok
+test scope_live::tests::pause_defers_refresh_and_off_clears_display_only ... ok
+test scope_plot::tests::crop_open_and_unmatched_states_survive_compressed_marker_collisions ... ok
+test control::tests::native_delivery_keeps_trace_and_records_only_successful_sends ... ok
+test scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit ... ok
+test scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers ... ok
+test playback::tests::production_runner_stops_drain_on_cancel_and_fresh_run_replays_start ... ok
+test scope_plot::tests::invalid_wire_bytes_are_diagnostic_and_never_change_valid_note_state ... ok
+test playback::tests::production_runner_matches_independent_oracle_for_24_samples ... ok
+test scope_plot::tests::private_boundary_with_retained_records_reports_empty_view_not_empty_capture ... ok
+test scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin ... ok
+test scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal ... ok
+test scope_plot::tests::private_context_cutoff_drops_pre_boundary_midi_after_ring_overwrite ... ok
+test scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema ... ok
+test scope_plot::tests::private_context_cutoff_never_pairs_a_pre_boundary_on_with_post_boundary_off ... ok
+test scope_plot::tests::writer_failure_propagates ... ok
+test scope_plot::tests::visible_note_keys_are_selected_after_window_intersection ... ok
+test supervisor::tests::forced_reap_records_the_actual_helper_kill_status ... ok
+test supervisor::tests::partial_scope_frame_finishes_immutable_then_latest_scope_wins ... ok
+test supervisor::tests::partial_snapshot_is_immutable_and_shared_data_budget_stops_second_pump ... ok
+test supervisor::tests::owner_turn_budget_caps_control_bytes_and_frames ... ok
+test supervisor::tests::production_handshake_predicate_accepts_only_expected_identity_version_and_mode ... ok
+test supervisor::tests::private_directory_uses_short_owned_unique_name ... ok
+test supervisor::tests::typed_data_outbox_keeps_all_protected_and_only_latest_pending_snapshot ... ok
+test tests::cli_requires_exact_selection_and_always_accepts_scope_options ... ok
+test supervisor::tests::owner_turn_budget_caps_nine_prepasses_and_stops_when_exhausted ... ok
+test tests::editor_startup_error_retains_primary_service_reap_and_status ... ok
+test supervisor::tests::supervised_data_turn_shares_budget_across_write_then_read ... ok
+test trace::unix::tests::ack_replay_is_idempotent_and_wrong_ranges_fail ... ok
+test tests::prepare_rack_enables_scope_by_default_and_honors_capacity_and_selectors ... ok
+test trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows ... ok
+test trace::unix::tests::capacity_and_id_exhaustion_reject_before_commit ... ok
+test control::tests::command_subject_and_direct_control_match_while_unchanged_control_diverges ... ok
+test trace::unix::tests::reservations_do_not_allocate_ids_and_commit_prefix_is_contiguous ... ok
+test trace::unix::tests::retained_queue_of_sixty_five_splits_into_valid_64_and_1_wire_batches ... ok
+test trace::unix::tests::startup_reader_rejects_truncated_eof ... ok
+test trace::unix::tests::actual_service_splits_sixty_five_retained_rows_in_id_order ... ok
+test trace::unix::tests::published_ack_retires_once_and_stale_prefix_is_a_noop ... ok
+test trace::unix::tests::worker_batch_writer_never_acks_partial_write_or_flush_failure ... ok
+test ui_diagnostics::tests::real_cap_writes_terminal_marker_without_exceeding_limit ... ok
+test ui_diagnostics::tests::records_structured_json_and_caps_oversized_events ... ok
+test ui_diagnostics::tests::write_and_flush_failures_disable_without_retrying_on_finish ... ok
+test workbench::tests::bounded_signal_tail_empty_capture_and_escaped_labels_are_honest ... ok
+test workbench::tests::clear_then_resume_keeps_absolute_sample_and_phase_while_fresh_rack_starts_at_zero ... ok
+test workbench::tests::loaded_saw_up_view_reports_latest_and_independent_tails_in_selector_order ... ok
+test scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty ... ok
+test workbench::tests::selectors_keep_caller_order_and_scalar_kinds_are_displayed_without_sanitizing ... ok
+test workbench::tests::midi_only_capture_has_no_selected_signals_and_keeps_delivery_labels ... ok
+test trace::unix::tests::actual_service_rejects_malformed_oversized_and_truncated_control_input ... ok
+test trace::unix::tests::startup_reader_services_would_block_and_fragmented_ready ... ok
+test controller::tests::mapped_cc_fifo_emits_ordered_changes_and_saved_patch_replays_in_a_fresh_rack ... ok
+test playback::tests::capture_copies_generated_and_successfully_sent_events_without_changing_trace ... ok
+test trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline ... ok
+test control::tests::scope_and_save_leave_live_control_continuous_and_replay_matches_for_2000_samples ... ok
+test control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+test control::tests::supervised_renderer_timeout_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+
+test result: ok. 156 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.34s
+
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-988b1acc4e3f3f66)
+
+running 2 tests
+test tests::session_rejects_zero_samples_and_missing_fixture ... ok
+test tests::session_preserves_adjacent_file_and_reports_exact_final_cleanup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests examples/rewire-live-patch.rs (target/debug/examples/rewire_live_patch-2f0a1617caaf1581)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-562e200157a006a7)
+
+running 4 tests
+test tests::clap_rejects_missing_arguments_and_unknown_flags ... ok
+test tests::actual_dispatch_reports_missing_malformed_and_unwritable_inputs_in_both_modes ... ok
+test tests::parsed_default_dispatch_preserves_summary_and_reports_writer_failure ... ok
+test tests::parsed_lifecycle_dispatch_captures_complete_trace_and_retired_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running unittests examples/turing-machine-midi.rs (target/debug/examples/turing_machine_midi-c89fab082b5c3d59)
+
+running 26 tests
+test playback::tests::deadline_rebases_from_dispatch_and_finish_times ... ok
+test playback::tests::exact_name_selector_requires_one_match ... ok
+test playback::tests::failed_first_note_on_marks_channel_used_but_not_active ... ok
+test playback::tests::finish_orders_cleanup_attempts_continues_and_is_idempotent ... ok
+test playback::tests::failed_note_off_keeps_note_active_for_cleanup_retry ... ok
+test playback::tests::successful_note_off_clears_ownership_before_a_later_failed_note_on ... ok
+test playback::tests::zero_sample_runner_finishes_without_sends ... ok
+test playback::tests::production_runner_keeps_primary_send_failure_and_runs_cleanup ... ok
+test tests::cli_modes_and_conflicts_are_validated ... ok
+test tests::csv_export_runs_after_primary_failure_and_keeps_that_failure ... ok
+test tests::finalizer_attempts_each_report_in_order_and_preserves_primary_failure ... ok
+test tests::finalizer_keeps_one_successful_report_when_the_other_output_fails ... ok
+test playback::tests::cancellation_after_success_keeps_generated_batch_and_sent_prefix ... ok
+test tests::scope_preflight_rejects_selector_and_file_before_start ... ok
+test playback::tests::failed_send_marks_only_successful_prefix_sent_and_excludes_cleanup ... ok
+test workbench::tests::bounded_signal_tail_empty_capture_and_escaped_labels_are_honest ... ok
+test workbench::tests::clear_then_resume_keeps_absolute_sample_and_phase_while_fresh_rack_starts_at_zero ... ok
+test tests::actual_cancelled_play_renders_stopped_partial_capture_without_more_drain ... ok
+test workbench::tests::selectors_keep_caller_order_and_scalar_kinds_are_displayed_without_sanitizing ... ok
+test workbench::tests::loaded_saw_up_view_reports_latest_and_independent_tails_in_selector_order ... ok
+test tests::actual_play_failure_is_finalized_after_cleanup_and_keeps_generated_sent_prefix ... ok
+test workbench::tests::midi_only_capture_has_no_selected_signals_and_keeps_delivery_labels ... ok
+test tests::clear_and_continue_recipe_drains_each_sample_and_preserves_phase ... ok
+test playback::tests::production_runner_stops_drain_on_cancel_and_fresh_run_replays_start ... ok
+test playback::tests::production_runner_matches_independent_oracle_for_24_samples ... ok
+test playback::tests::capture_copies_generated_and_successfully_sent_events_without_changing_trace ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+

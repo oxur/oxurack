@@ -1,0 +1,29 @@
+freeze_time_utc=2026-11-28T00:54:22Z
+branch=codex/arc07-terminal-ui-diagnostics
+head=3626634c4399afc9f5cfd1226df350b02beca8aa
+old_freeze=f23c95052b0cd3747eeced2436e2117e1d3265b59280f3edc8e6d420cf51878e (preserved; pre-clippy-repair; all its gatefiles retained)
+mechanical_delta=Clippy collapsible-if at two actual frame completion checks and two Recorder checks; const LAST_GEOMETRY TLS initializer. Predicates, branches, role sequence, recorder IO/error behavior unchanged.
+protected_README_sha256=c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88  README.md
+explicit_source_status:
+ M README.md
+ M crates/oxurack/examples/rack-live.rs
+ M crates/oxurack/examples/rack_live/editor.rs
+ M crates/oxurack/examples/rack_live/supervisor.rs
+explicit_untracked_allowed:
+crates/oxurack/examples/rack_live/ui_diagnostics.rs
+crates/oxurack/examples/rack_live/ui_diagnostics_regression.py
+docs/rack-live-ui-diagnostics.md
+six_source_sha256:
+7801af255dd9bff34f19174ff0b185b3b35172b979ffa3803aa40b11d5179d6f  crates/oxurack/examples/rack-live.rs
+4b7cd8bc214f7b7ec3421ea62cd8368f0b59ac0cc82141bdc05e7cc6f94c1c2a  crates/oxurack/examples/rack_live/ui_diagnostics.rs
+2ab0724e90c3ed291e4e1bcfc63acfc2bbb6c3d27a61e73da101ebcba53e3a7c  crates/oxurack/examples/rack_live/ui_diagnostics_regression.py
+4ca7646f556257cb41800086a841f2d5d9f97a7a3b3c70bc8ff6e90a918e7b6b  crates/oxurack/examples/rack_live/editor.rs
+8d8a7b68ae979bd51703aa3453fe5149e15d68d06840520f2f997550be7f23a6  crates/oxurack/examples/rack_live/supervisor.rs
+42c86d66c63f3ab3631f673c1194a01adc79ae49233ed527b36366d57b7a0a69  docs/rack-live-ui-diagnostics.md
+current_binary_sha256=9c566e07a2200be6524a1cd0130caa5a88ffd9cdb0ec9fb0a98309bf83b3d97b  target/debug/examples/rack-live
+scoped_diff_stat:
+ README.md                                       |   2 +-
+ crates/oxurack/examples/rack-live.rs            |  40 +++-
+ crates/oxurack/examples/rack_live/editor.rs     | 253 +++++++++++++++++++++---
+ crates/oxurack/examples/rack_live/supervisor.rs | 185 +++++++++++++++--
+ 4 files changed, 436 insertions(+), 44 deletions(-)

@@ -1,0 +1,99 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/supervisor.rs:251:17
+    |
+251 | /                 if self
+252 | |                     .active_non_protected
+253 | |                     .as_ref()
+254 | |                     .is_some_and(|frame| frame.offset == frame.frame.len())
+...   |
+264 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+254 ~                     .is_some_and(|frame| frame.offset == frame.frame.len())
+255 ~                     && let Some(frame) = self.active_non_protected.take() {
+256 |                         if let Some(scope) = frame.diagnostic_scope {
+...
+261 |                         }
+262 ~                     }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/supervisor.rs:292:17
+    |
+292 | /                 if self
+293 | |                     .protected_outgoing
+294 | |                     .front()
+295 | |                     .is_some_and(|frame| frame.offset == frame.frame.len())
+...   |
+305 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+295 ~                     .is_some_and(|frame| frame.offset == frame.frame.len())
+296 ~                     && let Some(frame) = self.protected_outgoing.pop_front() {
+297 |                         if let Some(scope) = frame.diagnostic_scope {
+...
+302 |                         }
+303 ~                     }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/ui_diagnostics.rs:142:9
+    |
+142 | /         if flush {
+143 | |             if let Err(error) = self.writer.as_mut().expect("writer exists").flush() {
+144 | |                 self.disable(&format!("flush: {error}"));
+145 | |             }
+146 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+142 ~         if flush
+143 ~             && let Err(error) = self.writer.as_mut().expect("writer exists").flush() {
+144 |                 self.disable(&format!("flush: {error}"));
+145 ~             }
+    |
+
+error: this `if` statement can be collapsed
+   --> crates/oxurack/examples/rack_live/ui_diagnostics.rs:163:9
+    |
+163 | /         if self.bytes.saturating_add(line.len() as u64) <= self.file_limit {
+164 | |             if let Some(writer) = self.writer.as_mut() {
+165 | |                 match writer.write_all(&line).and_then(|_| writer.flush()) {
+166 | |                     Ok(()) => {
+...   |
+173 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+163 ~         if self.bytes.saturating_add(line.len() as u64) <= self.file_limit
+164 ~             && let Some(writer) = self.writer.as_mut() {
+165 |                 match writer.write_all(&line).and_then(|_| writer.flush()) {
+...
+171 |                 }
+172 ~             }
+    |
+
+error: initializer for `thread_local` value can be made `const`
+   --> crates/oxurack/examples/rack_live/ui_diagnostics.rs:198:80
+    |
+198 |     static LAST_GEOMETRY: RefCell<std::collections::BTreeMap<String, Value>> = RefCell::new(std::collections::BTreeMap::new());
+    |                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `const { RefCell::new(std::collections::BTreeMap::new()) }`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#missing_const_for_thread_local
+    = note: `-D clippy::missing-const-for-thread-local` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::missing_const_for_thread_local)]`
+
+error: could not compile `oxurack` (example "rack-live") due to 5 previous errors
