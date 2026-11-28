@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "cargo",
+    "build",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--example",
+    "rack-live"
+  ],
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "HOST; enclosing tool authoritative",
+  "exit": 0,
+  "started_wall_ns": 1795834452772123000,
+  "ended_wall_ns": 1795834452880118000,
+  "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+}

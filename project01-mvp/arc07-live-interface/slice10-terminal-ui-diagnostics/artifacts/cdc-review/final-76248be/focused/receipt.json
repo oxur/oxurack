@@ -1,0 +1,90 @@
+{
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "harness_sha256": "b86da4619e1af990dd1d41c2254638ebc033989860449fa359a94bd0b42ab681",
+  "finite_controls": {
+    "valid_accepted_but_unrequested": "pass",
+    "missing_unrequested_wire": "rejected",
+    "corrupt_requested_body": "rejected",
+    "empty_requested_panels": "rejected",
+    "unknown_requested_identity": "rejected",
+    "valid_frozen_captured_epoch_zero_stale": "pass",
+    "counterfeit_frozen_captured_epoch": "rejected",
+    "valid_absent_image_awaiting_capture": "pass",
+    "accepted_off_without_panel": "pass",
+    "fabricated_off_panel": "rejected",
+    "fixture": "synthesized finite controls only; no mutation of preserved raw logs"
+  },
+  "epoch_zero": {
+    "accepted_transport_identities": 3,
+    "requested_panel_records": 2,
+    "requested_panel_identities": 2,
+    "accepted_image_not_requested": [
+      [
+        10,
+        10
+      ]
+    ]
+  },
+  "preserved_real092": {
+    "accepted_transport_identities": 17,
+    "requested_panel_records": 53,
+    "requested_panel_identities": 12,
+    "accepted_image_not_requested": [
+      [
+        13,
+        11
+      ]
+    ]
+  },
+  "doc_tails": [
+    {
+      "block": 1,
+      "prior_status": 0,
+      "exit": 0,
+      "caller_sentinel": true
+    },
+    {
+      "block": 1,
+      "prior_status": 1,
+      "exit": 0,
+      "caller_sentinel": true
+    },
+    {
+      "block": 2,
+      "prior_status": 0,
+      "exit": 0,
+      "caller_sentinel": true
+    },
+    {
+      "block": 2,
+      "prior_status": 1,
+      "exit": 0,
+      "caller_sentinel": true
+    }
+  ],
+  "native_shape": {
+    "argv": [
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+      "--patch",
+      "crates/oxurack/examples/patches/turing-machine-lfo.ron",
+      "--config",
+      "crates/oxurack/examples/rack-live-controller.ron",
+      "--controller-input-index",
+      "18446744073709551615",
+      "--output-name",
+      "__nonexistent_review_output__",
+      "--ui-diagnostics",
+      "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/focused/native-shape/diagnostics"
+    ],
+    "mode": "HOST (enclosing tool authoritative)",
+    "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+    "exit": 1,
+    "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d",
+    "stdout_bytes": 0,
+    "diagnostic_files": [
+      "parent.jsonl"
+    ],
+    "source_order": "controller.rs175 rejects index before222connect; rack-live.rs468? returns before494output setup",
+    "hooks_unset": true
+  }
+}

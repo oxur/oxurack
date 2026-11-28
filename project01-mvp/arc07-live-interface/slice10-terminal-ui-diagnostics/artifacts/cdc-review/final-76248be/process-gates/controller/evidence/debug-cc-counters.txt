@@ -1,0 +1,1 @@
+rack-live: controller input=debug fixture epoch=1 last_cc=(channel=3,cc=74,value=17) accepted=1 applied=1 ignored=1 rejected=0 retired=0 overflow=false last_rejection=none

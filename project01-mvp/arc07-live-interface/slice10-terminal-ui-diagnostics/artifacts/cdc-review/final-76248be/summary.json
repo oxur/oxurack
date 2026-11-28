@@ -1,0 +1,219 @@
+{
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "independent_rust_evidence_source": "9f6d764dae7d7be5dae00a744155aa91ba5958da",
+  "rust_input_delta_to_final": [],
+  "process_mains": [
+    [
+      "diagnostics",
+      0
+    ],
+    [
+      "controller",
+      0
+    ],
+    [
+      "scope",
+      0
+    ],
+    [
+      "scope-live",
+      0
+    ],
+    [
+      "completion",
+      0
+    ],
+    [
+      "pty",
+      0
+    ],
+    [
+      "shutdown",
+      0
+    ],
+    [
+      "trace",
+      0
+    ]
+  ],
+  "trace_receipts": [
+    "trace-released.json",
+    "trace-closed-reader.json",
+    "trace-combined-watch-cancel.json",
+    "trace-playing-command-flood.json",
+    "trace-held-failure.json",
+    "trace-slow-stderr.json"
+  ],
+  "current_flood_pid": 44854,
+  "current_flood_stdout_bytes": 3435,
+  "current_flood_stderr_bytes": 77446,
+  "capture_hashes_verified": true,
+  "trace_lstat_attempted": false,
+  "historical_cause_established": false,
+  "diagnostics_flow": {
+    "case": "hook-backed 100x100 live Scope flow",
+    "commands": [
+      "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]",
+      "set lfo_main frequency_hz 1",
+      "watch on",
+      "scope live",
+      "play",
+      "status",
+      "status",
+      "status",
+      "status",
+      "[partial input] sta held through sample-300 watch mutation",
+      "[complete partial status] tus + Enter",
+      "status",
+      "scope freeze",
+      "scope status",
+      "scope resume",
+      "scope off",
+      "scope status",
+      "pause",
+      "quit"
+    ],
+    "held_partial_input": "sta",
+    "live_revision_before": 7,
+    "live_revision_after": 11,
+    "correlation": {
+      "accepted_transport_identities": 16,
+      "requested_panel_records": 52,
+      "requested_panel_identities": 12,
+      "accepted_image_not_requested": []
+    },
+    "protected_ack_count": 18,
+    "renderer_progress_published": 15,
+    "renderer_progress_received": 15,
+    "termios_verified": true,
+    "role_file_stats": {
+      "parent.jsonl": {
+        "bytes": 53869,
+        "records": 86,
+        "limit_bytes": 16777216
+      },
+      "editor-main.jsonl": {
+        "bytes": 182769,
+        "records": 86,
+        "limit_bytes": 16777216
+      },
+      "editor-ipc.jsonl": {
+        "bytes": 48721,
+        "records": 67,
+        "limit_bytes": 16777216
+      }
+    },
+    "midi_rows": 6,
+    "exit": 0,
+    "duration_seconds": 1.663,
+    "limitations": [
+      "requested prompt panel is not proof of final screen cells or human receipt"
+    ],
+    "protected_ack_queued_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "protected_ack_received_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "renderer_progress_published_epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "renderer_progress_received_epochs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "termios_result": {
+      "verified": true,
+      "error": null
+    }
+  },
+  "diagnostic_events": {
+    "parent.jsonl": {
+      "editor_child_exit_observed": 1,
+      "protected_paint_ack_received": 18,
+      "renderer_progress_received": 15,
+      "scope_enqueue_desired": 16,
+      "scope_enqueue_result": 16,
+      "scope_wire_frame_completed": 16,
+      "startup": 1,
+      "termios_baseline_observed": 1,
+      "termios_restore_verify": 2
+    },
+    "editor-main.jsonl": {
+      "protected_paint_ack_queued": 18,
+      "renderer_progress_published": 15,
+      "scope_prompt_panel_requested": 52,
+      "startup": 1
+    },
+    "editor-ipc.jsonl": {
+      "protected_paint_ack_accepted": 18,
+      "scope_apply_result": 16,
+      "scope_received": 16,
+      "scope_repaint_requested": 16,
+      "startup": 1
+    }
+  },
+  "finite_outcome_count": 10,
+  "fixture_metadata_is_not_an_eleventh_test": true
+}

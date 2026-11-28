@@ -1,6 +1,6 @@
 # Slice10 — terminal UI diagnostics
 
-Version1.2;2026-11-28 UTC. Project3.114/Arc07v3.39. Current finite02: UD04 independentlyDONEat9f on FRESHchangedRecorder/source/4controls+365/363/22; otherfourOPEN.1of5executed→2of5on02execution/noreset; separate03 unchanged4of5. Only epoch-zero validator and shell-safe runbook correction, allRust/runtimeHOLD.
+Version1.3;2026-11-28 UTC. Project3.115/Arc07v3.40. ACCEPTED/CLOSED: all5UD at76248be3eb8d41c64ed675676fc9ee0ff36217ac,2of5correctionsused/noreset. Original03 remains8DONE/09OPEN/4of5; visualfault/cause unresolved. No currentCC or successor; CDCfinalscopedclosurecommit thenreleaseALLandSTOP10.
 
 ## Authority, endpoint and source
 
@@ -48,7 +48,7 @@ UD05: fresh locked default+no-default oxurack all-target tests (complete summary
 
 ## Freeze, records and exit
 
-Artifacts: artifacts/cc-initial for actual intake/readback, per-attempt raw/gates, frozen source hashes/binary and complete test summaries; needed to reproduce the requested diagnostic and distinguish enabled logging from public paint claims. Preserve significant failures/raw BEFORE cleanup and any missing data honestly. Run required fmt before declaring source+harness freeze; all6changed paths in freeze, protected README SHA recorded separately, actual allowed dirty status. No product/harness edits after final gates without new freeze+affected rerun. Exact scoped commits source7paths ONLY; W named execution-notes/ledger proposal/closing-report/cc-initial ONLY. No READMEstage, no broad gitadd/cleanup.
+Artifacts: artifacts/cc-initial for actual intake/readback, per-attempt raw/gates, frozen source hashes/binary and complete test summaries; needed to reproduce the requested diagnostic and distinguish enabled logging from public paint claims. Preserve significant failures/raw BEFORE cleanup and any missing data honestly. Run required fmt before declaring source+harness freeze; all6changed paths in freeze, protected README SHA recorded separately, actual allowed dirty status. No product/harness edits after final gates without new freeze+affected rerun. Exact scoped commits source6paths ONLY; W named execution-notes/ledger proposal/closing-report/cc-initial ONLY. No READMEstage, no broad gitadd/cleanup.
 
 Author readiness: source-grounded rack-live CLI/startup, supervisor spawn/pump/termios and editor Scope/Prompt/ACK/worker sites inspected at362; attached Reedline writer/snapshot limitation verified in pinned source; design complete above including cap/error/clock/ownership/privacy/platform; Rust guidance applied; executable wrapper/privatehelper recipe supplied; falsifiable realTTY/pipe/cap/failingwriter/invalidScope tests reject plausible false traces; coherent bounded intake below with old03/human/fault preserved. No material Operator decision held for instrumentation; later visual repair remains outside authority.
 
@@ -70,6 +70,12 @@ Retained UD04 uses independent3tests+unchangedgenericRecorder/finish/editor warn
 
 Authorreadiness01: complete092sixsource/diffs/harness/docs reviewed; actualfalseoracle/startupnegative and actualdefaultoffoutside-allocation code explain finitefixes. RustLO16 lazyguard/EH01 context/US03correctbufferDirection/CLI05existingflags applied; signatures+testhelpers and literalcommands in01 resolve localmechanics. Falsifiabledisabledactualsend_data, preservedcoalescedtracepositive/samepredicatecausal/bodynegatives, freshoffsets/fulltermios, safepreflightnative-shapedoc commands. Completedintake retained; requiredcurrent01packet and changed-source relevantsections reload beforeedits. No materialOperatorchoiceunresolved for corrections; oldUIcause and actual03witness remain outside.
 
-## Current finite02 — source9f/W405 release,2026-11-28 UTC
+## Historical finite02 — source9f/W405 release,2026-11-28 UTC
 
 Immutable cc-prompt-iteration02.md supersedes01 only for twoactualremainingdocs/harnessdefects: explicitNone-vs-zero captured_epoch handling with finitecoherentcurrent-source controls, BOTHliteralrunbooktails printstatusandreturncaller plusseparatekeyboardwording. Exactreproductions/signedreview/currentRustgates in cdc-verification/artifacts/cdc-review/review-9f6d764. ONLYexistingtrackedabsoluteXPython/docpaths writable; ALLRust/Recorder/main/editor/runtimeHOLD. SAMEreplacementCC, named02executionrecords/artifacts only; CDC/rootHOLDduringexecutionuntilcommittedrelease. RequiredfreshfullUIDiag+samepredicate+literal-tail controls/fmt/freeze; currentindependent9fRustmatrix retainedexactunchangedinputs, remainingcurrentpreservationprocesses/ONEcapturedtrace ownedbyCDCafterrelease. UD04currentlyDONEat9f onFRESHevidence, notunchanged092; GenericRecorder01HOLDdeviation preserved. Rootdocpreexistence resolvedbyDuncanattestationonly/no retroguardcompliance. Original03/visualcause/futureUI/endpoint unchanged.
+
+## Final disposition and retained open work — v1.3
+
+All5UD independentlyDONEat762; signedcdc-verification/closing-report/cdc-retrospective and final-76248be artifacts are authoritative. Actualinitial sourcecommit had6paths,01four,02two; older source7paths wording was an author count typo corrected here, not an expanded manifest. Initial/01/02 prompts remain immutable. CurrentRustproof365/363/22/158 pluscompletechangedRecorder4controls/quality/builds is9f-qualified andbyte-identicalthroughPython/docs-only762. All8currentfullprocessmains pass; currenttrace6receipts withactualPID/raw doesnotestablish oldFileExistscause. Library/API/Makefile/MIDIsibling proof retains originalsource/date. Source remains localonly; userREADME preserved.
+
+No visualfix/ANSI/cursor/screen-cell/humanpaintclaim; usernextstep is same-working-native recording for15–30s/fullterminalvideo, not completedwitness. Actualautomatedcapture1.663s only. Original03CC09 physical/listening/save-reload/cleanstop remainsOPEN/4of5used; all3arc/P01–06OPEN/P07unchanged. FutureRatatui/panes/virtualviews remainproposal. No04/composition/main/merge/push/PR/release/newinquiry/nativeendpoint/externalmessage/memory action. STOP10afterclosurecommit/release.

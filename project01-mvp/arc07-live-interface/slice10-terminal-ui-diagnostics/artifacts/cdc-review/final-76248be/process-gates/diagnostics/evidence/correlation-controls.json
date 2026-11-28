@@ -1,0 +1,13 @@
+{
+  "valid_accepted_but_unrequested": "pass",
+  "missing_unrequested_wire": "rejected",
+  "corrupt_requested_body": "rejected",
+  "empty_requested_panels": "rejected",
+  "unknown_requested_identity": "rejected",
+  "valid_frozen_captured_epoch_zero_stale": "pass",
+  "counterfeit_frozen_captured_epoch": "rejected",
+  "valid_absent_image_awaiting_capture": "pass",
+  "accepted_off_without_panel": "pass",
+  "fabricated_off_panel": "rejected",
+  "fixture": "synthesized finite controls only; no mutation of preserved raw logs"
+}

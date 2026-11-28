@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+    "-B",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_regression.py",
+    "--artifact-dir",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/scope/evidence"
+  ],
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "HOST; enclosing tool authoritative",
+  "exit": 0,
+  "started_wall_ns": 1795834405960422000,
+  "ended_wall_ns": 1795834410323095000,
+  "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+}

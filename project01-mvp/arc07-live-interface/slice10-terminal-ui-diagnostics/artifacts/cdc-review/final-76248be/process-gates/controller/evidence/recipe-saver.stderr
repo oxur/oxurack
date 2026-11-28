@@ -1,0 +1,9 @@
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+tm_main.inversion_probability=0.75
+
+lfo_main.frequency_hz=3
+
+rack-live: saved live configuration to /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/rack-live-readme-shapes-__m020nw/saved-controller-witness.ron
+
+

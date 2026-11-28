@@ -1,0 +1,314 @@
+{
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "HOST; enclosing tool receipt authoritative",
+  "driver_sha256": "78a8d694414e3a667a3891dabfe5f0ac66535297f8d56d1208787ced7c45f700",
+  "observer_sha256": "af4ae8d018e9e213f71c9546b62ebd0bd9dbd67d4a0c6f69a0f5df9095120f9c",
+  "hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "readme_before": "c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88",
+  "gates": [
+    {
+      "gate": "diagnostics",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834399165133000,
+        "ended_wall_ns": 1795834399278533000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py",
+          "--artifacts",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/diagnostics/evidence"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834399296909000,
+        "ended_wall_ns": 1795834402324432000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "controller",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834402365791000,
+        "ended_wall_ns": 1795834402474739000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/controller_config_regression.py",
+          "--artifact-dir",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/controller/evidence",
+          "--execution-mode",
+          "host"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834402493121000,
+        "ended_wall_ns": 1795834405794244000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "scope",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834405832893000,
+        "ended_wall_ns": 1795834405941065000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_regression.py",
+          "--artifact-dir",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/scope/evidence"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834405960422000,
+        "ended_wall_ns": 1795834410323095000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "scope-live",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834410368688000,
+        "ended_wall_ns": 1795834410474305000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/scope_live_regression.py",
+          "--artifact-dir",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/scope-live/evidence"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834410492855000,
+        "ended_wall_ns": 1795834419456151000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "completion",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834419495544000,
+        "ended_wall_ns": 1795834419604059000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/completion_regression.py"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834419623813000,
+        "ended_wall_ns": 1795834425623503000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "pty",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834425661120000,
+        "ended_wall_ns": 1795834425774458000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834425792934000,
+        "ended_wall_ns": 1795834436283578000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "shutdown",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834436329221000,
+        "ended_wall_ns": 1795834436441176000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/shutdown_regression.py"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834436460758000,
+        "ended_wall_ns": 1795834452738984000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    },
+    {
+      "gate": "trace",
+      "build": {
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "-p",
+          "oxurack",
+          "--example",
+          "rack-live"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834452772123000,
+        "ended_wall_ns": 1795834452880118000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      },
+      "process": {
+        "argv": [
+          "/Library/Frameworks/Python.framework/Versions/3.11/bin/python3",
+          "-B",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/trace-observer.py",
+          "--expected-head",
+          "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+          "--artifacts",
+          "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/trace/evidence"
+        ],
+        "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+        "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+        "mode": "HOST; enclosing tool authoritative",
+        "exit": 0,
+        "started_wall_ns": 1795834452899353000,
+        "ended_wall_ns": 1795834463244670000,
+        "binary_sha256": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d"
+      }
+    }
+  ],
+  "trace_runs_requested": 1,
+  "historical_trace_failure_reconstructed": false,
+  "source_after": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "readme_after": "c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88",
+  "tracked_status_after": "M README.md"
+}

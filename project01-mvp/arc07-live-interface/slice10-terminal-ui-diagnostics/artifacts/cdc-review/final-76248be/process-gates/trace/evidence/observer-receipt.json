@@ -1,0 +1,77 @@
+{
+  "source": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "caller_declared_mode": "HOST; enclosing tool receipt is authoritative",
+  "method": "run unchanged full legacy main; subclass Popen only to retain direct-product PID and communicate results in memory before assertions; persist after legacy cleanup",
+  "legacy_argv": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py"
+  ],
+  "input_hashes": {
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace_regression.py": "f3235cefd7c568e63f876d0c0d2177737c4f7925581059f47eefbad3105718e9",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live": "48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/final-76248be/process-gates/trace-observer.py": "af4ae8d018e9e213f71c9546b62ebd0bd9dbd67d4a0c6f69a0f5df9095120f9c",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py": "6cea0f38e46b6c867a33bf6d8650c71c8f897aab1e23c89501c86ad0a7f47526",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/trace.rs": "4cb68e8457eb141d6529784935b803d78705191d71870b5c1b0716bb2cdae595",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/supervisor.rs": "d979b96ebb27b9915b113d5fb12694996fbae91209945092140879e74a0aaffc",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack-live.rs": "7801af255dd9bff34f19174ff0b185b3b35172b979ffa3803aa40b11d5179d6f",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics.rs": "7d64638fedf3d118e5c2a61e71f72c913b9d9174970e39cbe2b94385dfd8bdac",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/editor.rs": "4ca7646f556257cb41800086a841f2d5d9f97a7a3b3c70bc8ff6e90a918e7b6b"
+  },
+  "outer_hooks": {
+    "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE": null,
+    "OXURACK_RACK_LIVE_TEST_POST_REAP_MS": null,
+    "OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE": null
+  },
+  "protected_readme_sha256": "c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88",
+  "stream_limit_bytes": 16777216,
+  "historical_failed_flood_pid_or_buffers_reconstructed": false,
+  "historical_cause_established": false,
+  "tracked_status_before": " M README.md\n",
+  "legacy_outcome": {
+    "status": "system_exit",
+    "code": 0
+  },
+  "direct_product_launches": [
+    {
+      "pid": 44854,
+      "argv": [
+        "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+        "--patch",
+        "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-midi.ron"
+      ],
+      "before_popen_wall_ns": 1795834462066626000,
+      "after_popen_wall_ns": 1795834462068432000
+    }
+  ],
+  "communicate_captures": [
+    {
+      "pid": 44854,
+      "call": 1,
+      "returncode": 0,
+      "complete": true,
+      "observed_wall_ns": 1795834463160197000,
+      "stdout": {
+        "present": true,
+        "original_bytes": 3435,
+        "retained_bytes": 3435,
+        "truncated": false,
+        "original_sha256": "74b3be8cba41a20b5e74fb681311b2c6430d345ad3f95bd887efba61f738ce4b",
+        "path": "product-44854-communicate-1.stdout.raw"
+      },
+      "stderr": {
+        "present": true,
+        "original_bytes": 77446,
+        "retained_bytes": 77446,
+        "truncated": false,
+        "original_sha256": "f066a0c59ae56ffe0cf028a5d423bd51572cbdd2ad769508b64433dd4f3e7c47",
+        "path": "product-44854-communicate-1.stderr.raw"
+      }
+    }
+  ],
+  "expected_single_direct_flood_launch_observed": true,
+  "observer_errors": [],
+  "capture_overflow": [],
+  "source_after": "76248be3eb8d41c64ed675676fc9ee0ff36217ac",
+  "tracked_status_after": " M README.md\n",
+  "protected_readme_sha256_after": "c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88"
+}
