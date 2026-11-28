@@ -1,0 +1,13 @@
+FAIL: accepted image (13, 11) lacked desired/wire/receipt/prompt correlation
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py", line 405, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py", line 394, in main
+    scope_flow = run_scope_flow(args.artifacts / "enabled-100x100-scope-flow")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py", line 165, in run_scope_flow
+    require(desired is not None and wire is not None and received is not None and panel is not None,
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: accepted image (13, 11) lacked desired/wire/receipt/prompt correlation

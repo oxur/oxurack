@@ -1,6 +1,6 @@
 # Slice10 — terminal UI diagnostics
 
-Version1.0;2026-11-27. Project3.112/Arc07v3.37. Status active, five UD rows OPEN; initial assignment cc-prompt.md. Correction budget0/5; separate from03's unchanged4/5. Existing canonical layout already confirmed; numeric10 is a stable identifier, not successor04 authorization.
+Version1.1;2026-11-28 UTC. Project3.113/Arc07v3.38. Status active: UD04 independentlyDONEat092, fourUDrowsOPEN; current cc-prompt-iteration01.md. Correction budget0/5→1/5 on01execution; separate from03's unchanged4/5. Existing canonical layout already confirmed; numeric10 is a stable identifier, not successor04 authorization.
 
 ## Authority, endpoint and source
 
@@ -57,3 +57,15 @@ Assignment history: cc-prompt.md initial2026-11-27, predecessor none, current at
 ## Later Operator preference retained
 
 Duncan envisions eventual Rust Ratatui panes and tentatively suggested switchable virtual terminal screens for commands/debug/output/Scope. This is future design preference/discussion only: no Ratatui dependency, screen-buffer/view flag/runtime, extra OS PTY or UI redesign is authorized here. Current Reedline choice remains; diagnostics does not choose or reject the later library.
+
+## Current finite01 assignment and amended verification —2026-11-28 UTC
+
+Initialprompt remains immutable; its source implementation returned092/W021fe20. Signed independentreview acceptsUD04 only and identifies F01–F07 above. Current cc-prompt-iteration01.md is a NEWpreserved correction, predecessor cc-prompt.md,0of5executed→1of5onactualexecution/noreset. ONLY4sourcepaths maychange: ui_diagnostics.rs (startupcontext/activepredicate/Safetycomment+tests), supervisor.rs (lazyoffmetadata+actualsend_data test), ui_diagnostics_regression.py (correctcoalescing/freshresize/termios/contextoracles), docs/rack-live-ui-diagnostics.md (PRIMARYsameworkingnativehookfreecommand). main/editor/protocol/Recordergeneric/otherSource HOLD. No visualfix/rendererchange to make a bad oracle pass.
+
+The original test expectation 'each accepted image has requested panel' was overstrong relative to existing latest-slot/coalescible Scope contract; actual092 independent trace has LIVE13 accepted but superseded byFROZEN14 beforeformat. Required truth is causal transport for all received/accepted updates and exactcorrelation for every ACTUALLYrequestedpanel, with nonvacuousreal4lane/heldinput/freeze proof and explicitaccepted-unrequested list. This changes an incorrect oracle, not Scope semantics or paint guarantee. Defaultoffpredicate mustguardallValueconstruction/clones/storage, not merelydiskemit. Startup IO errors mustnameoperation/path without changing kind/source/cleanup policy. Contexttype private/no newdep.
+
+Rootauthorized ONE CURRENTfulltrace AFTER01, ownedbyCDC afterCCrelease, using incidental observer capturingactualPopenPID/argv/returncode/rawcommunicate BEFORElegacyassert. Exactrootmethod/limits in signedreview/prompt01. CCdoesnotreruntrace, doesnotclean/readunknown/tmp, leavestracepending for independentexecution. Originalfailedsource/unknownPID/rawgap retained; captureis changed observationmethod, not historicalcauseproof.
+
+Retained UD04 uses independent3tests+unchangedgenericRecorder/finish/editor warning flow; verifydiff preserves those beforefinalacceptance. PriorINDEPENDENT72make1134/37/3ignored andAPI-docs/librarydoctests mayretain ORIGINALsource/date/inputqualified (CC092freshmake is corroboration only, never promoted to independent) because Makefiletest/lint/doc targets excludeexampleunits and no library/Cargo/API input changes. Current affected default/nodefaultalltargets, strictalltargetsClippy/fmt, both racklive feature builds and fullnewdiag/controller/Scope/ScopeLive gates remainfresh; unchangedMIDIsiblingbuilds and otherexactindependentrecord inputs requireexplicitreviewerrationale, never implicitwaiver. CDC finalpreservationfullsupportedmains executedoncecurrentcandidate includingauthorizedtrace; no extra retrycampaign. All actualfailures/metadata/raw retained.
+
+Authorreadiness01: complete092sixsource/diffs/harness/docs reviewed; actualfalseoracle/startupnegative and actualdefaultoffoutside-allocation code explain finitefixes. RustLO16 lazyguard/EH01 context/US03correctbufferDirection/CLI05existingflags applied; signatures+testhelpers and literalcommands in01 resolve localmechanics. Falsifiabledisabledactualsend_data, preservedcoalescedtracepositive/samepredicatecausal/bodynegatives, freshoffsets/fulltermios, safepreflightnative-shapedoc commands. Completedintake retained; requiredcurrent01packet and changed-source relevantsections reload beforeedits. No materialOperatorchoiceunresolved for corrections; oldUIcause and actual03witness remain outside.

@@ -1,0 +1,8 @@
+
+running 3 tests
+test ui_diagnostics::tests::records_structured_json_and_caps_oversized_events ... ok
+test ui_diagnostics::tests::write_and_flush_failures_disable_without_retrying_on_finish ... ok
+test ui_diagnostics::tests::real_cap_writes_terminal_marker_without_exceeding_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.01s
+

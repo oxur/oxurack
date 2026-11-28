@@ -1,0 +1,15 @@
+{
+  "source": "0924038802067dd02543df6944aa1bb3c83d712a",
+  "command": [
+    "python3",
+    "crates/oxurack/examples/rack_live/ui_diagnostics_regression.py",
+    "--artifacts",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/initial-092/focused"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "mode": "authorized HOST",
+  "exit": 1,
+  "seconds": 2.4796297550201416,
+  "outer_hooks_unset": true,
+  "inner_100x100_fixture": "existing SET hook300, not native or hookfree"
+}

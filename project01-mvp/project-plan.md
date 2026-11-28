@@ -1,6 +1,11 @@
 # Project 01 — oxurack MVP
 
-## Current Slice10 instrumentation-only authority —2026-11-27
+## Current Slice10 independent review / finite01 —2026-11-28 UTC
+
+Project3.113/Arc07v3.38: independent092review acceptsUD04 only (3Recordercontrols+source); UD01/02/03/05OPEN, Slice10UNCLOSED. Actualdefaultoffmetadataallocation/contextualstartup/harnesscoalescing+freshresize/nativehookfree-runbook corrections consolidated in preserved10/cc-prompt-iteration01.md;0of5→1of5onexecution/noreset. FreshCDCfmt/build/3+1controls pass; actualnewharnessfalse-failsvalidLIVE13→FROZEN14coalescing, alloriginalraw+laterderivedanalysis retained. Source092/W021fe20 cleanreleasedexceptprotectedREADMEhashc479...; CDCownsplanninguntil01dispatch, thenSAMECCsoleX/index+named10records, root/CDC HOLDuntilcommitrelease. ONErootauthorizedCURRENTcapturedfulltraceafter01 ownedbyCDC (oldFileExistscause/PID/rawunknown, no cleanup/repair). Original03 remains8DONE/CC09OPEN/4of5used/oneleft; oldvisualfaultunresolved, futureRatatui/viewsunimplemented. All3arc/P01–06OPEN/P07unchanged; onlyinstrumentationendpointthenSTOP, no04/main/native/push/release.
+
+
+## Historical Slice10 initial instrumentation-only authority —2026-11-27
 
 Project3.112/Arc07v3.37: separately authorized Slice10 terminal UI diagnostics opens5UDrows/0of5 under selected Autonomous CDC Sol6.1/high + ONE fresh Luna6/highCC. User2026-11-27 requested instrumentation; ONLY opt-in bounded local structured recording, independent acceptance/runbook/retro/bubble-up thenSTOP. Source362 on dedicatedcodex/arc07-terminal-ui-diagnostics; protecteduserREADME SHA c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88 staysdirty/unstaged. Original03 remains8DONE/CC09OPEN/4of5used/oneleft, actual visual fault/rootcause unresolved; prior33rowinferencewithdrawn because videocropped. No visualfix/UX/library/04/main/native action. Current prompt arc07-live-interface/slice10-terminal-ui-diagnostics/cc-prompt.md; canonicalexistinglayout. CDCownsW/index untildispatch; CCthen soleX/index+named10records, root/CDC HOLD until stablecommittedrelease. All3arc/P01–06OPEN/P07unchanged; no budgetreset or oldfindingdisposal.
 
@@ -1659,3 +1664,7 @@ Explicit Duncan continuation supersedes08STOP only for09 through complete indepe
 ## Version3.104 — Slice09 close and bubble-up,2026-11-26
 
 Was09 authoring/open/correction pending; now all8LS independently DONE77/2of5, current graphical commands/artifacts/runbook/owned terminal/CSV/MIDI proof, CDC retrospective and exact source-qualified retention complete. Roadmap records08+09accepted locally;03/04remain outlines, all3Arc07/P01–06open/P07unchanged. Existing scope/dependencies/catalog/physical-release gates retained; no structural amendment/new slice or silent drop. STOP09; source/W/index released after scoped close, no main action/endpoint/release.
+
+## Version3.113 —Arc07/Slice10 finite01,2026-11-28 UTC
+
+Project3.113/Arc07v3.38: independent092review acceptsUD04 only (3Recordercontrols+source); UD01/02/03/05OPEN, Slice10UNCLOSED. Actualdefaultoffmetadataallocation/contextualstartup/harnesscoalescing+freshresize/nativehookfree-runbook corrections consolidated in preserved10/cc-prompt-iteration01.md;0of5→1of5onexecution/noreset. FreshCDCfmt/build/3+1controls pass; actualnewharnessfalse-failsvalidLIVE13→FROZEN14coalescing, alloriginalraw+laterderivedanalysis retained. Source092/W021fe20 cleanreleasedexceptprotectedREADMEhashc479...; CDCownsplanninguntil01dispatch, thenSAMECCsoleX/index+named10records, root/CDC HOLDuntilcommitrelease. ONErootauthorizedCURRENTcapturedfulltraceafter01 ownedbyCDC (oldFileExistscause/PID/rawunknown, no cleanup/repair). Original03 remains8DONE/CC09OPEN/4of5used/oneleft; oldvisualfaultunresolved, futureRatatui/viewsunimplemented. All3arc/P01–06OPEN/P07unchanged; onlyinstrumentationendpointthenSTOP, no04/main/native/push/release.

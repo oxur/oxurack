@@ -1,0 +1,18 @@
+{
+  "source": "0924038802067dd02543df6944aa1bb3c83d712a",
+  "command": [
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+    "--patch",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+    "--ui-diagnostics",
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/initial-092/startup-context/existing"
+  ],
+  "mode": "authorized HOST",
+  "exit": 1,
+  "binary_sha256": "7c4dbf82c193d60b8f77a1fe55dea2562789935b30399afcf3ca6af4df9e4650",
+  "hooks_unset": true,
+  "expected_directory": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cdc-review/initial-092/startup-context/existing",
+  "directory_unchanged": true,
+  "stdout_bytes": 0,
+  "stderr_exact": "rack-live: File exists (os error 17)\n"
+}
