@@ -1280,6 +1280,7 @@ before relying on the mappings. Do not reset or write settings to the device.
 
 ~~~bash
 cargo build --locked -p oxurack --example rack-live
+CTLR_INPUT=2
 target/debug/examples/rack-live --list-inputs
 target/debug/examples/rack-live --list-outputs
 cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
@@ -1290,12 +1291,13 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   target/debug/examples/rack-live \
     --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
     --config /tmp/rack-live-controller-discovery.ron \
-    --controller-input-index N \
+    --controller-input-index $CTLR_INPUT \
     > /tmp/rack-live-controller-discovery-midi.stdout
 ~~~
 
-For discovery, select the nanoKONTROL2 index shown by --list-inputs; never
-select the separately plugged-in nano keyboard. Leave the rack paused. Move
+For discovery, set `CTLR_INPUT` to the nanoKONTROL2 index shown by
+`--list-inputs` (the commands default to `2`); never select the separately
+plugged-in nano keyboard. Leave the rack paused. Move
 only the first slider, enter controller status, and record the selected input
 and last_cc channel/CC/value. Repeat with only the first knob, then enter quit
 and wait for the shell. Only after that process exits, edit the copied RON's
@@ -1316,7 +1318,7 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   target/debug/examples/rack-live \
     --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
     --config /tmp/rack-live-controller-discovery.ron \
-    --controller-input-index N \
+    --controller-input-index $CTLR_INPUT \
     --output-name "MIDI Bus 1" \
     > /tmp/rack-live-midi.stdout
 ~~~

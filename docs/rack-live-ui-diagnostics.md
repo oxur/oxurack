@@ -4,12 +4,13 @@ The opt-in diagnostics record what rack-live asked Reedline to show, the Scope m
 
 ## Primary reproduction: the working controller and output route
 
-Use the same successful native command and device route that already reproduces the display problem. Keep its exact patch, config path, controller selector, output spelling and other working arguments. The example below shows the known route intent and placeholders; replace `N` and any differing paths or spellings with values copied from that successful command. Do not overwrite an edited controller mapping. If the working command uses `--controller-input-name`, retain that selector and omit `--controller-input-index`.
+Use the same successful native command and device route that already reproduces the display problem. Keep its exact patch, config path, controller selector, output spelling and other working arguments. The example below defaults `CTLR_INPUT` to `2`; set it to the controller index from your successful command, and adjust any differing paths or spellings to match. Do not overwrite an edited controller mapping. If the working command uses `--controller-input-name`, retain that selector and omit `--controller-input-index`.
 
 The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The separate nano keyboard controller is not part of this reproduction.
 
 ```sh
 cargo build --locked -p oxurack --example rack-live
+CTLR_INPUT=2
 ui_diag_parent=$(mktemp -d /tmp/oxurack-ui.XXXXXX)
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
@@ -17,7 +18,7 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   target/debug/examples/rack-live \
     --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
     --config /tmp/rack-live-controller-discovery.ron \
-    --controller-input-index N \
+    --controller-input-index $CTLR_INPUT \
     --output-name "MIDI Bus 1" \
     --ui-diagnostics "$ui_diag_parent/run" \
     > "$ui_diag_parent/midi.stdout"

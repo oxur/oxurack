@@ -620,7 +620,7 @@ def readme_controller_recipe() -> dict[str, object]:
         args = item["args"]
         require(args[args.index("--patch") + 1] == patch, f"{item['marker']} uses a non-LFO patch")
         require(args[args.index("--config") + 1] == config_destination, f"{item['marker']} does not use the copied mapped config")
-        require(args[args.index("--controller-input-index") + 1] == "N", f"{item['marker']} input placeholder changed")
+        require(args[args.index("--controller-input-index") + 1] == "$CTLR_INPUT", f"{item['marker']} controller variable changed")
     discovery_args = discovery["args"]
     live_args = live["args"]
     require("--output-name" not in discovery_args and "--output-index" not in discovery_args, "discovery must select no MIDI output")
@@ -753,7 +753,7 @@ def run_readme_launch_shapes(
             recipe["config_destination"],
             str(copied_config),
         )
-        discovery_args = _replace_pair(discovery_args, "--controller-input-index", "N", str(unavailable_index))
+        discovery_args = _replace_pair(discovery_args, "--controller-input-index", "$CTLR_INPUT", str(unavailable_index))
         discovery_out = (artifact_dir or owned) / "recipe-discovery.stdout"
         discovery_argv = [str(BINARY), *discovery_args]
         discovery_exit, discovery_stdout, discovery_stderr, _ = _run_redirected_process(
@@ -781,7 +781,7 @@ def run_readme_launch_shapes(
             recipe["config_destination"],
             str(copied_config),
         )
-        live_args = _replace_pair(live_args, "--controller-input-index", "N", str(unavailable_index))
+        live_args = _replace_pair(live_args, "--controller-input-index", "$CTLR_INPUT", str(unavailable_index))
         live_args = _replace_pair(live_args, "--output-name", "MIDI Bus 1", "__nonexistent_review_output__")
         live_out = (artifact_dir or owned) / "recipe-live.stdout"
         live_argv = [str(BINARY), *live_args]
