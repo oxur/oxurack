@@ -1,5 +1,11 @@
 # Repository guidance
 
+## Implementation and tests
+
+Do not use Python for first-party application, test, build, or tool code. Write integration tests in Rust using Rust testing best practices and exercise the actual compiled application binary.
+
+Preserve useful behavior coverage when replacing the eight existing Python harnesses. Those tracked files are migration input, not permission to add Python. Historical planning documents and raw evidence remain unchanged, and unknown untracked bytecode must not be removed as part of migration.
+
 ## Examples
 
 The `crates/oxurack/examples` directory is reserved for small Rust demonstrations of public features and APIs. Examples should teach basic usage or clearly highlight an agreed feature.
