@@ -11,3 +11,11 @@ Do not add Python or any other programming language's source code to the example
 Test harnesses belong in appropriate test or tool directories. Prototype and application implementation belongs in an appropriate source or tool location, rather than using examples as its permanent home.
 
 The existing large rack-live prototype and eight legacy Python harnesses under examples are known placement debt. They do not establish an exception for adding more implementation or test scaffolding there. Relocating existing files requires a separately agreed plan; do not silently migrate the application as part of another fix.
+
+## Application development
+
+The primary application is an `oxurack` binary provided by the `oxurack` umbrella crate alongside its library. Do not create a separate application crate as a substitute for this agreed package boundary.
+
+Iterating on and evolving the application is a basic operating premise. The UX and application design will develop through small, usable increments as we learn; their provisional state is not a reason to accumulate application implementation in examples. Keep private application code distinct from the supported library API.
+
+`make build` must build the application and copy its executable from Cargo's target output into the repository's `./bin` directory as `oxurack`. Treat this copy as generated build output.
