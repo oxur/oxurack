@@ -1,0 +1,8 @@
+{
+  "valid_accepted_but_unrequested": "pass",
+  "missing_unrequested_wire": "rejected",
+  "corrupt_requested_body": "rejected",
+  "empty_requested_panels": "rejected",
+  "unknown_requested_identity": "rejected",
+  "fixture": "synthesized finite control only; no mutation of preserved raw logs"
+}

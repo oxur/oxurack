@@ -1,0 +1,10 @@
+FAIL: default pipe failed (1): b'rack-live: Operation not permitted (os error 1)\n'
+Traceback (most recent call last):
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py", line 630, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py", line 462, in main
+    require(run.returncode == 0, f"default pipe failed ({run.returncode}): {run.stderr[-1000:]!r}")
+  File "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/pty_regression.py", line 35, in require
+    raise AssertionError(message)
+AssertionError: default pipe failed (1): b'rack-live: Operation not permitted (os error 1)\n'

@@ -13,3 +13,18 @@ Opened2026-11-27. Current CDC: UD04 DONE independently at092; UD01/02/03/05 OPEN
 ## Independent092 review / finite01 —2026-11-28 UTC
 
 UD04DONE; remaining4OPEN for F01defaultoffallocations/F02startupcontext/F03coalescingoracle/F04freshresize+termios/F05same-nativehookfreecommand; F06Safetycomment/F07evidencequalification. Source092/W021fe20 stable released. Actualfreshfmt/build/3+1controls and failednewprocessoracle/raw+derivedanalysis in signedreview. CCrawcompletepopulations363/361/22/all152oldnamesretained156; not freshCDCreruns. Fulltracegate failed/unlocalized; ONE authorized post01capturedCURRENTfulltrace ownedbyCDC; CCdoesnottouch/retryit. Initial0→1/5on01execution, noreset/extraagent/old03budgetchange.
+
+
+## Correction01 frozen candidate — CC proposed evidence only (2026-11-28 UTC)
+
+UD-04 remains independently DONE at CDC092. UD-01/02/03/05 remain OPEN for review; no CC acceptance is asserted. Freeze is `artifacts/cc-iteration01/source-freeze.txt` (SHA-256 `047df13c74f0f4d2debf5fd49ef9f6a4817b4117ca383be7c747ae2753189c22`). Four source hashes and held main/editor/README identities are recorded in execution-notes.
+
+| Row | Current proposed evidence | Outstanding qualification |
+| --- | --- | --- |
+| UD-01 | Post-freeze HOST diagnostics attempt03: default-off produced no diagnostic records; existing directory, symlink and list conflict rejected; enabled pipe produced three role logs; safe native-shape preflight stopped at unavailable controller input before helper/native endpoint. | CDC review; native endpoint was not opened. |
+| UD-02 | Shared validator on actual preserved CDC092 logs and current HOST attempt03: checks every accepted/received causal identity and every requested panel; allows/reports valid accepted-unrequested `(13,11)`. Current run: 17 transport identities, 56 requested-panel records/12 identities, 19 queued=received protected ACKs, progress epochs1–15 published=received; all finite controls have expected outcomes. | Requested panel records do not prove painted cells or human receipt; CDC reviews predicate. |
+| UD-03 | Post-freeze HOST diagnostics: both resize tests sampled 24x80 then40x120 with full termios restored; enabled pipe and role observations retained. | Sampled boundaries only; no final screen claim. |
+| UD-04 | Independently DONE at CDC092; implementation retains original cap/oversize/write/flush bounded failure behavior and current unit tests remain in full feature matrices. | No change to independent acceptance. |
+| UD-05 | Post-freeze default/no-default targets: 22 complete blocks, 365/363 passed, zero failures; strict Clippy and both feature builds passed. HOST controller-config, Scope, Scope-live and diagnostics suites passed after fresh default builds. Current runbook’s primary same-working-native route explicitly unsets three hooks; offline LFO is secondary. | CDC review; no trace run by CC because CDC owns one captured-current trace after committed release. No overall matrix-green claim. |
+
+The post-freeze diagnostics flow lasted 1.648s; role records were parent 90/57,818 bytes, editor-main 91/197,592, editor-ipc 71/52,544, each below 16 MiB. No error/failure/drop/cap/oversize/truncation event was present. This short run is not a 15–30s duration claim. The initial default pipe EPERM and controller-config attempt01 missing-directory shell redirection failure are preserved as failed attempts, not passes.

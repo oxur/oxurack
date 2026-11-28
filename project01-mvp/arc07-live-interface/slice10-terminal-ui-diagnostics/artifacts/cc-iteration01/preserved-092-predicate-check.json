@@ -1,0 +1,13 @@
+{
+  "method": "current shared validator applied once to preserved actual CDC092 logs",
+  "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live python3 -c '<load JSONL from S/artifacts/cdc-review/initial-092/focused/enabled-100x100-scope-flow/diagnostics; call validate_scope_correlation>'",
+  "source": "0924038802067dd02543df6944aa1bb3c83d712a",
+  "raw_modified": false,
+  "result": {
+    "accepted_transport_identities": 17,
+    "requested_panel_records": 53,
+    "requested_panel_identities": 12,
+    "accepted_image_not_requested": [[13, 11]]
+  },
+  "qualification": "Derived CC check of immutable CDC092 raw logs; not a product rerun or a shipped harness dependency."
+}

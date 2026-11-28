@@ -37,3 +37,24 @@ Use a new directory for each run. The cap means later records are absent, not th
 ## Source and worktree release
 
 Protected source README SHA remains `c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88`. Post-commit X branch is at `0924038802067dd02543df6944aa1bb3c83d712a`, with tracked/index clean except that exact user README edit. W began at planning HEAD `a3caef53b2db78dc7e2ca7c17e1846fe8d5b322d`; its tracked/index were clean at recovery. Scoped W record commit and final status are reported in the handback. All source/evidence is offered for CDC review; no row is accepted by this CC report.
+
+
+## Correction01 replacement implementation handback — 2026-11-28 UTC
+
+This section records the recovered CC correction01 candidate and supersedes prior candidate paths/results above where they conflict. It remains a proposal to CDC; no ledger acceptance is implied. The only product edits in this recovery are the four authorized X paths in `artifacts/cc-iteration01/source-freeze.txt`: `ui_diagnostics.rs`, `supervisor.rs`, `ui_diagnostics_regression.py`, and `docs/rack-live-ui-diagnostics.md`. Frozen SHA-256 values: `7d64638fedf3d118e5c2a61e71f72c913b9d9174970e39cbe2b94385dfd8bdac`, `d979b96ebb27b9915b113d5fb12694996fbae91209945092140879e74a0aaffc`, `f709fa61429ef69c05b3f99370a1a853b117b64f3659fae74e23e10c128a23a1`, `fdcf6eff8f1882ce76f49bd5f7f8f7ea833ea74b867c9d04fd44d0c072368825`. Held `rack-live.rs` and `editor.rs` retain SHAs `7801af255dd9bff34f19174ff0b185b3b35172b979ffa3803aa40b11d5179d6f` and `4ca7646f556257cb41800086a841f2d5d9f97a7a3b3c70bc8ff6e90a918e7b6b`. Protected README is byte-identical at `c4792be4619bb84f9ee86fb6340a6236a53b0fbaf889eca9c5222fc9c9750c88`; no staging.
+
+The correction guards all diagnostic-only Scope cloning/metadata work behind the active predicate, preserves original I/O kind/source while adding startup path and operation context, and adds one shared causal predicate for received/accepted transport and actually requested panels while allowing valid accepted-unrequested coalescing. Resize observations use fresh offsets and ordered actual geometry; full termios state is saved before assertions in both cases. The safety comment now matches the writable ioctl direction. The native runbook appends diagnostics plus all three explicit hook unsets to the same working controller/output command (nanoKONTROL2 slider/knob → MIDI Bus 1/PatchWork/Zebra omni; keyboard excluded); an offline LFO command is clearly secondary. It preserves the 15–30s operator recommendation, describes cap tail absence accurately, and makes no measured-duration promise.
+
+Post-freeze HOST gates: both locked all-target matrices passed (22 blocks, 365 default / 363 no-default, zero failures); strict Clippy passed; fresh default/no-default example builds passed. The diagnostics, controller-config, Scope and Scope Live process suites passed, each with the required fresh default build before the relevant process suite. Current diagnostics flow: 1.648s, parent 90/57,818 bytes, editor-main 91/197,592, editor-ipc 71/52,544, no error/cap/oversize/drop marker, ACK 19/19, progress 15/15, accepted 17, requested-panel records56/12 identities, valid accepted-unrequested `(13,11)`, both resize cases 24x80→40x120, termios verified. This does not prove final painted cells or human receipt and does not substitute for the recommended operator duration. Attempt01 default pipe failed with EPERM; controller-config initial output redirection failed before Cargo due to absent evidence directory. Both remain preserved as failures.
+
+The exact accidental repository-root AddFile then DeleteFile operation is disclosed in execution-notes: outputs were `{}` and prior root-doc existence/bytes are UNKNOWN. Root’s read-only current disposition says main is now clean and exact path absent/untracked; that does not establish prior absence or preservation. No more R operation occurred. The protected README was not edited.
+
+UD-04 stays independently DONE; UD-01/02/03/05 stay OPEN for CDC review. Trace remains CDC’s single authorized current capture after committed release and is not represented as run or green by this CC. Slice10 and original Slice03 remain unclosed/unaccepted.
+
+
+Operator answered the root-path question, “I had no file at that path”. This attestation resolves whether a pre-existing user file was lost; it does not retroactively change the documented path-boundary lapse. No root-path follow-up action was taken.
+
+
+### Scoped source commit receipt
+
+The frozen four-file X candidate was committed as `9f6d764dae7d7be5dae00a744155aa91ba5958da` (`Correct rack-live diagnostics instrumentation`) on `codex/arc07-terminal-ui-diagnostics`, directly following frozen base `0924038802067dd02543df6944aa1bb3c83d712a`. `git show --stat` reports exactly the four authorized paths, 571 insertions and 105 deletions. No README or held main/editor path was staged.

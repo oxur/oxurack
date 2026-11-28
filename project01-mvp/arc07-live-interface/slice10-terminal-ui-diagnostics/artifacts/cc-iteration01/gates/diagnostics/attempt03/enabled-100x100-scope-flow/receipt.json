@@ -1,0 +1,146 @@
+{
+  "case": "hook-backed 100x100 live Scope flow",
+  "commands": [
+    "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]",
+    "set lfo_main frequency_hz 1",
+    "watch on",
+    "scope live",
+    "play",
+    "status",
+    "status",
+    "status",
+    "status",
+    "status",
+    "[partial input] sta held through sample-300 watch mutation",
+    "[complete partial status] tus + Enter",
+    "status",
+    "scope freeze",
+    "scope status",
+    "scope resume",
+    "scope off",
+    "scope status",
+    "pause",
+    "quit"
+  ],
+  "held_partial_input": "sta",
+  "live_revision_before": 7,
+  "live_revision_after": 11,
+  "correlation": {
+    "accepted_transport_identities": 17,
+    "requested_panel_records": 56,
+    "requested_panel_identities": 12,
+    "accepted_image_not_requested": [
+      [
+        13,
+        11
+      ]
+    ]
+  },
+  "protected_ack_count": 19,
+  "renderer_progress_published": 15,
+  "renderer_progress_received": 15,
+  "termios_verified": true,
+  "role_file_stats": {
+    "parent.jsonl": {
+      "bytes": 57818,
+      "records": 90,
+      "limit_bytes": 16777216
+    },
+    "editor-main.jsonl": {
+      "bytes": 197592,
+      "records": 91,
+      "limit_bytes": 16777216
+    },
+    "editor-ipc.jsonl": {
+      "bytes": 52544,
+      "records": 71,
+      "limit_bytes": 16777216
+    }
+  },
+  "midi_rows": 6,
+  "exit": 0,
+  "duration_seconds": 1.648,
+  "limitations": [
+    "requested prompt panel is not proof of final screen cells or human receipt"
+  ],
+  "protected_ack_queued_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "protected_ack_received_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "renderer_progress_published_epochs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "renderer_progress_received_epochs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "termios_result": {
+    "verified": true,
+    "error": null
+  }
+}

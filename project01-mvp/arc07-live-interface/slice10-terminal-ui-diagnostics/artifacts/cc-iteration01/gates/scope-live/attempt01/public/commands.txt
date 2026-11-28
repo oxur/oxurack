@@ -1,0 +1,83 @@
+scope status
+scope freeze
+scope scroll
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+set lfo_main frequency_hz 1
+scope
+scope text
+watch on
+scope live
+play
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+status
+scope freeze
+scope status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/frozen-before.csv
+status
+status
+status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/frozen-after.csv
+scope status
+scope freeze
+scope status
+scope resume
+scope off
+scope status
+status
+status
+status
+status
+scope status
+scope live
+pause
+scope freeze
+scope status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/status-purity-before.csv
+scope status
+scope status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/status-purity-after.csv
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/paused-current.csv
+scope text
+scope status
+reset
+scope status
+scope resume
+scope status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/reset-retained-current.csv
+scope status
+scope-select [("missing_module","bad")]
+scope status
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+scope status
+scope status
+load /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron
+scope status
+scope status
+scope-save /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration01/gates/scope-live/attempt01/public/loaded-without-play.csv
+quit

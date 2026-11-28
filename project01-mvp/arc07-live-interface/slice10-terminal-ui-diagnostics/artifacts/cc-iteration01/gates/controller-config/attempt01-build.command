@@ -1,0 +1,1 @@
+HOST command attempted: cd /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations && cargo build --locked -p oxurack --example rack-live; stdout/exit redirection failed before cargo because this directory did not exist.
