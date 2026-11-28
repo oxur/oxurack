@@ -3,6 +3,7 @@ use std::fmt;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::os::fd::AsFd;
+use std::os::fd::AsRawFd;
 use std::os::unix::net::UnixStream;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -302,9 +303,30 @@ struct CreditPrompt {
 impl Prompt for CreditPrompt {
     fn render_prompt_left(&self) -> std::borrow::Cow<'_, str> {
         let base = self.base.render_prompt_left();
-        if let Ok(slot) = self.scope.lock()
-            && let Some(panel) = slot.latest.as_ref().and_then(format_scope_panel)
-        {
+        let _ =
+            super::ui_diagnostics::sample_geometry("stdin", std::io::stdin().as_fd().as_raw_fd());
+        let _ =
+            super::ui_diagnostics::sample_geometry("stderr", std::io::stderr().as_fd().as_raw_fd());
+        let panel = self
+            .scope
+            .lock()
+            .ok()
+            .and_then(|slot| slot.latest.as_ref().and_then(format_scope_panel));
+        if let Some(panel) = panel {
+            super::ui_diagnostics::critical("scope_prompt_panel_requested", || {
+                let bytes = panel.as_bytes();
+                serde_json::json!({
+                    "text": panel,
+                    "byte_len": bytes.len(),
+                    "lf_count": bytes.iter().filter(|byte| **byte == b'\n').count(),
+                    "cr_count": bytes.iter().filter(|byte| **byte == b'\r').count(),
+                    "tab_count": bytes.iter().filter(|byte| **byte == b'\t').count(),
+                    "esc_count": bytes.iter().filter(|byte| **byte == 0x1b).count(),
+                    "line_lengths": panel.lines().map(str::len).collect::<Vec<_>>(),
+                    "stdin_geometry": super::ui_diagnostics::sample_geometry("stdin", std::io::stdin().as_fd().as_raw_fd()),
+                    "stderr_geometry": super::ui_diagnostics::sample_geometry("stderr", std::io::stderr().as_fd().as_raw_fd()),
+                })
+            });
             return format!("{base}\n{panel}").into();
         }
         base
@@ -345,7 +367,12 @@ struct ChildIo {
     credits: Arc<Mutex<ChildCreditBook>>,
     urgent: Arc<UrgentState>,
     render_progress: RendererProgress,
-    handle: Option<JoinHandle<io::Result<()>>>,
+    handle: Option<
+        JoinHandle<(
+            io::Result<()>,
+            Option<super::ui_diagnostics::DiagnosticWarning>,
+        )>,
+    >,
 }
 
 struct IoWorkerChannels {
@@ -393,12 +420,20 @@ impl RendererProgress {
         self.latest.store(next, Ordering::Release);
         self.last_published = next;
         self.last_at = Some(now);
+        super::ui_diagnostics::event(
+            "renderer_progress_published",
+            || serde_json::json!({"progress_epoch": next}),
+        );
         Ok(())
     }
 }
 
 impl ChildIo {
-    fn connect(directory: &Path, mode: FrontendMode) -> io::Result<Self> {
+    fn connect(
+        directory: &Path,
+        mode: FrontendMode,
+        diagnostics_directory: Option<&Path>,
+    ) -> io::Result<Self> {
         let data_path = directory.join("d");
         let control_path = directory.join("c");
         let mut data = connect_until(&data_path)?;
@@ -439,29 +474,38 @@ impl ChildIo {
         let worker_urgent = Arc::clone(&urgent);
         let render_progress = Arc::new(AtomicU64::new(0));
         let worker_render_progress = Arc::clone(&render_progress);
+        let worker_diagnostics_directory = diagnostics_directory.map(Path::to_path_buf);
         let handle = thread::Builder::new()
             .name("rack-live-child-ipc".to_owned())
             .spawn(move || {
-                let result = io_worker(
-                    data,
-                    control,
-                    IoWorkerChannels {
-                        requests: request_rx,
-                        controls: control_rx,
-                        events: event_tx.clone(),
-                        watches: watch_tx,
-                        snapshot: worker_snapshot,
-                        scope: worker_scope,
-                        notices: notice_tx,
-                        credits: worker_credits,
-                        urgent: worker_urgent.clone(),
-                        render_progress: worker_render_progress,
-                    },
-                );
+                let setup = worker_diagnostics_directory
+                    .as_deref()
+                    .map_or(Ok(()), |path| {
+                        super::ui_diagnostics::install(path, super::ui_diagnostics::Role::EditorIpc)
+                    });
+                let result = setup.and_then(|()| {
+                    io_worker(
+                        data,
+                        control,
+                        IoWorkerChannels {
+                            requests: request_rx,
+                            controls: control_rx,
+                            events: event_tx.clone(),
+                            watches: watch_tx,
+                            snapshot: worker_snapshot,
+                            scope: worker_scope,
+                            notices: notice_tx,
+                            credits: worker_credits,
+                            urgent: worker_urgent.clone(),
+                            render_progress: worker_render_progress,
+                        },
+                    )
+                });
                 if let Err(error) = &result {
                     worker_urgent.fail(format_args!("{error}"));
                 }
-                result
+                let warning = super::ui_diagnostics::finish();
+                (result, warning)
             })?;
         Ok(Self {
             requests: request_tx,
@@ -487,7 +531,8 @@ impl ChildIo {
         let healthy =
             !self.urgent.shutdown.load(Ordering::Acquire) && self.urgent.failure().is_none();
         self.render_progress
-            .publish(Instant::now(), initialized, healthy)
+            .publish(Instant::now(), initialized, healthy)?;
+        Ok(())
     }
 
     fn try_submit(&self, payload: FrontendPayload) -> io::Result<Admission> {
@@ -558,9 +603,13 @@ impl ChildIo {
         self.urgent.shutdown.store(true, Ordering::Release);
         self.stop_admission();
         if let Some(handle) = self.handle.take() {
-            handle
+            let (result, warning) = handle
                 .join()
-                .map_err(|_| io::Error::other("child IPC worker panicked"))??;
+                .map_err(|_| io::Error::other("child IPC worker panicked"))?;
+            if let Some(warning) = warning {
+                super::ui_diagnostics::defer(warning);
+            }
+            result?;
         }
         Ok(())
     }
@@ -655,6 +704,10 @@ fn io_worker(
     let mut read_buf = [0u8; 8_192];
 
     loop {
+        let _ =
+            super::ui_diagnostics::sample_geometry("stdin", std::io::stdin().as_fd().as_raw_fd());
+        let _ =
+            super::ui_diagnostics::sample_geometry("stderr", std::io::stderr().as_fd().as_raw_fd());
         if urgent.shutdown.load(Ordering::Acquire) {
             shutdown = true;
         }
@@ -781,6 +834,10 @@ fn io_worker(
                             }
                         }
                         ControlMessage::PaintAck { id } if outstanding.remove(&id) => {
+                            super::ui_diagnostics::critical(
+                                "protected_paint_ack_accepted",
+                                || serde_json::json!({"request_id": id.0}),
+                            );
                             let repaint = {
                                 let mut book = credits
                                     .lock()
@@ -1098,11 +1155,27 @@ pub(super) fn run_worker(
     history_capacity: usize,
     history_file: Option<std::path::PathBuf>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    run_worker_with_diagnostics(directory, mode, history_capacity, history_file, None)
+}
+
+pub(super) fn run_worker_with_diagnostics(
+    directory: &Path,
+    mode: FrontendMode,
+    history_capacity: usize,
+    history_file: Option<std::path::PathBuf>,
+    diagnostics_directory: Option<&Path>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if let Some(diagnostics_directory) = diagnostics_directory {
+        super::ui_diagnostics::install(
+            diagnostics_directory,
+            super::ui_diagnostics::Role::EditorMain,
+        )?;
+    }
     let metadata = fs::metadata(directory)?;
     if !metadata.is_dir() {
         return Err("editor worker path is not a directory".into());
     }
-    let mut io = ChildIo::connect(directory, mode)?;
+    let mut io = ChildIo::connect(directory, mode, diagnostics_directory)?;
     let interrupt = Arc::clone(&io.urgent);
     if let Err(error) = ctrlc::try_set_handler(move || interrupt.interrupt()) {
         io.cancel("frontend_signal_setup_error");
@@ -1243,6 +1316,10 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         while let Some(id) = ack_pending.front().copied() {
             match ipc.controls.try_send(ControlMessage::PaintAck { id }) {
                 Ok(()) => {
+                    super::ui_diagnostics::critical(
+                        "protected_paint_ack_queued",
+                        || serde_json::json!({"request_id": id.0}),
+                    );
                     ack_pending.pop_front();
                 }
                 Err(TrySendError::Full(_)) => break,
@@ -1433,10 +1510,42 @@ struct ChildScopeSlot {
 }
 
 fn apply_scope_message(slot: &Arc<Mutex<ChildScopeSlot>>, update: ScopeUpdate) -> io::Result<bool> {
+    let revision = update.revision;
+    let image_id = update.image.as_ref().map(|image| image.id);
+    super::ui_diagnostics::critical("scope_received", || {
+        serde_json::json!({
+            "revision": revision,
+            "image_id": image_id,
+            "captured_sample": update.image.as_ref().map(|image| image.captured_sample),
+            "captured_epoch": update.image.as_ref().map(|image| image.captured_epoch),
+            "current_epoch": update.current_epoch,
+            "first_record": update.image.as_ref().map(|image| image.first_record),
+            "current_first_record": update.current_first_record,
+            "mode": update.mode,
+            "boundary_reason": update.boundary_reason,
+            "body": update.image.as_ref().map(|image| image.body.as_str()),
+        })
+    });
     let mut slot = slot
         .lock()
         .map_err(|_| io::Error::other("Scope update slot poisoned"))?;
-    apply_scope_update(&mut slot, update)
+    let previous_revision = slot.latest.as_ref().map(|current| current.revision);
+    let result = apply_scope_update(&mut slot, update);
+    drop(slot);
+    super::ui_diagnostics::critical("scope_apply_result", || {
+        serde_json::json!({
+            "revision": revision,
+            "image_id": image_id,
+            "result": match &result {
+                Ok(true) => "accepted",
+                Ok(false) if previous_revision.is_some_and(|previous| revision < previous) => "stale",
+                Ok(false) => "duplicate",
+                Err(_) => "rejected",
+            },
+            "reason": result.as_ref().err().map(ToString::to_string),
+        })
+    });
+    result
 }
 
 fn apply_scope_update(slot: &mut ChildScopeSlot, update: ScopeUpdate) -> io::Result<bool> {
@@ -1553,6 +1662,7 @@ fn repaint_scope(credits: &Arc<Mutex<ChildCreditBook>>) -> io::Result<()> {
         .lock()
         .map_err(|_| io::Error::other("child credit book poisoned"))?
         .repaint_after_unlock();
+    super::ui_diagnostics::event("scope_repaint_requested", || serde_json::json!({}));
     if let Some(repaint) = repaint {
         repaint();
     }
@@ -1644,6 +1754,10 @@ impl TtyCallback {
         while let Some(id) = self.previous_ids.first().copied() {
             match self.controls.try_send(ControlMessage::PaintAck { id }) {
                 Ok(()) => {
+                    super::ui_diagnostics::critical(
+                        "protected_paint_ack_queued",
+                        || serde_json::json!({"request_id": id.0}),
+                    );
                     self.previous_ids.remove(0);
                 }
                 Err(TrySendError::Full(_)) => return,
@@ -2038,6 +2152,91 @@ mod tests {
         assert_eq!(current.mode, ScopeMode::Live);
         assert_eq!(current.image.as_ref().unwrap().id, 3);
         assert_eq!(current.image.as_ref().unwrap().body, "live-B\n");
+    }
+
+    #[test]
+    fn actual_scope_apply_helper_logs_accepted_duplicate_stale_conflict_and_invalid_shape() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let directory = std::env::temp_dir().join(format!(
+            "rack-live-ui-diagnostics-scope-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o700)).unwrap();
+        super::super::ui_diagnostics::install(
+            &directory,
+            super::super::ui_diagnostics::Role::EditorIpc,
+        )
+        .unwrap();
+
+        let update = |revision, id, body: String| ScopeUpdate {
+            revision,
+            mode: ScopeMode::Live,
+            image: Some(super::super::scope_live::ScopeImage {
+                id,
+                captured_sample: id * 100,
+                captured_epoch: 0,
+                first_record: 0,
+                capture_ordinal: id,
+                body,
+            }),
+            current_epoch: 0,
+            current_first_record: 0,
+            boundary_reason: super::super::scope_live::ScopeBoundaryReason::Initial,
+        };
+        let slot = Arc::new(Mutex::new(ChildScopeSlot::default()));
+        let accepted = update(4, 4, "accepted body\n".to_owned());
+        assert!(apply_scope_message(&slot, accepted.clone()).unwrap());
+        assert!(!apply_scope_message(&slot, accepted.clone()).unwrap());
+        assert!(!apply_scope_message(&slot, update(3, 3, "stale body\n".to_owned())).unwrap());
+        assert!(apply_scope_message(&slot, update(4, 4, "conflicting body\n".to_owned())).is_err());
+        assert!(
+            apply_scope_message(
+                &slot,
+                update(
+                    5,
+                    5,
+                    "x".repeat(super::super::scope_live::MAX_FRAME_BYTES + 1),
+                ),
+            )
+            .is_err()
+        );
+        assert_eq!(slot.lock().unwrap().latest, Some(accepted));
+        assert!(super::super::ui_diagnostics::finish().is_none());
+
+        let records = std::fs::read_to_string(directory.join("editor-ipc.jsonl")).unwrap();
+        let outcomes = records
+            .lines()
+            .filter_map(|line| {
+                let value: serde_json::Value = serde_json::from_str(line).unwrap();
+                (value["event"] == "scope_apply_result").then(|| value["payload"].clone())
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(outcomes.len(), 5);
+        assert_eq!(outcomes[0]["result"], "accepted");
+        assert_eq!(outcomes[1]["result"], "duplicate");
+        assert_eq!(outcomes[2]["result"], "stale");
+        assert_eq!(outcomes[3]["result"], "rejected");
+        assert_eq!(outcomes[4]["result"], "rejected");
+        assert!(
+            outcomes[3]["reason"]
+                .as_str()
+                .unwrap()
+                .contains("conflicting Scope updates")
+        );
+        assert!(
+            outcomes[4]["reason"]
+                .as_str()
+                .unwrap()
+                .contains("exceeds byte limit")
+        );
+        std::fs::remove_file(directory.join("editor-ipc.jsonl")).unwrap();
+        std::fs::remove_dir(directory).unwrap();
     }
 
     #[test]

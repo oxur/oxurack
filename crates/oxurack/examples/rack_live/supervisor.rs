@@ -118,6 +118,7 @@ struct PendingFrame {
     frame: Vec<u8>,
     offset: usize,
     tag: Option<FrontendRequestId>,
+    diagnostic_scope: Option<serde_json::Value>,
 }
 
 fn write_pending(
@@ -206,6 +207,7 @@ where
             frame,
             offset: 0,
             tag,
+            diagnostic_scope: None,
         };
         match class {
             OutgoingClass::Protected => self.protected_outgoing.push_back(pending),
@@ -250,10 +252,14 @@ where
                     .active_non_protected
                     .as_ref()
                     .is_some_and(|frame| frame.offset == frame.frame.len())
-                    && let Some(mut frame) = self.active_non_protected.take()
-                    && let Some(tag) = frame.tag.take()
+                    && let Some(frame) = self.active_non_protected.take()
                 {
-                    self.completed_tags.push_back(tag);
+                    if let Some(scope) = frame.diagnostic_scope {
+                        super::ui_diagnostics::critical("scope_wire_frame_completed", || scope);
+                    }
+                    if let Some(tag) = frame.tag {
+                        self.completed_tags.push_back(tag);
+                    }
                 }
                 if self
                     .active_non_protected
@@ -286,10 +292,14 @@ where
                     .protected_outgoing
                     .front()
                     .is_some_and(|frame| frame.offset == frame.frame.len())
-                    && let Some(mut frame) = self.protected_outgoing.pop_front()
-                    && let Some(tag) = frame.tag.take()
+                    && let Some(frame) = self.protected_outgoing.pop_front()
                 {
-                    self.completed_tags.push_back(tag);
+                    if let Some(scope) = frame.diagnostic_scope {
+                        super::ui_diagnostics::critical("scope_wire_frame_completed", || scope);
+                    }
+                    if let Some(tag) = frame.tag {
+                        self.completed_tags.push_back(tag);
+                    }
                 }
                 continue;
             }
@@ -405,10 +415,27 @@ pub(super) struct TerminalGuard {
 
 impl TerminalGuard {
     pub(super) fn capture() -> Result<Self, SupervisorFailure> {
-        let saved = termios::tcgetattr(io::stdin()).map_err(|error| SupervisorFailure {
-            stage: "terminal baseline",
-            message: error.to_string(),
-        })?;
+        let saved = match termios::tcgetattr(io::stdin()) {
+            Ok(saved) => saved,
+            Err(error) => {
+                super::ui_diagnostics::critical(
+                    "termios_baseline_observed",
+                    || serde_json::json!({"result": "failed", "error_kind": error.to_string()}),
+                );
+                return Err(SupervisorFailure {
+                    stage: "terminal baseline",
+                    message: error.to_string(),
+                });
+            }
+        };
+        super::ui_diagnostics::event("termios_baseline_observed", || {
+            serde_json::json!({
+                "input_flags": format!("{:?}", saved.input_flags),
+                "output_flags": format!("{:?}", saved.output_flags),
+                "control_flags": format!("{:?}", saved.control_flags),
+                "local_flags": format!("{:?}", saved.local_flags),
+            })
+        });
         Ok(Self {
             saved,
             restored: false,
@@ -435,11 +462,20 @@ impl TerminalGuard {
         }
         if errors.is_empty() {
             self.restored = true;
+            super::ui_diagnostics::critical(
+                "termios_restore_verify",
+                || serde_json::json!({"result": "verified"}),
+            );
             Ok(())
         } else {
+            let detail = errors.join("; ");
+            super::ui_diagnostics::critical(
+                "termios_restore_verify",
+                || serde_json::json!({"result": "failed", "detail": detail}),
+            );
             Err(SupervisorFailure {
                 stage: "terminal restore/verify",
-                message: errors.join("; "),
+                message: detail,
             })
         }
     }
@@ -513,10 +549,24 @@ impl ChildSupervisor {
         Ok((supervisor, peer_data, peer_control, child_stdin))
     }
 
+    #[cfg(test)]
+    #[expect(
+        dead_code,
+        reason = "preserves the existing uninstrumented spawn call surface for tests and future local callers"
+    )]
     pub(super) fn spawn(
         mode: FrontendMode,
         history_capacity: usize,
         history_file: Option<PathBuf>,
+    ) -> Result<Self, SpawnFailure> {
+        Self::spawn_with_diagnostics(mode, history_capacity, history_file, None)
+    }
+
+    pub(super) fn spawn_with_diagnostics(
+        mode: FrontendMode,
+        history_capacity: usize,
+        history_file: Option<PathBuf>,
+        diagnostics_directory: Option<&Path>,
     ) -> Result<Self, SpawnFailure> {
         let mut child_started = false;
         let result = (|| -> Result<Self, SupervisorFailure> {
@@ -584,6 +634,9 @@ impl ChildSupervisor {
                 .stdin(Stdio::inherit())
                 .stdout(Stdio::inherit())
                 .stderr(Stdio::inherit());
+            if let Some(directory) = diagnostics_directory {
+                command.arg("--ui-diagnostics-worker-dir").arg(directory);
+            }
             if mode == FrontendMode::Tty {
                 command.env("TERM", "dumb");
             }
@@ -784,7 +837,86 @@ impl ChildSupervisor {
                 });
             }
         };
-        self.data.enqueue_class(message, tag, class)
+        let scope_update = match message {
+            DataMessage::ScopeUpdate { update } => Some((update, "scope_update")),
+            DataMessage::Protected {
+                scope_fence: Some(update),
+                ..
+            } => Some((update, "protected_fence")),
+            _ => None,
+        };
+        let had_pending_scope = self.data.pending_scope.is_some();
+        let replaced_scope = self
+            .data
+            .pending_scope
+            .as_ref()
+            .and_then(|frame| frame.diagnostic_scope.clone());
+        if let Some((update, carrier)) = scope_update {
+            super::ui_diagnostics::critical("scope_enqueue_desired", || {
+                serde_json::json!({
+                    "carrier": carrier,
+                    "revision": update.revision,
+                    "image_id": update.image.as_ref().map(|image| image.id),
+                    "captured_sample": update.image.as_ref().map(|image| image.captured_sample),
+                    "captured_epoch": update.image.as_ref().map(|image| image.captured_epoch),
+                    "current_epoch": update.current_epoch,
+                    "first_record": update.image.as_ref().map(|image| image.first_record),
+                    "current_first_record": update.current_first_record,
+                    "mode": update.mode,
+                    "boundary_reason": update.boundary_reason,
+                    "body": update.image.as_ref().map(|image| image.body.as_str()),
+                    "replaces": replaced_scope.clone(),
+                })
+            });
+        }
+        let result = self.data.enqueue_class(message, tag, class);
+        if let Some((update, carrier)) = scope_update {
+            if result.is_ok() {
+                let metadata = serde_json::json!({
+                    "carrier": carrier,
+                    "revision": update.revision,
+                    "image_id": update.image.as_ref().map(|image| image.id),
+                    "captured_sample": update.image.as_ref().map(|image| image.captured_sample),
+                    "current_epoch": update.current_epoch,
+                    "current_first_record": update.current_first_record,
+                });
+                match class {
+                    OutgoingClass::Scope => {
+                        if let Some(frame) = self.data.pending_scope.as_mut() {
+                            frame.diagnostic_scope = Some(metadata);
+                        }
+                    }
+                    OutgoingClass::Protected => {
+                        if let Some(frame) = self.data.protected_outgoing.back_mut() {
+                            frame.diagnostic_scope = Some(metadata);
+                        }
+                    }
+                    _ => {}
+                }
+                if carrier == "scope_update" && had_pending_scope {
+                    super::ui_diagnostics::event("scope_pending_coalesced", || {
+                        serde_json::json!({
+                            "replacement_revision": update.revision,
+                            "replaced_revision": replaced_scope.as_ref().and_then(|value| value.get("revision")).cloned(),
+                            "replaced_image_id": replaced_scope.as_ref().and_then(|value| value.get("image_id")).cloned(),
+                        })
+                    });
+                }
+            }
+            super::ui_diagnostics::event("scope_enqueue_result", || {
+                serde_json::json!({
+                    "revision": update.revision,
+                    "result": if result.is_err() {
+                        "rejected"
+                    } else if carrier == "scope_update" && had_pending_scope {
+                        "coalesced"
+                    } else {
+                        "enqueued"
+                    },
+                })
+            });
+        }
+        result
     }
 
     pub(super) fn send_control(
@@ -858,6 +990,9 @@ impl ChildSupervisor {
         if budget.exhausted() {
             return Ok(Vec::new());
         }
+        use std::os::fd::AsRawFd;
+        let _ = super::ui_diagnostics::sample_geometry("stdin", io::stdin().as_raw_fd());
+        let _ = super::ui_diagnostics::sample_geometry("stderr", io::stderr().as_raw_fd());
         self.pump_control_with_budget(budget)?;
         self.pump_data_with_budget(&mut budget.data_left)?;
         let mut control_events = Vec::new();
@@ -867,8 +1002,20 @@ impl ChildSupervisor {
             };
             budget.control_frames_left -= 1;
             control_events.push(match message {
-                ControlMessage::PaintAck { id } => ParentEvent::PaintAck(id),
-                ControlMessage::RenderProgress { epoch } => ParentEvent::RenderProgress(epoch),
+                ControlMessage::PaintAck { id } => {
+                    super::ui_diagnostics::critical(
+                        "protected_paint_ack_received",
+                        || serde_json::json!({"request_id": id.0}),
+                    );
+                    ParentEvent::PaintAck(id)
+                }
+                ControlMessage::RenderProgress { epoch } => {
+                    super::ui_diagnostics::critical(
+                        "renderer_progress_received",
+                        || serde_json::json!({"progress_epoch": epoch}),
+                    );
+                    ParentEvent::RenderProgress(epoch)
+                }
                 ControlMessage::WatchAck => ParentEvent::WatchAck,
                 ControlMessage::Cancel { reason } if reason == "frontend_eof" => {
                     ParentEvent::FrontendEof
@@ -969,6 +1116,16 @@ impl ChildSupervisor {
                 .child
                 .try_wait()
                 .map_err(|error| failure("child status", error))?;
+            if let Some(status) = self.child_exit {
+                super::ui_diagnostics::critical("editor_child_exit_observed", || {
+                    serde_json::json!({
+                        "success": status.success(),
+                        "code": status.code(),
+                        "signal": status.signal(),
+                        "forced_kill": self.forced_kill,
+                    })
+                });
+            }
         }
         Ok(self.child_exit)
     }

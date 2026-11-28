@@ -145,6 +145,9 @@ mod scope_plot;
 mod supervisor;
 #[path = "rack_live/trace.rs"]
 mod trace;
+#[cfg(unix)]
+#[path = "rack_live/ui_diagnostics.rs"]
+mod ui_diagnostics;
 #[path = "turing_machine_midi/workbench.rs"]
 mod workbench;
 
@@ -219,6 +222,12 @@ struct Cli {
     /// Hidden child-only history file.
     #[arg(long, hide = true, requires = "editor_worker")]
     history_file: Option<PathBuf>,
+    /// Save bounded local terminal diagnostics in a newly created directory (Unix supervised mode only).
+    #[arg(long, conflicts_with_all = ["list_outputs", "list_inputs", "write_config", "editor_worker", "trace_worker", "ui_diagnostics_worker_dir"])]
+    ui_diagnostics: Option<PathBuf>,
+    /// Hidden diagnostics directory passed to the existing editor helper.
+    #[arg(long, hide = true, requires = "editor_worker")]
+    ui_diagnostics_worker_dir: Option<PathBuf>,
 }
 
 fn trace_capacity(value: &str) -> Result<usize, String> {
@@ -329,6 +338,26 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     #[cfg(not(unix))]
     if cli.trace_worker.is_some() {
         return Err("the bounded trace helper is available only on Unix".into());
+    }
+    #[cfg(not(unix))]
+    if cli.ui_diagnostics.is_some() || cli.ui_diagnostics_worker_dir.is_some() {
+        return Err("terminal UI diagnostics are available only on Unix".into());
+    }
+    #[cfg(unix)]
+    if let Some(directory) = &cli.ui_diagnostics_worker_dir {
+        return editor::run_worker_with_diagnostics(
+            cli.editor_worker
+                .as_deref()
+                .ok_or("--editor-worker is required")?,
+            cli.editor_mode.ok_or("--editor-mode is required")?,
+            cli.history_capacity.unwrap_or(1000),
+            cli.history_file.clone(),
+            Some(directory),
+        );
+    }
+    #[cfg(unix)]
+    if let Some(directory) = &cli.ui_diagnostics {
+        ui_diagnostics::prepare_parent(directory)?;
     }
     #[cfg(not(unix))]
     if cli.trace_capacity.is_some() {
@@ -500,7 +529,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             protocol::FrontendMode::Pipe
         };
         let history = user_config.as_ref().map(|config| &config.history);
-        let mut supervisor = match supervisor::ChildSupervisor::spawn(
+        let mut supervisor = match supervisor::ChildSupervisor::spawn_with_diagnostics(
             mode,
             history.map_or(1000, |settings| settings.capacity),
             if mode == protocol::FrontendMode::Tty {
@@ -508,6 +537,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             } else {
                 None
             },
+            ui_diagnostics::directory().as_deref(),
         ) {
             Ok(supervisor) => supervisor,
             Err(supervisor::SpawnFailure::BeforeChild(error)) => {
@@ -580,7 +610,13 @@ fn main() -> ExitCode {
     let cli = Cli::parse();
     #[cfg(unix)]
     let editor_worker = cli.editor_worker.is_some();
-    match run(cli) {
+    let outcome = run(cli);
+    #[cfg(unix)]
+    for warning in ui_diagnostics::finish_all() {
+        let mut stderr = io::stderr().lock();
+        let _ = writeln!(stderr, "rack-live: {warning}").and_then(|()| stderr.flush());
+    }
+    match outcome {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             #[cfg(unix)]
