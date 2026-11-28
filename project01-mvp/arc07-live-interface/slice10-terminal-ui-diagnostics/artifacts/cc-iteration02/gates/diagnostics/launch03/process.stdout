@@ -1,0 +1,227 @@
+{
+  "binary": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/examples/rack-live",
+  "patch": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron",
+  "source": "9f6d764dae7d7be5dae00a744155aa91ba5958da",
+  "term": "xterm-256color",
+  "cases": [
+    {
+      "case": "default_off_pipe",
+      "returncode": 0,
+      "midi_rows": 0
+    },
+    {
+      "case": "startup_negatives",
+      "existing_directory_rejected": true,
+      "existing_symlink_rejected": true,
+      "list_mode_conflict_rejected": true
+    },
+    {
+      "case": "enabled_pipe",
+      "returncode": 0,
+      "midi_rows": 0,
+      "role_record_counts": {
+        "parent.jsonl": 17,
+        "editor-main.jsonl": 8,
+        "editor-ipc.jsonl": 15
+      },
+      "scope_parent_requests": 3,
+      "scope_child_receipts": 3
+    },
+    {
+      "case": "enabled_tty_resize",
+      "returncode": 0,
+      "midi_rows": 0,
+      "observed_stdin_geometry": [
+        {
+          "cols": 80,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 24
+        },
+        {
+          "cols": 120,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 40
+        }
+      ],
+      "termios_restore_verified": true,
+      "term_policy": "inherited parent TERM; child remains existing dumb policy"
+    },
+    {
+      "case": "enabled_tty_scope_off_resize",
+      "returncode": 0,
+      "observed_stdin_geometry": [
+        {
+          "cols": 80,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 24
+        },
+        {
+          "cols": 120,
+          "error": null,
+          "pixels_x": 0,
+          "pixels_y": 0,
+          "rows": 40
+        }
+      ],
+      "termios_restore_verified": true
+    },
+    {
+      "case": "hook-backed 100x100 live Scope flow",
+      "commands": [
+        "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]",
+        "set lfo_main frequency_hz 1",
+        "watch on",
+        "scope live",
+        "play",
+        "status",
+        "status",
+        "status",
+        "status",
+        "[partial input] sta held through sample-300 watch mutation",
+        "[complete partial status] tus + Enter",
+        "status",
+        "scope freeze",
+        "scope status",
+        "scope resume",
+        "scope off",
+        "scope status",
+        "pause",
+        "quit"
+      ],
+      "held_partial_input": "sta",
+      "live_revision_before": 6,
+      "live_revision_after": 10,
+      "correlation": {
+        "accepted_transport_identities": 15,
+        "requested_panel_records": 53,
+        "requested_panel_identities": 11,
+        "accepted_image_not_requested": []
+      },
+      "protected_ack_count": 18,
+      "renderer_progress_published": 13,
+      "renderer_progress_received": 13,
+      "termios_verified": true,
+      "role_file_stats": {
+        "parent.jsonl": {
+          "bytes": 49745,
+          "records": 81,
+          "limit_bytes": 16777216
+        },
+        "editor-main.jsonl": {
+          "bytes": 183287,
+          "records": 85,
+          "limit_bytes": 16777216
+        },
+        "editor-ipc.jsonl": {
+          "bytes": 45030,
+          "records": 64,
+          "limit_bytes": 16777216
+        }
+      },
+      "midi_rows": 8,
+      "exit": 0,
+      "duration_seconds": 1.535,
+      "limitations": [
+        "requested prompt panel is not proof of final screen cells or human receipt"
+      ],
+      "protected_ack_queued_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "protected_ack_received_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "renderer_progress_published_epochs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "renderer_progress_received_epochs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "termios_result": {
+        "verified": true,
+        "error": null
+      }
+    }
+  ],
+  "correlation_controls": {
+    "valid_accepted_but_unrequested": "pass",
+    "missing_unrequested_wire": "rejected",
+    "corrupt_requested_body": "rejected",
+    "empty_requested_panels": "rejected",
+    "unknown_requested_identity": "rejected",
+    "valid_frozen_captured_epoch_zero_stale": "pass",
+    "counterfeit_frozen_captured_epoch": "rejected",
+    "valid_absent_image_awaiting_capture": "pass",
+    "accepted_off_without_panel": "pass",
+    "fabricated_off_panel": "rejected",
+    "fixture": "synthesized finite controls only; no mutation of preserved raw logs"
+  },
+  "limitations": [
+    "no attached Reedline painter snapshot or cursor anchor",
+    "geometry is sampled at startup, prompt, IPC and serviced parent boundaries",
+    "no final-screen-cell, ANSI-completion, or human-receipt claim"
+  ]
+}

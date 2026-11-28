@@ -33,3 +33,19 @@ The post-freeze diagnostics flow lasted 1.648s; role records were parent 90/57,8
 ## Current independent9f / finite02
 
 UD04DONEat9f freshsource/tests, NOTunchanged092carry;01GenericRecorderHOLDdeviation acknowledged/recorded. OtherfourOPEN. Actualepoch0validatorfalse-negative and bothliteraldoctailsexitcaller reproduced; preserved02 fixesONLYPython/docs. Currentindependent365/363/22/all158/zeroANYtargetnameloss/strict/fmt/builds retainedifRustunchanged. ONEcapturedcurrenttrace+freshcorrectedUIDiag/currentprocessproofpendingCDC.1of5→2of5onexecution, noreset. Operatorattestation“I had no file at that path” resolvespriorfileuncertainty, notpathguardlapse.
+
+
+## Finite02 — CC proposed evidence only (2026-11-28 UTC)
+
+UD-04 remains independently DONE at fresh 9f source and Recorder evidence. UD-01/02/03/05 remain OPEN; finite02 is not a row acceptance. Two-file freeze is artifacts/cc-iteration02/source-freeze.txt (SHA-256 d436d6bf5a43ef97b8acb8499f9b5fe706460855760f5919636445ddf96c99ce). Frozen Python/docs hashes and held Rust/main/editor/README identities are recorded in execution-notes.
+
+| Row | Finite02 proposed evidence | Qualification |
+| --- | --- | --- |
+| UD-02 | Same validator now distinguishes absent epoch from captured epoch zero. Frozen captured0/current1 stale passes; counterfeit captured1 rejects. Missing-image current2 awaiting-capture formats image0/sample0/epoch2 and passes. Off acceptance without a panel passes; fabricated Off panel rejects. Preserved epoch-zero input and original real092 logs both pass. | Current process remains bounded software evidence; requested panel does not prove final paint or human receipt. |
+| UD-05 | Both runbook tails now print the Logs path and rack-live exit status without exiting the caller shell. Both primary and offline tails passed true/false controlled /bin/sh tests with RETURNED_TO_CALLER. Keyboard wording identifies the separate nano keyboard controller. Post-freeze HOST diagnostics launch03 passed after a fresh default build with all hooks unset. | No native endpoint was opened; operator recording and trace remain pending. |
+| UD-01 | Current default-off, startup negatives, enabled pipe and three-role streams passed in launch03. | Open pending CDC review. |
+| UD-03 | Both current resize cases recorded 24x80→40x120 and full termios restoration in launch03. | Sampled geometry is not terminal-cell evidence. |
+
+Full suite population in launch03: 15 accepted transport identities, 53 requested-panel records/11 identities, accepted-unrequested empty in this run, 18/18 protected ACKs, progress1–13 published=received, MIDI8, exit0, duration1.535s. Role logs: parent81/49,745 bytes; editor-main85/183,287; editor-ipc64/45,030, all below16MiB and with no error/cap/oversize/truncation markers. This automated duration is not the 15–30-second operator recommendation. Pre-launch env-order, existing-artifact-path and helper-copy syntax failures are preserved separately and are not passes. The successful default build hash is 48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d; freeze-time binary hash followed the prior no-default build and is separately qualified.
+
+No trace or other optional process suite ran. CDC owns one current trace after release. Original Slice03 remains separate and unresolved. Process lapses, root-path attestation and the 01 GenericRecorder HOLD deviation remain documented; none changes product correction count or establishes acceptance.

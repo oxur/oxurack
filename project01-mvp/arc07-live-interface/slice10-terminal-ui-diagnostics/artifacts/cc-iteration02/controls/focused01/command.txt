@@ -1,0 +1,8 @@
+PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+import json, runpy, sys
+from pathlib import Path
+source = Path('/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/rack_live/ui_diagnostics_regression.py')
+sys.path.insert(0, str(source.parent))
+namespace = runpy.run_path(str(source), run_name='cc_focused_validator')
+print(json.dumps(namespace['correlation_controls'](), sort_keys=True))
+PY

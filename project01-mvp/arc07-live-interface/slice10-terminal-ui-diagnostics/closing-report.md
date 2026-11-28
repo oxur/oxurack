@@ -58,3 +58,23 @@ Operator answered the root-path question, “I had no file at that path”. This
 ### Scoped source commit receipt
 
 The frozen four-file X candidate was committed as `9f6d764dae7d7be5dae00a744155aa91ba5958da` (`Correct rack-live diagnostics instrumentation`) on `codex/arc07-terminal-ui-diagnostics`, directly following frozen base `0924038802067dd02543df6944aa1bb3c83d712a`. `git show --stat` reports exactly the four authorized paths, 571 insertions and 105 deletions. No README or held main/editor path was staged.
+
+
+## Finite02 — epoch-zero oracle and shell-safe command tails
+
+Delivered a frozen two-file correction on X branch codex/arc07-terminal-ui-diagnostics based on 9f6d764dae7d7be5dae00a744155aa91ba5958da. Freeze artifact: artifacts/cc-iteration02/source-freeze.txt, SHA-256 d436d6bf5a43ef97b8acb8499f9b5fe706460855760f5919636445ddf96c99ce. The only source edits are the Python harness at b86da4619e1af990dd1d41c2254638ebc033989860449fa359a94bd0b42ab681 and docs at 505049fa1f67479056511084cc504eecf5f0849cc061e7a053fffa62b8ec11ae. Rust, Recorder, supervisor, main, editor, runtime and README bytes stayed unchanged.
+
+The shared predicate now falls back to current epoch only when captured epoch is None. Finite controls prove valid frozen captured epoch0/current1 stale passes; counterfeit panel epoch rejects; absent image with None values uses formatter output image0/sample0/captured_epoch2 and “Scope awaiting capture”; accepted Off without a panel passes, fabricated Off panel rejects. Existing coalescing and negative controls remain. The same predicate passed the preserved 9f epoch-zero input and original real092 logs read-only, retaining valid accepted-but-unrequested data.
+
+Both documentation tails replace top-level exit with log-path/status printing, leaving the user’s interactive shell open. Controlled success and failure invocations of each tail printed the proper Logs path and status, then reached RETURNED_TO_CALLER. The prose distinguishes the nanoKONTROL2 slider/knob route from the separate nano keyboard controller without guessing a keyboard model.
+
+The full post-freeze HOST diagnostics suite passed in launch03 after a fresh default build; all test hooks were unset. Binary SHA 48f929306ee3d8b1d748b49b7f90aeef17b3ff55954f93ae770be054d070a26d. Process exit0; flow duration1.535s, MIDI8, 15 accepted identities, 53 requested panels/11 identities, 18/18 ACKs, progress13/13, ordered 24x80→40x120 in both resize cases, termios restored. Parent/editor-main/editor-ipc logs contain 81/85/64 records and 49,745/183,287/45,030 bytes, below16MiB with no error/cap/oversize/truncation markers. No final painted-cell or human receipt claim. This automated flow is shorter than the recommended 15–30-second operator capture.
+
+Preserved pre-launch failures: env option ordering exited127 before Python; a reused existing artifact directory was rejected by the harness before product flow; and a helper-copy syntax error prevented tail tests from starting on its first attempt. Each exact command/output is retained beside the corrected successful attempt. The initial broad Slice10 filename inventory and failed wrong-path reads are separately disclosed in execution-notes; CDC disposition and Operator root-doc attestation remain intact.
+
+Independent 9f Rust evidence remains byte-qualified, not rerun for this Python/docs-only correction: 365/363 default/no-default, 22 blocks each, all158 rack-live test names complete and no failures, strict Clippy/format/builds/four Recorder controls passed. UD-04 remains DONE; UD-01/02/03/05 remain OPEN for CDC review. No trace was run; CDC owns the one current captured trace after release. Original Slice03 remains 8 software rows DONE, CC-09 OPEN, four of five corrections used; visual cause remains unknown.
+
+
+### Finite02 scoped source commit
+
+Frozen two-file source candidate was committed as 76248be3eb8d41c64ed675676fc9ee0ff36217ac (Fix Scope diagnostics epoch and command tails) on codex/arc07-terminal-ui-diagnostics, directly following base9f6d764dae7d7be5dae00a744155aa91ba5958da. git show --stat confirms exactly ui_diagnostics_regression.py and docs/rack-live-ui-diagnostics.md; 135 insertions and six deletions. No README or held Rust/main/editor path was staged.

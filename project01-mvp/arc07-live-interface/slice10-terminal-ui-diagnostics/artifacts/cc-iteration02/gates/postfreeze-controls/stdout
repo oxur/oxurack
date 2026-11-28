@@ -1,0 +1,43 @@
+{
+  "epoch_zero_review_input": {
+    "accepted_image_not_requested": [
+      [
+        10,
+        10
+      ]
+    ],
+    "accepted_transport_identities": 3,
+    "requested_panel_identities": 2,
+    "requested_panel_records": 2
+  },
+  "input_sha256": {
+    "editor-ipc.jsonl": "0c45d6b0c890ce699dc1f643b498540be91bd0ededcc594cc5550d0d48d2df63",
+    "editor-main.jsonl": "728c078a6a815fa2dc22cf81bfd2a721b4e7bdd64ac39227d375aef3f4685769",
+    "epoch-zero-input.json": "b7dcfb7c25ca66fb34002b8e5b2261623a47d3bfc92c891390a4ea099c45f51a",
+    "parent.jsonl": "e10691008b17b11f3b73e599407763794aacfff139c73f725a283a29e8d4ab1b"
+  },
+  "original_real_092_logs": {
+    "accepted_image_not_requested": [
+      [
+        13,
+        11
+      ]
+    ],
+    "accepted_transport_identities": 17,
+    "requested_panel_identities": 12,
+    "requested_panel_records": 53
+  },
+  "same_predicate_controls": {
+    "accepted_off_without_panel": "pass",
+    "corrupt_requested_body": "rejected",
+    "counterfeit_frozen_captured_epoch": "rejected",
+    "empty_requested_panels": "rejected",
+    "fabricated_off_panel": "rejected",
+    "fixture": "synthesized finite controls only; no mutation of preserved raw logs",
+    "missing_unrequested_wire": "rejected",
+    "unknown_requested_identity": "rejected",
+    "valid_absent_image_awaiting_capture": "pass",
+    "valid_accepted_but_unrequested": "pass",
+    "valid_frozen_captured_epoch_zero_stale": "pass"
+  }
+}

@@ -1,0 +1,3 @@
+Logs: /tmp/diagnostic-tail-control/run
+rack-live exit status: 0
+RETURNED_TO_CALLER

@@ -1,0 +1,5 @@
+  File "<stdin>", line 5
+    s=s.replace('/artifacts/cc-iteration02/doc-tail-controls\')', '/artifacts/cc-iteration02/gates/doc-tail-controls\')
+                                                                  ^
+SyntaxError: unterminated string literal (detected at line 5)
+/Library/Frameworks/Python.framework/Versions/3.11/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration02/gates/doc-tail-controls/verify_tails.py': [Errno 2] No such file or directory

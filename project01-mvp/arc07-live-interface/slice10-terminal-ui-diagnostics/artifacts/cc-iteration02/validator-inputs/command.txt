@@ -1,0 +1,1 @@
+PYTHONDONTWRITEBYTECODE=1 python3 validate_scope_correlation on artifacts/cdc-review/review-9f6d764/epoch-zero-input.json and CDC092 focused run enabled-100x100-scope-flow/diagnostics/{parent.jsonl,editor-main.jsonl,editor-ipc.jsonl}; no raw input mutations

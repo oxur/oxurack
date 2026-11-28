@@ -1,0 +1,1 @@
+PYTHONDONTWRITEBYTECODE=1 python3 direct runpy invocation of same correlation_controls and validate_scope_correlation on preserved 9f epoch-zero JSON plus CDC092 raw role JSONL; read-only inputs

@@ -1,0 +1,34 @@
+[
+  {
+    "block": 1,
+    "input": "success",
+    "status_printed": "0",
+    "shell_exit": 0,
+    "returned_to_caller": true,
+    "logs_path": "/tmp/diagnostic-tail-control/run"
+  },
+  {
+    "block": 1,
+    "input": "failure",
+    "status_printed": "1",
+    "shell_exit": 0,
+    "returned_to_caller": true,
+    "logs_path": "/tmp/diagnostic-tail-control/run"
+  },
+  {
+    "block": 2,
+    "input": "success",
+    "status_printed": "0",
+    "shell_exit": 0,
+    "returned_to_caller": true,
+    "logs_path": "/tmp/diagnostic-tail-control/offline"
+  },
+  {
+    "block": 2,
+    "input": "failure",
+    "status_printed": "1",
+    "shell_exit": 0,
+    "returned_to_caller": true,
+    "logs_path": "/tmp/diagnostic-tail-control/offline"
+  }
+]

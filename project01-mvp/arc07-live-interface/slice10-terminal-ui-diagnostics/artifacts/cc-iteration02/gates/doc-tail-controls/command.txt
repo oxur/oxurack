@@ -1,0 +1,1 @@
+PYTHONDONTWRITEBYTECODE=1 python3 /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration02/gates/doc-tail-controls/verify_tails.py

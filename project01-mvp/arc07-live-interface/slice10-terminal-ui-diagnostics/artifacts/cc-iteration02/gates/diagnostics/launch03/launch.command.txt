@@ -1,0 +1,5 @@
+cd /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations
+Verify exact child S/artifacts/cc-iteration02/gates/diagnostics/launch03/evidence absent before fresh HOST default build.
+cargo build --locked -p oxurack --example rack-live
+Then:
+env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE python3 -B crates/oxurack/examples/rack_live/ui_diagnostics_regression.py --artifacts /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc07-live-interface/slice10-terminal-ui-diagnostics/artifacts/cc-iteration02/gates/diagnostics/launch03/evidence

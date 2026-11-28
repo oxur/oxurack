@@ -1,0 +1,51 @@
+{
+  "per_role_limit_bytes": 16777216,
+  "role_logs": {
+    "editor-ipc.jsonl": {
+      "bytes": 45030,
+      "events": {
+        "protected_paint_ack_accepted": 18,
+        "scope_apply_result": 15,
+        "scope_received": 15,
+        "scope_repaint_requested": 15,
+        "startup": 1
+      },
+      "nonempty_error_cap_oversize_truncation_drop_markers": [
+        "scope_received.captured_epoch",
+        "scope_received.captured_sample"
+      ],
+      "records": 64
+    },
+    "editor-main.jsonl": {
+      "bytes": 183287,
+      "events": {
+        "protected_paint_ack_queued": 18,
+        "renderer_progress_published": 13,
+        "scope_prompt_panel_requested": 53,
+        "startup": 1
+      },
+      "nonempty_error_cap_oversize_truncation_drop_markers": [],
+      "records": 85
+    },
+    "parent.jsonl": {
+      "bytes": 49745,
+      "events": {
+        "editor_child_exit_observed": 1,
+        "protected_paint_ack_received": 18,
+        "renderer_progress_received": 13,
+        "scope_enqueue_desired": 15,
+        "scope_enqueue_result": 15,
+        "scope_wire_frame_completed": 15,
+        "startup": 1,
+        "termios_baseline_observed": 1,
+        "termios_restore_verify": 2
+      },
+      "nonempty_error_cap_oversize_truncation_drop_markers": [
+        "scope_enqueue_desired.captured_epoch",
+        "scope_enqueue_desired.captured_sample",
+        "scope_wire_frame_completed.captured_sample"
+      ],
+      "records": 81
+    }
+  }
+}
