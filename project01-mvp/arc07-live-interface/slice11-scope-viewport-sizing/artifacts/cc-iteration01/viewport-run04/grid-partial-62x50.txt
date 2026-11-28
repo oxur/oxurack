@@ -1,0 +1,61 @@
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+
+scope mode=live revision=8 image_id=6
+sample=274 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=0[none] events=0
+detail=7; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

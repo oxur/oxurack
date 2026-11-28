@@ -1,0 +1,1939 @@
+[0m[?25l[62;1H[62;1H[J[busy; edit retained]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: paused at sample 0; enter help for commands
+                                                                                                                                                                                                                                                    rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")][?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: Scope selectors updated
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> watch on[?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: observation watch on
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> scope live[?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: Scope live
+[0m[?25l[62;1H
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> play[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: playing from sample 0
+                                                                                                                                                                                                                                                    seq=33 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+[0m[?25l[62;1H
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=live revision=4 image_id=2
+sample=38 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=38
+capacity=100000 retained=152
+overwritten_records=0
+axis=0..37 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=1.1598e-1 invalid=0
+                                                         ** * * 
+                                               ** * ** *        
+                                     ** * ** *                  
+                          * * * ** *                            
+                * * ** * *                                      
+      * * ** * *                                                
+** * *                                                          
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=4 image_id=2
+sample=38 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=38
+capacity=100000 retained=152
+overwritten_records=0
+axis=0..37 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=1.1598e-1 invalid=0
+                                                         ** * * 
+                                               ** * ** *        
+                                     ** * ** *                  
+                          * * * ** *                            
+                * * ** * *                                      
+      * * ** * *                                                
+** * *                                                          
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+ * * ** * ** * ** * ** * ** * * ** * ** * ** * ** * ** * ** * * 
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=5 image_id=3
+sample=113 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=113
+capacity=100000 retained=452
+overwritten_records=0
+axis=0..112 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=3.4464e-1 invalid=0
+                                                          ******
+                                               ***********      
+                                    ************                
+                          ***********                           
+               ***********                                      
+     ***********                                                
+******                                                          
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> status[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/examples/patches/turing-machine-lfo.ron")) last_save=None sample=211 running=true global_bpm=120
+                                                                                                                                                                                                                                                    global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+                                                                                                                                                                                                                                                    module=clock_main display_name="Clock Main" kind=clock
+                                                                                                                                                                                                                                                      bpm=120
+                                                                                                                                                                                                                                                      ppqn=4
+                                                                                                                                                                                                                                                      pulse_width_ms=1
+                                                                                                                                                                                                                                                    module=lfo_main display_name="LFO Main" kind=lfo
+                                                                                                                                                                                                                                                      frequency_hz=0.5
+                                                                                                                                                                                                                                                      phase_offset=0
+                                                                                                                                                                                                                                                      pulse_width=0.5
+                                                                                                                                                                                                                                                      waveform=sine
+                                                                                                                                                                                                                                                    module=midi_main display_name="MIDI Main" kind=midi_out
+                                                                                                                                                                                                                                                      channel=0
+                                                                                                                                                                                                                                                      noise_cc=-1
+                                                                                                                                                                                                                                                      note_cc=-1
+                                                                                                                                                                                                                                                      velocity_cc=-1
+                                                                                                                                                                                                                                                    module=tm_main display_name="Tm Main" kind=turing_machine
+                                                                                                                                                                                                                                                      engine_version=mk2-v1
+                                                                                                                                                                                                                                                      inversion_probability=0.25
+                                                                                                                                                                                                                                                      length=8
+                                                                                                                                                                                                                                                      length_position=5
+                                                                                                                                                                                                                                                      note_max=72
+                                                                                                                                                                                                                                                      note_min=48
+                                                                                                                                                                                                                                                      root=0
+                                                                                                                                                                                                                                                      scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+                                                                                                                                                                                                                                                      scale_output_root=0
+                                                                                                                                                                                                                                                      scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+                                                                                                                                                                                                                                                      volts_weight_1=1
+                                                                                                                                                                                                                                                      volts_weight_2=1
+                                                                                                                                                                                                                                                      volts_weight_3=1
+                                                                                                                                                                                                                                                      volts_weight_4=1
+                                                                                                                                                                                                                                                      volts_weight_5=1
+                                                                                                                                                                                                                                                      write_mode=normal
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> scope freeze[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=185 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=185
+capacity=100000 retained=740
+overwritten_records=0
+axis=0..184 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.4639e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               ***********                                      
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+*                                          *                    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                           *********************
+********************************************                    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: Scope frozen
+[0m[?25l[62;1H
+[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> scope status[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    scope mode=frozen running=true revision=7 current_epoch=1 captured_epoch=1 image=5 captured_sample=252 current_sample=308 cut=0 why=select
+[0m[?25l[62;1H
+[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=252
+capacity=100000 retained=1008
+overwritten_records=0
+axis=0..251 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.0932e-1 invalid=0
+                                                         *******
+                                             *************      
+                                  ************                  
+                        ***********                             
+              ***********                                       
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+*                              *                               *
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                               *
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=56 bytes=3119; see `scope` for ful...[ready]> [?25h[0m[?25l[5;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=56 bytes=3119; see `scope` for ful...[ready]> scope resume[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+[56;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=56 bytes=3119; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=frozen revision=7 image_id=5
+sample=252 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=56 bytes=3119; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=9 image_id=6
+sample=464 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=60 bytes=3269; see `scope` for ful...[ready]> [?25h                                                  rack-live: Scope live
+[0m[?25l[62;1H
+[56;1H[J
+scope mode=live revision=9 image_id=6
+sample=464 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=60 bytes=3269; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=9 image_id=6
+sample=464 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=60 bytes=3269; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=10 image_id=7
+sample=537 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=65 bytes=3475; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=11 image_id=8
+sample=610 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=65 bytes=3475; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=12 image_id=9
+sample=682 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=70 bytes=3681; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=13 image_id=10
+sample=753 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=71 bytes=3737; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=14 image_id=11
+sample=824 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=71 bytes=3737; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=15 image_id=12
+sample=888 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=71 bytes=3737; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=16 image_id=13
+sample=936 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=71 bytes=3737; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=17 image_id=14
+sample=983 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=71 bytes=3737; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=18 image_id=15
+sample=1030 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3864; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=19 image_id=16
+sample=1084 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3865; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=20 image_id=17
+sample=1142 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3867; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=21 image_id=18
+sample=1193 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3867; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=22 image_id=19
+sample=1241 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3867; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=23 image_id=20
+sample=1288 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3867; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=24 image_id=21
+sample=1341 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3867; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=25 image_id=22
+sample=1391 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3869; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=26 image_id=23
+sample=1433 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3869; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=27 image_id=24
+sample=1494 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3869; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=28 image_id=25
+sample=1552 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3969; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=29 image_id=26
+sample=1603 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3969; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=30 image_id=27
+sample=1652 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3873; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=31 image_id=28
+sample=1702 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3873; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=32 image_id=29
+sample=1749 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3873; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=33 image_id=30
+sample=1799 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3776; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=34 image_id=31
+sample=1856 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3776; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=35 image_id=32
+sample=1904 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3776; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=36 image_id=33
+sample=1948 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3776; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=37 image_id=34
+sample=1998 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3776; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=38 image_id=35
+sample=2049 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=39 image_id=36
+sample=2116 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=40 image_id=37
+sample=2167 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=41 image_id=38
+sample=2213 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=42 image_id=39
+sample=2260 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=43 image_id=40
+sample=2327 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=44 image_id=41
+sample=2396 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=45 image_id=42
+sample=2462 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3875; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=46 image_id=43
+sample=2518 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3972; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=47 image_id=44
+sample=2569 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3973; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=48 image_id=45
+sample=2613 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3973; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=49 image_id=46
+sample=2672 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=50 image_id=47
+sample=2715 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=51 image_id=48
+sample=2765 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=52 image_id=49
+sample=2813 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=53 image_id=50
+sample=2861 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=54 image_id=51
+sample=2906 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=55 image_id=52
+sample=2958 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=56 image_id=53
+sample=2999 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=57 image_id=54
+sample=3042 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=58 image_id=55
+sample=3089 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=59 image_id=56
+sample=3150 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=60 image_id=57
+sample=3199 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=61 image_id=58
+sample=3254 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=62 image_id=59
+sample=3303 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=63 image_id=60
+sample=3354 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=64 image_id=61
+sample=3419 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=65 image_id=62
+sample=3488 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=66 image_id=63
+sample=3557 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=67 image_id=64
+sample=3622 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=68 image_id=65
+sample=3687 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=69 image_id=66
+sample=3747 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=70 image_id=67
+sample=3797 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=71 image_id=68
+sample=3862 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=72 image_id=69
+sample=3919 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=73 image_id=70
+sample=3980 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=81 bytes=4071; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=74 image_id=71
+sample=4047 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=75 image_id=72
+sample=4113 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=76 image_id=73
+sample=4179 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=77 image_id=74
+sample=4241 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=78 image_id=75
+sample=4295 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3878; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=79 image_id=76
+sample=4347 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3878; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=80 image_id=77
+sample=4402 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=81 image_id=78
+sample=4459 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=82 image_id=79
+sample=4524 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=83 image_id=80
+sample=4576 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=84 image_id=81
+sample=4623 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3877; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=85 image_id=82
+sample=4664 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3973; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=86 image_id=83
+sample=4711 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3973; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=87 image_id=84
+sample=4760 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3973; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=88 image_id=85
+sample=4821 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=89 image_id=86
+sample=4883 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=90 image_id=87
+sample=4935 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=91 image_id=88
+sample=4983 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=92 image_id=89
+sample=5029 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=93 image_id=90
+sample=5080 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=94 image_id=91
+sample=5125 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3876; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=95 image_id=92
+sample=5174 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=96 image_id=93
+sample=5216 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3974; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=97 image_id=94
+sample=5267 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3975; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=98 image_id=95
+sample=5317 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3975; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=99 image_id=96
+sample=5363 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3975; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=100 image_id=97
+sample=5408 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3976; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=101 image_id=98
+sample=5455 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3976; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=102 image_id=99
+sample=5500 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=78 bytes=3975; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=103 image_id=100
+sample=5550 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=104 image_id=101
+sample=5599 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=105 image_id=102
+sample=5647 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=106 image_id=103
+sample=5691 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=107 image_id=104
+sample=5734 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=108 image_id=105
+sample=5797 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=109 image_id=106
+sample=5854 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=110 image_id=107
+sample=5900 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=111 image_id=108
+sample=5940 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=112 image_id=109
+sample=5989 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=75 bytes=3880; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=113 image_id=110
+sample=6046 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3783; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=114 image_id=111
+sample=6093 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3783; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=115 image_id=112
+sample=6145 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3783; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=116 image_id=113
+sample=6195 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3783; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=117 image_id=114
+sample=6244 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3783; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=118 image_id=115
+sample=6297 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3782; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=119 image_id=116
+sample=6344 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3782; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=120 image_id=117
+sample=6393 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3782; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=121 image_id=118
+sample=6453 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=69 bytes=3685; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=122 image_id=119
+sample=6517 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3779; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=123 image_id=120
+sample=6582 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3780; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=124 image_id=121
+sample=6643 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=72 bytes=3780; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=125 image_id=122
+sample=6707 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=69 bytes=3683; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=126 image_id=123
+sample=6770 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=69 bytes=3683; see `scope` for ful...[ready]> [?25h[0m[?25l[62;1H[56;1H[J
+scope mode=live revision=127 image_id=124
+sample=6833 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=69 bytes=3683; see `scope` for ful...[ready]> [?25h

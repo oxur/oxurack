@@ -1,0 +1,1 @@
+TypeError: cannot use a bytes pattern on a string-like object

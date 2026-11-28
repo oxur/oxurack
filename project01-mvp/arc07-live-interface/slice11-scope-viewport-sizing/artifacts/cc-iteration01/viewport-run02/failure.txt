@@ -1,0 +1,1 @@
+AssertionError: stale narrow-view phrase expectation (`plots omitted as whole blocks`) rejected actual `Scope compact view; whole plots omitted`; subsequent handler raised TypeError serializing native termios bytes. Original Python traceback is the run02 tool result; raw/commands/grid files are preserved.

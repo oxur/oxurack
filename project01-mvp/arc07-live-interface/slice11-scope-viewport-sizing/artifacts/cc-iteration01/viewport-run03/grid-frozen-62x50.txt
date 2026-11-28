@@ -1,0 +1,62 @@
+*                   *                    *
+            *
+*                   *                    *
+            *
+*                   *                    *
+            *
+*                   *                    *
+            *
+**************************************************
+**************
+
+
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 inva
+lid=0
+                                         *********
+**************
+******************************************
+
+*
+
+*
+
+*
+
+*
+
+*
+
+
+
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e
+0 invalid=0
+**************************************************
+**************
+*
+
+*
+
+*
+
+*
+
+*
+
+*
+
+
+
+note G ch1 G4
+r=0 crop=0 open=1
+
+            [>
+event G sample=376 ch1 NoteOn pitch=67(G4) velocit
+y=65
+omit selectors=0 [none]; notes=0 [none]; events=0;
+ detail=7; G=Generated/S=Sent (software, not audio
+); FIFO may start mid-sample/note; resets may be m
+issed; overwritten counts records; clear/reselect
+drops history
+[ready]>

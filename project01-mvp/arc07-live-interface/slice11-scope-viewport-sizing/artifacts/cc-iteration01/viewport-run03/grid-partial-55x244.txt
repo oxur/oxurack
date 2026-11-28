@@ -1,0 +1,55 @@
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+
+scope mode=live revision=7 image_id=5
+sample=219 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=219
+capacity=100000 retained=876
+overwritten_records=0
+axis=0..218 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=6.3257e-1 invalid=0
+                                                         *******
+                                              ************
+                                   ***********
+                        ************
+              ***********
+    ***********
+*****
+
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                   *
+*                                   *
+*                                   *
+*                                   *
+*                                   *
+*                                   *
+****************************************************************
+
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                    ****************************
+*************************************
+*
+*
+*
+*
+*
+
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*
+*
+*
+*
+*
+*
+
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta

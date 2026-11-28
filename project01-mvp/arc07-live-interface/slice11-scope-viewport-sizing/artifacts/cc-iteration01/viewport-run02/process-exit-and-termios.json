@@ -1,0 +1,7 @@
+{
+  "pid": null,
+  "exit": null,
+  "poll": null,
+  "termios_restored": null,
+  "termios_error": "not captured before exception-handler JSON serialization failure; child was still active and PtyRun.close performed cleanup; restoration unobserved"
+}

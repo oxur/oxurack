@@ -1,0 +1,63 @@
+AssertionError: timed out waiting for ready prompt after scope resume; exit=None
+Scope compact view; plots omitted as whole blocks
+panel lines=56 bytes=3119; see `scope` for ful...[
+ready]> scope resume
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+scope mode=live revision=9 image_id=6
+
+scope mode=live revision=127 image_id=124
+sample=6833 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; plots omitted as whole blocks
+panel lines=69 bytes=3683; see `scope` for ful...[
+ready]>

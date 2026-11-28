@@ -1,0 +1,7 @@
+{
+  "pid": 70826,
+  "exit": null,
+  "poll": null,
+  "termios_restored": null,
+  "termios_error": "child still running before cleanup; restoration not observed"
+}

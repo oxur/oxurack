@@ -1,0 +1,6 @@
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+watch on
+scope live
+play
+scope freeze
+scope status

@@ -1,0 +1,47 @@
+[
+  {
+    "rows": 55,
+    "columns": 244,
+    "retained_rows": 55,
+    "prompt_visible": true,
+    "fresh_raw": true,
+    "raw_start": 70496,
+    "raw_end": 75704,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      55,
+      244
+    ]
+  },
+  {
+    "rows": 62,
+    "columns": 244,
+    "retained_rows": 55,
+    "prompt_visible": true,
+    "fresh_raw": true,
+    "raw_start": 75704,
+    "raw_end": 78916,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      62,
+      244
+    ]
+  },
+  {
+    "rows": 62,
+    "columns": 50,
+    "retained_rows": 61,
+    "prompt_visible": true,
+    "fresh_raw": true,
+    "raw_start": 78916,
+    "raw_end": 82128,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      62,
+      50
+    ]
+  }
+]

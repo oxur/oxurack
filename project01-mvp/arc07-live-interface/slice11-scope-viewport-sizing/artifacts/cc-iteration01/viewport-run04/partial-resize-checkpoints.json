@@ -1,0 +1,64 @@
+[
+  {
+    "rows": 55,
+    "columns": 244,
+    "fresh_raw": true,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      55,
+      244
+    ],
+    "partial_input_visible": true,
+    "plot_labels": [
+      "0 lfo_main.bipolar_out",
+      "1 clock_main.pulse",
+      "2 tm_main.note",
+      "3 tm_main.note_valid"
+    ]
+  },
+  {
+    "rows": 62,
+    "columns": 244,
+    "fresh_raw": true,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      62,
+      244
+    ],
+    "partial_input_visible": true,
+    "plot_labels": [
+      "0 lfo_main.bipolar_out",
+      "1 clock_main.pulse",
+      "2 tm_main.note",
+      "3 tm_main.note_valid"
+    ]
+  },
+  {
+    "rows": 62,
+    "columns": 50,
+    "fresh_raw": true,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      62,
+      50
+    ],
+    "partial_input_visible": true,
+    "plot_labels": []
+  },
+  {
+    "rows": 62,
+    "columns": 244,
+    "fresh_raw": true,
+    "cursor_show_advanced": true,
+    "owned_region_erase_advanced": true,
+    "tty_size": [
+      62,
+      244
+    ],
+    "partial_input_visible": true,
+    "plot_labels": []
+  }
+]

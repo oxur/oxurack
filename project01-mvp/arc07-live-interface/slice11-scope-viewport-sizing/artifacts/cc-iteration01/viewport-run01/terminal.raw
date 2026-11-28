@@ -1,0 +1,2424 @@
+[0m[?25l[62;1H[62;1H[J[busy; edit retained]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: paused at sample 0; enter help for commands
+                                                                                                                                                                                                                                                    rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")][?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: Scope selectors updated
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> watch on[?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: observation watch on
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H[62;1H[J[ready]> scope live[?25h[J
+[0m[?25l[62;1H[62;1H[J[ready]> [?25h[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: Scope live
+[0m[?25l[62;1H
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> play[?25h[J
+[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h                                                                                                                                                                                                                                                    rack-live: playing from sample 0
+                                                                                                                                                                                                                                                    seq=33 batch=2 last=true lifetime=1 sample=0 source=- change=RunningChanged { previous: false, running: true }
+[0m[?25l[62;1H
+
+[51;1H[J
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=0
+capacity=100000 retained=0
+overwritten_records=0
+empty capture; no sample axis
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[5;1H[J
+scope mode=live revision=4 image_id=2
+sample=17 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=17
+capacity=100000 retained=68
+overwritten_records=0
+axis=0..16 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.0244e-2 invalid=0
+                                                        *   *   
+                                             *  *   *           
+                                     *   *                      
+                          *   *  *                              
+               *  *   *                                         
+       *   *                                                    
+*  *                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> [?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=4 image_id=2
+sample=17 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=17
+capacity=100000 retained=68
+overwritten_records=0
+axis=0..16 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.0244e-2 invalid=0
+                                                        *   *   
+                                             *  *   *           
+                                     *   *                      
+                          *   *  *                              
+               *  *   *                                         
+       *   *                                                    
+*  *                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=4 image_id=2
+sample=17 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=17
+capacity=100000 retained=68
+overwritten_records=0
+axis=0..16 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.0244e-2 invalid=0
+                                                        *   *   
+                                             *  *   *           
+                                     *   *                      
+                          *   *  *                              
+               *  *   *                                         
+       *   *                                                    
+*  *                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+   *   *   *   *  *   *   *   *  *   *   *   *  *   *   *   *   
+                                                                
+                                                                
+                                                                
+                                                                
+                                                                
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=5 image_id=3
+sample=76 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=76
+capacity=100000 retained=304
+overwritten_records=0
+axis=0..75 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=2.3345e-1 invalid=0
+                                                          ******
+                                                **********      
+                                     ***********                
+                          ***********                           
+                ***********                                     
+     ***********                                                
+******                                                          
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[62;1H[5;1H[J
+scope mode=live revision=6 image_id=4
+sample=140 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=140
+capacity=100000 retained=560
+overwritten_records=0
+axis=0..139 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=4.2293e-1 invalid=0
+                                                          ******
+                                               ***********      
+                                    ***********                 
+                          ***********                           
+               ***********                                      
+     ***********                                                
+******                                                          
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                                        *      
+*                                                        *      
+*                                                        *      
+*                                                        *      
+*                                                        *      
+*                                                        *      
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                                         *******
+**********************************************************      
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[55;1H
+[4;1H[J
+scope mode=live revision=7 image_id=5
+sample=204 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=204
+capacity=100000 retained=816
+overwritten_records=0
+axis=0..203 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.9538e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               **********                                       
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                       *************************
+****************************************                        
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[55;1H[4;1H[J
+scope mode=live revision=7 image_id=5
+sample=204 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=204
+capacity=100000 retained=816
+overwritten_records=0
+axis=0..203 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=5.9538e-1 invalid=0
+                                                         *******
+                                              ************      
+                                   ************                 
+                         ***********                            
+               **********                                       
+     **********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+*                                      *                        
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.0000e1 invalid=0
+                                       *************************
+****************************************                        
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=8 image_id=6
+sample=269 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=269
+capacity=100000 retained=1076
+overwritten_records=0
+axis=0..268 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.4594e-1 invalid=0
+                                                         *******
+                                            *************       
+                                  ***********                   
+                        ***********                             
+              **********                                        
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                           *****
+************************************************************    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=8 image_id=6
+sample=269 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=269
+capacity=100000 retained=1076
+overwritten_records=0
+axis=0..268 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=7.4594e-1 invalid=0
+                                                         *******
+                                            *************       
+                                  ***********                   
+                        ***********                             
+              **********                                        
+    ***********                                                 
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+*                            *                             *    
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                           *****
+************************************************************    
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=9 image_id=7
+sample=333 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=333
+capacity=100000 retained=1332
+overwritten_records=0
+axis=0..332 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=8.6392e-1 invalid=0
+                                                       *********
+                                           *************        
+                                ************                    
+                      ***********                               
+             **********                                         
+    **********                                                  
+*****                                                           
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                       *                       *               
+*                       *                       *               
+*                       *                       *               
+*                       *                       *               
+*                       *                       *               
+*                       *                       *               
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                                ****************
+*************************************************               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+MIDI non-note=0 invalid=0 unsupported_delivery=0
+unsupported records=0
+Gate 0..1; others native; G=Generated S=Sent; S software accepted, not sound
+[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop
+crop=1 retained onset pre-view; open=1 no retained release; not audio
+limits: mixed FIFO may start mid-sample/note; resets may be undetected
+overwritten counts records; clear/reselect drops prior history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=10 image_id=8
+sample=385 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=385
+capacity=100000 retained=1541
+overwritten_records=0
+axis=0..384 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=9.3433e-1 invalid=0
+                                                      **********
+                                         **************         
+                              ************                      
+                     **********                                 
+            **********                                          
+    *********                                                   
+****                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                   *                    *                    * 
+*                   *                    *                    * 
+*                   *                    *                    * 
+*                   *                    *                    * 
+*                   *                    *                    * 
+*                   *                    *                    * 
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                         ***********************
+******************************************                      
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+note G ch1 G4
+r=0 crop=0 open=1
+                                                              [>
+event G sample=376 ch1 NoteOn pitch=67(G4) velocity=65
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=11 image_id=9
+sample=438 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=438
+capacity=100000 retained=1753
+overwritten_records=0
+axis=0..437 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=9.8048e-1 invalid=0
+                                                    ************
+                                      **************            
+                            ***********                         
+                   **********                                   
+           *********                                            
+   *********                                                    
+****                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*                 *                 *                 *         
+*                 *                 *                 *         
+*                 *                 *                 *         
+*                 *                 *                 *         
+*                 *                 *                 *         
+*                 *                 *                 *         
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                    ****************************
+*************************************                           
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+note G ch1 G4
+r=0 crop=0 open=1
+                                                      [-------->
+event G sample=376 ch1 NoteOn pitch=67(G4) velocity=65
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=12 image_id=10
+sample=494 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=494
+capacity=100000 retained=1977
+overwritten_records=0
+axis=0..493 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=9.9976e-1 invalid=0
+                                               *****************
+                                  **************                
+                         **********                             
+                 *********                                      
+          ********                                              
+   ********                                                     
+****                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*               *               *               *               
+*               *               *               *               
+*               *               *               *               
+*               *               *               *               
+*               *               *               *               
+*               *               *               *               
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                                ********************************
+*********************************                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+note G ch1 G4
+r=0 crop=0 open=1
+                                                [-------------->
+event G sample=376 ch1 NoteOn pitch=67(G4) velocity=65
+omit selectors=0 [none]; notes=0 [none]; events=0; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[62;1H[4;1H[J
+scope mode=live revision=13 image_id=11
+sample=544 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~
+completed_samples=544
+capacity=100000 retained=2179
+overwritten_records=0
+axis=0..543 window<=1024
+regressions=0 excluded_records=0
+0 lfo_main.bipolar_out
+type=bipolar scale=auto min=0.0000e0 max=1.0000e0 invalid=0
+                                           *********************
+                               *************                    
+                       *********                                
+                ********                                        
+         ********                                               
+   *******                                                      
+****                                                            
+                                                                
+1 clock_main.pulse
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+*             *              *              *             *     
+*             *              *              *             *     
+*             *              *              *             *     
+*             *              *              *             *     
+*             *              *              *             *     
+*             *              *              *             *     
+****************************************************************
+                                                                
+2 tm_main.note
+type=raw scale=auto min=0.0000e0 max=6.9000e1 invalid=0
+                             ******************************     
+******************************                            ******
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+3 tm_main.note_valid
+type=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0
+****************************************************************
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+*                                                               
+                                                                
+note G ch1 C4
+r=0 crop=0 open=1
+                                                          [---->
+note G ch1 G4
+r=0 crop=0 open=0
+                                            [-------------]     
+event G sample=376 ch1 NoteOn pitch=67(G4) velocity=65
+omit selectors=0 [none]; notes=0 [none]; events=2; detail=7; G=Generated/S=Sent (software, not audio); FIFO may start mid-sample/note; resets may be missed; overwritten counts records; clear/reselect drops history
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=14 image_id=12
+sample=599 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=2[note G ch1 C4,note G
+ch1 G4] events=3 detail=7; G=Generated/S=Sent
+(software, not audio); FIFO may start
+mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=14 image_id=12
+sample=599 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=2[note G ch1 C4,note G
+ch1 G4] events=3 detail=7; G=Generated/S=Sent
+(software, not audio); FIFO may start
+mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=15 image_id=13
+sample=638 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=5 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=16 image_id=14
+sample=683 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=5 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=17 image_id=15
+sample=733 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=5 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=18 image_id=16
+sample=777 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=19 image_id=17
+sample=818 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=20 image_id=18
+sample=863 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=21 image_id=19
+sample=913 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=22 image_id=20
+sample=957 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=23 image_id=21
+sample=997 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 C3,note G
+ch1 C4,note G ch1 G4] events=6 detail=7;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=24 image_id=22
+sample=1041 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=7
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=25 image_id=23
+sample=1078 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=7
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=26 image_id=24
+sample=1125 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=7
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=27 image_id=25
+sample=1177 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=8
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=28 image_id=26
+sample=1221 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=8
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=29 image_id=27
+sample=1265 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=8
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=30 image_id=28
+sample=1304 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=8
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=31 image_id=29
+sample=1345 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=8
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=32 image_id=30
+sample=1391 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=9
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=33 image_id=31
+sample=1435 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=9
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=34 image_id=32
+sample=1491 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 G4] events=9
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=35 image_id=33
+sample=1531 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 D4,note G ch1 G4]
+events=11 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=36 image_id=34
+sample=1575 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 D4,note G ch1 G4]
+events=11 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=37 image_id=35
+sample=1620 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 C3,note G
+ch1 E3,note G ch1 C4,note G ch1 D4,note G ch1 G4]
+events=11 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=38 image_id=36
+sample=1663 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 D4,note G ch1 G4] events=13
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=39 image_id=37
+sample=1707 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 D4,note G ch1 G4] events=13
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=40 image_id=38
+sample=1750 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 C3,note G
+ch1 E3,note G ch1 D4,note G ch1 G4] events=13
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=41 image_id=39
+sample=1808 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 E3,note G
+ch1 D4,note G ch1 G4] events=14 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=42 image_id=40
+sample=1862 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 E3,note G
+ch1 D4,note G ch1 G4] events=14 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=43 image_id=41
+sample=1903 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 E3,note G
+ch1 D4,note G ch1 G4] events=15 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=44 image_id=42
+sample=1943 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 E3,note G
+ch1 D4,note G ch1 G4] events=15 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=45 image_id=43
+sample=1985 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=3[note G ch1 E3,note G
+ch1 D4,note G ch1 G4] events=15 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=46 image_id=44
+sample=2037 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=17
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=47 image_id=45
+sample=2085 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=17
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=48 image_id=46
+sample=2128 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=49 image_id=47
+sample=2169 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=50 image_id=48
+sample=2221 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=51 image_id=49
+sample=2267 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=52 image_id=50
+sample=2321 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=53 image_id=51
+sample=2376 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=18
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=54 image_id=52
+sample=2417 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=19
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=55 image_id=53
+sample=2462 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 G4] events=19
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=56 image_id=54
+sample=2509 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=21 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=57 image_id=55
+sample=2552 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=21 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=58 image_id=56
+sample=2595 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 E3,note G
+ch1 G3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=21 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=59 image_id=57
+sample=2637 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 E3,note G
+ch1 G3,note G ch1 A3,note G ch1 D4,note G ch1
+E4,note G ch1 G4] events=23 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=60 image_id=58
+sample=2677 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 E3,note G
+ch1 G3,note G ch1 A3,note G ch1 D4,note G ch1
+E4,note G ch1 G4] events=23 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=61 image_id=59
+sample=2726 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 E3,note G
+ch1 G3,note G ch1 A3,note G ch1 D4,note G ch1
+E4,note G ch1 G4] events=23 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=62 image_id=60
+sample=2772 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 E3,note G
+ch1 G3,note G ch1 A3,note G ch1 D4,note G ch1
+E4,note G ch1 G4] events=24 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=63 image_id=61
+sample=2810 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=24 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=64 image_id=62
+sample=2854 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=24 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=65 image_id=63
+sample=2896 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=25 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=66 image_id=64
+sample=2945 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=25 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=67 image_id=65
+sample=2979 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=25 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=68 image_id=66
+sample=3027 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=27 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=69 image_id=67
+sample=3072 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=27 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=70 image_id=68
+sample=3110 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=27 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=71 image_id=69
+sample=3155 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=28 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=72 image_id=70
+sample=3203 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=28 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=73 image_id=71
+sample=3242 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 G4]
+events=28 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=74 image_id=72
+sample=3289 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=29 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=75 image_id=73
+sample=3339 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=29 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=76 image_id=74
+sample=3387 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=31 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=77 image_id=75
+sample=3428 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=31 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=78 image_id=76
+sample=3472 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=31 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=79 image_id=77
+sample=3519 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=33 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=80 image_id=78
+sample=3568 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=33 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=81 image_id=79
+sample=3614 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=33 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=82 image_id=80
+sample=3656 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=35 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=83 image_id=81
+sample=3697 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=35 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=84 image_id=82
+sample=3735 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=35 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=85 image_id=83
+sample=3776 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=36 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=86 image_id=84
+sample=3827 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1 A4]
+events=36 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=87 image_id=85
+sample=3878 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=37 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=88 image_id=86
+sample=3922 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=37 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=89 image_id=87
+sample=3963 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=37 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=90 image_id=88
+sample=4004 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=6[note G ch1 G3,note G
+ch1 A3,note G ch1 D4,note G ch1 E4,note G ch1
+G4,note G ch1 A4] events=38 detail=8;
+G=Generated/S=Sent (software, not audio); FIFO
+may start mid-sample/note; resets may be missed;
+overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=91 image_id=89
+sample=4058 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=38 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=92 image_id=90
+sample=4103 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=38 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=93 image_id=91
+sample=4146 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=38 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=94 image_id=92
+sample=4182 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=38
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=95 image_id=93
+sample=4234 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=38
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=96 image_id=94
+sample=4281 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=39
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=97 image_id=95
+sample=4323 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=39
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=98 image_id=96
+sample=4365 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=39
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=99 image_id=97
+sample=4412 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=41
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=100 image_id=98
+sample=4462 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=41
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=101 image_id=99
+sample=4507 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=43
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=102 image_id=100
+sample=4551 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=43
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=103 image_id=101
+sample=4589 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 A3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=43
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=104 image_id=102
+sample=4633 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=45 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=105 image_id=103
+sample=4675 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=45 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=106 image_id=104
+sample=4723 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=45 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=107 image_id=105
+sample=4770 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 A3,note G ch1 E4,note G ch1 G4,note G ch1 A4]
+events=46 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=108 image_id=106
+sample=4819 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=46
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=109 image_id=107
+sample=4860 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=46
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=110 image_id=108
+sample=4907 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=47
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=111 image_id=109
+sample=4948 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=47
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=112 image_id=110
+sample=4992 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=47
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=113 image_id=111
+sample=5034 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=48
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=114 image_id=112
+sample=5076 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=48
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=115 image_id=113
+sample=5124 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4] events=48
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=116 image_id=114
+sample=5171 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=49 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=117 image_id=115
+sample=5216 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=49 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=118 image_id=116
+sample=5256 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=51 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=119 image_id=117
+sample=5305 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=51 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=120 image_id=118
+sample=5350 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=51 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=121 image_id=119
+sample=5394 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=52 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=122 image_id=120
+sample=5432 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=52 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=123 image_id=121
+sample=5475 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=52 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=124 image_id=122
+sample=5521 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=5[note G ch1 G3,note G
+ch1 E4,note G ch1 G4,note G ch1 A4,note G ch1 C5]
+events=53 detail=8; G=Generated/S=Sent (software,
+not audio); FIFO may start mid-sample/note;
+resets may be missed; overwrite/clear history
+limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=125 image_id=123
+sample=5566 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=53
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=126 image_id=124
+sample=5608 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=53
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=127 image_id=125
+sample=5653 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=128 image_id=126
+sample=5696 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=129 image_id=127
+sample=5740 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=130 image_id=128
+sample=5780 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h[0m[?25l[4;1H[J
+scope mode=live revision=131 image_id=129
+sample=5830 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta[?25h

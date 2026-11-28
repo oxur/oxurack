@@ -1,0 +1,63 @@
+AssertionError: timed out waiting for fresh complete 62x50 repaint with partial input; exit=None
+scope mode=live revision=3 image_id=1
+sample=0 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+
+scope mode=live revision=131 image_id=129
+sample=5830 captured_epoch=1
+epoch=1 cut=0 why=select stale=false
+Scope compact view; whole plots omitted
+omit selectors=4[0 lfo_main.bipolar_out,1
+clock_main.pulse,2 tm_main.note,3
+tm_main.note_valid] notes=4[note G ch1 G3,note G
+ch1 E4,note G ch1 A4,note G ch1 C5] events=54
+detail=8; G=Generated/S=Sent (software, not
+audio); FIFO may start mid-sample/note; resets
+may be missed; overwrite/clear history limits
+[ready]> sta
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
