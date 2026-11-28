@@ -1,0 +1,14 @@
+[
+  {
+    "block": 1,
+    "exit": 0,
+    "returned_to_caller": false,
+    "scope": "literal documented post-run tail in controlled child shell; no product/native process or files"
+  },
+  {
+    "block": 2,
+    "exit": 0,
+    "returned_to_caller": false,
+    "scope": "literal documented post-run tail in controlled child shell; no product/native process or files"
+  }
+]

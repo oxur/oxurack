@@ -1,0 +1,19 @@
+{
+  "source": "9f6d764dae7d7be5dae00a744155aa91ba5958da",
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "argv": [
+    "cargo",
+    "clippy",
+    "--locked",
+    "--workspace",
+    "--all-features",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "mode": "HOST (enclosing tool authoritative)",
+  "exit": 0,
+  "started_wall_ns": 1795832784718369000,
+  "ended_wall_ns": 1795832785203339000
+}

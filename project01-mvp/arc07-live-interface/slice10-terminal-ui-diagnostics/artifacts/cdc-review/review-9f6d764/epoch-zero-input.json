@@ -1,0 +1,200 @@
+{
+  "parent.jsonl": [
+    {
+      "event": "scope_enqueue_desired",
+      "payload": {
+        "revision": 10,
+        "image_id": 10,
+        "captured_sample": 100,
+        "captured_epoch": 1,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "live",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n",
+        "carrier": "scope_update"
+      }
+    },
+    {
+      "event": "scope_enqueue_desired",
+      "payload": {
+        "revision": 11,
+        "image_id": 11,
+        "captured_sample": 110,
+        "captured_epoch": 1,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "live",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n",
+        "carrier": "scope_update"
+      }
+    },
+    {
+      "event": "scope_enqueue_desired",
+      "payload": {
+        "revision": 12,
+        "image_id": 12,
+        "captured_sample": 120,
+        "captured_epoch": 0,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "frozen",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n",
+        "carrier": "protected_fence"
+      }
+    },
+    {
+      "event": "scope_wire_frame_completed",
+      "payload": {
+        "revision": 10,
+        "image_id": 10,
+        "captured_sample": 100,
+        "current_epoch": 1,
+        "current_first_record": 0,
+        "carrier": "scope_update"
+      }
+    },
+    {
+      "event": "scope_wire_frame_completed",
+      "payload": {
+        "revision": 11,
+        "image_id": 11,
+        "captured_sample": 110,
+        "current_epoch": 1,
+        "current_first_record": 0,
+        "carrier": "scope_update"
+      }
+    },
+    {
+      "event": "scope_wire_frame_completed",
+      "payload": {
+        "revision": 12,
+        "image_id": 12,
+        "captured_sample": 120,
+        "current_epoch": 1,
+        "current_first_record": 0,
+        "carrier": "protected_fence"
+      }
+    }
+  ],
+  "editor-ipc.jsonl": [
+    {
+      "event": "scope_received",
+      "payload": {
+        "revision": 10,
+        "image_id": 10,
+        "captured_sample": 100,
+        "captured_epoch": 1,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "live",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n"
+      }
+    },
+    {
+      "event": "scope_received",
+      "payload": {
+        "revision": 11,
+        "image_id": 11,
+        "captured_sample": 110,
+        "captured_epoch": 1,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "live",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n"
+      }
+    },
+    {
+      "event": "scope_received",
+      "payload": {
+        "revision": 12,
+        "image_id": 12,
+        "captured_sample": 120,
+        "captured_epoch": 0,
+        "current_epoch": 1,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": "frozen",
+        "boundary_reason": "select",
+        "body": "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n"
+      }
+    },
+    {
+      "event": "scope_apply_result",
+      "payload": {
+        "revision": 10,
+        "image_id": 10,
+        "result": "accepted"
+      }
+    },
+    {
+      "event": "scope_apply_result",
+      "payload": {
+        "revision": 11,
+        "image_id": 11,
+        "result": "accepted"
+      }
+    },
+    {
+      "event": "scope_apply_result",
+      "payload": {
+        "revision": 12,
+        "image_id": 12,
+        "result": "accepted"
+      }
+    }
+  ],
+  "editor-main.jsonl": [
+    {
+      "event": "scope_prompt_panel_requested",
+      "payload": {
+        "text": "scope mode=live revision=11 image_id=11\nsample=110 captured_epoch=1\nepoch=1 cut=0 why=select stale=false\naxis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n",
+        "byte_len": 185,
+        "cr_count": 0,
+        "lf_count": 8,
+        "line_lengths": [
+          39,
+          27,
+          36,
+          9,
+          20,
+          16,
+          12,
+          18
+        ],
+        "tab_count": 0,
+        "esc_count": 0
+      }
+    },
+    {
+      "event": "scope_prompt_panel_requested",
+      "payload": {
+        "text": "scope mode=frozen revision=12 image_id=12\nsample=120 captured_epoch=0\nepoch=1 cut=0 why=select stale=true\naxis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n",
+        "byte_len": 186,
+        "cr_count": 0,
+        "lf_count": 8,
+        "line_lengths": [
+          41,
+          27,
+          35,
+          9,
+          20,
+          16,
+          12,
+          18
+        ],
+        "tab_count": 0,
+        "esc_count": 0
+      }
+    }
+  ]
+}

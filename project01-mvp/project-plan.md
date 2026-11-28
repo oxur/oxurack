@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Slice10 independent review / finite01 —2026-11-28 UTC
+## Current Slice10 independent9f / finite02 —2026-11-28 UTC
+
+Project3.114/Arc07v3.39: independent9f review freshly supportsUD04 (COMPLETEchangedRecorder/error/cap/finish source,4controls,365default/363nodefault/22/all158/zeroANYtargetnameloss,strict/fmt/builds). OtherfourUDrowsOPEN; finite02 ONLYepoch-zero validator+shell-safe runbook/keyboardwording,1of5→2of5onexecution/noreset. Actualsamepredicatezero-epochfalsefailure andBOTHliteraldoctailcallerexit reproduced; allraw retained. Source9f/W405released, immutable02 issued toSAMEreplacementLuna/highCC with absoluteexistingtrackedTWOfile restriction; allRust/runtimeHOLD. CDC/rootHOLDduringCCuntilcommittedrelease, thenfreshaffectedUIDiag/currentpreservation+ONEcapturedtrace independent. Original03 stays8DONE/CC09OPEN/4of5/oneleft; visualcause andfutureRatatui/views unresolved/unimplemented. All3arc/P01–06OPEN/P07unchanged; instrumentationendpointthenSTOP10/no04/main/native/push/release. Rootdocno-prior-file Operatorattestation resolveslossuncertainty, notguardlapse; RecorderHOLDdeviation/currentfreshevidence preserved.
+
+## Historical Slice10 independent review / finite01 —2026-11-28 UTC
 
 Project3.113/Arc07v3.38: independent092review acceptsUD04 only (3Recordercontrols+source); UD01/02/03/05OPEN, Slice10UNCLOSED. Actualdefaultoffmetadataallocation/contextualstartup/harnesscoalescing+freshresize/nativehookfree-runbook corrections consolidated in preserved10/cc-prompt-iteration01.md;0of5→1of5onexecution/noreset. FreshCDCfmt/build/3+1controls pass; actualnewharnessfalse-failsvalidLIVE13→FROZEN14coalescing, alloriginalraw+laterderivedanalysis retained. Source092/W021fe20 cleanreleasedexceptprotectedREADMEhashc479...; CDCownsplanninguntil01dispatch, thenSAMECCsoleX/index+named10records, root/CDC HOLDuntilcommitrelease. ONErootauthorizedCURRENTcapturedfulltraceafter01 ownedbyCDC (oldFileExistscause/PID/rawunknown, no cleanup/repair). Original03 remains8DONE/CC09OPEN/4of5used/oneleft; oldvisualfaultunresolved, futureRatatui/viewsunimplemented. All3arc/P01–06OPEN/P07unchanged; onlyinstrumentationendpointthenSTOP, no04/main/native/push/release.
 

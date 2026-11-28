@@ -1,6 +1,6 @@
 # Slice10 — terminal UI diagnostics
 
-Version1.1;2026-11-28 UTC. Project3.113/Arc07v3.38. Status active: UD04 independentlyDONEat092, fourUDrowsOPEN; current cc-prompt-iteration01.md. Correction budget0/5→1/5 on01execution; separate from03's unchanged4/5. Existing canonical layout already confirmed; numeric10 is a stable identifier, not successor04 authorization.
+Version1.2;2026-11-28 UTC. Project3.114/Arc07v3.39. Current finite02: UD04 independentlyDONEat9f on FRESHchangedRecorder/source/4controls+365/363/22; otherfourOPEN.1of5executed→2of5on02execution/noreset; separate03 unchanged4of5. Only epoch-zero validator and shell-safe runbook correction, allRust/runtimeHOLD.
 
 ## Authority, endpoint and source
 
@@ -58,7 +58,7 @@ Assignment history: cc-prompt.md initial2026-11-27, predecessor none, current at
 
 Duncan envisions eventual Rust Ratatui panes and tentatively suggested switchable virtual terminal screens for commands/debug/output/Scope. This is future design preference/discussion only: no Ratatui dependency, screen-buffer/view flag/runtime, extra OS PTY or UI redesign is authorized here. Current Reedline choice remains; diagnostics does not choose or reject the later library.
 
-## Current finite01 assignment and amended verification —2026-11-28 UTC
+## Historical finite01 assignment and amended verification —2026-11-28 UTC
 
 Initialprompt remains immutable; its source implementation returned092/W021fe20. Signed independentreview acceptsUD04 only and identifies F01–F07 above. Current cc-prompt-iteration01.md is a NEWpreserved correction, predecessor cc-prompt.md,0of5executed→1of5onactualexecution/noreset. ONLY4sourcepaths maychange: ui_diagnostics.rs (startupcontext/activepredicate/Safetycomment+tests), supervisor.rs (lazyoffmetadata+actualsend_data test), ui_diagnostics_regression.py (correctcoalescing/freshresize/termios/contextoracles), docs/rack-live-ui-diagnostics.md (PRIMARYsameworkingnativehookfreecommand). main/editor/protocol/Recordergeneric/otherSource HOLD. No visualfix/rendererchange to make a bad oracle pass.
 
@@ -69,3 +69,7 @@ Rootauthorized ONE CURRENTfulltrace AFTER01, ownedbyCDC afterCCrelease, using in
 Retained UD04 uses independent3tests+unchangedgenericRecorder/finish/editor warning flow; verifydiff preserves those beforefinalacceptance. PriorINDEPENDENT72make1134/37/3ignored andAPI-docs/librarydoctests mayretain ORIGINALsource/date/inputqualified (CC092freshmake is corroboration only, never promoted to independent) because Makefiletest/lint/doc targets excludeexampleunits and no library/Cargo/API input changes. Current affected default/nodefaultalltargets, strictalltargetsClippy/fmt, both racklive feature builds and fullnewdiag/controller/Scope/ScopeLive gates remainfresh; unchangedMIDIsiblingbuilds and otherexactindependentrecord inputs requireexplicitreviewerrationale, never implicitwaiver. CDC finalpreservationfullsupportedmains executedoncecurrentcandidate includingauthorizedtrace; no extra retrycampaign. All actualfailures/metadata/raw retained.
 
 Authorreadiness01: complete092sixsource/diffs/harness/docs reviewed; actualfalseoracle/startupnegative and actualdefaultoffoutside-allocation code explain finitefixes. RustLO16 lazyguard/EH01 context/US03correctbufferDirection/CLI05existingflags applied; signatures+testhelpers and literalcommands in01 resolve localmechanics. Falsifiabledisabledactualsend_data, preservedcoalescedtracepositive/samepredicatecausal/bodynegatives, freshoffsets/fulltermios, safepreflightnative-shapedoc commands. Completedintake retained; requiredcurrent01packet and changed-source relevantsections reload beforeedits. No materialOperatorchoiceunresolved for corrections; oldUIcause and actual03witness remain outside.
+
+## Current finite02 — source9f/W405 release,2026-11-28 UTC
+
+Immutable cc-prompt-iteration02.md supersedes01 only for twoactualremainingdocs/harnessdefects: explicitNone-vs-zero captured_epoch handling with finitecoherentcurrent-source controls, BOTHliteralrunbooktails printstatusandreturncaller plusseparatekeyboardwording. Exactreproductions/signedreview/currentRustgates in cdc-verification/artifacts/cdc-review/review-9f6d764. ONLYexistingtrackedabsoluteXPython/docpaths writable; ALLRust/Recorder/main/editor/runtimeHOLD. SAMEreplacementCC, named02executionrecords/artifacts only; CDC/rootHOLDduringexecutionuntilcommittedrelease. RequiredfreshfullUIDiag+samepredicate+literal-tail controls/fmt/freeze; currentindependent9fRustmatrix retainedexactunchangedinputs, remainingcurrentpreservationprocesses/ONEcapturedtrace ownedbyCDCafterrelease. UD04currentlyDONEat9f onFRESHevidence, notunchanged092; GenericRecorder01HOLDdeviation preserved. Rootdocpreexistence resolvedbyDuncanattestationonly/no retroguardcompliance. Original03/visualcause/futureUI/endpoint unchanged.

@@ -1,0 +1,216 @@
+{
+  "default": {
+    "blocks": 22,
+    "passed": 365,
+    "failed": 0,
+    "ignored": 0,
+    "zero_blocks": 2,
+    "singular_blocks": 1,
+    "rack_live": 158,
+    "baseline_rack_live": 156,
+    "new_rack_live_names": [
+      "supervisor::tests::send_data_keeps_scope_diagnostics_metadata_absent_when_recording_is_off",
+      "ui_diagnostics::tests::startup_role_open_error_has_context_and_preserves_original_file"
+    ],
+    "lost_names_by_block": [
+      {
+        "block": 0,
+        "lost": []
+      },
+      {
+        "block": 1,
+        "lost": []
+      },
+      {
+        "block": 2,
+        "lost": []
+      },
+      {
+        "block": 3,
+        "lost": []
+      },
+      {
+        "block": 4,
+        "lost": []
+      },
+      {
+        "block": 5,
+        "lost": []
+      },
+      {
+        "block": 6,
+        "lost": []
+      },
+      {
+        "block": 7,
+        "lost": []
+      },
+      {
+        "block": 8,
+        "lost": []
+      },
+      {
+        "block": 9,
+        "lost": []
+      },
+      {
+        "block": 10,
+        "lost": []
+      },
+      {
+        "block": 11,
+        "lost": []
+      },
+      {
+        "block": 12,
+        "lost": []
+      },
+      {
+        "block": 13,
+        "lost": []
+      },
+      {
+        "block": 14,
+        "lost": []
+      },
+      {
+        "block": 15,
+        "lost": []
+      },
+      {
+        "block": 16,
+        "lost": []
+      },
+      {
+        "block": 17,
+        "lost": []
+      },
+      {
+        "block": 18,
+        "lost": []
+      },
+      {
+        "block": 19,
+        "lost": []
+      },
+      {
+        "block": 20,
+        "lost": []
+      },
+      {
+        "block": 21,
+        "lost": []
+      }
+    ],
+    "current_sha256": "30b9f6b6578d6b23c4249920c07d9bc43bc9a046cc57d87119b7a88c0c49c607",
+    "baseline_sha256": "97bb483ea3491daa078f4efeabecc7c831dd68cbf777e23a69cd3728c0b196be",
+    "comparison": "complete ordered Cargo blocks/names incl should-panic suffix; unchanged target manifest; initial parser failed before write because suffix was unhandled"
+  },
+  "no-default": {
+    "blocks": 22,
+    "passed": 363,
+    "failed": 0,
+    "ignored": 0,
+    "zero_blocks": 2,
+    "singular_blocks": 1,
+    "rack_live": 158,
+    "baseline_rack_live": 156,
+    "new_rack_live_names": [
+      "supervisor::tests::send_data_keeps_scope_diagnostics_metadata_absent_when_recording_is_off",
+      "ui_diagnostics::tests::startup_role_open_error_has_context_and_preserves_original_file"
+    ],
+    "lost_names_by_block": [
+      {
+        "block": 0,
+        "lost": []
+      },
+      {
+        "block": 1,
+        "lost": []
+      },
+      {
+        "block": 2,
+        "lost": []
+      },
+      {
+        "block": 3,
+        "lost": []
+      },
+      {
+        "block": 4,
+        "lost": []
+      },
+      {
+        "block": 5,
+        "lost": []
+      },
+      {
+        "block": 6,
+        "lost": []
+      },
+      {
+        "block": 7,
+        "lost": []
+      },
+      {
+        "block": 8,
+        "lost": []
+      },
+      {
+        "block": 9,
+        "lost": []
+      },
+      {
+        "block": 10,
+        "lost": []
+      },
+      {
+        "block": 11,
+        "lost": []
+      },
+      {
+        "block": 12,
+        "lost": []
+      },
+      {
+        "block": 13,
+        "lost": []
+      },
+      {
+        "block": 14,
+        "lost": []
+      },
+      {
+        "block": 15,
+        "lost": []
+      },
+      {
+        "block": 16,
+        "lost": []
+      },
+      {
+        "block": 17,
+        "lost": []
+      },
+      {
+        "block": 18,
+        "lost": []
+      },
+      {
+        "block": 19,
+        "lost": []
+      },
+      {
+        "block": 20,
+        "lost": []
+      },
+      {
+        "block": 21,
+        "lost": []
+      }
+    ],
+    "current_sha256": "e08e9962498bb7430bfd8782a803f2bd2bde5104f898f72a2d1eb2c1408e389d",
+    "baseline_sha256": "82af167d6d61a1e87a63b42f8292ae90450f91ad6d7b04a91f6a78b8663fc731",
+    "comparison": "complete ordered Cargo blocks/names incl should-panic suffix; unchanged target manifest; initial parser failed before write because suffix was unhandled"
+  }
+}

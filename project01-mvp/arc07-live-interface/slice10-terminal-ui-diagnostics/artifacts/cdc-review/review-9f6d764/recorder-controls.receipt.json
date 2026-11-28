@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "-p",
+    "oxurack",
+    "--example",
+    "rack-live",
+    "ui_diagnostics::tests"
+  ],
+  "cwd": "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations",
+  "source": "9f6d764dae7d7be5dae00a744155aa91ba5958da",
+  "mode": "HOST (enclosing tool authoritative)",
+  "exit": 0
+}
