@@ -6,7 +6,7 @@ The opt-in diagnostics record what rack-live asked Reedline to show, the Scope m
 
 Use the same successful native command and device route that already reproduces the display problem. Keep its exact patch, config path, controller selector, output spelling and other working arguments. The example below shows the known route intent and placeholders; replace `N` and any differing paths or spellings with values copied from that successful command. Do not overwrite an edited controller mapping. If the working command uses `--controller-input-name`, retain that selector and omit `--controller-input-index`.
 
-The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The nanoKONTROL2 keyboard is a separate route and is not part of this reproduction.
+The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The separate nano keyboard controller is not part of this reproduction.
 
 ```sh
 cargo build --locked -p oxurack --example rack-live
@@ -23,7 +23,7 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
     > "$ui_diag_parent/midi.stdout"
 run_status=$?
 printf 'Logs: %s\n' "$ui_diag_parent/run"
-exit "$run_status"
+printf 'rack-live exit status: %s\n' "$run_status"
 ```
 
 At the rack-live prompt, select the same four diagnostic lanes, enable watch, start Scope and play:
@@ -52,7 +52,7 @@ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
     > "$ui_diag_parent/offline-midi.stdout"
 run_status=$?
 printf 'Logs: %s\n' "$ui_diag_parent/offline"
-exit "$run_status"
+printf 'rack-live exit status: %s\n' "$run_status"
 ```
 
 Use a new, unique child directory for each run. rack-live creates the diagnostics directory itself with mode 0700 and three role files with mode 0600; startup fails if a requested directory or role file already exists. Both commands explicitly unset the three test-only hooks. The redirected file remains strict MIDI trace output.

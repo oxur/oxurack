@@ -130,12 +130,16 @@ def validate_scope_correlation(
         identity = (int(header.group(2)), int(header.group(3)))
         require(identity in accepted_ids, f"requested panel {identity} has no accepted update")
         target = desired_by_id[identity]
+        require(target["mode"] != "off", f"Off mode cannot request a Scope panel {identity}")
         image_id = int(target["image_id"] or 0)
         require(identity[1] == image_id, f"requested panel {identity} has unknown image identity")
         require(header.group(1) == target["mode"], f"requested panel {identity} changed mode")
         expected_sample = int(target["captured_sample"] or 0)
-        expected_captured_epoch = int(target["captured_epoch"] or target["current_epoch"])
-        expected_stale = "true" if target["captured_epoch"] is not None and target["captured_epoch"] != target["current_epoch"] else "false"
+        captured_epoch = target["captured_epoch"]
+        expected_captured_epoch = int(
+            target["current_epoch"] if captured_epoch is None else captured_epoch
+        )
+        expected_stale = "true" if captured_epoch is not None and captured_epoch != target["current_epoch"] else "false"
         require((int(sample.group(1)), int(sample.group(2))) == (expected_sample, expected_captured_epoch),
                 f"requested panel {identity} changed sample metadata")
         require((int(state.group(1)), int(state.group(2)), state.group(3), state.group(4)) == (
@@ -211,10 +215,130 @@ def _control_logs() -> dict[str, list[dict[str, object]]]:
     }
 
 
+def _append_control_update(
+    logs: dict[str, list[dict[str, object]]],
+    *,
+    revision: int,
+    image_id: int | None,
+    mode: str,
+    carrier: str,
+    captured_sample: int | None,
+    captured_epoch: int | None,
+    current_epoch: int,
+    body: str | None,
+    panel_text: str | None = None,
+) -> None:
+    payload = {
+        "revision": revision,
+        "image_id": image_id,
+        "captured_sample": captured_sample,
+        "captured_epoch": captured_epoch,
+        "current_epoch": current_epoch,
+        "first_record": 0,
+        "current_first_record": 0,
+        "mode": mode,
+        "boundary_reason": "select",
+        "body": body,
+        "carrier": carrier,
+    }
+    logs["parent.jsonl"].append({"event": "scope_enqueue_desired", "payload": payload})
+    logs["parent.jsonl"].append({"event": "scope_wire_frame_completed", "payload": {
+        key: payload[key] for key in (
+            "revision", "image_id", "captured_sample", "current_epoch", "current_first_record", "carrier"
+        )
+    }})
+    logs["editor-ipc.jsonl"].append({"event": "scope_received", "payload": {
+        key: payload[key] for key in (
+            "revision", "image_id", "captured_sample", "captured_epoch", "current_epoch",
+            "first_record", "current_first_record", "mode", "boundary_reason", "body",
+        )
+    }})
+    logs["editor-ipc.jsonl"].append({"event": "scope_apply_result", "payload": {
+        "revision": revision, "image_id": image_id, "result": "accepted"
+    }})
+    if panel_text is not None:
+        logs["editor-main.jsonl"].append({
+            "event": "scope_prompt_panel_requested",
+            "payload": {"text": panel_text, **_panel_shape(panel_text)},
+        })
+
+
 def correlation_controls() -> dict[str, object]:
     valid = validate_scope_correlation(_control_logs())
     require(valid["accepted_image_not_requested"] == [[10, 10]],
             "valid latest-slot coalescing control did not report the older accepted image")
+
+    epoch_zero = _control_logs()
+    frozen_desired = next(
+        row["payload"] for row in epoch_zero["parent.jsonl"]
+        if row["event"] == "scope_enqueue_desired" and _identity(row["payload"]) == (12, 12)
+    )
+    frozen_receipt = next(
+        row["payload"] for row in epoch_zero["editor-ipc.jsonl"]
+        if row["event"] == "scope_received" and _identity(row["payload"]) == (12, 12)
+    )
+    frozen_desired["captured_epoch"] = 0
+    frozen_receipt["captured_epoch"] = 0
+    frozen_panel = next(
+        row["payload"] for row in epoch_zero["editor-main.jsonl"]
+        if "revision=12 image_id=12" in row["payload"]["text"]
+    )
+    frozen_panel["text"] = frozen_panel["text"].replace(
+        "sample=120 captured_epoch=1\n", "sample=120 captured_epoch=0\n", 1
+    ).replace("stale=false", "stale=true", 1)
+    frozen_panel.update(_panel_shape(frozen_panel["text"]))
+    validate_scope_correlation(epoch_zero)
+
+    def reject(logs: dict[str, list[dict[str, object]]], label: str) -> None:
+        try:
+            validate_scope_correlation(logs)
+        except AssertionError:
+            return
+        raise AssertionError(f"{label} was accepted")
+
+    counterfeit_epoch = copy.deepcopy(epoch_zero)
+    counterfeit_panel = next(
+        row["payload"] for row in counterfeit_epoch["editor-main.jsonl"]
+        if "revision=12 image_id=12" in row["payload"]["text"]
+    )
+    counterfeit_panel["text"] = counterfeit_panel["text"].replace(
+        "sample=120 captured_epoch=0\n", "sample=120 captured_epoch=1\n", 1
+    ).replace("stale=true", "stale=false", 1)
+    counterfeit_panel.update(_panel_shape(counterfeit_panel["text"]))
+    reject(counterfeit_epoch, "counterfeit captured epoch for frozen image")
+
+    awaiting = _control_logs()
+    awaiting_text = (
+        "scope mode=live revision=13 image_id=0\n"
+        "sample=0 captured_epoch=2\n"
+        "epoch=2 cut=0 why=select stale=false\n"
+        "Scope awaiting capture\n"
+    )
+    _append_control_update(
+        awaiting, revision=13, image_id=None, mode="live", carrier="scope_update",
+        captured_sample=None, captured_epoch=None, current_epoch=2, body=None,
+        panel_text=awaiting_text,
+    )
+    validate_scope_correlation(awaiting)
+
+    off_without_panel = _control_logs()
+    _append_control_update(
+        off_without_panel, revision=13, image_id=None, mode="off", carrier="scope_update",
+        captured_sample=None, captured_epoch=None, current_epoch=2, body=None,
+    )
+    validate_scope_correlation(off_without_panel)
+    off_with_panel = copy.deepcopy(off_without_panel)
+    fabricated_off_text = (
+        "scope mode=off revision=13 image_id=0\n"
+        "sample=0 captured_epoch=2\n"
+        "epoch=2 cut=0 why=select stale=false\n"
+        "Scope awaiting capture\n"
+    )
+    off_with_panel["editor-main.jsonl"].append({
+        "event": "scope_prompt_panel_requested",
+        "payload": {"text": fabricated_off_text, **_panel_shape(fabricated_off_text)},
+    })
+    reject(off_with_panel, "fabricated Off panel")
     missing_wire = _control_logs()
     missing_wire["parent.jsonl"] = [r for r in missing_wire["parent.jsonl"]
                                     if not (r["event"] == "scope_wire_frame_completed"
@@ -257,7 +381,12 @@ def correlation_controls() -> dict[str, object]:
         "corrupt_requested_body": "rejected",
         "empty_requested_panels": "rejected",
         "unknown_requested_identity": "rejected",
-        "fixture": "synthesized finite control only; no mutation of preserved raw logs",
+        "valid_frozen_captured_epoch_zero_stale": "pass",
+        "counterfeit_frozen_captured_epoch": "rejected",
+        "valid_absent_image_awaiting_capture": "pass",
+        "accepted_off_without_panel": "pass",
+        "fabricated_off_panel": "rejected",
+        "fixture": "synthesized finite controls only; no mutation of preserved raw logs",
     }
 
 
