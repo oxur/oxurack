@@ -1,5 +1,8 @@
 # project01-mvp — status
 
+> Current —2026-11-29: Project3.127 / Arc16v1.10: Slice04 initial assignment opens from accepted3bae6e4. Same selected Luna6/high CC completes inherited LFO10000/Scope regression relationships, Make/docs/API wiring, five product lint pairs and mapped tracked Python removal, then one final assembled matrix. Shared4/5 unchanged. No new support framework, Scope feature or endpoint. CDC independently reviews; root composition/delivery follows stable accepted handoff.
+
+
 > Current —2026-11-29: Project3.126 / Arc16v1.9: Slice03 ACCEPTED3bae6e4, all10 OP rows and nine original audit findings DONE. Independent final app targets each58/0/1; bin168 retained source-identically from8c450; fmt passes. Five product lint pairs and all TD01–07/parity/Make/docs/Python-removal/global gates remain04; shared4/5. CDC opens04 immediately under existing full-arc authority. Scope/original hardware and root integration boundaries remain unchanged.
 
 

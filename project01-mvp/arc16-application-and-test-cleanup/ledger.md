@@ -1,13 +1,13 @@
 # Arc16 acceptance ledger
 
-Version1.9. Shared maintenance corrections4/5. Slice03 independently accepted3bae6e4, all10 OP rows and nine original audit findings DONE; both final app families58/0/1, bin168 retained source-identically, fmt pass. Five product lint pairs and TD01–07/final composition remain04/root. TD08 stays deferred. Earlier evidence is source-qualified. Origin records remain the maintenance ledger and separate CDC/CC audits.
+Version1.10. Shared maintenance corrections4/5. Slice03 independently accepted3bae6e4, all10 OP rows and nine original audit findings DONE; both final app families58/0/1, bin168 retained source-identically, fmt pass. Five product lint pairs and TD01–07/final composition remain04/root. TD08 stays deferred. Earlier evidence is source-qualified. Origin records remain the maintenance ledger and separate CDC/CC audits.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A16-01 | Ordinary CLI tools replace bespoke paths with preserved public behaviour | Slice01 row walk; CDC | correctness-grade | Approved cleanup | done | reproduced; slice01-cli-test-libraries/cdc-verification.md; source50c1546 | Scoped Clippy carry03/04, full arc gate still owed |
 | A16-02 | Ordinary UI automation uses the agreed library and preserves response/stream contracts | Slice02 row walk; CDC | correctness-grade | Approved risk disposition | done | reproduced; slice02-terminal-test-libraries/cdc-verification.md; source0b4be59 | Scoped lint carry03/04; no safety or viewport proof inferred |
 | A16-03 | Remaining specialized support is minimal, coherent and checked | Slice03 row walk; CDC | serious | Audits | done | slice03-owned-process-fixtures/cdc-verification.md; accepted3bae6e4 | Independent row walk complete; global04 gate retained |
-| A16-04 | Accepted slices compose into usable application/build/test delivery | Final real commands, feature matrix and independent root composition gate | serious | Arc outcome | open | — | Root integration follows accepted handoff |
+| A16-04 | Accepted slices compose into usable application/build/test delivery | Final real commands, feature matrix and independent root composition gate | serious | Arc outcome | open | slice04-application-migration-closeout/cc-prompt.md | Root integration follows accepted handoff |
 | TD01 | Invalid wire length 0/>3 is distinct nonfatal RT rejection in all three modes, valid bytes preserved | Slice04 retain/review repairs and actual focused tests | correctness-grade | Original TD01 | open | — | |
 | TD02 | Invalid PitchBend returns None; all 16384 valid values retain exact mapping | Slice04 focused tests and independent source review | correctness-grade | Original TD02 | open | — | |
 | TD03 | Scale quantize clamps all u8 input into 0..127; valid input unchanged | Slice04 exhaustive-domain tests | correctness-grade | Original TD03 | open | — | |
