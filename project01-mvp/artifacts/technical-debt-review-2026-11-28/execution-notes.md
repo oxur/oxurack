@@ -211,3 +211,7 @@ The existing public controller/Scope test now uses a complete footer/ASCII/geome
 
 No new Scope edits or tests have been started after the operator pause. Remaining work is as directed by the operator: self-audit the authored source after this checkpoint, then hold for the operator's audit disposition before resumption. The prior LFO10000 parity and final wiring/gates remain open.
 
+## Testing discussion / bounded termlens assessment — 2026-11-29
+
+The completed diagnosis reports are retained at planning `3d8db74` and `dcbedd2`; they are not repairs or acceptance. Duncan authorized only a bounded termlens assessment of one existing interactive scenario, explicitly including separate MIDI stdout and process cleanup, while all other implementation stays paused. The working [discussion and assessment record](testing-discussion-and-termlens-assessment.md) distinguishes documented facts, proposals, untested requirements and the pending executable assessment. It is explicitly IN PROGRESS, not a final tool-selection decision. No source or ledger disposition changes accompany this record.
+
