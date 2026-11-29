@@ -1,0 +1,1954 @@
+diff --git a/.gitignore b/.gitignore
+index 95bd92f..40afe68 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -20,6 +20,7 @@ target
+ #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
+ #.idea/
+ /workbench
++/bin/
+ /.claude
+ /assets/ai/ai-rust
+ /assets/ai/rust
+diff --git a/AGENTS.md b/AGENTS.md
+index 8ef812f..05c6617 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -16,7 +16,11 @@ Do not add Python or any other programming language's source code to the example
+ 
+ Test harnesses belong in appropriate test or tool directories. Prototype and application implementation belongs in an appropriate source or tool location, rather than using examples as its permanent home.
+ 
+-The existing large rack-live prototype and eight legacy Python harnesses under examples are known placement debt. They do not establish an exception for adding more implementation or test scaffolding there. Relocating existing files requires a separately agreed plan; do not silently migrate the application as part of another fix.
++The application now lives in the umbrella crate's private `src/app` modules,
++and regression coverage belongs in Rust tests under `crates/oxurack/tests`.
++Do not add implementation or test scaffolding under examples. Keep the
++application distinct from the supported library API, and preserve its
++iterative-development boundary described below.
+ 
+ ## Application development
+ 
+diff --git a/Makefile b/Makefile
+index 8f31e88..9556fbe 100644
+--- a/Makefile
++++ b/Makefile
+@@ -15,6 +15,7 @@ GIT_COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+ GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
+ BUILD_TIME := $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')
+ RUST_VERSION := $(shell rustc --version 2>/dev/null || echo "unknown")
++TARGET_DIR ?= target
+ 
+ # Git remotes to push to
+ GIT_REMOTES := macpro github codeberg
+@@ -34,16 +35,17 @@ help:
+ 	@echo "$(CYAN)╚══════════════════════════════════════════════════════════╝$(RESET)"
+ 	@echo ""
+ 	@echo "$(GREEN)Building:$(RESET)"
+-	@echo "  $(YELLOW)make build$(RESET)            - Build the library"
+-	@echo "  $(YELLOW)make build-release$(RESET)    - Build optimized release"
++	@echo "  $(YELLOW)make build$(RESET)            - Build the app and copy ./bin/oxurack"
++	@echo "  $(YELLOW)make build-release$(RESET)    - Build and copy release ./bin/oxurack"
+ 	@echo "  $(YELLOW)make docs$(RESET)             - Generate API documentation"
+ 	@echo ""
+ 	@echo "$(GREEN)Testing & Quality:$(RESET)"
+-	@echo "  $(YELLOW)make test$(RESET)             - Run all tests"
++	@echo "  $(YELLOW)make test$(RESET)             - Run locked all-feature workspace targets and doctests"
++	@echo "  $(YELLOW)make test-app$(RESET)         - Test the umbrella app without default features"
+ 	@echo "  $(YELLOW)make lint$(RESET)             - Run clippy and format check"
+ 	@echo "  $(YELLOW)make format$(RESET)           - Format all code with rustfmt"
+ 	@echo "  $(YELLOW)make coverage$(RESET)         - Generate test coverage report"
+-	@echo "  $(YELLOW)make check$(RESET)            - Build + lint + test"
++	@echo "  $(YELLOW)make check$(RESET)            - Build + lint + test (once each)"
+ 	@echo "  $(YELLOW)make check-all$(RESET)        - Build + lint + coverage"
+ 	@echo ""
+ 	@echo "$(GREEN)Cleaning:$(RESET)"
+@@ -102,14 +104,18 @@ check-tools:
+ .PHONY: build
+ build:
+ 	@echo "$(BLUE)Building $(PROJECT_NAME)...$(RESET)"
+-	@cargo build
+-	@echo "$(GREEN)✓ Build complete$(RESET)"
++	@cargo build --locked -p $(CODE_NAME) --features app --bin $(CODE_NAME) --target-dir $(TARGET_DIR)
++	@mkdir -p ./bin
++	@cp $(TARGET_DIR)/debug/$(CODE_NAME) ./bin/$(CODE_NAME)
++	@echo "$(GREEN)✓ Build complete: ./bin/$(CODE_NAME)$(RESET)"
+ 
+ .PHONY: build-release
+ build-release:
+ 	@echo "$(BLUE)Building $(PROJECT_NAME) in release mode...$(RESET)"
+-	@cargo build --release
+-	@echo "$(GREEN)✓ Release build complete$(RESET)"
++	@cargo build --locked --release -p $(CODE_NAME) --features app --bin $(CODE_NAME) --target-dir $(TARGET_DIR)
++	@mkdir -p ./bin
++	@cp $(TARGET_DIR)/release/$(CODE_NAME) ./bin/$(CODE_NAME)
++	@echo "$(GREEN)✓ Release build complete: ./bin/$(CODE_NAME)$(RESET)"
+ 
+ # Cleaning targets
+ .PHONY: clean
+@@ -122,15 +128,21 @@ clean:
+ .PHONY: test
+ test:
+ 	@echo "$(BLUE)Running tests...$(RESET)"
+-	@echo "$(CYAN)• Running all workspace tests...$(RESET)"
+-	@cargo test --all-features --workspace
++	@echo "$(CYAN)• Running all workspace targets with all features...$(RESET)"
++	@cargo test --locked --all-features --workspace --all-targets
++	@echo "$(CYAN)• Running all workspace doctests with all features...$(RESET)"
++	@cargo test --locked --all-features --workspace --doc
+ 	@echo "$(GREEN)✓ All tests passed$(RESET)"
+ 
++.PHONY: test-app
++test-app:
++	@cargo test --locked -p $(CODE_NAME) --no-default-features --features app --all-targets
++
+ .PHONY: lint
+ lint:
+ 	@echo "$(BLUE)Running linter checks...$(RESET)"
+ 	@echo "$(CYAN)• Running clippy...$(RESET)"
+-	@cargo clippy --all-features --workspace -- -D warnings
++	@cargo clippy --locked --all-features --workspace --all-targets -- -D warnings
+ 	@echo "$(GREEN)✓ Clippy passed$(RESET)"
+ 	@echo "$(CYAN)• Checking code formatting...$(RESET)"
+ 	@cargo fmt --all -- --check
+@@ -159,7 +171,7 @@ coverage-html:
+ 
+ # Common checks
+ .PHONY: common-checks
+-common-checks: check-deps lint build
++common-checks: lint build
+ 
+ # Combined check targets
+ .PHONY: check
+@@ -211,7 +223,7 @@ deps: ensure-binstall
+ 
+ docs: DOCS_PATH = target/doc/$(CODE_NAME)
+ docs:
+-	@cargo doc --all-features --no-deps --workspace
++	@cargo doc --locked --all-features --no-deps --workspace -- -D warnings
+ 	@echo
+ 	@echo "Docs are available here:"
+ 	@echo " * $(DOCS_PATH)"
+diff --git a/README.md b/README.md
+index 97e1658..b8b6705 100644
+--- a/README.md
++++ b/README.md
+@@ -117,10 +117,11 @@ Available on `main`:
+ - Explicit reset/restart/load/unload operations, module removal, typed instance
+   handles and bounded command processing.
+ 
+-The examples below exercise these capabilities. The paused `rack-live` example
+-provides interactive play/pause, parameter and note commands, status, and
+-ordered change observation; it is a terminal command interface, not a visual
+-editor. Controller mapping and external transport controls remain future work.
++The umbrella `oxurack` binary provides these capabilities. Without a subcommand
++it starts a paused live terminal session with play/pause, parameter and note
++commands, status, and ordered change observation; it is a command interface,
++not a visual editor. Controller mapping and external transport controls remain
++future work.
+ The finite-run Scope view is printed after the run, rather than continuously
+ redrawn. Additional modules, including Chord, remain planned.
+ 
+@@ -138,16 +139,16 @@ needed. Trace-only runs do not open a MIDI device or produce audio.
+ Start with a short Clock/Turing Machine trace:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron --samples 2000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 2000
+ ```
+ 
+ Then inspect the LFO-modulated instrument and save its Scope capture:
+ 
+ ```bash
+ OXURACK_DEMO_DIR=$(mktemp -d)
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view \
+   --scope-port lfo_main.bipolar_out --scope-port tm_main.note \
+   --scope-csv "$OXURACK_DEMO_DIR/scope.csv" \
+@@ -164,9 +165,9 @@ with one exact name from that list. Route that output to a hardware synth or a
+ DAW instrument track configured to receive MIDI:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- --list-outputs
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "YOUR MIDI OUTPUT NAME" --samples 10000
+ ```
+ 
+@@ -174,7 +175,7 @@ Playback ends at the sample limit; Ctrl-C requests an earlier stop and MIDI
+ cleanup. For the full flag list:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- --help
++cargo run --locked -p oxurack --features app --bin oxurack -- run --help
+ ```
+ 
+ Continue with [editing and saving](#edit-and-save-a-running-patch),
+@@ -194,8 +195,8 @@ byte trace without opening a MIDI device. The default run advances 2,000
+ sample count:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron --samples 2000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 2000
+ ```
+ 
+ Each output row is `sample|STATUS DATA1 DATA2`, with uppercase hexadecimal
+@@ -210,8 +211,8 @@ rack, playback Session, and native MIDI sender. The rack owner continues its
+ stdout, while command replies and Scope views use stderr:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --scope-port tm_main.inversion_probability --scope-capacity 100000
+ ```
+ 
+@@ -313,18 +314,14 @@ not invent file names or free values. While playback and `watch` are active,
+ watch pages repaint the unfinished command line. Tab edits the line only: the
+ selected command runs when you submit it with Enter.
+ 
+-Run the finite Unix helper and terminal regressions after building the default
+-example with `python3 crates/oxurack/examples/rack_live/pty_regression.py`.
+-Its unread-output recovery case runs with a separate Python controlling-session
+-host and verifies the rack/helper foreground identities, helper reap, and full
+-terminal restoration while the rack parent is still alive. The observed PTY
+-queue threshold is specific to that host. The historical self-session-leader
+-blocked-output boundary is retained as an explicit opt-in with
+-`--session-leader-boundary`; it may fail during process exit on the measured
+-macOS host and is not part of the supported default regression result.
++The supported finite Unix helper and terminal regressions are Rust application
++integration tests; run them with `make test-app`. The historical
++self-session-leader blocked-output boundary remains a known limitation and is
++not claimed by the default suite. No terminal queue threshold is presented as
++a portable guarantee.
+ 
+ To inspect current output names before selecting a device, run
+-`cargo run --locked -p oxurack --example rack-live -- --list-outputs`. The
++`cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs`. The
+ command above uses the plain MIDI fixture, with no LFO connected to the Turing
+ Machine's `change_modulation` input, so the configured q/mode lock example can
+ be read directly:
+@@ -403,7 +400,7 @@ To rehearse the save across two fresh processes without opening a MIDI output:
+ ```bash
+ NOTE_SESSION_DIR="$(mktemp -d)"
+ cargo build --locked -p oxurack --examples
+-target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-lfo.ron <<EOF
++./bin/oxurack --patch crates/oxurack/resources/patches/turing-machine-lfo.ron <<EOF
+ label set rack notes ["alpha", "beta"]
+ note list
+ note edit 1 ("alpha revised\nsecond", Some("Duncan"))
+@@ -413,14 +410,14 @@ note history 1
+ save $NOTE_SESSION_DIR/notes.ron
+ quit
+ EOF
+-target/debug/examples/rack-live --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
++./bin/oxurack --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
+ note list
+ note history 1
+ note history 2
+ status
+ quit
+ EOF
+-target/debug/examples/turing-machine-midi --patch "$NOTE_SESSION_DIR/notes.ron" \
++./bin/oxurack run --patch "$NOTE_SESSION_DIR/notes.ron" \
+   --samples 2000 --scope-view --scope-port lfo_main.bipolar_out
+ ```
+ 
+@@ -455,8 +452,8 @@ to stderr; the second process reads the saved configuration:
+ 
+ ```bash
+ TRACE_SESSION_DIR="$(mktemp -d)"
+-target/debug/examples/rack-live \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++./bin/oxurack \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --trace-capacity 4096 <<EOF
+ set clock_main bpm 1000
+ set clock_main ppqn 30
+@@ -467,7 +464,7 @@ pause
+ save $TRACE_SESSION_DIR/live.ron
+ quit
+ EOF
+-target/debug/examples/rack-live --patch "$TRACE_SESSION_DIR/live.ron" <<'EOF'
++./bin/oxurack --patch "$TRACE_SESSION_DIR/live.ron" <<'EOF'
+ get clock_main bpm
+ get tm_main inversion_probability
+ status
+@@ -478,18 +475,15 @@ EOF
+ The fresh process should report `clock_main.bpm=1000` and
+ `tm_main.inversion_probability=0.375`. `status` reports the rack sample; it
+ does not restore engine phase from the saved configuration. Use
+-`python3 crates/oxurack/examples/rack_live/trace_regression.py` after the
+-default example build for finite held, released, and closed-pipe pressure
+-checks. That harness records its prefill separately, restores blocking mode
+-before product spawn, and keeps a separate controlling-session host so the
+-rack process is not the session leader.
++`make test-app` runs the Rust application integration checks covering finite
++held, released, and closed-pipe pressure.
+ 
+ For an interactive no-device rehearsal, use one shell for both launches and
+ keep it open while you work. Build the example, create a unique save directory,
+ and print the concrete command to paste into the REPL:
+ 
+ ```bash
+-cargo build --locked -p oxurack --example rack-live
++make build
+ REHEARSAL_DIR="$(mktemp -d)"
+ printf 'At the rack-live prompt, paste this save command:\nsave %s/session.ron\n' "$REHEARSAL_DIR"
+ ```
+@@ -500,8 +494,8 @@ trace; stderr stays on the terminal so the interactive editor and its replies
+ remain visible. Do not combine the streams with `2>&1`.
+ 
+ ```bash
+-target/debug/examples/rack-live \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++./bin/oxurack \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --trace-capacity 4096 \
+   >"$REHEARSAL_DIR/live-midi.txt"
+ ```
+@@ -519,7 +513,7 @@ After the first process exits, start a fresh process from the same shell and
+ redirect its stdout to a different new trace file:
+ 
+ ```bash
+-target/debug/examples/rack-live \
++./bin/oxurack \
+   --patch "$REHEARSAL_DIR/session.ron" \
+   --trace-capacity 4096 \
+   >"$REHEARSAL_DIR/fresh-midi.txt"
+@@ -536,21 +530,16 @@ concrete save command printed before launch. Omit `--output-name` and
+ renderer-health expiry exits with status 1 after cleanup; do not interpret that
+ recovery as a successful graceful quit.
+ 
+-After a fresh default build, run
+-`python3 crates/oxurack/examples/rack_live/shutdown_regression.py` for the
+-combined shutdown fault and positive workflow receipts. Its PTY cases prefill
+-before spawn or use a separately opened slave descriptor, keep the foreground
+-host alive through actual rack reap, record editor and trace worker PIDs, and
+-verify the full terminal state while the rack parent remains live and again
+-after exit.
++Run `make test-app` for the Rust shutdown fault and positive workflow
++regressions, including helper/trace cleanup and terminal restoration checks.
+ 
+ The LFO-modulated patch keeps the same seeded Turing Machine and MIDI route,
+ with a slow sine LFO changing its write probability. Run its sample-indexed
+ trace offline:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron --samples 10000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron --samples 10000
+ ```
+ 
+ #### Live and frozen graphical Scope
+@@ -570,8 +559,8 @@ For a manual terminal session, use the fixed LFO fixture and send strict MIDI
+ stdout to a file. The supervised editor remains on the terminal's stderr:
+ 
+ ```bash
+-env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --scope-capacity 100000 \
+   > /tmp/rack-live-midi.stdout
+ ```
+@@ -615,7 +604,7 @@ scope-save /tmp/rack-live-reset-retained.csv
+ scope-select [("missing_module","bad")]
+ scope status
+ scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+-load crates/oxurack/examples/patches/turing-machine-lfo.ron
++load crates/oxurack/resources/patches/turing-machine-lfo.ron
+ scope-save /tmp/rack-live-new-lifetime.csv
+ quit
+ ```
+@@ -637,13 +626,11 @@ leaves the boundary unchanged, and loading starts a new capture lifetime.
+ 
+ The fixed PTY case executes the same public command order at 100×100 and
+ records dynamic status polls and artifact paths. It starts with both test hook
+-variables absent from the spawned child environment. The developer regression
+-can be run separately after a default build:
++variables absent from the spawned child environment. Run the Rust app
++integration suite with:
+ 
+ ```bash
+-cargo build --locked -p oxurack --example rack-live
+-python3 crates/oxurack/examples/rack_live/scope_live_regression.py \
+-  --artifact-dir /tmp/rack-live-scope-regression
++make test-app
+ ```
+ 
+ That regression also runs a separate hooked q=.5 case. It holds `sta` across
+@@ -723,9 +710,9 @@ point; it then continues to sample 300:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example save-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-edited.ron
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/oxurack-edited.ron --samples 10000 \
+   --scope-view --scope-port lfo_main.bipolar_out
+ ```
+@@ -753,7 +740,7 @@ capture, and emit a replay trace on stdout:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example save-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-lifecycle.ron --lifecycle
+ ```
+ 
+@@ -779,8 +766,8 @@ Run the shipped expander fixture for a bounded trace without opening a MIDI
+ endpoint. Scope selectors name scalar ports exactly:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-expanders.ron \
+   --samples 1000 --scope-view \
+   --scope-port tm_main.pulse_stage_1 \
+   --scope-port tm_main.pulse_stage_7 \
+@@ -797,8 +784,8 @@ Use `rack-live` with the same eight Scope selectors and capacity for the full
+ edit/save/fresh-replay rehearsal. This launch selects no MIDI endpoint:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-expanders.ron \
+   --scope-capacity 200000 \
+   --scope-port tm_main.register_bits \
+   --scope-port tm_main.inversion_probability \
+@@ -925,7 +912,7 @@ Now launch a second `rack-live` process with that saved file and the same Scope
+ selection/capacity. It also selects no endpoint:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
+   --patch /tmp/turing-machine-expanders-correction02.ron \
+   --scope-capacity 200000 \
+   --scope-port tm_main.register_bits \
+@@ -973,7 +960,7 @@ cleanup and drains active notes, while the facade's `stop()` alone preserves an
+ active voice. For a bounded noninteractive trace, use the finite runner:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/turing-machine-expanders-correction02.ron --samples 1000 \
+   --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note
+ ```
+@@ -1007,7 +994,7 @@ Run the metadata example with the same seeded fixture:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example annotate-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-annotated.ron
+ ```
+ 
+@@ -1031,9 +1018,9 @@ samples, saves the edited configuration, then advances to sample 300:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example rewire-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-rewired.ron
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/oxurack-rewired.ron --samples 10000 \
+   --scope-view --scope-port tm_main.change_modulation
+ ```
+@@ -1076,15 +1063,15 @@ graph or without it:
+ ```bash
+ OXURACK_SESSION_DIR=$(mktemp -d)
+ cargo run --locked -p oxurack --example rack-session -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save "$OXURACK_SESSION_DIR/session.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/session.trace"
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch "$OXURACK_SESSION_DIR/session.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/fresh.trace"
+ cmp "$OXURACK_SESSION_DIR/session.trace" "$OXURACK_SESSION_DIR/fresh.trace"
+ cargo run --locked -p oxurack --no-default-features --example rack-session -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save "$OXURACK_SESSION_DIR/no-graph.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/no-graph.trace"
+ cmp "$OXURACK_SESSION_DIR/session.trace" "$OXURACK_SESSION_DIR/no-graph.trace"
+@@ -1105,8 +1092,8 @@ events generated by the rack from events successfully sent by a live software
+ sender; `sent` does not mean a synthesizer rendered or recorded the event.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-csv /tmp/turing-machine-lfo.csv \
+   --scope-port clock_main.pulse \
+   --scope-port lfo_main.bipolar_out \
+@@ -1132,8 +1119,8 @@ each selected signal, and separate recent signal and MIDI tails. Use
+ per-selector section is additional to those tails.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view \
+   --scope-port clock_main.pulse \
+   --scope-port lfo_main.bipolar_out \
+@@ -1149,8 +1136,8 @@ signals and 78 generated events), and no overwritten records. The CSV has
+ 40,079 lines including its header. `--scope-view` alone opens no file.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view --scope-rows 12 \
+   --scope-csv /tmp/oxurack-workbench.csv --scope-capacity 100000 \
+   --scope-port clock_main.pulse \
+@@ -1214,8 +1201,8 @@ sample-only command above with a current endpoint name selected from
+ `--list-outputs`:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "MIDI Bus 1" --samples 10000 \
+   --scope-csv /tmp/turing-machine-live.csv \
+   --scope-port lfo_main.bipolar_out
+@@ -1230,15 +1217,15 @@ change the existing stdout performance trace.
+ For live playback, choose an exact endpoint name from the current host's list:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "MIDI Bus 1" --samples 10000
+ ```
+ 
+ To list the MIDI outputs available to the current host:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- --list-outputs
++cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs
+ ```
+ 
+ Choose one listed output by its exact, unique name or its zero-based index to
+@@ -1246,8 +1233,8 @@ play the patch live. Refresh the listing before using an index because
+ available indices can change between runs:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --output-index 0 --samples 2000
+ ```
+ 
+@@ -1264,7 +1251,7 @@ messages only; it does not prove that a synthesizer rendered or recorded them.
+ User preferences live in an explicit RON file, separate from the musical
+ Patch. Omitted --config keeps the existing defaults. Write a normalized
+ starter file with --write-config PATH, or copy the worked example at
+-[crates/oxurack/examples/rack-live-controller.ron](crates/oxurack/examples/rack-live-controller.ron).
++[crates/oxurack/resources/rack-live-controller.ron](crates/oxurack/resources/rack-live-controller.ron).
+ Configuration is loaded only from the path named by --config; invalid or
+ unknown settings fail before a controller or editor helper is opened. Config
+ writes use a same-directory temporary file and atomic rename.
+@@ -1279,22 +1266,22 @@ assignments from the actual first controls' events, then edit the RON copy
+ before relying on the mappings. Do not reset or write settings to the device.
+ 
+ ~~~bash
+-cargo build --locked -p oxurack --example rack-live
++cargo build --locked -p oxurack --features app --bin oxurack
+ CTLR_INPUT=2
+-target/debug/examples/rack-live --list-inputs
+-target/debug/examples/rack-live --list-outputs
+-cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
++target/debug/oxurack --list-inputs
++target/debug/oxurack --list-outputs
++cp crates/oxurack/resources/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
+ # Controller discovery launch (no output selected)
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     > /tmp/rack-live-controller-discovery-midi.stdout
+ ~~~
+-
++                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+ For discovery, set `CTLR_INPUT` to the nanoKONTROL2 index shown by
+ `--list-inputs` (the commands default to `2`); never select the separately
+ plugged-in nano keyboard. Leave the rack paused. Move
+@@ -1315,8 +1302,8 @@ separate nano keyboard unused during this comparison.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     --output-name "MIDI Bus 1" \
+@@ -1365,7 +1352,7 @@ available for a later launch that explicitly supplies its config and input.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
++  target/debug/oxurack \
+     --patch /tmp/rack-live-controller-witness.ron \
+     > /tmp/rack-live-controller-reload-midi.stdout
+ ~~~
+diff --git a/crates/oxurack/src/app/finite.rs b/crates/oxurack/src/app/finite.rs
+index 152090c..d07e276 100644
+--- a/crates/oxurack/src/app/finite.rs
++++ b/crates/oxurack/src/app/finite.rs
+@@ -151,7 +151,7 @@ fn finalize_scope<C: Write, V: Write>(
+         }
+         if csv.is_some() {
+             eprintln!(
+-                "turing-machine-midi: Scope capacity={} retained={} overwritten={}",
++                "oxurack run: Scope capacity={} retained={} overwritten={}",
+                 capture.capacity(),
+                 capture.records().count(),
+                 capture.overwritten()
+@@ -260,7 +260,7 @@ fn run_live(cli: &Cli) -> Result<(), Box<dyn Error>> {
+         };
+         let connection = output.connect(&ports[selected], "oxurack turing-machine-midi")?;
+         eprintln!(
+-            "turing-machine-midi: connected to MIDI output {selected}|{}",
++            "oxurack run: connected to MIDI output {selected}|{}",
+             names[selected]
+         );
+ 
+diff --git a/crates/oxurack/src/app/live/completion.rs b/crates/oxurack/src/app/live/completion.rs
+index d95012b..961b85d 100644
+--- a/crates/oxurack/src/app/live/completion.rs
++++ b/crates/oxurack/src/app/live/completion.rs
+@@ -507,7 +507,7 @@ mod tests {
+             &suggestion.value,
+         );
+         if suggestion.append_whitespace {
+-            applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
++            applied.insert(suggestion.span.start + suggestion.value.len(), ' ');
+         }
+         assert_eq!(applied, "get tm_main inversion_probability ");
+ 
+diff --git a/crates/oxurack/src/app/live/control.rs b/crates/oxurack/src/app/live/control.rs
+index 8f9bf9f..e24449d 100644
+--- a/crates/oxurack/src/app/live/control.rs
++++ b/crates/oxurack/src/app/live/control.rs
+@@ -47,6 +47,11 @@ const PROTECTED_ACK_LIMIT: Duration = Duration::from_secs(2);
+ #[cfg(unix)]
+ const RENDER_PROGRESS_LIMIT: Duration = Duration::from_millis(1500);
+ 
++pub(super) struct SessionInit<'a> {
++    pub(super) patch: Option<&'a Path>,
++    pub(super) scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
++}
++
+ #[cfg(unix)]
+ #[derive(Debug)]
+ struct RendererLiveness {
+@@ -83,8 +88,7 @@ impl RendererLiveness {
+ #[cfg(any(test, not(unix)))]
+ pub(super) fn run<S, W, E>(
+     rack: &mut Oxurack,
+-    patch: Option<&Path>,
+-    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
++    init: SessionInit<'_>,
+     session: Option<&mut playback::Session<S>>,
+     trace: &mut W,
+     diagnostics: &mut E,
+@@ -96,6 +100,10 @@ where
+     W: TraceSink,
+     E: Write,
+ {
++    let SessionInit {
++        patch,
++        scope_preferences,
++    } = init;
+     let mut session = session;
+     let mut deadline = Instant::now() + SAMPLE_PERIOD;
+     let mut pending = None;
+@@ -154,12 +162,12 @@ pub(super) fn bounded_startup_message(output: Option<(usize, &str)>) -> String {
+     match output {
+         Some((index, name)) => bounded_format(
+             format_args!(
+-                "rack-live: paused at sample 0; enter help for commands\nrack-live: connected to MIDI output {index}|{name}"
++                "oxurack: paused at sample 0; enter help for commands\noxurack: connected to MIDI output {index}|{name}"
+             ),
+             MAX_REPLY_TEXT,
+         ),
+         None => bounded_text(
+-            "rack-live: paused at sample 0; enter help for commands",
++            "oxurack: paused at sample 0; enter help for commands",
+             MAX_REPLY_TEXT,
+         ),
+     }
+@@ -217,8 +225,7 @@ impl Write for BoundedReply {
+ #[cfg(unix)]
+ pub(super) fn run_supervised<S, W>(
+     rack: &mut Oxurack,
+-    patch: Option<&Path>,
+-    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
++    init: SessionInit<'_>,
+     owner_io: (Option<&mut playback::Session<S>>, &mut W),
+     startup_message: &str,
+     cancellation: &AtomicBool,
+@@ -232,6 +239,10 @@ where
+     S: playback::MidiSender,
+     W: TraceSink,
+ {
++    let SessionInit {
++        patch,
++        scope_preferences,
++    } = init;
+     let (session, trace) = owner_io;
+     let (mut controller_ingress, controller_config) = controller;
+     let mut session = session;
+@@ -502,7 +513,7 @@ where
+                                         id,
+                                         status: ReplyStatus::Error,
+                                         disposition: ExecutionDisposition::Completed,
+-                                        text: format!("rack-live: {message}; session stopped"),
++                                        text: format!("oxurack: {message}; session stopped"),
+                                         scope_fence: None,
+                                     },
+                                     true,
+@@ -510,7 +521,7 @@ where
+                             }
+                             Err(error) => {
+                                 let text = bounded_format(
+-                                    format_args!("rack-live: command failed: {error}"),
++                                    format_args!("oxurack: command failed: {error}"),
+                                     MAX_REPLY_TEXT,
+                                 );
+                                 failure.push("owner command", error);
+@@ -589,7 +600,7 @@ where
+                         id,
+                         status: ReplyStatus::Rejected,
+                         disposition: ExecutionDisposition::NotStarted,
+-                        text: format!("rack-live: {reason}"),
++                        text: format!("oxurack: {reason}"),
+                         scope_fence: None,
+                     };
+                     if let Err(error) = credits.retain(outcome.clone()) {
+@@ -1062,7 +1073,7 @@ fn account_cancelled_request(
+         id,
+         status: ReplyStatus::CancelledBeforeExecution,
+         disposition: ExecutionDisposition::NotStarted,
+-        text: "rack-live: command cancelled before execution".to_owned(),
++        text: "oxurack: command cancelled before execution".to_owned(),
+         scope_fence: None,
+     };
+     if let Err(error) = credits.admit_expected(id) {
+@@ -1498,7 +1509,7 @@ fn finish_owner<S, W, E>(
+     for error in cleanup_errors {
+         if let Err(diagnostic_error) = writeln!(
+             diagnostics,
+-            "rack-live: MIDI shutdown cleanup failed: {error}"
++            "oxurack: MIDI shutdown cleanup failed: {error}"
+         ) {
+             failure.push(
+                 "MIDI cleanup diagnostic write",
+@@ -1917,7 +1928,7 @@ where
+     let line = match input {
+         Input::Line(line) => line,
+         Input::RejectedLine(reason) => {
+-            writeln!(diagnostics, "rack-live: {reason}")?;
++            writeln!(diagnostics, "oxurack: {reason}")?;
+             diagnostics.flush()?;
+             return Ok(CommandResult {
+                 action: InputAction::Continue,
+@@ -1960,7 +1971,7 @@ where
+         }
+         "play" if rest.is_empty() => {
+             if !rack.has_patch() {
+-                writeln!(diagnostics, "rack-live: play rejected; no patch is loaded")?;
++                writeln!(diagnostics, "oxurack: play rejected; no patch is loaded")?;
+                 diagnostics.flush()?;
+                 return Ok(CommandResult {
+                     action: InputAction::Continue,
+@@ -1975,7 +1986,7 @@ where
+             }
+             writeln!(
+                 diagnostics,
+-                "rack-live: playing from sample {}",
++                "oxurack: playing from sample {}",
+                 rack.sample_time().completed_samples()
+             )?;
+             if !was_running {
+@@ -1995,13 +2006,13 @@ where
+                 deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
+                 writeln!(
+                     diagnostics,
+-                    "rack-live: paused at sample {}",
++                    "oxurack: paused at sample {}",
+                     rack.sample_time().completed_samples()
+                 )?;
+             } else {
+                 writeln!(
+                     diagnostics,
+-                    "rack-live: already paused at sample {}",
++                    "oxurack: already paused at sample {}",
+                     rack.sample_time().completed_samples()
+                 )?;
+             }
+@@ -2013,7 +2024,7 @@ where
+             advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Reset)?;
+             writeln!(
+                 diagnostics,
+-                "rack-live: reset at sample {}",
++                "oxurack: reset at sample {}",
+                 rack.sample_time().completed_samples()
+             )?;
+         }
+@@ -2026,12 +2037,12 @@ where
+                 )?,
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: get failed: {error}")?
++                    writeln!(diagnostics, "oxurack: get failed: {error}")?
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "set" => match parse_set(rest) {
+@@ -2044,13 +2055,13 @@ where
+                     )?,
+                     Err(error) => {
+                         status = ReplyStatus::Error;
+-                        writeln!(diagnostics, "rack-live: set failed: {error}")?
++                        writeln!(diagnostics, "oxurack: set failed: {error}")?
+                     }
+                 }
+             }
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "status" if rest.is_empty() && !rack.has_patch() => {
+@@ -2092,7 +2103,7 @@ where
+             }
+             Err(error) => {
+                 status = ReplyStatus::Error;
+-                writeln!(diagnostics, "rack-live: status failed: {error}")?
++                writeln!(diagnostics, "oxurack: status failed: {error}")?
+             }
+         },
+         "scope" if matches!(rest, "live" | "freeze" | "resume" | "off" | "status") => {
+@@ -2165,7 +2176,7 @@ where
+                             super::scope_live::ScopeMode::Frozen => "frozen",
+                         };
+                         view.pending_scope_fence = Some(update);
+-                        writeln!(diagnostics, "rack-live: Scope {mode}")?;
++                        writeln!(diagnostics, "oxurack: Scope {mode}")?;
+                     }
+                     Ok(None) => {
+                         let mode = match view.scope_live.mode() {
+@@ -2173,13 +2184,13 @@ where
+                             super::scope_live::ScopeMode::Live => "live",
+                             super::scope_live::ScopeMode::Frozen => "frozen",
+                         };
+-                        writeln!(diagnostics, "rack-live: Scope {mode} (unchanged)")?;
++                        writeln!(diagnostics, "oxurack: Scope {mode} (unchanged)")?;
+                     }
+                     Err(super::scope_live::ScopeCommandError::RequiresLiveOrFrozen) => {
+                         status = ReplyStatus::Rejected;
+                         writeln!(
+                             diagnostics,
+-                            "rack-live: freeze/resume requires Scope live or frozen"
++                            "oxurack: freeze/resume requires Scope live or frozen"
+                         )?;
+                     }
+                     Err(error) => {
+@@ -2195,7 +2206,7 @@ where
+             }
+             None => {
+                 status = ReplyStatus::Error;
+-                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
++                writeln!(diagnostics, "oxurack: Scope capture is unavailable")?
+             }
+         },
+         "scope" if rest.is_empty() => match rack.scope() {
+@@ -2210,14 +2221,14 @@ where
+             }
+             None => {
+                 status = ReplyStatus::Error;
+-                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
++                writeln!(diagnostics, "oxurack: Scope capture is unavailable")?
+             }
+         },
+         "scope" => {
+             status = ReplyStatus::Rejected;
+             writeln!(
+                 diagnostics,
+-                "rack-live: usage: scope [text|live|freeze|resume|off|status]"
++                "oxurack: usage: scope [text|live|freeze|resume|off|status]"
+             )?;
+         }
+         "scope-select" => {
+@@ -2225,7 +2236,7 @@ where
+             match parse_scope_select(rest) {
+                 Err(message) => {
+                     status = ReplyStatus::Rejected;
+-                    writeln!(diagnostics, "rack-live: {message}")?
++                    writeln!(diagnostics, "oxurack: {message}")?
+                 }
+                 Ok(selectors) => match rack.configure_scope(&selectors, capacity) {
+                     Ok(_) => {
+@@ -2236,11 +2247,11 @@ where
+                             view,
+                             super::scope_live::ScopeBoundaryReason::Select,
+                         )?;
+-                        writeln!(diagnostics, "rack-live: Scope selectors updated")?
++                        writeln!(diagnostics, "oxurack: Scope selectors updated")?
+                     }
+                     Err(error) => {
+                         status = ReplyStatus::Error;
+-                        writeln!(diagnostics, "rack-live: Scope selection failed: {error}")?
++                        writeln!(diagnostics, "oxurack: Scope selection failed: {error}")?
+                     }
+                 },
+             }
+@@ -2249,7 +2260,7 @@ where
+             Ok(path) => match rack.execute_command(&CoreCommand::SavePatch(path.clone())) {
+                 Ok(()) => writeln!(
+                     diagnostics,
+-                    "rack-live: saved live configuration to {}",
++                    "oxurack: saved live configuration to {}",
+                     path.display()
+                 )
+                 .and_then(|()| {
+@@ -2258,29 +2269,29 @@ where
+                 })?,
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: save failed: {error}")?
++                    writeln!(diagnostics, "oxurack: save failed: {error}")?
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "scope-save" => match one_path(rest) {
+             Ok(path) => match save_scope(rack, &path) {
+                 Ok(()) => writeln!(
+                     diagnostics,
+-                    "rack-live: saved Scope CSV to {}",
++                    "oxurack: saved Scope CSV to {}",
+                     path.display()
+                 )?,
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: Scope save failed: {error}")?
++                    writeln!(diagnostics, "oxurack: Scope save failed: {error}")?
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "watch" => match rest {
+@@ -2292,7 +2303,7 @@ where
+                             status = ReplyStatus::Error;
+                             writeln!(
+                                 diagnostics,
+-                                "rack-live: observation watch unavailable: {error}"
++                                "oxurack: observation watch unavailable: {error}"
+                             )?;
+                             diagnostics.flush()?;
+                             return Ok(CommandResult {
+@@ -2302,22 +2313,22 @@ where
+                         }
+                     }
+                 }
+-                writeln!(diagnostics, "rack-live: observation watch on")?;
++                writeln!(diagnostics, "oxurack: observation watch on")?;
+             }
+             "off" => {
+                 view.cursor = None;
+-                writeln!(diagnostics, "rack-live: observation watch off")?;
++                writeln!(diagnostics, "oxurack: observation watch off")?;
+             }
+             _ => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: usage: watch on|off")?
++                writeln!(diagnostics, "oxurack: usage: watch on|off")?
+             }
+         },
+         "load" => match one_path(rest) {
+             Ok(path) => match rack.execute_command(&CoreCommand::LoadPatch(path.clone())) {
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: load failed: {error}")?
++                    writeln!(diagnostics, "oxurack: load failed: {error}")?
+                 }
+                 Ok(()) => {
+                     view.refresh(rack, Some(path.clone()));
+@@ -2328,12 +2339,12 @@ where
+                         diagnostics,
+                         super::scope_live::ScopeBoundaryReason::Load,
+                     )?;
+-                    writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
++                    writeln!(diagnostics, "oxurack: loaded {}", path.display())?;
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "restart" if rest.is_empty() => {
+@@ -2347,11 +2358,11 @@ where
+                         diagnostics,
+                         super::scope_live::ScopeBoundaryReason::Restart,
+                     )?;
+-                    writeln!(diagnostics, "rack-live: restarted at sample 0")?;
++                    writeln!(diagnostics, "oxurack: restarted at sample 0")?;
+                 }
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: restart failed: {error}")?
++                    writeln!(diagnostics, "oxurack: restart failed: {error}")?
+                 }
+             }
+         }
+@@ -2370,11 +2381,11 @@ where
+                         view,
+                         super::scope_live::ScopeBoundaryReason::Unload,
+                     )?;
+-                    writeln!(diagnostics, "rack-live: unloaded")?
++                    writeln!(diagnostics, "oxurack: unloaded")?
+                 }
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: unload failed: {error}")?
++                    writeln!(diagnostics, "oxurack: unload failed: {error}")?
+                 }
+             }
+         }
+@@ -2410,17 +2421,17 @@ where
+                                 super::scope_live::ScopeBoundaryReason::Remove,
+                             )?;
+                         }
+-                        writeln!(diagnostics, "rack-live: removed {module}")?;
++                        writeln!(diagnostics, "oxurack: removed {module}")?;
+                     }
+                     Err(error) => {
+                         status = ReplyStatus::Error;
+-                        writeln!(diagnostics, "rack-live: remove failed: {error}")?
++                        writeln!(diagnostics, "oxurack: remove failed: {error}")?
+                     }
+                 }
+             }
+             None => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: usage: remove MODULE")?
++                writeln!(diagnostics, "oxurack: usage: remove MODULE")?
+             }
+         },
+         "cables" if rest.is_empty() => match rack.cables() {
+@@ -2441,7 +2452,7 @@ where
+             }
+             Err(error) => {
+                 status = ReplyStatus::Error;
+-                writeln!(diagnostics, "rack-live: cables unavailable: {error}")?
++                writeln!(diagnostics, "oxurack: cables unavailable: {error}")?
+             }
+         },
+         "patch" => match parse_patch(rest) {
+@@ -2452,16 +2463,16 @@ where
+                 oxurack::ChangeSource::Command,
+             ) {
+                 Ok(occurrence) => {
+-                    writeln!(diagnostics, "rack-live: connected occurrence {occurrence}")?
++                    writeln!(diagnostics, "oxurack: connected occurrence {occurrence}")?
+                 }
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: patch failed: {error}")?
++                    writeln!(diagnostics, "oxurack: patch failed: {error}")?
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "unpatch" => match parse_unpatch(rest) {
+@@ -2473,16 +2484,16 @@ where
+             ) {
+                 Ok(()) => writeln!(
+                     diagnostics,
+-                    "rack-live: disconnected occurrence {occurrence}"
++                    "oxurack: disconnected occurrence {occurrence}"
+                 )?,
+                 Err(error) => {
+                     status = ReplyStatus::Error;
+-                    writeln!(diagnostics, "rack-live: unpatch failed: {error}")?
++                    writeln!(diagnostics, "oxurack: unpatch failed: {error}")?
+                 }
+             },
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "find" => match parse_find_with_scope(rest) {
+@@ -2501,19 +2512,19 @@ where
+                     }
+                     Err(error) => {
+                         status = ReplyStatus::Error;
+-                        writeln!(diagnostics, "rack-live: find failed: {error:?}")?
++                        writeln!(diagnostics, "oxurack: find failed: {error:?}")?
+                     }
+                 }
+             }
+             Err(message) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: {message}")?
++                writeln!(diagnostics, "oxurack: {message}")?
+             }
+         },
+         "controller" if one_word(rest) == Some("status") => {
+             writeln!(
+                 diagnostics,
+-                "rack-live: controller {}",
++                "oxurack: controller {}",
+                 view.controller_status
+                     .as_deref()
+                     .unwrap_or("disabled epoch=1 last_cc=none")
+@@ -2521,7 +2532,7 @@ where
+         }
+         "controller" => {
+             status = ReplyStatus::Rejected;
+-            writeln!(diagnostics, "rack-live: usage: controller status")?;
++            writeln!(diagnostics, "oxurack: usage: controller status")?;
+         }
+         "note" => match handle_note(rack, rest, diagnostics) {
+             Ok(()) => {
+@@ -2532,7 +2543,7 @@ where
+             }
+             Err(error) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: note failed: {error}")?
++                writeln!(diagnostics, "oxurack: note failed: {error}")?
+             }
+         },
+         "label" => match handle_label(rack, rest, diagnostics) {
+@@ -2544,7 +2555,7 @@ where
+             }
+             Err(error) => {
+                 status = ReplyStatus::Rejected;
+-                writeln!(diagnostics, "rack-live: label failed: {error}")?
++                writeln!(diagnostics, "oxurack: label failed: {error}")?
+             }
+         },
+         "quit" if rest.is_empty() => {
+@@ -2557,7 +2568,7 @@ where
+             status = ReplyStatus::Rejected;
+             writeln!(
+                 diagnostics,
+-                "rack-live: unknown command or extra arguments; enter help"
++                "oxurack: unknown command or extra arguments; enter help"
+             )?
+         }
+     }
+@@ -2723,7 +2734,7 @@ pub(super) fn take_watch_page(
+                 from: 0,
+                 through: 0,
+                 omitted: None,
+-                text: format!("rack-live: observation watch stopped: {error}"),
++                text: format!("oxurack: observation watch stopped: {error}"),
+             }));
+         }
+     };
+@@ -2909,7 +2920,7 @@ fn handle_note<W: Write>(
+         "list" if tail.is_empty() => {
+             let notes = rack.notes()?;
+             if notes.is_empty() {
+-                writeln!(output, "rack-live: no notes")?;
++                writeln!(output, "oxurack: no notes")?;
+                 return Ok(());
+             }
+             for note in &notes {
+@@ -2933,21 +2944,21 @@ fn handle_note<W: Write>(
+         "add" => {
+             let (text, author) = ron::from_str::<(String, Option<String>)>(tail)?;
+             rack.execute_command(&CoreCommand::AddNote { text, author })?;
+-            writeln!(output, "rack-live: note added; use note list for ID")?;
++            writeln!(output, "oxurack: note added; use note list for ID")?;
+             Ok(())
+         }
+         "edit" => {
+             let (id, value) = note_id_tail(tail)?;
+             let (text, author) = ron::from_str::<(String, Option<String>)>(value)?;
+             rack.execute_command(&CoreCommand::EditNote { id, text, author })?;
+-            writeln!(output, "rack-live: note edited id={}", id.get())?;
++            writeln!(output, "oxurack: note edited id={}", id.get())?;
+             Ok(())
+         }
+         "delete" => {
+             let (id, value) = note_id_tail(tail)?;
+             let author = ron::from_str::<Option<String>>(value)?;
+             rack.execute_command(&CoreCommand::DeleteNote { id, author })?;
+-            writeln!(output, "rack-live: note deleted id={}", id.get())?;
++            writeln!(output, "oxurack: note deleted id={}", id.get())?;
+             Ok(())
+         }
+         _ => Err(boxed(
+@@ -3049,7 +3060,7 @@ fn handle_label<W: Write>(
+                 kind,
+                 value,
+             })?;
+-            writeln!(output, "rack-live: label cleared")?;
++            writeln!(output, "oxurack: label cleared")?;
+             Ok(())
+         }
+         "set" if !value_tail.is_empty() => {
+@@ -3074,7 +3085,7 @@ fn handle_label<W: Write>(
+                 kind,
+                 value,
+             })?;
+-            writeln!(output, "rack-live: label updated")?;
++            writeln!(output, "oxurack: label updated")?;
+             Ok(())
+         }
+         _ => Err(boxed("usage: label get|set|clear TARGET FIELD [RON_VALUE]")),
+@@ -3210,21 +3221,21 @@ fn reconfigure_scope<E: Write>(
+             if invalid_selector(&error) {
+                 writeln!(
+                     diagnostics,
+-                    "rack-live: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: {error}"
++                    "oxurack: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: {error}"
+                 )?;
+                 view.selectors.clear();
+                 if let Err(fallback) = rack.configure_scope(&[], capacity) {
+                     rack.disable_scope();
+                     writeln!(
+                         diagnostics,
+-                        "rack-live: load succeeded; capture unavailable: {fallback}"
++                        "oxurack: load succeeded; capture unavailable: {fallback}"
+                     )?;
+                 }
+             } else {
+                 rack.disable_scope();
+                 writeln!(
+                     diagnostics,
+-                    "rack-live: load succeeded; capture unavailable: {error}"
++                    "oxurack: load succeeded; capture unavailable: {error}"
+                 )?;
+             }
+         }
+@@ -3968,7 +3979,6 @@ mod tests {
+             }
+         }
+         rack.stop();
+-        drop(session_ref);
+         let before_cancel = sent.lock().unwrap().clone();
+         let (note_status, note) = before_cancel
+             .iter()
+@@ -4186,8 +4196,10 @@ mod tests {
+         };
+         let result = run_supervised::<RecordingSender, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             (Some(&mut session), &mut trace),
+             "test startup",
+             &cancellation,
+@@ -5444,7 +5456,7 @@ mod tests {
+         assert!(after_reads.records.is_empty());
+         assert!(trace.is_empty());
+         let diagnostics = String::from_utf8(diagnostics).unwrap();
+-        assert_eq!(diagnostics.matches("rack-live: note failed:").count(), 7);
++        assert_eq!(diagnostics.matches("oxurack: note failed:").count(), 7);
+         assert!(diagnostics.contains("author must contain a non-whitespace character"));
+         assert!(
+             diagnostics.contains("note id=2 revision=1 deleted=false author=None text=Some(\"\")")
+@@ -7299,8 +7311,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         let result = run::<RecordingSender, _, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             None,
+             &mut trace,
+             &mut diagnostics,
+@@ -7337,8 +7351,10 @@ mod tests {
+             let mut diagnostics = Vec::new();
+             run::<RecordingSender, _, _>(
+                 &mut rack,
+-                Some(fixture.as_path()),
+-                None,
++                SessionInit {
++                    patch: Some(fixture.as_path()),
++                    scope_preferences: None,
++                },
+                 None,
+                 &mut trace,
+                 &mut diagnostics,
+@@ -7390,8 +7406,10 @@ mod tests {
+         };
+         let error = run(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             Some(&mut session),
+             &mut trace,
+             &mut diagnostics,
+@@ -7425,8 +7443,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         let error = run::<RecordingSender, _, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             None,
+             &mut trace,
+             &mut diagnostics,
+@@ -7453,8 +7473,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         let error = run(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             Some(&mut session),
+             &mut trace,
+             &mut diagnostics,
+@@ -7492,8 +7514,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         let error = run(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             Some(&mut session),
+             &mut trace,
+             &mut diagnostics,
+@@ -7534,8 +7558,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         run::<RecordingSender, _, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             None,
+             &mut trace,
+             &mut diagnostics,
+@@ -7564,8 +7590,10 @@ mod tests {
+         let mut diagnostics = Vec::new();
+         let error = run::<RecordingSender, _, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             None,
+             &mut trace,
+             &mut diagnostics,
+@@ -7584,8 +7612,10 @@ mod tests {
+         drop(sender);
+         let error = run::<RecordingSender, _, _>(
+             &mut rack,
+-            Some(fixture.as_path()),
+-            None,
++            SessionInit {
++                patch: Some(fixture.as_path()),
++                scope_preferences: None,
++            },
+             None,
+             &mut Vec::new(),
+             &mut Vec::new(),
+diff --git a/crates/oxurack/src/app/live/editor.rs b/crates/oxurack/src/app/live/editor.rs
+index d2f8f10..d502df2 100644
+--- a/crates/oxurack/src/app/live/editor.rs
++++ b/crates/oxurack/src/app/live/editor.rs
+@@ -1910,7 +1910,7 @@ fn merge_watch_pages(previous: DataMessage, latest: DataMessage) -> DataMessage
+ 
+ fn nonempty_reply(text: String) -> String {
+     if text.trim().is_empty() {
+-        "rack-live: command completed".to_owned()
++        "oxurack: command completed".to_owned()
+     } else {
+         text
+     }
+diff --git a/crates/oxurack/src/app/live/input.rs b/crates/oxurack/src/app/live/input.rs
+index a3785dd..e05b765 100644
+--- a/crates/oxurack/src/app/live/input.rs
++++ b/crates/oxurack/src/app/live/input.rs
+@@ -198,7 +198,7 @@ mod tests {
+         }
+ 
+         let reader = Reader::spawn(PanicReader);
+-        assert!(matches!(reader.receiver.recv(), Err(_)));
++        assert!(reader.receiver.recv().is_err());
+         let error = reader.shutdown().unwrap_err();
+         assert!(error.to_string().contains("injected reader panic"));
+     }
+diff --git a/crates/oxurack/src/app/live/mod.rs b/crates/oxurack/src/app/live/mod.rs
+index 10827fb..d104754 100644
+--- a/crates/oxurack/src/app/live/mod.rs
++++ b/crates/oxurack/src/app/live/mod.rs
+@@ -503,7 +503,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+     #[cfg(unix)]
+     {
+         startup_message.push_str(&format!(
+-            "\nrack-live: Unix trace capacity={} rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms",
++            "\noxurack: Unix trace capacity={} rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms",
+             cli.trace_capacity.unwrap_or(4096)
+         ));
+         let mode = if io::stdin().is_terminal() {
+@@ -535,8 +535,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+             let mut session = playback::Session::new(sender);
+             control::run_supervised(
+                 &mut rack,
+-                patch,
+-                scope_preferences,
++                control::SessionInit {
++                    patch,
++                    scope_preferences,
++                },
+                 (Some(&mut session), &mut trace),
+                 &startup_message,
+                 &cancellation,
+@@ -546,8 +548,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+         } else {
+             control::run_supervised::<NativeSender, _>(
+                 &mut rack,
+-                patch,
+-                scope_preferences,
++                control::SessionInit {
++                    patch,
++                    scope_preferences,
++                },
+                 (None, &mut trace),
+                 &startup_message,
+                 &cancellation,
+@@ -568,8 +572,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+             let mut session = playback::Session::new(sender);
+             control::run(
+                 &mut rack,
+-                patch,
+-                scope_preferences,
++                control::SessionInit {
++                    patch,
++                    scope_preferences,
++                },
+                 Some(&mut session),
+                 &mut trace,
+                 &mut diagnostics,
+@@ -579,8 +585,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
+         } else {
+             control::run::<NativeSender, _, _>(
+                 &mut rack,
+-                patch,
+-                scope_preferences,
++                control::SessionInit {
++                    patch,
++                    scope_preferences,
++                },
+                 None,
+                 &mut trace,
+                 &mut diagnostics,
+@@ -600,7 +608,7 @@ pub(super) fn run_cli(cli: Cli) -> ExitCode {
+     #[cfg(unix)]
+     for warning in ui_diagnostics::finish_all() {
+         let mut stderr = io::stderr().lock();
+-        let _ = writeln!(stderr, "rack-live: {warning}").and_then(|()| stderr.flush());
++        let _ = writeln!(stderr, "oxurack: {warning}").and_then(|()| stderr.flush());
+     }
+     match outcome {
+         Ok(()) => ExitCode::SUCCESS,
+@@ -608,7 +616,7 @@ pub(super) fn run_cli(cli: Cli) -> ExitCode {
+             #[cfg(unix)]
+             if editor_worker {
+                 let message = protocol::bounded_format(
+-                    format_args!("rack-live: {error}"),
++                    format_args!("oxurack: {error}"),
+                     protocol::MAX_REASON,
+                 );
+                 let mut stderr = io::stderr().lock();
+diff --git a/crates/oxurack/tests/app_cli.rs b/crates/oxurack/tests/app_cli.rs
+index f124fa0..9d31a60 100644
+--- a/crates/oxurack/tests/app_cli.rs
++++ b/crates/oxurack/tests/app_cli.rs
+@@ -2237,6 +2237,8 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+     let csv_after = evidence.path().join("frozen-after.csv");
+     let csv_paused = evidence.path().join("paused.csv");
+     let csv_paused_status = evidence.path().join("paused-status.csv");
++    let csv_reset_retained = evidence.path().join("reset-retained.csv");
++    let csv_reselected_empty = evidence.path().join("reselected-empty.csv");
+     let csv_empty = evidence.path().join("loaded-empty.csv");
+     let mut session = PtySession::spawn_with_limits(
+         &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
+@@ -2301,6 +2303,16 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+             String::from_utf8_lossy(required)
+         );
+     }
++    let initial_live_frames =
++        distinct_increasing_live_scope_frames(&complete_scope_panel_frames(&session.captured));
++    assert!(
++        initial_live_frames.len() >= 2,
++        "live Scope had fewer than two complete increasing panels: {initial_live_frames:?}"
++    );
++    let resume_baseline = initial_live_frames
++        .last()
++        .map(|frame| (frame.revision, frame.image_id, frame.sample))
++        .expect("at least two complete live Scope panels");
+     command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+     let frozen = scope_status(&mut session);
+     let image = frozen.image.expect("freeze created an image");
+@@ -2375,8 +2387,29 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+     assert_eq!(repeated_freeze.image, Some(image));
+     assert_eq!(repeated_freeze.captured_sample, frozen.captured_sample);
+     assert_ne!(before_text, after_text);
++    let frozen_refresh_start = session.captured.len();
++    command(&mut session, "scope", b"axis=").unwrap();
++    let refreshed_frozen_frame =
++        complete_scope_plot_frame(&session.captured[frozen_refresh_start..]).unwrap();
++    assert_eq!(
++        refreshed_frozen_frame, frame,
++        "frozen complete image body changed while simulation and CSV advanced"
++    );
+ 
+     command(&mut session, "scope resume", b"Scope live").unwrap();
++    let resume_status = scope_status(&mut session);
++    assert!(resume_status.running);
++    let resumed_status = wait_scope_current_sample(
++        &mut session,
++        resume_status.current_sample + 400,
++        Duration::from_secs(12),
++    );
++    assert!(resumed_status.running);
++    let resumed_frames = complete_scope_panel_frames(&session.captured);
++    assert!(
++        two_newer_live_scope_frames(&resumed_frames, resume_baseline),
++        "resume did not transport two newer complete live panels after {resume_baseline:?}: {resumed_frames:?}"
++    );
+     command(&mut session, "scope off", b"Scope off").unwrap();
+     let off_start = session.captured.len();
+     let off = scope_status(&mut session);
+@@ -2421,9 +2454,37 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+     command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+     let paused = scope_status(&mut session);
+     assert_eq!(paused.current_sample, paused_sample);
++    let paused_frame_start = session.captured.len();
++    command(&mut session, "scope", b"axis=").unwrap();
++    let paused_frame = complete_scope_plot_frame(&session.captured[paused_frame_start..])
++        .unwrap_or_else(|error| panic!("paused Scope frame incomplete: {error}"));
+     let midi_before = session.stdout_snapshot.lock().unwrap().bytes.len();
+     save_scope_csv(&mut session, &csv_paused).unwrap();
+     let (paused_before, paused_rows) = rows(&csv_paused);
++    let frame_retained = paused_frame
++        .lines()
++        .find_map(|line| line.strip_prefix("capacity="))
++        .and_then(|line| line.split_once(" retained="))
++        .and_then(|(_, retained)| retained.parse::<usize>().ok())
++        .expect("paused frame retained record count");
++    let frame_axis_end = paused_frame
++        .lines()
++        .find_map(|line| line.strip_prefix("axis="))
++        .and_then(|axis| axis.split_once(".."))
++        .and_then(|(_, end)| end.split_whitespace().next())
++        .and_then(|end| end.parse::<u64>().ok())
++        .expect("paused frame maximum sample");
++    let csv_max_sample = paused_before
++        .lines()
++        .skip(1)
++        .filter_map(|row| row.split(',').next()?.parse::<u64>().ok())
++        .max()
++        .expect("paused CSV contains retained records");
++    assert_eq!(frame_retained, paused_rows, "frame and CSV count diverged");
++    assert_eq!(
++        frame_axis_end, csv_max_sample,
++        "paused frame and CSV maximum sample diverged"
++    );
+     let pure_status_a = scope_status(&mut session);
+     let pure_status_b = scope_status(&mut session);
+     assert_eq!(pure_status_a, pure_status_b);
+@@ -2440,6 +2501,11 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+     let stale = scope_status(&mut session);
+     assert_eq!(stale.why, "reset");
+     assert!(stale.captured_epoch.unwrap() < stale.current_epoch);
++    assert!(stale.image.is_some(), "reset lost the prior frozen image identity");
++    save_scope_csv(&mut session, &csv_reset_retained).unwrap();
++    let (reset_retained, reset_rows) = rows(&csv_reset_retained);
++    assert!(reset_rows >= paused_rows, "reset discarded retained raw CSV rows");
++    assert!(paused_before.lines().skip(1).all(|row| reset_retained.lines().any(|line| line == row)));
+     command(&mut session, "scope resume", b"Scope live").unwrap();
+     let resume_after_reset = scope_status(&mut session);
+     assert_eq!(resume_after_reset.mode, "live");
+@@ -2460,6 +2526,16 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+     assert_eq!(reselected.cut, 0);
+     let prior_epoch = resume_after_reset.current_epoch;
+     assert_eq!(reselected.current_epoch, prior_epoch + 1);
++    let reselected_csv_header = b"sample,record,module,port,value_kind,value,status,data1,data2\n";
++    save_scope_csv(&mut session, &csv_reselected_empty).unwrap();
++    let (reselected_empty, reselected_rows) = rows(&csv_reselected_empty);
++    assert_eq!(reselected_rows, 0, "reselection retained pre-boundary rows");
++    assert_eq!(reselected_empty.as_bytes(), reselected_csv_header);
++    let reselected_frame_start = session.captured.len();
++    command(&mut session, "scope", b"empty capture").unwrap();
++    let reselected_frame = complete_scope_plot_frame(&session.captured[reselected_frame_start..])
++        .unwrap_or_else(|error| panic!("reselected empty Scope frame incomplete: {error}"));
++    assert!(reselected_frame.contains("empty capture; no sample axis"));
+ 
+     command(
+         &mut session,
+@@ -2476,6 +2552,12 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
+         0,
+         "new loaded lifetime should have header-only CSV"
+     );
++    assert_eq!(rows(&csv_empty).0.as_bytes(), reselected_csv_header);
++    let loaded_frame_start = session.captured.len();
++    command(&mut session, "scope", b"empty capture").unwrap();
++    let loaded_frame = complete_scope_plot_frame(&session.captured[loaded_frame_start..])
++        .unwrap_or_else(|error| panic!("loaded empty Scope frame incomplete: {error}"));
++    assert!(loaded_frame.contains("empty capture; no sample axis"));
+ 
+     session.finish();
+     assert_eq!(session.finished_kind, Some("natural"));
+@@ -3600,7 +3682,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
+         .collect::<Vec<_>>();
+     let controller_lines = terminal_before_quit
+         .lines()
+-        .filter(|line| line.contains("rack-live: controller "))
++        .filter(|line| line.contains("oxurack: controller "))
+         .collect::<Vec<_>>();
+     session.finish();
+     assert!(
+@@ -9612,7 +9694,7 @@ fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
+         !stderr.contains("must not land"),
+         "rejected mutation appeared: {stderr}"
+     );
+-    assert!(stderr.contains("rack-live: no notes"), "{stderr}");
++    assert!(stderr.contains("oxurack: no notes"), "{stderr}");
+     assert!(
+         stderr.contains("None"),
+         "unchanged label getter omitted None: {stderr}"
+diff --git a/docs/rack-live-ui-diagnostics.md b/docs/rack-live-ui-diagnostics.md
+index 6165e38..bb3a0de 100644
+--- a/docs/rack-live-ui-diagnostics.md
++++ b/docs/rack-live-ui-diagnostics.md
+@@ -9,14 +9,14 @@ Use the same successful native command and device route that already reproduces
+ The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The separate nano keyboard controller is not part of this reproduction.
+ 
+ ```sh
+-cargo build --locked -p oxurack --example rack-live
++make build
+ CTLR_INPUT=2
+ ui_diag_parent=$(mktemp -d /tmp/oxurack-ui.XXXXXX)
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  ./bin/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     --output-name "MIDI Bus 1" \
+@@ -47,8 +47,8 @@ ui_diag_parent=$(mktemp -d /tmp/oxurack-ui-offline.XXXXXX)
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  ./bin/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --ui-diagnostics "$ui_diag_parent/offline" \
+     > "$ui_diag_parent/offline-midi.stdout"
+ run_status=$?
+diff --git a/docs/user-testing-rack-session.md b/docs/user-testing-rack-session.md
+index 32f6a12..5bd9345 100644
+--- a/docs/user-testing-rack-session.md
++++ b/docs/user-testing-rack-session.md
+@@ -6,8 +6,8 @@ in the repository root. Replies and Scope/watch output remain visible on stderr;
+ only the MIDI trace is redirected.
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --scope-port lfo_main.bipolar_out --scope-capacity 64 \
+   > /tmp/oxurack-session-midi.txt
+ ```
+@@ -75,11 +75,11 @@ Expected behavior:
+   bounded final watch flush.
+ 
+ To repeat the software-only interaction without the optional graph feature,
+-start a second session with:
++start the same umbrella binary with the `app` feature enabled explicitly:
+ 
+ ```bash
+-cargo run --locked -p oxurack --no-default-features --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --no-default-features --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --scope-port lfo_main.bipolar_out --scope-capacity 64 \
+   > /tmp/oxurack-session-no-graph-midi.txt
+ ```
+diff --git a/docs/user-testing-workbench.md b/docs/user-testing-workbench.md
+index 5e4a818..c3f2c36 100644
+--- a/docs/user-testing-workbench.md
++++ b/docs/user-testing-workbench.md
+@@ -6,7 +6,7 @@ commit in your report.
+ **You can test these now.** Clock drives the Turing Machine, LFO modulates it,
+ and Scope captures signals and MIDI. The terminal Scope view appears when a run
+ ends; CSV lets you inspect the entire retained window or plot it in a spreadsheet.
+-The paused `rack-live` command interface is available for interactive play,
++The umbrella `oxurack` binary defaults to a paused live command interface for play,
+ pause, parameter, note and observation commands; this finite-run tour does not
+ use it.
+ This Clock produces internal rack pulses; these examples do not send MIDI Clock
+@@ -24,27 +24,27 @@ a fresh temporary directory. Python 3 is used for small CSV summaries and copies
+ cd /Users/oubiwann/lab/oxur/oxurack
+ git branch --show-current
+ git rev-parse HEAD
++make build
+ cargo build --locked -p oxurack \
+-  --example turing-machine-midi --example save-live-patch \
++  --example save-live-patch \
+   --example annotate-live-patch --example rewire-live-patch --example rack-session
+ export OXURACK_TRY_DIR=$(mktemp -d /tmp/oxurack-workbench.XXXXXX)
+ printf 'Keep these results: %s\n' "$OXURACK_TRY_DIR"
+ git rev-parse HEAD > "$OXURACK_TRY_DIR/source.txt"
+-cp crates/oxurack/examples/patches/turing-machine-lfo.ron "$OXURACK_TRY_DIR/original.ron"
++cp crates/oxurack/resources/patches/turing-machine-lfo.ron "$OXURACK_TRY_DIR/original.ron"
+ ```
+ 
+-Expect branch `main` and a successful build. Record the actual commit in your
+-report.
+-The commands below use the just-built
+-binary, so Cargo messages do not obscure the Scope view. If you use a custom
+-`CARGO_TARGET_DIR`, substitute its `debug/examples` directory for `./target/debug/examples`.
++Expect branch `main` and successful builds. Record the actual commit in your
++report. The commands below use `./bin/oxurack` for the umbrella application and
++the remaining named Rust examples from Cargo's `target/debug/examples` output.
++If you use a custom `CARGO_TARGET_DIR`, substitute its configured build path.
+ 
+ ## 2. Inspect Scope and the LFO
+ 
+ Capture ten seconds of simulation, without opening a MIDI output:
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/original.ron" --samples 10000 \
+   --scope-view --scope-rows 8 --scope-capacity 100000 \
+   --scope-port clock_main.pulse --scope-port lfo_main.bipolar_out \
+@@ -67,18 +67,9 @@ retained_counts signal=40000 generated=78 sent=0
+ 
+ The recent tail is only eight rows per category, not the entire waveform.
+ `sent=0` is correct: no output was selected. The LFO runs at **0.5 Hz**, so one
+-cycle spans **2,000 samples / two seconds**. Inspect a few points:
+-
+-```bash
+-python3 - <<'PY'
+-import csv, os
+-from pathlib import Path
+-rows = list(csv.DictReader((Path(os.environ['OXURACK_TRY_DIR']) / 'scope.csv').open()))
+-for r in rows:
+-    if r['module'] == 'lfo_main' and int(r['sample']) in (0, 500, 1000, 1500, 2000):
+-        print('sample', r['sample'], 'LFO', r['value'])
+-PY
+-```
++cycle spans **2,000 samples / two seconds**. In a spreadsheet, filter `scope.csv`
++to `record=signal`, `module=lfo_main`, `port=bipolar_out`, then inspect samples
++0, 500, 1000, 1500 and 2000.
+ 
+ Expect approximately **0, +1, 0, −1, 0**. Tiny floating-point differences around
+ zero are normal. For a visual waveform, open `scope.csv` in your spreadsheet,
+@@ -100,38 +91,25 @@ more useful while experimenting?
+ Create four variants of the same patch. Only the **Clock module parameters**
+ change; the patch-level BPM metadata intentionally stays at 120.
+ 
++First inspect `original.ron` and confirm the Clock parameter text is
++`"bpm": Float(120.0), "ppqn": Int(4), "pulse_width_ms": Int(1)`. In a text
++editor, save four copies named `slow.ron`, `normal.ron`, `fast.ron` and
++`wide.ron`. Change only the Clock values shown in the table below; keep the
++patch-level BPM metadata at 120. Then run:
++
+ ```bash
+-python3 - <<'PY'
+-import os
+-from pathlib import Path
+-root = Path(os.environ['OXURACK_TRY_DIR'])
+-source = (root / 'original.ron').read_text()
+-needle = '"bpm": Float(120.0), "ppqn": Int(4), "pulse_width_ms": Int(1)'
+-assert source.count(needle) == 1, 'Fixture changed; inspect its Clock parameters first'
+-for name, bpm, width in [('slow', 60, 1), ('normal', 120, 1), ('fast', 240, 1), ('wide', 120, 5)]:
+-    replacement = f'"bpm": Float({bpm}.0), "ppqn": Int(4), "pulse_width_ms": Int({width})'
+-    (root / f'{name}.ron').write_text(source.replace(needle, replacement))
+-PY
+ for variant in slow normal fast wide; do
+-  ./target/debug/examples/turing-machine-midi \
++  ./bin/oxurack run \
+     --patch "$OXURACK_TRY_DIR/$variant.ron" --samples 1000 \
+     --scope-csv "$OXURACK_TRY_DIR/clock-$variant.csv" --scope-port clock_main.pulse \
+     > "$OXURACK_TRY_DIR/clock-$variant.trace" || break
+ done
+-python3 - <<'PY'
+-import csv, os
+-from pathlib import Path
+-root = Path(os.environ['OXURACK_TRY_DIR'])
+-for name in ('slow', 'normal', 'fast', 'wide'):
+-    rows = [r for r in csv.DictReader((root / f'clock-{name}.csv').open())
+-            if r['record'] == 'signal' and r['module'] == 'clock_main']
+-    highs = [int(r['sample']) for r in rows if r['value'] == 'true']
+-    edges = [t for i, t in enumerate(highs) if i == 0 or t != highs[i-1] + 1]
+-    print(name, 'high samples=', len(highs), 'rising edges=', edges)
+-PY
+ ```
+ 
+-Each file contains 1,000 signal samples, plus any MIDI records. Expect:
++Each file contains 1,000 signal samples, plus any MIDI records. In a
++spreadsheet, filter each CSV to `record=signal`, `module=clock_main`, and
++`port=pulse`; count `value=true` rows and inspect rising-edge sample numbers.
++Expect:
+ 
+ | Variant | BPM / PPQN | Rising edges in the first second | High samples |
+ | --- | --- | --- | --- |
+@@ -151,7 +129,7 @@ note gaps are not a reliable substitute for inspecting the Clock pulses.
+ List outputs and select the exact name of the destination you have routed:
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi --list-outputs
++./bin/oxurack --list-outputs
+ OXURACK_MIDI_OUTPUT='MIDI Bus 1'
+ ```
+ 
+@@ -164,21 +142,21 @@ are easy to distinguish from stuck notes.
+ Run the three tempos separately, listening to each before starting the next:
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/slow.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
+   --samples 8000 > "$OXURACK_TRY_DIR/live-slow.trace"
+ printf 'Slow exit: %s\n' "$?"
+ ```
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/normal.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
+   --samples 8000 > "$OXURACK_TRY_DIR/live-normal.trace"
+ printf 'Normal exit: %s\n' "$?"
+ ```
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/fast.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
+   --samples 8000 > "$OXURACK_TRY_DIR/live-fast.trace"
+ printf 'Fast exit: %s\n' "$?"
+@@ -192,7 +170,7 @@ at completion. Report unexpected silence, lingering notes or routing errors.
+ Now capture a live session and press **Ctrl-C once while a note is sounding**:
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/original.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
+   --samples 60000 --scope-view --scope-capacity 150000 \
+   --scope-port clock_main.pulse --scope-port lfo_main.bipolar_out \
+@@ -219,11 +197,11 @@ continues to sample 300. It does not send to a device:
+   > "$OXURACK_TRY_DIR/edit-summary.txt"
+ printf 'Save example exit: %s\n' "$?"
+ cat "$OXURACK_TRY_DIR/edit-summary.txt"
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/edited.ron" --samples 10000 --scope-view \
+   --scope-port lfo_main.bipolar_out \
+   --scope-csv "$OXURACK_TRY_DIR/edited.csv" > "$OXURACK_TRY_DIR/edited-1.trace"
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/edited.ron" --samples 10000 \
+   > "$OXURACK_TRY_DIR/edited-2.trace"
+ cmp "$OXURACK_TRY_DIR/edited-1.trace" "$OXURACK_TRY_DIR/edited-2.trace"
+@@ -246,7 +224,7 @@ the first run; a fresh replay deliberately starts over.
+ Try a deliberately tiny Scope buffer:
+ 
+ ```bash
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/original.ron" --samples 10000 \
+   --scope-view --scope-port lfo_main.bipolar_out --scope-capacity 3 \
+   > "$OXURACK_TRY_DIR/tiny.trace" 2> "$OXURACK_TRY_DIR/tiny-view.txt"
+@@ -271,7 +249,7 @@ You can also exercise metadata, cable edits and the complete lifecycle recipe:
+ ./target/debug/examples/rack-session \
+   --patch "$OXURACK_TRY_DIR/original.ron" --save "$OXURACK_TRY_DIR/session.ron" \
+   --samples 2000 > "$OXURACK_TRY_DIR/session.trace"
+-./target/debug/examples/turing-machine-midi \
++./bin/oxurack run \
+   --patch "$OXURACK_TRY_DIR/session.ron" --samples 2000 \
+   > "$OXURACK_TRY_DIR/session-fresh.trace"
+ cmp "$OXURACK_TRY_DIR/session.trace" "$OXURACK_TRY_DIR/session-fresh.trace"

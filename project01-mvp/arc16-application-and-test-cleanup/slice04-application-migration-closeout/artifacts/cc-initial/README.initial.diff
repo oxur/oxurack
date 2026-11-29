@@ -1,0 +1,54 @@
+diff --git a/README.md b/README.md
+index 97e1658..0436bbe 100644
+--- a/README.md
++++ b/README.md
+@@ -1279,22 +1279,22 @@ assignments from the actual first controls' events, then edit the RON copy
+ before relying on the mappings. Do not reset or write settings to the device.
+ 
+ ~~~bash
+-cargo build --locked -p oxurack --example rack-live
++cargo build --locked -p oxurack --features app --bin oxurack
+ CTLR_INPUT=2
+-target/debug/examples/rack-live --list-inputs
+-target/debug/examples/rack-live --list-outputs
+-cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
++target/debug/oxurack --list-inputs
++target/debug/oxurack --list-outputs
++cp crates/oxurack/resources/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
+ # Controller discovery launch (no output selected)
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     > /tmp/rack-live-controller-discovery-midi.stdout
+ ~~~
+-
++                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+ For discovery, set `CTLR_INPUT` to the nanoKONTROL2 index shown by
+ `--list-inputs` (the commands default to `2`); never select the separately
+ plugged-in nano keyboard. Leave the rack paused. Move
+@@ -1315,8 +1315,8 @@ separate nano keyboard unused during this comparison.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     --output-name "MIDI Bus 1" \
+@@ -1365,7 +1365,7 @@ available for a later launch that explicitly supplies its config and input.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
++  target/debug/oxurack \
+     --patch /tmp/rack-live-controller-witness.ron \
+     > /tmp/rack-live-controller-reload-midi.stdout
+ ~~~

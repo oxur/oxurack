@@ -1,0 +1,21 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.54s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+
+running 1 test
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpbYXAly
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpI6Iy5K
+
+thread 'hook_free_public_scope_csv_and_context_boundaries' (136686264) panicked at crates/oxurack/tests/app_cli.rs:2509:58:
+called `Result::unwrap()` on an `Err` value: "PTY closed or child exited before response [83, 99, 111, 112, 101, 32, 108, 105, 118, 101]: Exited(ExitStatus(unix_wait_status(256)))"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hook_free_public_scope_csv_and_context_boundaries ... FAILED
+
+failures:
+
+failures:
+    hook_free_public_scope_csv_and_context_boundaries
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 58 filtered out; finished in 12.74s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`
