@@ -1,0 +1,5 @@
+Inventory attempt before creating the named artifact directory:
+
+Command: `cargo test --locked -p oxurack --features app --test app_cli -- --list` piped to `tee .../artifacts/cc-iteration01-amendment01/app-cli-list-before.log`.
+
+Cargo itself exited 0 and listed 59 tests, but `tee` exited 1 because its destination directory did not yet exist, so the pipeline exited 1 and this attempt has no raw file. The captured tool output included the complete 59-name list. Repeated the read-only inventory once after creating the authorized directory; `app-cli-list-before.log` is the complete raw receipt for that successful repeat. No test body ran in either command.

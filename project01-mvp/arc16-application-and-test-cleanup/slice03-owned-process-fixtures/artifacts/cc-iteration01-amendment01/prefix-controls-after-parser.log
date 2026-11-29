@@ -1,0 +1,10 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+
+running 2 tests
+test status_sample_requires_complete_fresh_patch_record ... ok
+test scope_status_literal_keeps_zero_none_and_record_boundaries_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+

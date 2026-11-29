@@ -1,0 +1,26 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.62s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+
+running 2 tests
+
+thread 'scope_status_literal_keeps_zero_none_and_record_boundaries_distinct' (136494026) panicked at crates/oxurack/tests/app_cli.rs:1293:80:
+called `Result::unwrap()` on an `Err` value: "Scope status line was absent: \"[ready]> scope mode=frozen running=true revision=7 current_epoch=2 captured_epoch=none image=0 captured_sample=0 current_sample=0 cut=0 why=reset\\r\\nscope mode=frozen revision=99 image_id=99\\r\\n\""
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'status_sample_requires_complete_fresh_patch_record' (136494027) panicked at crates/oxurack/tests/app_cli.rs:7668:5:
+assertion `left == right` failed
+  left: None
+ right: Some(300)
+test scope_status_literal_keeps_zero_none_and_record_boundaries_distinct ... FAILED
+test status_sample_requires_complete_fresh_patch_record ... FAILED
+
+failures:
+
+failures:
+    scope_status_literal_keeps_zero_none_and_record_boundaries_distinct
+    status_sample_requires_complete_fresh_patch_record
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`
