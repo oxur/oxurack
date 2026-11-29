@@ -1,0 +1,1 @@
+git diff --check -- Makefile .github/workflows/ci.yml crates/oxurack/src/app/live/trace.rs

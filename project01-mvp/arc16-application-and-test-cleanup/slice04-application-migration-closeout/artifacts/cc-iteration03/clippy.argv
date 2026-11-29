@@ -1,0 +1,1 @@
+cargo clippy --locked -p oxurack --all-features --all-targets -- -D warnings
