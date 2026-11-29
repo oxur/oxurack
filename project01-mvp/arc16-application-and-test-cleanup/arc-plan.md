@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version 1.8, 2026-11-29. Status: active; Slice01 accepted50c1546 and02 accepted0b4be59. Source8c450 independently passes both59-name app families and168 bin units; [03 correction02](slice03-owned-process-fixtures/cc-prompt-iteration02.md) closes a remaining failed-paint error/rescue/EOF observation gap before acceptance. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+Version1.9,2026-11-29. Status: active; Slices01–03 accepted50c1546/0b4be59/3bae6e4. All nine retained audit rows are independently DONE; final application/parity/removal and strict assembled gates remain04, then root composition. Shared corrections4/5. Scope stays paused.
 
 ## Authority and outcome
 
@@ -38,6 +38,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.9 (2026-11-29): Accepted03 at3bae6e4 after current both58/0/1, retained source-identical bin168, complete source/EOF/error/rescue review and fmt. Five product lint pairs remain04; no global or visual acceptance.
 
 - 1.8 (2026-11-29): Independent8c450 gives58/0/1 per graph and168 bin units, with original8/8 slow-output witness. One existing failed-paint case still erases errors/rescue and may stop before buffered ACK observation; correction02 uses the existing reader/policy and original3s budget. Shared4/5 on execution; no new scenario/framework.
 - 1.7 (2026-11-29): Initial03 failed both actual59-name families at the recurring7/8 reply witness. Source diagnosis finds an exact released Reedline input-batch fix; correction01 retains original eight writes/count/deadlines, upgrades only the existing dependency and required signal matches, and preserves already-captured initial Ready. No Scope feature or dependency fork; shared3/5 on execution.

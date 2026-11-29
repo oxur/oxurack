@@ -1,4 +1,29 @@
-# Slice03 independent CDC review — initial candidate not accepted
+# Slice03 independent CDC verification — ACCEPTED
+
+Signed CDC /root/cdc_controller_config, gpt-6.1-sol/high, 2026-11-29. Accepted source: `3bae6e4f689216d41cf7d1d96525067bcafaeb3e`. CC implementation/evidence: `bcbe3e907de9143a155c1847a31499617bc18db8`; corrected candidate ledger `49d7bdd`. This current disposition supersedes the failed-candidate dispositions preserved below. Shared corrections remain4/5. Acceptance is scoped to Slice03, not the final strict arc gate or Scope/hardware acceptance.
+
+CDC independently reviewed the complete changed-source chain and reproduced both final normal-parallel app targets: each59 actual names,58 passed/0 failed/1 explicitly invoked host-helper ignored, in9.23s/9.37s. All57 baseline names remain, with exactly two new controls. Both runs observe all eight slow-stderr replies and the closed-stderr case's in-deadline empty control EOF, no query/decode/read error, no rescue, no PaintAck1, empty stdout and full Termios equality. Current fmt passes; source/README before/after hashes match. Current Clippy fails only the assigned five product source/rule pairs/six occurrences retained for04. App-bin168/0/0 is independently retained from8c450 because3bae changes only the integration target; it is not claimed freshly rerun at3bae. Raw final receipts are in `artifacts/cdc-iteration02/`; prior bin and source-qualified controls are in `artifacts/cdc-correction01/`.
+
+| Row | Independent disposition and evidence |
+| --- | --- |
+| OP01 | DONE: removed generic run/Output/query/TempDir owners; direct established-library finite callers and reviewed justified specialized owners. |
+| OP02 | DONE: typed completion facts require primary-error-free, complete capture and no forced rescue; final actual closed-stderr EOF and pressure/lifecycle cases pass. |
+| OP03 | DONE: strict query decoding separates errors/no match; bounded stock calls and persistent evidence ownership inspected. |
+| OP04 | DONE: complete changed lock/caller review places file I/O outside capture mutex; fail-closed snapshot literal and actual capture cases pass. |
+| OP05 | DONE: wait errors propagate separately from deadline; affected callers require Predicate rather than accepting Closed/Exited. |
+| OP06 | DONE: immediate child/receipt owners precede fallible setup; atomic ready publication and nonpanicking persistent Drop inspected. Historical missing receipts are not reconstructed. |
+| OP07 | DONE: checked count conversion and target-qualified literal retained; no32-bit execution claimed. |
+| OP08 | DONE: safe Unix topology APIs, strict process rows and explicit errors inspected; actual host cases pass. |
+| OP09 | DONE: otherwise-valid root/run conflict and actual grammar population retained; no duplicate production parser. |
+| OP10 | DONE: final both-mode59-name populations and fmt pass; app-bin168 source-identical retention and five product lint pairs explicitly assigned04. |
+
+No silent drop: source0b4→3bae has1516 added/1505 removed lines (net+11), so this is removal of commodity owners and repair of necessary support, not a net line-reduction claim. The impossible historical partial-CtrlC getter was explicitly reconciled to accepted whole-session cancellation; the separate no-partial-Line proof remains. Reedline0.53.0 uses the released input-batch fix without pacing or reducing the original eight-write witness. Its incidental painter changes do not fix or accept paused viewport work.
+
+Qualifications: prior FileExists cause/PID/raw gaps remain unknown; failed/raw attempts remain source-qualified. The prefix-positive and malformed-newest parser controls establish separate invariants, not the unexecuted combined literal shape. CDC's stale-context patch and malformed identity guard both stopped before intended mutation/Cargo; later successful checks do not retroactively establish process compliance. Final exact-path process inventory reports only current no-match (status1/empty output), not global or historical absence. Termlens remains the approved dev-only operational risk. TD01–07 and final composition remain04/root; TD08 and original hardware gates remain open/deferred.
+
+---
+
+# Historical initial candidate review — not accepted
 
 Reviewed by CDC /root/cdc_controller_config (gpt-6.1-sol/high),2026-11-29. Candidate source1a0a568d7fcfbefa69963363d08cc8121e90a3f1; CC evidence2164b0129dd32835bfc1b8e9a1f3aa9f80b05c3d. All rows remain OPEN. This is a failed-candidate review, not Slice03 or arc acceptance.
 

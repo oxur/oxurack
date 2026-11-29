@@ -1,6 +1,6 @@
 # Slice03 — owned process fixtures
 
-Current version1.3,2026-11-29: source8c450 has independent58/0/1 in each graph mode and168 bin units. It is not accepted because the existing failed-paint negative test can ignore query/decode errors/rescue and stop before control EOF. [Correction02](cc-prompt-iteration02.md) fixes only that case using the existing reader/policy and original3s budget. Shared4/5 on execution; no new scenario or Scope feature.
+Current version1.4,2026-11-29: ACCEPTED source3bae6e4, all10 OP rows. Independent final app families each58/0/1;168 bin units retained source-identically from8c450. Complete failed-paint EOF/error/rescue review and actual proof pass, with fmt. Five product lint pairs remain04. See signed cdc-verification.md and closing-report.md. Shared4/5; no new scenario or Scope feature. CDC owns planning to open04 immediately.
 
 Historical version1.1: baseline accepted Slice02 `0b4be59c3ab1dc8b4294031500c9d87540e88654`. Initial1a0 and diagnostic c19 were not accepted. [Correction01](cc-prompt-iteration01.md) and preserved amendment01 use released Reedline0.53.0 and two record anchors; original eight-write behavior and Scope holds remain. Parent: [Arc16](../arc-plan.md). That pass consumed the third shared correction; it did not reset the allowance.
 
