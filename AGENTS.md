@@ -1,5 +1,10 @@
 ## Current bounded result — stop for review,2026-11-29
 
+## Current EOF/startup inquiry authority —2026-11-29
+
+Duncan explicitly approves a maximum30-minute inquiry,2026-11-29 22:47:07–23:17:07UTC, including review and records. Stop process collection by23:12:07. Existing diagnostics and retained fixtures only; findings and FIX PROPOSAL, no implementation or CI retry. Source dd2c690 remains immutable; Scope stays paused. Same selected CDC6.1Sol/high and CC6Luna/high work serially under the immutable Slice04 cc-prompt-iteration04.md. Original5/5 and prior follow-ups are not reset. This authority supersedes the prior stop-for-review only for this bounded inquiry; F1/F2 remain OPEN. Root permits one default app_cli workload control/build, followed by at most eight fixed direct EOF controls, with diagnostics-on explicitly distinct. No broader campaign is authorized.
+
+
 Project3.135 / Arc16v1.18: the bounded policy/profile change is independently accepted locally at dd2c690. Fresh HOST bin170/0, default app58/0/1, graph-off399/0/1/8filtered across22 blocks and exact59/59/51 name-set proof pass; both sequential EOF arms passed in each family. Runtime500ms and all production/app_cli bodies are unchanged. Main/origin remains ebc0f3f; no push, remote CI or diagnosis occurred. CI01-F1/F2 and formal closure stay OPEN/HOLD; Scope and all prior allowances are unchanged. Stop for root review before further work.
 
 After the exact planning commit/release, root owns X/W/index again. No active CC assignment, startup inquiry, source fix, push, remote CI retry, successor task or Scope work is implied. Earlier execution authority was limited to the now-complete three-file change.
