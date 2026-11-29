@@ -1,4 +1,8 @@
-## Current functional CI HOLD —2026-11-29
+## Current policy and coverage planning scope —2026-11-29
+
+Project3.133 / Arc16v1.16: Duncan approved reviewing the500ms trace policy and trimming duplicate pressure coverage before further debugging, retaining EOF and pausing Scope. The canonical decision is project01-mvp/arc16-application-and-test-cleanup/arc-plan.md#trace-policy-and-proportionate-pressure-coverage. Keep runtime500ms provisional; plan eight exact graph-off-only pressure exclusions while preserving the full default pressure family and active closed-pipe/true-Null EOF checks. Root owns W/index; selected CDC6.1Sol/high reviews read-only. This pass changes planning only: source/Make/CI remain ebc0f3f, no tests or retries run, and no CC implementation or proposed30-minute startup diagnosis is issued. CI01-F1/F2 and formal closure stay open/held; original5/5 plus completed timing follow-up are not reset. Scope/TD08, original03 CC09, user README, unknown cache, forbidden audit and parked41ec357 stay protected. Earlier dated HOLD/authority entries below are historical where superseded by this explicit review approval.
+
+## Prior functional CI HOLD —2026-11-29
 
 Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
 

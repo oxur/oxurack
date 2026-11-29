@@ -1,6 +1,45 @@
 # Arc16 — application and test cleanup
 
-Version1.15,2026-11-29. Source/children/local composition remain accepted, main/origin ebc0f3f. Two separate functional hosted findings remain unresolved; CI01 is OPEN and formal arc closure is on HOLD. Original5/5 plus the approved timing follow-up remain consumed without reset. Scope stays paused.
+Version1.16,2026-11-29. Operator approves reviewing the trace deadline and trimming duplicate pressure coverage in the plan before further debugging. The revised policy and matrix below govern future implementation; no source/workflow change or new CI result is claimed. Main/origin remains ebc0f3f, CI01 remains OPEN, and Scope stays paused.
+
+## Trace policy and proportionate pressure coverage
+
+Duncan approved: “review the 500 ms policy and trim unnecessary duplicate pressure coverage before debugging further. Keep the EOF regression, update the plan accordingly, and keep Scope paused”. This is the current review/planning scope, not approval of the previously proposed startup investigation or a reset of the exhausted correction allowance. No implementation assignment, diagnostic run or CI retry starts during this pass. Original issued prompts, accepted proofs and failed-run receipts remain historical evidence.
+
+### Runtime policy decision
+
+Keep the current 500 ms value provisionally; this review supplies no measured basis for a replacement number. In `src/app/live/trace.rs:92,294,606,646`, it is the age of the oldest committed, unacknowledged trace row, checked when the owner services tracing. It is not time since the most recent progress, a command-response SLO, a MIDI scheduling guarantee, or a hard real-time deadline. `service(now)` processes available ACKs before testing row age. A qualifying failure currently stops the session and attempts cleanup even when a native MIDI route is selected; tracing is part of the current successful-delivery contract.
+
+The configured row capacity already bounds retained memory. The age policy additionally makes an incomplete trace fail promptly instead of remaining pending indefinitely. Finite storage, explicit failure, ordered valid output and MIDI/helper/terminal cleanup remain required. The particular 500 ms value is a CDC-selected provisional operational policy, not an independently established musical requirement. Do not increase it to green CI, remove it silently, add a configuration surface, or redesign trace/native failure semantics in this planning pass.
+
+Future timing-test work should distinguish checking this policy from measuring a busy host: use the existing private `ProcessTrace::deadline_expired(now)` / `service(now)` and module-local retained timestamps to check no-row, just-before, exact-boundary, expired-oldest-row and valid-ACK retirement behavior without sleeping. Reuse the existing test seam; no new clock trait, fake runtime, helper process, runner or dependency. These checks complement real process/stream coverage; they do not establish that the current CI failure was caused by the age policy. The failing status wait preceded the explicit 500 ms assertion, so no such causal finding exists.
+
+### Planned matrix trim
+
+Run the full application pressure family once, with the normal default graph-enabled application in the all-feature workspace gate. Keep graph-off app compilation, bin/library/unit coverage, ordinary CLI/EOF, musical/trace/CSV, persistence, lifecycle and configuration behavior. The optional `graph` dependency supplies topology/query views; inspection found no graph-feature conditional in the shared app frontend/trace code or these pressure cases. Full duplication of this OS-pressure stimulus therefore has no identified extra feature-specific oracle.
+
+Only the following eight integration tests are excluded from the graph-off invocation; all eight remain active in the default application gate:
+
+- `foreground_no_result_stall_recovers_with_terminal_unread`
+- `foreground_no_result_stall_preserves_combined_output_prefixes`
+- `foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure`
+- `foreground_host_trace_stdout_release_before_deadline_preserves_midi`
+- `foreground_host_held_stdout_fails_without_early_drain`
+- `foreground_host_watch_partial_input_parent_sigint_cleans_up`
+- `foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live`
+- `pipe_mode_playing_command_flood_completes_and_reaps_helpers`
+
+Implement future selection with Cargo/libtest's ordinary named `--skip` arguments in the existing graph-off Make command, with CI consuming that one authoritative profile rather than copying a second list. Libtest skip matching is substring-based: use the full unique names and verify the exact excluded set. Do not use a broad `foreground_`/`pressure` exclusion, global `#[ignore]`, test deletion, serial execution, raised timeouts, a new harness, or a claimed passing result for a filtered case. Idle cancellation, worker-death/closed-reader cleanup and every other test remain selected in both modes. Preserve the released-output test's functional assertions; this review does not move the whole failing case to opt-in or declare it a benchmark. Its two-status/release timing window is driver setup for a real functional interaction, not the runtime policy boundary itself; deterministic age checks cannot replace that integration evidence.
+
+Before applying selection, compare the real default/graph-off `app_cli -- --list` inventories and exact selected names using the stock harness. Each skip must resolve to exactly its named case, every other name must remain, and the default gate must select all eight. At the current 59-name population this would mean graph-off 50 active / 1 existing ignored / 8 filtered; that is arithmetic, not a test run. Report actual post-change populations and required gate results. This matrix trim is still planned, not installed in Make or CI.
+
+### EOF and unresolved findings
+
+Keep both closed-empty-pipe and true-`/dev/null` EOF assertions in `cli::empty_pipe_session_and_failed_load_remain_unloaded`, active in both configurations, plus the copied-binary smoke. Successful immediate EOF means natural success and empty MIDI stdout; do not accept silent code 1 or timeout. It is a concrete regression check following the observed macOS readiness difference, not a special product mode.
+
+CI01-F1 retains the original unknown-cause graph-off status failure. The revised matrix removes a duplicate execution obligation, not evidence of that failure or the shared functional pressure requirement; it is neither a repair nor a retroactive pass. Current required default-mode pressure coverage must still pass when the revised matrix is implemented. CI01-F2 remains an unresolved functional EOF/startup failure. Neither record closes from this plan, from earlier passes, or from excluding a duplicate. The proposed 30-minute EOF diagnosis remains unissued and is sequenced after this review/matrix decision; no further debugging has started.
+
+Next delivery is one bounded test-selection/policy-proof change through the existing Slice04, with prospective assignment, independent review and explicit execution/delivery authority. Do not open a research arc, invent replacement pressure infrastructure, or begin repairs to the EOF/supervisor code from this planning decision. No source commit, push, Cargo run or CI retry is part of this record-only pass. Scope/TD08 and original03 CC09 remain held/open; the original 5/5 plus completed two-probe follow-up remain consumed without reset.
 
 ## Current delivered-but-CI-blocked state
 
@@ -53,11 +92,13 @@ The [arc ledger](ledger.md) carries TD01–07 and all nine audit rows with their
 
 ## Gates and closing boundary
 
-Each slice uses focused affected tests and applicable quality checks; final assembled gates retain workspace all-features/all-targets **and doctests**, app graph on/off, no-app library modes, strict Clippy/docs, fmt, Make build/build-release/test/test-app/lint/check, copied debug/release binary identity and launch smokes. Run every app/PTY/PIPE test and copied-binary smoke through the authorized host route, and Git writes likewise; no repeated default-route IPC failures. No simultaneous build changes beneath live test processes. Preserve actual failures/retries and source/input/tool-mode provenance. Do not whitespace-check raw logs/grids.
+Each slice uses focused affected tests and applicable quality checks; final assembled gates retain workspace all-features/all-targets **and doctests**, app graph on/off with the planned eight-case duplicate exclusion above, no-app library modes, strict Clippy/docs, fmt, Make build/build-release/test/test-app/lint/check, copied debug/release binary identity and launch smokes. Until the matrix change is actually installed, existing Make/CI commands still run the older full duplicate population. Run every selected app/PTY/PIPE test and copied-binary smoke through the authorized host route, and Git writes likewise; no repeated default-route IPC failures. No simultaneous build changes beneath live test processes. Preserve actual failures/retries and source/input/tool-mode provenance. Do not whitespace-check raw logs/grids.
 
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.16 (2026-11-29): Operator-approved policy/plan review retains provisional runtime500ms and active EOF regression, separates policy boundary checks from host timing, and plans eight exact graph-off-only pressure exclusions while preserving the complete default pressure family. No implementation/diagnosis/retry or finding closure is claimed; exhausted allowance and Scope hold remain.
 
 - 1.15 (2026-11-29): Accepted timing policy delivered; full workspace1368/0/6 observed at2ccb81e. Separate graph-off pressure and current true-Null startup failures keep CI01/formal closure held at main/origin ebc0f3f. Record a proposed30-minute diagnosis only, with no repair/retry authority or budget reset.
 

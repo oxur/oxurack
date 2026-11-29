@@ -1,5 +1,9 @@
 # Maintenance acceptance ledger
 
+## Current policy and matrix decision —2026-11-29
+
+Project3.133 / Arc16v1.16: [approved review and revised plan](../../arc16-application-and-test-cleanup/arc-plan.md#trace-policy-and-proportionate-pressure-coverage) preserve provisional runtime500ms and active EOF checks, and plan eight graph-off-only duplicate pressure exclusions. No tests are deleted or globally ignored; full default pressure coverage remains. Installed commands/source and actual failed-run status are unchanged. CI01-F1/F2 remain open; original accepted rows stay source-qualified, Scope stays deferred, and no diagnosis has begun. Earlier dated states below are historical.
+
 ## Current separate functional delivery blockers —2026-11-29
 
 Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.

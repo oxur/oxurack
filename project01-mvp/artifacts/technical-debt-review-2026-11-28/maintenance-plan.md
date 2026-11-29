@@ -1,5 +1,9 @@
 # Application migration and debt cleanup
 
+## Current policy and coverage revision —2026-11-29
+
+Project3.133 / Arc16v1.16: the Operator-approved [trace policy/matrix review](../../arc16-application-and-test-cleanup/arc-plan.md#trace-policy-and-proportionate-pressure-coverage) precedes further debugging. Retain provisional runtime500ms, default pressure coverage and both EOF regressions; plan eight exact duplicate pressure exclusions only in graph-off. This pass updates planning, not source/CI or test outcomes. CI01-F1/F2 stay open, and the proposed30-minute startup diagnosis remains unissued. Scope/TD08 stay paused. Earlier pointers below are historical.
+
 ## Current delivered source / functional CI hold —2026-11-29
 
 Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
