@@ -1,8 +1,14 @@
 # Arc16 — application and test cleanup
 
-Version1.17,2026-11-29. Operator authorizes the bounded three-file policy/selection implementation and independent local review. Main/origin remains ebc0f3f; CI01-F1/F2 remain OPEN. No diagnosis, remote delivery or Scope work is authorized here; original allowances are not reset.
+Version1.18,2026-11-29. Iteration03 is independently accepted locally at dd2c690 after actual profile/name/EOF/default-pressure and quality proof. Main/origin remains ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. This bounded endpoint stops for review, with no debugging or remote delivery. Scope and original allowances remain unchanged.
 
-## Current bounded implementation authority
+## Current local result — stop for review
+
+Project3.135 / Arc16v1.18: the bounded policy/profile change is independently accepted locally at dd2c690. Fresh HOST bin170/0, default app58/0/1, graph-off399/0/1/8filtered across22 blocks and exact59/59/51 name-set proof pass; both sequential EOF arms passed in each family. Runtime500ms and all production/app_cli bodies are unchanged. Main/origin remains ebc0f3f; no push, remote CI or diagnosis occurred. CI01-F1/F2 and formal closure stay OPEN/HOLD; Scope and all prior allowances are unchanged. Stop for root review before further work.
+
+[Signed current evidence](cdc-verification.md#iteration03--independent-local-acceptance-stop-for-review) distinguishes this local acceptance from the old hosted failures. No additional work is inferred from prior authority.
+
+## Issued bounded implementation authority
 
 Project3.134 / Arc16v1.17: Duncan explicitly authorizes one bounded implementation of the eight graph-off pressure exclusions and supplied-time policy checks, then independent local review before further debugging. Only Makefile, ci.yml and trace.rs cfg(test) may change. Both EOF arms and all default pressure cases remain active; runtime500ms is unchanged. Original5/5 and the completed timing follow-up are not reset. CI01-F1/F2 remain OPEN; no EOF diagnosis, main/push/remoteCI or Scope action is authorized in this assignment.
 
@@ -37,7 +43,7 @@ Only the following eight integration tests are excluded from the graph-off invoc
 
 Implement future selection with Cargo/libtest's ordinary named `--skip` arguments in the existing graph-off Make command, with CI consuming that one authoritative profile rather than copying a second list. Libtest skip matching is substring-based: use the full unique names and verify the exact excluded set. Do not use a broad `foreground_`/`pressure` exclusion, global `#[ignore]`, test deletion, serial execution, raised timeouts, a new harness, or a claimed passing result for a filtered case. Idle cancellation, worker-death/closed-reader cleanup and every other test remain selected in both modes. Preserve the released-output test's functional assertions; this review does not move the whole failing case to opt-in or declare it a benchmark. Its two-status/release timing window is driver setup for a real functional interaction, not the runtime policy boundary itself; deterministic age checks cannot replace that integration evidence.
 
-Before applying selection, compare the real default/graph-off `app_cli -- --list` inventories and exact selected names using the stock harness. Each skip must resolve to exactly its named case, every other name must remain, and the default gate must select all eight. At the current 59-name population this would mean graph-off 50 active / 1 existing ignored / 8 filtered; that is arithmetic, not a test run. Report actual post-change populations and required gate results. This matrix trim is still planned, not installed in Make or CI.
+Before applying selection, compare the real default/graph-off `app_cli -- --list` inventories and exact selected names using the stock harness. Each skip must resolve to exactly its named case, every other name must remain, and the default gate must select all eight. At the current 59-name population this would mean graph-off 50 active / 1 existing ignored / 8 filtered; that is arithmetic, not a test run. Report actual post-change populations and required gate results. This matrix is implemented and verified in accepted local dd2c690. Main/origin and hosted CI still use ebc0f3f; no remote installation or passing result is claimed.
 
 ### EOF and unresolved findings
 
@@ -98,11 +104,13 @@ The [arc ledger](ledger.md) carries TD01–07 and all nine audit rows with their
 
 ## Gates and closing boundary
 
-Each slice uses focused affected tests and applicable quality checks; final assembled gates retain workspace all-features/all-targets **and doctests**, app graph on/off with the planned eight-case duplicate exclusion above, no-app library modes, strict Clippy/docs, fmt, Make build/build-release/test/test-app/lint/check, copied debug/release binary identity and launch smokes. Until the matrix change is actually installed, existing Make/CI commands still run the older full duplicate population. Run every selected app/PTY/PIPE test and copied-binary smoke through the authorized host route, and Git writes likewise; no repeated default-route IPC failures. No simultaneous build changes beneath live test processes. Preserve actual failures/retries and source/input/tool-mode provenance. Do not whitespace-check raw logs/grids.
+Each slice uses focused affected tests and applicable quality checks; final assembled gates retain workspace all-features/all-targets **and doctests**, app graph on/off with the planned eight-case duplicate exclusion above, no-app library modes, strict Clippy/docs, fmt, Make build/build-release/test/test-app/lint/check, copied debug/release binary identity and launch smokes. The accepted local branch has this profile; unchanged main/remote CI still runs the earlier full duplicate population until separately authorized integration. Run every selected app/PTY/PIPE test and copied-binary smoke through the authorized host route, and Git writes likewise; no repeated default-route IPC failures. No simultaneous build changes beneath live test processes. Preserve actual failures/retries and source/input/tool-mode provenance. Do not whitespace-check raw logs/grids.
 
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.18 (2026-11-29): Independently accepted local dd2c690 with bin170/0, default app58/0/1, graph-off399/0/1/8filtered in22 blocks and exact59/59/51 inventory proof. Both EOF arms execute successfully; production policy is unchanged. Stop for review, with no diagnosis/push/remoteCI or historical failure resolution claimed.
 
 - 1.17 (2026-11-29): Operator explicitly approves implementing only the three-file pressure profile/policy-check change, with current default/graph-off inventory and active EOF execution proof, then independent local review. No debugging, remote delivery, Scope work or budget reset is implied.
 

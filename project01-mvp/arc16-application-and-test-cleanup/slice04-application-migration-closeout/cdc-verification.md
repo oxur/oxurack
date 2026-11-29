@@ -1,5 +1,9 @@
 # Slice04 CDC acceptance
 
+## Iteration03 bounded local result
+
+Independently accepted source dd2c690a6c5d11f24c148f112004d1cc9e4b3c99,2026-11-29: three allowed files only, runtime/app_cli unchanged. Fresh HOST bin170/0, default app58/0/1, graph-off package399/0/1/8filtered across22 blocks, strict Clippy/fmt/whitespace/actionlint0. Actual name sets59=59, selected51, exact eight exclusions; all default pressure cases and both sequential EOF inputs pass in their current families. Two supplied-time policy controls pass in both modes. [Canonical signed disposition](../cdc-verification.md#iteration03--independent-local-acceptance-stop-for-review) and [raw receipts](artifacts/cdc-iteration03/) retain scope and warnings. No push, remote CI, diagnosis, old-failure resolution or arc closure is claimed; stop for root review.
+
 ## Subsequent Operator-approved timing follow-up
 
 CDC independently accepts iteration02 source `2ccb81ebd650da7d30dec938ec2c5ada65a2f718` on2026-11-29. This changes only two test-selection attributes and10 module-doc lines; every earlier test body/assertion/bound and production line is unchanged. Independent HOST RT150/0/5, explicit opt-in2/0, strict package Clippy/docs and fmt pass; [raw receipts](artifacts/cdc-iteration02/) and [canonical current disposition](../cdc-verification.md#approved-timing-follow-up--local-independent-acceptance) record exact proof. Both measurements remain available and were actually run. Original5/5 is not reset; this one limited follow-up was separately approved. Earlier seven MC acceptances and source-qualified evidence below remain valid; CI01 still awaits root fresh hosted delivery. No Scope feature or physical witness is inferred.

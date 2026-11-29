@@ -1,0 +1,25 @@
+{
+  "defaultNames": 59,
+  "graphOffNames": 59,
+  "selectedNames": 51,
+  "excluded": [
+    "foreground_host_held_stdout_fails_without_early_drain",
+    "foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live",
+    "foreground_host_trace_stdout_release_before_deadline_preserves_midi",
+    "foreground_host_watch_partial_input_parent_sigint_cleans_up",
+    "foreground_no_result_stall_preserves_combined_output_prefixes",
+    "foreground_no_result_stall_recovers_with_terminal_unread",
+    "foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure",
+    "pipe_mode_playing_command_flood_completes_and_reaps_helpers"
+  ],
+  "unexpectedAdded": [],
+  "defaultPressureEightPassed": true,
+  "eofCasePassedInBoth": true,
+  "graphOffCompleteBlocks": {
+    "passed": 399,
+    "failed": 0,
+    "ignored": 1,
+    "filtered": 8,
+    "blocks": 22
+  }
+}

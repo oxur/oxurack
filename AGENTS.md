@@ -1,3 +1,9 @@
+## Current bounded result — stop for review,2026-11-29
+
+Project3.135 / Arc16v1.18: the bounded policy/profile change is independently accepted locally at dd2c690. Fresh HOST bin170/0, default app58/0/1, graph-off399/0/1/8filtered across22 blocks and exact59/59/51 name-set proof pass; both sequential EOF arms passed in each family. Runtime500ms and all production/app_cli bodies are unchanged. Main/origin remains ebc0f3f; no push, remote CI or diagnosis occurred. CI01-F1/F2 and formal closure stay OPEN/HOLD; Scope and all prior allowances are unchanged. Stop for root review before further work.
+
+After the exact planning commit/release, root owns X/W/index again. No active CC assignment, startup inquiry, source fix, push, remote CI retry, successor task or Scope work is implied. Earlier execution authority was limited to the now-complete three-file change.
+
 ## Current approved policy/profile implementation —2026-11-29
 
 Project3.134 / Arc16v1.17: Duncan explicitly authorizes one bounded implementation of the eight graph-off pressure exclusions and supplied-time policy checks, then independent local review before further debugging. Only Makefile, ci.yml and trace.rs cfg(test) may change. Both EOF arms and all default pressure cases remain active; runtime500ms is unchanged. Original5/5 and the completed timing follow-up are not reset. CI01-F1/F2 remain OPEN; no EOF diagnosis, main/push/remoteCI or Scope action is authorized in this assignment.
