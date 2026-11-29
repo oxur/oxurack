@@ -1,0 +1,1 @@
+default workload: OXURACK_TEST_KEEP_FILES=1; each direct case unsets SET_AT_SAMPLE, CC_AT_SAMPLE, POST_REAP_MS and sets fresh HOME/XDG leaves

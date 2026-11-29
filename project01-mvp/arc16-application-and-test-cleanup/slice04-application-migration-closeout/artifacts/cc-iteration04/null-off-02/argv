@@ -1,0 +1,1 @@
+/bin/sh -c exec "$@" < /dev/null oxurack-null-eof /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack

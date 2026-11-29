@@ -1,0 +1,1 @@
+tool=HOST require_escalated; tty=true; yield_time_ms=20000ms; completed inline; app_exit=0

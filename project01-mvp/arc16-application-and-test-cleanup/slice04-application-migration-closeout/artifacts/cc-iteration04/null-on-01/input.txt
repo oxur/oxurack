@@ -1,0 +1,1 @@
+stdin=/dev/null via /bin/sh exec redirection

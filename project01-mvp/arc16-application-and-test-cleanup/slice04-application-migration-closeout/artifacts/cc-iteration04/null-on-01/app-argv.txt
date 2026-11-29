@@ -1,0 +1,3 @@
+/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack
+--ui-diagnostics
+/private/tmp/oxurack-s04-i04.ugiQTw/null-on-01/diag

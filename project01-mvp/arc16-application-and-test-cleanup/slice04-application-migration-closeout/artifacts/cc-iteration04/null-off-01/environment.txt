@@ -1,0 +1,7 @@
+HOME=/private/tmp/oxurack-s04-i04.ugiQTw/null-off-01/home
+XDG_CONFIG_HOME=/private/tmp/oxurack-s04-i04.ugiQTw/null-off-01/config
+XDG_DATA_HOME=/private/tmp/oxurack-s04-i04.ugiQTw/null-off-01/data
+XDG_CACHE_HOME=/private/tmp/oxurack-s04-i04.ugiQTw/null-off-01/cache
+OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE=<unset>
+OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE=<unset>
+OXURACK_RACK_LIVE_TEST_POST_REAP_MS=<unset>

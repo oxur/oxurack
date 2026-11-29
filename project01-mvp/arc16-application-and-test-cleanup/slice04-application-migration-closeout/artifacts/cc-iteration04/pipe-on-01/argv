@@ -1,0 +1,1 @@
+printf '' | env -u [3 hooks] HOME=XDG-leaves /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --ui-diagnostics /private/tmp/oxurack-s04-i04.ugiQTw/pipe-on-01/diag
