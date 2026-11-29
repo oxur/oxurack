@@ -1,6 +1,6 @@
 # Slice02 — ordinary terminal tests on termlens
 
-Version1.1, active, 2026-11-29. Baseline50c1546 on the same X/branch; parent [Arc16](../arc-plan.md). Current assignment: `iteration01-cc-prompt.md` against diagnostic checkpointc973fe5; original `cc-prompt.md` preserved. Reuse the SAME selected CC and completed unchanged intake. Independent review found weak freshness/numeric/identity/EOF assertions; rows remain OPEN. Shared maintenance correction01 consumes1/5 on execution, without resetting the allowance.
+Version1.2, active, 2026-11-29. Baseline50c1546 on the same X/branch; parent [Arc16](../arc-plan.md). Current assignment: `cc-prompt-iteration02.md` against3808, fixing selected description-token matching and restoring fresh running=false. Original and correction01 prompts remain preserved. Reuse the SAME selected CC and completed unchanged intake. Rows remain OPEN; shared maintenance correction02 consumes2/5 on execution, without resetting the allowance.
 
 Deliver ordinary history, completion/editing/freshness/watch and save/reload flows using direct termlens0.11.11 APIs. Replace the old ordinary automation and unused ANSI/menu helpers; do not turn its implementation into an immutable requirement or transplant the research harness. A fixed quoted OS exec/stdout redirection is the only launcher adaptation. Real pressure/private protocol/before-parent-exit restoration remain03; Scope diagnostic transport and complete frame/CSV composition remain04. No Scope presentation or new scenario.
 

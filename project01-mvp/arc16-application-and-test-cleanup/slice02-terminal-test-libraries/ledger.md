@@ -1,6 +1,6 @@
 # Slice02 acceptance ledger
 
-Six rows open; independent checkpoint review requires [correction01](iteration01-cc-prompt.md), shared maintenance count1/5 on execution. See [signed review](cdc-verification.md). CC evidence is attested until CDC reproduces; none of the checkpoint's green runs cures the identified weak assertions.
+Six rows open; independent3808 review requires [correction02](cc-prompt-iteration02.md), shared maintenance count2/5 on execution. See [signed review](cdc-verification.md). Most correction01 rules are supported, but selected-description matching and fresh running=false remain incomplete. CC evidence is attested until CDC reproduces.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

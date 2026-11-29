@@ -1,6 +1,6 @@
 # Arc16 acceptance ledger
 
-Version 1.1. Shared maintenance corrections: **1/5 on execution of Slice02 correction01**, no reset across slices. Sourcec973fe5 is diagnostic, not accepted; stale-response/numeric/identity/EOF gaps remain open under Slice02. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). All evidence is proposed until independently disposed.
+Version 1.2. Shared maintenance corrections: **2/5 on execution of Slice02 correction02**, no reset across slices. Source3808 is not accepted; selected-description matching and fresh running=false remain open under Slice02. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). All evidence is proposed until independently disposed.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
