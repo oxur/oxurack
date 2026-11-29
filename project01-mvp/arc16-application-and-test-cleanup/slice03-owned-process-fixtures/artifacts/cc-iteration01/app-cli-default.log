@@ -1,0 +1,128 @@
+   Compiling reedline v0.53.0
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.22s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+
+running 59 tests
+test cleanup_observation_witness_rejects_each_unavailable_predicate ... ok
+test cleanup_observation_request_requires_two_exact_helpers_and_paths ... ok
+test cli::root_and_run_help_use_one_discoverable_cli_grammar ... ok
+test cli::missing_and_malformed_patch_are_rejected_before_session ... ok
+test cli::ui::literal_screen_and_process_decoder_controls ... ok
+test complete_scope_plot_frame_requires_footer_and_ascii_bounds ... ok
+test cli::finite_run_matches_the_seeded_legacy_midi_trace ... ok
+test cli::finite_run_matches_the_seeded_legacy_scope_csv ... ok
+test cli::inactive_controller_config_is_accepted_empty_and_input_selection_is_rejected_early ... ok
+test cli::ui_diagnostics_default_off_and_startup_errors_are_public ... ok
+test controlled_editor_closed_stderr_fails_paint_without_ack ... ok
+test cli::public_config_write_validation_and_formatter_are_preserved ... ok
+test controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup ... ok
+test fixed_duration_pump_accepts_only_its_bounded_interval_completion ... ok
+test cli::empty_pipe_session_and_failed_load_remain_unloaded ... ok
+test file_backed_tty_history_sync_failure_restores_termios ... ok
+test empty_real_tty_session_restores_complete_termios_after_natural_exit ... ok
+test empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation ... ok
+test controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_line ... ok
+test cli::ui::completion_history_and_edited_line_execute_commands ... ok
+test cli::ui::file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error ... ok
+test foreground_host_editor_worker_death_reaps_and_restores_terminal ... ok
+test foreground_host_direct_sigint_recovers_idle_blocked_editor ... ok
+test foreground_host_trace_worker_death_reaps_and_restores_terminal ... ok
+test foreground_host_watch_partial_input_parent_sigint_cleans_up ... ok
+test hook_free_public_scope_csv_and_context_boundaries ... FAILED
+test live_scope_frame_pair_requires_complete_distinct_increasing_images ... ok
+test owned_group_probe_distinguishes_absent_present_and_unobservable ... ok
+test owned_pty_host_adapter ... ignored, invoked as an owned foreground-session host by PTY integration cases
+test hosted_metadata_write_failure_reaps_only_its_owned_rack_group ... ok
+test patch_preload_and_empty_start_load_share_the_lifecycle ... ok
+test controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order ... ok
+test pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue ... ok
+test foreground_no_result_stall_preserves_combined_output_prefixes ... ok
+test public_controller_mapping_watch_and_partial_line_are_correlated ... FAILED
+test pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered ... ok
+test pipe_mode_playing_command_flood_completes_and_reaps_helpers ... ok
+test public_lfo_patch_save_reload_and_finite_play_preserve_patch_data ... ok
+test foreground_no_result_stall_recovers_with_terminal_unread ... ok
+test rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files ... ok
+test readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch ... ok
+test renderer_progress_epoch_controls_reject_invalid_or_nonincreasing_values ... ok
+test scope_status_literal_keeps_zero_none_and_record_boundaries_distinct ... ok
+test shutdown_rejected_commands_preserve_live_patch_and_watch_state ... ok
+test status_sample_requires_complete_fresh_patch_record ... ok
+test stdout_snapshot_fails_closed_when_capture_lock_is_held ... ok
+test trace_failure_accounting_requires_one_complete_final_summary ... ok
+test public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_exit ... ok
+test ui_diagnostics_pipe_records_startup_environment_and_scope_transport ... ok
+test ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct ... ok
+test public_editor_worker_death_reaps_and_restores_terminal ... ok
+test foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure ... ok
+test public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes ... ok
+test public_trace_worker_death_reaps_and_restores_terminal ... ok
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... ok
+preserved failed hosted PTY evidence at /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkHU42d
+test foreground_host_held_stdout_fails_without_early_drain ... FAILED
+preserved failed hosted PTY evidence at /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpNECLSZ
+test foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live ... FAILED
+preserved failed hosted PTY evidence at /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAElFNX
+test foreground_host_trace_stdout_release_before_deadline_preserves_midi ... FAILED
+test ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown ... FAILED
+
+failures:
+
+---- hook_free_public_scope_csv_and_context_boundaries stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpl4BrGo
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpUbft4b
+
+thread 'hook_free_public_scope_csv_and_context_boundaries' (136456501) panicked at crates/oxurack/tests/app_cli.rs:1232:33:
+parse fresh Scope status: Scope status line was absent: "rack-live: paused at sample 0; enter help for commands\r\nrack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms\r\n[ready]> [ready]> scope status\r\n[ready]> scope mode=off running=false revision=0 current_epoch=0 captured_epoch=none image=none captured_sample=none current_sample=0 cut=0 why=initial\r\n[ready]> "
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- public_controller_mapping_watch_and_partial_line_are_correlated stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiR3ViP
+
+thread 'public_controller_mapping_watch_and_partial_line_are_correlated' (136456689) panicked at crates/oxurack/tests/app_cli.rs:1232:33:
+parse fresh Scope status: Scope status line was absent: "\r\nscope mode=live revision=3 image_id=1\r\nsample=0 captured_epoch=1\r\nepoch=1 cut=0 why=select stale=false\r\nScope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~\r\ncompleted_samples=0\r\ncapacity=100000 retained=0\r\noverwritten_records=0\r\nempty capture; no sample axis\r\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\r\noverwritten counts records; clear/reselect drops prior history\r\n[ready]> scope status\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\nscope mode=live revision=3 image_id=1\r\nsample=0 captured_epoch=1\r\nepoch=1 cut=0 why=select stale=false\r\nScope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~\r\ncompleted_samples=0\r\ncapacity=100000 retained=0\r\noverwritten_records=0\r\nempty capture; no sample axis\r\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\r\noverwritten counts records; clear/reselect drops prior history\r\n[ready]> \r\nscope mode=live revision=3 image_id=1\r\nsample=0 captured_epoch=1\r\nepoch=1 cut=0 why=select stale=false\r\nScope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~\r\ncompleted_samples=0\r\ncapacity=100000 retained=0\r\noverwritten_records=0\r\nempty capture; no sample axis\r\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\r\noverwritten counts records; clear/reselect drops prior history\r\n[ready]> \r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\nscope mode=live revision=4 image_id=2\r\nsample=33 captured_epoch=1\r\nepoch=1 cut=0 why=select stale=false\r\nScope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~\r\ncompleted_samples=33\r\ncapacity=100000 retained=132\r\noverwritten_records=0\r\naxis=0..32 window<=1024\r\nregressions=0 excluded_records=0\r\n0 lfo_main.bipolar_out\r\ntype=bipolar scale=auto min=0.0000e0 max=1.9971e-1 invalid=0\r\n                                                          * * * \r\n                                              * * * * * *       \r\n                                    * * * * *                   \r\n                           * * ** *                             \r\n               * * * * * *                                      \r\n     * * * * *                                                  \r\n** *                                                            \r\n                                                                \r\n1 clock_main.pulse\r\ntype=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0\r\n*                                                               \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n2 tm_main.note\r\ntype=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0\r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n*                                                               \r\n                                                                \r\n3 tm_main.note_valid\r\ntype=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0\r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n*                                                               \r\n                                                                \r\nMIDI non-note=0 invalid=0 unsupported_delivery=0\r\nunsupported records=0\r\nGate 0..1; others native; G=Generated S=Sent; S software accepted, not sound\r\n[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop\r\ncrop=1 retained onset pre-view; open=1 no retained release; not audio\r\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\r\noverwritten counts records; clear/reselect drops prior history\r\n[ready]> scope mode=live running=true revision=3 current_epoch=1 captured_epoch=1 image=1 captured_sample=0 current_sample=24 cut=0 why=select\r\n\r\n\r\n\r\nscope mode=live revision=4 image_id=2\r\nsample=33 captured_epoch=1\r\nepoch=1 cut=0 why=select stale=false\r\nScope /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-i~\r\ncompleted_samples=33\r\ncapacity=100000 retained=132\r\noverwritten_records=0\r\naxis=0..32 window<=1024\r\nregressions=0 excluded_records=0\r\n0 lfo_main.bipolar_out\r\ntype=bipolar scale=auto min=0.0000e0 max=1.9971e-1 invalid=0\r\n                                                          * * * \r\n                                              * * * * * *       \r\n                                    * * * * *                   \r\n                           * * ** *                             \r\n               * * * * * *                                      \r\n     * * * * *                                                  \r\n** *                                                            \r\n                                                                \r\n1 clock_main.pulse\r\ntype=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0\r\n*                                                               \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n2 tm_main.note\r\ntype=raw scale=auto min=0.0000e0 max=5.2000e1 invalid=0\r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n*                                                               \r\n                                                                \r\n3 tm_main.note_valid\r\ntype=gate scale=fixed0..1 min=0.0000e0 max=1.0000e0 invalid=0\r\n * * * * * * * * * * * * * * * ** * * * * * * * * * * * * * * * \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n                                                                \r\n*                                                               \r\n                                                                \r\nMIDI non-note=0 invalid=0 unsupported_delivery=0\r\nunsupported records=0\r\nGate 0..1; others native; G=Generated S=Sent; S software accepted, not sound\r\n[on ]off |=same-bin pair ?release >open !retrigger ccleanup <crop\r\ncrop=1 retained onset pre-view; open=1 no retained release; not audio\r\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\r\noverwritten counts records; clear/reselect drops prior history\r\n[ready]> "
+
+---- foreground_host_held_stdout_fails_without_early_drain stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkHU42d
+process query pgrep -P 70361: status=ExitStatus(unix_wait_status(0)), stdout="70362\n70363\n", stderr=""
+process query ps -p 70362,70363,70361: status=ExitStatus(unix_wait_status(0)), stdout="70361 70360 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-midi.ron\n70362 70361 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-70361-1\n70363 70361 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-70361-1 --editor-mode tty --history-capacity 1000\n", stderr=""
+
+thread 'foreground_host_held_stdout_fails_without_early_drain' (136455989) panicked at crates/oxurack/tests/app_cli.rs:8192:65:
+first fresh status sample: "PTY operation exceeded the original case deadline"
+
+---- foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpNECLSZ
+process query pgrep -P 70381: status=ExitStatus(unix_wait_status(0)), stdout="70382\n70383\n", stderr=""
+process query ps -p 70382,70383,70381: status=ExitStatus(unix_wait_status(0)), stdout="70381 70364 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-midi.ron\n70382 70381 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-70381-1\n70383 70381 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-70381-1 --editor-mode tty --history-capacity 1000\n", stderr=""
+
+thread 'foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live' (136456001) panicked at crates/oxurack/tests/app_cli.rs:8635:40:
+first status sample before stderr hold: "PTY operation exceeded the original case deadline"
+
+---- foreground_host_trace_stdout_release_before_deadline_preserves_midi stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAElFNX
+process query pgrep -P 70418: status=ExitStatus(unix_wait_status(0)), stdout="70436\n70438\n", stderr=""
+process query ps -p 70436,70438,70418: status=ExitStatus(unix_wait_status(0)), stdout="70418 70417 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-midi.ron\n70436 70418 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-70418-1\n70438 70418 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-70418-1 --editor-mode tty --history-capacity 1000\n", stderr=""
+
+thread 'foreground_host_trace_stdout_release_before_deadline_preserves_midi' (136456070) panicked at crates/oxurack/tests/app_cli.rs:7987:65:
+first fresh status sample: "PTY operation exceeded the original case deadline"
+
+---- ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIz1Jch
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpllyGQ7
+
+thread 'ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown' (136457107) panicked at crates/oxurack/tests/app_cli.rs:1942:10:
+called `Result::unwrap()` on an `Err` value: "PTY operation exceeded the original case deadline"
+
+
+failures:
+    foreground_host_held_stdout_fails_without_early_drain
+    foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live
+    foreground_host_trace_stdout_release_before_deadline_preserves_midi
+    hook_free_public_scope_csv_and_context_boundaries
+    public_controller_mapping_watch_and_partial_line_are_correlated
+    ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown
+
+test result: FAILED. 52 passed; 6 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.52s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`

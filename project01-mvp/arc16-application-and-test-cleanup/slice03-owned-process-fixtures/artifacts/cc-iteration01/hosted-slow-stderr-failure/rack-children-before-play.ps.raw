@@ -1,0 +1,3 @@
+70381 70364 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-midi.ron
+70382 70381 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-70381-1
+70383 70381 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-70381-1 --editor-mode tty --history-capacity 1000

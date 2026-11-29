@@ -1,0 +1,6 @@
+host_pid=70360
+host_sid=70360
+host_pgid=70360
+foreground_pgid=70360
+rack_pid=70361
+stdout_mode=harness-prefilled-pipe

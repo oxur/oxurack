@@ -1,0 +1,5 @@
+oxurack
+--patch
+/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron
+--ui-diagnostics
+/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIz1Jch/diagnostics

@@ -1,6 +1,6 @@
 # Slice03 acceptance ledger
 
-All rows OPEN. Shared maintenance corrections3/5 on correction01 execution, no reset. Initial1a0 fails both actual59-name app families57/1/1; see cdc-verification.md and cc-prompt-iteration01.md. The original nine finding identities remain the Arc16 owners; evidence is proposed until CDC independently disposes it.
+All rows OPEN. Shared maintenance corrections3/5 on correction01 execution, no reset. Initial1a0 fails both actual59-name app families57/1/1; see cdc-verification.md and cc-prompt-iteration01.md. Correction01 checkpoint is source commit `c19cebb` with a first default-family result52/6/1; the three Hosted cases failed before the eight-write slow-stderr stimulus and no remaining gates were run. See the correction01 section in candidate-closing-report.md and raw evidence in `artifacts/cc-iteration01/`. The original nine finding identities remain the Arc16 owners; evidence is proposed until CDC independently disposes it.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

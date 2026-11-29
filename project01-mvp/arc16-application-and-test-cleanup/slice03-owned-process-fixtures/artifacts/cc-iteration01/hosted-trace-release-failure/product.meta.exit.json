@@ -1,0 +1,14 @@
+{
+  "rack_code": 1,
+  "rack_signal": null,
+  "rack_status": "ExitStatus(unix_wait_status(256))",
+  "rack_success": false,
+  "stdout_bytes": null,
+  "stdout_error": null,
+  "stdout_overflow": null,
+  "stdout_reader_completed": false,
+  "stdout_reader_joined": false,
+  "stdout_reader_started": true,
+  "wait_error": null,
+  "wait_timed_out": false
+}

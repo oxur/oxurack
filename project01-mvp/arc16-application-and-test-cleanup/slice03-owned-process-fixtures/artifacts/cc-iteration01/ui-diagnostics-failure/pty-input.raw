@@ -1,0 +1,1 @@
+scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]set lfo_main frequency_hz 1watch onscope livescope statusscope statusplaystatus

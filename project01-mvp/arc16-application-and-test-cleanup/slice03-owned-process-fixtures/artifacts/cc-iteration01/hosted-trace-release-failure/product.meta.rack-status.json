@@ -1,0 +1,6 @@
+{
+  "rack_code": 1,
+  "rack_signal": null,
+  "rack_status": "ExitStatus(unix_wait_status(256))",
+  "rack_success": false
+}

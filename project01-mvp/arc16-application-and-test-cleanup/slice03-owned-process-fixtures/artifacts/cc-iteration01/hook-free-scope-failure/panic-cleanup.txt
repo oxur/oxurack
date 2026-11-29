@@ -1,0 +1,10 @@
+panic_unwind=true
+pre_cleanup_child_status=Ok(None)
+wait_error=None
+cleanup_outcome=forced_and_reaped
+final_child_status=Some(ExitStatus(unix_wait_status(9)))
+owned_process_group=Some(70699)
+pty_bytes_captured=685
+after_termios=Ok(Termios { inner: RefCell { value: termios { c_iflag: 2049, c_oflag: 2, c_cflag: 19200, c_lflag: 65, c_cc: [4, 255, 255, 127, 23, 21, 18, 255, 3, 28, 26, 25, 17, 19, 22, 15, 1, 0, 20, 255], c_ispeed: 9600, c_ospeed: 9600 } }, input_flags: InputFlags(IGNBRK | IXANY), output_flags: OutputFlags(ONLCR), control_flags: ControlFlags(CS6 | CS7 | CREAD | HUPCL), local_flags: LocalFlags(ECHOKE | ECHOCTL), control_chars: [4, 255, 255, 127, 23, 21, 18, 255, 3, 28, 26, 25, 17, 19, 22, 15, 1, 0, 20, 255] })
+stdout_reader_joined=Some(true)
+stdout_capture_snapshot=Ok(Captured { bytes: [], overflow: false, error: None })

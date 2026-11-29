@@ -1,0 +1,8 @@
+panic_unwind=true
+pid=70417
+owned_process_group=Some(70417)
+before_cleanup=Ok(Some(ExitStatus(unix_wait_status(9))))
+wait_error=None
+cleanup_outcome=already_exited
+final_status=Some(ExitStatus(unix_wait_status(9)))
+owned_group_after_cleanup=Some(Ok(false))

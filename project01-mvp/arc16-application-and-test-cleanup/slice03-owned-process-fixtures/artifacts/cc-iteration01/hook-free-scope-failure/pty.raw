@@ -1,0 +1,5 @@
+[?25l[0m[?25l[100;1H[100;1H[J[busy; edit retained]> [?25h[0m[?25l[100;1H[100;1H[J[ready]> [?25h[?25l[100;1H[Jrack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[0m[?25l[100;1H[100;1H[J[ready]> [?25h[0m[?25l[100;1H[100;1H[J[ready]> scope status[?25h[J
+[?25l[0m[?25l[100;1H[100;1H[J[ready]> [?25h[?25l[100;1H[Jscope mode=off running=false revision=0 current_epoch=0 captured_epoch=none image=none captured_sample=none current_sample=0 cut=0 why=initial
+[0m[?25l[100;1H[100;1H[J[ready]> [?25h

@@ -1,0 +1,6 @@
+host_pid=70364
+host_sid=70364
+host_pgid=70364
+foreground_pgid=70364
+rack_pid=70381
+stdout_mode=host-drain-reader
