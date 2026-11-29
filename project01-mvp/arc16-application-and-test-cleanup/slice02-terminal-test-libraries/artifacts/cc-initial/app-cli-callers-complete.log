@@ -1,0 +1,143 @@
+616:    clear_inherited_test_hooks(&mut command);
+855:fn clear_inherited_test_hooks(command: &mut Command) {
+1365:    let visible = visible_terminal(bytes);
+1466:    let visible = visible_terminal(bytes);
+1529:    let visible = visible_terminal(bytes);
+1573:    command(session, "scope status", b" running=").unwrap();
+1596:    let response = visible_terminal(&session.captured[start..]);
+2262:    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+2263:    command(
+2269:    command(&mut session, "watch on", b"observation watch on").unwrap();
+2270:    command(&mut session, "scope live", b"Scope live").unwrap();
+2272:    command(&mut session, "scope status", b"scope mode=live").unwrap();
+2274:    command(&mut session, "scope status", b"scope mode=live").unwrap();
+2276:    command(&mut session, "play", b"playing from sample").unwrap();
+2313:    let mut status = visible_terminal(&session.captured[completion_start..]);
+2319:        command(&mut session, "status", b"patch=").unwrap();
+2320:        status = visible_terminal(&session.captured[status_start..]);
+2328:    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+2329:    command(&mut session, "scope resume", b"Scope live").unwrap();
+2330:    command(&mut session, "scope off", b"Scope off").unwrap();
+2332:    command(&mut session, "scope status", b"scope mode=off").unwrap();
+2334:    command(&mut session, "scope status", b"scope mode=off").unwrap();
+2335:    command(&mut session, "pause", b"paused at sample").unwrap();
+2350:    assert!(strict_midi_trace_rows(&midi.bytes).is_some_and(|rows| rows > 0));
+2463:        output.stdout.is_empty() || strict_midi_trace_rows(&output.stdout).is_some(),
+2563:    command(
+2569:    command(&mut session, "scope scroll", b"usage: scope").unwrap();
+2572:    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+2573:    command(
+2579:    command(&mut session, "scope", b"Scope ").unwrap();
+2580:    command(
+2586:    command(&mut session, "watch on", b"observation watch on").unwrap();
+2587:    command(&mut session, "scope live", b"Scope live").unwrap();
+2588:    command(&mut session, "play", b"playing from sample").unwrap();
+2597:    let live = visible_terminal(&session.captured);
+2613:    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+2618:    command(&mut session, "scope", b"axis=").unwrap();
+2682:    command(&mut session, "scope freeze", b"Scope frozen (unchanged)").unwrap();
+2688:    command(&mut session, "scope resume", b"Scope live").unwrap();
+2689:    command(&mut session, "scope off", b"Scope off").unwrap();
+2699:    let off_window = visible_terminal(&session.captured[off_start..]);
+2711:    command(&mut session, "scope live", b"Scope live").unwrap();
+2713:    command(&mut session, "pause", b"paused at sample").unwrap();
+2714:    let pause_output = visible_terminal(&session.captured[pause_start..]);
+2730:    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+2748:    command(&mut session, "reset", b"reset at sample").unwrap();
+2752:    command(&mut session, "scope resume", b"Scope live").unwrap();
+2755:    command(
+2766:    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+2773:    command(
+2803:    assert!(strict_midi_trace_rows(&midi.bytes).is_some_and(|count| count > 0));
+2841:fn empty_ready_prompt_is_current(bytes: &[u8]) -> bool {
+2858:fn status_response_is_followed_by_ready(bytes: &[u8]) -> bool {
+2866:    empty_ready_prompt_is_current(&bytes[start + needle.len()..])
+2878:fn pty_capture_until(
+2886:    pty_capture_until_with_limit(
+2898:fn pty_capture_until_with_limit(
+3037:fn pty_write_until(master: &OwnedFd, bytes: &[u8], deadline: Instant) -> Result<(), String> {
+3150:        clear_inherited_test_hooks(&mut command);
+3231:        record_pty_input(&self.input_path, bytes)
+3233:        pty_write_until(&self.master, bytes, self.deadline)
+3237:        pty_capture_until_with_limit(
+3250:        self.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[start..]))
+3254:        pty_capture_until_with_limit(
+3506:        syncing.wait_for(|bytes| status_response_is_followed_by_ready(&bytes[start..]))
+3567:        command(&mut session, selectors, b"Scope selectors updated")?;
+3568:        command(
+3573:        command(&mut session, "watch on", b"observation watch on")?;
+3574:        command(&mut session, "scope live", b"Scope live")?;
+3575:        command(&mut session, "play", b"playing from sample")?;
+3712:        command(
+3721:        command(
+3729:    let terminal_before_quit = visible_terminal(&session.captured);
+3848:        midi.bytes.is_empty() || strict_midi_trace_rows(&midi.bytes).is_some(),
+3853:        visible_terminal(&session.captured[controller_start..])
+3880:fn visible_terminal(bytes: &[u8]) -> Vec<u8> {
+3905:fn command(session: &mut PtySession, line: &str, expected: &[u8]) -> Result<(), String> {
+4211:        visible_terminal(bytes).ends_with(b"[ready]> ")
+4380:fn record_pty_input(path: &Path, bytes: &[u8]) -> io::Result<()> {
+4394:    assert!(empty_ready_prompt_is_current(b"[ready]> \x1b[?25h"));
+4395:    assert!(!empty_ready_prompt_is_current(b"[ready]> stale\x1b[?25h"));
+4468:    clear_inherited_test_hooks(&mut command);
+4521:    let ready_result = pty_capture_until(
+4526:        |bytes| empty_ready_prompt_is_current(&bytes[ready_start..]),
+4531:    let status_input_record = record_pty_input(&input_path, b"status\r");
+4533:        pty_write_until(&pty.master, b"status\r", deadline)
+4541:        Some(pty_capture_until(
+4546:            |bytes| status_response_is_followed_by_ready(&bytes[status_start..]),
+4557:    let quit_input_record = record_pty_input(&input_path, b"quit\r");
+4560:            pty_write_until(&pty.master, b"quit\r", deadline)
+4565:        pty_capture_until(
+4694:        command(
+4788:    clear_inherited_test_hooks(&mut command);
+4890:        pty_write_until(
+5066:    clear_inherited_test_hooks(&mut command);
+5156:        record_pty_input(&input_path, line.as_bytes()).expect("record full-book command");
+5157:        record_pty_input(&input_path, b"\r").expect("record full-book Enter");
+5158:        pty_write_until(
+5181:            |bytes| visible_terminal(&bytes[request_start..]).ends_with(prompt),
+5190:    record_pty_input(&input_path, b"status\r").expect("record held request 33");
+5191:    pty_write_until(
+5203:        |bytes| visible_terminal(&bytes[held_start..]).ends_with(b"[busy; edit retained]> status"),
+5223:            visible_terminal(&bytes[protected_start..])
+5234:    record_pty_input(&input_path, b"\r").expect("record retry Enter before parent ACK");
+5236:        pty_write_until(&pty.master, b"\r", Instant::now() + Duration::from_secs(3));
+5248:        |bytes| visible_terminal(&bytes[retry_start..]).ends_with(b"[ready]> status"),
+5250:    record_pty_input(&input_path, b"\r").expect("record retained request retry Enter");
+5251:    pty_write_until(&pty.master, b"\r", Instant::now() + Duration::from_secs(3))
+5264:    record_pty_input(&input_path, partial_line).expect("record partial full-book line");
+5265:    pty_write_until(
+5278:            visible_terminal(&bytes[partial_start..])
+5282:    record_pty_input(&input_path, b"\x03").expect("record full-book raw Ctrl-C");
+5283:    pty_write_until(
+5528:    clear_inherited_test_hooks(&mut command);
+5614:        |bytes| visible_terminal(bytes).ends_with(b"[ready]> "),
+5616:    let status_write = pty_write_until(
+5633:        pty_write_until(
+5660:        pty_write_until(
+5689:                visible_terminal(&bytes[marker_start..])
+5886:    clear_inherited_test_hooks(&mut command);
+5995:            visible_terminal(bytes)
+6398:    run.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[getter_start..]))
+6407:            && empty_ready_prompt_is_current(&bytes[watch_start..])
+6420:    let partial_visible = visible_terminal(&run.captured[partial_start..]);
+7263:    let pty_outcome = pty_capture_until(
+7642:    let plain = visible_terminal(bytes);
+7727:fn strict_midi_trace_rows(bytes: &[u8]) -> Option<usize> {
+7831:    String::from_utf8_lossy(&visible_terminal(bytes)).into_owned()
+8086:    let rows = strict_midi_trace_rows(product);
+8473:    run.wait_for(|bytes| visible_terminal(bytes).ends_with(b"> sta"))
+8744:    let rows = strict_midi_trace_rows(&midi);
+8803:    let plain = visible_terminal(stderr);
+8836:    clear_inherited_test_hooks(&mut command);
+9017:    let rows = strict_midi_trace_rows(&stdout_capture.bytes);
+9150:    clear_inherited_test_hooks(&mut command);
+9648:    let rows = strict_midi_trace_rows(&play.stdout).expect("complete strict saved-LFO MIDI");
+10320:    clear_inherited_test_hooks(&mut command);
+10720:                let _ = pty_capture_until(
+10770:        record_pty_input(&self.input_path, bytes)
+10772:        pty_write_until(&self.master, bytes, self.started_at + PROCESS_LIMIT)
+10776:        pty_capture_until(
+10787:        self.wait_for(empty_ready_prompt_is_current)
+10791:        pty_capture_until(

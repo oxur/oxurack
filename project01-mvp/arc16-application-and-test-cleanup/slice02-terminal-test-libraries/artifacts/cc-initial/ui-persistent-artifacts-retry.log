@@ -1,0 +1,14 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.02s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+retained oxurack CLI fixture: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpkw8QSB
+UI process inventory parent=30880 children=[30881, 30882]
+30881 30880 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-30880-1
+30882 30880 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-30880-1 --editor-mode tty --history-capacity 1000
+
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 55 filtered out; finished in 7.20s
+

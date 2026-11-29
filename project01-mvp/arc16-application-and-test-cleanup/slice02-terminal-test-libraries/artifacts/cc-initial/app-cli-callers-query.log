@@ -1,0 +1,40 @@
+4078:fn numeric_option_painted(bytes: &[u8], candidate: &[u8]) -> bool {
+4106:fn wait_numeric_option(
+4111:    session.wait_for(|bytes| numeric_option_painted(&bytes[start..], candidate))
+4115:fn choose(
+4126:        wait_numeric_option(session, candidate, numeric_start)?;
+4147:fn submit_selected(session: &mut PtySession, start: usize, expected: &[u8]) -> Result<(), String> {
+4183:fn assert_no_candidate(session: &mut PtySession, line: &[u8], stale: &[u8]) -> Result<(), String> {
+5339:    assert!(!numeric_option_painted(ansi_digits, b"0"));
+5340:    assert!(!numeric_option_painted(b"[ready]> note history 1", b"1"));
+5341:    assert!(!numeric_option_painted(b">10    ", b"1"));
+5342:    assert!(!numeric_option_painted(b">10    ", b"0"));
+5348:    assert!(!numeric_option_painted(
+5352:    assert!(numeric_option_painted(
+5356:    assert!(numeric_option_painted(b"\r\n>2       \x1b[0m", b"2"));
+5431:    let start = choose(
+5438:        .and_then(|start| submit_selected(&mut run, start, b"tm_main.inversion_probability=0.25"));
+5441:    let start = choose(
+5448:        .and_then(|start| submit_selected(&mut run, start, b"tm_main.inversion_probability=0.375"));
+5475:        submit_selected(&mut run, start, b"tm_main.inversion_probability=0.375")
+5550:        wait_numeric_option(&mut run, b"0", occurrence_start)?;
+5557:        submit_selected(&mut run, start, b"disconnected occurrence 0")?;
+5584:        let start = choose(
+5604:        let start = choose(
+5610:        submit_selected(&mut run, start, b"from-tab")
+5618:        let start = choose(&mut run, b"note history 1", b"1", b"")?;
+5619:        submit_selected(&mut run, start, b"deleted=true")?;
+5620:        let start = choose(&mut run, b"note edit ", b"2", b"")?;
+5628:        submit_selected(&mut run, start, b"note edited id=2")?;
+5629:        let start = choose(&mut run, b"note history 2", b"2", b"")?;
+5630:        submit_selected(&mut run, start, b"text=Some(\"edited\")")?;
+5631:        let start = choose(&mut run, b"note delete ", b"2", b"")?;
+5633:        submit_selected(&mut run, start, b"note deleted id=2")?;
+5634:        let start = choose(&mut run, b"note history 2", b"2", b"")?;
+5635:        submit_selected(&mut run, start, b"deleted=true")
+5641:        assert_no_candidate(&mut run, b"get lfo", b"LFO_MAIN")?;
+5643:        assert_no_candidate(&mut run, b"remove ", b"CLOCK_MAIN")?;
+5646:        let start = choose(&mut run, b"get lfo_main fre", b"FREQUENCY_HZ", b"")?;
+5647:        submit_selected(&mut run, start, b"lfo_main.frequency_hz=0.5")
+5652:        let start = choose(
+5658:        submit_selected(&mut run, start, b"Scope selectors updated")?;

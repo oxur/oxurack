@@ -1,0 +1,254 @@
+oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+├── bevy_app v0.18.1
+│   ├── bevy_derive v0.18.1 (proc-macro)
+│   │   ├── bevy_macro_utils v0.18.1
+│   │   │   ├── proc-macro2 v1.0.106
+│   │   │   │   └── unicode-ident v1.0.24
+│   │   │   ├── quote v1.0.45
+│   │   │   │   └── proc-macro2 v1.0.106 (*)
+│   │   │   ├── syn v2.0.117
+│   │   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   ├── quote v1.0.45 (*)
+│   │   │   │   └── unicode-ident v1.0.24
+│   │   │   └── toml_edit v0.23.10+spec-1.0.0
+│   │   │       ├── indexmap v2.13.1
+│   │   │       │   ├── equivalent v1.0.2
+│   │   │       │   └── hashbrown v0.16.1
+│   │   │       ├── toml_datetime v0.7.5+spec-1.1.0
+│   │   │       ├── toml_parser v1.1.2+spec-1.1.0
+│   │   │       │   └── winnow v1.0.1
+│   │   │       └── winnow v0.7.15
+│   │   ├── quote v1.0.45 (*)
+│   │   └── syn v2.0.117 (*)
+│   ├── bevy_ecs v0.18.1
+│   │   ├── bevy_ecs_macros v0.18.1 (proc-macro)
+│   │   │   ├── bevy_macro_utils v0.18.1 (*)
+│   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   ├── quote v1.0.45 (*)
+│   │   │   └── syn v2.0.117 (*)
+│   │   ├── bevy_platform v0.18.1
+│   │   │   ├── foldhash v0.2.0
+│   │   │   ├── hashbrown v0.16.1
+│   │   │   │   └── equivalent v1.0.2
+│   │   │   └── spin v0.10.0
+│   │   ├── bevy_ptr v0.18.1
+│   │   ├── bevy_tasks v0.18.1
+│   │   │   ├── async-task v4.7.1
+│   │   │   ├── atomic-waker v1.1.2
+│   │   │   ├── bevy_platform v0.18.1 (*)
+│   │   │   ├── crossbeam-queue v0.3.12
+│   │   │   │   └── crossbeam-utils v0.8.21
+│   │   │   ├── derive_more v2.1.1
+│   │   │   │   └── derive_more-impl v2.1.1 (proc-macro)
+│   │   │   │       ├── convert_case v0.10.0
+│   │   │   │       │   └── unicode-segmentation v1.13.3
+│   │   │   │       ├── proc-macro2 v1.0.106 (*)
+│   │   │   │       ├── quote v1.0.45 (*)
+│   │   │   │       ├── syn v2.0.117 (*)
+│   │   │   │       └── unicode-xid v0.2.6
+│   │   │   └── futures-lite v2.6.1
+│   │   │       ├── futures-core v0.3.32
+│   │   │       └── pin-project-lite v0.2.17
+│   │   ├── bevy_utils v0.18.1
+│   │   │   ├── bevy_platform v0.18.1 (*)
+│   │   │   ├── disqualified v1.0.0
+│   │   │   └── thread_local v1.1.9
+│   │   │       └── cfg-if v1.0.4
+│   │   ├── bitflags v2.11.0
+│   │   │   └── serde_core v1.0.229
+│   │   ├── bumpalo v3.20.2
+│   │   ├── concurrent-queue v2.5.0
+│   │   │   └── crossbeam-utils v0.8.21
+│   │   ├── derive_more v2.1.1 (*)
+│   │   ├── fixedbitset v0.5.7
+│   │   ├── indexmap v2.13.1 (*)
+│   │   ├── log v0.4.29
+│   │   ├── nonmax v0.5.5
+│   │   ├── slotmap v1.1.1
+│   │   ├── smallvec v1.15.1
+│   │   │   └── serde v1.0.229
+│   │   │       ├── serde_core v1.0.229
+│   │   │       └── serde_derive v1.0.229 (proc-macro)
+│   │   │           ├── proc-macro2 v1.0.106 (*)
+│   │   │           ├── quote v1.0.45 (*)
+│   │   │           └── syn v3.0.7
+│   │   │               ├── proc-macro2 v1.0.106 (*)
+│   │   │               ├── quote v1.0.45 (*)
+│   │   │               └── unicode-ident v1.0.24
+│   │   ├── thiserror v2.0.18
+│   │   │   └── thiserror-impl v2.0.18 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.106 (*)
+│   │   │       ├── quote v1.0.45 (*)
+│   │   │       └── syn v2.0.117 (*)
+│   │   └── variadics_please v1.1.0 (proc-macro)
+│   │       ├── proc-macro2 v1.0.106 (*)
+│   │       ├── quote v1.0.45 (*)
+│   │       └── syn v2.0.117 (*)
+│   ├── bevy_platform v0.18.1 (*)
+│   ├── bevy_tasks v0.18.1 (*)
+│   ├── bevy_utils v0.18.1 (*)
+│   ├── cfg-if v1.0.4
+│   ├── ctrlc v3.5.1
+│   │   ├── dispatch2 v0.3.0
+│   │   │   ├── bitflags v2.11.0 (*)
+│   │   │   ├── block2 v0.6.2
+│   │   │   │   └── objc2 v0.6.3
+│   │   │   │       └── objc2-encode v4.1.0
+│   │   │   ├── libc v0.2.184
+│   │   │   └── objc2 v0.6.3 (*)
+│   │   └── nix v0.30.1
+│   │       ├── bitflags v2.11.0 (*)
+│   │       ├── cfg-if v1.0.4
+│   │       └── libc v0.2.184
+│   ├── downcast-rs v2.0.2
+│   ├── log v0.4.29
+│   ├── thiserror v2.0.18 (*)
+│   └── variadics_please v1.1.0 (proc-macro) (*)
+├── bevy_ecs v0.18.1 (*)
+├── bevy_time v0.18.1
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── bevy_platform v0.18.1 (*)
+│   ├── crossbeam-channel v0.5.15
+│   │   └── crossbeam-utils v0.8.21
+│   └── log v0.4.29
+├── clap v4.6.6
+│   ├── clap_builder v4.6.6
+│   │   ├── anstream v1.0.0
+│   │   │   ├── anstyle v1.0.14
+│   │   │   ├── anstyle-parse v1.0.0
+│   │   │   │   └── utf8parse v0.2.2
+│   │   │   ├── anstyle-query v1.1.5
+│   │   │   ├── colorchoice v1.0.5
+│   │   │   ├── is_terminal_polyfill v1.70.2
+│   │   │   └── utf8parse v0.2.2
+│   │   ├── anstyle v1.0.14
+│   │   ├── clap_lex v1.1.1
+│   │   └── strsim v0.11.1
+│   └── clap_derive v4.6.4 (proc-macro)
+│       ├── heck v0.5.0
+│       ├── proc-macro2 v1.0.106 (*)
+│       ├── quote v1.0.45 (*)
+│       └── syn v3.0.7 (*)
+├── ctrlc v3.5.1 (*)
+├── midir v0.11.0
+│   ├── coremidi v0.9.2
+│   │   ├── block2 v0.6.2 (*)
+│   │   ├── core-foundation v0.10.1
+│   │   │   ├── core-foundation-sys v0.8.7
+│   │   │   └── libc v0.2.184
+│   │   ├── core-foundation-sys v0.8.7
+│   │   └── coremidi-sys v3.2.1
+│   │       └── core-foundation-sys v0.8.7
+│   └── log v0.4.29
+├── nix v0.30.1 (*)
+├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+│   │   └── thiserror v2.0.18 (*)
+│   ├── rand v0.10.1
+│   │   ├── chacha20 v0.10.0
+│   │   │   ├── cfg-if v1.0.4
+│   │   │   └── rand_core v0.10.0
+│   │   ├── getrandom v0.4.2
+│   │   │   ├── cfg-if v1.0.4
+│   │   │   ├── libc v0.2.184
+│   │   │   └── rand_core v0.10.0
+│   │   └── rand_core v0.10.0
+│   ├── ron v0.12.1
+│   │   ├── bitflags v2.11.0 (*)
+│   │   ├── once_cell v1.21.4
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_derive v1.0.229 (proc-macro) (*)
+│   │   ├── typeid v1.0.3
+│   │   └── unicode-ident v1.0.24
+│   ├── serde v1.0.229 (*)
+│   ├── smallvec v1.15.1 (*)
+│   └── thiserror v2.0.18 (*)
+├── oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-graph)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   ├── petgraph v0.7.1
+│   │   ├── fixedbitset v0.5.7
+│   │   └── indexmap v2.13.1 (*)
+│   ├── serde v1.0.229 (*)
+│   └── thiserror v2.0.18 (*)
+├── oxurack-mod-clock v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-clock)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   └── thiserror v2.0.18 (*)
+├── oxurack-mod-lfo v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-lfo)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   └── thiserror v2.0.18 (*)
+├── oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   └── oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi) (*)
+├── oxurack-mod-turingmachine v0.2.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-turingmachine)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   ├── rand v0.10.1 (*)
+│   └── thiserror v2.0.18 (*)
+├── reedline v0.52.1
+│   ├── chrono v0.4.45
+│   │   ├── iana-time-zone v0.1.65
+│   │   │   └── core-foundation-sys v0.8.7
+│   │   ├── num-traits v0.2.19
+│   │   └── serde v1.0.229 (*)
+│   ├── crossterm v0.29.0
+│   │   ├── bitflags v2.11.0 (*)
+│   │   ├── derive_more v2.1.1 (*)
+│   │   ├── document-features v0.2.12 (proc-macro)
+│   │   │   └── litrs v1.0.0
+│   │   ├── mio v1.2.4
+│   │   │   ├── libc v0.2.184
+│   │   │   └── log v0.4.29
+│   │   ├── parking_lot v0.12.5
+│   │   │   ├── lock_api v0.4.14
+│   │   │   │   └── scopeguard v1.2.0
+│   │   │   └── parking_lot_core v0.9.12
+│   │   │       ├── cfg-if v1.0.4
+│   │   │       ├── libc v0.2.184
+│   │   │       └── smallvec v1.15.1 (*)
+│   │   ├── rustix v1.1.4
+│   │   │   ├── bitflags v2.11.0 (*)
+│   │   │   ├── errno v0.3.14
+│   │   │   │   └── libc v0.2.184
+│   │   │   └── libc v0.2.184
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── signal-hook v0.3.18
+│   │   │   ├── libc v0.2.184
+│   │   │   └── signal-hook-registry v1.4.8
+│   │   │       ├── errno v0.3.14 (*)
+│   │   │       └── libc v0.2.184
+│   │   └── signal-hook-mio v0.2.5
+│   │       ├── libc v0.2.184
+│   │       ├── mio v1.2.4 (*)
+│   │       └── signal-hook v0.3.18 (*)
+│   ├── nu-ansi-term v0.50.3
+│   ├── serde v1.0.229 (*)
+│   ├── strip-ansi-escapes v0.2.1
+│   │   └── vte v0.14.1
+│   │       └── memchr v2.8.0
+│   ├── strum v0.28.0
+│   │   └── strum_macros v0.28.0 (proc-macro)
+│   │       ├── heck v0.5.0
+│   │       ├── proc-macro2 v1.0.106 (*)
+│   │       ├── quote v1.0.45 (*)
+│   │       └── syn v2.0.117 (*)
+│   ├── unicode-segmentation v1.13.3
+│   └── unicode-width v0.2.3
+├── ron v0.12.1 (*)
+├── serde v1.0.229 (*)
+└── serde_json v1.0.149
+    ├── itoa v1.0.18
+    ├── memchr v2.8.0
+    ├── serde_core v1.0.229
+    └── zmij v1.0.21
