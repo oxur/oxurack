@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16 progress — 2026-11-29
+## Current Arc16/Slice02 execution — 2026-11-29
+
+Project3.121 / Arc16v1.2: initial [02 prompt](arc16-application-and-test-cleanup/slice02-terminal-test-libraries/cc-prompt.md) issues ordinary history/completion/edit/watch/save-reload replacement using approved dev-only termlens and fixed stdout redirection. Mixed Termios/cancel/pressure/protocol and diagnostic/frame/CSV obligations retain explicit03/04 owners. Same selected CC reuses completed unchanged intake; source baseline accepted50c1546, serial ownership. Shared0/5 unchanged;01 remains accepted and full strict lint remains owed. No Scope feature or main delivery work starts.
+
+## Historical Arc16/Slice01 close — 2026-11-29
 
 Project3.120 / Arc16v1.1: Slice01 accepted50c1546, six CL rows independently disposed, shared0/5 unchanged. Both CLI graph modes8/0, bin168/0, fmt/no-app/tree/persisted finite pass. Thirty strict-Clippy findings in unchanged regions remain03/04; this is scoped child acceptance, not a full strict gate or arc closure. Slice02 ordinary terminal library replacement is next under the same approved roles/ownership. Scope remains paused; all hardware/project/main-delivery boundaries below remain.
 
@@ -1717,3 +1721,7 @@ Duncan approved execution of the entire cleanup using the revised practical-risk
 ## Version3.120 — Arc16/Slice01 accepted,2026-11-29
 
 Independent review accepts the ordinary CLI replacement at50c1546, with explicit baseline lint carry03/04 and original evidence qualifications. First child capability delivered, remaining audit/application/parity obligations stay open; proceed02 under whole-arc authority. No main/Scope/hardware acceptance is inferred.
+
+## Version3.121 — Arc16/Slice02 issued,2026-11-29
+
+Opened the concrete termlens ordinary-UI increment and recorded the mixed-case split discovered during preparation. Existing restoration/transport obligations remain with03/04; no old helper mechanism is automatically a product requirement. Whole-arc authority, selected contributors, shared correction cap and paused Scope remain unchanged.

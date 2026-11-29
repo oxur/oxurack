@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version 1.1, 2026-11-29. Status: active; Slice01 accepted50c1546. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+Version 1.2, 2026-11-29. Status: active; Slice01 accepted50c1546;02 initial issued. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
 
 ## Authority and outcome
 
@@ -25,7 +25,7 @@ X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtim
 | Slice | Delivered improvement | Dependency and retained work |
 | --- | --- | --- |
 | 01-cli-test-libraries | Ordinary CLI/finite/config cases use established tools and isolated fixtures directly | First; removes replaced ordinary bodies, retains specialized support until its actual consumers move |
-| 02-terminal-test-libraries | Ordinary editing/history/completion/diagnostic UI flows use termlens screen/input APIs | Consumes 01; preserves strict stdout and response freshness, excludes new viewport work |
+| 02-terminal-test-libraries | Ordinary history/editing/completion/watch/save-reload use termlens screen/input APIs | Consumes01; mixed lifecycle assertions remain03 and diagnostic transport/Scope composition04, not removed; excludes viewport work |
 | 03-owned-process-fixtures | Minimal shared ownership/protocol/pressure support, nine audit findings disposed | Consumes 02's removal boundary; bounded typed outcomes, no false success, useful coverage rather than old helper replication |
 | 04-application-migration-closeout | Remaining parity, application/Make/docs/API inventory, Python removal and assembled validation | Consumes 01–03; same-fixture LFO10000 stdout/CSV and inherited Scope frame/capture/CSV regression preservation, not new Scope scenarios |
 
@@ -39,5 +39,6 @@ Slice closure includes independent CDC review/reproduction, row walk, silent-dro
 
 ## Version history
 
+- 1.2 (2026-11-29),02 preparation: source inspection separated mixed business/lifecycle/transport cases. Ordinary positive history and completion move02; history sync-failure/full-Termios and dedicated cancellation/restoration stay03; diagnostic transport/frame/CSV stay04. Repeated ordinary post-exit Termios checks consolidate under the retained lifecycle proofs, not a screen-derived restoration claim. This is source-guided ownership within the same approved four-slice outcome, with no dropped obligation or new scenario. Same CC reuses completed unchanged readings; command logs redirect from outset.
 - 1.1 (2026-11-29), Slice01: accepted ordinary CLI library replacement after independent8/8 graph modes,168 bin tests and focused checks. Root approved carrying30 diagnostics in unchanged regions to03 (25 retained-test sites) /04 (five product source/rule pairs), preserving the final strict gate. No audit finding globally closes; shared0/5. First failure summaries/excerpts are not relabeled raw; unused Scope helper attribution corrected in the signed review. No structural re-slicing or Scope change.
 - 1.0 (2026-11-29): Operator-approved whole-arc library-first cleanup supersedes the maintenance HOLD and earlier termlens veto without changing historical findings or the shared correction cap. Opened 01.
