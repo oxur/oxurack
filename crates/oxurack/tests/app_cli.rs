@@ -13,6 +13,10 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const OUTPUT_LIMIT: u64 = 1_048_576;
+// The hook-free Scope case intentionally captures repeated 100x100 terminal redraws.
+const LIVE_SCOPE_PTY_LIMIT: u64 = 16 * 1024 * 1024;
+// Scoped test-resource budget for the complete frozen public Scope PTY recipe.
+const LIVE_SCOPE_PROCESS_LIMIT: Duration = Duration::from_secs(35);
 const PROCESS_LIMIT: Duration = Duration::from_secs(20);
 const CLEANUP_LIMIT: Duration = Duration::from_secs(2);
 const SEEDED_MIDI: &str = concat!(
@@ -286,7 +290,12 @@ fn read_bounded(mut reader: impl Read, raw_path: PathBuf) -> Captured {
 }
 
 #[cfg(unix)]
-fn read_bounded_shared(mut reader: impl Read, raw_path: PathBuf, shared: Arc<Mutex<Captured>>) {
+fn read_bounded_shared(
+    mut reader: impl Read,
+    raw_path: PathBuf,
+    shared: Arc<Mutex<Captured>>,
+    limit: u64,
+) {
     let mut raw = match std::fs::File::create(&raw_path) {
         Ok(file) => Some(file),
         Err(error) => {
@@ -307,7 +316,7 @@ fn read_bounded_shared(mut reader: impl Read, raw_path: PathBuf, shared: Arc<Mut
                     Ok(captured) => captured,
                     Err(_) => return,
                 };
-                let remaining = OUTPUT_LIMIT.saturating_sub(captured.bytes.len() as u64) as usize;
+                let remaining = limit.saturating_sub(captured.bytes.len() as u64) as usize;
                 let take = count.min(remaining);
                 if take > 0 {
                     captured.bytes.extend_from_slice(&buffer[..take]);
@@ -795,6 +804,738 @@ fn resource(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("resources/patches")
         .join(name)
+}
+
+#[cfg(unix)]
+fn read_ui_diagnostics(
+    directory: &Path,
+) -> std::collections::BTreeMap<String, Vec<serde_json::Value>> {
+    use std::os::unix::fs::PermissionsExt;
+
+    assert_eq!(
+        std::fs::metadata(directory).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    let mut names = std::fs::read_dir(directory)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    names.sort();
+    assert_eq!(
+        names,
+        ["editor-ipc.jsonl", "editor-main.jsonl", "parent.jsonl"]
+    );
+
+    let fields = [
+        "schema_version",
+        "role",
+        "pid",
+        "seq",
+        "elapsed_ns",
+        "event",
+        "payload",
+    ];
+    let mut logs = std::collections::BTreeMap::new();
+    for (name, role) in [
+        ("parent.jsonl", "parent"),
+        ("editor-main.jsonl", "editor_main"),
+        ("editor-ipc.jsonl", "editor_ipc"),
+    ] {
+        let path = directory.join(name);
+        let metadata = std::fs::metadata(&path).unwrap();
+        assert_eq!(metadata.permissions().mode() & 0o777, 0o600, "{path:?}");
+        assert!(
+            metadata.len() <= 16 * 1024 * 1024,
+            "{path:?} exceeded role cap"
+        );
+        let bytes = std::fs::read(&path).unwrap();
+        let text = std::str::from_utf8(&bytes).unwrap();
+        let mut previous_sequence = 0;
+        let mut previous_elapsed = 0;
+        let records = text
+            .lines()
+            .map(|line| {
+                assert!(
+                    line.len() + 1 <= 32 * 1024,
+                    "oversized diagnostic row in {path:?}"
+                );
+                let value: serde_json::Value = serde_json::from_str(line).unwrap();
+                let object = value.as_object().unwrap();
+                let mut actual = object.keys().map(String::as_str).collect::<Vec<_>>();
+                actual.sort();
+                let mut expected = fields.to_vec();
+                expected.sort();
+                assert_eq!(actual, expected, "schema fields in {path:?}");
+                assert_eq!(value["schema_version"], 1);
+                assert_eq!(value["role"], role);
+                assert!(value["pid"].as_u64().is_some_and(|pid| pid > 0));
+                let sequence = value["seq"].as_u64().unwrap();
+                let elapsed = value["elapsed_ns"].as_u64().unwrap();
+                assert!(
+                    sequence > previous_sequence,
+                    "sequence did not increase in {path:?}"
+                );
+                assert!(
+                    elapsed >= previous_elapsed,
+                    "elapsed time decreased in {path:?}"
+                );
+                previous_sequence = sequence;
+                previous_elapsed = elapsed;
+                value
+            })
+            .collect::<Vec<_>>();
+        assert!(!records.is_empty(), "empty diagnostics role {role}");
+        logs.insert(name.to_owned(), records);
+    }
+    logs
+}
+
+#[cfg(unix)]
+fn diagnostic_scope_identity(payload: &serde_json::Value) -> Result<(u64, Option<u64>), String> {
+    let revision = payload
+        .get("revision")
+        .and_then(serde_json::Value::as_u64)
+        .ok_or_else(|| "Scope identity omitted a nonnegative revision".to_owned())?;
+    let image_id = match payload.get("image_id") {
+        Some(serde_json::Value::Null) => None,
+        Some(value) => Some(
+            value
+                .as_u64()
+                .ok_or_else(|| "Scope image identity was neither null nor unsigned".to_owned())?,
+        ),
+        None => return Err("Scope identity omitted image_id".to_owned()),
+    };
+    Ok((revision, image_id))
+}
+
+#[cfg(unix)]
+fn validate_ui_scope_panel(
+    target: &serde_json::Value,
+    panel: &serde_json::Value,
+) -> Result<String, String> {
+    let mode = target
+        .get("mode")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "Scope target omitted mode".to_owned())?;
+    if mode == "off" {
+        return Err("Off mode cannot request a Scope panel".to_owned());
+    }
+    if !matches!(mode, "live" | "frozen") {
+        return Err("Scope target has an unknown mode".to_owned());
+    }
+    let (revision, image_id) = diagnostic_scope_identity(target)?;
+    let image_display = image_id.unwrap_or(0);
+    let number = |field: &str| {
+        target
+            .get(field)
+            .and_then(serde_json::Value::as_u64)
+            .ok_or_else(|| format!("Scope target omitted unsigned {field}"))
+    };
+    let optional_number = |field: &str| -> Result<Option<u64>, String> {
+        match target.get(field) {
+            Some(serde_json::Value::Null) => Ok(None),
+            Some(value) => value
+                .as_u64()
+                .map(Some)
+                .ok_or_else(|| format!("Scope target {field} was neither null nor unsigned")),
+            None => Err(format!("Scope target omitted {field}")),
+        }
+    };
+    let captured_sample = optional_number("captured_sample")?;
+    let captured_epoch = optional_number("captured_epoch")?;
+    let current_epoch = number("current_epoch")?;
+    let current_first_record = number("current_first_record")?;
+    let boundary = target
+        .get("boundary_reason")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "Scope target omitted boundary_reason".to_owned())?;
+    let body = match target.get("body") {
+        Some(serde_json::Value::Null) => "Scope awaiting capture\n".to_owned(),
+        Some(value) => value
+            .as_str()
+            .ok_or_else(|| "Scope target body was neither null nor text".to_owned())?
+            .to_owned(),
+        None => return Err("Scope target omitted body".to_owned()),
+    };
+    let text = panel
+        .get("text")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "requested Scope panel omitted text".to_owned())?;
+    let lines = text.splitn(4, '\n').collect::<Vec<_>>();
+    if lines.len() != 4 {
+        return Err("requested Scope panel lacked its four-line metadata prefix".to_owned());
+    }
+    let expected_header = format!("scope mode={mode} revision={revision} image_id={image_display}");
+    let expected_sample = format!(
+        "sample={} captured_epoch={}",
+        captured_sample.unwrap_or(0),
+        captured_epoch.unwrap_or(current_epoch)
+    );
+    let stale = captured_epoch.is_some_and(|captured| captured != current_epoch);
+    let expected_state =
+        format!("epoch={current_epoch} cut={current_first_record} why={boundary} stale={stale}");
+    if lines[0] != expected_header || lines[1] != expected_sample || lines[2] != expected_state {
+        return Err("requested Scope panel metadata diverged from its accepted update".to_owned());
+    }
+    if lines[3] != body {
+        return Err("requested Scope panel body diverged from its accepted update".to_owned());
+    }
+    let field = |name: &str| {
+        panel
+            .get(name)
+            .and_then(serde_json::Value::as_u64)
+            .ok_or_else(|| format!("requested Scope panel omitted unsigned {name}"))
+    };
+    if field("byte_len")? != text.len() as u64
+        || field("cr_count")? != text.matches('\r').count() as u64
+        || field("lf_count")? != text.matches('\n').count() as u64
+        || field("tab_count")? != text.matches('\t').count() as u64
+        || field("esc_count")? != text.matches('\u{1b}').count() as u64
+    {
+        return Err("requested Scope panel shape metadata was incorrect".to_owned());
+    }
+    let expected_lengths = text
+        .lines()
+        .map(|line| line.len() as u64)
+        .collect::<Vec<_>>();
+    let lengths = panel
+        .get("line_lengths")
+        .and_then(serde_json::Value::as_array)
+        .ok_or_else(|| "requested Scope panel omitted line_lengths".to_owned())?
+        .iter()
+        .map(|value| {
+            value
+                .as_u64()
+                .ok_or_else(|| "requested Scope line length was not unsigned".to_owned())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if lengths != expected_lengths {
+        return Err("requested Scope panel line_lengths were incorrect".to_owned());
+    }
+    Ok(body)
+}
+
+#[cfg(unix)]
+fn assert_ui_scope_diagnostics_correlate(
+    logs: &std::collections::BTreeMap<String, Vec<serde_json::Value>>,
+) {
+    use std::collections::BTreeSet;
+
+    let parent = &logs["parent.jsonl"];
+    let editor_ipc = &logs["editor-ipc.jsonl"];
+    let editor_main = &logs["editor-main.jsonl"];
+    let records = |rows: &[serde_json::Value], event: &str| {
+        rows.iter()
+            .filter(|record| record["event"] == event)
+            .map(|record| record["payload"].clone())
+            .collect::<Vec<_>>()
+    };
+    let desired = records(parent, "scope_enqueue_desired");
+    let wire = records(parent, "scope_wire_frame_completed");
+    let received = records(editor_ipc, "scope_received");
+    let outcomes = records(editor_ipc, "scope_apply_result");
+    let panels = records(editor_main, "scope_prompt_panel_requested");
+    assert!(
+        !desired.is_empty() && !received.is_empty(),
+        "Scope transport events were absent"
+    );
+    let identity = |payload: &serde_json::Value| diagnostic_scope_identity(payload);
+    for payload in desired
+        .iter()
+        .chain(&wire)
+        .chain(&received)
+        .chain(&outcomes)
+    {
+        identity(payload).expect("Scope event has a typed revision/image identity");
+    }
+    let mut accepted = BTreeSet::new();
+    for receipt in &received {
+        let key = identity(receipt).expect("valid child Scope identity");
+        let target = desired
+            .iter()
+            .find(|row| identity(row).expect("typed desired identity") == key)
+            .unwrap_or_else(|| panic!("child receipt {key:?} lacked desired update"));
+        let completed = wire
+            .iter()
+            .find(|row| identity(row).expect("typed wire identity") == key)
+            .unwrap_or_else(|| panic!("child receipt {key:?} lacked completed wire frame"));
+        for field in [
+            "revision",
+            "image_id",
+            "captured_sample",
+            "captured_epoch",
+            "current_epoch",
+            "first_record",
+            "current_first_record",
+            "mode",
+            "boundary_reason",
+            "body",
+        ] {
+            assert_eq!(
+                receipt[field], target[field],
+                "child receipt {key:?} changed {field}"
+            );
+        }
+        for field in [
+            "revision",
+            "image_id",
+            "captured_sample",
+            "current_epoch",
+            "current_first_record",
+            "carrier",
+        ] {
+            assert_eq!(
+                completed[field], target[field],
+                "completed wire {key:?} changed {field}"
+            );
+        }
+        let outcome = outcomes
+            .iter()
+            .find(|row| identity(row).expect("typed outcome identity") == key)
+            .unwrap_or_else(|| panic!("child receipt {key:?} lacked apply result"));
+        if outcome["result"] == "accepted" {
+            accepted.insert(key);
+        }
+    }
+    assert!(!accepted.is_empty(), "no Scope update was accepted");
+    assert!(
+        desired.iter().any(|target| {
+            target["mode"] == "frozen"
+                && target["carrier"] == "protected_fence"
+                && identity(target).is_ok_and(|key| accepted.contains(&key))
+        }),
+        "no accepted frozen protected-fence update was observed"
+    );
+
+    let mut saw_four_lane_live_panel = false;
+    for panel in panels {
+        let text = panel["text"].as_str().expect("panel text");
+        let lines = text.splitn(4, '\n').collect::<Vec<_>>();
+        assert_eq!(lines.len(), 4, "Scope panel metadata prefix was incomplete");
+        let matching = accepted
+            .iter()
+            .filter_map(|key| {
+                desired
+                    .iter()
+                    .find(|row| identity(row).expect("typed desired panel identity") == *key)
+            })
+            .find(|target| {
+                let header = format!(
+                    "scope mode={} revision={} image_id={}",
+                    target["mode"].as_str().unwrap(),
+                    target["revision"].as_u64().unwrap(),
+                    target["image_id"].as_u64().unwrap_or(0)
+                );
+                lines[0] == header
+            })
+            .unwrap_or_else(|| panic!("requested panel had no accepted owner: {text:?}"));
+        let body = validate_ui_scope_panel(matching, &panel).expect("valid exact Scope panel");
+        if matching["mode"] == "live"
+            && [
+                "lfo_main.bipolar_out",
+                "clock_main.pulse",
+                "tm_main.note",
+                "tm_main.note_valid",
+            ]
+            .iter()
+            .all(|lane| body.contains(lane))
+            && body.contains("axis=")
+        {
+            saw_four_lane_live_panel = true;
+        }
+    }
+    assert!(
+        saw_four_lane_live_panel,
+        "no requested live panel contained all selected lanes and a sample axis"
+    );
+
+    let queued = records(editor_main, "protected_paint_ack_queued")
+        .iter()
+        .map(|payload| {
+            payload["request_id"]
+                .as_u64()
+                .expect("numeric queued ACK ID")
+        })
+        .collect::<BTreeSet<_>>();
+    let received_acks = records(parent, "protected_paint_ack_received")
+        .iter()
+        .map(|payload| {
+            payload["request_id"]
+                .as_u64()
+                .expect("numeric received ACK ID")
+        })
+        .collect::<BTreeSet<_>>();
+    assert!(
+        !queued.is_empty() && queued == received_acks,
+        "protected paint ACK identities differed"
+    );
+    let published = records(editor_main, "renderer_progress_published")
+        .iter()
+        .map(|payload| {
+            payload["progress_epoch"]
+                .as_u64()
+                .expect("numeric published progress epoch")
+        })
+        .collect::<BTreeSet<_>>();
+    let progress_received = records(parent, "renderer_progress_received")
+        .iter()
+        .map(|payload| {
+            payload["progress_epoch"]
+                .as_u64()
+                .expect("numeric received progress epoch")
+        })
+        .collect::<BTreeSet<_>>();
+    assert!(!progress_received.is_empty() && progress_received.is_subset(&published));
+    assert!(
+        records(parent, "termios_restore_verify")
+            .iter()
+            .any(|payload| payload["result"] == "verified")
+    );
+    assert!(
+        records(parent, "editor_child_exit_observed")
+            .iter()
+            .any(|payload| payload["success"] == true)
+    );
+}
+
+#[cfg(unix)]
+#[derive(Debug, Clone, Eq, PartialEq)]
+struct ScopeStatus {
+    mode: String,
+    running: bool,
+    revision: u64,
+    current_epoch: u64,
+    captured_epoch: Option<u64>,
+    image: Option<u64>,
+    captured_sample: Option<u64>,
+    current_sample: u64,
+    cut: u64,
+    why: String,
+}
+
+#[cfg(unix)]
+fn parse_scope_status_record(bytes: &[u8]) -> Result<ScopeStatus, String> {
+    let visible = visible_terminal(bytes);
+    let text = String::from_utf8_lossy(&visible);
+    let line = text
+        .split(['\n', '\r'])
+        .rev()
+        .find(|line| line.starts_with("scope mode=") && line.contains(" running="))
+        .ok_or_else(|| format!("Scope status line was absent: {text:?}"))?;
+    let fields = line
+        .split_whitespace()
+        .filter_map(|field| {
+            let (key, value) = field.split_once('=')?;
+            Some((key.to_owned(), value.to_owned()))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let get = |name: &str| {
+        fields
+            .get(name)
+            .map(String::as_str)
+            .ok_or_else(|| format!("Scope status omitted {name}: {line:?}"))
+    };
+    let number = |name: &str| -> Result<u64, String> {
+        get(name)?
+            .parse()
+            .map_err(|error| format!("Scope status {name} was not unsigned: {error}: {line:?}"))
+    };
+    let optional_number = |name: &str| -> Result<Option<u64>, String> {
+        match get(name)? {
+            "none" => Ok(None),
+            value => value.parse().map(Some).map_err(|error| {
+                format!("Scope status {name} was not unsigned or none: {error}: {line:?}")
+            }),
+        }
+    };
+    let mode = get("mode")?.to_owned();
+    if !matches!(mode.as_str(), "off" | "live" | "frozen") {
+        return Err(format!("unknown Scope mode in status: {line:?}"));
+    }
+    let running = get("running")?
+        .parse()
+        .map_err(|error| format!("Scope status running was not boolean: {error}: {line:?}"))?;
+    let why = get("why")?.to_owned();
+    if !matches!(
+        why.as_str(),
+        "initial" | "select" | "reset" | "play" | "load" | "restart" | "unload" | "remove"
+    ) {
+        return Err(format!("unknown Scope boundary reason in status: {line:?}"));
+    }
+    Ok(ScopeStatus {
+        mode,
+        running,
+        revision: number("revision")?,
+        current_epoch: number("current_epoch")?,
+        captured_epoch: optional_number("captured_epoch")?,
+        image: optional_number("image")?,
+        captured_sample: optional_number("captured_sample")?,
+        current_sample: number("current_sample")?,
+        cut: number("cut")?,
+        why,
+    })
+}
+
+#[cfg(unix)]
+fn scope_status(session: &mut PtySession) -> ScopeStatus {
+    let start = session.captured.len();
+    command(session, "scope status", b" running=").unwrap();
+    parse_scope_status_record(&session.captured[start..])
+        .unwrap_or_else(|error| panic!("parse fresh Scope status: {error}"))
+}
+
+#[cfg(unix)]
+fn save_scope_csv(session: &mut PtySession, path: &Path) -> Result<(), String> {
+    let start = session.captured.len();
+    let line = format!("scope-save {}", path.display());
+    session.send(line.as_bytes())?;
+    session.send(b"\r")?;
+    session.wait_for(|bytes| {
+        let fresh = &bytes[start..];
+        fresh
+            .windows(b"saved Scope CSV".len())
+            .any(|window| window == b"saved Scope CSV")
+            || fresh
+                .windows(b"Scope save failed:".len())
+                .any(|window| window == b"Scope save failed:")
+            || fresh
+                .windows(b"usage: scope-save".len())
+                .any(|window| window == b"usage: scope-save")
+    })?;
+    let response = visible_terminal(&session.captured[start..]);
+    if !response
+        .windows(b"saved Scope CSV".len())
+        .any(|window| window == b"saved Scope CSV")
+    {
+        return Err(format!(
+            "scope-save returned an unexpected fresh response: {:?}",
+            String::from_utf8_lossy(&response)
+        ));
+    }
+    session.wait_prompt()?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn scope_status_literal_keeps_zero_none_and_record_boundaries_distinct() {
+    let fixture = concat!(
+        "\r\nscope mode=frozen running=true revision=7 current_epoch=2 ",
+        "captured_epoch=none image=0 captured_sample=0 current_sample=0 cut=0 why=reset\r\n",
+        "scope mode=frozen revision=99 image_id=99\r\n",
+    );
+    let status = parse_scope_status_record(fixture.as_bytes()).unwrap();
+    assert_eq!(status.mode, "frozen");
+    assert!(status.running);
+    assert_eq!(status.revision, 7);
+    assert_eq!(status.current_epoch, 2);
+    assert_eq!(status.captured_epoch, None);
+    assert_eq!(status.image, Some(0));
+    assert_eq!(status.captured_sample, Some(0));
+    assert_eq!(status.current_sample, 0);
+    assert_eq!(status.cut, 0);
+    assert_eq!(status.why, "reset");
+
+    let incomplete_newer = format!("{fixture}scope mode=live running=true revision=8\r\n");
+    assert!(parse_scope_status_record(incomplete_newer.as_bytes()).is_err());
+}
+
+#[cfg(unix)]
+fn wait_scope_current_sample(
+    session: &mut PtySession,
+    minimum: u64,
+    timeout: Duration,
+) -> ScopeStatus {
+    let deadline = Instant::now() + timeout;
+    let mut status = scope_status(session);
+    while status.current_sample < minimum && Instant::now() < deadline {
+        fixed_duration_pump(session.pump_for(Duration::from_millis(250)))
+            .unwrap_or_else(|error| panic!("Scope progress pump failed: {error}"));
+        status = scope_status(session);
+    }
+    status
+}
+
+#[cfg(unix)]
+#[test]
+fn ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct() {
+    use serde_json::{Value, json};
+
+    assert_eq!(
+        "a\nb\n".len(),
+        4,
+        "diagnostic byte_len includes LF terminators"
+    );
+    assert_eq!(
+        "a\nb\n".lines().map(str::len).collect::<Vec<_>>(),
+        [1, 1],
+        "splitlines-style geometry excludes the trailing empty line"
+    );
+    let live_body =
+        "axis=0..1\nlfo_main.bipolar_out\nclock_main.pulse\ntm_main.note\ntm_main.note_valid\n";
+    let live = json!({
+        "revision": 10, "image_id": 10, "captured_sample": 10, "captured_epoch": 1,
+        "current_epoch": 1, "first_record": 0, "current_first_record": 0,
+        "mode": "live", "boundary_reason": "select", "body": live_body,
+        "carrier": "scope_update"
+    });
+    let frozen = json!({
+        "revision": 11, "image_id": 11, "captured_sample": 20, "captured_epoch": 0,
+        "current_epoch": 1, "first_record": 0, "current_first_record": 0,
+        "mode": "frozen", "boundary_reason": "reset", "body": "frozen body\n",
+        "carrier": "protected_fence"
+    });
+    let awaiting = json!({
+        "revision": 12, "image_id": null, "captured_sample": null, "captured_epoch": null,
+        "current_epoch": 2, "first_record": 0, "current_first_record": 0,
+        "mode": "live", "boundary_reason": "select", "body": null,
+        "carrier": "scope_update"
+    });
+    let off = json!({
+        "revision": 13, "image_id": null, "captured_sample": null, "captured_epoch": null,
+        "current_epoch": 2, "first_record": 0, "current_first_record": 0,
+        "mode": "off", "boundary_reason": "select", "body": null,
+        "carrier": "scope_update"
+    });
+    let identity = |payload: &Value| diagnostic_scope_identity(payload).unwrap();
+    let wire_for = |target: &Value| {
+        json!({
+            "revision": target["revision"], "image_id": target["image_id"],
+            "captured_sample": target["captured_sample"], "current_epoch": target["current_epoch"],
+            "current_first_record": target["current_first_record"], "carrier": target["carrier"]
+        })
+    };
+    let receipt_for = |target: &Value| {
+        json!({
+            "revision": target["revision"], "image_id": target["image_id"],
+            "captured_sample": target["captured_sample"], "captured_epoch": target["captured_epoch"],
+            "current_epoch": target["current_epoch"], "first_record": target["first_record"],
+            "current_first_record": target["current_first_record"], "mode": target["mode"],
+            "boundary_reason": target["boundary_reason"], "body": target["body"]
+        })
+    };
+    let panel_for = |target: &Value| {
+        let mode = target["mode"].as_str().unwrap();
+        let revision = target["revision"].as_u64().unwrap();
+        let image_id = target["image_id"].as_u64().unwrap_or(0);
+        let captured_sample = target["captured_sample"].as_u64().unwrap_or(0);
+        let current_epoch = target["current_epoch"].as_u64().unwrap();
+        let captured_epoch = target["captured_epoch"].as_u64().unwrap_or(current_epoch);
+        let cut = target["current_first_record"].as_u64().unwrap();
+        let boundary = target["boundary_reason"].as_str().unwrap();
+        let stale = target["captured_epoch"]
+            .as_u64()
+            .is_some_and(|epoch| epoch != current_epoch);
+        let body = target["body"]
+            .as_str()
+            .unwrap_or("Scope awaiting capture\n");
+        let text = format!(
+            "scope mode={mode} revision={revision} image_id={image_id}\nsample={captured_sample} captured_epoch={captured_epoch}\nepoch={current_epoch} cut={cut} why={boundary} stale={stale}\n{body}"
+        );
+        json!({
+            "text": text,
+            "byte_len": text.len(),
+            "cr_count": text.matches('\r').count(),
+            "lf_count": text.matches('\n').count(),
+            "tab_count": text.matches('\t').count(),
+            "esc_count": text.matches('\u{1b}').count(),
+            "line_lengths": text.lines().map(str::len).collect::<Vec<_>>()
+        })
+    };
+    let event = |name: &str, payload: Value| json!({"event": name, "payload": payload});
+    let desired = vec![live.clone(), frozen.clone(), awaiting.clone(), off.clone()];
+    let wire = desired.iter().map(wire_for).collect::<Vec<_>>();
+    let received = desired.iter().map(receipt_for).collect::<Vec<_>>();
+    let outcomes = desired
+        .iter()
+        .map(|target| {
+            json!({
+                "revision": target["revision"], "image_id": target["image_id"], "result": "accepted"
+            })
+        })
+        .collect::<Vec<_>>();
+    let panels = vec![panel_for(&live), panel_for(&frozen), panel_for(&awaiting)];
+    let logs = std::collections::BTreeMap::from([
+        (
+            "parent.jsonl".to_owned(),
+            desired
+                .iter()
+                .map(|target| event("scope_enqueue_desired", target.clone()))
+                .chain(
+                    wire.iter()
+                        .map(|frame| event("scope_wire_frame_completed", frame.clone())),
+                )
+                .chain(std::iter::once(event(
+                    "protected_paint_ack_received",
+                    json!({"request_id": 1}),
+                )))
+                .chain(std::iter::once(event(
+                    "renderer_progress_received",
+                    json!({"progress_epoch": 1}),
+                )))
+                .chain(std::iter::once(event(
+                    "termios_restore_verify",
+                    json!({"result": "verified"}),
+                )))
+                .chain(std::iter::once(event(
+                    "editor_child_exit_observed",
+                    json!({"success": true}),
+                )))
+                .collect(),
+        ),
+        (
+            "editor-ipc.jsonl".to_owned(),
+            received
+                .iter()
+                .map(|payload| event("scope_received", payload.clone()))
+                .chain(
+                    outcomes
+                        .iter()
+                        .map(|payload| event("scope_apply_result", payload.clone())),
+                )
+                .collect(),
+        ),
+        (
+            "editor-main.jsonl".to_owned(),
+            panels
+                .iter()
+                .map(|payload| event("scope_prompt_panel_requested", payload.clone()))
+                .chain(std::iter::once(event(
+                    "protected_paint_ack_queued",
+                    json!({"request_id": 1}),
+                )))
+                .chain(std::iter::once(event(
+                    "renderer_progress_published",
+                    json!({"progress_epoch": 1}),
+                )))
+                .collect(),
+        ),
+    ]);
+    assert_ui_scope_diagnostics_correlate(&logs);
+
+    let mut counterfeit_epoch = panel_for(&frozen);
+    counterfeit_epoch["text"] = counterfeit_epoch["text"]
+        .as_str()
+        .unwrap()
+        .replace("captured_epoch=0", "captured_epoch=1")
+        .replace("stale=true", "stale=false")
+        .into();
+    let text = counterfeit_epoch["text"].as_str().unwrap().to_owned();
+    counterfeit_epoch["byte_len"] = json!(text.len());
+    counterfeit_epoch["cr_count"] = json!(text.matches('\r').count());
+    counterfeit_epoch["lf_count"] = json!(text.matches('\n').count());
+    counterfeit_epoch["tab_count"] = json!(text.matches('\t').count());
+    counterfeit_epoch["esc_count"] = json!(text.matches('\u{1b}').count());
+    counterfeit_epoch["line_lengths"] = json!(text.lines().map(str::len).collect::<Vec<_>>());
+    assert!(validate_ui_scope_panel(&frozen, &counterfeit_epoch).is_err());
+    assert!(validate_ui_scope_panel(&off, &panel_for(&off)).is_err());
+    assert!(panels.iter().all(|panel| {
+        let text = panel["text"].as_str().unwrap();
+        !text.starts_with("scope mode=off ")
+    }));
+    assert_eq!(identity(&awaiting), (12, None));
+    assert_eq!(identity(&live), (10, Some(10)));
+    assert_eq!(identity(&off), (13, None));
 }
 
 #[test]
@@ -1377,6 +2118,489 @@ fn root_and_run_help_use_one_discoverable_cli_grammar() {
 }
 
 #[cfg(unix)]
+#[test]
+fn ui_diagnostics_default_off_and_startup_errors_are_public() {
+    use std::os::unix::fs::symlink;
+
+    let patch = resource("turing-machine-midi.ron");
+    let default_off = run(
+        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
+        b"status\nquit\n",
+    );
+    assert!(default_off.status.as_ref().is_some_and(ExitStatus::success));
+    assert!(!default_off.timed_out && default_off.errors.is_empty());
+    assert!(
+        default_off.stdout.is_empty(),
+        "default-off run emitted MIDI"
+    );
+    assert!(!String::from_utf8_lossy(&default_off.stderr).contains("diagnostics"));
+    default_off
+        .artifacts
+        .cleanup()
+        .expect("remove successful default-off process artifacts");
+
+    let root = TempDir::new();
+    let existing = root.path().join("existing");
+    std::fs::create_dir(&existing).unwrap();
+    let rejected = run(
+        &[
+            OsString::from("--patch"),
+            OsString::from(patch.as_os_str()),
+            OsString::from("--ui-diagnostics"),
+            OsString::from(existing.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        rejected
+            .status
+            .as_ref()
+            .is_some_and(|status| !status.success())
+    );
+    let stderr = String::from_utf8_lossy(&rejected.stderr);
+    assert!(stderr.contains("create diagnostics directory"), "{stderr}");
+    assert!(stderr.contains(&existing.display().to_string()), "{stderr}");
+    assert_eq!(std::fs::read_dir(&existing).unwrap().count(), 0);
+    rejected
+        .artifacts
+        .cleanup()
+        .expect("remove existing-directory failure artifacts");
+
+    let target = root.path().join("symlink-target");
+    let link = root.path().join("diagnostics-link");
+    std::fs::create_dir(&target).unwrap();
+    symlink(&target, &link).unwrap();
+    let rejected_link = run(
+        &[
+            OsString::from("--patch"),
+            OsString::from(patch.as_os_str()),
+            OsString::from("--ui-diagnostics"),
+            OsString::from(link.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        rejected_link
+            .status
+            .as_ref()
+            .is_some_and(|status| !status.success())
+    );
+    let stderr = String::from_utf8_lossy(&rejected_link.stderr);
+    assert!(stderr.contains("create diagnostics directory"), "{stderr}");
+    assert!(stderr.contains(&link.display().to_string()), "{stderr}");
+    assert_eq!(std::fs::read_dir(&target).unwrap().count(), 0);
+    rejected_link
+        .artifacts
+        .cleanup()
+        .expect("remove symlink failure artifacts");
+
+    let list_conflict = run(
+        &[
+            OsString::from("--list-outputs"),
+            OsString::from("--ui-diagnostics"),
+            OsString::from(root.path().join("list-mode").as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        list_conflict
+            .status
+            .as_ref()
+            .is_some_and(|status| !status.success())
+    );
+    assert!(String::from_utf8_lossy(&list_conflict.stderr).contains("cannot be used"));
+    assert!(!root.path().join("list-mode").exists());
+    list_conflict
+        .artifacts
+        .cleanup()
+        .expect("remove list-conflict process artifacts");
+    root.cleanup().expect("remove diagnostics startup fixtures");
+}
+
+#[cfg(unix)]
+#[test]
+fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
+    let evidence = TempDir::new();
+    let diagnostics = evidence.path().join("diagnostics");
+    let patch = resource("turing-machine-lfo.ron");
+    let args = [
+        OsString::from("--patch"),
+        OsString::from(patch.as_os_str()),
+        OsString::from("--ui-diagnostics"),
+        OsString::from(diagnostics.as_os_str()),
+    ];
+    let mut session = PtySession::spawn(
+        &args,
+        &[
+            ("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE", "300"),
+            ("OXURACK_DIAGNOSTICS_SENTINEL", "must-not-appear"),
+        ],
+        "hooked Scope diagnostics transport and terminal lifecycle",
+    );
+    assert!(matches!(session.wait_prompt(), Ok(PtyWait::Predicate)));
+
+    let selectors = "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]";
+    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+    command(
+        &mut session,
+        "set lfo_main frequency_hz 1",
+        b"lfo_main.frequency_hz=1",
+    )
+    .unwrap();
+    command(&mut session, "watch on", b"observation watch on").unwrap();
+    command(&mut session, "scope live", b"Scope live").unwrap();
+    command(&mut session, "play", b"playing from sample").unwrap();
+    let live_start = session.captured.len();
+    session
+        .wait_for(|bytes| {
+            bytes[live_start..]
+                .windows(b"scope mode=live".len())
+                .any(|window| window == b"scope mode=live")
+        })
+        .unwrap();
+
+    let partial_start = session.captured.len();
+    session.send(b"sta").unwrap();
+    session
+        .wait_for(|bytes| {
+            bytes[partial_start..]
+                .windows(b"sample=300".len())
+                .any(|window| window == b"sample=300")
+                && bytes[partial_start..]
+                    .windows(b"change=Core(ParameterChanged".len())
+                    .any(|window| window == b"change=Core(ParameterChanged")
+        })
+        .unwrap();
+    session
+        .wait_for(|bytes| {
+            bytes[partial_start..]
+                .windows(b"> sta".len())
+                .any(|window| window == b"> sta")
+        })
+        .unwrap();
+    let completion_start = session.captured.len();
+    session.send(b"tus\r").unwrap();
+    session
+        .wait_for(|bytes| {
+            bytes[completion_start..]
+                .windows(b"patch=".len())
+                .any(|window| window == b"patch=")
+        })
+        .unwrap();
+    let mut status = visible_terminal(&session.captured[completion_start..]);
+    let mut sample = status_sample_after(&status).expect("partial status sample");
+    assert!(matches!(session.wait_prompt(), Ok(PtyWait::Predicate)));
+    let sample_deadline = Instant::now() + Duration::from_secs(8);
+    while sample < 420 && Instant::now() < sample_deadline {
+        let status_start = session.captured.len();
+        command(&mut session, "status", b"patch=").unwrap();
+        status = visible_terminal(&session.captured[status_start..]);
+        sample = status_sample_after(&status).expect("sample-barrier status");
+    }
+    assert!(
+        sample >= 420,
+        "status crossed the wrong sample barrier: {status:?}"
+    );
+
+    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+    command(&mut session, "scope resume", b"Scope live").unwrap();
+    command(&mut session, "scope off", b"Scope off").unwrap();
+    command(&mut session, "scope status", b"scope mode=off").unwrap();
+    command(&mut session, "pause", b"paused at sample").unwrap();
+    session.finish();
+    assert_eq!(session.finished_kind, Some("natural"));
+    assert!(
+        session
+            .finished_status
+            .as_ref()
+            .is_some_and(ExitStatus::success)
+    );
+    assert_eq!(session.termios_restored, Some(true));
+    let midi = session.stdout.as_ref().expect("captured MIDI reader");
+    assert_eq!(
+        capture_completion_error("diagnostics MIDI", midi, true),
+        None
+    );
+    assert!(strict_midi_trace_rows(&midi.bytes).is_some_and(|rows| rows > 0));
+
+    let logs = read_ui_diagnostics(&diagnostics);
+    for rows in logs.values() {
+        let startup = rows
+            .iter()
+            .find(|record| record["event"] == "startup")
+            .unwrap();
+        let environment = startup["payload"]["environment"].as_object().unwrap();
+        assert!(!environment.contains_key("OXURACK_DIAGNOSTICS_SENTINEL"));
+        assert!(environment.keys().all(|key| {
+            [
+                "TERM",
+                "TERM_PROGRAM",
+                "TERM_PROGRAM_VERSION",
+                "COLORTERM",
+                "COLUMNS",
+                "LINES",
+                "ssh_present",
+                "tmux_present",
+            ]
+            .contains(&key.as_str())
+        }));
+    }
+    let parent_start = logs["parent.jsonl"]
+        .iter()
+        .find(|record| record["event"] == "startup")
+        .unwrap();
+    let editor_start = logs["editor-main.jsonl"]
+        .iter()
+        .find(|record| record["event"] == "startup")
+        .unwrap();
+    assert_eq!(
+        parent_start["payload"]["environment"]["TERM"]["value"],
+        "xterm-256color"
+    );
+    assert_eq!(
+        editor_start["payload"]["environment"]["TERM"]["value"],
+        "dumb"
+    );
+    assert_ui_scope_diagnostics_correlate(&logs);
+    evidence
+        .cleanup()
+        .expect("remove successful diagnostics artifacts");
+}
+
+#[cfg(unix)]
+#[test]
+fn hook_free_public_scope_csv_and_context_boundaries() {
+    let evidence = TempDir::new();
+    let patch = resource("turing-machine-lfo.ron");
+    let csv_before = evidence.path().join("frozen-before.csv");
+    let csv_after = evidence.path().join("frozen-after.csv");
+    let csv_paused = evidence.path().join("paused.csv");
+    let csv_paused_status = evidence.path().join("paused-status.csv");
+    let csv_empty = evidence.path().join("loaded-empty.csv");
+    let mut session = PtySession::spawn_with_limits(
+        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
+        &[],
+        "hook-free public Scope lifecycle and CSV",
+        LIVE_SCOPE_PTY_LIMIT,
+        LIVE_SCOPE_PROCESS_LIMIT,
+    );
+    assert!(matches!(session.wait_prompt(), Ok(PtyWait::Predicate)));
+
+    let initial = scope_status(&mut session);
+    assert_eq!(initial.mode, "off");
+    assert_eq!(initial.image, None);
+    assert_eq!(initial.captured_epoch, None);
+    command(
+        &mut session,
+        "scope freeze",
+        b"requires Scope live or frozen",
+    )
+    .unwrap();
+    command(&mut session, "scope scroll", b"usage: scope").unwrap();
+
+    let selectors = "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]";
+    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+    command(
+        &mut session,
+        "set lfo_main frequency_hz 1",
+        b"lfo_main.frequency_hz=1",
+    )
+    .unwrap();
+    command(&mut session, "scope", b"Scope ").unwrap();
+    command(
+        &mut session,
+        "scope text",
+        b"module=\"lfo_main\" port=\"bipolar_out\"",
+    )
+    .unwrap();
+    command(&mut session, "watch on", b"observation watch on").unwrap();
+    command(&mut session, "scope live", b"Scope live").unwrap();
+    command(&mut session, "play", b"playing from sample").unwrap();
+
+    let live_status = wait_scope_current_sample(&mut session, 1200, Duration::from_secs(12));
+    assert!(live_status.running);
+    let live_sample = live_status.current_sample;
+    assert!(
+        live_sample >= 1200,
+        "Scope run reached only sample {live_sample}"
+    );
+    let live = visible_terminal(&session.captured);
+    for required in [
+        b"scope mode=live".as_slice(),
+        b"axis=".as_slice(),
+        b"lfo_main.bipolar_out".as_slice(),
+        b"clock_main.pulse".as_slice(),
+        b"tm_main.note".as_slice(),
+        b"tm_main.note_valid".as_slice(),
+    ] {
+        assert!(
+            live.windows(required.len())
+                .any(|window| window == required),
+            "live Scope omitted {:?}",
+            String::from_utf8_lossy(required)
+        );
+    }
+    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+    let frozen = scope_status(&mut session);
+    let image = frozen.image.expect("freeze created an image");
+    let captured_sample = frozen.captured_sample.expect("freeze recorded a sample");
+    let rows = |path: &Path| -> (String, usize) {
+        let text = std::fs::read_to_string(path).unwrap();
+        assert!(
+            text.starts_with("sample,record,module,port,value_kind,value,status,data1,data2\n")
+        );
+        let count = text.lines().skip(1).count();
+        (text, count)
+    };
+    save_scope_csv(&mut session, &csv_before).unwrap();
+    let (before_text, before_rows) = rows(&csv_before);
+    let progress_status =
+        wait_scope_current_sample(&mut session, captured_sample + 200, Duration::from_secs(12));
+    let later_sample = progress_status.current_sample;
+    assert!(progress_status.running);
+    assert!(
+        later_sample >= captured_sample + 200,
+        "running capture stalled at {later_sample}; current Scope status={progress_status:?}; artifacts={}",
+        session.artifacts.path().display()
+    );
+    save_scope_csv(&mut session, &csv_after).unwrap();
+    let (after_text, after_rows) = rows(&csv_after);
+    assert!(
+        after_rows > before_rows,
+        "CSV did not grow during Scope freeze"
+    );
+    let frozen_while_running = progress_status;
+    assert_eq!(frozen_while_running.image, Some(image));
+    assert_eq!(frozen_while_running.captured_sample, frozen.captured_sample);
+    assert!(frozen_while_running.current_sample > captured_sample);
+    command(&mut session, "scope freeze", b"Scope frozen (unchanged)").unwrap();
+    let repeated_freeze = scope_status(&mut session);
+    assert_eq!(repeated_freeze.image, Some(image));
+    assert_eq!(repeated_freeze.captured_sample, frozen.captured_sample);
+    assert_ne!(before_text, after_text);
+
+    command(&mut session, "scope resume", b"Scope live").unwrap();
+    command(&mut session, "scope off", b"Scope off").unwrap();
+    let off_start = session.captured.len();
+    let off = scope_status(&mut session);
+    assert_eq!(off.image, None);
+    let off_sample = off.current_sample;
+    let off_after =
+        wait_scope_current_sample(&mut session, off_sample + 100, Duration::from_secs(8));
+    assert!(off_after.running);
+    let next_sample = off_after.current_sample;
+    assert!(next_sample >= off_sample + 100);
+    let off_window = visible_terminal(&session.captured[off_start..]);
+    assert!(
+        !off_window
+            .windows(b"scope mode=live".len())
+            .any(|window| window == b"scope mode=live")
+    );
+    assert!(
+        !off_window
+            .windows(b"scope mode=frozen".len())
+            .any(|window| window == b"scope mode=frozen")
+    );
+
+    command(&mut session, "scope live", b"Scope live").unwrap();
+    let pause_start = session.captured.len();
+    command(&mut session, "pause", b"paused at sample").unwrap();
+    let pause_output = visible_terminal(&session.captured[pause_start..]);
+    let paused_sample = pause_output
+        .windows(b"paused at sample ".len())
+        .rposition(|window| window == b"paused at sample ")
+        .and_then(|offset| {
+            let start = offset + b"paused at sample ".len();
+            let end = pause_output[start..]
+                .iter()
+                .position(|byte| !byte.is_ascii_digit())?
+                + start;
+            std::str::from_utf8(&pause_output[start..end])
+                .ok()?
+                .parse::<u64>()
+                .ok()
+        })
+        .expect("pause result includes its sample boundary");
+    command(&mut session, "scope freeze", b"Scope frozen").unwrap();
+    let paused = scope_status(&mut session);
+    assert_eq!(paused.current_sample, paused_sample);
+    let midi_before = session.stdout_snapshot.lock().unwrap().bytes.len();
+    save_scope_csv(&mut session, &csv_paused).unwrap();
+    let (paused_before, paused_rows) = rows(&csv_paused);
+    let pure_status_a = scope_status(&mut session);
+    let pure_status_b = scope_status(&mut session);
+    assert_eq!(pure_status_a, pure_status_b);
+    let midi_after = session.stdout_snapshot.lock().unwrap().bytes.len();
+    assert_eq!(
+        midi_before, midi_after,
+        "read-only Scope status changed MIDI output"
+    );
+    save_scope_csv(&mut session, &csv_paused_status).unwrap();
+    assert_eq!(rows(&csv_paused_status).1, paused_rows);
+    assert_eq!(rows(&csv_paused).0, paused_before);
+
+    command(&mut session, "reset", b"reset at sample").unwrap();
+    let stale = scope_status(&mut session);
+    assert_eq!(stale.why, "reset");
+    assert!(stale.captured_epoch.unwrap() < stale.current_epoch);
+    command(&mut session, "scope resume", b"Scope live").unwrap();
+    let resume_after_reset = scope_status(&mut session);
+    assert_eq!(resume_after_reset.mode, "live");
+    command(
+        &mut session,
+        "scope-select [(\"missing_module\",\"bad\")]",
+        b"Scope selection failed",
+    )
+    .unwrap();
+    let unchanged = scope_status(&mut session);
+    assert_eq!(
+        unchanged, resume_after_reset,
+        "failed selector changed Scope status"
+    );
+    command(&mut session, selectors, b"Scope selectors updated").unwrap();
+    let reselected = scope_status(&mut session);
+    assert_eq!(reselected.why, "select");
+    assert_eq!(reselected.cut, 0);
+    let prior_epoch = resume_after_reset.current_epoch;
+    assert_eq!(reselected.current_epoch, prior_epoch + 1);
+
+    command(
+        &mut session,
+        &format!("load {}", patch.display()),
+        b"loaded",
+    )
+    .unwrap();
+    let loaded = scope_status(&mut session);
+    assert_eq!(loaded.why, "load");
+    assert_eq!(loaded.current_sample, 0);
+    save_scope_csv(&mut session, &csv_empty).unwrap();
+    assert_eq!(
+        rows(&csv_empty).1,
+        0,
+        "new loaded lifetime should have header-only CSV"
+    );
+
+    session.finish();
+    assert_eq!(session.finished_kind, Some("natural"));
+    assert!(
+        session
+            .finished_status
+            .as_ref()
+            .is_some_and(ExitStatus::success)
+    );
+    assert_eq!(session.termios_restored, Some(true));
+    let midi = session.stdout.as_ref().expect("joined product MIDI reader");
+    assert_eq!(
+        capture_completion_error("hook-free Scope MIDI", midi, true),
+        None
+    );
+    assert!(strict_midi_trace_rows(&midi.bytes).is_some_and(|count| count > 0));
+    evidence
+        .cleanup()
+        .expect("remove public Scope lifecycle artifacts");
+}
+
+#[cfg(unix)]
 #[derive(Debug, Eq, PartialEq)]
 enum PromptState {
     Ready,
@@ -1448,6 +2672,27 @@ fn pty_capture_until(
     predicate: impl Fn(&[u8]) -> bool,
     deadline: Instant,
 ) -> Result<PtyWait, String> {
+    pty_capture_until_with_limit(
+        master,
+        child,
+        output,
+        raw_path,
+        predicate,
+        deadline,
+        OUTPUT_LIMIT,
+    )
+}
+
+#[cfg(unix)]
+fn pty_capture_until_with_limit(
+    master: &OwnedFd,
+    child: &mut ChildGuard,
+    output: &mut Vec<u8>,
+    raw_path: &Path,
+    predicate: impl Fn(&[u8]) -> bool,
+    deadline: Instant,
+    output_limit: u64,
+) -> Result<PtyWait, String> {
     use nix::errno::Errno;
     use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
     use nix::unistd::read;
@@ -1461,7 +2706,7 @@ fn pty_capture_until(
             .try_wait()
             .map_err(|error| format!("poll PTY child: {error}"))?
         {
-            drain_pty_after_exit(master, output, raw_path)?;
+            drain_pty_after_exit_with_limit(master, output, raw_path, output_limit)?;
             return Ok(PtyWait::Exited(status));
         }
         if Instant::now() >= deadline {
@@ -1485,8 +2730,8 @@ fn pty_capture_until(
                         .map_err(|error| format!("open PTY raw artifact: {error}"))?;
                     raw.write_all(&bytes[..count])
                         .map_err(|error| format!("write PTY raw artifact: {error}"))?;
-                    if output.len() as u64 > OUTPUT_LIMIT {
-                        return Err(format!("PTY output exceeded {OUTPUT_LIMIT} bytes"));
+                    if output.len() as u64 > output_limit {
+                        return Err(format!("PTY output exceeded {output_limit} bytes"));
                     }
                 }
                 Err(Errno::EIO) => return Ok(PtyWait::Closed),
@@ -1498,10 +2743,11 @@ fn pty_capture_until(
 }
 
 #[cfg(unix)]
-fn drain_pty_after_exit(
+fn drain_pty_after_exit_with_limit(
     master: &OwnedFd,
     output: &mut Vec<u8>,
     raw_path: &Path,
+    output_limit: u64,
 ) -> Result<(), String> {
     use nix::errno::Errno;
     use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
@@ -1509,8 +2755,8 @@ fn drain_pty_after_exit(
 
     let deadline = Instant::now() + Duration::from_millis(100);
     for _ in 0..256 {
-        if output.len() as u64 > OUTPUT_LIMIT {
-            return Err(format!("PTY output exceeded {OUTPUT_LIMIT} bytes"));
+        if output.len() as u64 > output_limit {
+            return Err(format!("PTY output exceeded {output_limit} bytes"));
         }
         let timeout_ms = deadline
             .saturating_duration_since(Instant::now())
@@ -1539,8 +2785,8 @@ fn drain_pty_after_exit(
                     .map_err(|error| format!("open PTY raw artifact: {error}"))?;
                 raw.write_all(&bytes[..count])
                     .map_err(|error| format!("write PTY raw artifact: {error}"))?;
-                if output.len() as u64 > OUTPUT_LIMIT {
-                    return Err(format!("PTY output exceeded {OUTPUT_LIMIT} bytes"));
+                if output.len() as u64 > output_limit {
+                    return Err(format!("PTY output exceeded {output_limit} bytes"));
                 }
             }
             Err(Errno::EINTR) | Err(Errno::EAGAIN) => {
@@ -1582,6 +2828,7 @@ struct PtySession {
     baseline: nix::sys::termios::Termios,
     stdout_reader: Option<thread::JoinHandle<()>>,
     stdout_snapshot: Arc<Mutex<Captured>>,
+    output_limit: u64,
     deadline: Instant,
     metadata: String,
     finished_status: Option<ExitStatus>,
@@ -1593,10 +2840,25 @@ struct PtySession {
 #[cfg(unix)]
 impl PtySession {
     fn spawn(args: &[OsString], env: &[(&str, &str)], label: &str) -> Self {
-        Self::spawn_with_stdout(args, env, label)
+        Self::spawn_with_output_limit(args, env, label, OUTPUT_LIMIT)
     }
 
-    fn spawn_with_stdout(args: &[OsString], env: &[(&str, &str)], label: &str) -> Self {
+    fn spawn_with_output_limit(
+        args: &[OsString],
+        env: &[(&str, &str)],
+        label: &str,
+        output_limit: u64,
+    ) -> Self {
+        Self::spawn_with_limits(args, env, label, output_limit, PROCESS_LIMIT)
+    }
+
+    fn spawn_with_limits(
+        args: &[OsString],
+        env: &[(&str, &str)],
+        label: &str,
+        output_limit: u64,
+        process_limit: Duration,
+    ) -> Self {
         use nix::pty::openpty;
         use nix::sys::termios::tcgetattr;
         use nix::unistd::Pid;
@@ -1661,7 +2923,8 @@ impl PtySession {
         let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
         let process_group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
         let mut metadata = format!(
-            "label={label}\npid={pid}\nprocess_group={pid}\nTERM=xterm-256color\ntest_hooks=removed then explicit overrides\ngeometry=100x100\nobserved_session={session:?}\nobserved_group={process_group:?}\n"
+            "label={label}\npid={pid}\nprocess_group={pid}\nTERM=xterm-256color\ntest_hooks=removed then explicit overrides\ngeometry=100x100\npty_output_limit={output_limit}\npty_case_deadline_ms={}\nobserved_session={session:?}\nobserved_group={process_group:?}\n",
+            process_limit.as_millis()
         );
         std::fs::write(artifacts.path().join("process.txt"), &metadata)
             .expect("record child ownership before assertions");
@@ -1673,7 +2936,9 @@ impl PtySession {
         }));
         let stdout_reader = guard.child.stdout.take().map(|stdout| {
             let reader_snapshot = Arc::clone(&stdout_snapshot);
-            thread::spawn(move || read_bounded_shared(stdout, stdout_path, reader_snapshot))
+            thread::spawn(move || {
+                read_bounded_shared(stdout, stdout_path, reader_snapshot, output_limit)
+            })
         });
         metadata.push_str(&format!("initial_termios={baseline:?}\n"));
         std::fs::write(artifacts.path().join("process.txt"), &metadata)
@@ -1688,7 +2953,8 @@ impl PtySession {
             baseline,
             stdout_reader,
             stdout_snapshot,
-            deadline: Instant::now() + PROCESS_LIMIT,
+            output_limit,
+            deadline: Instant::now() + process_limit,
             metadata,
             finished_status: None,
             finished_kind: None,
@@ -1704,13 +2970,14 @@ impl PtySession {
     }
 
     fn wait_for(&mut self, predicate: impl Fn(&[u8]) -> bool) -> Result<PtyWait, String> {
-        pty_capture_until(
+        pty_capture_until_with_limit(
             &self.master,
             &mut self.guard,
             &mut self.captured,
             &self.raw_path,
             predicate,
             self.deadline,
+            self.output_limit,
         )
     }
 
@@ -1720,13 +2987,14 @@ impl PtySession {
     }
 
     fn pump_for(&mut self, duration: Duration) -> Result<PtyWait, String> {
-        pty_capture_until(
+        pty_capture_until_with_limit(
             &self.master,
             &mut self.guard,
             &mut self.captured,
             &self.raw_path,
             |_| false,
             Instant::now() + duration,
+            self.output_limit,
         )
     }
 
@@ -1787,8 +3055,63 @@ impl PtySession {
         self.termios_restored = restored;
     }
 
-    fn cleanup(self) -> io::Result<()> {
-        self.artifacts.cleanup()
+    fn cleanup(mut self) -> io::Result<()> {
+        let result = std::fs::remove_dir_all(self.artifacts.path());
+        if result.is_ok() {
+            self.artifacts.cleaned = true;
+        }
+        result
+    }
+}
+
+#[cfg(unix)]
+impl Drop for PtySession {
+    fn drop(&mut self) {
+        if !thread::panicking() || self.finished_status.is_some() {
+            return;
+        }
+        let before_cleanup = self.guard.child.try_wait();
+        let mut status = before_cleanup
+            .as_ref()
+            .ok()
+            .and_then(|status| status.clone());
+        let outcome = if status.is_some() {
+            "already_exited"
+        } else {
+            self.guard.signal_owned_group();
+            status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            if status.is_some() {
+                "forced_and_reaped"
+            } else {
+                "forced_unreaped"
+            }
+        };
+        let join_deadline = Instant::now() + CLEANUP_LIMIT;
+        let mut reader_joined = None;
+        if let Some(reader) = self.stdout_reader.take() {
+            while !reader.is_finished() && Instant::now() < join_deadline {
+                thread::sleep(Duration::from_millis(5));
+            }
+            if reader.is_finished() {
+                reader_joined = Some(reader.join().is_ok());
+            } else {
+                reader_joined = Some(false);
+            }
+        }
+        let after_termios = nix::sys::termios::tcgetattr(&self.master);
+        let capture = self
+            .stdout_snapshot
+            .lock()
+            .ok()
+            .map(|capture| capture.clone());
+        let receipt = format!(
+            "panic_unwind=true\npre_cleanup_child_status={before_cleanup:?}\ncleanup_outcome={outcome}\nfinal_child_status={status:?}\nowned_process_group={:?}\npty_bytes_captured={}\nafter_termios={after_termios:?}\nstdout_reader_joined={reader_joined:?}\nstdout_capture={capture:?}\n",
+            self.guard.process_group,
+            self.captured.len(),
+        );
+        self.metadata.push_str(&receipt);
+        let _ = std::fs::write(self.artifacts.path().join("process.txt"), &self.metadata);
+        let _ = std::fs::write(self.artifacts.path().join("panic-cleanup.txt"), receipt);
     }
 }
 
@@ -4245,8 +5568,7 @@ fn actual_worker_death_case(kind: &str) {
         if !after_live {
             break;
         }
-        if let Err(error) = require_poll_timeout_or_success(run.pump_for(Duration::from_millis(5)))
-        {
+        if let Err(error) = fixed_duration_pump(run.pump_for(Duration::from_millis(5))) {
             observation_error = Some(error);
             break;
         }
@@ -4979,12 +6301,36 @@ fn observe_hosted_cleanup_until(
 }
 
 #[cfg(unix)]
-fn require_poll_timeout_or_success(result: Result<PtyWait, String>) -> Result<(), String> {
+fn fixed_duration_pump(result: Result<PtyWait, String>) -> Result<(), String> {
     match result {
-        Ok(_) => Ok(()),
+        Ok(PtyWait::Predicate) => {
+            Err("fixed-duration pump unexpectedly matched its predicate".to_owned())
+        }
+        Ok(PtyWait::Exited(status)) => Err(format!(
+            "PTY child exited during fixed-duration pump: {status:?}"
+        )),
+        Ok(PtyWait::Closed) => Err("PTY closed during fixed-duration pump".to_owned()),
         Err(error) if error == "PTY operation exceeded the original case deadline" => Ok(()),
         Err(error) => Err(error),
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn fixed_duration_pump_accepts_only_its_bounded_interval_completion() {
+    use std::os::unix::process::ExitStatusExt;
+
+    assert!(
+        fixed_duration_pump(Err(
+            "PTY operation exceeded the original case deadline".to_owned()
+        ))
+        .is_ok()
+    );
+    assert!(fixed_duration_pump(Err("PTY output exceeded 1048576 bytes".to_owned())).is_err());
+    assert!(fixed_duration_pump(Err("read PTY master: EIO".to_owned())).is_err());
+    assert!(fixed_duration_pump(Ok(PtyWait::Predicate)).is_err());
+    assert!(fixed_duration_pump(Ok(PtyWait::Closed)).is_err());
+    assert!(fixed_duration_pump(Ok(PtyWait::Exited(ExitStatus::from_raw(0)))).is_err());
 }
 
 #[cfg(unix)]
@@ -7291,7 +8637,7 @@ impl HostedPtySession {
     }
 
     fn pump_for_poll(&mut self, duration: Duration) -> Result<(), String> {
-        require_poll_timeout_or_success(self.pump_for(duration))
+        fixed_duration_pump(self.pump_for(duration))
     }
 
     fn wait_for_rack_receipt(&mut self) -> Result<(String, RackExitReceipt), String> {
