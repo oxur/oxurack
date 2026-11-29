@@ -1365,6 +1365,132 @@ struct ScopeStatus {
 }
 
 #[cfg(unix)]
+#[derive(Debug, Clone, Eq, PartialEq)]
+struct ScopePanelFrame {
+    mode: String,
+    revision: u64,
+    image_id: u64,
+    sample: u64,
+    text: String,
+}
+
+#[cfg(unix)]
+fn complete_scope_panel_frames(bytes: &[u8]) -> Vec<ScopePanelFrame> {
+    let visible = visible_terminal(bytes);
+    let Ok(text) = std::str::from_utf8(&visible) else {
+        return Vec::new();
+    };
+    let lines = text.lines().collect::<Vec<_>>();
+    let number = |line: &str, name: &str| {
+        line.split_whitespace()
+            .find_map(|field| field.strip_prefix(&format!("{name}=")))
+            .and_then(|value| value.parse::<u64>().ok())
+    };
+    let mut frames = Vec::new();
+    for start in 0..lines.len().saturating_sub(5) {
+        let header = lines[start].split_whitespace().collect::<Vec<_>>();
+        if header.len() != 4
+            || header[0] != "scope"
+            || !matches!(header[1], "mode=live" | "mode=frozen")
+        {
+            continue;
+        }
+        let mode = header[1].strip_prefix("mode=").unwrap().to_owned();
+        let Some(revision) = number(lines[start], "revision") else {
+            continue;
+        };
+        let Some(image_id) = number(lines[start], "image_id") else {
+            continue;
+        };
+        let Some(sample) = number(lines[start + 1], "sample") else {
+            continue;
+        };
+        if !lines[start + 1].contains("captured_epoch=")
+            || !lines[start + 2].starts_with("epoch=")
+            || !lines[start + 2].contains(" cut=")
+            || !lines[start + 2].contains(" why=")
+            || !lines[start + 2].contains(" stale=")
+            || !lines[start + 3].starts_with("Scope ")
+        {
+            continue;
+        }
+        let Some(limits) = lines[start + 4..]
+            .iter()
+            .position(|line| {
+                *line == "limits: mixed FIFO may start mid-sample/note; resets may be undetected"
+            })
+            .map(|offset| start + 4 + offset)
+        else {
+            continue;
+        };
+        if lines.get(limits + 1).copied()
+            != Some("overwritten counts records; clear/reselect drops prior history")
+        {
+            continue;
+        }
+        let panel_lines = &lines[start..=limits + 1];
+        let panel_text = panel_lines.join("\n");
+        if panel_lines.len() > 83
+            || panel_text.len() > 12_800
+            || panel_lines
+                .iter()
+                .any(|line| !line.is_ascii() || line.len() > 80)
+        {
+            continue;
+        }
+        frames.push(ScopePanelFrame {
+            mode,
+            revision,
+            image_id,
+            sample,
+            text: panel_text,
+        });
+    }
+    frames
+}
+
+#[cfg(unix)]
+fn distinct_increasing_live_scope_frames(frames: &[ScopePanelFrame]) -> Vec<ScopePanelFrame> {
+    let mut distinct = Vec::new();
+    for frame in frames.iter().filter(|frame| frame.mode == "live") {
+        if distinct.last().is_none_or(|prior: &ScopePanelFrame| {
+            frame.revision > prior.revision
+                && frame.image_id > prior.image_id
+                && frame.sample > prior.sample
+        }) {
+            distinct.push(frame.clone());
+        }
+    }
+    distinct
+}
+
+#[cfg(unix)]
+fn two_newer_live_scope_frames(frames: &[ScopePanelFrame], baseline: (u64, u64, u64)) -> bool {
+    distinct_increasing_live_scope_frames(frames)
+        .iter()
+        .filter(|frame| {
+            frame.revision > baseline.0 && frame.image_id > baseline.1 && frame.sample > baseline.2
+        })
+        .count()
+        >= 2
+}
+
+#[cfg(unix)]
+fn scope_panel_for_status<'a>(
+    frames: &'a [ScopePanelFrame],
+    status: &ScopeStatus,
+) -> Option<&'a ScopePanelFrame> {
+    let image = status.image?;
+    let sample = status.captured_sample?;
+    frames.iter().rev().find(|frame| {
+        frame.mode == status.mode
+            && frame.revision == status.revision
+            && frame.image_id == image
+            && frame.sample == sample
+    })
+}
+
+#[cfg(unix)]
 fn parse_scope_status_record(bytes: &[u8]) -> Result<ScopeStatus, String> {
     let visible = visible_terminal(bytes);
     let text = String::from_utf8_lossy(&visible);
@@ -1553,6 +1679,33 @@ fn complete_scope_plot_frame_requires_footer_and_ascii_bounds() {
         "x".repeat(81)
     );
     assert!(complete_scope_plot_frame(oversized_line.as_bytes()).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn live_scope_frame_pair_requires_complete_distinct_increasing_images() {
+    let panel = |revision: u64, image: u64, sample: u64| {
+        format!(
+            "scope mode=live revision={revision} image_id={image}\nsample={sample} captured_epoch=1\nepoch=2 cut=0 why=play stale=false\nScope patch\ncompleted_samples={sample}\naxis=1..{sample} window<=1024\nlimits: mixed FIFO may start mid-sample/note; resets may be undetected\noverwritten counts records; clear/reselect drops prior history"
+        )
+    };
+    let baseline = (9, 7, 150);
+    let first = panel(10, 8, 300);
+    let second = panel(11, 9, 420);
+    let baseline_plus_one = format!("{}\n{first}", panel(9, 7, 150));
+    let duplicate = format!("{first}\n{first}");
+    let pair = format!("{first}\n{second}");
+    let one = complete_scope_panel_frames(baseline_plus_one.as_bytes());
+    let repeated = complete_scope_panel_frames(duplicate.as_bytes());
+    let both = complete_scope_panel_frames(pair.as_bytes());
+    assert_eq!(one.len(), 2);
+    assert_eq!(repeated.len(), 2);
+    assert_eq!(both.len(), 2);
+    assert!(!two_newer_live_scope_frames(&one, baseline));
+    assert!(!two_newer_live_scope_frames(&repeated, baseline));
+    assert!(two_newer_live_scope_frames(&both, baseline));
+    assert_eq!(both[0].sample, 300);
+    assert_eq!(both[1].sample, 420);
 }
 
 #[cfg(unix)]
@@ -4051,12 +4204,26 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     } else {
         None
     };
+    let baseline_panel = if setup.is_ok() {
+        complete_scope_panel_frames(&session.captured)
+            .into_iter()
+            .filter(|frame| frame.mode == "live" && frame.sample >= 150)
+            .last()
+    } else {
+        None
+    };
+    let baseline_identity = baseline_panel
+        .as_ref()
+        .map(|frame| (frame.revision, frame.image_id, frame.sample));
     let baseline_sample = baseline.as_ref().map(|status| status.current_sample);
     let partial_start = session.captured.len();
-    let partial = if baseline.is_some() {
+    let partial = if baseline.is_some() && baseline_panel.is_some() {
         session.send(b"sta")
     } else {
-        Err("held partial input withheld because controller setup failed".to_owned())
+        Err(
+            "held partial input withheld because setup or a complete baseline panel failed"
+                .to_owned(),
+        )
     };
     let event = if partial.is_ok() {
         session.wait_for(|bytes| {
@@ -4080,6 +4247,65 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     } else {
         Err("partial prompt check withheld because mapped event was absent".to_owned())
     };
+
+    let scope_frames_after_redraw = std::cell::RefCell::new(Vec::new());
+    let frame_pair = if partial_retained.is_ok() {
+        session.wait_for(|bytes| {
+            *scope_frames_after_redraw.borrow_mut() =
+                complete_scope_panel_frames(&bytes[partial_start..]);
+            let Some((revision, image_id, sample)) = baseline_identity else {
+                return false;
+            };
+            let newer = distinct_increasing_live_scope_frames(&scope_frames_after_redraw.borrow())
+                .into_iter()
+                .filter(|frame| {
+                    frame.revision > revision && frame.image_id > image_id && frame.sample > sample
+                })
+                .collect::<Vec<_>>();
+            newer.len() >= 2 && newer.last().is_some_and(|frame| frame.sample >= 420)
+        })
+    } else {
+        Err("complete-image pair wait withheld because partial input did not repaint".to_owned())
+    };
+    let scope_frames_after_redraw = scope_frames_after_redraw.into_inner();
+    let baseline_id = baseline_identity.unwrap_or_default();
+    let increasing_frames = distinct_increasing_live_scope_frames(&scope_frames_after_redraw);
+    let qualifying_frames = increasing_frames
+        .iter()
+        .filter(|frame| {
+            frame.revision > baseline_id.0
+                && frame.image_id > baseline_id.1
+                && frame.sample > baseline_id.2
+        })
+        .cloned()
+        .collect::<Vec<_>>();
+    let pair_ok = two_newer_live_scope_frames(&scope_frames_after_redraw, baseline_id)
+        && qualifying_frames.len() >= 2
+        && qualifying_frames
+            .last()
+            .is_some_and(|frame| frame.sample >= 420);
+    let one_newer = qualifying_frames.first().cloned();
+    let baseline_plus_one_rejected =
+        baseline_panel
+            .as_ref()
+            .zip(one_newer.as_ref())
+            .is_some_and(|(baseline_frame, one)| {
+                !two_newer_live_scope_frames(&[baseline_frame.clone(), one.clone()], baseline_id)
+            });
+    let duplicate_rejected = one_newer
+        .as_ref()
+        .is_some_and(|one| !two_newer_live_scope_frames(&[one.clone(), one.clone()], baseline_id));
+    session.metadata.push_str(&format!(
+        "scope_baseline_panel={baseline_panel:?}\nscope_frames_after_redraw={:?}\nscope_qualifying_frames={:?}\nscope_frame_pair={frame_pair:?}\nscope_pair_ok={pair_ok}\nbaseline_plus_one_rejected={baseline_plus_one_rejected}\nduplicate_frame_rejected={duplicate_rejected}\n",
+        increasing_frames
+            .iter()
+            .map(|frame| (frame.revision, frame.image_id, frame.sample))
+            .collect::<Vec<_>>(),
+        qualifying_frames
+            .iter()
+            .map(|frame| (frame.revision, frame.image_id, frame.sample))
+            .collect::<Vec<_>>()
+    ));
 
     let completion_start = session.captured.len();
     let complete = if partial_retained.is_ok() {
@@ -4146,6 +4372,26 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
         "mapped watch did not arrive while input stayed partial: partial={partial:?}, event={event:?}, retained={partial_retained:?}; {}\n{}",
         session.metadata,
         String::from_utf8_lossy(&session.captured)
+    );
+    assert!(
+        baseline_panel
+            .as_ref()
+            .is_some_and(|frame| frame.sample >= 150),
+        "controller baseline lacked a complete live Scope panel: {baseline_panel:?}; {}",
+        session.metadata
+    );
+    assert!(
+        frame_pair.is_ok() && pair_ok && baseline_plus_one_rejected && duplicate_rejected,
+        "held input lacked two distinct complete post-baseline live Scope frames, or pair controls were not discriminating: pair={frame_pair:?}, baseline={baseline_panel:?}, frames={:?}, qualifying={:?}, baseline_plus_one_rejected={baseline_plus_one_rejected}, duplicate_rejected={duplicate_rejected}; {}",
+        increasing_frames
+            .iter()
+            .map(|frame| (frame.revision, frame.image_id, frame.sample))
+            .collect::<Vec<_>>(),
+        qualifying_frames
+            .iter()
+            .map(|frame| (frame.revision, frame.image_id, frame.sample))
+            .collect::<Vec<_>>(),
+        session.metadata
     );
     assert!(
         complete.is_ok() && status_reply.is_ok() && prompt.is_ok(),
