@@ -179,3 +179,15 @@ The positive public LFO save/reload/finite-play case remains a focused pass: `/p
 
 These focused results do not claim complete eight-source parity. Still open are the exact remaining full-frame/CC two-newer-frame composition, same-fixture LFO10000 stdout+CSV parity, final docs/AGENTS/Make/reference/dependency cleanup, Python removal after map closure, and final concurrent Cargo/Make/doctest/copied-binary gates. No native endpoint, rendering feature, Python execution, Scope viewport work or TD08 work is included.
 
+## Prospective testing-guidance intake — 2026-11-28
+
+This is a current continuation receipt, not a claim about the initial assignment briefing. Full bounded reads were completed before the next dependent Scope test edit:
+
+- `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/skills/rust-guidelines/guides/14-cli-tools/06-testing.md`, lines 1–564 (four contiguous reads: 1–140, 141–280, 281–420, 421–564).
+- `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/skills/testing/guides/01-testing-discipline.md`, lines 1–91.
+- `/Users/oubiwann/Library/Application Support/ChatGPT-Profiles/personal/codex-home/skills/testing/guides/03-validation-gates.md`, lines 1–132.
+
+Pre-read `wc -l` confirmed 564, 91 and 132 lines respectively; every listed chunk returned, with no clipped extent.
+
+CLI-34–38 apply to the current migrated Rust tests as follows: use compiled `CARGO_BIN_EXE_oxurack` for real public/worker process behavior (the existing `Command` harness is necessary for owned PTY/IPC/credit/capture evidence, so no incidental `assert_cmd` dependency is added); retain explicit Clap valid/default/conflict/error combinations and exact exit codes; use schema/frame/CSV assertions and typed controls for dynamic output instead of adding brittle snapshots; exercise negative diagnostics through the actual public route; keep fixtures and raw artifacts in unique test-owned temporary directories with cleanup after all assertions. Testing-discipline requires root-cause failure triage and concrete reporting. Validation-gates requires repository-native Make/Cargo/fmt/docs/package gates, separate evidence per gate, and disclosure of any unrun checks. No new harness family or dependency was added by this guidance review.
+
