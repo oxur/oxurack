@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Slice11 amendment01 —2026-11-28
+## Current maintenance plan review — 2026-11-29
+
+Project3.118: Duncan requests a concrete, reviewable cleanup plan from the Rust audits and bounded termlens assessment. The [maintenance proposal](artifacts/technical-debt-review-2026-11-28/maintenance-plan.md) sequences established CLI/fixture libraries, minimal specialized-support repairs, scenario reconciliation, remaining application migration and final independent verification. **Planning/review only; implementation remains HOLD pending Duncan's review.** Source freezefe591615, branchcodex/terminal-tech-debt-cleanup, existing implementation worktree. TD01–07 remainOPEN/TD08DEFERRED; no audit finding closed, correction budget reset or CC prompt issued. Termlens adoption stays held for unresolved spawn-safety/stdout/topology requirements; no further inquiry automatically authorized. Scope11/41ec357 stays parked, existing arc/slice acceptance and human witness gates unchanged. Main merge/push/CI delivery remains a separate held step before any Scope resumption.
+
+## Historical Slice11 amendment01 —2026-11-28
 
 Project3.117 / Arc07v3.42: Slice11 continues under preserved amendment01. The Operator requires Rust-only, discussed-first public demos in examples. Move only the current new viewport helper to private src/rack_live and new Python regression to tests/rack_live; add a short repository AGENTS policy. Existing rack-live and eight legacy Python harnesses remain placement debt, not a silent migration. Complete final-LF, truthful omissions and actual-cell oracle corrections; all six VP rows remain open,1/5 on execution, no reset. Same selected CDC/CC and serial ownership. Original03 remains8DONE/CC09OPEN/4of5; accepted10 unchanged. No main/native/04/Ratatui/publicAPI/newbinary scope.
 
@@ -1693,3 +1697,7 @@ The reproducible playable/editable/saveable modular MIDI instrument goal and pra
 The next user action is to add --ui-diagnostics NEW_DIR to the SAME working nanoKONTROL2/Bus1/PatchWork/Zebra command and capture a short full-terminal reproduction. No agent native endpoint or new diagnosis is opened by this handoff. Original03 softwareeightDONE/human09OPEN remains; hearing-good/partialvideo does not establish savedreload/cleanstop or acceptablevisualexperience. All3Arc07/P01–06stayOPEN/P07unchanged. FutureRatatui/views remainunimplemented;04externaltransport remainsoutline, no automaticnextassignment.
 
 Currentdata:365/363/22/158allnamesretained,8fullmains/6tracecases; no newglobalRT/hardwareclaim. Alloldacceptance/evidence source/date remains. Root/main/protectedrefs/userREADME preserved subjectto documentedrootpathincident/no-prior-fileattestation. No activeimplementer; releaseALL/STOP10afterthisscopedlocalplanningcommit. No merge/push/PR/release/externalmessage/memoryaction.
+
+## Version3.118 — maintenance/testing cleanup proposal,2026-11-29
+
+Added a current pointer to the Operator-requested plan review after diagnosis and one bounded termlens trial. The existing maintenance record owns the detailed five-package proposal and audit-row mapping. No new arc/slice, source execution, acceptance, budget reset, dependency adoption, Scope resumption or main action. Historical issued prompts and source-qualified evidence remain intact; approval to plan is not approval to implement.

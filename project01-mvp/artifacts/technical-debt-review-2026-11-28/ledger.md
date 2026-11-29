@@ -1,6 +1,6 @@
 # Maintenance acceptance ledger
 
-All statuses are OPEN. CC evidence is proposed until CDC independently disposes it. Correction budget0/5. Source baseline048b055; Scope11 paused and03 CC09 open. The requested no-Python policy is committed; integration coverage must migrate to Rust.
+TD01–TD07 remain OPEN; TD08 remains DEFERRED. CC evidence is proposed until CDC independently disposes it. Correction budget0/5 in the recorded assignment, with no reset or pass consumed by this proposal. Original source baseline048b055; current audited freezefe591615. Scope11 is paused and03 CC09 remains open. The requested no-Python policy is committed; integration coverage must migrate to Rust. The 2026-11-29 [cleanup-plan amendment](maintenance-plan.md#current-proposal--2026-11-29--awaiting-duncans-review) is awaiting Duncan's review. **Implementation HOLD.**
 
 | ID | Required result | Status | Evidence / disposition |
 | --- | --- | --- | --- |
@@ -12,3 +12,21 @@ All statuses are OPEN. CC evidence is proposed until CDC independently disposes 
 | TD06 | Useful scenarios from all eight Python suites have mapped Rust integration coverage against the compiled binary; tracked Python removed, current docs/commands functional. | OPEN | |
 | TD07 | Meaningful app/library feature matrix, doctests and finite public flows in normal gates; supported/provisional API inventory. | OPEN | |
 | TD08 | Presentation/Scope debt remains carried; no viewport/Ratatui work or claim of visual resolution. | DEFERRED | Operator strategic hold; source41ec357 remains parked. |
+
+## Proposed audit-remediation checks — awaiting plan approval
+
+These checks refine TD06/TD07 (and the indicated original row); they are not new completed work, a correction-budget reset, or authorization to execute. Source locations are pinned in the original audits; work packages below refer to the current maintenance-plan proposal. Every finding remains OPEN until independently disposed, including findings whose code is replaced rather than repaired.
+
+| Finding | Proposed work | Required verification / retained meaning | Status |
+| --- | --- | --- | --- |
+| RTA-01 High | Package2: checked completion result shared by retained PTY owners | Exit0 plus capture/write/cap error must fail after retaining evidence; forced cleanup cannot satisfy natural-exit assertions. | OPEN |
+| RTA-02 Medium | Package2: checked scoped query result and case-owned evidence | No-match differs from tool failure, invalid decoding or timeout; receipt survives caller assertion. | OPEN |
+| RTA-03 Medium | Package2: short capture critical sections, filesystem I/O outside lock | Delayed writer/incomplete reader cannot force an unbounded final snapshot lock or be counted complete. | OPEN |
+| RTA-04 Medium | Packages1–3: established ordinary runner/fixtures, cohesive families, one owner per topology | Replaced commodity machinery/duplicate policy removed; every remaining custom boundary justified and all scenario obligations mapped. | OPEN |
+| RUST-001 Medium | Package2: preserve wait error separately from timeout | Focused wait-result controls plus affected actual child cleanup; no error-to-timeout conversion. | OPEN |
+| RUST-002 Medium | Package2: immediate child/receipt ownership | Controlled post-spawn constructor failure retains actual cleanup receipt; Drop bounded/nonpanicking. | OPEN |
+| RUST-003 Low | Package2: checked conversion or retained u64 | Maximum/malformed count literals; overflow checks qualified for target width rather than a fabricated32-bit run. | OPEN |
+| RUST-004 Low | Package2: safe wrappers where available; local unsafe invariants and checked topology | Required SID/PGID/TTY query errors fail explicitly; no unchecked -1 identity. | OPEN |
+| RUST-005 Low | Package2: valid run-side arguments in pure conflict control | Pure parser still requires ArgumentConflict with both root/run otherwise valid; retain existing stronger public case. | OPEN |
+
+Termlens is a held candidate, not an audit-row completion. Its bounded trial and limits remain in [the assessment](termlens-assessment/README.md). New Scope presentation is excluded; inherited regression-preservation work remains a TD06 obligation under the reviewable plan, not a visual-acceptance claim.
