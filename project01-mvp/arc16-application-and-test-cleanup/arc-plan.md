@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version1.14,2026-11-29. Source/children/local composition remain accepted; CI01 has an explicitly approved single test-classification follow-up. Original5/5 is not reset. Formal closure remains pending proof and fresh hosted delivery; Scope stays paused.
+Version1.14,2026-11-29. Source/children/local composition remain accepted; the single approved CI01 follow-up is locally independently accepted at2ccb81e (RT150/0/5 and explicit opt-in2/0, quality pass). Original5/5 is not reset. CI01 and formal closure remain pending fresh hosted delivery; Scope stays paused.
 
 ## Current limited follow-up authority
 

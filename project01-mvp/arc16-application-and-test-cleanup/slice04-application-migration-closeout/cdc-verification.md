@@ -1,5 +1,9 @@
 # Slice04 CDC acceptance
 
+## Subsequent Operator-approved timing follow-up
+
+CDC independently accepts iteration02 source `2ccb81ebd650da7d30dec938ec2c5ada65a2f718` on2026-11-29. This changes only two test-selection attributes and10 module-doc lines; every earlier test body/assertion/bound and production line is unchanged. Independent HOST RT150/0/5, explicit opt-in2/0, strict package Clippy/docs and fmt pass; [raw receipts](artifacts/cdc-iteration02/) and [canonical current disposition](../cdc-verification.md#approved-timing-follow-up--local-independent-acceptance) record exact proof. Both measurements remain available and were actually run. Original5/5 is not reset; this one limited follow-up was separately approved. Earlier seven MC acceptances and source-qualified evidence below remain valid; CI01 still awaits root fresh hosted delivery. No Scope feature or physical witness is inferred.
+
 Signed by CDC `/root/cdc_controller_config`, gpt-6.1-sol/high, on 2026-11-29. **Accepted source: `d88c124632ce0e4b93adee1f70c5671c346e36c7`. All seven MC rows are DONE.** The implementation and its candidate evidence are separate contributions from the selected gpt-6-luna/high CC; W candidate evidence is `050ad278e66e89ffe58bb8bb71c8b7c13510800d`. Shared maintenance corrections are exhausted at 5/5, without reset.
 
 I independently reviewed the complete final four-file correction and the two-name README follow-on. The live wait now requires a complete transported frame whose metadata and plot body agree at sample1200 or later. The existing controller workflow actually types Tab, accepts and submits `scope freeze`, checks a fresh frozen identity and matching complete body at sample420 or later, then resumes/off and exits naturally. The earlier production/Make/resource/API review remains applicable: the correction changes tests and Markdown only. Prior design and diagnostic involvement are disclosed; I did not repair product or test code during review.

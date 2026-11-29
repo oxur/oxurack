@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/deps/oxurack_rt-fbc7a4307f750525)
+
+running 2 tests
+test timing::tests::test_precision_sleep_past_target_returns_immediately ... ok
+test timing::tests::test_precision_sleep_accuracy ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 153 filtered out; finished in 0.21s
+

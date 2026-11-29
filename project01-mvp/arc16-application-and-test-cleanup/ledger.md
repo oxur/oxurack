@@ -1,6 +1,6 @@
 # Arc16 acceptance ledger
 
-Version1.14. Source/children/local composition remain accepted; CI01 has an Operator-approved single two-test classification follow-up. Shared5/5 remains exhausted, without reset. CI01 and formal closure await actual proof and fresh hosted delivery; TD08 remains deferred.
+Version1.14. Source/children/local composition remain accepted; CI01's Operator-approved follow-up is independently accepted locally at2ccb81e, RT150/0/5 and opt-in2/0 with quality pass. Shared5/5 remains exhausted, without reset. CI01 and formal closure await fresh hosted delivery; TD08 remains deferred.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
