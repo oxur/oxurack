@@ -29,3 +29,9 @@ Issue Slice03 correction01, shared maintenance correction3/5, with only manifest
 Historical qualification: a98 did not install the four remaining host/control guard receipts;1a0 did. The a98 zero-byte retained metadata and source publication race are real observations; exact bytes read were not recorded before that parse failure and must not be reconstructed as original evidence. Other failed/zero-test/clipped-intake/name-population attempts remain source-qualified in the original notes, not rewritten.
 
 Signed: CDC /root/cdc_controller_config. Reviewer does not repair product source or self-accept.
+
+## Correction01 diagnostic checkpoint — c19cebb, not accepted
+
+CDC reviewed the complete c19 four-file diff and stable .tmpNECLSZ raw. Dependency resolution is limited to the released Reedline closure; two CtrlC matches and hosted startup Ready handling preserve the existing contract. First full0.53 family52/6/1 is not a pass, and the eight-write stimulus was not reached. Wc5d9481 preserves the failures. No independent runtime gate is claimed on this known-invalid parser state.
+
+The actual new printer uses cursor-home/clear before a response without CR/LF. Naive CSI removal leaves old Ready text before the complete record; both status parsers require a physical-line start. Root independently confirmed this raw fact. No CSI6n appears in hosted failures, so the query hypothesis is withdrawn as an observed cause. Only the two demonstrated record anchors and their existing literals are authorized by amendment01; no global normalizer, plot parser or emulator. Shared3/5 and all OPEN rows remain pending current proof.

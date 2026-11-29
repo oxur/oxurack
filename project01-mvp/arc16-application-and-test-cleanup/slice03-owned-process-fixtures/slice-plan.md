@@ -1,5 +1,7 @@
 # Slice03 — owned process fixtures
 
+Amendment01,2026-11-29: diagnostic c19 is not accepted (first family52/6/1). Preserve the released dependency fix and adapt only two existing status parsers/literals to demonstrated cursor-cleared prefixes. See cc-prompt-iteration01-amendment01.md; same correction01/shared3/5, no additional pass or Scope feature.
+
 Version 1.1, active, 2026-11-29. Baseline is accepted Slice02 `0b4be59c3ab1dc8b4294031500c9d87540e88654` on `codex/terminal-tech-debt-cleanup`. Initial candidate1a0a568 is not accepted. [Correction01](cc-prompt-iteration01.md) uses released Reedline0.53.0 for the concrete Ctrl-J batch defect, required private signal matching and initial Ready preservation. Original eight-command behavior and all Scope holds stay intact. Parent: [Arc16](../arc-plan.md). Shared maintenance corrections become3/5 on execution; no reset.
 
 Remove the remaining generic run/Output, query runner and custom general temporary-directory owner. Use the already selected assert_cmd/assert_fs tools directly for finite ordinary callers. Keep only the concrete typed-Termios, private protocol, unread-output and foreground-host support that the real scenarios require. Repair all nine source-pinned audit findings with direct typed propagation, small policy controls and the existing actual composition tests. No fake child/backend, fault-injection platform, supervisor, dependency, renderer or new scenario.
