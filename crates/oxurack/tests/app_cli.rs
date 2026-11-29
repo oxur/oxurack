@@ -4466,8 +4466,11 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
     if exit_status.is_none() {
         exit_kind = "unreaped_after_forced_cleanup";
     }
+    let quit_recorded = quit_input_record.is_ok();
+    let quit_written = quit_input_write.is_ok();
+    let exit_wait_completed = matches!(&exit_wait, Ok(PtyWait::Exited(_) | PtyWait::Closed));
     metadata.push_str(&format!(
-        "ready_result={ready_result:?}\nstatus_input_record={status_input_record:?}\nstatus_input_write={status_input_write:?}\nstatus_result={status_result:?}\nstatus_text_ok={status_text_ok}\nquit_input_record={quit_input_record:?}\nquit_input_write={quit_input_write:?}\nexit_wait={exit_wait:?}\nexit_kind={exit_kind}\nexit_status={exit_status:?}\n"
+        "ready_result={ready_result:?}\nstatus_input_record={status_input_record:?}\nstatus_input_write={status_input_write:?}\nstatus_result={status_result:?}\nstatus_text_ok={status_text_ok}\nquit_input_record={quit_input_record:?}\nquit_input_write={quit_input_write:?}\nquit_recorded={quit_recorded}\nquit_written={quit_written}\nexit_wait={exit_wait:?}\nexit_wait_completed={exit_wait_completed}\nexit_kind={exit_kind}\nexit_status={exit_status:?}\n"
     ));
     let after = tcgetattr(&pty.master);
     let termios_restored = after.as_ref().ok().map(|after| *after == baseline);
@@ -4495,6 +4498,11 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         exit_kind,
         "natural",
         "TTY exit was forced rather than natural; artifacts={}; metadata={metadata}",
+        artifacts.path().display()
+    );
+    assert!(
+        quit_recorded && quit_written && exit_wait_completed,
+        "natural TTY status followed a missing quit record/write or failed exit wait: quit_record={quit_input_record:?}, quit_write={quit_input_write:?}, exit_wait={exit_wait:?}; artifacts={}; metadata={metadata}",
         artifacts.path().display()
     );
     assert!(
@@ -7879,11 +7887,16 @@ fn hosted_status_sample(run: &mut HostedPtySession) -> Result<(u64, Duration), S
     let start = run.captured.len();
     let sent_at = Instant::now();
     run.send(b"status\r")?;
-    run.wait_for(|bytes| {
+    let status_wait = run.wait_for(|bytes| {
         status_sample_after(&bytes[start..]).is_some()
             && response_end(bytes, start, b"global BPM is patch metadata")
                 .is_some_and(|end| empty_ready_prompt_is_current(&bytes[end..]))
     })?;
+    if !matches!(status_wait, PtyWait::Predicate) {
+        return Err(format!(
+            "hosted status sample did not reach a live Ready prompt: {status_wait:?}"
+        ));
+    }
     let sample = status_sample_after(&run.captured[start..])
         .ok_or_else(|| "fresh status reply omitted numeric sample".to_owned())?;
     Ok((sample, sent_at.elapsed()))
