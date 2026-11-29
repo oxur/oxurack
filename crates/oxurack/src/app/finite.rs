@@ -6,25 +6,18 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use clap::{ArgGroup, Parser};
+use clap::Args;
 use midir::{MidiOutput, MidiOutputConnection};
 use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
 
-#[cfg(test)]
-#[path = "../../tests/support/midi_oracle.rs"]
-mod oracle;
 use super::{playback, workbench};
 
-#[derive(Debug, Parser)]
-#[command(
-    about = "Stream a seeded oxurack Turing Machine MIDI byte trace or play it to a MIDI output"
-)]
-#[command(group(ArgGroup::new("output-selection").args(["output_name", "output_index"]).multiple(false)))]
-#[command(group(ArgGroup::new("scope-output").args(["scope_csv", "scope_view"]).multiple(true)))]
-struct Cli {
+#[derive(Debug, Args)]
+#[group(skip)]
+pub(super) struct Cli {
     /// RON patch to load.
     #[arg(
         long,
@@ -39,26 +32,33 @@ struct Cli {
     #[arg(long, conflicts_with_all = ["output_name", "output_index"])]
     list_outputs: bool,
     /// Select one exact, unambiguous MIDI output name for live playback.
-    #[arg(long, conflicts_with = "list_outputs", value_parser = nonempty)]
+    #[arg(long, conflicts_with_all = ["list_outputs", "output_index"], value_parser = nonempty)]
     output_name: Option<String>,
     /// Select a MIDI output by its zero-based position in the current output list.
-    #[arg(long, conflicts_with = "list_outputs")]
+    #[arg(long, conflicts_with_all = ["list_outputs", "output_name"])]
     output_index: Option<usize>,
-    /// Export bounded signal/MIDI capture as CSV (overwrites PATH).
-    #[arg(long, conflicts_with = "list_outputs")]
-    scope_csv: Option<PathBuf>,
     /// Capture an exact MODULE.PORT scalar port; repeatable. Requires CSV or view output.
     #[arg(long, value_parser = scope_selector, requires = "scope-output", conflicts_with = "list_outputs")]
     scope_port: Vec<ScopeSelector>,
     /// Maximum mixed signal/MIDI records; defaults to 100000. Requires CSV or view output.
     #[arg(long, value_parser = positive_usize, requires = "scope-output", conflicts_with = "list_outputs")]
     scope_capacity: Option<usize>,
-    /// Print the retained Scope workbench view to stderr after the run.
-    #[arg(long, conflicts_with = "list_outputs")]
-    scope_view: bool,
+    #[command(flatten)]
+    scope_output: ScopeOutputArgs,
     /// Number of retained signal and MIDI rows in each view tail (1..=1000; default: 12).
     #[arg(long, value_parser = scope_rows, requires = "scope_view", conflicts_with = "list_outputs")]
     scope_rows: Option<usize>,
+}
+
+#[derive(Debug, Args)]
+#[group(id = "scope-output", multiple = true)]
+struct ScopeOutputArgs {
+    /// Export bounded signal/MIDI capture as CSV (overwrites PATH).
+    #[arg(long, conflicts_with = "list_outputs")]
+    scope_csv: Option<PathBuf>,
+    /// Print the retained Scope workbench view to stderr after the run.
+    #[arg(long, conflicts_with = "list_outputs")]
+    scope_view: bool,
 }
 
 fn nonempty(value: &str) -> Result<String, String> {
@@ -102,12 +102,13 @@ fn scope_selector(value: &str) -> Result<ScopeSelector, String> {
 }
 
 fn prepare_scope(cli: &Cli, rack: &mut Oxurack) -> Result<Option<BufWriter<File>>, Box<dyn Error>> {
-    if cli.scope_csv.is_none() && !cli.scope_view {
+    if cli.scope_output.scope_csv.is_none() && !cli.scope_output.scope_view {
         return Ok(None);
     }
     let capacity = cli.scope_capacity.unwrap_or(100_000);
     rack.configure_scope(&cli.scope_port, capacity)?;
-    cli.scope_csv
+    cli.scope_output
+        .scope_csv
         .as_ref()
         .map(|path| File::create(path).map(BufWriter::new).map_err(Into::into))
         .transpose()
@@ -130,7 +131,7 @@ fn finalize_scope<C: Write, V: Write>(
                 report_errors.push(format!("CSV flush failed: {error}"));
             }
         }
-        if cli.scope_view {
+        if cli.scope_output.scope_view {
             if let Some(patch) = cli.patch.as_deref() {
                 if let Err(error) = workbench::write_view(
                     view,
@@ -156,7 +157,7 @@ fn finalize_scope<C: Write, V: Write>(
                 capture.overwritten()
             );
         }
-    } else if csv.is_some() || cli.scope_view {
+    } else if csv.is_some() || cli.scope_output.scope_view {
         report_errors.push("Scope report failed: capture is unavailable".to_owned());
     }
     match (primary, report_errors.is_empty()) {
@@ -284,19 +285,11 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     }
 }
 
-pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> ExitCode {
-    let cli = match Cli::try_parse_from(std::iter::once(std::ffi::OsString::from("oxurack run")).chain(args)) {
-        Ok(cli) => cli,
-        Err(error) => {
-            let exit_code = error.exit_code();
-            let _ = error.print();
-            return ExitCode::from(exit_code as u8);
-        }
-    };
+pub(super) fn run_cli(cli: Cli) -> ExitCode {
     match run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("turing-machine-midi: {error}");
+            eprintln!("oxurack run: {error}");
             ExitCode::FAILURE
         }
     }
@@ -305,7 +298,20 @@ pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use clap::CommandFactory;
+
+    impl Cli {
+        fn try_parse_from<I, T>(args: I) -> Result<Self, clap::Error>
+        where
+            I: IntoIterator<Item = T>,
+            T: Into<std::ffi::OsString>,
+        {
+            super::super::parse_finite_from(args)
+        }
+
+        fn command() -> clap::Command {
+            super::super::command()
+        }
+    }
 
     #[test]
     fn cli_modes_and_conflicts_are_validated() {

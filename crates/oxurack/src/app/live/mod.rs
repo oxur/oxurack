@@ -9,7 +9,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-use clap::{ArgGroup, Parser};
+use clap::Args;
 use midir::{MidiInput, MidiOutput, MidiOutputConnection};
 mod config;
 mod controller;
@@ -17,6 +17,7 @@ use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
+use super::playback;
 #[cfg(unix)]
 use self::trace::TraceSink;
 
@@ -116,10 +117,6 @@ mod control;
 #[cfg(unix)]
 mod editor;
 mod input;
-#[cfg(test)]
-#[path = "../../../tests/support/midi_oracle.rs"]
-mod oracle;
-use super::{playback, workbench};
 mod protocol;
 mod scope_live;
 mod scope_plot;
@@ -129,11 +126,9 @@ mod trace;
 #[cfg(unix)]
 mod ui_diagnostics;
 
-#[derive(Debug, Parser)]
-#[command(about = "Run an editable oxurack MIDI rack in the terminal")]
-#[command(group(ArgGroup::new("output-selection").args(["output_name", "output_index"]).multiple(false)))]
-#[command(group(ArgGroup::new("controller-selection").args(["controller_input_name", "controller_input_index"]).multiple(false)))]
-struct Cli {
+#[derive(Debug, Args)]
+#[group(skip)]
+pub(super) struct Cli {
     /// RON patch to load.
     #[arg(long, conflicts_with = "list_outputs")]
     patch: Option<PathBuf>,
@@ -598,15 +593,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     }
 }
 
-pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) -> ExitCode {
-    let cli = match Cli::try_parse_from(std::iter::once(std::ffi::OsString::from("oxurack")).chain(args)) {
-        Ok(cli) => cli,
-        Err(error) => {
-            let exit_code = error.exit_code();
-            let _ = error.print();
-            return ExitCode::from(exit_code as u8);
-        }
-    };
+pub(super) fn run_cli(cli: Cli) -> ExitCode {
     #[cfg(unix)]
     let editor_worker = cli.editor_worker.is_some();
     let outcome = run(cli);
@@ -630,13 +617,13 @@ pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) 
             #[cfg(unix)]
             if !editor_worker && error.downcast_ref::<SupervisedRunFailure>().is_none() {
                 let mut stderr = io::stderr().lock();
-                let _ = writeln!(stderr, "rack-live: {error}");
+                let _ = writeln!(stderr, "oxurack: {error}");
                 let _ = stderr.flush();
             }
             #[cfg(not(unix))]
             {
                 let mut stderr = io::stderr().lock();
-                let _ = writeln!(stderr, "rack-live: {error}");
+                let _ = writeln!(stderr, "oxurack: {error}");
                 let _ = stderr.flush();
             }
             ExitCode::FAILURE
@@ -647,7 +634,20 @@ pub(super) fn run_from_args(args: impl IntoIterator<Item = std::ffi::OsString>) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use clap::CommandFactory;
+
+    impl Cli {
+        fn try_parse_from<I, T>(args: I) -> Result<Self, clap::Error>
+        where
+            I: IntoIterator<Item = T>,
+            T: Into<std::ffi::OsString>,
+        {
+            super::super::parse_live_from(args)
+        }
+
+        fn command() -> clap::Command {
+            super::super::command()
+        }
+    }
 
     #[cfg(unix)]
     #[derive(Default)]

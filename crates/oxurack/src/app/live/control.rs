@@ -32,7 +32,8 @@ use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent, UiTurnBudget};
 use super::trace::TraceSink;
-use super::{playback, workbench};
+use super::super::workbench;
+use super::playback;
 
 /// The rack's authoritative fixed sample cadence is 1 kHz.
 const SAMPLE_PERIOD: Duration = Duration::from_millis(1);
@@ -80,9 +81,9 @@ impl RendererLiveness {
 }
 
 #[cfg(any(test, not(unix)))]
-pub(super) fn run<'a, S, W, E>(
+pub(super) fn run<S, W, E>(
     rack: &mut Oxurack,
-    patch: impl Into<Option<&'a Path>> + Copy,
+    patch: Option<&Path>,
     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
     session: Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -95,7 +96,6 @@ where
     W: TraceSink,
     E: Write,
 {
-    let patch = patch.into();
     let mut session = session;
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut pending = None;
@@ -215,9 +215,9 @@ impl Write for BoundedReply {
 /// The child only submits bounded input and renders retained parent outcomes;
 /// the rack and native sender stay in this process.
 #[cfg(unix)]
-pub(super) fn run_supervised<'a, S, W>(
+pub(super) fn run_supervised<S, W>(
     rack: &mut Oxurack,
-    patch: impl Into<Option<&'a Path>> + Copy,
+    patch: Option<&Path>,
     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
     owner_io: (Option<&mut playback::Session<S>>, &mut W),
     startup_message: &str,
@@ -232,7 +232,6 @@ where
     S: playback::MidiSender,
     W: TraceSink,
 {
-    let patch = patch.into();
     let (session, trace) = owner_io;
     let (mut controller_ingress, controller_config) = controller;
     let mut session = session;
@@ -1643,16 +1642,15 @@ pub(super) struct SessionView {
 
 impl SessionView {
     #[cfg(test)]
-    fn from_rack<'a>(rack: &mut Oxurack, startup_path: impl Into<Option<&'a Path>>) -> Self {
+    fn from_rack(rack: &mut Oxurack, startup_path: Option<&Path>) -> Self {
         Self::from_rack_with_preferences(rack, startup_path, None)
     }
 
-    fn from_rack_with_preferences<'a>(
+    fn from_rack_with_preferences(
         rack: &mut Oxurack,
-        startup_path: impl Into<Option<&'a Path>>,
+        startup_path: Option<&Path>,
         scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
     ) -> Self {
-        let startup_path = startup_path.into();
         let (selectors, capacity) = scope_preferences.unwrap_or_else(|| {
             (
                 rack.scope()
@@ -1755,9 +1753,9 @@ enum OwnerTurn {
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(any(test, not(unix)))]
-fn owner_turn<'a, S, W, E, C>(
+fn owner_turn<S, W, E, C>(
     rack: &mut Oxurack,
-    patch: impl Into<Option<&'a Path>> + Copy,
+    patch: Option<&Path>,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -1773,7 +1771,6 @@ where
     E: Write,
     C: FnMut() -> Instant,
 {
-    let patch = patch.into();
     owner_turn_with_watch(
         rack,
         patch,
@@ -1791,9 +1788,9 @@ where
 
 #[allow(clippy::too_many_arguments)]
 #[cfg(any(test, not(unix)))]
-fn owner_turn_with_watch<'a, S, W, E, C>(
+fn owner_turn_with_watch<S, W, E, C>(
     rack: &mut Oxurack,
-    patch: impl Into<Option<&'a Path>> + Copy,
+    patch: Option<&Path>,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -1810,7 +1807,6 @@ where
     E: Write,
     C: FnMut() -> Instant,
 {
-    let patch = patch.into();
     if cancellation.load(Ordering::SeqCst) {
         return Ok(OwnerTurn::Exit);
     }
@@ -1859,9 +1855,9 @@ where
 }
 
 #[cfg(any(test, not(unix)))]
-fn handle_input<'a, S, W, E>(
+fn handle_input<S, W, E>(
     rack: &mut Oxurack,
-    patch: impl Into<Option<&'a Path>> + Copy,
+    patch: Option<&Path>,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -1884,9 +1880,9 @@ where
 }
 
 #[cfg(any(test, not(unix)))]
-fn handle_input_with_watch<'a, S, W, E>(
+fn handle_input_with_watch<S, W, E>(
     rack: &mut Oxurack,
-    _patch: impl Into<Option<&'a Path>> + Copy,
+    _patch: Option<&Path>,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -1902,9 +1898,9 @@ where
         .map(|result| result.action)
 }
 
-fn handle_input_with_watch_typed<'a, S, W, E>(
+fn handle_input_with_watch_typed<S, W, E>(
     rack: &mut Oxurack,
-    _patch: impl Into<Option<&'a Path>> + Copy,
+    _patch: Option<&Path>,
     input: Input,
     session: &mut Option<&mut playback::Session<S>>,
     trace: &mut W,
@@ -3882,7 +3878,7 @@ mod tests {
         let mut reply = BoundedReply::new();
         let result = handle_input_with_watch_typed(
             rack,
-            patch,
+            Some(patch),
             Input::Line(line.to_owned()),
             &mut session,
             &mut trace,
@@ -4190,8 +4186,9 @@ mod tests {
         };
         let result = run_supervised::<RecordingSender, _>(
             &mut rack,
-            &fixture,
-            (Some(&mut session), &mut trace),
+            Some(fixture.as_path()),
+            None,
+(Some(&mut session), &mut trace),
             "test startup",
             &cancellation,
             &mut supervisor,
@@ -4258,14 +4255,14 @@ mod tests {
     fn typed_real_handler_results_separate_success_rejection_and_domain_error() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
 
         let mut reply = Vec::new();
         let success = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("get clock_main bpm".into()),
             &mut session,
             &mut trace,
@@ -4284,7 +4281,7 @@ mod tests {
         let mut reply = Vec::new();
         let syntax = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("not-a-command".into()),
             &mut session,
             &mut trace,
@@ -4298,7 +4295,7 @@ mod tests {
         let mut reply = Vec::new();
         let domain = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("get absent bpm".into()),
             &mut session,
             &mut trace,
@@ -4312,7 +4309,7 @@ mod tests {
         let mut reply = Vec::new();
         let invalid_note = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("note edit 0 (\"bad\", None)".into()),
             &mut session,
             &mut trace,
@@ -4327,7 +4324,7 @@ mod tests {
         let mut reply = Vec::new();
         let missing_load = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line(format!("load {}", missing_patch.display())),
             &mut session,
             &mut trace,
@@ -4346,7 +4343,7 @@ mod tests {
         let mut reply = Vec::new();
         let failed_save = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line(format!("save {}", failed_save_path.display())),
             &mut session,
             &mut trace,
@@ -4366,7 +4363,7 @@ mod tests {
     {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut credits = OutcomeCredits::default();
@@ -4378,7 +4375,7 @@ mod tests {
             let mut reply = BoundedReply::new();
             let result = handle_input_with_watch_typed(
                 &mut rack,
-                &fixture,
+                Some(fixture.as_path()),
                 Input::Line("get clock_main bpm".to_owned()),
                 &mut session,
                 &mut trace,
@@ -4432,7 +4429,7 @@ mod tests {
         let mut reply = BoundedReply::new();
         let changed = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("set tm_main inversion_probability 0.9".to_owned()),
             &mut session,
             &mut trace,
@@ -4481,7 +4478,7 @@ mod tests {
     fn typed_note_label_and_watch_presentations_fail_bounded_without_partial_success() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, false);
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut note_ids = Vec::new();
         for index in 0..3 {
             let value = format!("note-{index}-{}", "x".repeat(6990));
@@ -4601,13 +4598,13 @@ mod tests {
             matches!(&initial, DataMessage::Snapshot { generation: 1, commands, modules, .. } if commands.contains(&"get".to_owned()) && modules.iter().any(|module| module.name == "tm_main" && module.parameters.contains(&"inversion_probability".to_owned())))
         );
 
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut reply = Vec::new();
         let result = handle_input_with_watch_typed(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("remove midi_main".to_owned()),
             &mut session,
             &mut trace,
@@ -4702,7 +4699,7 @@ mod tests {
     fn owned_completion_snapshot_refreshes_live_routes_notes_and_lifecycle() {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut reply = Vec::new();
@@ -4744,7 +4741,7 @@ mod tests {
             ($line:expr) => {
                 handle_input_with_watch_typed(
                     &mut rack,
-                    &fixture,
+                    Some(fixture.as_path()),
                     Input::Line($line.to_owned()),
                     &mut session,
                     &mut trace,
@@ -4886,7 +4883,7 @@ mod tests {
         let mut trace = Vec::new();
         let action = handle_input(
             rack,
-            patch,
+            Some(patch),
             Input::Line(line.to_owned()),
             &mut no_session,
             &mut trace,
@@ -5353,7 +5350,7 @@ mod tests {
         let before = rack.snapshot_patch().unwrap();
         let before_sample = rack.sample_time();
         let mut cursor = rack.observe(oxurack::ObservationStart::Now).unwrap();
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut diagnostics = Vec::new();
         let mut trace = Vec::new();
@@ -5370,7 +5367,7 @@ mod tests {
             assert!(matches!(
                 handle_input_with_watch(
                     &mut rack,
-                    &fixture,
+                    Some(fixture.as_path()),
                     Input::Line(line.into()),
                     &mut session,
                     &mut trace,
@@ -5391,7 +5388,7 @@ mod tests {
         assert!(matches!(
             handle_input_with_watch(
                 &mut rack,
-                &fixture,
+                Some(fixture.as_path()),
                 Input::Line("note add (\"\", None)".into()),
                 &mut session,
                 &mut trace,
@@ -5430,7 +5427,7 @@ mod tests {
             assert!(matches!(
                 handle_input_with_watch(
                     &mut rack,
-                    &fixture,
+                    Some(fixture.as_path()),
                     Input::Line(line.into()),
                     &mut session,
                     &mut trace,
@@ -5461,13 +5458,13 @@ mod tests {
         let fixture = patch_path("turing-machine-lfo.ron");
         let mut rack = build_rack(&fixture, true);
         let before = rack.snapshot_patch().unwrap();
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut diagnostics = Vec::new();
         let mut trace = Vec::new();
         let bad = handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("label set rack description \"unterminated".into()),
             &mut session,
             &mut trace,
@@ -5477,7 +5474,7 @@ mod tests {
         .unwrap();
         let next = handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("status".into()),
             &mut session,
             &mut trace,
@@ -5501,7 +5498,7 @@ mod tests {
         let other =
             Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/session-observation.ron");
         let mut rack = build_rack(&fixture, true);
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let mut session: Option<&mut playback::Session<RecordingSender>> = None;
         let mut trace = Vec::new();
         let mut diagnostics = Vec::new();
@@ -5509,7 +5506,7 @@ mod tests {
         for line in ["unload", load_other.as_str()] {
             handle_input_with_watch(
                 &mut rack,
-                &fixture,
+                Some(fixture.as_path()),
                 Input::Line(line.to_owned()),
                 &mut session,
                 &mut trace,
@@ -5529,7 +5526,7 @@ mod tests {
 
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("scope-select [(\"a_lfo\", \"bipolar_out\")]".into()),
             &mut session,
             &mut trace,
@@ -5541,7 +5538,7 @@ mod tests {
         let retained_selectors = view.selectors.clone();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("scope-select [(\"missing\", \"out\")]".into()),
             &mut session,
             &mut trace,
@@ -5556,7 +5553,7 @@ mod tests {
         );
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("unload".into()),
             &mut session,
             &mut trace,
@@ -5566,7 +5563,7 @@ mod tests {
         .unwrap();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line(format!("load {}", other.display())),
             &mut session,
             &mut trace,
@@ -5605,7 +5602,7 @@ mod tests {
             &mut rack,
             &mut view,
             &mut Vec::new(),
-            super::scope_live::ScopeBoundaryReason::Load,
+            super::super::scope_live::ScopeBoundaryReason::Load,
         )
         .unwrap();
         let capture = rack.scope().expect("load activates remembered capture");
@@ -5636,7 +5633,7 @@ mod tests {
         let mut now = || clock.now();
         let turn = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5662,7 +5659,7 @@ mod tests {
         let before = rack.sample_time().completed_samples();
         let turn = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5684,7 +5681,7 @@ mod tests {
         let before_pause = rack.sample_time().completed_samples();
         let _ = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5702,7 +5699,7 @@ mod tests {
         deadline = clock.now();
         let paused = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5721,7 +5718,7 @@ mod tests {
         let before_quit = rack.sample_time().completed_samples();
         let quit = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5762,7 +5759,7 @@ mod tests {
         let mut now = || clock.now();
         let turn = owner_turn::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5809,7 +5806,7 @@ mod tests {
 
         let first = owner_turn_with_watch::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5832,7 +5829,7 @@ mod tests {
 
         let second = owner_turn_with_watch::<RecordingSender, _, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             &mut session,
             &mut trace,
             &mut diagnostics,
@@ -5915,7 +5912,7 @@ mod tests {
         let mut native_diagnostics = Vec::new();
         let _ = handle_input(
             &mut native,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("pause".into()),
             &mut session_option,
             &mut native_trace,
@@ -5924,7 +5921,7 @@ mod tests {
         .unwrap();
         let _ = handle_input(
             &mut trace_only,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("pause".into()),
             &mut trace_only_option,
             &mut trace_only_trace,
@@ -6491,7 +6488,7 @@ mod tests {
         let mut trace = Vec::new();
         let action = handle_input(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("pause".into()),
             &mut session_option,
             &mut trace,
@@ -6506,7 +6503,7 @@ mod tests {
         let after_first_pause = sent.lock().unwrap().len();
         let _ = handle_input(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("pause".into()),
             &mut session_option,
             &mut trace,
@@ -6518,7 +6515,7 @@ mod tests {
         let before_reset = rack.sample_time();
         let _ = handle_input(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("reset".into()),
             &mut session_option,
             &mut trace,
@@ -6572,7 +6569,7 @@ mod tests {
         let mut diagnostics = Vec::new();
         let action = handle_input(
             &mut subject,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("pause".into()),
             &mut session_option,
             &mut subject_trace,
@@ -6733,7 +6730,7 @@ mod tests {
         }
         let before_time = rack.sample_time();
         let before_records = rack.scope().unwrap().records().copied().collect::<Vec<_>>();
-        let mut view = SessionView::from_rack(&mut rack, &fixture);
+        let mut view = SessionView::from_rack(&mut rack, Some(fixture.as_path()));
         let (result, first) = bounded_command(&mut rack, &fixture, "scope", &mut view);
         assert!(matches!(result.unwrap().status, ReplyStatus::Ok));
         let first = first.into_text();
@@ -6793,7 +6790,7 @@ mod tests {
         let mut control = build_rack(&fixture, true);
         let mut subject_trace = Vec::new();
         let mut control_trace = Vec::new();
-        let mut view_state = SessionView::from_rack(&mut subject, &fixture);
+        let mut view_state = SessionView::from_rack(&mut subject, Some(fixture.as_path()));
         subject.start();
         control.start();
         for _ in 0..200 {
@@ -6824,7 +6821,7 @@ mod tests {
         ] {
             handle_input_with_watch(
                 &mut subject,
-                &fixture,
+                Some(fixture.as_path()),
                 Input::Line(line.to_owned()),
                 &mut session,
                 &mut trace,
@@ -6841,7 +6838,7 @@ mod tests {
         for line in ["scope live", "scope freeze"] {
             handle_input_with_watch(
                 &mut subject,
-                &fixture,
+                Some(fixture.as_path()),
                 Input::Line(line.to_owned()),
                 &mut session,
                 &mut trace,
@@ -7027,7 +7024,7 @@ mod tests {
 
         handle_input_with_watch(
             &mut subject,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("scope resume".to_owned()),
             &mut session,
             &mut trace,
@@ -7305,8 +7302,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         let result = run::<RecordingSender, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             None,
+None,
             &mut trace,
             &mut diagnostics,
             reader.receiver(),
@@ -7342,8 +7340,9 @@ mod tests {
             let mut diagnostics = Vec::new();
             run::<RecordingSender, _, _>(
                 &mut rack,
-                &fixture,
+                Some(fixture.as_path()),
                 None,
+None,
                 &mut trace,
                 &mut diagnostics,
                 &receiver,
@@ -7394,8 +7393,9 @@ mod tests {
         };
         let error = run(
             &mut rack,
-            &fixture,
-            Some(&mut session),
+            Some(fixture.as_path()),
+            None,
+Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7428,8 +7428,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             None,
+None,
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7455,8 +7456,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run(
             &mut rack,
-            &fixture,
-            Some(&mut session),
+            Some(fixture.as_path()),
+            None,
+Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7493,8 +7495,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run(
             &mut rack,
-            &fixture,
-            Some(&mut session),
+            Some(fixture.as_path()),
+            None,
+Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7534,8 +7537,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         run::<RecordingSender, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             None,
+None,
             &mut trace,
             &mut diagnostics,
             reader.receiver(),
@@ -7563,8 +7567,9 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             None,
+None,
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7582,8 +7587,9 @@ mod tests {
         drop(sender);
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             None,
+None,
             &mut Vec::new(),
             &mut Vec::new(),
             &receiver,
@@ -7608,7 +7614,7 @@ mod tests {
         let mut diagnostics = Vec::new();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("watch on".into()),
             &mut session,
             &mut trace,
@@ -7618,7 +7624,7 @@ mod tests {
         .unwrap();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("set clock_main bpm 90".into()),
             &mut session,
             &mut trace,
@@ -7631,7 +7637,7 @@ mod tests {
         assert!(first.contains("ParameterChanged"));
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("watch off".into()),
             &mut session,
             &mut trace,
@@ -7641,7 +7647,7 @@ mod tests {
         .unwrap();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("set clock_main bpm 91".into()),
             &mut session,
             &mut trace,
@@ -7711,7 +7717,7 @@ mod tests {
 
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("load /definitely/missing/session-observation.ron".into()),
             &mut session,
             &mut trace,
@@ -7774,7 +7780,7 @@ mod tests {
 
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("restart".into()),
             &mut session_option,
             &mut trace,
@@ -7793,7 +7799,7 @@ mod tests {
         let before_unload = sent.lock().unwrap().len();
         handle_input_with_watch(
             &mut rack,
-            &fixture,
+            Some(fixture.as_path()),
             Input::Line("unload".into()),
             &mut session_option,
             &mut trace,
@@ -7829,7 +7835,7 @@ mod tests {
             let mut ingress = super::super::controller::fixture(&config.mappings);
             ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
             let epoch_before = ingress.epoch.load(Ordering::Acquire);
-            let mut view = SessionView::from_rack(&mut rack, &patch);
+            let mut view = SessionView::from_rack(&mut rack, Some(patch.as_path()));
             let (result, _) = bounded_command(&mut rack, &patch, &command, &mut view);
             assert_eq!(result.unwrap().status, ReplyStatus::Ok, "{command}");
 
@@ -7870,7 +7876,7 @@ mod tests {
         let mut ingress = super::super::controller::fixture(&config.mappings);
         ingress.receive_bytes_for_test(&[0xb0, 0, 127]);
         let epoch_before = ingress.epoch.load(Ordering::Acquire);
-        let mut view = SessionView::from_rack(&mut rack, &patch);
+        let mut view = SessionView::from_rack(&mut rack, Some(patch.as_path()));
         let (result, _) = bounded_command(
             &mut rack,
             &patch,

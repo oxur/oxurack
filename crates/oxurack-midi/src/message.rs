@@ -12,7 +12,7 @@ use crate::MidiWire;
 /// Use [`MidiMessage::to_wire`] to convert to the compact wire format.
 /// Only channel voice messages have a wire representation; system
 /// messages (`Clock`, `Start`, `Stop`, `Continue`, `SongPosition`,
-/// `SystemExclusive`) return `None`.
+/// `SystemExclusive`) and pitch bends outside -8192..=8191 return `None`.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "reflect", derive(bevy_reflect::Reflect))]
@@ -97,7 +97,8 @@ impl MidiMessage {
     ///
     /// Returns `None` for system messages (`Clock`, `Start`, `Stop`,
     /// `Continue`, `SongPosition`, `SystemExclusive`) which have no
-    /// channel-message representation in the wire format.
+    /// channel-message representation, and for pitch bends outside the
+    /// supported 14-bit range `-8192..=8191`.
     #[must_use]
     pub fn to_wire(&self) -> Option<MidiWire> {
         match self {

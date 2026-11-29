@@ -90,6 +90,7 @@ impl Scale {
     ///
     /// When two candidate notes are equidistant, the lower note is
     /// preferred. The result is clamped to the MIDI range 0--127.
+    /// Inputs above 127 are treated as 127 before scale matching.
     #[must_use]
     pub fn quantize(&self, raw_note: u8) -> u8 {
         let raw_note = raw_note.min(127);

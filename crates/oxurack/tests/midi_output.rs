@@ -5,13 +5,13 @@ use oxurack_core::{deserialize_patch, save_patch_to_file};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
 
-#[path = "../examples/turing_machine_midi/oracle.rs"]
+#[path = "support/midi_oracle.rs"]
 mod oracle;
 use oracle::expected_trace;
 
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-midi.ron"
+    "/resources/patches/turing-machine-midi.ron"
 );
 static TEMP_PATCH_COUNTER: AtomicU64 = AtomicU64::new(0);
 

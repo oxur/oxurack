@@ -311,6 +311,10 @@ pub struct RtWarning {
 }
 
 /// Classification of non-fatal warnings from the RT thread.
+///
+/// `InvalidMidiMessage` is an additive variant for malformed queued MIDI.
+/// Downstream exhaustive matches must account for it; callers that need to
+/// accept future additions should keep a fallback arm.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RtWarningCode {
     /// A queued MIDI message had an invalid wire length and was rejected.

@@ -177,6 +177,11 @@ pub(crate) fn classify_midi(bytes: &[u8]) -> Option<MidiClassification> {
 }
 
 /// Error codes for non-fatal conditions reported by the RT thread.
+///
+/// `InvalidMidiMessage` is emitted for rejected malformed queued messages.
+/// Adding this public enum variant is source-incompatible with downstream
+/// exhaustive matches; callers that need to accept future additions should
+/// keep a fallback arm.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RtErrorCode {
     /// A queued MIDI message had a length outside the supported 1..=3 byte range.
