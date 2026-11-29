@@ -107,3 +107,7 @@ For Duncan's review: defer the assessed orchestrator release; retain conditional
 The cleanup plan stays at its previously reviewed proposal, **unrevised and unexecuted**, until Duncan reviews these findings. No audit row is accepted, prior evidence rewritten, correction budget reset or Scope/main/CI work resumed.
 
 **Stop receipt:** investigation stopped decision-supported at 2026-11-29 07:17:57 UTC. Final record checks and the scoped planning commit follow within the original 07:47:10 UTC cap; no additional trials or inquiries are scheduled by this return. CDC's final read-only report review requested the earlier-assertion durability qualification above, which is included. This is independent assessment review, not product acceptance.
+
+## Later practical-risk disposition — 2026-11-29
+
+Duncan requested reconsideration of this recommendation against actual project exposure, unknown likelihood, established practice and the demonstrated cost of custom support. The [practical reassessment](practical-risk-reassessment.md) now recommends dev-only adoption for ordinary UI tests with an explicitly tracked nonblocking operational risk, rather than an automatic upstream-fix prerequisite. The source observations and trial limits above remain evidence; this dated entry changes the recommendation for review, not the underlying facts. No new experiment or implementation was performed, and the cleanup plan remains unchanged pending Duncan's review.
