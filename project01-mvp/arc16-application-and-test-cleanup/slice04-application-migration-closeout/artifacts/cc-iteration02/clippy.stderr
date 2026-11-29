@@ -1,0 +1,12 @@
+    Checking libc v0.2.184
+    Checking log v0.4.29
+    Checking thiserror v2.0.18
+    Checking oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+    Checking core-foundation v0.10.1
+    Checking mach2 v0.4.3
+    Checking quanta v0.12.6
+    Checking audio_thread_priority v0.34.0
+    Checking coremidi v0.9.2
+    Checking midir v0.11.0
+    Checking oxurack-rt v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-rt)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.81s
