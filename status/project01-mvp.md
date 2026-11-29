@@ -1,5 +1,8 @@
 # project01-mvp — status
 
+> Current —2026-11-29: Project3.137 / Arc16v1.20: the separately approved two-file startup repair at5590507 is independently verified for its bounded correctness contract; full application validation remains HOLD. Real-peer queue and actual parent-writer regressions fail before and pass after; independent bin175/0, graph-off startup9/0 and exact EOF1/0, strict quality and fresh copied-Null smoke pass. CC graph-off history49/1/1/8 and independent default maximum-line57/1/1 failures both show FileExists and remain unresolved without rerun/diagnosis. Main/origin remains ebc0f3f; historical CI01-F1/F2 causes are unproved, formal closure held, Scope paused and original allowances not reset. No further debugging, delivery or source action is inferred.
+
+
 > Current —2026-11-29: Project3.136 / Arc16v1.19: the authorized EOF/startup inquiry is complete and stopped within its30-minute cap. One retained default app_cli workload passed58/0/1; all eight fixed Null/closed-PIPE diagnostic-on/off controls passed on the same default binary. Original hosted F2 was not reproduced. Independent source review supports a two-file startup queue/error-visibility repair proposal only; no fix, CI retry or delivery is authorized. Source remains dd2c690, main/origin ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. Scope and prior allowances remain unchanged. See canonical signed iteration04 findings.
 
 

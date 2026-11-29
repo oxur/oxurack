@@ -1,5 +1,12 @@
 ## Current bounded result — stop for review,2026-11-29
 
+## Current bounded repair result / full-validation HOLD —2026-11-29
+
+Project3.137 / Arc16v1.20: the separately approved two-file startup repair at5590507 is independently verified for its bounded correctness contract; full application validation remains HOLD. Real-peer queue and actual parent-writer regressions fail before and pass after; independent bin175/0, graph-off startup9/0 and exact EOF1/0, strict quality and fresh copied-Null smoke pass. CC graph-off history49/1/1/8 and independent default maximum-line57/1/1 failures both show FileExists and remain unresolved without rerun/diagnosis. Main/origin remains ebc0f3f; historical CI01-F1/F2 causes are unproved, formal closure held, Scope paused and original allowances not reset. No further debugging, delivery or source action is inferred.
+
+After the exact planning commit CDC releases ALL X/W/index/build ownership to root. No active CC assignment remains. Original issued prompts and prior source-qualified results are retained; this does not authorize a failed-case retry or FileExists investigation.
+
+
 ## Current approved startup repair —2026-11-29
 
 Duncan separately approves the concrete iteration04 proposal: single validated Ready/Hello consumption with later inbox preservation, plus existing startupAfterChild error visibility. Same selected CDC6.1Sol/high and CC6Luna/high execute the immutable Slice04 cc-prompt-iteration05.md in only supervisor.rs/live/mod.rs and existing tests, with red-before-green and affected gates. The closed inquiry is not extended and original5/5/prior follow-ups are not reset. Source starts dd2c690; original CI cause remains unproved. No new logger/protocol/dependency/harness, main/push/remoteCI, broader debugging or Scope action. CDC owns preparation; CC owns source/index/named execution records after dispatch; root HOLD until explicit committed release.

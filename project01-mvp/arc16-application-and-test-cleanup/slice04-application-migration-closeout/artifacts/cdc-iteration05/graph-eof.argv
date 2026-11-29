@@ -1,0 +1,1 @@
+cargo test --locked -p oxurack --no-default-features --features app --test app_cli -- --exact cli::empty_pipe_session_and_failed_load_remain_unloaded --show-output

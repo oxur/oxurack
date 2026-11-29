@@ -1,0 +1,1 @@
+cargo test --locked -p oxurack --no-default-features --features app --bin oxurack startup_

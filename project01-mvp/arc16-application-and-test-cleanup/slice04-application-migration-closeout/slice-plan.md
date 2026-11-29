@@ -1,5 +1,8 @@
 # Slice04 — application migration closeout
 
+Version1.8,2026-11-29: iteration05 source5590507 is independently verified for the approved queue/error-visibility repair only. Existing red/green peers and actual writer, current bin175/0, graph-off startup9/0/exact EOF1/0, quality/build/copy/Null pass. Full profile gates fail separately in graph-off history and independent default maximum-line flows with FileExists; they are preserved, not retried/diagnosed or treated as passes. See canonical arc verification. Source main remains ebc0f3f; CI01 and closure HOLD, Scope paused, allowances unchanged.
+
+
 Version1.7,2026-11-29: the approved iteration04 inquiry is complete, proposal only. Actual default58/0/1 and eight direct EOF controls passed; no original hosted cause is established. Source dd2c690 is unchanged. The canonical arc signed findings propose only the existing two-file startup queue/error-visibility repair, pending Operator approval. CI01-F1/F2 stay OPEN; no implementation, retry, Scope work or allowance reset.
 
 
