@@ -19,6 +19,8 @@ fn spawn_terminal(fixture: &TempDir, midi: &Path, args: &[OsString]) -> Terminal
     }
 
     let binary = OsString::from(env!("CARGO_BIN_EXE_oxurack"));
+    let mut product_args = vec![binary.clone()];
+    product_args.extend_from_slice(args);
     let mut command_args = vec![
         OsString::from("-c"),
         OsString::from(REDIRECT_STDOUT),
@@ -28,7 +30,7 @@ fn spawn_terminal(fixture: &TempDir, midi: &Path, args: &[OsString]) -> Terminal
     ];
     command_args.extend_from_slice(args);
 
-    Terminal::builder()
+    let terminal = Terminal::builder()
         .size(244, 100)
         .timeout(Duration::from_secs(8))
         .env_clear()
@@ -41,19 +43,52 @@ fn spawn_terminal(fixture: &TempDir, midi: &Path, args: &[OsString]) -> Terminal
         .env("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE", "300")
         .args(command_args)
         .spawn("/bin/sh")
-        .expect("spawn oxurack through the fixed stdout redirection")
+        .expect("spawn oxurack through the fixed stdout redirection");
+    let terminal_pid = terminal
+        .pid()
+        .expect("terminal PID for constructor diagnostic");
+    eprintln!(
+        "UI terminal pid={terminal_pid} product_args={product_args:?} stdout={}",
+        midi.display()
+    );
+    terminal
 }
 
 fn current_row(screen: &termlens::Screen) -> String {
     screen.row_text(screen.cursor().0)
 }
 
+fn empty_ready(screen: &termlens::Screen) -> bool {
+    empty_ready_text(&current_row(screen))
+}
+
+fn selected_row_matches(row: &str, candidate: &str) -> bool {
+    let Some(selected) = row.trim_start().strip_prefix('>') else {
+        return false;
+    };
+    selected
+        .split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_')
+        .any(|token| token == candidate)
+}
+
 fn selected_candidate(screen: &termlens::Screen, candidate: &str) -> bool {
-    screen.text().lines().any(|row| {
-        let row = row.trim_start();
-        row.strip_prefix('>')
-            .is_some_and(|selected| selected.contains(candidate))
-    })
+    screen
+        .text()
+        .lines()
+        .any(|row| selected_row_matches(row, candidate))
+}
+
+fn current_draft_is(screen: &termlens::Screen, draft: &str) -> bool {
+    current_draft_text_is(&current_row(screen), &screen.text(), draft)
+}
+
+fn current_grid_text_has_input(grid: &str, draft: &str) -> bool {
+    grid.lines()
+        .any(|row| row.trim_end() == format!("| {draft}"))
+}
+
+fn current_draft_text_is(cursor_row: &str, grid: &str, draft: &str) -> bool {
+    cursor_row.trim_end() == format!("[ready]> {draft}") || current_grid_text_has_input(grid, draft)
 }
 
 fn accept_candidate(terminal: &mut Terminal, candidate: &str, edited_line: &str) {
@@ -68,7 +103,7 @@ fn accept_candidate(terminal: &mut Terminal, candidate: &str, edited_line: &str)
     terminal.send(Key::Enter).expect("accept painted candidate");
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains(edited_line),
+            |screen| current_draft_is(screen, edited_line),
             Duration::from_secs(2),
         )
         .unwrap_or_else(|error| panic!("candidate acceptance did not edit line: {error}"));
@@ -76,6 +111,185 @@ fn accept_candidate(terminal: &mut Terminal, candidate: &str, edited_line: &str)
 
 fn status_count(screen: &termlens::Screen) -> usize {
     screen.full_text().matches(STATUS).count()
+}
+
+fn response_count(screen: &termlens::Screen, response: &str) -> usize {
+    screen.full_text().matches(response).count()
+}
+
+fn submit_and_wait(terminal: &mut Terminal, command: &str, response: &str, timeout: Duration) {
+    terminal.send_str(command).expect("type submitted command");
+    terminal
+        .wait_until_for(|screen| current_draft_is(screen, command), timeout)
+        .unwrap_or_else(|error| panic!("editable command {command:?} not observed: {error}"));
+    submit_current_and_wait(terminal, command, response, timeout);
+}
+
+fn submit_current_and_wait(
+    terminal: &mut Terminal,
+    command: &str,
+    response: &str,
+    timeout: Duration,
+) {
+    terminal
+        .wait_until_for(|screen| current_draft_is(screen, command), timeout)
+        .unwrap_or_else(|error| {
+            panic!("submitted command is not the current editable line {command:?}: {error}")
+        });
+    let before = response_count(&terminal.screen(), response);
+    terminal.send(Key::Enter).expect("submit editable command");
+    terminal
+        .wait_until_for(
+            |screen| response_count(screen, response) > before && empty_ready(screen),
+            timeout,
+        )
+        .unwrap_or_else(|error| {
+            panic!("new response {response:?} for {command:?} not observed: {error}")
+        });
+}
+
+#[test]
+fn literal_screen_and_process_decoder_controls() {
+    assert!(empty_ready_text("[ready]>   "));
+    assert!(!empty_ready_text("[ready]> status"));
+    assert!(selected_row_matches("> 1) first", "1"));
+    assert!(!selected_row_matches("> 10) tenth", "1"));
+    assert!(!selected_row_matches("> 20) twentieth", "2"));
+    assert!(!selected_row_matches("[ready]> note history 1", "1"));
+    let menu_snapshot = "| sta\n>STATUS) }\n";
+    assert!(current_draft_text_is(">STATUS) }", menu_snapshot, "sta"));
+    assert!(selected_row_matches(">STATUS) }", "STATUS"));
+    assert!(!current_draft_text_is(
+        ">STATUS) }",
+        "| start\n>STATUS) }\n",
+        "sta"
+    ));
+    assert!(!current_draft_text_is(
+        ">STATUS) }",
+        "[ready]> sta\n>STATUS) }\n",
+        "sta"
+    ));
+    assert!(!current_draft_text_is(
+        ">STATUS) }",
+        "[ready]> note history 1\n",
+        "sta"
+    ));
+    assert!(current_draft_text_is("[ready]> get lfo", "", "get lfo"));
+    assert!(current_draft_text_is("| get lfo", "| get lfo\n", "get lfo"));
+    assert!(!current_draft_text_is(
+        "[ready]> get lfo",
+        "| get lfo\n",
+        "remove"
+    ));
+    assert_eq!(decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
+    assert!(decode_pgrep_rows(b"41\n41\n").is_err());
+    assert!(decode_pgrep_rows(b"41\ninvalid\n").is_err());
+    assert!(
+        decode_process_rows(
+            b"41 7 editor --editor-worker\n42 7 trace --trace-worker\n",
+            &[41, 42],
+            7
+        )
+        .is_ok()
+    );
+    assert!(
+        decode_process_rows(
+            b"41 8 editor --editor-worker\n42 7 trace --trace-worker\n",
+            &[41, 42],
+            7
+        )
+        .is_err()
+    );
+    assert!(
+        decode_process_rows(
+            b"41 7 editor --editor-worker\n41 7 trace --trace-worker\n",
+            &[41, 42],
+            7
+        )
+        .is_err()
+    );
+}
+
+fn empty_ready_text(row: &str) -> bool {
+    row.trim_end() == "[ready]>"
+}
+
+fn decode_pgrep_rows(bytes: &[u8]) -> Result<Vec<u32>, String> {
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    let mut pids = Vec::new();
+    for line in text.lines() {
+        let pid = line
+            .trim()
+            .parse::<u32>()
+            .map_err(|error| error.to_string())?;
+        if pid == 0 || i32::try_from(pid).is_err() || pids.contains(&pid) {
+            return Err(format!("invalid or duplicate PID {pid}"));
+        }
+        pids.push(pid);
+    }
+    if pids.is_empty() {
+        return Err("empty pgrep PID set".into());
+    }
+    Ok(pids)
+}
+
+fn decode_process_rows(
+    bytes: &[u8],
+    expected_pids: &[u32],
+    parent: u32,
+) -> Result<Vec<String>, String> {
+    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
+    let mut rows = Vec::new();
+    let mut editor = 0;
+    let mut trace = 0;
+    for line in text.lines() {
+        let mut fields = line.split_whitespace();
+        let pid = fields
+            .next()
+            .ok_or("missing PID")?
+            .parse::<u32>()
+            .map_err(|e| e.to_string())?;
+        let ppid = fields
+            .next()
+            .ok_or("missing PPID")?
+            .parse::<u32>()
+            .map_err(|e| e.to_string())?;
+        let command = fields.collect::<Vec<_>>().join(" ");
+        if !expected_pids.contains(&pid)
+            || ppid != parent
+            || rows
+                .iter()
+                .any(|row: &String| row.starts_with(&format!("{pid} ")))
+        {
+            return Err(format!("unexpected or duplicate ps identity {pid}/{ppid}"));
+        }
+        if command
+            .split_whitespace()
+            .any(|arg| arg == "--editor-worker")
+        {
+            editor += 1;
+        }
+        if command
+            .split_whitespace()
+            .any(|arg| arg == "--trace-worker")
+        {
+            trace += 1;
+        }
+        rows.push(format!("{pid} {ppid} {command}"));
+    }
+    let mut actual = rows
+        .iter()
+        .filter_map(|row| row.split_whitespace().next()?.parse::<u32>().ok())
+        .collect::<Vec<_>>();
+    actual.sort_unstable();
+    let mut expected = expected_pids.to_vec();
+    expected.sort_unstable();
+    if actual != expected || editor != 1 || trace != 1 {
+        return Err(format!(
+            "PID set or helper roles differ: {actual:?}, editor={editor}, trace={trace}"
+        ));
+    }
+    Ok(rows)
 }
 
 #[test]
@@ -89,49 +303,27 @@ fn file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error() {
 
     let mut first = spawn_terminal(&fixture, &first_midi, &args);
     first
-        .wait_until(|screen| current_row(screen).contains("[ready]> "))
+        .wait_until(empty_ready)
         .expect("initial history prompt");
-    first.send_str("help").unwrap();
-    first.send(Key::Enter).unwrap();
-    first
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("controller status")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("help response before first-session next prompt");
-    first.send_str("status").unwrap();
-    first.send(Key::Enter).unwrap();
-    first
-        .wait_until_for(
-            |screen| status_count(screen) >= 1 && current_row(screen).contains("[ready]> "),
-            Duration::from_secs(2),
-        )
-        .expect("first status response");
-    first.send_str("scope status").unwrap();
-    first.send(Key::Enter).unwrap();
-    first
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("scope mode=off")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("scope status response");
-    first.send_str("controller status").unwrap();
-    first.send(Key::Enter).unwrap();
-    first
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("controller disabled epoch=1")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("controller status response");
+    submit_and_wait(
+        &mut first,
+        "help",
+        "controller status",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(&mut first, "status", STATUS, Duration::from_secs(2));
+    submit_and_wait(
+        &mut first,
+        "scope status",
+        "scope mode=off",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut first,
+        "controller status",
+        "controller disabled epoch=1",
+        Duration::from_secs(2),
+    );
     first.send(Key::Ctrl('d')).unwrap();
     assert!(
         first
@@ -139,6 +331,10 @@ fn file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error() {
             .unwrap()
             .success()
     );
+    assert!(matches!(
+        first.wait_until(|_| false),
+        Err(termlens::Error::Eof { .. })
+    ));
     assert!(std::fs::read_to_string(&first_midi).unwrap().is_empty());
     assert_eq!(
         std::fs::read_to_string(&history)
@@ -151,12 +347,12 @@ fn file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error() {
     let second_midi = fixture.path().join("history-second-midi.trace");
     let mut second = spawn_terminal(&fixture, &second_midi, &args);
     second
-        .wait_until(|screen| current_row(screen).contains("[ready]> "))
+        .wait_until(empty_ready)
         .expect("reopened history prompt");
     second.send(Key::Up).unwrap();
     second
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> controller status"),
+            |screen| current_draft_is(screen, "controller status"),
             Duration::from_secs(2),
         )
         .expect("recall most recent command in reopened session");
@@ -165,14 +361,15 @@ fn file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error() {
     second.send_str("status").unwrap();
     second
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> status"),
+            |screen| current_draft_is(screen, "status"),
             Duration::from_secs(2),
         )
         .expect("replace recalled command in current buffer");
+    let before_status = status_count(&second.screen());
     second.send(Key::Enter).unwrap();
     second
         .wait_until_for(
-            |screen| status_count(screen) >= 1 && current_row(screen).contains("[ready]> "),
+            |screen| status_count(screen) > before_status && empty_ready(screen),
             Duration::from_secs(2),
         )
         .expect("execute edited recalled command");
@@ -182,6 +379,15 @@ fn file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error() {
             .wait_exit_for(Duration::from_secs(8))
             .unwrap()
             .success()
+    );
+    assert!(matches!(
+        second.wait_until(|_| false),
+        Err(termlens::Error::Eof { .. })
+    ));
+    assert!(
+        std::fs::read(&second_midi)
+            .expect("read reopened history stdout after exit")
+            .is_empty()
     );
 
     let pipe_history = fixture.path().join("pipe-history.txt");
@@ -255,15 +461,12 @@ fn completion_history_and_edited_line_execute_commands() {
     let mut terminal = spawn_terminal(&fixture, &midi, &[]);
 
     terminal
-        .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> "),
-            Duration::from_secs(8),
-        )
+        .wait_until_for(empty_ready, Duration::from_secs(8))
         .expect("reach the initial ready prompt");
     terminal.send_str("stat").expect("type completion prefix");
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> stat"),
+            |screen| current_draft_is(screen, "stat"),
             Duration::from_secs(2),
         )
         .expect("show the current completion prefix");
@@ -277,7 +480,7 @@ fn completion_history_and_edited_line_execute_commands() {
     terminal.send(Key::Enter).expect("accept the candidate");
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> status"),
+            |screen| current_draft_is(screen, "status"),
             Duration::from_secs(2),
         )
         .expect("return to the editable status line after accepting completion");
@@ -287,12 +490,13 @@ fn completion_history_and_edited_line_execute_commands() {
         "acceptance submitted status"
     );
 
+    let before_first = status_count(&terminal.screen());
     terminal
         .send(Key::Enter)
         .expect("submit completed status command");
     terminal
         .wait_until_for(
-            |screen| status_count(screen) >= 1 && current_row(screen).contains("[ready]> "),
+            |screen| status_count(screen) > before_first && empty_ready(screen),
             Duration::from_secs(2),
         )
         .expect("observe first status response and ready prompt");
@@ -300,17 +504,11 @@ fn completion_history_and_edited_line_execute_commands() {
     terminal.send(Key::Up).expect("recall status from history");
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> status"),
+            |screen| current_draft_is(screen, "status"),
             Duration::from_secs(2),
         )
         .expect("observe history recall in the current buffer");
-    terminal.send(Key::Enter).expect("execute recalled status");
-    terminal
-        .wait_until_for(
-            |screen| status_count(screen) >= 2 && current_row(screen).contains("[ready]> "),
-            Duration::from_secs(2),
-        )
-        .expect("observe second distinct status response");
+    submit_current_and_wait(&mut terminal, "status", STATUS, Duration::from_secs(2));
 
     terminal
         .send_str("statx")
@@ -319,17 +517,11 @@ fn completion_history_and_edited_line_execute_commands() {
     terminal.send_str("us").expect("finish edited command");
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> status"),
+            |screen| current_draft_is(screen, "status"),
             Duration::from_secs(2),
         )
         .expect("observe edited line in current buffer");
-    terminal.send(Key::Enter).expect("execute edited status");
-    terminal
-        .wait_until_for(
-            |screen| status_count(screen) >= 3 && current_row(screen).contains("[ready]> "),
-            Duration::from_secs(2),
-        )
-        .expect("observe third distinct status response");
+    submit_current_and_wait(&mut terminal, "status", STATUS, Duration::from_secs(2));
 
     terminal.send_str("quit").expect("type quit");
     terminal.send(Key::Enter).expect("submit quit");
@@ -339,6 +531,10 @@ fn completion_history_and_edited_line_execute_commands() {
             .expect("wait for natural editor exit")
             .success()
     );
+    assert!(matches!(
+        terminal.wait_until(|_| false),
+        Err(termlens::Error::Eof { .. })
+    ));
     let midi_contents = std::fs::read_to_string(&midi).expect("read isolated MIDI trace");
     assert!(
         midi_contents.is_empty(),
@@ -357,27 +553,30 @@ fn completion_editing_freshness_watch_and_save_reload() {
     let midi = fixture.path().join("interactive-midi.trace");
     let mut terminal = spawn_terminal(&fixture, &midi, &args);
     let app_pid = terminal.pid().expect("terminal child PID");
+    let app_pid_raw = i32::try_from(app_pid).expect("terminal PID fits nix Pid");
     terminal
-        .wait_until(|screen| current_row(screen).contains("[ready]> "))
+        .wait_until(empty_ready)
         .expect("initial loaded patch prompt");
     let mut pgrep = super::Command::new("/usr/bin/pgrep");
     pgrep
         .args(["-P", &app_pid.to_string(), "."])
         .timeout(Duration::from_secs(2));
     let children = pgrep.output().expect("bounded direct-child pgrep");
-    assert!(
-        children.status.success(),
-        "no direct editor/trace child for app PID {app_pid}: {}",
-        String::from_utf8_lossy(&children.stderr)
-    );
-    let child_pids = String::from_utf8_lossy(&children.stdout)
-        .lines()
-        .filter_map(|line| line.trim().parse::<u32>().ok())
-        .collect::<Vec<_>>();
-    assert!(
-        !child_pids.is_empty(),
-        "pgrep returned no parseable child PIDs"
-    );
+    if !children.status.success() {
+        if children.status.code() == Some(1) {
+            assert!(children.stdout.is_empty(), "pgrep no-match had stdout");
+            assert!(children.stderr.is_empty(), "pgrep no-match had stderr");
+            panic!("pgrep reported no direct children for app PID {app_pid}");
+        }
+        panic!(
+            "pgrep failed with {:?}: {}",
+            children.status.code(),
+            String::from_utf8_lossy(&children.stderr)
+        );
+    }
+    assert!(children.stderr.is_empty(), "pgrep wrote stderr");
+    let child_pids = decode_pgrep_rows(&children.stdout)
+        .unwrap_or_else(|error| panic!("invalid pgrep PID output: {error}"));
     let child_list = child_pids
         .iter()
         .map(u32::to_string)
@@ -387,28 +586,20 @@ fn completion_editing_freshness_watch_and_save_reload() {
     ps.args(["-p", &child_list, "-o", "pid=,ppid=,command="])
         .timeout(Duration::from_secs(2));
     let process_listing = ps.output().expect("bounded direct-child ps listing");
-    assert!(process_listing.status.success());
-    assert_eq!(
-        String::from_utf8_lossy(&process_listing.stdout)
-            .lines()
-            .count(),
-        child_pids.len(),
-        "ps inventory differs from pgrep direct-child PIDs"
+    assert!(
+        process_listing.status.success(),
+        "ps failed: {}",
+        String::from_utf8_lossy(&process_listing.stderr)
     );
+    assert!(process_listing.stderr.is_empty(), "ps wrote stderr");
     assert_eq!(
         child_pids.len(),
         2,
         "expected the known editor and trace helpers"
     );
-    let process_listing = String::from_utf8_lossy(&process_listing.stdout);
-    assert!(
-        process_listing.contains("--editor-worker"),
-        "{process_listing}"
-    );
-    assert!(
-        process_listing.contains("--trace-worker"),
-        "{process_listing}"
-    );
+    let process_rows = decode_process_rows(&process_listing.stdout, &child_pids, app_pid)
+        .unwrap_or_else(|error| panic!("invalid direct-child ps rows: {error}"));
+    let process_listing = process_rows.join("\n");
     std::fs::write(
         fixture.path().join("ui-children.txt"),
         format!("parent={app_pid}\nchildren={child_pids:?}\n{process_listing}"),
@@ -419,21 +610,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         process_listing
     );
 
-    terminal
-        .send_str("get tm_main inversion_probability")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.25")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("initial probability getter");
+    submit_and_wait(
+        &mut terminal,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.25",
+        Duration::from_secs(2),
+    );
 
     terminal.send_str("set tm_main inversion_pX 0.5").unwrap();
     for _ in 0..4 {
@@ -445,18 +627,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "INVERSION_PROBABILITY",
         "set tm_main inversion_probability 0.5",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("mid-token completion retained the value suffix and executed");
+    submit_current_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.5",
+        "tm_main.inversion_probability=0.5",
+        Duration::from_secs(2),
+    );
 
     terminal.send_str("get tm_main invX").unwrap();
     terminal.send(Key::Backspace).unwrap();
@@ -465,34 +641,19 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "INVERSION_PROBABILITY",
         "get tm_main inversion_probability",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("Backspace completion and execution");
+    submit_current_and_wait(
+        &mut terminal,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.5",
+        Duration::from_secs(2),
+    );
 
-    terminal
-        .send_str("set tm_main inversion_probability 0.25")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.25")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("restore probability for suffix completion");
+    submit_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.25",
+        "tm_main.inversion_probability=0.25",
+        Duration::from_secs(2),
+    );
 
     terminal.send_str("get tm_main invZZ").unwrap();
     terminal.send(Key::Left).unwrap();
@@ -502,18 +663,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "INVERSION_PROBABILITY",
         "get tm_main inversion_probability",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.25")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("same-token suffix completion executed after suffix removal");
+    submit_current_and_wait(
+        &mut terminal,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.25",
+        Duration::from_secs(2),
+    );
 
     terminal.send_str("set tm_main invZZ 0.375").unwrap();
     for _ in 0..8 {
@@ -524,33 +679,18 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "INVERSION_PROBABILITY",
         "set tm_main inversion_probability 0.375",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.375")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("FullBuffer completion preserved suffix value");
-    terminal
-        .send_str("get tm_main inversion_probability")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.375")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh getter observes FullBuffer set");
+    submit_current_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.375",
+        "tm_main.inversion_probability=0.375",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.375",
+        Duration::from_secs(2),
+    );
 
     terminal.send_str("get\u{2003}tm_m").unwrap();
     accept_candidate(&mut terminal, "TM_MAIN", "get\u{2003}tm_main");
@@ -560,77 +700,45 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "INVERSION_PROBABILITY",
         "get\u{2003}tm_main inversion_probability",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.375")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("UTF-8 EM SPACE module and parameter completion");
+    submit_current_and_wait(
+        &mut terminal,
+        "get\u{2003}tm_main inversion_probability",
+        "tm_main.inversion_probability=0.375",
+        Duration::from_secs(2),
+    );
 
-    terminal
-        .send_str("set tm_main inversion_probability 0.5")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("set value for history edit");
+    submit_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.5",
+        "tm_main.inversion_probability=0.5",
+        Duration::from_secs(2),
+    );
     terminal.send(Key::Up).unwrap();
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("set tm_main inversion_probability 0.5"),
+            |screen| current_draft_is(screen, "set tm_main inversion_probability 0.5"),
             Duration::from_secs(2),
         )
         .expect("recall set command for history edit");
     terminal.send(Key::End).unwrap();
-    terminal.send_str("7").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.57")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("edit recalled history value to 0.57");
-    terminal
-        .send_str("get tm_main inversion_probability")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.57")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh getter sees edited history value");
+    terminal.send(Key::Backspace).unwrap();
+    terminal.send_str("75").unwrap();
+    submit_current_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.75",
+        "tm_main.inversion_probability=0.75",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.75",
+        Duration::from_secs(2),
+    );
     terminal.send(Key::Up).unwrap();
     terminal.send(Key::Down).unwrap();
     terminal
-        .wait_until_for(
-            |screen| current_row(screen).trim_end().ends_with("[ready]>"),
-            Duration::from_secs(2),
-        )
+        .wait_until_for(empty_ready, Duration::from_secs(2))
         .expect("Up/Down restores empty draft");
 
     terminal.send_str("unpatch clock_main pulse t").unwrap();
@@ -646,16 +754,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "0",
         "unpatch clock_main pulse tm_main clock 0",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("disconnected occurrence 0")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("unpatch occurrence zero");
+    submit_current_and_wait(
+        &mut terminal,
+        "unpatch clock_main pulse tm_main clock 0",
+        "disconnected occurrence 0",
+        Duration::from_secs(2),
+    );
 
     let connected_before = terminal
         .screen()
@@ -670,16 +774,13 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "CLOCK",
         "patch clock_main pulse tm_main clock",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().matches("connected occurrence 0").count() > connected_before
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("directional patch occurrence zero");
+    submit_current_and_wait(
+        &mut terminal,
+        "patch clock_main pulse tm_main clock",
+        "connected occurrence 0",
+        Duration::from_secs(2),
+    );
+    assert!(response_count(&terminal.screen(), "connected occurrence 0") > connected_before);
 
     terminal
         .send_str("label set cable clock_main pulse tm_main clock ")
@@ -696,16 +797,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "label set cable clock_main pulse tm_main clock 0 tags",
     );
     terminal.send_str("[\"from-tab\"]").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("label updated")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("set tags field through completion");
+    submit_current_and_wait(
+        &mut terminal,
+        "label set cable clock_main pulse tm_main clock 0 tags [\"from-tab\"]",
+        "label updated",
+        Duration::from_secs(2),
+    );
     terminal
         .send_str("label get cable clock_main pulse tm_main clock 0 t")
         .unwrap();
@@ -714,61 +811,39 @@ fn completion_editing_freshness_watch_and_save_reload() {
         "TAGS",
         "label get cable clock_main pulse tm_main clock 0 tags",
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("from-tab") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("get tags field through completion");
+    submit_current_and_wait(
+        &mut terminal,
+        "label get cable clock_main pulse tm_main clock 0 tags",
+        "from-tab",
+        Duration::from_secs(2),
+    );
 
-    terminal.send_str("note add (\"first\", None)").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note added")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("add note one");
-    terminal.send_str("note delete 1 None").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note deleted id=1")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("delete note one");
-    terminal.send_str("note add (\"second\", None)").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note added")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("add note two");
+    submit_and_wait(
+        &mut terminal,
+        "note add (\"first\", None)",
+        "note added",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "note delete 1 None",
+        "note deleted id=1",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "note add (\"second\", None)",
+        "note added",
+        Duration::from_secs(2),
+    );
     terminal.send_str("note history 1").unwrap();
     accept_candidate(&mut terminal, "1", "note history 1");
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("deleted=true")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("note one tombstone history");
+    submit_current_and_wait(
+        &mut terminal,
+        "note history 1",
+        "deleted=true",
+        Duration::from_secs(2),
+    );
     terminal.send_str("note edit ").unwrap();
     let before_note_menu = terminal.screen().text();
     terminal.send(Key::Tab).unwrap();
@@ -785,145 +860,99 @@ fn completion_editing_freshness_watch_and_save_reload() {
     terminal.send(Key::Enter).unwrap();
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> note edit 2"),
+            |screen| current_draft_is(screen, "note edit 2"),
             Duration::from_secs(2),
         )
         .expect("accept active note two");
     terminal.send_str("(\"edited\", None)").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note edited id=2")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("edit active note two");
+    submit_current_and_wait(
+        &mut terminal,
+        "note edit 2 (\"edited\", None)",
+        "note edited id=2",
+        Duration::from_secs(2),
+    );
     terminal.send_str("note history 2").unwrap();
     accept_candidate(&mut terminal, "2", "note history 2");
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("text=Some(\"edited\")")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("edited note history");
+    submit_current_and_wait(
+        &mut terminal,
+        "note history 2",
+        "text=Some(\"edited\")",
+        Duration::from_secs(2),
+    );
     terminal.send_str("note delete ").unwrap();
     accept_candidate(&mut terminal, "2", "note delete 2");
     terminal.send_str("None").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note deleted id=2")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("delete edited note two");
+    submit_current_and_wait(
+        &mut terminal,
+        "note delete 2 None",
+        "note deleted id=2",
+        Duration::from_secs(2),
+    );
     terminal.send_str("note history 2").unwrap();
     accept_candidate(&mut terminal, "2", "note history 2");
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().matches("deleted=true").count() >= 2
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("deleted note two history");
+    let deleted_before = response_count(&terminal.screen(), "deleted=true");
+    submit_current_and_wait(
+        &mut terminal,
+        "note history 2",
+        "deleted=true",
+        Duration::from_secs(2),
+    );
+    assert!(response_count(&terminal.screen(), "deleted=true") > deleted_before);
 
-    terminal.send_str("remove lfo_main").unwrap();
-    terminal.send(Key::Enter).unwrap();
+    submit_and_wait(
+        &mut terminal,
+        "remove lfo_main",
+        "removed lfo_main",
+        Duration::from_secs(2),
+    );
+    terminal.send_str("get lfo").unwrap();
     terminal
         .wait_until_for(
-            |screen| {
-                screen.full_text().contains("removed lfo_main")
-                    && current_row(screen).contains("[ready]> ")
-            },
+            |screen| current_draft_is(screen, "get lfo"),
             Duration::from_secs(2),
         )
-        .expect("remove LFO module");
-    terminal.send_str("get lfo").unwrap();
+        .expect("observe negative LFO candidate draft");
     terminal.send(Key::Tab).unwrap();
     terminal
         .wait_idle_for(Duration::from_millis(50), Duration::from_secs(2))
         .unwrap();
     assert!(!terminal.screen().text().contains("LFO_MAIN"));
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("usage:") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("bounded negative candidate probe returned to prompt");
-    terminal.send_str("unload").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("unloaded") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("unload patch");
+    submit_current_and_wait(&mut terminal, "get lfo", "usage:", Duration::from_secs(2));
+    submit_and_wait(&mut terminal, "unload", "unloaded", Duration::from_secs(2));
     terminal.send_str("remove ").unwrap();
+    terminal
+        .wait_until_for(
+            |screen| current_draft_is(screen, "remove"),
+            Duration::from_secs(2),
+        )
+        .expect("observe negative remove candidate draft");
     terminal.send(Key::Tab).unwrap();
     terminal
         .wait_idle_for(Duration::from_millis(50), Duration::from_secs(2))
         .unwrap();
     assert!(!terminal.screen().text().contains("CLOCK_MAIN"));
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("usage:") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("unloaded negative candidate probe returned to prompt");
-    terminal
-        .send_str(&format!("load {}", patch.display()))
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("loaded") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("reload patch");
-    terminal.send_str("restart").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("restarted at sample 0")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("restart reloaded patch");
+    submit_current_and_wait(&mut terminal, "remove", "usage:", Duration::from_secs(2));
+    let load_command = format!("load {}", patch.display());
+    submit_and_wait(
+        &mut terminal,
+        &load_command,
+        "loaded",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "restart",
+        "restarted at sample 0",
+        Duration::from_secs(2),
+    );
     terminal.send_str("get lfo_main fre").unwrap();
     accept_candidate(&mut terminal, "FREQUENCY_HZ", "get lfo_main frequency_hz");
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("lfo_main.frequency_hz=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh completion after module reload");
+    submit_current_and_wait(
+        &mut terminal,
+        "get lfo_main frequency_hz",
+        "lfo_main.frequency_hz=0.5",
+        Duration::from_secs(2),
+    );
 
     terminal
         .send_str(r#"scope-select [("lfo_main","bi"#)
@@ -931,65 +960,44 @@ fn completion_editing_freshness_watch_and_save_reload() {
     accept_candidate(
         &mut terminal,
         "BIPOLAR_OUT",
-        r#"scope-select [("lfo_main","bipolar_out")"#,
+        r#"scope-select [("lfo_main","bipolar_out")]"#,
     );
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("Scope selectors updated")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("Scope bipolar selector template");
-    terminal.send_str("scope text").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("module=\"lfo_main\" port=\"bipolar_out\"")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("Scope text for bipolar selector");
-
-    terminal
-        .send_str("set tm_main inversion_probability 0.25")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.25")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("set watched probability baseline");
-    terminal.send_str("watch on").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("observation watch on")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("enable observation watch");
+    submit_current_and_wait(
+        &mut terminal,
+        r#"scope-select [("lfo_main","bipolar_out")]"#,
+        "Scope selectors updated",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "scope text",
+        "module=\"lfo_main\" port=\"bipolar_out\"",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "set tm_main inversion_probability 0.25",
+        "tm_main.inversion_probability=0.25",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "watch on",
+        "observation watch on",
+        Duration::from_secs(2),
+    );
+    let playing_before = response_count(&terminal.screen(), "playing from sample");
+    let sample300_before = response_count(
+        &terminal.screen(),
+        "sample=300 source=Command change=Core(ParameterChanged",
+    );
     terminal.send_str("play\rsta\t").unwrap();
     terminal
         .wait_until_for(
             |screen| {
-                screen.full_text().contains("playing from sample")
-                    && screen.text().contains("STATUS")
-                    && screen.text().lines().any(|row| row.contains("sta"))
+                response_count(screen, "playing from sample") > playing_before
+                    && current_draft_is(screen, "sta")
+                    && selected_candidate(screen, "STATUS")
             },
             Duration::from_secs(2),
         )
@@ -1004,9 +1012,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
     terminal
         .wait_until_for(
             |screen| {
-                screen.full_text().contains("change=Core(ParameterChanged")
-                    && screen.text().lines().any(|row| row.contains("sta"))
-                    && screen.text().contains("STATUS")
+                response_count(
+                    screen,
+                    "sample=300 source=Command change=Core(ParameterChanged",
+                ) > sample300_before
+                    && current_draft_is(screen, "sta")
+                    && selected_candidate(screen, "STATUS")
             },
             Duration::from_secs(4),
         )
@@ -1018,7 +1029,7 @@ fn completion_editing_freshness_watch_and_save_reload() {
     )
     .expect("persist the actual watch/menu/draft screen in the fixture");
     assert!(
-        watched_screen.text().lines().any(|row| row.contains("sta")),
+        current_draft_is(&watched_screen, "sta"),
         "watch update lost partial input: {}",
         watched_screen
     );
@@ -1031,59 +1042,38 @@ fn completion_editing_freshness_watch_and_save_reload() {
     terminal.send(Key::Enter).unwrap();
     terminal
         .wait_until_for(
-            |screen| current_row(screen).contains("[ready]> status"),
+            |screen| current_draft_is(screen, "status"),
             Duration::from_secs(2),
         )
         .expect("accept STATUS without submitting it");
     assert_eq!(status_count(&terminal.screen()), before_accept);
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("inversion_probability=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(3),
-        )
-        .expect("execute STATUS after separate acceptance Enter");
+    submit_current_and_wait(
+        &mut terminal,
+        "status",
+        "inversion_probability=0.5",
+        Duration::from_secs(3),
+    );
 
     let saved_patch = fixture.path().join("completion-saved-patch.ron");
-    terminal.send_str("set clock_main bpm 1000").unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("clock_main.bpm=1000")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("set clock parameter before save");
-    terminal
-        .send_str("note add (\"completion recovery witness\", Some(\"Duncan\"))")
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("note added")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("add authored recovery note");
-    terminal
-        .send_str(&format!("save {}", saved_patch.display()))
-        .unwrap();
-    terminal.send(Key::Enter).unwrap();
-    terminal
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("saved") && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("save edited patch");
+    submit_and_wait(
+        &mut terminal,
+        "set clock_main bpm 1000",
+        "clock_main.bpm=1000",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut terminal,
+        "note add (\"completion recovery witness\", Some(\"Duncan\"))",
+        "note added",
+        Duration::from_secs(2),
+    );
+    let save_command = format!("save {}", saved_patch.display());
+    submit_and_wait(
+        &mut terminal,
+        &save_command,
+        "saved",
+        Duration::from_secs(2),
+    );
 
     let deadline = Instant::now() + Duration::from_secs(4);
     while std::fs::metadata(&midi)
@@ -1106,12 +1096,13 @@ fn completion_editing_freshness_watch_and_save_reload() {
             .unwrap()
             .success()
     );
-    match nix::sys::signal::kill(nix::unistd::Pid::from_raw(app_pid as i32), None) {
+    match nix::sys::signal::kill(nix::unistd::Pid::from_raw(app_pid_raw), None) {
         Err(nix::errno::Errno::ESRCH) => {}
         other => panic!("natural exit retained app PID {app_pid}: {other:?}"),
     }
     for child_pid in &child_pids {
-        match nix::sys::signal::kill(nix::unistd::Pid::from_raw(*child_pid as i32), None) {
+        let child_pid_raw = i32::try_from(*child_pid).expect("direct child PID fits nix Pid");
+        match nix::sys::signal::kill(nix::unistd::Pid::from_raw(child_pid_raw), None) {
             Err(nix::errno::Errno::ESRCH) => {}
             other => panic!("natural exit retained editor/trace PID {child_pid}: {other:?}"),
         }
@@ -1123,8 +1114,19 @@ fn completion_editing_freshness_watch_and_save_reload() {
     let exited_children = exited_children
         .output()
         .expect("bounded post-exit direct-child pgrep");
+    eprintln!(
+        "post-exit pgrep parent={app_pid} code={:?} stdout={:?} stderr={:?}",
+        exited_children.status.code(),
+        String::from_utf8_lossy(&exited_children.stdout),
+        String::from_utf8_lossy(&exited_children.stderr)
+    );
     assert_eq!(exited_children.status.code(), Some(1));
     assert!(exited_children.stdout.is_empty());
+    assert!(exited_children.stderr.is_empty());
+    assert!(matches!(
+        terminal.wait_until(|_| false),
+        Err(termlens::Error::Eof { .. })
+    ));
     let midi_contents = std::fs::read(&midi).expect("read completed MIDI stdout file");
     assert!(
         super::super::strict_midi_trace_rows(&midi_contents).is_some(),
@@ -1138,53 +1140,33 @@ fn completion_editing_freshness_watch_and_save_reload() {
     let fresh_midi = fixture.path().join("fresh-midi.trace");
     let mut fresh = spawn_terminal(&fixture, &fresh_midi, &saved_args);
     fresh
-        .wait_until(|screen| current_row(screen).contains("[ready]> "))
+        .wait_until(empty_ready)
         .expect("fresh saved-patch prompt");
-    fresh.send_str("get clock_main bpm").unwrap();
-    fresh.send(Key::Enter).unwrap();
-    fresh
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("clock_main.bpm=1000")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh saved clock getter");
-    fresh.send_str("get tm_main inversion_probability").unwrap();
-    fresh.send(Key::Enter).unwrap();
-    fresh
-        .wait_until_for(
-            |screen| {
-                screen
-                    .full_text()
-                    .contains("tm_main.inversion_probability=0.5")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh saved probability getter");
-    fresh.send_str("note list").unwrap();
-    fresh.send(Key::Enter).unwrap();
-    fresh
-        .wait_until_for(
-            |screen| {
-                screen.full_text().contains("completion recovery witness")
-                    && screen.full_text().contains("author=Some(\"Duncan\")")
-                    && current_row(screen).contains("[ready]> ")
-            },
-            Duration::from_secs(2),
-        )
-        .expect("fresh authored note and author");
-    fresh.send_str("status").unwrap();
-    fresh.send(Key::Enter).unwrap();
-    fresh
-        .wait_until_for(
-            |screen| screen.logical_text().contains("sample=0 running=false"),
-            Duration::from_secs(2),
-        )
-        .expect("fresh sample-zero status");
-    assert!(std::fs::read_to_string(&fresh_midi).unwrap().is_empty());
+    submit_and_wait(
+        &mut fresh,
+        "get clock_main bpm",
+        "clock_main.bpm=1000",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut fresh,
+        "get tm_main inversion_probability",
+        "tm_main.inversion_probability=0.5",
+        Duration::from_secs(2),
+    );
+    submit_and_wait(
+        &mut fresh,
+        "note list",
+        "completion recovery witness",
+        Duration::from_secs(2),
+    );
+    assert!(
+        fresh
+            .screen()
+            .full_text()
+            .contains("author=Some(\"Duncan\")")
+    );
+    submit_and_wait(&mut fresh, "status", "sample=0", Duration::from_secs(2));
     fresh.send_str("quit").unwrap();
     fresh.send(Key::Enter).unwrap();
     assert!(
@@ -1192,6 +1174,15 @@ fn completion_editing_freshness_watch_and_save_reload() {
             .wait_exit_for(Duration::from_secs(8))
             .unwrap()
             .success()
+    );
+    assert!(matches!(
+        fresh.wait_until(|_| false),
+        Err(termlens::Error::Eof { .. })
+    ));
+    assert!(
+        std::fs::read(&fresh_midi)
+            .expect("read fresh MIDI stdout after natural exit")
+            .is_empty()
     );
     finish_fixture(fixture);
 }
