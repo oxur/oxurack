@@ -119,14 +119,32 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
     if source.trim_start().starts_with('{') {
         let value: serde_json::Value =
             serde_json::from_str(source).map_err(|error| format!("parse JSON receipt: {error}"))?;
-        let code = value
+        let code_value = value
             .get("rack_code")
-            .and_then(serde_json::Value::as_i64)
-            .map(|code| code as i32);
-        let signal = value
+            .ok_or_else(|| "JSON receipt missing rack_code".to_owned())?;
+        let code = if code_value.is_null() {
+            None
+        } else {
+            Some(
+                code_value
+                    .as_i64()
+                    .ok_or_else(|| "JSON rack_code must be an integer or null".to_owned())?
+                    as i32,
+            )
+        };
+        let signal_value = value
             .get("rack_signal")
-            .and_then(serde_json::Value::as_i64)
-            .map(|signal| signal as i32);
+            .ok_or_else(|| "JSON receipt missing rack_signal".to_owned())?;
+        let signal = if signal_value.is_null() {
+            None
+        } else {
+            Some(
+                signal_value
+                    .as_i64()
+                    .ok_or_else(|| "JSON rack_signal must be an integer or null".to_owned())?
+                    as i32,
+            )
+        };
         let success = value
             .get("rack_success")
             .and_then(serde_json::Value::as_bool)
@@ -207,6 +225,23 @@ fn rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files() {
     assert_eq!(decoded.signal, None);
     assert!(!decoded.success);
     assert_eq!(decoded.stdout_reader_started, None);
+
+    let json = r#"{"rack_code":0,"rack_signal":null,"rack_success":true,"stdout_reader_started":true,"stdout_reader_completed":true,"stdout_reader_joined":true,"stdout_bytes":65536,"stdout_overflow":false,"stdout_error":null}"#;
+    let decoded = parse_rack_exit_receipt(json).expect("decode complete JSON exit receipt");
+    assert_eq!(decoded.code, Some(0));
+    assert_eq!(decoded.signal, None);
+    assert_eq!(decoded.stdout_reader_joined, Some(true));
+    assert_eq!(decoded.stdout_bytes, Some(65_536));
+    assert_eq!(decoded.stdout_error, None);
+    assert_eq!(
+        parse_rack_exit_receipt(r#"{"rack_signal":null,"rack_success":true}"#).unwrap_err(),
+        "JSON receipt missing rack_code"
+    );
+    assert!(parse_rack_exit_receipt("{\"rack_code\":").is_err());
+    assert!(
+        parse_rack_exit_receipt(r#"{"rack_code":"zero","rack_signal":null,"rack_success":true}"#)
+            .is_err()
+    );
 }
 
 struct Output {
@@ -891,6 +926,24 @@ fn read_ui_diagnostics(
 }
 
 #[cfg(unix)]
+fn set_pty_geometry(master: &OwnedFd, rows: u16, cols: u16) -> io::Result<()> {
+    let size = nix::libc::winsize {
+        ws_row: rows,
+        ws_col: cols,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    // SAFETY: TIOCSWINSZ reads this initialized value and updates only this
+    // owned PTY's window dimensions.
+    let result = unsafe { nix::libc::ioctl(master.as_raw_fd(), nix::libc::TIOCSWINSZ, &size) };
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+#[cfg(unix)]
 fn diagnostic_scope_identity(payload: &serde_json::Value) -> Result<(u64, Option<u64>), String> {
     let revision = payload
         .get("revision")
@@ -1277,6 +1330,49 @@ fn parse_scope_status_record(bytes: &[u8]) -> Result<ScopeStatus, String> {
 }
 
 #[cfg(unix)]
+fn complete_scope_plot_frame(bytes: &[u8]) -> Result<String, String> {
+    let visible = visible_terminal(bytes);
+    let header = visible
+        .windows(b"Scope ".len())
+        .rposition(|window| window == b"Scope ")
+        .ok_or_else(|| "Scope command reply omitted its frame header".to_owned())?;
+    let remainder = &visible[header..];
+    let footer = b"overwritten counts records; clear/reselect drops prior history";
+    let footer_start = remainder
+        .windows(footer.len())
+        .position(|window| window == footer)
+        .ok_or_else(|| "Scope frame omitted its final footer".to_owned())?;
+    let footer_end = footer_start + footer.len();
+    let mut end = remainder[footer_end..]
+        .iter()
+        .position(|byte| *byte == b'\n')
+        .map_or(remainder.len(), |offset| footer_end + offset);
+    if end > 0 && remainder[end - 1] == b'\r' {
+        end -= 1;
+    }
+    let frame = String::from_utf8(remainder[..end].to_vec())
+        .map_err(|error| format!("Scope frame was not ASCII/UTF-8: {error}"))?
+        .replace("\r\n", "\n");
+    let lines = frame.lines().collect::<Vec<_>>();
+    if frame.len() > 12_000 || lines.len() > 80 || !frame.is_ascii() {
+        return Err(format!(
+            "Scope frame exceeded ASCII geometry: bytes={}, lines={}, ascii={}",
+            frame.len(),
+            lines.len(),
+            frame.is_ascii()
+        ));
+    }
+    if let Some((index, line)) = lines.iter().enumerate().find(|(_, line)| line.len() > 80) {
+        return Err(format!(
+            "Scope frame line {} exceeded 80 columns ({} bytes): {line:?}",
+            index + 1,
+            line.len()
+        ));
+    }
+    Ok(frame)
+}
+
+#[cfg(unix)]
 fn scope_status(session: &mut PtySession) -> ScopeStatus {
     let start = session.captured.len();
     command(session, "scope status", b" running=").unwrap();
@@ -1338,6 +1434,27 @@ fn scope_status_literal_keeps_zero_none_and_record_boundaries_distinct() {
 
     let incomplete_newer = format!("{fixture}scope mode=live running=true revision=8\r\n");
     assert!(parse_scope_status_record(incomplete_newer.as_bytes()).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn complete_scope_plot_frame_requires_footer_and_ascii_bounds() {
+    let frame = concat!(
+        "Scope demo.ron\r\n",
+        "completed_samples=42\r\n",
+        "axis=1..42 window<=1024\r\n",
+        "overwritten counts records; clear/reselect drops prior history\r\n",
+        "[ready]> \u{1b}[?25h",
+    );
+    let parsed = complete_scope_plot_frame(frame.as_bytes()).unwrap();
+    assert!(parsed.starts_with("Scope demo.ron\n"));
+    assert!(parsed.ends_with("overwritten counts records; clear/reselect drops prior history"));
+    assert!(complete_scope_plot_frame(b"Scope demo\naxis=1..2\n").is_err());
+    let oversized_line = format!(
+        "Scope demo\n{}\noverwritten counts records; clear/reselect drops prior history",
+        "x".repeat(81)
+    );
+    assert!(complete_scope_plot_frame(oversized_line.as_bytes()).is_err());
 }
 
 #[cfg(unix)]
@@ -2249,8 +2366,12 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
     .unwrap();
     command(&mut session, "watch on", b"observation watch on").unwrap();
     command(&mut session, "scope live", b"Scope live").unwrap();
-    command(&mut session, "play", b"playing from sample").unwrap();
+    set_pty_geometry(&session.master, 24, 80).expect("resize live Scope PTY to 24x80");
+    command(&mut session, "scope status", b"scope mode=live").unwrap();
+    set_pty_geometry(&session.master, 40, 120).expect("resize live Scope PTY to 40x120");
+    command(&mut session, "scope status", b"scope mode=live").unwrap();
     let live_start = session.captured.len();
+    command(&mut session, "play", b"playing from sample").unwrap();
     session
         .wait_for(|bytes| {
             bytes[live_start..]
@@ -2305,6 +2426,9 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
     command(&mut session, "scope freeze", b"Scope frozen").unwrap();
     command(&mut session, "scope resume", b"Scope live").unwrap();
     command(&mut session, "scope off", b"Scope off").unwrap();
+    set_pty_geometry(&session.master, 24, 80).expect("resize Scope-off PTY to 24x80");
+    command(&mut session, "scope status", b"scope mode=off").unwrap();
+    set_pty_geometry(&session.master, 40, 120).expect("resize Scope-off PTY to 40x120");
     command(&mut session, "scope status", b"scope mode=off").unwrap();
     command(&mut session, "pause", b"paused at sample").unwrap();
     session.finish();
@@ -2361,10 +2485,154 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
         editor_start["payload"]["environment"]["TERM"]["value"],
         "dumb"
     );
+    let observed_geometry = logs["editor-main.jsonl"]
+        .iter()
+        .filter(|record| {
+            record["event"] == "geometry_changed" && record["payload"]["stream"] == "stdin"
+        })
+        .filter_map(|record| {
+            Some((
+                record["payload"]["geometry"]["rows"].as_u64()?,
+                record["payload"]["geometry"]["cols"].as_u64()?,
+            ))
+        })
+        .collect::<Vec<_>>();
+    assert!(
+        observed_geometry
+            .windows(4)
+            .any(|sizes| { sizes == [(24, 80), (40, 120), (24, 80), (40, 120)] }),
+        "did not observe both chronological live and Scope-off geometry pairs: {observed_geometry:?}"
+    );
     assert_ui_scope_diagnostics_correlate(&logs);
+    let retained = unique_evidence_dir("ui-diagnostics-tty-success", std::process::id())
+        .expect("create unique diagnostics TTY evidence directory");
+    for name in [
+        "argv.txt",
+        "process.txt",
+        "pty.raw",
+        "pty-input.raw",
+        "stdout.raw",
+    ] {
+        let source = session.artifacts.path().join(name);
+        if source.is_file() {
+            std::fs::copy(&source, retained.join(name))
+                .unwrap_or_else(|error| panic!("retain diagnostics TTY {name}: {error}"));
+        }
+    }
+    for name in ["parent.jsonl", "editor-main.jsonl", "editor-ipc.jsonl"] {
+        std::fs::copy(diagnostics.join(name), retained.join(name))
+            .unwrap_or_else(|error| panic!("retain diagnostics role {name}: {error}"));
+    }
+    println!(
+        "retained diagnostics TTY evidence at {}",
+        retained.display()
+    );
     evidence
         .cleanup()
         .expect("remove successful diagnostics artifacts");
+}
+
+#[cfg(unix)]
+#[test]
+fn ui_diagnostics_pipe_records_startup_environment_and_scope_transport() {
+    let evidence = TempDir::new();
+    let diagnostics = evidence.path().join("diagnostics");
+    let patch = resource("turing-machine-lfo.ron");
+    let output = run_with_env(
+        &[
+            OsString::from("--patch"),
+            OsString::from(patch.as_os_str()),
+            OsString::from("--ui-diagnostics"),
+            OsString::from(diagnostics.as_os_str()),
+        ],
+        b"scope live\nscope status\nscope off\nstatus\nquit\n",
+        &[
+            ("TERM", "xterm-256color"),
+            ("OXURACK_DIAGNOSTICS_SENTINEL", "must-not-appear"),
+        ],
+    );
+    assert!(
+        output.succeeded(),
+        "enabled diagnostics pipe failed: {}; stderr={:?}",
+        output.context(),
+        output.stderr
+    );
+    assert!(
+        output.stdout.is_empty() || strict_midi_trace_rows(&output.stdout).is_some(),
+        "pipe diagnostics MIDI output was not strict ASCII"
+    );
+    let logs = read_ui_diagnostics(&diagnostics);
+    for (name, rows) in &logs {
+        let startup = rows
+            .iter()
+            .find(|record| record["event"] == "startup")
+            .unwrap_or_else(|| panic!("{name} omitted startup"));
+        let payload = &startup["payload"];
+        assert_eq!(payload["stdin_tty"], false, "{name}: {payload}");
+        assert!(
+            !payload["stdin_geometry"]["error"].is_null(),
+            "{name} omitted failed stdin geometry: {payload}"
+        );
+    }
+    let parent_start = logs["parent.jsonl"]
+        .iter()
+        .find(|record| record["event"] == "startup")
+        .unwrap();
+    let editor_start = logs["editor-main.jsonl"]
+        .iter()
+        .find(|record| record["event"] == "startup")
+        .unwrap();
+    assert_eq!(
+        parent_start["payload"]["environment"]["TERM"]["value"],
+        "xterm-256color"
+    );
+    assert_eq!(
+        editor_start["payload"]["environment"]["TERM"]["value"],
+        parent_start["payload"]["environment"]["TERM"]["value"]
+    );
+    for (name, _) in &logs {
+        let contents = std::fs::read_to_string(diagnostics.join(name)).unwrap();
+        assert!(
+            !contents.contains("must-not-appear"),
+            "diagnostics sentinel leaked into {name}"
+        );
+    }
+    let parent_scope = logs["parent.jsonl"]
+        .iter()
+        .filter(|record| record["event"] == "scope_enqueue_desired")
+        .collect::<Vec<_>>();
+    let child_scope = logs["editor-ipc.jsonl"]
+        .iter()
+        .filter(|record| record["event"] == "scope_received")
+        .collect::<Vec<_>>();
+    assert!(
+        !parent_scope.is_empty() && !child_scope.is_empty(),
+        "Scope parent request/child receipt was absent"
+    );
+    assert!(
+        parent_scope.iter().any(|parent| {
+            child_scope
+                .iter()
+                .any(|child| parent["payload"]["revision"] == child["payload"]["revision"])
+        }),
+        "no Scope revision correlated from parent request to editor receipt"
+    );
+    let retained = unique_evidence_dir("ui-diagnostics-pipe-success", std::process::id())
+        .expect("create unique diagnostics pipe evidence directory");
+    for name in ["argv.txt", "stdout.raw", "stderr.raw"] {
+        std::fs::copy(output.artifacts.path().join(name), retained.join(name))
+            .unwrap_or_else(|error| panic!("retain diagnostics pipe {name}: {error}"));
+    }
+    for name in ["parent.jsonl", "editor-main.jsonl", "editor-ipc.jsonl"] {
+        std::fs::copy(diagnostics.join(name), retained.join(name))
+            .unwrap_or_else(|error| panic!("retain diagnostics role {name}: {error}"));
+    }
+    println!(
+        "retained diagnostics pipe evidence at {}",
+        retained.display()
+    );
+    output.cleanup().unwrap();
+    evidence.cleanup().unwrap();
 }
 
 #[cfg(unix)]
@@ -2444,6 +2712,42 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
     let frozen = scope_status(&mut session);
     let image = frozen.image.expect("freeze created an image");
     let captured_sample = frozen.captured_sample.expect("freeze recorded a sample");
+    let frame_start = session.captured.len();
+    command(&mut session, "scope", b"axis=").unwrap();
+    let frame =
+        complete_scope_plot_frame(&session.captured[frame_start..]).unwrap_or_else(|error| {
+            panic!("public Scope frame failed complete/footer/geometry checks: {error}")
+        });
+    let frame_sample = frame
+        .lines()
+        .find_map(|line| line.strip_prefix("completed_samples="))
+        .and_then(|value| value.parse::<u64>().ok())
+        .expect("complete Scope frame sample");
+    assert!(
+        frame_sample >= 1200,
+        "frame preceded live sample barrier: {frame}"
+    );
+    let axis_start = frame
+        .lines()
+        .find_map(|line| line.strip_prefix("axis="))
+        .and_then(|axis| axis.split_once(".."))
+        .and_then(|(start, _)| start.parse::<u64>().ok())
+        .expect("complete Scope frame axis");
+    assert!(
+        axis_start > 0,
+        "Scope frame did not show a rolling axis: {frame}"
+    );
+    for lane in [
+        "lfo_main.bipolar_out",
+        "clock_main.pulse",
+        "tm_main.note",
+        "tm_main.note_valid",
+    ] {
+        assert!(
+            frame.contains(lane),
+            "complete Scope frame omitted {lane}: {frame}"
+        );
+    }
     let rows = |path: &Path| -> (String, usize) {
         let text = std::fs::read_to_string(path).unwrap();
         assert!(
@@ -2595,6 +2899,11 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         None
     );
     assert!(strict_midi_trace_rows(&midi.bytes).is_some_and(|count| count > 0));
+    assert!(
+        midi.bytes.starts_with(b"376|90 43 41\n"),
+        "first LFO MIDI row changed: {:?}",
+        String::from_utf8_lossy(&midi.bytes[..midi.bytes.len().min(160)])
+    );
     evidence
         .cleanup()
         .expect("remove public Scope lifecycle artifacts");
@@ -2804,13 +3113,45 @@ fn drain_pty_after_exit_with_limit(
 }
 
 #[cfg(unix)]
-fn pty_write(master: &OwnedFd, bytes: &[u8]) -> Result<(), String> {
+fn pty_write_until(master: &OwnedFd, bytes: &[u8], deadline: Instant) -> Result<(), String> {
     let mut written = 0;
     while written < bytes.len() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(format!(
+                "PTY write deadline after {written} of {} bytes",
+                bytes.len()
+            ));
+        }
+        let timeout_ms = remaining.as_millis().clamp(1, 100) as i32;
+        let mut descriptor = nix::libc::pollfd {
+            fd: master.as_raw_fd(),
+            events: nix::libc::POLLOUT,
+            revents: 0,
+        };
+        // SAFETY: descriptor points to one live pollfd for the duration of the call.
+        let ready = unsafe { nix::libc::poll(&mut descriptor, 1, timeout_ms) };
+        if ready < 0 {
+            let error = io::Error::last_os_error();
+            if error.kind() == io::ErrorKind::Interrupted {
+                continue;
+            }
+            return Err(format!("poll PTY master for write: {error}"));
+        }
+        if ready == 0 {
+            continue;
+        }
+        if descriptor.revents & (nix::libc::POLLERR | nix::libc::POLLHUP | nix::libc::POLLNVAL) != 0
+        {
+            return Err(format!(
+                "PTY master stopped accepting input: revents={:#x}",
+                descriptor.revents
+            ));
+        }
         match nix::unistd::write(master, &bytes[written..]) {
             Ok(0) => return Err("PTY master write returned zero".to_owned()),
             Ok(count) => written += count,
-            Err(nix::errno::Errno::EINTR) => {}
+            Err(nix::errno::Errno::EINTR) | Err(nix::errno::Errno::EAGAIN) => {}
             Err(error) => return Err(format!("write PTY master: {error}")),
         }
     }
@@ -2966,7 +3307,7 @@ impl PtySession {
     fn send(&mut self, bytes: &[u8]) -> Result<(), String> {
         record_pty_input(&self.input_path, bytes)
             .map_err(|error| format!("record PTY input: {error}"))?;
-        pty_write(&self.master, bytes)
+        pty_write_until(&self.master, bytes, self.deadline)
     }
 
     fn wait_for(&mut self, predicate: impl Fn(&[u8]) -> bool) -> Result<PtyWait, String> {
@@ -3035,24 +3376,80 @@ impl PtySession {
         }
         let after = nix::sys::termios::tcgetattr(&self.master);
         let restored = after.as_ref().ok().map(|termios| *termios == self.baseline);
-        let stdout_join = self
-            .stdout_reader
-            .take()
-            .map(|reader| reader.join().is_ok());
-        let stdout = self
+        let mut stdout_reader = self.stdout_reader.take();
+        let mut reader_cleanup_signal = "not-needed";
+        let mut reader_cleanup_forced = false;
+        let first_join_deadline = Instant::now() + CLEANUP_LIMIT;
+        while stdout_reader
+            .as_ref()
+            .is_some_and(|reader| !reader.is_finished())
+            && Instant::now() < first_join_deadline
+        {
+            thread::sleep(Duration::from_millis(5));
+        }
+        if stdout_reader
+            .as_ref()
+            .is_some_and(|reader| !reader.is_finished())
+        {
+            reader_cleanup_forced = true;
+            reader_cleanup_signal = "SIGKILL exact owned process group";
+            self.guard.signal_owned_group();
+            if status.is_none() {
+                status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            }
+            let final_join_deadline = Instant::now() + CLEANUP_LIMIT;
+            while stdout_reader
+                .as_ref()
+                .is_some_and(|reader| !reader.is_finished())
+                && Instant::now() < final_join_deadline
+            {
+                thread::sleep(Duration::from_millis(5));
+            }
+        }
+        let stdout_join = stdout_reader.take().map(|reader| {
+            if reader.is_finished() {
+                reader.join().is_ok()
+            } else {
+                false
+            }
+        });
+        let mut stdout = self
             .stdout_snapshot
             .lock()
             .ok()
             .map(|captured| captured.clone());
+        if (stdout_join == Some(false) || reader_cleanup_forced)
+            && let Some(capture) = stdout.as_mut()
+        {
+            capture.error.get_or_insert_with(|| {
+                if reader_cleanup_forced {
+                    "harness had to kill the owned process group to finish the stdout reader"
+                        .to_owned()
+                } else {
+                    "stdout reader did not complete within the bounded cleanup deadline".to_owned()
+                }
+            });
+        }
+        let owned_group_after_reader_cleanup =
+            self.guard.process_group.map(owned_process_group_exists);
         self.metadata.push_str(&format!(
-            "exit_wait={exit_wait:?}\nquit_requested={send_quit}\nquit={quit:?}\nexit_kind={kind}\nexit_status={status:?}\nafter_termios={after:?}\ntermios_restored={restored:?}\nstdout_reader_joined={stdout_join:?}\nstdout={stdout:?}\n"
+            "exit_wait={exit_wait:?}\nquit_requested={send_quit}\nquit={quit:?}\nexit_kind={kind}\nexit_status={status:?}\nafter_termios={after:?}\ntermios_restored={restored:?}\nstdout_reader_joined={stdout_join:?}\nstdout_reader_cleanup_forced={reader_cleanup_forced}\nstdout_reader_cleanup_signal={reader_cleanup_signal}\nowned_group_after_reader_cleanup={owned_group_after_reader_cleanup:?}\nstdout={stdout:?}\n"
         ));
         std::fs::write(self.artifacts.path().join("process.txt"), &self.metadata)
             .expect("record PTY completion before assertions");
-        self.finished_status = status;
-        self.finished_kind = Some(kind);
+        self.finished_status = status.clone();
+        self.finished_kind = Some(if reader_cleanup_forced {
+            "forced_reader_cleanup"
+        } else {
+            kind
+        });
         self.stdout = stdout;
         self.termios_restored = restored;
+        assert!(
+            !reader_cleanup_forced,
+            "PTY finalization required forced owned-group cleanup; leader_status={status:?}; group_probe={owned_group_after_reader_cleanup:?}; artifacts={}",
+            self.artifacts.path().display()
+        );
     }
 
     fn cleanup(mut self) -> io::Result<()> {
@@ -3158,6 +3555,579 @@ fn parse_process_rows(output: &std::process::Output, parent_pid: u32) -> Vec<(u3
             (ppid == parent_pid).then_some((pid, command))
         })
         .collect()
+}
+
+fn user_config_with_history(path: &Path, capacity: usize) -> String {
+    format!(
+        "(history:(capacity:{capacity},file:Some({:?})),formatter:(acronyms:{{}},separators:['_','-']))",
+        path.to_string_lossy()
+    )
+}
+
+#[test]
+fn public_config_write_validation_and_formatter_are_preserved() {
+    let artifacts = TempDir::new();
+    let default_path = artifacts.path().join("default.ron");
+    let output = run(
+        &[
+            OsString::from("--write-config"),
+            OsString::from(default_path.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        output.status.as_ref().is_some_and(ExitStatus::success),
+        "write default config: {}",
+        output.context()
+    );
+    let defaults = std::fs::read_to_string(&default_path).expect("written default config");
+    assert!(defaults.contains("capacity: 1000"), "{defaults}");
+    assert!(defaults.contains("separators:"), "{defaults}");
+    assert!(defaults.contains("'_'"), "{defaults}");
+
+    let custom_path = artifacts.path().join("custom.ron");
+    std::fs::write(
+        &custom_path,
+        "(version:1,mappings:[],history:(capacity:3,file:None),formatter:(acronyms:{\"tm\":\"Synth\"},separators:['_','-']))",
+    )
+    .expect("write custom configuration fixture");
+    let normalized_path = artifacts.path().join("normalized.ron");
+    let normalized = run(
+        &[
+            OsString::from("--config"),
+            OsString::from(custom_path.as_os_str()),
+            OsString::from("--write-config"),
+            OsString::from(normalized_path.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        normalized.status.as_ref().is_some_and(ExitStatus::success),
+        "normalize config: {}",
+        normalized.context()
+    );
+    let normalized_text = std::fs::read_to_string(&normalized_path).unwrap();
+    assert!(normalized_text.contains("capacity: 3"), "{normalized_text}");
+    assert!(
+        normalized_text.contains("\"tm\": \"Synth\""),
+        "{normalized_text}"
+    );
+
+    let patch = resource("turing-machine-lfo.ron");
+    let display = run(
+        &[
+            OsString::from("--config"),
+            OsString::from(custom_path.as_os_str()),
+            OsString::from("--patch"),
+            OsString::from(patch.as_os_str()),
+        ],
+        b"status\nquit\n",
+    );
+    assert!(
+        display.status.as_ref().is_some_and(ExitStatus::success),
+        "load custom formatter: {}",
+        display.context()
+    );
+    let stderr = String::from_utf8_lossy(&display.stderr);
+    assert!(stderr.contains("display_name=\"Synth Main\""), "{stderr}");
+
+    let unknown_path = artifacts.path().join("unknown.ron");
+    std::fs::write(&unknown_path, "(version:1,unknown:true)").unwrap();
+    let unknown = run(
+        &[
+            OsString::from("--config"),
+            OsString::from(unknown_path.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(!unknown.status.as_ref().is_some_and(ExitStatus::success));
+    let unknown_text = String::from_utf8_lossy(&unknown.stderr);
+    assert!(
+        unknown_text.contains("Unexpected field named"),
+        "{unknown_text}"
+    );
+
+    let oversized_path = artifacts.path().join("oversized.ron");
+    std::fs::write(&oversized_path, vec![b' '; 65_537]).unwrap();
+    let oversized = run(
+        &[
+            OsString::from("--config"),
+            OsString::from(oversized_path.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(!oversized.status.as_ref().is_some_and(ExitStatus::success));
+    let error = String::from_utf8_lossy(&oversized.stderr);
+    assert!(error.contains("65536"), "{error}");
+}
+
+#[cfg(unix)]
+#[test]
+fn file_backed_tty_history_persists_trims_and_reports_open_sync_failures() {
+    let artifacts = TempDir::new();
+    let history = artifacts.path().join("editor-history.txt");
+    let config = artifacts.path().join("history.ron");
+    std::fs::write(&config, user_config_with_history(&history, 3)).unwrap();
+    let args = [
+        OsString::from("--config"),
+        OsString::from(config.as_os_str()),
+    ];
+
+    let mut first = PtySession::spawn(&args, &[], "configured history write + capacity");
+    let ready = first.wait_prompt();
+    let mut exchanges = Vec::new();
+    for (command, response) in [
+        (b"help\r".as_slice(), b"controller status".as_slice()),
+        (
+            b"status\r".as_slice(),
+            b"patch=<unloaded> sample=0 running=false".as_slice(),
+        ),
+        (b"scope status\r".as_slice(), b"scope mode=off".as_slice()),
+        (
+            b"controller status\r".as_slice(),
+            b"controller disabled epoch=1".as_slice(),
+        ),
+    ] {
+        let start = first.captured.len();
+        let write = first.send(command);
+        let wait = if write.is_ok() {
+            first.wait_for(|bytes| {
+                let fresh = &bytes[start..];
+                let visible = visible_terminal(fresh);
+                visible
+                    .windows(response.len())
+                    .any(|window| window == response)
+                    && empty_ready_prompt_is_current(fresh)
+            })
+        } else {
+            Err("history command was not written".to_owned())
+        };
+        exchanges.push((write, wait));
+    }
+    let eof = first.send(b"\x04");
+    first.finish_without_quit();
+    let first_status = first.finished_status.clone();
+    let first_termios = first.termios_restored;
+    let first_capture = first.captured.clone();
+    assert!(ready.is_ok(), "initial history prompt: {ready:?}");
+    assert!(
+        exchanges
+            .iter()
+            .all(|(write, wait)| write.is_ok() && wait.is_ok()),
+        "history writes/waits: {exchanges:?}"
+    );
+    assert!(eof.is_ok(), "history first-session EOF: {eof:?}");
+    assert!(
+        first_status.is_some_and(|status| status.success()),
+        "history first exit: {first_status:?}"
+    );
+    assert_eq!(
+        first_termios,
+        Some(true),
+        "first-session Termios; {}",
+        String::from_utf8_lossy(&first_capture)
+    );
+    let stored = std::fs::read_to_string(&history).expect("synced persistent editor history");
+    let stored_lines = stored.lines().collect::<Vec<_>>();
+    assert_eq!(
+        stored_lines,
+        ["status", "scope status", "controller status"],
+        "history capacity/contents: {stored:?}"
+    );
+    first.cleanup().unwrap();
+
+    let mut second = PtySession::spawn(&args, &[], "configured history recall + edit");
+    let ready = second.wait_prompt();
+    let start = second.captured.len();
+    let up = second.send(b"\x1b[A");
+    let recalled = if up.is_ok() {
+        second.wait_for(|bytes| {
+            let visible = visible_terminal(&bytes[start..]);
+            visible
+                .windows(b"controller status".len())
+                .any(|window| window == b"controller status")
+        })
+    } else {
+        Err("history recall input was not written".to_owned())
+    };
+    let edited_start = second.captured.len();
+    let edit = second.send(b"\x01\x0bstatus\r");
+    let edited = if edit.is_ok() {
+        second.wait_for(|bytes| {
+            let fresh = &bytes[edited_start..];
+            fresh
+                .windows(b"patch=<unloaded> sample=0 running=false".len())
+                .any(|window| window == b"patch=<unloaded> sample=0 running=false")
+                && empty_ready_prompt_is_current(fresh)
+        })
+    } else {
+        Err("history edit input was not written".to_owned())
+    };
+    let eof = second.send(b"\x04");
+    second.finish_without_quit();
+    let second_status = second.finished_status.clone();
+    let second_termios = second.termios_restored;
+    let second_capture = second.captured.clone();
+    assert!(
+        ready.is_ok() && recalled.is_ok() && edited.is_ok(),
+        "persistent recall/edit: ready={ready:?}, recall={recalled:?}, edit={edited:?}"
+    );
+    assert!(up.is_ok() && edit.is_ok() && eof.is_ok());
+    assert!(
+        second_status.is_some_and(|status| status.success()),
+        "second history exit: {second_status:?}"
+    );
+    assert_eq!(
+        second_termios,
+        Some(true),
+        "second-session Termios; {}",
+        String::from_utf8_lossy(&second_capture)
+    );
+    second.cleanup().unwrap();
+
+    let pipe_history = artifacts.path().join("pipe-history.txt");
+    let pipe_config = artifacts.path().join("pipe-history.ron");
+    std::fs::write(&pipe_config, user_config_with_history(&pipe_history, 3)).unwrap();
+    let piped = run(
+        &[
+            OsString::from("--config"),
+            OsString::from(pipe_config.as_os_str()),
+        ],
+        b"status\nquit\n",
+    );
+    assert!(
+        piped.status.as_ref().is_some_and(ExitStatus::success),
+        "pipe mode with file-backed history: {}",
+        piped.context()
+    );
+    assert!(
+        !pipe_history.exists(),
+        "pipe mode must not write persistent editor history"
+    );
+
+    let blocked_history = artifacts.path().join("blocked-history");
+    std::fs::create_dir(&blocked_history).unwrap();
+    let marker = blocked_history.join("preserved");
+    std::fs::write(&marker, b"keep").unwrap();
+    let open_config = artifacts.path().join("history-open.ron");
+    std::fs::write(&open_config, user_config_with_history(&blocked_history, 3)).unwrap();
+    let open_args = [
+        OsString::from("--config"),
+        OsString::from(open_config.as_os_str()),
+    ];
+    let mut opening = PtySession::spawn(&open_args, &[], "history file open failure");
+    let open_wait = opening.wait_for(|bytes| {
+        visible_terminal(bytes)
+            .windows(b"persistent editor history open failed".len())
+            .any(|window| window == b"persistent editor history open failed")
+    });
+    opening.finish_without_quit();
+    let open_status = opening.finished_status.clone();
+    let open_capture = opening.captured.clone();
+    assert!(
+        matches!(open_wait, Ok(PtyWait::Predicate) | Ok(PtyWait::Exited(_))),
+        "history open failure wait: {open_wait:?}"
+    );
+    assert!(
+        open_status.is_some_and(|status| !status.success()),
+        "history open failure status: {open_status:?}"
+    );
+    assert!(
+        String::from_utf8_lossy(&open_capture).contains(blocked_history.to_string_lossy().as_ref())
+    );
+    assert_eq!(std::fs::read(&marker).unwrap(), b"keep");
+    opening.cleanup().unwrap();
+
+    let sync_history = artifacts.path().join("history-sync.txt");
+    let sync_config = artifacts.path().join("history-sync.ron");
+    std::fs::write(&sync_config, user_config_with_history(&sync_history, 3)).unwrap();
+    let sync_args = [
+        OsString::from("--config"),
+        OsString::from(sync_config.as_os_str()),
+    ];
+    let mut syncing = PtySession::spawn(&sync_args, &[], "history file sync failure");
+    let ready = syncing.wait_prompt();
+    let start = syncing.captured.len();
+    let status_write = syncing.send(b"status\r");
+    let status_wait = if status_write.is_ok() {
+        syncing.wait_for(|bytes| status_response_is_followed_by_ready(&bytes[start..]))
+    } else {
+        Err("sync-failure status was not written".to_owned())
+    };
+    std::fs::remove_file(&sync_history).unwrap();
+    std::fs::create_dir(&sync_history).unwrap();
+    std::fs::write(sync_history.join("preserved"), b"keep").unwrap();
+    let eof = syncing.send(b"\x04");
+    syncing.finish_without_quit();
+    let sync_status = syncing.finished_status.clone();
+    let sync_capture = syncing.captured.clone();
+    let sync_termios = syncing.termios_restored;
+    let sync_text = String::from_utf8_lossy(&sync_capture);
+    assert!(
+        ready.is_ok() && status_wait.is_ok() && status_write.is_ok() && eof.is_ok(),
+        "history sync setup: ready={ready:?}, status={status_wait:?}, write={status_write:?}, eof={eof:?}"
+    );
+    assert!(
+        sync_status.is_some_and(|status| !status.success()),
+        "history sync failure status: {sync_status:?}"
+    );
+    assert!(
+        sync_text.contains("persistent editor history sync failed"),
+        "{sync_text}"
+    );
+    assert!(
+        sync_text.contains(sync_history.to_string_lossy().as_ref()),
+        "{sync_text}"
+    );
+    assert_eq!(
+        sync_termios,
+        Some(true),
+        "sync-failure Termios; {sync_text}"
+    );
+    assert_eq!(
+        std::fs::read(sync_history.join("preserved")).unwrap(),
+        b"keep"
+    );
+    syncing.cleanup().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn public_controller_mapping_watch_and_partial_line_are_correlated() {
+    let patch = resource("turing-machine-lfo.ron");
+    let config = Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/rack-live-controller.ron");
+    let args = [
+        OsString::from("--patch"),
+        OsString::from(patch.as_os_str()),
+        OsString::from("--config"),
+        OsString::from(config.as_os_str()),
+    ];
+    let mut session = PtySession::spawn_with_output_limit(
+        &args,
+        &[("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE", "300")],
+        "public mapped-controller change across held TTY input",
+        LIVE_SCOPE_PTY_LIMIT,
+    );
+    let ready = session.wait_prompt();
+    let selectors = "scope-select [(\"lfo_main\",\"bipolar_out\"),(\"clock_main\",\"pulse\"),(\"tm_main\",\"note\"),(\"tm_main\",\"note_valid\")]";
+    let setup = (|| {
+        command(&mut session, selectors, b"Scope selectors updated")?;
+        command(
+            &mut session,
+            "set lfo_main frequency_hz 1",
+            b"lfo_main.frequency_hz=1",
+        )?;
+        command(&mut session, "watch on", b"observation watch on")?;
+        command(&mut session, "scope live", b"Scope live")?;
+        command(&mut session, "play", b"playing from sample")?;
+        Ok::<_, String>(())
+    })();
+    let baseline = if setup.is_ok() {
+        Some(wait_scope_current_sample(
+            &mut session,
+            150,
+            Duration::from_secs(8),
+        ))
+    } else {
+        None
+    };
+    let baseline_sample = baseline.as_ref().map(|status| status.current_sample);
+    let partial_start = session.captured.len();
+    let partial = if baseline.is_some() {
+        session.send(b"sta")
+    } else {
+        Err("held partial input withheld because controller setup failed".to_owned())
+    };
+    let event = if partial.is_ok() {
+        session.wait_for(|bytes| {
+            let fresh = &bytes[partial_start..];
+            fresh
+                .windows(b"sample=300".len())
+                .any(|w| w == b"sample=300")
+                && fresh
+                    .windows(b"change=Core(ParameterChanged".len())
+                    .any(|w| w == b"change=Core(ParameterChanged")
+        })
+    } else {
+        Err("sample-300 wait withheld because partial input failed".to_owned())
+    };
+    let partial_retained = if event.is_ok() {
+        session.wait_for(|bytes| {
+            bytes[partial_start..]
+                .windows(b"> sta".len())
+                .any(|w| w == b"> sta")
+        })
+    } else {
+        Err("partial prompt check withheld because mapped event was absent".to_owned())
+    };
+
+    let completion_start = session.captured.len();
+    let complete = if partial_retained.is_ok() {
+        session.send(b"tus\r")
+    } else {
+        Err("partial command completion withheld because its retained prompt was absent".to_owned())
+    };
+    let status_reply = if complete.is_ok() {
+        session.wait_for(|bytes| {
+            bytes[completion_start..]
+                .windows(b"patch=".len())
+                .any(|w| w == b"patch=")
+        })
+    } else {
+        Err("status reply wait withheld because completion input failed".to_owned())
+    };
+    let prompt = if status_reply.is_ok() {
+        session.wait_prompt()
+    } else {
+        Err("fresh prompt wait withheld because status reply was absent".to_owned())
+    };
+    let controller_start = session.captured.len();
+    let controller = if prompt.is_ok() {
+        command(
+            &mut session,
+            "controller status",
+            b"accepted=1 applied=1 ignored=1",
+        )
+    } else {
+        Err("controller status withheld because status did not return Ready".to_owned())
+    };
+    let get = if controller.is_ok() {
+        command(
+            &mut session,
+            "get tm_main inversion_probability",
+            b"tm_main.inversion_probability=1",
+        )
+    } else {
+        Err("mapped parameter getter withheld because controller status failed".to_owned())
+    };
+    let terminal_before_quit = visible_terminal(&session.captured);
+    let terminal_before_quit = String::from_utf8_lossy(&terminal_before_quit);
+    let changed_lines = terminal_before_quit
+        .lines()
+        .filter(|line| line.contains("ParameterChanged"))
+        .collect::<Vec<_>>();
+    let controller_lines = terminal_before_quit
+        .lines()
+        .filter(|line| line.contains("rack-live: controller "))
+        .collect::<Vec<_>>();
+    session.finish();
+    assert!(
+        ready.is_ok() && setup.is_ok(),
+        "controller setup: ready={ready:?}, setup={setup:?}; {}\n{}",
+        session.metadata,
+        String::from_utf8_lossy(&session.captured)
+    );
+    assert!(
+        baseline_sample.is_some_and(|sample| sample >= 150),
+        "baseline did not cross sample150: {baseline_sample:?}"
+    );
+    assert!(
+        partial.is_ok() && event.is_ok() && partial_retained.is_ok(),
+        "mapped watch did not arrive while input stayed partial: partial={partial:?}, event={event:?}, retained={partial_retained:?}; {}\n{}",
+        session.metadata,
+        String::from_utf8_lossy(&session.captured)
+    );
+    assert!(
+        complete.is_ok() && status_reply.is_ok() && prompt.is_ok(),
+        "edited status command did not complete through Ready: complete={complete:?}, reply={status_reply:?}, prompt={prompt:?}; {}\n{}",
+        session.metadata,
+        String::from_utf8_lossy(&session.captured)
+    );
+    assert!(
+        controller.is_ok() && get.is_ok(),
+        "controller state/getter: controller={controller:?}, getter={get:?}; {}\n{}",
+        session.metadata,
+        String::from_utf8_lossy(&session.captured)
+    );
+    assert_eq!(
+        changed_lines.len(),
+        1,
+        "expected one mapped ParameterChanged line: {changed_lines:?}\n{}",
+        String::from_utf8_lossy(&session.captured)
+    );
+    let change = changed_lines[0];
+    for required in [
+        "sample=300 source=Command",
+        "module: \"tm_main\"",
+        "ParameterName(\"inversion_probability\")",
+        "previous: Some(Float(0.25))",
+        "new: Float(1.0)",
+    ] {
+        assert!(
+            change.contains(required),
+            "ParameterChanged line omitted {required:?}: {change}"
+        );
+    }
+    assert_eq!(
+        controller_lines.len(),
+        1,
+        "expected one controller status line: {controller_lines:?}"
+    );
+    for required in [
+        "input=debug fixture",
+        "last_cc=(channel=3,cc=74,value=17)",
+        "accepted=1 applied=1 ignored=1 rejected=0 retired=0 overflow=false last_rejection=none",
+    ] {
+        assert!(
+            controller_lines[0].contains(required),
+            "controller status omitted {required:?}: {}",
+            controller_lines[0]
+        );
+    }
+    assert_eq!(session.finished_kind, Some("natural"));
+    assert!(
+        session
+            .finished_status
+            .as_ref()
+            .is_some_and(ExitStatus::success),
+        "controller case exit: {:?}; {}",
+        session.finished_status,
+        session.metadata
+    );
+    assert_eq!(
+        session.termios_restored,
+        Some(true),
+        "controller case Termios: {}",
+        session.metadata
+    );
+    let midi = session
+        .stdout
+        .as_ref()
+        .expect("joined controller-case MIDI reader");
+    assert_eq!(
+        capture_completion_error("controller MIDI", &midi, true),
+        None
+    );
+    assert!(
+        midi.bytes.is_empty() || strict_midi_trace_rows(&midi.bytes).is_some(),
+        "MIDI bytes were not strict ASCII: {:?}",
+        midi.bytes
+    );
+    assert!(
+        visible_terminal(&session.captured[controller_start..])
+            .windows(b"last_cc=(channel=3,cc=74,value=17)".len())
+            .any(|w| w == b"last_cc=(channel=3,cc=74,value=17)")
+    );
+    let retained = unique_evidence_dir("controller-cc-success", std::process::id())
+        .expect("create unique public controller evidence directory");
+    for name in [
+        "argv.txt",
+        "process.txt",
+        "pty.raw",
+        "pty-input.raw",
+        "stdout.raw",
+    ] {
+        let source = session.artifacts.path().join(name);
+        if source.is_file() {
+            std::fs::copy(&source, retained.join(name))
+                .unwrap_or_else(|error| panic!("retain controller evidence {name}: {error}"));
+        }
+    }
+    println!(
+        "retained public controller evidence at {}",
+        retained.display()
+    );
+    session.cleanup().unwrap();
 }
 
 #[cfg(unix)]
@@ -3399,12 +4369,71 @@ impl JsonFrameReader {
 
 #[cfg(unix)]
 fn send_json_frame(stream: &mut UnixStream, message: serde_json::Value) -> io::Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    stream.set_write_timeout(Some(Duration::from_secs(3)))?;
     let payload = serde_json::to_vec(&message)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let length = u32::try_from(payload.len())
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-    stream.write_all(&length.to_be_bytes())?;
-    stream.write_all(&payload)
+    if payload.is_empty() || payload.len() > 131_072 {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!(
+                "test IPC frame length {} is outside 1..=131072",
+                payload.len()
+            ),
+        ));
+    }
+    let mut frame = Vec::with_capacity(4 + payload.len());
+    frame.extend_from_slice(&length.to_be_bytes());
+    frame.extend_from_slice(&payload);
+    let mut written = 0;
+    while written < frame.len() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                format!(
+                    "test IPC frame write deadline after {written} of {} bytes",
+                    frame.len()
+                ),
+            ));
+        }
+        let mut descriptor = nix::libc::pollfd {
+            fd: stream.as_raw_fd(),
+            events: nix::libc::POLLOUT,
+            revents: 0,
+        };
+        let timeout_ms = remaining.as_millis().clamp(1, 100) as i32;
+        // SAFETY: descriptor points to one live pollfd for this bounded poll.
+        let ready = unsafe { nix::libc::poll(&mut descriptor, 1, timeout_ms) };
+        if ready < 0 {
+            let error = io::Error::last_os_error();
+            if error.kind() == io::ErrorKind::Interrupted {
+                continue;
+            }
+            return Err(error);
+        }
+        if ready == 0 {
+            continue;
+        }
+        if descriptor.revents & (nix::libc::POLLERR | nix::libc::POLLHUP | nix::libc::POLLNVAL) != 0
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                format!("test IPC writer closed: revents={:#x}", descriptor.revents),
+            ));
+        }
+        match stream.write(&frame[written..]) {
+            Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+            Ok(count) => written += count,
+            Err(error)
+                if error.kind() == io::ErrorKind::Interrupted
+                    || error.kind() == io::ErrorKind::WouldBlock => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(())
 }
 
 #[cfg(unix)]
@@ -3644,7 +4673,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
     let status_start = captured.len();
     let status_input_record = record_pty_input(&input_path, b"status\r");
     let status_input_write = if ready_ok && status_input_record.is_ok() {
-        pty_write(&pty.master, b"status\r")
+        pty_write_until(&pty.master, b"status\r", deadline)
     } else {
         Err(
             "status input withheld because the prompt was not ready or its raw receipt failed"
@@ -3671,7 +4700,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
     let quit_input_record = record_pty_input(&input_path, b"quit\r");
     let quit_input_write =
         if quit_input_record.is_ok() && guard.child.try_wait().ok().flatten().is_none() {
-            pty_write(&pty.master, b"quit\r")
+            pty_write_until(&pty.master, b"quit\r", deadline)
         } else {
             Err("quit input not written because recording failed or the child exited".to_owned())
         };
@@ -3833,13 +4862,13 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     let completion_start = captured.len();
     let prefix_recorded = record_pty_input(&input_path, b"stat");
     let prefix_write = if matches!(&ready, Ok(PtyWait::Predicate)) && prefix_recorded.is_ok() {
-        pty_write(&pty.master, b"stat")
+        pty_write_until(&pty.master, b"stat", deadline)
     } else {
         Err("completion prefix withheld because prompt or receipt failed".to_owned())
     };
     let tab_recorded = record_pty_input(&input_path, b"\t");
     let tab_write = if prefix_write.is_ok() && tab_recorded.is_ok() {
-        pty_write(&pty.master, b"\t")
+        pty_write_until(&pty.master, b"\t", deadline)
     } else {
         Err("completion Tab withheld because prefix or receipt failed".to_owned())
     };
@@ -3862,7 +4891,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     let menu_visible = matches!(&menu_result, Ok(PtyWait::Predicate));
     let menu_accept_recorded = record_pty_input(&input_path, b"\r");
     let menu_accept_write = if menu_visible && menu_accept_recorded.is_ok() {
-        pty_write(&pty.master, b"\r")
+        pty_write_until(&pty.master, b"\r", deadline)
     } else {
         Err("completion acceptance withheld because no candidate menu was observed".to_owned())
     };
@@ -3889,7 +4918,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     let submit_recorded = record_pty_input(&input_path, b"\r");
     let submit_write =
         if menu_accept_write.is_ok() && menu_accept_result.is_ok() && submit_recorded.is_ok() {
-            pty_write(&pty.master, b"\r")
+            pty_write_until(&pty.master, b"\r", deadline)
         } else {
             Err("completion submission withheld because candidate acceptance failed".to_owned())
         };
@@ -3910,7 +4939,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     let history_input = b"\x1b[A\r";
     let history_recorded = record_pty_input(&input_path, history_input);
     let history_write = if completion_result.is_ok() && history_recorded.is_ok() {
-        pty_write(&pty.master, history_input)
+        pty_write_until(&pty.master, history_input, deadline)
     } else {
         Err("history input withheld because completion did not return ready".to_owned())
     };
@@ -3931,7 +4960,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     let edit_input = b"statx\x7fus\r";
     let edit_recorded = record_pty_input(&input_path, edit_input);
     let edit_write = if history_result.is_ok() && edit_recorded.is_ok() {
-        pty_write(&pty.master, edit_input)
+        pty_write_until(&pty.master, edit_input, deadline)
     } else {
         Err("edited-line input withheld because history did not return ready".to_owned())
     };
@@ -3949,7 +4978,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
     };
     let quit_recorded = record_pty_input(&input_path, b"quit\r");
     let quit_write = if quit_recorded.is_ok() && guard.child.try_wait().ok().flatten().is_none() {
-        pty_write(&pty.master, b"quit\r")
+        pty_write_until(&pty.master, b"quit\r", deadline)
     } else {
         Err("quit withheld because child exited or recording failed".to_owned())
     };
@@ -4446,6 +5475,22 @@ fn real_tty_completion_regression_preserves_editing_freshness_and_watch() {
         watched_menu,
     ));
 
+    let saved_patch = run.artifacts.path().join("completion-saved-patch.ron");
+    let saved_clock = command(&mut run, "set clock_main bpm 1000", b"clock_main.bpm=1000");
+    steps.push(("save workflow clock parameter", saved_clock));
+    let saved_note = command(
+        &mut run,
+        "note add (\"completion recovery witness\", Some(\"Duncan\"))",
+        b"note added",
+    );
+    steps.push(("save authored note", saved_note));
+    let saved = command(
+        &mut run,
+        &format!("save {}", saved_patch.display()),
+        b"saved",
+    );
+    steps.push(("save complete patch", saved));
+
     let trace_deadline = Instant::now() + Duration::from_secs(4);
     let stdout_nonempty_before_quit = loop {
         let nonempty = run
@@ -4536,6 +5581,60 @@ fn real_tty_completion_regression_preserves_editing_freshness_and_watch() {
         run.artifacts.path().display(),
         run.metadata
     );
+    assert!(saved_patch.is_file(), "TTY save did not create the patch");
+
+    let saved_args = [
+        OsString::from("--patch"),
+        OsString::from(saved_patch.as_os_str()),
+    ];
+    let mut fresh = PtySession::spawn(&saved_args, &[], "fresh-process TTY saved-patch recovery");
+    let fresh_ready = fresh.wait_prompt();
+    let fresh_clock = command(&mut fresh, "get clock_main bpm", b"clock_main.bpm=1000");
+    let fresh_probability = command(
+        &mut fresh,
+        "get tm_main inversion_probability",
+        b"tm_main.inversion_probability=0.5",
+    );
+    let fresh_note = command(&mut fresh, "note list", b"completion recovery witness");
+    let fresh_author = String::from_utf8_lossy(&fresh.captured).contains("author=Some(\"Duncan\")");
+    let fresh_status = command(&mut fresh, "status", b"sample=0 running=false");
+    fresh.finish();
+    assert!(
+        fresh_ready.is_ok(),
+        "fresh saved-patch prompt: {fresh_ready:?}"
+    );
+    assert!(
+        fresh_clock.is_ok(),
+        "fresh saved clock getter: {fresh_clock:?}"
+    );
+    assert!(
+        fresh_probability.is_ok(),
+        "fresh saved q getter: {fresh_probability:?}"
+    );
+    assert!(
+        fresh_note.is_ok() && fresh_author,
+        "fresh authored note/author: {fresh_note:?}; {}",
+        String::from_utf8_lossy(&fresh.captured)
+    );
+    assert!(
+        fresh_status.is_ok(),
+        "fresh sample-zero status: {fresh_status:?}"
+    );
+    assert_eq!(fresh.finished_kind, Some("natural"));
+    assert!(fresh.finished_status.is_some_and(|status| status.success()));
+    assert_eq!(fresh.termios_restored, Some(true));
+    let fresh_stdout = fresh.stdout.as_ref().expect("fresh reload stdout reader");
+    assert_eq!(
+        capture_completion_error("fresh saved-patch MIDI", fresh_stdout, true),
+        None
+    );
+    assert!(
+        fresh_stdout.bytes.is_empty(),
+        "patch-only reload emitted MIDI"
+    );
+    fresh
+        .cleanup()
+        .expect("remove fresh saved-patch TTY artifacts");
     run.cleanup()
         .expect("remove successful full completion case artifacts");
 }
@@ -4665,7 +5764,11 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
         .open(&input_path)
         .and_then(|mut file| file.write_all(b"status\r"));
     let input_write = if prompt_ready && input_record.is_ok() {
-        pty_write(&pty.master, b"status\r")
+        pty_write_until(
+            &pty.master,
+            b"status\r",
+            Instant::now() + Duration::from_secs(5),
+        )
     } else {
         Err("status withheld because worker prompt or receipt failed".to_owned())
     };
@@ -4944,7 +6047,7 @@ fn foreground_no_result_pressure_case(combined_stdout: bool) {
 
     run.release_stdout_reader();
     let (receipt_text, receipt) = run
-        .wait_for_rack_receipt()
+        .wait_for_rack_receipt_unread()
         .expect("capture no-result rack exit and stdout receipt");
     run.metadata
         .push_str(&format!("rack_receipt={receipt_text}\n"));
@@ -5248,6 +6351,186 @@ fn foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure() {
     );
     run.cleanup()
         .expect("remove successful raw-interrupt artifacts");
+}
+
+#[cfg(unix)]
+fn queued_terminal_output(master: &OwnedFd) -> io::Result<i32> {
+    let mut queued = 0;
+    // SAFETY: TIOCOUTQ writes one integer to the live PTY master descriptor.
+    let result = unsafe { nix::libc::ioctl(master.as_raw_fd(), nix::libc::TIOCOUTQ, &mut queued) };
+    if result == -1 {
+        Err(io::Error::last_os_error())
+    } else {
+        Ok(queued)
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn foreground_host_direct_sigint_recovers_idle_blocked_editor() {
+    use nix::unistd::{Pid, getpgid, getsid};
+
+    let patch = resource("turing-machine-midi.ron");
+    let mut run = HostedPtySession::spawn(&patch, "idle foreground-host parent-only SIGINT");
+    let ready = run.wait_prompt();
+    let terminal_capture_before_pressure = run.captured.len();
+    let host_pid = Pid::from_raw(run.host_pid as i32);
+    let rack_pid = Pid::from_raw(run.rack_pid as i32);
+    let host_sid = getsid(Some(host_pid));
+    let host_group = getpgid(Some(host_pid));
+    let rack_sid = getsid(Some(rack_pid));
+    let rack_group = getpgid(Some(rack_pid));
+    let foreground = nix::unistd::tcgetpgrp(&run.master);
+    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
+    let workers = parse_process_rows(&children_raw, run.rack_pid);
+    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let worker_dirs = [
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--editor-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--trace-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+    ];
+    let topology_ok = matches!(ready, Ok(PtyWait::Predicate))
+        && host_sid.ok() == Some(host_pid)
+        && host_group.ok() == Some(host_pid)
+        && rack_sid.ok() == Some(host_pid)
+        && rack_group.ok() == Some(host_pid)
+        && foreground.ok() == Some(host_pid)
+        && run.rack_pid != run.host_pid
+        && child_inventory.status.success()
+        && children_raw.status.success()
+        && workers.len() == 2
+        && worker_dirs.iter().all(Option::is_some);
+    run.metadata.push_str(&format!(
+        "ready={ready:?}\nhost_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\n"
+    ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register idle helpers before blocked-output stimulus");
+
+    run.send(b"help\r")
+        .expect("write help before withholding PTY reads");
+    let queue_deadline = Instant::now() + Duration::from_millis(800);
+    let mut queued = 0;
+    while queued < 1024 && Instant::now() < queue_deadline {
+        queued = queued_terminal_output(&run.master).expect("query TIOCOUTQ");
+        thread::sleep(Duration::from_millis(10));
+    }
+    let queue_before = queued_terminal_output(&run.master).expect("record pre-cancel TIOCOUTQ");
+    thread::sleep(Duration::from_millis(100));
+    let queue_after = queued_terminal_output(&run.master).expect("record stable TIOCOUTQ");
+    run.metadata.push_str(&format!(
+        "help_write=ok\nqueue_before={queue_before}\nqueue_after={queue_after}\nterminal_capture_before_pressure={terminal_capture_before_pressure}\nterminal_read_after_pressure_before_rack_exit=false\n"
+    ));
+    assert!(
+        topology_ok,
+        "idle foreground-host topology: {}",
+        run.metadata
+    );
+    assert!(
+        queue_before >= 1024 && queue_after == queue_before,
+        "PTY output queue did not reach and hold the threshold: {queue_before}->{queue_after}"
+    );
+    assert!(
+        run.guard.child.try_wait().ok().flatten().is_none(),
+        "rack exited before direct parent-only SIGINT"
+    );
+    for pid in &helper_pids {
+        assert!(
+            owned_process_exists(*pid).is_ok_and(|exists| exists),
+            "registered helper {pid} was absent before direct SIGINT"
+        );
+    }
+
+    let recovery_deadline = Instant::now() + Duration::from_secs(4);
+    let observer_ticket = run
+        .arm_cleanup_observation(
+            "idle direct rack SIGINT under blocked stderr",
+            recovery_deadline,
+        )
+        .expect("arm parent-live observer before direct SIGINT");
+    nix::sys::signal::kill(rack_pid, nix::sys::signal::Signal::SIGINT)
+        .expect("send SIGINT only to the rack process");
+    let cancel_at = Instant::now();
+    let cleanup = run.wait_cleanup_observation(&observer_ticket, recovery_deadline, false);
+    let rack_status = run
+        .wait_for_rack_status_until(recovery_deadline, false)
+        .expect("wait for rack SIGINT recovery without reading terminal output");
+    std::fs::write(
+        run.artifacts.path().join("live-observer-attempts.json"),
+        serde_json::to_vec_pretty(&cleanup.receipt)
+            .expect("serialize idle direct-SIGINT cleanup observations"),
+    )
+    .expect("preserve idle parent-live cleanup witness");
+    let elapsed = cancel_at.elapsed();
+    run.metadata.push_str(&format!(
+        "rack_status={rack_status:?}\ncleanup_witness={}\ncleanup_poll_error={:?}\nelapsed_since_sigint={elapsed:?}\n",
+        cleanup.witness, cleanup.poll_error
+    ));
+    std::fs::write(run.artifacts.path().join("host.process.txt"), &run.metadata)
+        .expect("preserve direct-SIGINT rack result before release");
+    assert!(
+        cleanup.witness,
+        "missing rack-live helper/path/Termios bracket"
+    );
+    assert!(
+        cleanup.poll_error.is_none(),
+        "cleanup observer: {:?}",
+        cleanup.poll_error
+    );
+    assert_eq!(rack_status.code, Some(1));
+    assert_eq!(rack_status.signal, None);
+    assert!(!rack_status.success);
+    assert!(elapsed >= Duration::from_millis(150));
+    assert_eq!(
+        run.captured.len(),
+        terminal_capture_before_pressure,
+        "PTY output was drained after the queue-pressure stimulus"
+    );
+
+    let (receipt_text, receipt) = run
+        .wait_for_rack_receipt_unread()
+        .expect("capture exit receipt without terminal pump");
+    run.metadata
+        .push_str(&format!("rack_receipt={receipt_text}\n"));
+    run.release_after_observer();
+    let stdout = std::fs::read(run.artifacts.path().join("product-midi.stdout.raw"))
+        .expect("read idle direct-SIGINT MIDI output after exit");
+    run.metadata.push_str(&format!(
+        "stdout_bytes={}\nfinal_host_status={:?}\ntermios_restored={:?}\n",
+        stdout.len(),
+        run.host_status,
+        run.termios_restored
+    ));
+    std::fs::write(run.artifacts.path().join("host.process.txt"), &run.metadata)
+        .expect("preserve direct-SIGINT final status");
+    assert_eq!(receipt.stdout_reader_started, Some(true));
+    assert_eq!(receipt.stdout_reader_completed, Some(true));
+    assert_eq!(receipt.stdout_reader_joined, Some(true));
+    assert_eq!(receipt.stdout_overflow, Some(false));
+    assert_eq!(receipt.stdout_error, None);
+    assert!(stdout.is_empty(), "idle recovery emitted MIDI bytes");
+    assert_eq!(
+        run.host_status.as_ref().map(ExitStatus::success),
+        Some(true)
+    );
+    assert_eq!(run.termios_restored, Some(true));
+    assert!(run.metadata.contains("owned_group_empty=true"));
+    let retained = run.retain_artifacts("idle-direct-sigint");
+    println!(
+        "idle foreground-host recovery: host/rack={}/{}, workers={workers:?}, TIOCOUTQ={queue_before}->{queue_after}, direct rack SIGINT exit1, live cleanup={}, elapsed={elapsed:?}, empty MIDI, host/Termios={:?}/{:?}, evidence={}",
+        run.host_pid,
+        run.rack_pid,
+        cleanup.witness,
+        run.host_status,
+        run.termios_restored,
+        retained.display()
+    );
+    run.cleanup()
+        .expect("remove successful idle direct-SIGINT artifacts");
 }
 
 #[cfg(unix)]
@@ -6207,21 +7490,82 @@ fn strict_midi_trace_rows(bytes: &[u8]) -> Option<usize> {
 }
 
 #[cfg(unix)]
-fn trace_failure_value(report: &str, key: &str) -> Option<u64> {
-    let marker = format!("{key}=");
-    let start = report.rfind(&marker)? + marker.len();
-    let digits = report[start..]
-        .bytes()
-        .take_while(u8::is_ascii_digit)
-        .count();
-    (digits > 0)
-        .then(|| report[start..start + digits].parse().ok())
-        .flatten()
+#[derive(Debug, PartialEq, Eq)]
+struct TraceFailureAccounting {
+    committed_rows: u64,
+    stdout_write_acked_rows: u64,
+    queued_not_inflight_rows: u64,
+    in_flight_unknown_rows: u64,
+    last_ipc_frame_bytes_sent: u64,
+    batch_frame_written_without_stdout_ack_rows: u64,
+}
+
+#[cfg(unix)]
+fn trace_failure_accounting(report: &str) -> Option<TraceFailureAccounting> {
+    let summary = report
+        .lines()
+        .rev()
+        .find(|line| line.contains("trace capacity="))?;
+    let mut fields = std::collections::BTreeMap::new();
+    for field in summary.split_whitespace() {
+        if let Some((key, value)) = field.split_once('=') {
+            if fields.insert(key, value).is_some() {
+                return None;
+            }
+        }
+    }
+    let number = |key: &str| fields.get(key)?.parse::<u64>().ok();
+    Some(TraceFailureAccounting {
+        committed_rows: number("committed_rows")?,
+        stdout_write_acked_rows: number("stdout_write_acked_rows")?,
+        queued_not_inflight_rows: number("queued_not_inflight_rows")?,
+        in_flight_unknown_rows: number("in_flight_unknown_rows")?,
+        last_ipc_frame_bytes_sent: number("last_ipc_frame_bytes_sent")?,
+        batch_frame_written_without_stdout_ack_rows: number(
+            "batch_frame_written_without_stdout_ACK_rows",
+        )?,
+    })
+}
+
+#[cfg(unix)]
+#[test]
+fn trace_failure_accounting_requires_one_complete_final_summary() {
+    let complete = "trace capacity=128 committed_rows=2 stdout_write_acked_rows=0 queued_not_inflight_rows=0 in_flight_unknown_rows=2 last_ipc_frame_bytes_sent=96 batch_frame_written_without_stdout_ACK_rows=2 shutdown_sent=true helper_exit=Some(0) paths_removed=true";
+    assert_eq!(
+        trace_failure_accounting(complete),
+        Some(TraceFailureAccounting {
+            committed_rows: 2,
+            stdout_write_acked_rows: 0,
+            queued_not_inflight_rows: 0,
+            in_flight_unknown_rows: 2,
+            last_ipc_frame_bytes_sent: 96,
+            batch_frame_written_without_stdout_ack_rows: 2,
+        })
+    );
+    assert_eq!(
+        trace_failure_accounting(&format!("{complete}\ntrace capacity=128 committed_rows=3")),
+        None,
+        "an incomplete newest summary must not fall back to an older complete one"
+    );
+    assert_eq!(
+        trace_failure_accounting(
+            "trace capacity=128 committed_rows=2 stdout_write_acked_rows=0\nin_flight_unknown_rows=2 last_ipc_frame_bytes_sent=96 batch_frame_written_without_stdout_ACK_rows=2"
+        ),
+        None,
+        "fields from different summaries must not be combined"
+    );
+    assert_eq!(
+        trace_failure_accounting(
+            &complete.replace("in_flight_unknown_rows=2", "in_flight_unknown_rows=x")
+        ),
+        None,
+        "malformed numeric fields fail closed"
+    );
 }
 
 #[cfg(unix)]
 fn trace_failure_report(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(&visible_terminal(bytes)).replace(['\n', '\r'], " ")
+    String::from_utf8_lossy(&visible_terminal(bytes)).into_owned()
 }
 
 #[cfg(unix)]
@@ -6466,7 +7810,7 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
     )
     .expect("preserve released-trace cleanup observer receipt");
     let (receipt_text, receipt) = run
-        .wait_for_rack_receipt()
+        .wait_for_rack_receipt_unread()
         .expect("capture natural rack exit receipt");
     run.metadata.push_str(&format!("trace_release_samples={first},{second}\ntrace_release_elapsed={first_elapsed:?},{second_elapsed:?},{second_after_play:?}\ncleanup_witness={}\ncleanup_poll_error={:?}\nrack_receipt={receipt_text}\n", cleanup.witness, cleanup.poll_error));
     run.release_after_observer();
@@ -6654,11 +7998,12 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
     )
     .expect("preserve bounded held-failure cleanup observations");
     let failure_terminal = trace_failure_report(&run.captured);
+    let accounting = trace_failure_accounting(&failure_terminal);
     let status_receipt = run
         .wait_for_rack_status()
         .expect("capture automatic rack failure status before releasing stdout");
     run.metadata.push_str(&format!(
-        "play_samples={first},{second}\nstatus_elapsed={first_elapsed:?},{second_elapsed:?}\nsecond_after_play={second_after_play:?}\nsample_progressed={sample_progressed}\nsamples_before_deadline={samples_before_deadline}\nparent_live_cleanup={parent_live_cleanup}\nobserver_poll_error={observer_poll_error:?}\nstatus_receipt={status_receipt:?}\nfailure_terminal={failure_terminal}\n"
+        "play_samples={first},{second}\nstatus_elapsed={first_elapsed:?},{second_elapsed:?}\nsecond_after_play={second_after_play:?}\nsample_progressed={sample_progressed}\nsamples_before_deadline={samples_before_deadline}\nparent_live_cleanup={parent_live_cleanup}\nobserver_poll_error={observer_poll_error:?}\nstatus_receipt={status_receipt:?}\naccounting={accounting:?}\nfailure_terminal={failure_terminal}\n"
     ));
     std::fs::write(run.artifacts.path().join("host.process.txt"), &run.metadata)
         .expect("preserve held-failure status before releasing stdout");
@@ -6697,15 +8042,14 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
         status_receipt.signal, None,
         "held trace failure was signaled instead of natural"
     );
-    assert_eq!(
-        trace_failure_value(&failure_terminal, "stdout_write_acked_rows"),
-        Some(0)
-    );
-    assert!(
-        trace_failure_value(&failure_terminal, "in_flight_unknown_rows")
-            .is_some_and(|rows| rows >= 1),
-        "held trace failure omitted unknown in-flight row accounting: {failure_terminal}"
-    );
+    let accounting =
+        accounting.expect("held failure omitted one complete final accounting summary");
+    assert_eq!(accounting.stdout_write_acked_rows, 0);
+    assert!(accounting.in_flight_unknown_rows >= 1);
+    assert!(accounting.committed_rows >= 1);
+    assert!(accounting.queued_not_inflight_rows <= accounting.committed_rows);
+    assert!(accounting.last_ipc_frame_bytes_sent > 0);
+    assert!(accounting.batch_frame_written_without_stdout_ack_rows >= 1);
     assert!(failure_terminal.contains("paths_removed=true"));
     assert!(
         failure_terminal.contains("helper_exit=") && !failure_terminal.contains("helper_exit=None")
@@ -6719,7 +8063,7 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
     );
     run.release_stdout_reader();
     let (receipt_text, receipt) = run
-        .wait_for_rack_receipt()
+        .wait_for_rack_receipt_unread()
         .expect("capture held-failure stdout after explicit release");
     run.metadata
         .push_str(&format!("final_receipt={receipt_text}\n"));
@@ -6941,7 +8285,7 @@ fn foreground_host_watch_partial_input_parent_sigint_cleans_up() {
     );
     run.release_stdout_reader();
     let (receipt_text, receipt) = run
-        .wait_for_rack_receipt()
+        .wait_for_rack_receipt_unread()
         .expect("capture stdout after rack SIGINT and reader release");
     run.metadata
         .push_str(&format!("final_receipt={receipt_text}\n"));
@@ -7503,6 +8847,166 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     artifacts
         .cleanup()
         .expect("remove successful command-flood temp artifacts");
+}
+
+#[test]
+fn pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered() {
+    let final_line = run(&[], b"status");
+    assert!(
+        final_line.succeeded(),
+        "unterminated final status line failed: {}",
+        final_line.context()
+    );
+    let final_stderr = String::from_utf8_lossy(&final_line.stderr);
+    assert!(final_stderr.contains("patch=<unloaded>"), "{final_stderr}");
+    assert!(final_line.stdout.is_empty(), "status emitted MIDI bytes");
+    final_line
+        .cleanup()
+        .expect("remove final-line pipe artifacts");
+
+    let mut long_input = Vec::with_capacity(12 * 8193);
+    for _ in 0..12 {
+        long_input.extend(std::iter::repeat_n(b'x', 8192));
+        long_input.push(b'\n');
+    }
+    let large_eof = run(&[], &long_input);
+    assert!(
+        large_eof.succeeded(),
+        "12 maximum-length lines failed: {}",
+        large_eof.context()
+    );
+    let large_stderr = String::from_utf8_lossy(&large_eof.stderr);
+    assert_eq!(
+        large_stderr.matches("unknown command").count(),
+        12,
+        "all maximum-length lines must receive a response"
+    );
+    assert!(large_eof.stdout.is_empty(), "unknown commands emitted MIDI");
+    large_eof
+        .cleanup()
+        .expect("remove large-line pipe artifacts");
+
+    let burst_input = b"help\nstatus\n".repeat(32);
+    assert_eq!(burst_input.len(), 384);
+    let burst = run(&[], &burst_input);
+    assert!(
+        burst.succeeded(),
+        "64-command pipe burst failed: {}",
+        burst.context()
+    );
+    let burst_stderr = String::from_utf8_lossy(&burst.stderr);
+    let help_positions = burst_stderr
+        .match_indices("help | play")
+        .map(|(offset, _)| offset)
+        .collect::<Vec<_>>();
+    let status_positions = burst_stderr
+        .match_indices("patch=<unloaded>")
+        .map(|(offset, _)| offset)
+        .collect::<Vec<_>>();
+    assert_eq!(help_positions.len(), 32, "{burst_stderr}");
+    assert_eq!(status_positions.len(), 32, "{burst_stderr}");
+    assert!(
+        help_positions
+            .iter()
+            .zip(&status_positions)
+            .all(|(help, status)| help < status)
+            && help_positions
+                .windows(2)
+                .zip(status_positions.windows(2))
+                .all(|(help, status)| status[0] < help[1]),
+        "64 alternating help/status responses lost input order"
+    );
+    assert!(burst.stdout.is_empty(), "help/status burst emitted MIDI");
+    burst.cleanup().expect("remove burst pipe artifacts");
+
+    let patch = resource("turing-machine-midi.ron");
+    let final_watch = run(
+        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
+        b"watch on\nset tm_main inversion_probability 0.75\n",
+    );
+    assert!(
+        final_watch.succeeded(),
+        "final watch mutation before EOF failed: {}",
+        final_watch.context()
+    );
+    let watch_stderr = String::from_utf8_lossy(&final_watch.stderr);
+    let mutation = watch_stderr
+        .find("change=Core(ParameterChanged")
+        .expect("final watch mutation was delivered");
+    let reset = watch_stderr
+        .find("change=Reset { source: DirectApi }")
+        .expect("pipe EOF cleanup Reset was delivered");
+    assert!(reset > mutation, "cleanup Reset preceded final mutation");
+    assert!(
+        watch_stderr.contains("inversion_probability"),
+        "{watch_stderr}"
+    );
+    assert!(watch_stderr.contains("0.75"), "{watch_stderr}");
+    assert!(final_watch.stdout.is_empty(), "watch mutation emitted MIDI");
+    final_watch
+        .cleanup()
+        .expect("remove final-watch pipe artifacts");
+}
+
+#[test]
+fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
+    let artifacts = TempDir::new();
+    let missing_root = artifacts.path().join("missing-save-root");
+    std::fs::create_dir(&missing_root).expect("create controlled missing-save root");
+    std::fs::remove_dir(&missing_root).expect("remove controlled missing-save root");
+    let missing_patch = missing_root.join("missing.ron");
+    let missing_save = missing_root.join("live.ron");
+    let patch = resource("turing-machine-lfo.ron");
+    let commands = format!(
+        "watch on\nset tm_main inversion_probability 0.375\nget tm_main inversion_probability\nset tm_main inversion_probability 1.5\nget tm_main inversion_probability\nload {}\nget tm_main inversion_probability\nstatus\nsave {}\nget tm_main inversion_probability\nstatus\nnote edit 0 (\"must not land\", None)\nnote list\nlabel set module missing display_name \"must not land\"\nlabel get rack display_name\nset tm_main inversion_probability 0.5\nget tm_main inversion_probability\nquit\n",
+        missing_patch.display(),
+        missing_save.display()
+    );
+    let output = run(
+        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
+        commands.as_bytes(),
+    );
+    assert!(
+        output.succeeded(),
+        "rejected-command session failed: {}",
+        output.context()
+    );
+    assert!(
+        !missing_save.exists(),
+        "failed save created a file under a missing directory"
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr
+            .matches("tm_main.inversion_probability=0.375")
+            .count()
+            >= 4,
+        "q=0.375 did not survive invalid set/load/save: {stderr}"
+    );
+    assert!(
+        stderr.contains("tm_main.inversion_probability=0.5"),
+        "{stderr}"
+    );
+    assert!(
+        !stderr.contains("must not land"),
+        "rejected mutation appeared: {stderr}"
+    );
+    assert!(stderr.contains("rack-live: no notes"), "{stderr}");
+    assert!(
+        stderr.contains("None"),
+        "unchanged label getter omitted None: {stderr}"
+    );
+    assert!(stderr.contains("observation watch on"), "{stderr}");
+    assert!(
+        output.stdout.is_empty(),
+        "rejected command flow emitted MIDI"
+    );
+    output
+        .cleanup()
+        .expect("remove rejected-command pipe artifacts");
+    artifacts
+        .cleanup()
+        .expect("remove controlled missing-save artifacts");
 }
 
 #[cfg(unix)]
@@ -8253,9 +9757,9 @@ fn owned_pty_host_adapter() {
         "rack_signal": status.and_then(ExitStatusExt::signal),
         "rack_success": status.is_some_and(ExitStatus::success),
     });
-    std::fs::write(
-        metadata_path.with_extension("rack-status.json"),
-        serde_json::to_vec_pretty(&status_receipt).expect("serialize rack status receipt"),
+    atomic_replace(
+        &metadata_path.with_extension("rack-status.json"),
+        &serde_json::to_vec_pretty(&status_receipt).expect("serialize rack status receipt"),
     )
     .expect("write actual rack status before stdout capture completion");
     let capture_result = if closed_stdout {
@@ -8287,9 +9791,9 @@ fn owned_pty_host_adapter() {
         "stdout_overflow": if closed_stdout { None } else { capture_result.as_ref().map(|captured| captured.overflow) },
         "stdout_error": if closed_stdout { None } else { capture_result.as_ref().and_then(|captured| captured.error.clone()) },
     });
-    let receipt_write = std::fs::write(
-        metadata_path.with_extension("exit.json"),
-        serde_json::to_vec_pretty(&receipt).expect("serialize rack exit receipt"),
+    let receipt_write = atomic_replace(
+        &metadata_path.with_extension("exit.json"),
+        &serde_json::to_vec_pretty(&receipt).expect("serialize rack exit receipt"),
     );
     receipt_write.expect("write bounded rack status and stdout capture receipt");
     let release_deadline = Instant::now() + PROCESS_LIMIT;
@@ -8607,7 +10111,7 @@ impl HostedPtySession {
     fn send(&mut self, bytes: &[u8]) -> Result<(), String> {
         record_pty_input(&self.input_path, bytes)
             .map_err(|error| format!("record hosted PTY input: {error}"))?;
-        pty_write(&self.master, bytes)
+        pty_write_until(&self.master, bytes, self.started_at + PROCESS_LIMIT)
     }
 
     fn wait_for(&mut self, predicate: impl Fn(&[u8]) -> bool) -> Result<PtyWait, String> {
@@ -8863,8 +10367,32 @@ impl HostedPtySession {
         let deadline = Instant::now() + PROCESS_LIMIT;
         loop {
             if path.is_file() {
-                let source = std::fs::read_to_string(&path)
+                let bytes = std::fs::read(&path)
                     .map_err(|error| format!("read rack receipt {}: {error}", path.display()))?;
+                let raw_path = self.artifacts.path().join("rack-exit-receipt.read.raw");
+                let mut raw = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&raw_path)
+                    .map_err(|error| {
+                        format!(
+                            "create exact rack receipt read {}: {error}",
+                            raw_path.display()
+                        )
+                    })?;
+                raw.write_all(&bytes).map_err(|error| {
+                    format!(
+                        "preserve exact rack receipt read {}: {error}",
+                        raw_path.display()
+                    )
+                })?;
+                self.metadata.push_str(&format!(
+                    "rack_exit_receipt_read_path={}\nrack_exit_receipt_read_bytes={}\n",
+                    raw_path.display(),
+                    bytes.len()
+                ));
+                let source = String::from_utf8(bytes)
+                    .map_err(|error| format!("rack receipt is not UTF-8: {error}"))?;
                 let receipt = parse_rack_exit_receipt(&source)?;
                 return Ok((source, receipt));
             }
@@ -8937,6 +10465,7 @@ impl HostedPtySession {
             "product.meta.raw",
             "product.meta.exit.json",
             "product.meta.rack-status.json",
+            "rack-exit-receipt.read.raw",
             "product-midi.stdout.raw",
             "product-midi.prefill.raw",
             "terminal.prefill.raw",
@@ -9048,6 +10577,7 @@ impl Drop for HostedPtySession {
             "product.meta.raw",
             "product.meta.exit.json",
             "product.meta.rack-status.json",
+            "rack-exit-receipt.read.raw",
             "product-midi.stdout.raw",
             "product-midi.prefill.raw",
             "terminal.prefill.raw",
