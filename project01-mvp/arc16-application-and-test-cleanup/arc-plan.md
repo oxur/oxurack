@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version 1.2, 2026-11-29. Status: active; Slice01 accepted50c1546;02 initial issued. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+Version 1.3, 2026-11-29. Status: active; Slice01 accepted50c1546;02 checkpointc973fe5 requires correction01. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
 
 ## Authority and outcome
 
@@ -10,7 +10,7 @@ CDC `/root/cdc_controller_config`, selected gpt-6.1-sol/high, designs and indepe
 
 X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations`, actual branch `codex/terminal-tech-debt-cleanup`. W is the existing `planning` worktree. Preserve the current mixed README (`fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79` at opening), separating its original user whitespace from authorized migration prose at final staging. Do not consume or alter unknown bytecode, the forbidden original audit, protected refs/worktrees, or parked Scope `41ec357`.
 
-**Shared correction allowance: 0/5 consumed at opening, inherited from the maintenance assignment.** Four initial slices do not reset it; actual corrective executions increment the shared count. Original03/11 budgets and human gates remain unchanged.
+**Shared correction allowance: 0/5 at opening; Slice02 correction01 consumes1/5 on execution, inherited across the maintenance assignment.** Four initial slices do not reset it. Original03/11 budgets and human gates remain unchanged.
 
 ## Approved engineering decisions
 
@@ -39,6 +39,7 @@ Slice closure includes independent CDC review/reproduction, row walk, silent-dro
 
 ## Version history
 
+- 1.3 (2026-11-29): Slice02 diagnostic review found weak current-empty/fresh-response/numeric/identity/EOF assertions. One consolidated correction uses small direct-library assertion helpers; original business sequence and all lifecycle/Scope holds remain. FileExists startup receipt remains unexplained; no product or unknown-directory action is inferred.
 - 1.2 (2026-11-29),02 preparation: source inspection separated mixed business/lifecycle/transport cases. Ordinary positive history and completion move02; history sync-failure/full-Termios and dedicated cancellation/restoration stay03; diagnostic transport/frame/CSV stay04. Repeated ordinary post-exit Termios checks consolidate under the retained lifecycle proofs, not a screen-derived restoration claim. This is source-guided ownership within the same approved four-slice outcome, with no dropped obligation or new scenario. Same CC reuses completed unchanged readings; command logs redirect from outset.
 - 1.1 (2026-11-29), Slice01: accepted ordinary CLI library replacement after independent8/8 graph modes,168 bin tests and focused checks. Root approved carrying30 diagnostics in unchanged regions to03 (25 retained-test sites) /04 (five product source/rule pairs), preserving the final strict gate. No audit finding globally closes; shared0/5. First failure summaries/excerpts are not relabeled raw; unused Scope helper attribution corrected in the signed review. No structural re-slicing or Scope change.
 - 1.0 (2026-11-29): Operator-approved whole-arc library-first cleanup supersedes the maintenance HOLD and earlier termlens veto without changing historical findings or the shared correction cap. Opened 01.
