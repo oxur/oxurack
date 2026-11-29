@@ -14,16 +14,16 @@ use oxurack_core::{
 };
 use oxurack_mod_lfo::LfoModule;
 
-#[path = "../examples/turing_machine_midi/oracle.rs"]
+#[path = "support/midi_oracle.rs"]
 mod oracle;
 
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-lfo.ron"
+    "/resources/patches/turing-machine-lfo.ron"
 );
 const DEFAULT_FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-midi.ron"
+    "/resources/patches/turing-machine-midi.ron"
 );
 static TEMP_PATCH_COUNTER: AtomicU64 = AtomicU64::new(0);
 

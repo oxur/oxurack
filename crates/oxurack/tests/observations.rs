@@ -467,7 +467,7 @@ fn direct_and_command_label_cable_bpm_and_reset_paths_preserve_provenance() {
 fn parallel_cable_identity_survives_occurrence_reindexing() {
     let mut rack = rack();
     let parallel_fixture =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
     rack.load_patch(&parallel_fixture).unwrap();
     let occurrence = rack
         .patch(
@@ -539,7 +539,7 @@ fn retirement_uses_old_lifetime_and_sample_and_empty_identity_is_zero() {
     assert_eq!(reset.records[0].lifetime.get(), 0);
 
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
     let mut rack = rack();
     rack.load_patch(&path).unwrap();
     rack.set_driver_mode(oxurack::SimulationDriver::Manual)
@@ -580,7 +580,7 @@ fn retirement_uses_old_lifetime_and_sample_and_empty_identity_is_zero() {
 #[test]
 fn live_remove_keeps_evicted_stage_positions_and_retained_cable_ids() {
     let original =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
     let mut patch = oxurack_core::load_patch_from_file(&original).unwrap();
     let modulation = patch.cables[1].clone();
     patch.cables.extend(std::iter::repeat_n(modulation, 1099));

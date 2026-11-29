@@ -11,11 +11,11 @@ use std::process::Command;
 
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-expanders.ron"
+    "/resources/patches/turing-machine-expanders.ron"
 );
 const ORIGINAL_FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-lfo.ron"
+    "/resources/patches/turing-machine-lfo.ron"
 );
 
 fn rack() -> Oxurack {

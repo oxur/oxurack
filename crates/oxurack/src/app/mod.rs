@@ -1,10 +1,10 @@
 mod finite;
 mod live;
-pub(super) mod playback;
-pub(super) mod workbench;
 #[cfg(test)]
 #[path = "../../tests/support/midi_oracle.rs"]
 pub(super) mod oracle;
+pub(super) mod playback;
+pub(super) mod workbench;
 
 use clap::{Parser, Subcommand};
 use std::ffi::OsString;
@@ -71,7 +71,9 @@ where
 }
 
 pub fn run() -> std::process::ExitCode {
-    let cli = match Cli::try_parse_from(std::iter::once(OsString::from("oxurack")).chain(std::env::args_os().skip(1))) {
+    let cli = match Cli::try_parse_from(
+        std::iter::once(OsString::from("oxurack")).chain(std::env::args_os().skip(1)),
+    ) {
         Ok(cli) => cli,
         Err(error) => {
             let code = error.exit_code();

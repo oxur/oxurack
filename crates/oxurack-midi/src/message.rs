@@ -289,9 +289,11 @@ mod tests {
         }
 
         for value in [i16::MIN, -8193, 8192, i16::MAX] {
-            assert!(MidiMessage::PitchBend { channel: 0, value }
-                .to_wire()
-                .is_none());
+            assert!(
+                MidiMessage::PitchBend { channel: 0, value }
+                    .to_wire()
+                    .is_none()
+            );
         }
     }
 

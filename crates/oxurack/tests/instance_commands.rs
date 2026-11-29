@@ -29,7 +29,7 @@ impl oxurack::Module for OtherLfo {
 }
 
 fn fixture() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron")
 }
 
 fn loaded() -> Oxurack {

@@ -29,7 +29,7 @@ const FIXTURE: &str = concat!(
 );
 const MIDI_FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-midi.ron"
+    "/resources/patches/turing-machine-midi.ron"
 );
 const CHILD_ENV: &str = "OXURACK_TURING_MACHINE_CHILD";
 const MIDI_CHILD_ENV: &str = "OXURACK_TURING_MACHINE_MIDI_CHILD_PATCH";

@@ -365,6 +365,17 @@ fn bounded_query_output(mut command: Command, label: &str) -> std::process::Outp
         process_group: None,
         cleanup_group_after_exit: false,
     };
+    let pid = guard.child.id();
+    let program = command.get_program().to_string_lossy().into_owned();
+    let args = command
+        .get_args()
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    let receipt_path = artifacts.path().join("query.process");
+    let mut receipt =
+        format!("label={label:?}\npid={pid}\nprogram={program:?}\nargs={args:?}\nstage=spawned\n");
+    std::fs::write(&receipt_path, &receipt)
+        .unwrap_or_else(|error| panic!("write bounded {label} query start receipt: {error}"));
     drop(command);
     let stdout = guard
         .child
@@ -446,6 +457,17 @@ fn bounded_query_output(mut command: Command, label: &str) -> std::process::Outp
         stdout_capture.is_some() && stdout_thread.is_finished() && stdout_thread.join().is_ok();
     let stderr_joined =
         stderr_capture.is_some() && stderr_thread.is_finished() && stderr_thread.join().is_ok();
+    receipt.push_str(&format!(
+        "stage=finished\nstatus={status:?}\ntimed_out={timed_out}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nstdout={:?}\nstderr={:?}\n",
+        stdout_capture.as_ref().map(|capture| (capture.bytes.len(), capture.overflow, &capture.error)),
+        stderr_capture.as_ref().map(|capture| (capture.bytes.len(), capture.overflow, &capture.error)),
+    ));
+    std::fs::write(&receipt_path, &receipt).unwrap_or_else(|error| {
+        panic!(
+            "write bounded {label} query completion receipt: {error}; start receipt={}",
+            artifacts.path().display()
+        )
+    });
     if let Some(error) = wait_error {
         panic!(
             "bounded {label} query failed: {error}; status={status:?}, timeout={timed_out}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",

@@ -17,9 +17,11 @@ use oxurack::{
     PatchOrigin, PortDirection, ValueKind,
 };
 
+use super::super::workbench;
 #[cfg(unix)]
 use super::completion::{MAX_CABLES, MAX_MODULE_ITEMS, MAX_MODULES, MAX_NOTES, MAX_TOKEN_CHARS};
 use super::input::Input;
+use super::playback;
 #[cfg(test)]
 use super::protocol::RETAINED_OUTCOMES;
 use super::protocol::ReplyStatus;
@@ -32,8 +34,6 @@ use super::protocol::{MAX_REPLY_TEXT, bounded_format, bounded_text};
 #[cfg(unix)]
 use super::supervisor::{ChildSupervisor, ParentEvent, UiTurnBudget};
 use super::trace::TraceSink;
-use super::super::workbench;
-use super::playback;
 
 /// The rack's authoritative fixed sample cadence is 1 kHz.
 const SAMPLE_PERIOD: Duration = Duration::from_millis(1);
@@ -4188,7 +4188,7 @@ mod tests {
             &mut rack,
             Some(fixture.as_path()),
             None,
-(Some(&mut session), &mut trace),
+            (Some(&mut session), &mut trace),
             "test startup",
             &cancellation,
             &mut supervisor,
@@ -5587,11 +5587,8 @@ mod tests {
         rack.try_install::<oxurack::MidiOutModule>().unwrap();
         rack.set_driver_mode(SimulationDriver::Manual);
 
-        let mut view = SessionView::from_rack_with_preferences(
-            &mut rack,
-            None,
-            Some((selectors.clone(), 64)),
-        );
+        let mut view =
+            SessionView::from_rack_with_preferences(&mut rack, None, Some((selectors.clone(), 64)));
         assert!(!rack.has_patch());
         assert_eq!(view.origin, None);
         assert_eq!(view.selectors, selectors);
@@ -7304,7 +7301,7 @@ mod tests {
             &mut rack,
             Some(fixture.as_path()),
             None,
-None,
+            None,
             &mut trace,
             &mut diagnostics,
             reader.receiver(),
@@ -7342,7 +7339,7 @@ None,
                 &mut rack,
                 Some(fixture.as_path()),
                 None,
-None,
+                None,
                 &mut trace,
                 &mut diagnostics,
                 &receiver,
@@ -7395,7 +7392,7 @@ None,
             &mut rack,
             Some(fixture.as_path()),
             None,
-Some(&mut session),
+            Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7430,7 +7427,7 @@ Some(&mut session),
             &mut rack,
             Some(fixture.as_path()),
             None,
-None,
+            None,
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7458,7 +7455,7 @@ None,
             &mut rack,
             Some(fixture.as_path()),
             None,
-Some(&mut session),
+            Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7497,7 +7494,7 @@ Some(&mut session),
             &mut rack,
             Some(fixture.as_path()),
             None,
-Some(&mut session),
+            Some(&mut session),
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7539,7 +7536,7 @@ Some(&mut session),
             &mut rack,
             Some(fixture.as_path()),
             None,
-None,
+            None,
             &mut trace,
             &mut diagnostics,
             reader.receiver(),
@@ -7569,7 +7566,7 @@ None,
             &mut rack,
             Some(fixture.as_path()),
             None,
-None,
+            None,
             &mut trace,
             &mut diagnostics,
             &receiver,
@@ -7589,7 +7586,7 @@ None,
             &mut rack,
             Some(fixture.as_path()),
             None,
-None,
+            None,
             &mut Vec::new(),
             &mut Vec::new(),
             &receiver,

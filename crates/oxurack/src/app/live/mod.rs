@@ -13,13 +13,13 @@ use clap::Args;
 use midir::{MidiInput, MidiOutput, MidiOutputConnection};
 mod config;
 mod controller;
+#[cfg(unix)]
+use self::trace::TraceSink;
+use super::playback;
 use oxurack::{MidiOutModule, Oxurack, ScopeSelector, SimulationDriver};
 use oxurack_mod_clock::ClockModule;
 use oxurack_mod_lfo::LfoModule;
 use oxurack_mod_turingmachine::TuringMachineModule;
-use super::playback;
-#[cfg(unix)]
-use self::trace::TraceSink;
 
 #[cfg(unix)]
 #[derive(Debug)]
@@ -411,8 +411,8 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     }
     if patch.is_some()
         && user_config
-        .as_ref()
-        .is_some_and(|config| !config.mappings.is_empty())
+            .as_ref()
+            .is_some_and(|config| !config.mappings.is_empty())
         && cli.controller_input_name.is_none()
         && cli.controller_input_index.is_none()
         && !cc_fixture_requested

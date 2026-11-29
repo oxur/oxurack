@@ -102,11 +102,11 @@ impl oxurack::Module for LateFailure {
 
 const MIDI_PATCH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-midi.ron"
+    "/resources/patches/turing-machine-midi.ron"
 );
 const LFO_PATCH: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-lfo.ron"
+    "/resources/patches/turing-machine-lfo.ron"
 );
 
 fn rack() -> Oxurack {

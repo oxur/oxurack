@@ -1801,11 +1801,7 @@ mod tests {
 
     #[test]
     fn test_midi_wire_length_validation_preserves_supported_bytes() {
-        for (length, expected) in [
-            (1, [0xF8, 0, 0]),
-            (2, [0xC0, 7, 0]),
-            (3, [0x90, 60, 100]),
-        ] {
+        for (length, expected) in [(1, [0xF8, 0, 0]), (2, [0xC0, 7, 0]), (3, [0x90, 60, 100])] {
             let message = crate::MidiMessage {
                 status: expected[0],
                 data1: expected[1],
@@ -1823,7 +1819,10 @@ mod tests {
                 data2: 100,
                 length,
             };
-            assert!(valid_midi_bytes(message).is_none(), "accepted length {length}");
+            assert!(
+                valid_midi_bytes(message).is_none(),
+                "accepted length {length}"
+            );
         }
     }
 
@@ -1880,13 +1879,12 @@ mod tests {
             let mut invalid_count = 0;
             let mut saw_later_command = false;
             let mut saw_queue_overflow = false;
-            while std::time::Instant::now() < deadline
-                && (invalid_count < 3 || !saw_later_command)
+            while std::time::Instant::now() < deadline && (invalid_count < 3 || !saw_later_command)
             {
                 match handles.events.pop() {
-                    Ok(crate::RtEvent::NonFatalError(
-                        crate::RtErrorCode::InvalidMidiMessage,
-                    )) => invalid_count += 1,
+                    Ok(crate::RtEvent::NonFatalError(crate::RtErrorCode::InvalidMidiMessage)) => {
+                        invalid_count += 1
+                    }
                     Ok(crate::RtEvent::NonFatalError(crate::RtErrorCode::QueueOverflow)) => {
                         saw_queue_overflow = true;
                     }
@@ -1897,8 +1895,14 @@ mod tests {
                 }
             }
             assert_eq!(invalid_count, 3, "not all malformed messages were rejected");
-            assert!(saw_later_command, "RT worker did not process a later command");
-            assert!(!saw_queue_overflow, "invalid message was mislabeled as queue overflow");
+            assert!(
+                saw_later_command,
+                "RT worker did not process a later command"
+            );
+            assert!(
+                !saw_queue_overflow,
+                "invalid message was mislabeled as queue overflow"
+            );
 
             let shutdown = crate::EcsCommand::Shutdown;
             while handles.commands.push(shutdown).is_err() {

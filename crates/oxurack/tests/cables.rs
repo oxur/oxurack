@@ -11,7 +11,7 @@ use oxurack_mod_turingmachine::TuringMachineModule;
 
 const FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/examples/patches/turing-machine-lfo.ron"
+    "/resources/patches/turing-machine-lfo.ron"
 );
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
