@@ -348,6 +348,142 @@ fn capture_completion_error(label: &str, capture: &Captured, joined: bool) -> Op
         .map(|error| format!("{label} capture failed: {error}"))
 }
 
+#[cfg(unix)]
+fn bounded_query_output(mut command: Command, label: &str) -> std::process::Output {
+    let artifacts = TempDir::new();
+    let stdout_path = artifacts.path().join("query.stdout.raw");
+    let stderr_path = artifacts.path().join("query.stderr.raw");
+    command
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let child = command
+        .spawn()
+        .unwrap_or_else(|error| panic!("spawn bounded {label} query: {error}"));
+    let mut guard = ChildGuard {
+        child,
+        process_group: None,
+        cleanup_group_after_exit: false,
+    };
+    drop(command);
+    let stdout = guard
+        .child
+        .stdout
+        .take()
+        .expect("bounded query stdout pipe");
+    let stderr = guard
+        .child
+        .stderr
+        .take()
+        .expect("bounded query stderr pipe");
+    let (stdout_tx, stdout_rx) = std::sync::mpsc::sync_channel(1);
+    let (stderr_tx, stderr_rx) = std::sync::mpsc::sync_channel(1);
+    let stdout_thread = thread::spawn(move || {
+        let _ = stdout_tx.send(read_bounded(stdout, stdout_path));
+    });
+    let stderr_thread = thread::spawn(move || {
+        let _ = stderr_tx.send(read_bounded(stderr, stderr_path));
+    });
+    let deadline = Instant::now() + PROCESS_LIMIT;
+    let mut status = None;
+    let mut stdout_capture = None;
+    let mut stderr_capture = None;
+    let mut wait_error = None;
+    loop {
+        if status.is_none() {
+            match guard.child.try_wait() {
+                Ok(found) => status = found,
+                Err(error) => {
+                    wait_error = Some(format!("wait bounded {label} query: {error}"));
+                    break;
+                }
+            }
+        }
+        if stdout_capture.is_none() {
+            stdout_capture = stdout_rx.try_recv().ok();
+        }
+        if stderr_capture.is_none() {
+            stderr_capture = stderr_rx.try_recv().ok();
+        }
+        if status.is_some() && stdout_capture.is_some() && stderr_capture.is_some() {
+            break;
+        }
+        if Instant::now() >= deadline {
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let timed_out = Instant::now() >= deadline
+        || status.is_none()
+        || stdout_capture.is_none()
+        || stderr_capture.is_none();
+    if timed_out || wait_error.is_some() {
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+    }
+    let cleanup_deadline = Instant::now() + CLEANUP_LIMIT;
+    while Instant::now() < cleanup_deadline
+        && (stdout_capture.is_none() || stderr_capture.is_none())
+    {
+        if stdout_capture.is_none() {
+            stdout_capture = stdout_rx.try_recv().ok();
+        }
+        if stderr_capture.is_none() {
+            stderr_capture = stderr_rx.try_recv().ok();
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let join_deadline = Instant::now() + CLEANUP_LIMIT;
+    while Instant::now() < join_deadline
+        && ((stdout_capture.is_some() && !stdout_thread.is_finished())
+            || (stderr_capture.is_some() && !stderr_thread.is_finished()))
+    {
+        thread::sleep(Duration::from_millis(5));
+    }
+    let stdout_joined =
+        stdout_capture.is_some() && stdout_thread.is_finished() && stdout_thread.join().is_ok();
+    let stderr_joined =
+        stderr_capture.is_some() && stderr_thread.is_finished() && stderr_thread.join().is_ok();
+    if let Some(error) = wait_error {
+        panic!(
+            "bounded {label} query failed: {error}; status={status:?}, timeout={timed_out}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
+            artifacts.path().display()
+        );
+    }
+    if timed_out {
+        panic!(
+            "bounded {label} query deadline expired; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
+            artifacts.path().display()
+        );
+    }
+    let stdout_capture = stdout_capture.expect("bounded query stdout capture was recorded");
+    let stderr_capture = stderr_capture.expect("bounded query stderr capture was recorded");
+    if let Some(error) = capture_completion_error(label, &stdout_capture, stdout_joined) {
+        panic!(
+            "bounded query capture failed: {error}; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
+            artifacts.path().display()
+        );
+    }
+    if let Some(error) = capture_completion_error(label, &stderr_capture, stderr_joined) {
+        panic!(
+            "bounded query capture failed: {error}; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
+            artifacts.path().display()
+        );
+    }
+    let status = status.expect("bounded query child status was recorded");
+    let output = std::process::Output {
+        status,
+        stdout: stdout_capture.bytes,
+        stderr: stderr_capture.bytes,
+    };
+    artifacts
+        .cleanup()
+        .unwrap_or_else(|error| panic!("remove successful {label} query artifacts: {error}"));
+    output
+}
+
 fn run(args: &[OsString], input: &[u8]) -> Output {
     run_with_env(args, input, &[])
 }
@@ -1636,10 +1772,14 @@ impl PtySession {
 
 #[cfg(unix)]
 fn scoped_child_processes(parent_pid: u32) -> (std::process::Output, std::process::Output) {
-    let children = Command::new("pgrep")
-        .args(["-P", &parent_pid.to_string()])
-        .output()
-        .expect("list direct children of exact owned parent PID");
+    let children = bounded_query_output(
+        {
+            let mut command = Command::new("pgrep");
+            command.args(["-P", &parent_pid.to_string()]);
+            command
+        },
+        "direct child inventory",
+    );
     let mut pids = String::from_utf8_lossy(&children.stdout)
         .lines()
         .filter_map(|line| line.trim().parse::<u32>().ok())
@@ -1650,10 +1790,14 @@ fn scoped_child_processes(parent_pid: u32) -> (std::process::Output, std::proces
         .map(u32::to_string)
         .collect::<Vec<_>>()
         .join(",");
-    let processes = Command::new("ps")
-        .args(["-p", &pid_list, "-o", "pid=,ppid=,command="])
-        .output()
-        .expect("read process rows for exact owned parent/child PIDs");
+    let processes = bounded_query_output(
+        {
+            let mut command = Command::new("ps");
+            command.args(["-p", &pid_list, "-o", "pid=,ppid=,command="]);
+            command
+        },
+        "exact owned parent/child process rows",
+    );
     (children, processes)
 }
 
@@ -6041,12 +6185,13 @@ struct CleanupObservationTicket {
 }
 
 #[cfg(unix)]
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 struct CleanupObservationRequest {
     ticket: CleanupObservationTicket,
     armed: bool,
     origin: String,
     deadline_epoch_ms: Option<u128>,
+    remaining_ms: Option<u64>,
 }
 
 #[cfg(unix)]
@@ -6181,8 +6326,11 @@ fn parse_cleanup_observation_request(
         .get("deadline_epoch_ms")
         .and_then(serde_json::Value::as_u64)
         .map(u128::from);
-    if armed && deadline_epoch_ms.is_none() {
-        return Err("armed cleanup request omitted its deadline".to_owned());
+    let remaining_ms = value
+        .get("remaining_ms")
+        .and_then(serde_json::Value::as_u64);
+    if armed && (deadline_epoch_ms.is_none() || remaining_ms.is_none()) {
+        return Err("armed cleanup request omitted its deadline budget".to_owned());
     }
     Ok(CleanupObservationRequest {
         ticket: CleanupObservationTicket {
@@ -6197,6 +6345,7 @@ fn parse_cleanup_observation_request(
         armed,
         origin,
         deadline_epoch_ms,
+        remaining_ms,
     })
 }
 
@@ -6223,6 +6372,7 @@ fn cleanup_observation_request_requires_two_exact_helpers_and_paths() {
         "helper_pids": [12, 13],
         "worker_dirs": ["/tmp/editor-11", "/tmp/trace-11"],
         "deadline_epoch_ms": 1234,
+        "remaining_ms": 2500,
     });
     let parsed = parse_cleanup_observation_request(&valid.to_string(), 10, 11)
         .expect("two exact helper identities and owned paths are accepted");
@@ -6240,22 +6390,22 @@ fn cleanup_observation_request_requires_two_exact_helpers_and_paths() {
         serde_json::json!({
             "request_id": "missing-helper", "phase": "armed", "host_pid": 10,
             "rack_pid": 11, "helper_pids": [12], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
-            "deadline_epoch_ms": 1234
+            "deadline_epoch_ms": 1234, "remaining_ms": 2500
         }),
         serde_json::json!({
             "request_id": "duplicate-helper", "phase": "armed", "host_pid": 10,
             "rack_pid": 11, "helper_pids": [12, 12], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
-            "deadline_epoch_ms": 1234
+            "deadline_epoch_ms": 1234, "remaining_ms": 2500
         }),
         serde_json::json!({
             "request_id": "relative-path", "phase": "armed", "host_pid": 10,
             "rack_pid": 11, "helper_pids": [12, 13], "worker_dirs": ["editor", "/tmp/trace"],
-            "deadline_epoch_ms": 1234
+            "deadline_epoch_ms": 1234, "remaining_ms": 2500
         }),
         serde_json::json!({
             "request_id": "wrong-rack", "phase": "armed", "host_pid": 10,
             "rack_pid": 99, "helper_pids": [12, 13], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
-            "deadline_epoch_ms": 1234
+            "deadline_epoch_ms": 1234, "remaining_ms": 2500
         }),
         serde_json::json!({
             "request_id": "missing-deadline", "phase": "armed", "host_pid": 10,
@@ -6385,6 +6535,7 @@ fn cleanup_receipt(
         "helper_pids": request.ticket.helper_pids,
         "worker_dirs": request.ticket.worker_dirs,
         "deadline_epoch_ms": request.deadline_epoch_ms,
+        "remaining_ms": request.remaining_ms,
         "attempt_count": attempt_count,
         "witness": witness,
         "terminal_error": terminal_error,
@@ -6423,6 +6574,7 @@ fn wait_rack_with_cleanup_observation(
     let mut last_attempt = None;
     let mut attempt_count = 0usize;
     let mut receipt_finished = false;
+    let mut local_observation_deadline = None;
     loop {
         let status = rack
             .child
@@ -6437,34 +6589,13 @@ fn wait_rack_with_cleanup_observation(
             request.ticket.request_path = request_path.to_path_buf();
             request.ticket.receipt_path = receipt_path.to_path_buf();
             if request.armed {
-                if let Some(deadline_ms) = request.deadline_epoch_ms {
-                    let attempt = cleanup_probe_attempt(rack, &request, baseline);
-                    attempt_count = attempt_count.saturating_add(1);
-                    let witness =
-                        attempt.get("witness").and_then(serde_json::Value::as_bool) == Some(true);
-                    let child_exited = attempt
-                        .get("rack_live_after")
-                        .and_then(serde_json::Value::as_bool)
-                        == Some(false);
-                    let expired = wall_clock_epoch_ms() >= deadline_ms;
-                    last_attempt = Some(attempt);
-                    if witness {
-                        persist_cleanup_receipt(
-                            &request,
-                            last_attempt.clone(),
-                            attempt_count,
-                            None,
-                        )?;
-                        receipt_finished = true;
-                    } else if child_exited || status.is_some() {
-                        persist_cleanup_receipt(
-                            &request,
-                            last_attempt.clone(),
-                            attempt_count,
-                            Some("rack child exited before a live cleanup bracket".to_owned()),
-                        )?;
-                        receipt_finished = true;
-                    } else if expired {
+                if let Some(remaining_ms) = request.remaining_ms {
+                    let observation_deadline =
+                        *local_observation_deadline.get_or_insert_with(|| {
+                            Instant::now() + Duration::from_millis(remaining_ms)
+                        });
+                    last_request = Some(request.clone());
+                    if Instant::now() >= observation_deadline {
                         persist_cleanup_receipt(
                             &request,
                             last_attempt.clone(),
@@ -6475,8 +6606,46 @@ fn wait_rack_with_cleanup_observation(
                             ),
                         )?;
                         receipt_finished = true;
+                    } else {
+                        let attempt = cleanup_probe_attempt(rack, &request, baseline);
+                        attempt_count = attempt_count.saturating_add(1);
+                        let witness = attempt.get("witness").and_then(serde_json::Value::as_bool)
+                            == Some(true);
+                        let child_exited = attempt
+                            .get("rack_live_after")
+                            .and_then(serde_json::Value::as_bool)
+                            == Some(false);
+                        let expired = Instant::now() >= observation_deadline;
+                        last_attempt = Some(attempt);
+                        if witness && !expired {
+                            persist_cleanup_receipt(
+                                &request,
+                                last_attempt.clone(),
+                                attempt_count,
+                                None,
+                            )?;
+                            receipt_finished = true;
+                        } else if child_exited || status.is_some() {
+                            persist_cleanup_receipt(
+                                &request,
+                                last_attempt.clone(),
+                                attempt_count,
+                                Some("rack child exited before a live cleanup bracket".to_owned()),
+                            )?;
+                            receipt_finished = true;
+                        } else if expired {
+                            persist_cleanup_receipt(
+                                &request,
+                                last_attempt.clone(),
+                                attempt_count,
+                                Some(
+                                    "observation deadline expired without a live cleanup bracket"
+                                        .to_owned(),
+                                ),
+                            )?;
+                            receipt_finished = true;
+                        }
                     }
-                    last_request = Some(request);
                 }
             }
         }
@@ -7209,8 +7378,9 @@ impl HostedPtySession {
             .ok_or_else(|| "cleanup observation was not registered before stimulus".to_owned())?;
         let remaining_ms = deadline
             .saturating_duration_since(Instant::now())
-            .as_millis();
-        let deadline_epoch_ms = wall_clock_epoch_ms().saturating_add(remaining_ms);
+            .as_millis()
+            .min(u64::MAX as u128) as u64;
+        let deadline_epoch_ms = wall_clock_epoch_ms().saturating_add(u128::from(remaining_ms));
         let request = serde_json::json!({
             "request_id": ticket.request_id,
             "phase": "armed",
@@ -7221,6 +7391,7 @@ impl HostedPtySession {
             "worker_dirs": ticket.worker_dirs,
             "registered_epoch_ms": wall_clock_epoch_ms(),
             "deadline_epoch_ms": deadline_epoch_ms,
+            "remaining_ms": remaining_ms,
         });
         atomic_replace(
             &ticket.request_path,
@@ -7246,6 +7417,10 @@ impl HostedPtySession {
         let mut witness = false;
         let mut poll_error = None;
         loop {
+            if Instant::now() >= deadline {
+                poll_error = Some("cleanup observation deadline expired".to_owned());
+                break;
+            }
             match std::fs::read_to_string(&ticket.receipt_path) {
                 Ok(source) => match serde_json::from_str::<serde_json::Value>(&source) {
                     Ok(value) => {
@@ -7254,6 +7429,11 @@ impl HostedPtySession {
                         if request_id != Some(ticket.request_id.as_str()) {
                             poll_error =
                                 Some(format!("cleanup receipt identity mismatch: {request_id:?}"));
+                            receipt = value;
+                            break;
+                        }
+                        if Instant::now() >= deadline {
+                            poll_error = Some("cleanup observation deadline expired".to_owned());
                             receipt = value;
                             break;
                         }
