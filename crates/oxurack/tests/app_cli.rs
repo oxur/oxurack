@@ -1125,7 +1125,11 @@ fn parse_scope_status_record(bytes: &[u8]) -> Result<ScopeStatus, String> {
     let line = text
         .split(['\n', '\r'])
         .rev()
-        .find(|line| line.starts_with("scope mode=") && line.contains(" running="))
+        .find_map(|line| {
+            let record_at = line.rfind("scope mode=")?;
+            let record = &line[record_at..];
+            record.contains(" running=").then_some(record)
+        })
         .ok_or_else(|| format!("Scope status line was absent: {text:?}"))?;
     let fields = line
         .split_whitespace()
@@ -1284,8 +1288,23 @@ fn scope_status_literal_keeps_zero_none_and_record_boundaries_distinct() {
     assert_eq!(status.cut, 0);
     assert_eq!(status.why, "reset");
 
+    let cursor_cleared = concat!(
+        "[ready]> \u{1b}[?25h\u{1b}[?25l\u{1b}[100;1H\u{1b}[100;1H\u{1b}[J",
+        "scope mode=frozen running=true revision=7 current_epoch=2 ",
+        "captured_epoch=none image=0 captured_sample=0 current_sample=0 cut=0 why=reset\r\n",
+        "scope mode=frozen revision=99 image_id=99\r\n",
+    );
+    let prefixed_status = parse_scope_status_record(cursor_cleared.as_bytes()).unwrap();
+    assert_eq!(prefixed_status.mode, "frozen");
+    assert_eq!(prefixed_status.revision, 7);
+    assert_eq!(prefixed_status.image, Some(0));
+    assert_eq!(prefixed_status.captured_epoch, None);
+
     let incomplete_newer = format!("{fixture}scope mode=live running=true revision=8\r\n");
     assert!(parse_scope_status_record(incomplete_newer.as_bytes()).is_err());
+    let incomplete_cursor_cleared =
+        format!("{cursor_cleared}scope mode=live running=true revision=8\r\n");
+    assert!(parse_scope_status_record(incomplete_cursor_cleared.as_bytes()).is_err());
 }
 
 #[cfg(unix)]
@@ -7588,15 +7607,11 @@ fn status_sample_after(bytes: &[u8]) -> Option<u64> {
     let patch_at = plain[..completion_at]
         .windows(b"patch=".len())
         .rposition(|window| window == b"patch=")?;
-    let line_start = plain[..patch_at]
-        .iter()
-        .rposition(|byte| matches!(byte, b'\r' | b'\n'))
-        .map_or(0, |index| index + 1);
     let line_end = plain[patch_at..]
         .iter()
         .position(|byte| matches!(byte, b'\r' | b'\n'))
         .map_or(completion_at, |offset| patch_at + offset);
-    let line = &plain[line_start..line_end];
+    let line = &plain[patch_at..line_end];
     if !line.starts_with(b"patch=")
         || ![
             b" version=".as_slice(),
@@ -7644,6 +7659,13 @@ fn status_sample_requires_complete_fresh_patch_record() {
         "global BPM is patch metadata\r\n",
     );
     assert_eq!(status_sample_after(complete.as_bytes()), Some(300));
+    let cursor_cleared = concat!(
+        "[ready]> \u{1b}[?25h\u{1b}[?25l\u{1b}[100;1H\u{1b}[100;1H\u{1b}[J",
+        "patch=/fixture version=1 origin=Some(File(\"/fixture\")) ",
+        "last_save=None sample=300 running=true global_bpm=120\r\n",
+        "global BPM is patch metadata\r\n",
+    );
+    assert_eq!(status_sample_after(cursor_cleared.as_bytes()), Some(300));
     assert_eq!(
         status_sample_after(
             b"patch=/fixture version=1 origin=Some(File(\"/fixture\")) last_save=None sample=300 running=true global_bpm=120\r\n"
