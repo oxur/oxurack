@@ -4831,64 +4831,100 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     );
 
     let mut controls = Vec::new();
-    let mut wait_error = None;
+    let mut primary_error = None;
+    let mut control_reader_error = None;
     let mut control_reader_eof = false;
     let exit_wait_started = Instant::now();
-    let exit_deadline = Instant::now() + Duration::from_secs(3);
+    let exit_deadline = exit_wait_started + Duration::from_secs(3);
     let mut status = None;
-    while Instant::now() < exit_deadline {
-        match guard.child.try_wait() {
-            Ok(Some(found)) => {
-                status = Some(found);
-                break;
-            }
-            Ok(None) => {}
-            Err(error) => {
-                wait_error = Some(error.to_string());
-                break;
+    let mut control_reader_eof_within_deadline = false;
+    let mut control_reader_residual_bytes = None;
+    while Instant::now() < exit_deadline && !control_reader_eof {
+        if status.is_none() {
+            match guard.child.try_wait() {
+                Ok(Some(found)) => status = Some(found),
+                Ok(None) => {}
+                Err(error) => {
+                    primary_error
+                        .get_or_insert_with(|| format!("query worker exit status: {error}"));
+                }
             }
         }
-        match control_reader.receive(Duration::from_millis(20)) {
+
+        let remaining = exit_deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            break;
+        }
+        match control_reader.receive(remaining.min(Duration::from_millis(20))) {
             Ok(Some(message)) => controls.push(message),
             Ok(None) => {}
             Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {
                 control_reader_eof = true;
+                control_reader_eof_within_deadline = Instant::now() < exit_deadline;
+                let residual = control_reader.reader.buffer.len();
+                control_reader_residual_bytes = Some(residual);
+                if residual > 0 {
+                    primary_error.get_or_insert_with(|| {
+                        format!("control reader EOF with {residual} buffered frame bytes")
+                    });
+                } else if !control_reader_eof_within_deadline {
+                    primary_error.get_or_insert_with(|| {
+                        "control reader EOF arrived after the original observation deadline"
+                            .to_owned()
+                    });
+                }
                 break;
             }
             Err(error) => {
-                controls.push(serde_json::json!({"test_reader_error":error.to_string()}));
+                let message = format!("control reader: {error}");
+                control_reader_error = Some(message.clone());
+                primary_error.get_or_insert(message);
                 break;
             }
         }
     }
-    if status.is_none() && wait_error.is_none() {
-        match guard.wait_until(exit_deadline) {
-            Ok(found) => status = found,
-            Err(error) => wait_error = Some(error.to_string()),
-        }
+
+    if !control_reader_eof {
+        primary_error.get_or_insert_with(|| {
+            "control reader did not reach EOF within the original observation deadline".to_owned()
+        });
     }
     if status.is_none() {
+        match guard.wait_until(exit_deadline) {
+            Ok(found) => status = found,
+            Err(error) => {
+                primary_error
+                    .get_or_insert_with(|| format!("wait for worker exit status: {error}"));
+            }
+        }
+    }
+    let mut main_forced_cleanup = false;
+    let mut main_cleanup_wait_error = None;
+    if status.is_none() {
+        main_forced_cleanup = true;
         guard.signal_owned_group();
         status = match guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
             Ok(found) => found,
             Err(error) => {
-                wait_error.get_or_insert_with(|| error.to_string());
+                main_cleanup_wait_error = Some(error.to_string());
                 None
             }
         };
     }
     let mut reader_forced_cleanup = false;
+    let mut reader_cleanup_wait_error = None;
     let first_reader_deadline = Instant::now() + CLEANUP_LIMIT;
     if !wait_thread_finished(&stdout_reader, first_reader_deadline) {
         reader_forced_cleanup = true;
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard
-                .wait_until(Instant::now() + CLEANUP_LIMIT)
-                .unwrap_or_else(|error| {
-                    eprintln!("lifecycle child reader-cleanup wait failed: {error}");
+            status = match guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                Ok(found) => found,
+                Err(error) => {
+                    reader_cleanup_wait_error = Some(error.to_string());
                     None
-                });
+                }
+            };
         }
         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
     }
@@ -4907,11 +4943,35 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
         .as_ref()
         .ok()
         .is_some_and(|after| *after == baseline);
+    let completion_facts = CompletionFacts {
+        status_observed: status.is_some(),
+        expected_exit: status
+            .as_ref()
+            .is_some_and(|status| status.code() == Some(1)),
+        primary_error: primary_error.clone(),
+        capture: stdout_result.clone(),
+        reader_joined: reader_joined && !reader_join_panicked,
+        forced_rescue: main_forced_cleanup || reader_forced_cleanup,
+    };
+    let finalization_error = completion_error(&completion_facts);
+    let paint_ack_count = controls
+        .iter()
+        .filter(|message| *message == &serde_json::json!({"type":"paint_ack","id":1}))
+        .count();
+    let stdout_empty = stdout_result.as_ref().is_some_and(|output| {
+        output.bytes.is_empty() && !output.overflow && output.error.is_none()
+    });
     metadata.push_str(&format!(
-        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\ncontrol_reader_eof={control_reader_eof}\nwait_error={wait_error:?}\nexit_wait_elapsed={exit_wait_elapsed:?}\nexit_status={status:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout_reader_joined={reader_joined}\nstdout_reader_panicked={reader_join_panicked}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout={stdout_result:?}\n"
+        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\ncontrol_reader_eof={control_reader_eof}\ncontrol_reader_eof_within_deadline={control_reader_eof_within_deadline}\ncontrol_reader_residual_bytes={control_reader_residual_bytes:?}\ncontrol_reader_error={control_reader_error:?}\nprimary_error={primary_error:?}\nexit_wait_elapsed={exit_wait_elapsed:?}\nexit_status={status:?}\nmain_forced_cleanup={main_forced_cleanup}\nmain_cleanup_wait_error={main_cleanup_wait_error:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout_reader_joined={reader_joined}\nstdout_reader_panicked={reader_join_panicked}\nreader_forced_cleanup={reader_forced_cleanup}\nreader_cleanup_wait_error={reader_cleanup_wait_error:?}\nstdout={stdout_result:?}\ncompletion_facts={completion_facts:?}\nfinalization_error={finalization_error:?}\n"
     ));
     std::fs::write(artifacts.path().join("process.txt"), &metadata)
         .expect("record failure outcome before assertions");
+    println!(
+        "closed-stderr observation: request1={request_ok} protected={} exit_code={:?} control_frames={} eof={control_reader_eof} eof_within_3s={control_reader_eof_within_deadline} residual_bytes={control_reader_residual_bytes:?} control_error={control_reader_error:?} primary_error={primary_error:?} main_rescue={main_forced_cleanup} reader_rescue={reader_forced_cleanup} paint_ack1_count={paint_ack_count} stdout_empty={stdout_empty} termios_restored={restored} policy_error={finalization_error:?}",
+        protected.is_ok(),
+        status.as_ref().and_then(ExitStatus::code),
+        controls.len(),
+    );
 
     assert!(
         ready_ok && hello_ok,
@@ -4931,6 +4991,19 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     assert!(
         protected.is_ok(),
         "failed-paint Protected frame was not delivered; {}\n{metadata}",
+        artifacts.path().display()
+    );
+    assert!(
+        control_reader_eof
+            && control_reader_eof_within_deadline
+            && control_reader_residual_bytes == Some(0)
+            && control_reader_error.is_none(),
+        "control reader did not observe complete error-free EOF within the original deadline; {}\n{metadata}",
+        artifacts.path().display()
+    );
+    assert!(
+        finalization_error.is_none(),
+        "failed-paint completion policy rejected natural exit; {}\n{metadata}",
         artifacts.path().display()
     );
     assert!(
