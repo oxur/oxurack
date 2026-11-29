@@ -1,0 +1,22 @@
+   Compiling termlens-assessment v0.0.0 (/private/tmp/oxurack-termlens-followup.b4dfGL)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src/main.rs (target/debug/deps/termlens_assessment-ec1990212a56111a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pipe_and_lifecycle.rs (target/debug/deps/pipe_and_lifecycle-d93f03f2650eef84)
+
+running 4 tests
+CASE=held-pipe ARTIFACTS=/private/tmp/oxurack-termlens-followup.b4dfGL/held-pipe-OQVAwu
+CASE=quit ARTIFACTS=/private/tmp/oxurack-termlens-followup.b4dfGL/quit-GOV5zc
+CASE=drop-live ARTIFACTS=/private/tmp/oxurack-termlens-followup.b4dfGL/drop-live-nwvAdJ
+CASE=sigint ARTIFACTS=/private/tmp/oxurack-termlens-followup.b4dfGL/sigint-3huHcY
+test library_drop_while_product_is_playing ... ok
+test independent_midi_pipe_and_parent_sigint ... ok
+test independent_midi_pipe_and_natural_quit ... ok
+test held_full_midi_pipe_preserves_failure_and_cleanup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.04s
+

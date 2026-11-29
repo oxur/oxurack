@@ -1,0 +1,19 @@
+{
+  "/tmp/oxurack-trace-13645-1": false,
+  "/tmp/oxurack-ui-13645-1": false,
+  "drop_ms": 1,
+  "elapsed_ms": 1507,
+  "fifo": true,
+  "group_absent": true,
+  "helpers_absent": true,
+  "ipc_paths_naturally_absent": false,
+  "manual_remove:/tmp/oxurack-trace-13645-1": true,
+  "manual_remove:/tmp/oxurack-ui-13645-1": true,
+  "mode": "drop-live",
+  "pid_13649_absent": true,
+  "pid_13652_absent": true,
+  "prefill_bytes": 0,
+  "rack": 13645,
+  "rack_absent": true,
+  "result": "Ok(())"
+}

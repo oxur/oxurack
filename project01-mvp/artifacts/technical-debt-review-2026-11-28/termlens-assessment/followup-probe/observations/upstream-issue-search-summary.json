@@ -1,0 +1,30 @@
+{
+  "total_count": 4,
+  "incomplete_results": false,
+  "items": [
+    {
+      "number": 865,
+      "title": "docs(security): four unsafe blocks are single lines, not three",
+      "state": "closed",
+      "html_url": "https://github.com/vyncint/termlens/pull/865"
+    },
+    {
+      "number": 563,
+      "title": "An exec failure after the fork is a runtime abort, not a spawn error (a missing #! interpreter shows killed by signal: Aborted)",
+      "state": "closed",
+      "html_url": "https://github.com/vyncint/termlens/issues/563"
+    },
+    {
+      "number": 604,
+      "title": "fix(cli): exit 2 instead of panicking on stderr, args or --timeout",
+      "state": "closed",
+      "html_url": "https://github.com/vyncint/termlens/pull/604"
+    },
+    {
+      "number": 566,
+      "title": "fix: report an exec failure as a spawn error, not a SIGABRT child",
+      "state": "closed",
+      "html_url": "https://github.com/vyncint/termlens/pull/566"
+    }
+  ]
+}

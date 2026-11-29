@@ -1,0 +1,10 @@
+[
+  [
+    13650,
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-13643-1"
+  ],
+  [
+    13653,
+    "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-13643-1 --editor-mode tty --history-capacity 1000"
+  ]
+]

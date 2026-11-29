@@ -1,0 +1,15 @@
+    Updating crates.io index
+termlens #pty #terminal #testing #tui #snapshot
+Headless PTY test harness for CLI/TUI apps — spawn in a real PTY, assert on the rendered screen
+version: 0.11.11
+license: MIT OR Apache-2.0
+rust-version: 1.85
+documentation: https://docs.rs/termlens/0.11.11
+repository: https://github.com/vyncint/termlens
+crates.io: https://crates.io/crates/termlens/0.11.11
+features:
+ +default = [insta]
+  insta   = [dep:insta]
+  decode  = [dep:miniz_oxide]
+  regex   = [dep:regex]
+  serde   = [dep:serde, dep:serde_json]

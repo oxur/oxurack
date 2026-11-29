@@ -1,0 +1,22 @@
+{
+  "/tmp/oxurack-trace-13643-1": true,
+  "/tmp/oxurack-ui-13643-1": true,
+  "drop_ms": 0,
+  "elapsed_ms": 1660,
+  "exit": "ExitStatus { code: Some(0), success: true, signal: None }",
+  "fifo": true,
+  "group_absent": true,
+  "helpers_absent": true,
+  "ipc_paths_naturally_absent": true,
+  "midi_eof": true,
+  "midi_rows": 8,
+  "mode": "quit",
+  "pid_13650_absent": true,
+  "pid_13653_absent": true,
+  "prefill_bytes": 0,
+  "rack": 13643,
+  "rack_absent": true,
+  "result": "Ok(())",
+  "terminal_eof": true,
+  "termios_equal": true
+}

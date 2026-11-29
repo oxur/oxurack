@@ -1,0 +1,85 @@
+    Updating crates.io index
+     Locking 10 packages to highest Rust 1.99.1 compatible versions
+      Adding anstyle v1.0.14
+      Adding assert_cmd v2.2.2
+      Adding bstr v1.14.0
+      Adding difflib v0.4.0
+      Adding predicates v3.1.4
+      Adding predicates-core v1.0.10
+      Adding predicates-tree v1.0.13
+      Adding regex-automata v0.4.19
+      Adding termtree v0.5.1
+      Adding wait-timeout v0.2.1
+ Downloading crates ...
+  Downloaded bstr v1.14.0
+  Downloaded regex-automata v0.4.19
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling memchr v2.8.3
+   Compiling thiserror v1.0.69
+   Compiling cfg_aliases v0.1.1
+   Compiling anyhow v1.0.105
+   Compiling zmij v1.0.23
+   Compiling nix v0.28.0
+   Compiling serde_core v1.0.229
+   Compiling itoa v1.0.19
+   Compiling cfg_aliases v0.2.2
+   Compiling getrandom v0.4.3
+   Compiling nix v0.30.1
+   Compiling rustix v1.1.6
+   Compiling serde_json v1.0.154
+   Compiling arrayvec v0.7.9
+   Compiling thiserror v2.0.21
+   Compiling predicates-core v1.0.10
+   Compiling vte v0.15.0
+   Compiling difflib v0.4.0
+   Compiling log v0.4.35
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling tinyvec v1.13.3
+   Compiling downcast-rs v1.2.1
+   Compiling unicode-width v0.2.3
+   Compiling regex-automata v0.4.19
+   Compiling assert_cmd v2.2.2
+   Compiling shell-words v1.1.1
+   Compiling anstyle v1.0.14
+   Compiling termtree v0.5.1
+   Compiling vt100 v0.18.1
+   Compiling errno v0.3.15
+   Compiling serial2 v0.2.39
+   Compiling wait-timeout v0.2.1
+   Compiling predicates v3.1.4
+   Compiling predicates-tree v1.0.13
+   Compiling bstr v1.14.0
+   Compiling unicode-normalization v0.1.26
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling tempfile v3.27.0
+   Compiling thiserror-impl v1.0.69
+   Compiling thiserror-impl v2.0.21
+   Compiling termlens-assessment v0.0.0 (/private/tmp/oxurack-termlens-followup.b4dfGL)
+   Compiling filedescriptor v0.8.3
+   Compiling portable-pty v0.9.0
+   Compiling termlens v0.11.11
+error[E0283]: type annotations needed
+   --> tests/pipe_and_lifecycle.rs:285:10
+    |
+285 |         .try_into()
+    |          ^^^^^^^^
+    |
+    = note: the type must implement `TryFrom<u128>`
+    = note: cannot satisfy `<_ as TryFrom<u128>>::Error == _`
+    = note: required for `u128` to implement `TryInto<_>`
+help: try using a fully qualified path to specify the expected types
+    |
+282 ~     observations["drop_ms"] = <u128 as TryInto<T>>::try_into(drop_start
+283 |         .elapsed()
+284 ~         .as_millis())
+    |
+
+For more information about this error, try `rustc --explain E0283`.
+error: could not compile `termlens-assessment` (test "pipe_and_lifecycle") due to 1 previous error

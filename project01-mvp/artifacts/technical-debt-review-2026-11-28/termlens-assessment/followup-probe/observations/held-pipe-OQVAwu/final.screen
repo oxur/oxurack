@@ -1,0 +1,61 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[ready]> play
+rack-live: playing from sample 0
+[ready]> rack-live: bounded trace service: oldest committed trace row exceeded 500ms observed-service deadline; shutdown MIDI delivery: MIDI trace admission: trace sink has failed: oldest committed trace row exceeded 500ms observed-service dead
+line; forced trace recovery: forced trace helper recovery; signal: 9 (SIGKILL); trace accounting: trace capacity=4096 reserved=0 committed_rows=3 stdout_write_acked_rows=0 queued_not_inflight_rows=2 in_flight_unknown_rows=1 high_water=3 generat
+ed=6 native_attempted=0 native_succeeded=0 native_unsent=0 trace_omitted=3 failure=oldest committed trace row exceeded 500ms observed-service deadline last_ipc_frame_bytes_sent=86 batch_frame_written_without_stdout_ACK_rows=1 shutdown_sent=fals
+e helper_exit=Some(ExitStatus(unix_wait_status(9))) paths_removed=true
