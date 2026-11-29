@@ -326,7 +326,7 @@ mod tests {
     #[test]
     fn parsed_default_dispatch_preserves_summary_and_reports_writer_failure() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let save = path("default", "ron");
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
@@ -351,7 +351,7 @@ mod tests {
         let error = run_with_output(
             args(
                 PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("examples/patches/turing-machine-lfo.ron"),
+                    .join("resources/patches/turing-machine-lfo.ron"),
                 save.clone(),
                 false,
             ),
@@ -366,7 +366,7 @@ mod tests {
     #[test]
     fn parsed_lifecycle_dispatch_captures_complete_trace_and_retired_boundary() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let save = path("lifecycle", "ron");
         let mut stdout = Vec::new();
         let mut stderr = Vec::new();
@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn actual_dispatch_reports_missing_malformed_and_unwritable_inputs_in_both_modes() {
         let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         for lifecycle in [false, true] {
             let missing = path("missing-patch", "ron");
             let error = run_with_output(

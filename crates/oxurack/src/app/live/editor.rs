@@ -12,7 +12,8 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
+use nix::sys::select::{FdSet, select};
+use nix::sys::time::TimeVal;
 use reedline::{
     ColumnarMenu, Completer, CompletionResult, DefaultPrompt, DefaultPromptSegment, EditMode,
     Emacs, ExternalPrinter, FileBackedHistory, InputMode, KeyCode, KeyModifiers, MenuBuilder,
@@ -1376,16 +1377,11 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
         }
         if !admission_stopped && pending_payload.is_none() && !input_eof && parser.chunk_consumed()
         {
-            let mut fds = [PollFd::new(
-                stdin.as_fd(),
-                PollFlags::POLLIN | PollFlags::POLLHUP,
-            )];
-            match poll(&mut fds, PollTimeout::from(20u16)) {
-                Ok(_)
-                    if fds[0].revents().is_some_and(|flags| {
-                        flags.intersects(PollFlags::POLLIN | PollFlags::POLLHUP)
-                    }) =>
-                {
+            let mut read_fds = FdSet::new();
+            read_fds.insert(stdin.as_fd());
+            let mut timeout = TimeVal::new(0, 20_000);
+            match select(None, Some(&mut read_fds), None, None, Some(&mut timeout)) {
+                Ok(_) if read_fds.contains(stdin.as_fd()) => {
                     match (&stdin).read(&mut parser.chunk) {
                         Ok(0) => {
                             input_eof = true;
@@ -1405,7 +1401,7 @@ fn run_pipe(ipc: &mut ChildIo) -> Result<(), Box<dyn std::error::Error>> {
                 Ok(_) => {}
                 Err(nix::errno::Errno::EINTR) => {}
                 Err(error) => {
-                    return Err(io::Error::other(format!("stdin poll failed: {error}")).into());
+                    return Err(io::Error::other(format!("stdin select failed: {error}")).into());
                 }
             }
         }

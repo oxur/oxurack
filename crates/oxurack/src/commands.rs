@@ -346,7 +346,7 @@ mod tests {
         rack.try_install::<crate::MidiOutModule>().unwrap();
         let path = std::path::Path::new(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/examples/patches/turing-machine-lfo.ron"
+            "/resources/patches/turing-machine-lfo.ron"
         ));
         rack.load_patch(path).unwrap();
         rack
@@ -560,7 +560,7 @@ mod tests {
     fn command_load_uses_command_provenance() {
         let mut rack = loaded();
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         rack.execute_command(&CoreCommand::LoadPatch(path.clone()))
             .unwrap();
         let events: Vec<_> = rack

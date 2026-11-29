@@ -2278,6 +2278,7 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
     .unwrap();
     command(&mut session, "watch on", b"observation watch on").unwrap();
     command(&mut session, "scope live", b"Scope live").unwrap();
+    let initial_live_start = session.captured.len();
     command(&mut session, "play", b"playing from sample").unwrap();
 
     let live_status = wait_scope_current_sample(&mut session, 1200, Duration::from_secs(12));
@@ -2287,7 +2288,18 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         live_sample >= 1200,
         "Scope run reached only sample {live_sample}"
     );
-    let live = visible_terminal(&session.captured);
+    let initial_live_wait = session.wait_for(|bytes| {
+        distinct_increasing_live_scope_frames(&complete_scope_panel_frames(
+            &bytes[initial_live_start..],
+        ))
+        .len()
+            >= 2
+    });
+    assert!(
+        matches!(initial_live_wait, Ok(PtyWait::Predicate)),
+        "initial complete live Scope panels: {initial_live_wait:?}"
+    );
+    let live = visible_terminal(&session.captured[initial_live_start..]);
     for required in [
         b"scope mode=live".as_slice(),
         b"axis=".as_slice(),
@@ -2303,26 +2315,39 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
             String::from_utf8_lossy(required)
         );
     }
-    let initial_live_frames =
-        distinct_increasing_live_scope_frames(&complete_scope_panel_frames(&session.captured));
+    let initial_live_frames = distinct_increasing_live_scope_frames(&complete_scope_panel_frames(
+        &session.captured[initial_live_start..],
+    ));
     assert!(
         initial_live_frames.len() >= 2,
         "live Scope had fewer than two complete increasing panels: {initial_live_frames:?}"
     );
-    let resume_baseline = initial_live_frames
-        .last()
-        .map(|frame| (frame.revision, frame.image_id, frame.sample))
-        .expect("at least two complete live Scope panels");
+    let frozen_start = session.captured.len();
     command(&mut session, "scope freeze", b"Scope frozen").unwrap();
     let frozen = scope_status(&mut session);
     let image = frozen.image.expect("freeze created an image");
     let captured_sample = frozen.captured_sample.expect("freeze recorded a sample");
-    let frame_start = session.captured.len();
-    command(&mut session, "scope", b"axis=").unwrap();
-    let frame =
-        complete_scope_plot_frame(&session.captured[frame_start..]).unwrap_or_else(|error| {
-            panic!("public Scope frame failed complete/footer/geometry checks: {error}")
-        });
+    let frozen_baseline = (frozen.revision, image, captured_sample);
+    let frozen_wait = session.wait_for(|bytes| {
+        complete_scope_panel_frames(&bytes[frozen_start..])
+            .iter()
+            .any(|frame| {
+                frame.mode == "frozen"
+                    && (frame.revision, frame.image_id, frame.sample) == frozen_baseline
+            })
+    });
+    assert!(
+        matches!(frozen_wait, Ok(PtyWait::Predicate)),
+        "fresh complete frozen Scope panel: {frozen_wait:?}"
+    );
+    let frame = complete_scope_panel_frames(&session.captured[frozen_start..])
+        .into_iter()
+        .find(|frame| {
+            frame.mode == "frozen"
+                && (frame.revision, frame.image_id, frame.sample) == frozen_baseline
+        })
+        .and_then(|frame| complete_scope_plot_frame(frame.text.as_bytes()).ok())
+        .unwrap_or_else(|| panic!("public Scope frozen panel lacked its complete plot body"));
     let frame_sample = frame
         .lines()
         .find_map(|line| line.strip_prefix("completed_samples="))
@@ -2382,20 +2407,51 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
     assert_eq!(frozen_while_running.image, Some(image));
     assert_eq!(frozen_while_running.captured_sample, frozen.captured_sample);
     assert!(frozen_while_running.current_sample > captured_sample);
+    let frozen_refresh_start = session.captured.len();
     command(&mut session, "scope freeze", b"Scope frozen (unchanged)").unwrap();
     let repeated_freeze = scope_status(&mut session);
+    assert_eq!(repeated_freeze.revision, frozen.revision);
     assert_eq!(repeated_freeze.image, Some(image));
     assert_eq!(repeated_freeze.captured_sample, frozen.captured_sample);
     assert_ne!(before_text, after_text);
-    let frozen_refresh_start = session.captured.len();
     command(&mut session, "scope", b"axis=").unwrap();
+    let repeated_tuple = (
+        repeated_freeze.revision,
+        repeated_freeze
+            .image
+            .expect("repeated freeze kept its image"),
+        repeated_freeze
+            .captured_sample
+            .expect("repeated freeze kept its captured sample"),
+    );
+    assert_eq!(repeated_tuple, frozen_baseline);
+    let refreshed_wait = session.wait_for(|bytes| {
+        complete_scope_panel_frames(&bytes[frozen_refresh_start..])
+            .iter()
+            .any(|frame| {
+                frame.mode == "frozen"
+                    && (frame.revision, frame.image_id, frame.sample) == repeated_tuple
+            })
+    });
+    assert!(
+        matches!(refreshed_wait, Ok(PtyWait::Predicate)),
+        "fresh repeated frozen Scope panel: {refreshed_wait:?}"
+    );
     let refreshed_frozen_frame =
-        complete_scope_plot_frame(&session.captured[frozen_refresh_start..]).unwrap();
+        complete_scope_panel_frames(&session.captured[frozen_refresh_start..])
+            .into_iter()
+            .find(|frame| {
+                frame.mode == "frozen"
+                    && (frame.revision, frame.image_id, frame.sample) == repeated_tuple
+            })
+            .and_then(|frame| complete_scope_plot_frame(frame.text.as_bytes()).ok())
+            .unwrap_or_else(|| panic!("repeated freeze panel lacked its complete plot body"));
     assert_eq!(
         refreshed_frozen_frame, frame,
         "frozen complete image body changed while simulation and CSV advanced"
     );
 
+    let resume_start = session.captured.len();
     command(&mut session, "scope resume", b"Scope live").unwrap();
     let resume_status = scope_status(&mut session);
     assert!(resume_status.running);
@@ -2405,10 +2461,20 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         Duration::from_secs(12),
     );
     assert!(resumed_status.running);
-    let resumed_frames = complete_scope_panel_frames(&session.captured);
+    let resumed_wait = session.wait_for(|bytes| {
+        two_newer_live_scope_frames(
+            &complete_scope_panel_frames(&bytes[resume_start..]),
+            frozen_baseline,
+        )
+    });
     assert!(
-        two_newer_live_scope_frames(&resumed_frames, resume_baseline),
-        "resume did not transport two newer complete live panels after {resume_baseline:?}: {resumed_frames:?}"
+        matches!(resumed_wait, Ok(PtyWait::Predicate)),
+        "two post-resume live Scope panels: {resumed_wait:?}"
+    );
+    let resumed_frames = complete_scope_panel_frames(&session.captured[resume_start..]);
+    assert!(
+        two_newer_live_scope_frames(&resumed_frames, frozen_baseline),
+        "resume did not transport two newer complete live panels after {frozen_baseline:?}: {resumed_frames:?}"
     );
     command(&mut session, "scope off", b"Scope off").unwrap();
     let off_start = session.captured.len();
@@ -2474,10 +2540,20 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         .and_then(|(_, end)| end.split_whitespace().next())
         .and_then(|end| end.parse::<u64>().ok())
         .expect("paused frame maximum sample");
-    let csv_max_sample = paused_before
+    let csv_samples = paused_before
         .lines()
         .skip(1)
-        .filter_map(|row| row.split(',').next()?.parse::<u64>().ok())
+        .map(|row| {
+            row.split(',')
+                .next()
+                .expect("paused CSV data row has a sample column")
+                .parse::<u64>()
+                .expect("paused CSV data row has a numeric sample")
+        })
+        .collect::<Vec<_>>();
+    let csv_max_sample = csv_samples
+        .iter()
+        .copied()
         .max()
         .expect("paused CSV contains retained records");
     assert_eq!(frame_retained, paused_rows, "frame and CSV count diverged");
@@ -2501,11 +2577,22 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
     let stale = scope_status(&mut session);
     assert_eq!(stale.why, "reset");
     assert!(stale.captured_epoch.unwrap() < stale.current_epoch);
-    assert!(stale.image.is_some(), "reset lost the prior frozen image identity");
+    assert!(
+        stale.image.is_some(),
+        "reset lost the prior frozen image identity"
+    );
     save_scope_csv(&mut session, &csv_reset_retained).unwrap();
     let (reset_retained, reset_rows) = rows(&csv_reset_retained);
-    assert!(reset_rows >= paused_rows, "reset discarded retained raw CSV rows");
-    assert!(paused_before.lines().skip(1).all(|row| reset_retained.lines().any(|line| line == row)));
+    assert!(
+        reset_rows >= paused_rows,
+        "reset discarded retained raw CSV rows"
+    );
+    assert!(
+        reset_retained
+            .as_bytes()
+            .starts_with(paused_before.as_bytes()),
+        "reset CSV did not preserve paused CSV bytes as an ordered prefix"
+    );
     command(&mut session, "scope resume", b"Scope live").unwrap();
     let resume_after_reset = scope_status(&mut session);
     assert_eq!(resume_after_reset.mode, "live");

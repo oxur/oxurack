@@ -2482,10 +2482,7 @@ where
                 occurrence,
                 oxurack::ChangeSource::DirectApi,
             ) {
-                Ok(()) => writeln!(
-                    diagnostics,
-                    "oxurack: disconnected occurrence {occurrence}"
-                )?,
+                Ok(()) => writeln!(diagnostics, "oxurack: disconnected occurrence {occurrence}")?,
                 Err(error) => {
                     status = ReplyStatus::Error;
                     writeln!(diagnostics, "oxurack: unpatch failed: {error}")?

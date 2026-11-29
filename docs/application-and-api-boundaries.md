@@ -15,9 +15,23 @@ under `crates/oxurack/src/app` are private implementation details. Consumers
 should invoke the binary or use the public library instead of importing app
 modules. The binary is built by `make build` and copied to `./bin/oxurack`.
 
+Advanced integrations can consume `Oxurack::into_app` to take ownership of the
+underlying Bevy `App` and access its `World`. This transfers responsibility for
+preserving the shared `SimulationRunning` state and named `TickPhase`
+membership; pending facade commands and their results must be processed before
+the transfer. The optional `graph` feature re-exports `oxurack_graph` from the
+umbrella crate.
+
+The RT bridge classifies malformed queued MIDI as
+`RtErrorCode::InvalidMidiMessage` and converts it to the additive
+`RtWarningCode::InvalidMidiMessage` variant in `oxurack-core`. Downstream
+exhaustive matches on `RtWarningCode` must handle the new variant; use a
+fallback arm if future variants should be accepted without a source change.
+
 Module authors may depend directly on `oxurack-core` for lower-level Bevy/ECS
-extension points that are intentionally outside the curated `oxurack::`
-facade. The umbrella crate does not re-export every internal core type. The
+extension points and on standalone module crates for their module hooks; those
+are intentionally outside the curated `oxurack::` facade. The umbrella crate
+does not re-export every internal core type or hook. The
 application's private test helpers likewise do not create a public API or a
 second test framework; integration coverage lives in the Rust tests under
 `crates/oxurack/tests`.

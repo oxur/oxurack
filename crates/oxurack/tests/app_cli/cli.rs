@@ -3,7 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use assert_cmd::{Command, cargo::cargo_bin_cmd};
+use assert_cmd::{
+    Command,
+    cargo::{cargo_bin, cargo_bin_cmd},
+};
 use assert_fs::TempDir;
 use assert_fs::prelude::*;
 use predicates::prelude::*;
@@ -93,6 +96,31 @@ mod ui;
 #[test]
 fn empty_pipe_session_and_failed_load_remain_unloaded() {
     let fixture = fixture();
+    let empty_eof = app_command(&fixture)
+        .write_stdin("")
+        .assert()
+        .success()
+        .stdout(predicate::str::is_empty());
+    assert!(empty_eof.get_output().stdout.is_empty());
+    #[cfg(unix)]
+    {
+        let mut null_eof = Command::new("/bin/sh");
+        null_eof
+            .args(["-c", "exec \"$@\" < /dev/null", "oxurack-null-eof"])
+            .arg(cargo_bin("oxurack"))
+            .env("HOME", fixture.path().join("home"))
+            .env("XDG_CONFIG_HOME", fixture.path().join("xdg/config"))
+            .env("XDG_DATA_HOME", fixture.path().join("xdg/data"))
+            .env("XDG_CACHE_HOME", fixture.path().join("xdg/cache"))
+            .env_remove("OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE")
+            .env_remove("OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE")
+            .env_remove("OXURACK_RACK_LIVE_TEST_POST_REAP_MS")
+            .timeout(Duration::from_secs(20))
+            .write_stdin("")
+            .assert()
+            .success()
+            .stdout(predicate::str::is_empty());
+    }
     let missing = fixture.path().join("missing.ron");
     let save = fixture.path().join("save.ron");
     let input = format!(

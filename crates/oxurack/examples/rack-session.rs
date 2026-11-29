@@ -307,7 +307,7 @@ mod tests {
     #[test]
     fn session_preserves_adjacent_file_and_reports_exact_final_cleanup() {
         let patch = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let directory = temp_path("session-dir").with_extension("dir");
         std::fs::create_dir(&directory).unwrap();
         let save = directory.join("saved.ron");
@@ -377,7 +377,7 @@ mod tests {
         let error = run_with_output(
             Args {
                 patch: PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("examples/patches/turing-machine-lfo.ron"),
+                    .join("resources/patches/turing-machine-lfo.ron"),
                 save: directory.clone(),
                 samples: 1,
             },

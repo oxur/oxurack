@@ -223,7 +223,7 @@ deps: ensure-binstall
 
 docs: DOCS_PATH = target/doc/$(CODE_NAME)
 docs:
-	@cargo doc --locked --all-features --no-deps --workspace -- -D warnings
+	@RUSTDOCFLAGS="-D warnings" cargo doc --locked --all-features --no-deps --workspace
 	@echo
 	@echo "Docs are available here:"
 	@echo " * $(DOCS_PATH)"

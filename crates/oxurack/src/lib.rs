@@ -1241,7 +1241,7 @@ mod tests {
     #[test]
     fn failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries() {
         let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("examples/patches/turing-machine-lfo.ron");
+            .join("resources/patches/turing-machine-lfo.ron");
         let mut rack = Oxurack::new();
         rack.try_install::<ClockModule>().unwrap();
         rack.try_install::<LfoModule>().unwrap();

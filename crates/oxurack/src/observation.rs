@@ -694,7 +694,7 @@ mod tests {
 
     const PATCH: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/examples/patches/turing-machine-lfo.ron"
+        "/resources/patches/turing-machine-lfo.ron"
     );
 
     fn rack_with_patch(path: &Path) -> crate::Oxurack {

@@ -93,7 +93,7 @@ mod tests {
         rack.try_install::<TuringMachineModule>().unwrap();
         rack.try_install::<MidiOutModule>().unwrap();
         let fixture =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/patches/turing-machine-lfo.ron");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/patches/turing-machine-lfo.ron");
         rack.load_patch(&fixture).unwrap();
         rack
     }

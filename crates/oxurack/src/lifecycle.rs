@@ -619,11 +619,11 @@ mod tests {
 
     const PATCH: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/examples/patches/turing-machine-midi.ron"
+        "/resources/patches/turing-machine-midi.ron"
     );
     const LFO_PATCH: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/examples/patches/turing-machine-lfo.ron"
+        "/resources/patches/turing-machine-lfo.ron"
     );
 
     fn removal_test_rack() -> Oxurack {

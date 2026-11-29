@@ -92,7 +92,7 @@ mod tests {
 
     const FIXTURE: &str = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/examples/patches/turing-machine-lfo.ron"
+        "/resources/patches/turing-machine-lfo.ron"
     );
 
     fn loaded() -> Oxurack {
