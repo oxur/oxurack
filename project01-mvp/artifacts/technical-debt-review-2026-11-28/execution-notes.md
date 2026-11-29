@@ -191,3 +191,7 @@ Pre-read `wc -l` confirmed 564, 91 and 132 lines respectively; every listed chun
 
 CLI-34–38 apply to the current migrated Rust tests as follows: use compiled `CARGO_BIN_EXE_oxurack` for real public/worker process behavior (the existing `Command` harness is necessary for owned PTY/IPC/credit/capture evidence, so no incidental `assert_cmd` dependency is added); retain explicit Clap valid/default/conflict/error combinations and exact exit codes; use schema/frame/CSV assertions and typed controls for dynamic output instead of adding brittle snapshots; exercise negative diagnostics through the actual public route; keep fixtures and raw artifacts in unique test-owned temporary directories with cleanup after all assertions. Testing-discipline requires root-cause failure triage and concrete reporting. Validation-gates requires repository-native Make/Cargo/fmt/docs/package gates, separate evidence per gate, and disclosure of any unrun checks. No new harness family or dependency was added by this guidance review.
 
+### Prospective CLI-34 deviation clarification
+
+CLI-34 is a SHOULD, not a MUST. This task's process cases use the existing `std::process::Command` support because the specialized PTY/Unix-IPC harness must own and receipt child groups, terminal state, bounded readers/writers, credit ACKs and exact raw captures. Introducing `assert_cmd` now would create a second harness without strengthening those oracles. This is a scoped rationale for the current tests, not a claim that `assert_cmd` is forbidden or unsuitable for ordinary CLI cases.
+
