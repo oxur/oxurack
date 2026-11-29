@@ -1,0 +1,10 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-b40d3be4de559f0a)
+
+running 2 tests
+test tests::session_rejects_zero_samples_and_missing_fixture ... ok
+test tests::session_preserves_adjacent_file_and_reports_exact_final_cleanup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

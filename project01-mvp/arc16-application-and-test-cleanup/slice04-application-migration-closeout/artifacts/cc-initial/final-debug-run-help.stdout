@@ -1,0 +1,27 @@
+Run the finite seeded patch and export or play its MIDI output
+
+Usage: oxurack run [OPTIONS]
+
+Options:
+      --patch <PATCH>
+          RON patch to load
+      --samples <SAMPLES>
+          Number of 1 ms rack samples to advance (default: 2000) [default: 2000]
+      --list-outputs
+          List available MIDI outputs and exit
+      --output-name <OUTPUT_NAME>
+          Select one exact, unambiguous MIDI output name for live playback
+      --output-index <OUTPUT_INDEX>
+          Select a MIDI output by its zero-based position in the current output list
+      --scope-port <SCOPE_PORT>
+          Capture an exact MODULE.PORT scalar port; repeatable. Requires CSV or view output
+      --scope-capacity <SCOPE_CAPACITY>
+          Maximum mixed signal/MIDI records; defaults to 100000. Requires CSV or view output
+      --scope-csv <SCOPE_CSV>
+          Export bounded signal/MIDI capture as CSV (overwrites PATH)
+      --scope-view
+          Print the retained Scope workbench view to stderr after the run
+      --scope-rows <SCOPE_ROWS>
+          Number of retained signal and MIDI rows in each view tail (1..=1000; default: 12)
+  -h, --help
+          Print help

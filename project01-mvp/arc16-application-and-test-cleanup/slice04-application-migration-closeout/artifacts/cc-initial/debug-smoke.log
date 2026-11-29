@@ -1,0 +1,11 @@
+copy-cmp=1
+debug-help=0
+debug-run-help=0
+debug-empty-eof=0
+debug-finite-zero=0
+debug-finite-current=0
+finite-stdout-cmp=0
+finite-csv-cmp=0
+check-ignore=0
+debug-empty-eof-empty-stdout=0
+debug-finite-zero-empty-stdout=0

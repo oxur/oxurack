@@ -1,0 +1,12 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.51s
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-818e767cbcadec0b)
+
+running 4 tests
+test tests::clap_rejects_missing_arguments_and_unknown_flags ... ok
+test tests::actual_dispatch_reports_missing_malformed_and_unwritable_inputs_in_both_modes ... ok
+test tests::parsed_default_dispatch_preserves_summary_and_reports_writer_failure ... ok
+test tests::parsed_lifecycle_dispatch_captures_complete_trace_and_retired_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+

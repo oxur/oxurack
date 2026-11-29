@@ -1,0 +1,1 @@
+cargo build --locked --manifest-path /Users/oubiwann/lab/oxur/oxurack/Cargo.toml -p oxurack --example turing-machine-midi --target-dir /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/arc16-legacy-control

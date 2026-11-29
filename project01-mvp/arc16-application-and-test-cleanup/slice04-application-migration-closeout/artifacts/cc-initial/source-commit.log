@@ -1,0 +1,10 @@
+[codex/terminal-tech-debt-cleanup 8bccdc6] refactor(oxurack): finish application migration closeout
+ 26 files changed, 269 insertions(+), 5566 deletions(-)
+ delete mode 100644 crates/oxurack/examples/rack_live/completion_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/controller_config_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/pty_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/scope_live_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/scope_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/shutdown_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/trace_regression.py
+ delete mode 100644 crates/oxurack/examples/rack_live/ui_diagnostics_regression.py

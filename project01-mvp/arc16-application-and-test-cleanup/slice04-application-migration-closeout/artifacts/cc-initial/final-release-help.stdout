@@ -1,0 +1,40 @@
+An interactive MIDI rack and finite runner
+
+Usage: oxurack [OPTIONS]
+       oxurack <COMMAND>
+
+Commands:
+  run   Run the finite seeded patch and export or play its MIDI output
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+      --patch <PATCH>
+          RON patch to load
+      --list-outputs
+          List current MIDI output names and exit
+      --list-inputs
+          List current MIDI input names and exit without connecting
+      --controller-input-name <CONTROLLER_INPUT_NAME>
+          Select one exact, unambiguous MIDI input for configured CC mappings
+      --controller-input-index <CONTROLLER_INPUT_INDEX>
+          Select a zero-based MIDI input position for configured CC mappings
+      --config <CONFIG>
+          Explicit user configuration RON path
+      --write-config <WRITE_CONFIG>
+          Atomically write normalized effective configuration and exit
+      --output-name <OUTPUT_NAME>
+          Select one exact, unambiguous MIDI output name
+      --output-index <OUTPUT_INDEX>
+          Select a zero-based MIDI output position from the current list
+      --scope-port <SCOPE_PORT>
+          Select exact scalar ports for bounded Scope capture
+      --scope-view
+          Compatibility flag; Scope capture is always enabled for a loaded patch
+      --scope-capacity <SCOPE_CAPACITY>
+          Maximum mixed Scope records (default 100000)
+      --trace-capacity <TRACE_CAPACITY>
+          Maximum trace rows retained until child acknowledgement (default 4096)
+      --ui-diagnostics <UI_DIAGNOSTICS>
+          Save bounded local terminal diagnostics in a newly created directory (Unix supervised mode only)
+  -h, --help
+          Print help

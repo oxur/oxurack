@@ -1,0 +1,292 @@
+[1;34mRunning linter checks...[0m
+[1;36m• Running clippy...[0m
+    Checking oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+    Checking bevy_app v0.18.1
+    Checking crossbeam-epoch v0.9.21
+    Checking tempfile v3.27.0
+    Checking crossbeam-deque v0.8.8
+    Checking ignore v0.4.31
+    Checking globwalk v0.9.1
+    Checking assert_fs v1.1.4
+    Checking oxurack-rt v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-rt)
+    Checking oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+    Checking bevy_time v0.18.1
+    Checking oxurack-mod-turingmachine v0.2.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-turingmachine)
+    Checking oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-graph)
+    Checking oxurack-mod-lfo v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-lfo)
+    Checking oxurack-mod-clock v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-clock)
+    Checking oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.95s
+[1;32m✓ Clippy passed[0m
+[1;36m• Checking code formatting...[0m
+[1;32m✓ Format check passed[0m
+[1;34mBuilding Oxurack...[0m
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+[1;32m✓ Build complete: ./bin/oxurack[0m
+[1;34mRunning tests...[0m
+[1;36m• Running all workspace targets with all features...[0m
+   Compiling oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling tempfile v3.27.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling ignore v0.4.31
+   Compiling globwalk v0.9.1
+   Compiling assert_fs v1.1.4
+   Compiling oxurack-rt v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-rt)
+   Compiling oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+   Compiling oxurack-mod-turingmachine v0.2.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-turingmachine)
+   Compiling oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-graph)
+   Compiling oxurack-mod-lfo v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-lfo)
+   Compiling oxurack-mod-clock v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-clock)
+   Compiling oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.05s
+     Running unittests src/lib.rs (target/debug/deps/oxurack-2686407be5ed3e27)
+
+running 78 tests
+test commands::tests::identifier_exhaustion_does_not_accept_or_wrap ... ok
+test labels::tests::direct_and_command_events_have_exact_fields_and_call_order ... FAILED
+test cables::tests::configured_parameter_is_visible_through_facade_without_a_tick ... FAILED
+test commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately ... FAILED
+test cables::tests::live_rewire_preserves_engines_scope_and_pending_sample ... FAILED
+test commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection ... FAILED
+test commands::tests::command_load_uses_command_provenance ... FAILED
+test cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink ... FAILED
+test cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal ... FAILED
+test labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load ... FAILED
+test lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed ... FAILED
+test lifecycle::tests::in_place_removal_preserves_the_first_output_fault ... FAILED
+test notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic ... FAILED
+test labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi ... FAILED
+test observation::tests::facade_counter_exhaustion_is_typed_and_terminal ... ok
+test observation::tests::first_terminal_failure_is_preserved_across_later_failures ... ok
+test observation::tests::foreign_cursor_precedes_exhaustion_and_failed_reads_keep_position ... ok
+test lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it ... FAILED
+test notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts ... FAILED
+test observation::tests::staging_failures_keep_their_typed_counter_mapping ... ok
+test notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history ... FAILED
+test lifecycle::tests::removal_despawns_owned_grandchildren ... FAILED
+test lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages ... FAILED
+test observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths ... FAILED
+test persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing ... FAILED
+test persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv ... FAILED
+test observation::tests::malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available ... ok
+test persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time ... FAILED
+test queries::tests::subtree_excludes_invalid_stored_paths_but_exact_keeps_legacy_values ... ok
+test persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity ... FAILED
+test queries::tests::subtree_matching_respects_slashes_case_and_any_all ... ok
+test scope::tests::csv_escapes_signal_labels ... ok
+test persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation ... FAILED
+test persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels ... FAILED
+test scope::tests::csv_has_header_for_empty_capture ... ok
+test scope::tests::csv_propagates_writer_errors ... ok
+test scope::tests::configuration_rejects_missing_and_wrong_current_values ... ok
+test tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries ... FAILED
+test persistence::tests::missing_getter_fails_snapshot_and_preserves_existing_file ... ok
+test tests::installed_sink_without_sink_instances_keeps_grouped_advancement ... ok
+test tests::facade_reports_consume_fault_after_failing_sample_finalizes ... ok
+test tests::ordinary_stop_preserves_pending_output_and_resumes_after_drain ... ok
+test tests::empty_unload_retires_owner_then_repeated_noops_preserve_fault_and_hooks ... ok
+test tests::midi_facade_denies_unread_next_sample_before_either_clock_advances ... ok
+test persistence::tests::snapshot_uses_only_active_handle_and_accepts_empty_loaded_patch ... ok
+test corrective_observation_availability_tests::exhausted_observation_keeps_new_authoritative_origin_through_restart ... ok
+test tests::nonempty_unload_cleanup_blocks_repeat_until_the_pending_batch_is_drained ... ok
+test tests::installation_recipe_replays_once_across_restart_unload_and_reload ... ok
+test persistence::tests::parallel_cable_entity_fallback_is_saved_as_reload_order ... ok
+test tests::test_driver_transitions_discard_overstep_without_catch_up ... ok
+test tests::test_graph_accessor_returns_view ... ok
+test tests::test_install_populates_registry ... ok
+test tests::public_running_observation_tracks_start_and_stop_without_advancing ... ok
+test tests::pending_output_rejects_lifecycle_and_reset_preserves_then_cleans_exact_state ... ok
+test tests::test_install_then_apply_patch_spawns_entities ... ok
+test tests::test_new_has_simulation_running_false ... ok
+test tests::test_new_has_module_registry ... ok
+test tests::test_load_patch_stores_handle ... ok
+test tests::test_load_patch_makes_graph_current_synchronously ... ok
+test tests::test_live_transitions_and_stop_start_discard_catch_up ... ok
+test tests::test_load_patch_unregistered_kind_errors ... ok
+test tests::test_new_has_time_fixed_at_1ms ... ok
+test tests::test_load_patch_replaces_previous_handle ... ok
+test tests::test_reinstall_after_parameter_edit_preserves_loaded_state ... ok
+test tests::test_step_does_not_panic ... ok
+test tests::test_stop_accounting_live_error_precedes_mutation_for_all_counts ... ok
+test tests::test_propagation_runs_in_fixed_update_not_update ... ok
+test tests::test_stop_accounting_false_then_true_allows_next_sample ... ok
+test tests::test_stop_accounting_repeated_stopped_calls_are_full_noops ... ok
+test tests::live_driver_replacement_rebases_time_without_catch_up ... ok
+test tests::test_stop_accounting_stops_in_observe_after_one_complete_sample ... ok
+test tests::test_stop_accounting_stops_in_consume_after_one_complete_sample ... ok
+test tests::test_stop_accounting_stops_at_sample_one_with_two_complete_samples ... ok
+test tests::test_stop_accounting_stops_in_produce_after_one_complete_sample ... ok
+test tests::test_stop_accounting_uninterrupted_manual_and_zero_count ... ok
+test tests::test_stop_accounting_start_resumes_against_uninterrupted_reference ... ok
+test persistence::tests::parallel_cable_tie_order_survives_snapshot_and_fresh_load ... ok
+test tests::real_backpressure_fault_recovers_through_load_restart_and_unload ... ok
+
+failures:
+
+---- labels::tests::direct_and_command_events_have_exact_fields_and_call_order stdout ----
+
+thread 'labels::tests::direct_and_command_events_have_exact_fields_and_call_order' (136789468) panicked at crates/oxurack/src/labels.rs:98:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- cables::tests::configured_parameter_is_visible_through_facade_without_a_tick stdout ----
+
+thread 'cables::tests::configured_parameter_is_visible_through_facade_without_a_tick' (136789461) panicked at crates/oxurack/src/cables.rs:104:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately stdout ----
+
+thread 'commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately' (136789465) panicked at crates/oxurack/src/commands.rs:351:31:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- cables::tests::live_rewire_preserves_engines_scope_and_pending_sample stdout ----
+
+thread 'cables::tests::live_rewire_preserves_engines_scope_and_pending_sample' (136789462) panicked at crates/oxurack/src/cables.rs:104:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection stdout ----
+
+thread 'commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection' (136789464) panicked at crates/oxurack/src/commands.rs:351:31:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- commands::tests::command_load_uses_command_provenance stdout ----
+
+thread 'commands::tests::command_load_uses_command_provenance' (136789463) panicked at crates/oxurack/src/commands.rs:351:31:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink stdout ----
+
+thread 'cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink' (136789460) panicked at crates/oxurack/src/cables.rs:104:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal stdout ----
+
+thread 'cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal' (136789459) panicked at crates/oxurack/src/cables.rs:104:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load stdout ----
+
+thread 'labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load' (136789470) panicked at crates/oxurack/src/labels.rs:98:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed stdout ----
+
+thread 'lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed' (136789473) panicked at crates/oxurack/src/lifecycle.rs:794:47:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- lifecycle::tests::in_place_removal_preserves_the_first_output_fault stdout ----
+
+thread 'lifecycle::tests::in_place_removal_preserves_the_first_output_fault' (136789474) panicked at crates/oxurack/src/lifecycle.rs:747:47:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic stdout ----
+
+thread 'notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic' (136789478) panicked at crates/oxurack/src/notes.rs:97:35:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi stdout ----
+
+thread 'labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi' (136789472) panicked at crates/oxurack/src/labels.rs:98:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it stdout ----
+
+thread 'lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it' (136789477) panicked at crates/oxurack/src/lifecycle.rs:711:43:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts stdout ----
+
+thread 'notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts' (136789479) panicked at crates/oxurack/src/notes.rs:97:35:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history stdout ----
+
+thread 'notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history' (136789480) panicked at crates/oxurack/src/notes.rs:97:35:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- lifecycle::tests::removal_despawns_owned_grandchildren stdout ----
+
+thread 'lifecycle::tests::removal_despawns_owned_grandchildren' (136789475) panicked at crates/oxurack/src/lifecycle.rs:636:47:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages stdout ----
+
+thread 'lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages' (136789476) panicked at crates/oxurack/src/lifecycle.rs:636:47:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths stdout ----
+
+thread 'observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths' (136789486) panicked at crates/oxurack/src/observation.rs:706:31:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing stdout ----
+
+thread 'persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing' (136789489) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv stdout ----
+
+thread 'persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv' (136789488) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time stdout ----
+
+thread 'persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time' (136789491) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity stdout ----
+
+thread 'persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity' (136789490) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation stdout ----
+
+thread 'persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation' (136789496) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels stdout ----
+
+thread 'persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels' (136789495) panicked at crates/oxurack/src/persistence.rs:519:45:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+---- tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries stdout ----
+
+thread 'tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries' (136789506) panicked at crates/oxurack/src/lib.rs:1251:35:
+called `Result::unwrap()` on an `Err` value: Patch(Io(Os { code: 2, kind: NotFound, message: "No such file or directory" }))
+
+
+failures:
+    cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal
+    cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink
+    cables::tests::configured_parameter_is_visible_through_facade_without_a_tick
+    cables::tests::live_rewire_preserves_engines_scope_and_pending_sample
+    commands::tests::command_load_uses_command_provenance
+    commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection
+    commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately
+    labels::tests::direct_and_command_events_have_exact_fields_and_call_order
+    labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load
+    labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi
+    lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed
+    lifecycle::tests::in_place_removal_preserves_the_first_output_fault
+    lifecycle::tests::removal_despawns_owned_grandchildren
+    lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages
+    lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it
+    notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic
+    notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts
+    notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history
+    observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths
+    persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv
+    persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing
+    persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity
+    persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time
+    persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels
+    persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation
+    tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries
+
+test result: FAILED. 52 passed; 26 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p oxurack --lib`
+make: *** [test] Error 101

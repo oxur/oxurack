@@ -1,0 +1,11 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.13s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+
+running 1 test
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp8JQnZz
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpwcizFw
+test hook_free_public_scope_csv_and_context_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 7.50s
+

@@ -1,0 +1,19 @@
+# Slice04 candidate handoff
+
+Candidate source: `8bccdc615c5c77fea97973aea75da681234580f7` (parent `be83a0343aa83b02638efdd5105b785ef6e85ec5`), branch `codex/terminal-tech-debt-cleanup`. Shared maintenance allowance remains4/5. This is CC proposed-done evidence, not CDC acceptance.
+
+| MC | Proposed evidence |
+| --- | --- |
+| MC01 | Three existing controls: malformed MIDI remains nonfatal through all three clock modes, valid pitch-bend full domain, exhaustive `u8` quantize. Focused logs `artifacts/cc-initial/mc01-rt-invalid-midi-rerun.log`, `mc01-midi-pitch-bend.log`, `mc01-core-quantize.log`; the initial `--exact` zero-selection attempt remains preserved and is not counted. |
+| MC02 | Same immutable LFO10000 fixture: 1086-byte stdout and no-port 79-line MIDI-record CSV both cmp0. Receipts `lfo10000-comparison.status`, argv, raw outputs and `legacy-coverage-map.md`; distinct four-port selected-signal capture is separately recorded. |
+| MC03 | Existing hook-free public Scope case retained and strengthened. Focused result1/0 at `scope-amendment01-focused.log`; final app target is59 names,58 passed/0 failed/1 ignored in both graph modes. Full frames/CSV and pause/freeze/resume/reset relations are described in `legacy-coverage-map.md`. |
+| MC04 | `legacy-coverage-map.md` maps all eight frozen Python mains, scenarios, stimuli/oracles, Rust owners and limitations. Exactly the eight named tracked scripts were deleted in source commit. No Python was run. |
+| MC05 | Make/app/API/README/docs boundary changes in source commit; final debug and release copied-binary tests, actual documented launch-shape test, true-null EOF, empty/finite behavior and deterministic fixture stdout/CSV comparisons passed. See `final-debug-smokes.log` and `final-release-smokes.log`. |
+| MC06 | Final `make check`0 (all-feature workspace targets/docs/strict Clippy/fmt), `make test-app`0 (no-default graph/app all targets), lib graph-on78/0 and no-default76/0, `make docs`0 and `make build-release`0. Complete target counts/raw output are in `artifacts/cc-initial/final-make-check-final.log`, `final-test-app.log`, `final-library.log`, `final-library-no-graph.log`, `final-docs.log`, and `final-build-release.log`. |
+| MC07 | CI proposal only: `artifacts/cc-initial/rust-workflow.yml`, SHA256 `de969bb563176f7d33db23fad2a4c4a51c3bd65695cda8842cf0e33430d55d35`; installed actionlint status0. No `.github` workflow was installed. |
+
+The first final `make check` failed52/26 because ten test-only Rust owners pointed at absent `examples/patches` fixtures. CDC authorized the exact16 prefix changes to tracked `resources/patches`; all three affected focused targets and the later final matrix pass. This failed raw/status remains preserved. The first post-matrix debug copy comparison also remains preserved: all-features tests had replaced `target/debug`, so an explicit app-feature `make build` refreshed the copy before successful debug identity/smokes. The manual first `/dev/null` attempt ended after an outer-session ETX and is not counted; same-fd probe established poll `POLLNVAL` versus select-readable/read0. The authorized run_pipe select repair then passed the existing pipe+actual-null focused test and both copied debug/release null smokes.
+
+README began at SHA256 `fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79`; current SHA256 `454c91b58ee4bfa14e1eb568cc4ad4243b014e89d35f8348f2a65ac2fafd67e`. The authored README patch is staged; the sole unstaged one-line user whitespace residual remains byte-identical to the original (873 bytes including LF; SHA256 `90c574f581f4eb688820499c815eee7e3f070f8ce085a5f54bebabc8dd66d9bb`). The unknown `examples/rack_live/__pycache__` and forbidden planning audit remain untouched. No native endpoint was opened.
+
+CDC review and the root composition gate remain pending. CC releases all source/index and named Slice04 record/artifact ownership at this committed checkpoint.

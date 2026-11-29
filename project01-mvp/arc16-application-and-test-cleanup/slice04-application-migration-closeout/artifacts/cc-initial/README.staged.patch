@@ -1,0 +1,489 @@
+diff --git a/README.md b/README.md
+index 97e1658..b8b6705 100644
+--- a/README.md
++++ b/README.md
+@@ -117,10 +117,11 @@ Available on `main`:
+ - Explicit reset/restart/load/unload operations, module removal, typed instance
+   handles and bounded command processing.
+ 
+-The examples below exercise these capabilities. The paused `rack-live` example
+-provides interactive play/pause, parameter and note commands, status, and
+-ordered change observation; it is a terminal command interface, not a visual
+-editor. Controller mapping and external transport controls remain future work.
++The umbrella `oxurack` binary provides these capabilities. Without a subcommand
++it starts a paused live terminal session with play/pause, parameter and note
++commands, status, and ordered change observation; it is a command interface,
++not a visual editor. Controller mapping and external transport controls remain
++future work.
+ The finite-run Scope view is printed after the run, rather than continuously
+ redrawn. Additional modules, including Chord, remain planned.
+ 
+@@ -138,16 +139,16 @@ needed. Trace-only runs do not open a MIDI device or produce audio.
+ Start with a short Clock/Turing Machine trace:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron --samples 2000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 2000
+ ```
+ 
+ Then inspect the LFO-modulated instrument and save its Scope capture:
+ 
+ ```bash
+ OXURACK_DEMO_DIR=$(mktemp -d)
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view \
+   --scope-port lfo_main.bipolar_out --scope-port tm_main.note \
+   --scope-csv "$OXURACK_DEMO_DIR/scope.csv" \
+@@ -164,9 +165,9 @@ with one exact name from that list. Route that output to a hardware synth or a
+ DAW instrument track configured to receive MIDI:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- --list-outputs
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "YOUR MIDI OUTPUT NAME" --samples 10000
+ ```
+ 
+@@ -174,7 +175,7 @@ Playback ends at the sample limit; Ctrl-C requests an earlier stop and MIDI
+ cleanup. For the full flag list:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- --help
++cargo run --locked -p oxurack --features app --bin oxurack -- run --help
+ ```
+ 
+ Continue with [editing and saving](#edit-and-save-a-running-patch),
+@@ -194,8 +195,8 @@ byte trace without opening a MIDI device. The default run advances 2,000
+ sample count:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron --samples 2000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 2000
+ ```
+ 
+ Each output row is `sample|STATUS DATA1 DATA2`, with uppercase hexadecimal
+@@ -210,8 +211,8 @@ rack, playback Session, and native MIDI sender. The rack owner continues its
+ stdout, while command replies and Scope views use stderr:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --scope-port tm_main.inversion_probability --scope-capacity 100000
+ ```
+ 
+@@ -313,18 +314,14 @@ not invent file names or free values. While playback and `watch` are active,
+ watch pages repaint the unfinished command line. Tab edits the line only: the
+ selected command runs when you submit it with Enter.
+ 
+-Run the finite Unix helper and terminal regressions after building the default
+-example with `python3 crates/oxurack/examples/rack_live/pty_regression.py`.
+-Its unread-output recovery case runs with a separate Python controlling-session
+-host and verifies the rack/helper foreground identities, helper reap, and full
+-terminal restoration while the rack parent is still alive. The observed PTY
+-queue threshold is specific to that host. The historical self-session-leader
+-blocked-output boundary is retained as an explicit opt-in with
+-`--session-leader-boundary`; it may fail during process exit on the measured
+-macOS host and is not part of the supported default regression result.
++The supported finite Unix helper and terminal regressions are Rust application
++integration tests; run them with `make test-app`. The historical
++self-session-leader blocked-output boundary remains a known limitation and is
++not claimed by the default suite. No terminal queue threshold is presented as
++a portable guarantee.
+ 
+ To inspect current output names before selecting a device, run
+-`cargo run --locked -p oxurack --example rack-live -- --list-outputs`. The
++`cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs`. The
+ command above uses the plain MIDI fixture, with no LFO connected to the Turing
+ Machine's `change_modulation` input, so the configured q/mode lock example can
+ be read directly:
+@@ -403,7 +400,7 @@ To rehearse the save across two fresh processes without opening a MIDI output:
+ ```bash
+ NOTE_SESSION_DIR="$(mktemp -d)"
+ cargo build --locked -p oxurack --examples
+-target/debug/examples/rack-live --patch crates/oxurack/examples/patches/turing-machine-lfo.ron <<EOF
++./bin/oxurack --patch crates/oxurack/resources/patches/turing-machine-lfo.ron <<EOF
+ label set rack notes ["alpha", "beta"]
+ note list
+ note edit 1 ("alpha revised\nsecond", Some("Duncan"))
+@@ -413,14 +410,14 @@ note history 1
+ save $NOTE_SESSION_DIR/notes.ron
+ quit
+ EOF
+-target/debug/examples/rack-live --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
++./bin/oxurack --patch "$NOTE_SESSION_DIR/notes.ron" <<'EOF'
+ note list
+ note history 1
+ note history 2
+ status
+ quit
+ EOF
+-target/debug/examples/turing-machine-midi --patch "$NOTE_SESSION_DIR/notes.ron" \
++./bin/oxurack run --patch "$NOTE_SESSION_DIR/notes.ron" \
+   --samples 2000 --scope-view --scope-port lfo_main.bipolar_out
+ ```
+ 
+@@ -455,8 +452,8 @@ to stderr; the second process reads the saved configuration:
+ 
+ ```bash
+ TRACE_SESSION_DIR="$(mktemp -d)"
+-target/debug/examples/rack-live \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++./bin/oxurack \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --trace-capacity 4096 <<EOF
+ set clock_main bpm 1000
+ set clock_main ppqn 30
+@@ -467,7 +464,7 @@ pause
+ save $TRACE_SESSION_DIR/live.ron
+ quit
+ EOF
+-target/debug/examples/rack-live --patch "$TRACE_SESSION_DIR/live.ron" <<'EOF'
++./bin/oxurack --patch "$TRACE_SESSION_DIR/live.ron" <<'EOF'
+ get clock_main bpm
+ get tm_main inversion_probability
+ status
+@@ -478,18 +475,15 @@ EOF
+ The fresh process should report `clock_main.bpm=1000` and
+ `tm_main.inversion_probability=0.375`. `status` reports the rack sample; it
+ does not restore engine phase from the saved configuration. Use
+-`python3 crates/oxurack/examples/rack_live/trace_regression.py` after the
+-default example build for finite held, released, and closed-pipe pressure
+-checks. That harness records its prefill separately, restores blocking mode
+-before product spawn, and keeps a separate controlling-session host so the
+-rack process is not the session leader.
++`make test-app` runs the Rust application integration checks covering finite
++held, released, and closed-pipe pressure.
+ 
+ For an interactive no-device rehearsal, use one shell for both launches and
+ keep it open while you work. Build the example, create a unique save directory,
+ and print the concrete command to paste into the REPL:
+ 
+ ```bash
+-cargo build --locked -p oxurack --example rack-live
++make build
+ REHEARSAL_DIR="$(mktemp -d)"
+ printf 'At the rack-live prompt, paste this save command:\nsave %s/session.ron\n' "$REHEARSAL_DIR"
+ ```
+@@ -500,8 +494,8 @@ trace; stderr stays on the terminal so the interactive editor and its replies
+ remain visible. Do not combine the streams with `2>&1`.
+ 
+ ```bash
+-target/debug/examples/rack-live \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++./bin/oxurack \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --trace-capacity 4096 \
+   >"$REHEARSAL_DIR/live-midi.txt"
+ ```
+@@ -519,7 +513,7 @@ After the first process exits, start a fresh process from the same shell and
+ redirect its stdout to a different new trace file:
+ 
+ ```bash
+-target/debug/examples/rack-live \
++./bin/oxurack \
+   --patch "$REHEARSAL_DIR/session.ron" \
+   --trace-capacity 4096 \
+   >"$REHEARSAL_DIR/fresh-midi.txt"
+@@ -536,21 +530,16 @@ concrete save command printed before launch. Omit `--output-name` and
+ renderer-health expiry exits with status 1 after cleanup; do not interpret that
+ recovery as a successful graceful quit.
+ 
+-After a fresh default build, run
+-`python3 crates/oxurack/examples/rack_live/shutdown_regression.py` for the
+-combined shutdown fault and positive workflow receipts. Its PTY cases prefill
+-before spawn or use a separately opened slave descriptor, keep the foreground
+-host alive through actual rack reap, record editor and trace worker PIDs, and
+-verify the full terminal state while the rack parent remains live and again
+-after exit.
++Run `make test-app` for the Rust shutdown fault and positive workflow
++regressions, including helper/trace cleanup and terminal restoration checks.
+ 
+ The LFO-modulated patch keeps the same seeded Turing Machine and MIDI route,
+ with a slow sine LFO changing its write probability. Run its sample-indexed
+ trace offline:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron --samples 10000
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron --samples 10000
+ ```
+ 
+ #### Live and frozen graphical Scope
+@@ -570,8 +559,8 @@ For a manual terminal session, use the fixed LFO fixture and send strict MIDI
+ stdout to a file. The supervised editor remains on the terminal's stderr:
+ 
+ ```bash
+-env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --scope-capacity 100000 \
+   > /tmp/rack-live-midi.stdout
+ ```
+@@ -615,7 +604,7 @@ scope-save /tmp/rack-live-reset-retained.csv
+ scope-select [("missing_module","bad")]
+ scope status
+ scope-select [("lfo_main","bipolar_out"),("clock_main","pulse"),("tm_main","note"),("tm_main","note_valid")]
+-load crates/oxurack/examples/patches/turing-machine-lfo.ron
++load crates/oxurack/resources/patches/turing-machine-lfo.ron
+ scope-save /tmp/rack-live-new-lifetime.csv
+ quit
+ ```
+@@ -637,13 +626,11 @@ leaves the boundary unchanged, and loading starts a new capture lifetime.
+ 
+ The fixed PTY case executes the same public command order at 100×100 and
+ records dynamic status polls and artifact paths. It starts with both test hook
+-variables absent from the spawned child environment. The developer regression
+-can be run separately after a default build:
++variables absent from the spawned child environment. Run the Rust app
++integration suite with:
+ 
+ ```bash
+-cargo build --locked -p oxurack --example rack-live
+-python3 crates/oxurack/examples/rack_live/scope_live_regression.py \
+-  --artifact-dir /tmp/rack-live-scope-regression
++make test-app
+ ```
+ 
+ That regression also runs a separate hooked q=.5 case. It holds `sta` across
+@@ -723,9 +710,9 @@ point; it then continues to sample 300:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example save-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-edited.ron
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/oxurack-edited.ron --samples 10000 \
+   --scope-view --scope-port lfo_main.bipolar_out
+ ```
+@@ -753,7 +740,7 @@ capture, and emit a replay trace on stdout:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example save-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-lifecycle.ron --lifecycle
+ ```
+ 
+@@ -779,8 +766,8 @@ Run the shipped expander fixture for a bounded trace without opening a MIDI
+ endpoint. Scope selectors name scalar ports exactly:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-expanders.ron \
+   --samples 1000 --scope-view \
+   --scope-port tm_main.pulse_stage_1 \
+   --scope-port tm_main.pulse_stage_7 \
+@@ -797,8 +784,8 @@ Use `rack-live` with the same eight Scope selectors and capacity for the full
+ edit/save/fresh-replay rehearsal. This launch selects no MIDI endpoint:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-expanders.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
++  --patch crates/oxurack/resources/patches/turing-machine-expanders.ron \
+   --scope-capacity 200000 \
+   --scope-port tm_main.register_bits \
+   --scope-port tm_main.inversion_probability \
+@@ -925,7 +912,7 @@ Now launch a second `rack-live` process with that saved file and the same Scope
+ selection/capacity. It also selects no endpoint:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example rack-live -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- \
+   --patch /tmp/turing-machine-expanders-correction02.ron \
+   --scope-capacity 200000 \
+   --scope-port tm_main.register_bits \
+@@ -973,7 +960,7 @@ cleanup and drains active notes, while the facade's `stop()` alone preserves an
+ active voice. For a bounded noninteractive trace, use the finite runner:
+ 
+ ```bash
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/turing-machine-expanders-correction02.ron --samples 1000 \
+   --scope-view --scope-port tm_main.volts --scope-port tm_main.volts_note
+ ```
+@@ -1007,7 +994,7 @@ Run the metadata example with the same seeded fixture:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example annotate-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-annotated.ron
+ ```
+ 
+@@ -1031,9 +1018,9 @@ samples, saves the edited configuration, then advances to sample 300:
+ 
+ ```bash
+ cargo run --locked -p oxurack --example rewire-live-patch -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save /tmp/oxurack-rewired.ron
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch /tmp/oxurack-rewired.ron --samples 10000 \
+   --scope-view --scope-port tm_main.change_modulation
+ ```
+@@ -1076,15 +1063,15 @@ graph or without it:
+ ```bash
+ OXURACK_SESSION_DIR=$(mktemp -d)
+ cargo run --locked -p oxurack --example rack-session -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save "$OXURACK_SESSION_DIR/session.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/session.trace"
+-cargo run --locked -p oxurack --example turing-machine-midi -- \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
+   --patch "$OXURACK_SESSION_DIR/session.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/fresh.trace"
+ cmp "$OXURACK_SESSION_DIR/session.trace" "$OXURACK_SESSION_DIR/fresh.trace"
+ cargo run --locked -p oxurack --no-default-features --example rack-session -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --save "$OXURACK_SESSION_DIR/no-graph.ron" --samples 2000 \
+   > "$OXURACK_SESSION_DIR/no-graph.trace"
+ cmp "$OXURACK_SESSION_DIR/session.trace" "$OXURACK_SESSION_DIR/no-graph.trace"
+@@ -1105,8 +1092,8 @@ events generated by the rack from events successfully sent by a live software
+ sender; `sent` does not mean a synthesizer rendered or recorded the event.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-csv /tmp/turing-machine-lfo.csv \
+   --scope-port clock_main.pulse \
+   --scope-port lfo_main.bipolar_out \
+@@ -1132,8 +1119,8 @@ each selected signal, and separate recent signal and MIDI tails. Use
+ per-selector section is additional to those tails.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view \
+   --scope-port clock_main.pulse \
+   --scope-port lfo_main.bipolar_out \
+@@ -1149,8 +1136,8 @@ signals and 78 generated events), and no overwritten records. The CSV has
+ 40,079 lines including its header. `--scope-view` alone opens no file.
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --samples 10000 --scope-view --scope-rows 12 \
+   --scope-csv /tmp/oxurack-workbench.csv --scope-capacity 100000 \
+   --scope-port clock_main.pulse \
+@@ -1214,8 +1201,8 @@ sample-only command above with a current endpoint name selected from
+ `--list-outputs`:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "MIDI Bus 1" --samples 10000 \
+   --scope-csv /tmp/turing-machine-live.csv \
+   --scope-port lfo_main.bipolar_out
+@@ -1230,15 +1217,15 @@ change the existing stdout performance trace.
+ For live playback, choose an exact endpoint name from the current host's list:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+   --output-name "MIDI Bus 1" --samples 10000
+ ```
+ 
+ To list the MIDI outputs available to the current host:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- --list-outputs
++cargo run --locked -p oxurack --features app --bin oxurack -- --list-outputs
+ ```
+ 
+ Choose one listed output by its exact, unique name or its zero-based index to
+@@ -1246,8 +1233,8 @@ play the patch live. Refresh the listing before using an index because
+ available indices can change between runs:
+ 
+ ```bash
+-cargo run -p oxurack --example turing-machine-midi -- \
+-  --patch crates/oxurack/examples/patches/turing-machine-midi.ron \
++cargo run --locked -p oxurack --features app --bin oxurack -- run \
++  --patch crates/oxurack/resources/patches/turing-machine-midi.ron \
+   --output-index 0 --samples 2000
+ ```
+ 
+@@ -1264,7 +1251,7 @@ messages only; it does not prove that a synthesizer rendered or recorded them.
+ User preferences live in an explicit RON file, separate from the musical
+ Patch. Omitted --config keeps the existing defaults. Write a normalized
+ starter file with --write-config PATH, or copy the worked example at
+-[crates/oxurack/examples/rack-live-controller.ron](crates/oxurack/examples/rack-live-controller.ron).
++[crates/oxurack/resources/rack-live-controller.ron](crates/oxurack/resources/rack-live-controller.ron).
+ Configuration is loaded only from the path named by --config; invalid or
+ unknown settings fail before a controller or editor helper is opened. Config
+ writes use a same-directory temporary file and atomic rename.
+@@ -1279,17 +1266,17 @@ assignments from the actual first controls' events, then edit the RON copy
+ before relying on the mappings. Do not reset or write settings to the device.
+ 
+ ~~~bash
+-cargo build --locked -p oxurack --example rack-live
++cargo build --locked -p oxurack --features app --bin oxurack
+ CTLR_INPUT=2
+-target/debug/examples/rack-live --list-inputs
+-target/debug/examples/rack-live --list-outputs
+-cp crates/oxurack/examples/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
++target/debug/oxurack --list-inputs
++target/debug/oxurack --list-outputs
++cp crates/oxurack/resources/rack-live-controller.ron /tmp/rack-live-controller-discovery.ron
+ # Controller discovery launch (no output selected)
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     > /tmp/rack-live-controller-discovery-midi.stdout
+@@ -1315,8 +1302,8 @@ separate nano keyboard unused during this comparison.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
+-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
++  target/debug/oxurack \
++    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
+     --config /tmp/rack-live-controller-discovery.ron \
+     --controller-input-index $CTLR_INPUT \
+     --output-name "MIDI Bus 1" \
+@@ -1365,7 +1352,7 @@ available for a later launch that explicitly supplies its config and input.
+ env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
+   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
+   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
+-  target/debug/examples/rack-live \
++  target/debug/oxurack \
+     --patch /tmp/rack-live-controller-witness.ron \
+     > /tmp/rack-live-controller-reload-midi.stdout
+ ~~~
