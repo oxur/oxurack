@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+retained oxurack CLI fixture: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIhpULh
+UI terminal pid=39915 product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIhpULh/interactive-midi.trace
+UI process inventory parent=39915 children=[39916, 39917]
+39916 39915 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-39915-1
+39917 39915 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-39915-1 --editor-mode tty --history-capacity 1000
+post-exit pgrep parent=39915 code=Some(1) stdout="" stderr=""
+UI terminal pid=39921 product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIhpULh/completion-saved-patch.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpIhpULh/fresh-midi.trace
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 9.47s
+

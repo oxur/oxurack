@@ -1,0 +1,126 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... FAILED
+
+failures:
+
+---- cli::ui::completion_editing_freshness_watch_and_save_reload stdout ----
+UI terminal pid=Some(36181) product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpev25VI/interactive-midi.trace
+UI process inventory parent=36181 children=[36182, 36183]
+36182 36181 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-36181-1
+36183 36181 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-36181-1 --editor-mode tty --history-capacity 1000
+
+thread 'cli::ui::completion_editing_freshness_watch_and_save_reload' (136096404) panicked at crates/oxurack/tests/app_cli/ui.rs:969:10:
+play command opens STATUS menu with sta draft before sample-300 callback: Timeout { waiting_for: "the screen predicate to hold — note: 91 rows have scrolled off the top and are not on this screen; if the text you are waiting for is among them, Screen::full_text() spans history", timeout: 2s, screen: Screen(size: 244x100  cursor: 99,61
+
+
+
+
+
+
+
+
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.25
+[ready]> set tm_main inversion_probability 0.5 0.5
+tm_main.inversion_probability=0.5
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.5
+[ready]> set tm_main inversion_probability 0.25
+tm_main.inversion_probability=0.25
+[ready]> get tm_main inversion_probability y
+tm_main.inversion_probability=0.25
+[ready]> set tm_main inversion_probability 0.375ty 0.375
+tm_main.inversion_probability=0.375
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.375
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.375
+[ready]> set tm_main inversion_probability 0.5
+tm_main.inversion_probability=0.5
+[ready]> set tm_main inversion_probability 0.75
+tm_main.inversion_probability=0.75
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.75
+[ready]> unpatch clock_main pulse tm_main clock 0
+rack-live: disconnected occurrence 0
+[ready]> patch clock_main pulse tm_main clock
+rack-live: connected occurrence 0
+[ready]> label set cable clock_main pulse tm_main clock 0 tags ["from-tab"]
+rack-live: label updated
+[ready]> label get cable clock_main pulse tm_main clock 0 tags
+Some(Tags({Tag("from-tab")}))
+[ready]> note add ("first", None)
+rack-live: note added; use note list for ID
+[ready]> note delete 1 None
+rack-live: note deleted id=1
+[ready]> note add ("second", None)
+rack-live: note added; use note list for ID
+[ready]> note history 1
+note id=1 revision=1 deleted=false author=None text=Some("first")
+note id=1 revision=2 deleted=true author=None text=None
+[ready]> note edit 2 ("edited", None)
+rack-live: note edited id=2
+[ready]> note history 2
+note id=2 revision=1 deleted=false author=None text=Some("second")
+note id=2 revision=2 deleted=false author=None text=Some("edited")
+[ready]> note delete 2 None
+rack-live: note deleted id=2
+[ready]> note history 2
+note id=2 revision=1 deleted=false author=None text=Some("second")
+note id=2 revision=2 deleted=false author=None text=Some("edited")
+note id=2 revision=3 deleted=true author=None text=None
+[ready]> remove lfo_main
+rack-live: removed lfo_main
+[ready]> get lfo
+rack-live: usage: get MODULE PARAM
+[ready]> unload
+rack-live: unloaded
+[ready]> remove
+rack-live: usage: remove MODULE
+[ready]> load /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron
+rack-live: loaded /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron
+[ready]> restart
+rack-live: restarted at sample 0
+[ready]> get lfo_main frequency_hz
+lfo_main.frequency_hz=0.5
+[ready]> scope-select [("lfo_main","bipolar_out")]
+rack-live: Scope selectors updated
+[ready]> scope text
+Scope workbench
+patch="/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=100000 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+[ready]> set tm_main inversion_probability 0.25
+tm_main.inversion_probability=0.25
+[ready]> watch on
+rack-live: observation watch on
+[ready]> play
+| sta
+rack-live: playing from sample 0
+seq=129 batch=20 last=true lifetime=4 sample=0 source=- change=RunningChanged { previous: false, running: true }
+| sta
+seq=130 batch=21 last=true lifetime=4 sample=300 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.5), source: Command })
+| sta
+>STATUS) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli::ui::completion_editing_freshness_watch_and_save_reload
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 9.03s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`

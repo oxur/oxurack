@@ -1,0 +1,30 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: function `empty_ready` is never used
+  --> crates/oxurack/tests/app_cli/ui.rs:57:4
+   |
+57 | fn empty_ready(screen: &termlens::Screen) -> bool {
+   |    ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `response_count` is never used
+   --> crates/oxurack/tests/app_cli/ui.rs:104:4
+    |
+104 | fn response_count(screen: &termlens::Screen, response: &str) -> usize {
+    |    ^^^^^^^^^^^^^^
+
+warning: function `submit_and_wait` is never used
+   --> crates/oxurack/tests/app_cli/ui.rs:108:4
+    |
+108 | fn submit_and_wait(terminal: &mut Terminal, command: &str, response: &str, timeout: Duration) {
+    |    ^^^^^^^^^^^^^^^
+
+warning: `oxurack` (test "app_cli") generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.97s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test cli::ui::literal_screen_and_process_decoder_controls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s
+

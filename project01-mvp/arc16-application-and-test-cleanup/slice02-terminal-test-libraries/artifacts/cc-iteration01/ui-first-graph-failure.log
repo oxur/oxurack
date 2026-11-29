@@ -1,0 +1,30 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 4 tests
+test cli::ui::literal_screen_and_process_decoder_controls ... ok
+test cli::ui::completion_history_and_edited_line_execute_commands ... ok
+test cli::ui::file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error ... ok
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... FAILED
+
+failures:
+
+---- cli::ui::completion_editing_freshness_watch_and_save_reload stdout ----
+UI terminal pid=Some(35634) product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp4tLy6o/interactive-midi.trace
+UI process inventory parent=35634 children=[35637, 35640]
+35637 35634 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-35634-1
+35640 35634 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-35634-1 --editor-mode tty --history-capacity 1000
+
+thread 'cli::ui::completion_editing_freshness_watch_and_save_reload' (136090902) panicked at crates/oxurack/tests/app_cli/ui.rs:127:5:
+assertion `left == right` failed: submitted command must be the current editable line
+  left: "[ready]> set tm_main inversion_probability 0.5"
+ right: "[ready]> set tm_main inversion_probability 0.75"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli::ui::completion_editing_freshness_watch_and_save_reload
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 53 filtered out; finished in 2.23s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`

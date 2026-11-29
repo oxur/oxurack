@@ -1,0 +1,128 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... FAILED
+
+failures:
+
+---- cli::ui::completion_editing_freshness_watch_and_save_reload stdout ----
+UI terminal pid=Some(36830) product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpaB0IfV/interactive-midi.trace
+UI process inventory parent=36830 children=[36831, 36832]
+36831 36830 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-36830-1
+36832 36830 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-36830-1 --editor-mode tty --history-capacity 1000
+
+thread 'cli::ui::completion_editing_freshness_watch_and_save_reload' (136104177) panicked at crates/oxurack/tests/app_cli/ui.rs:147:13:
+new response "inversion_probability=0.5" for "status" not observed: timed out after 3s while waiting for the screen predicate to hold — note: 125 rows have scrolled off the top and are not on this screen; if the text you are waiting for is among them, Screen::full_text() spans history
+--- screen at timeout ---
+size: 244x100  cursor: 99,9
+[ready]> patch clock_main pulse tm_main clock
+rack-live: connected occurrence 0
+[ready]> label set cable clock_main pulse tm_main clock 0 tags ["from-tab"]
+rack-live: label updated
+[ready]> label get cable clock_main pulse tm_main clock 0 tags
+Some(Tags({Tag("from-tab")}))
+[ready]> note add ("first", None)
+rack-live: note added; use note list for ID
+[ready]> note delete 1 None
+rack-live: note deleted id=1
+[ready]> note add ("second", None)
+rack-live: note added; use note list for ID
+[ready]> note history 1
+note id=1 revision=1 deleted=false author=None text=Some("first")
+note id=1 revision=2 deleted=true author=None text=None
+[ready]> note edit 2 ("edited", None)
+rack-live: note edited id=2
+[ready]> note history 2
+note id=2 revision=1 deleted=false author=None text=Some("second")
+note id=2 revision=2 deleted=false author=None text=Some("edited")
+[ready]> note delete 2 None
+rack-live: note deleted id=2
+[ready]> note history 2
+note id=2 revision=1 deleted=false author=None text=Some("second")
+note id=2 revision=2 deleted=false author=None text=Some("edited")
+note id=2 revision=3 deleted=true author=None text=None
+[ready]> remove lfo_main
+rack-live: removed lfo_main
+[ready]> get lfo
+rack-live: usage: get MODULE PARAM
+[ready]> unload
+rack-live: unloaded
+[ready]> remove
+rack-live: usage: remove MODULE
+[ready]> load /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron
+rack-live: loaded /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron
+[ready]> restart
+rack-live: restarted at sample 0
+[ready]> get lfo_main frequency_hz
+lfo_main.frequency_hz=0.5
+[ready]> scope-select [("lfo_main","bipolar_out")]
+rack-live: Scope selectors updated
+[ready]> scope text
+Scope workbench
+patch="/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"
+completed_samples=0 capacity=100000 retained=0 overwritten=0
+retained_sample_span=none
+retained_counts signal=0 generated=0 sent=0
+latest signals (selector order; retained window):
+module="lfo_main" port="bipolar_out" sample=none value=unobserved
+recent signals (last 12 retained; insertion order):
+(none retained)
+recent MIDI (last 12 retained; insertion order):
+(none retained)
+[ready]> set tm_main inversion_probability 0.25
+tm_main.inversion_probability=0.25
+[ready]> watch on
+rack-live: observation watch on
+[ready]> play
+| sta
+rack-live: playing from sample 0
+seq=129 batch=20 last=true lifetime=4 sample=0 source=- change=RunningChanged { previous: false, running: true }
+| sta
+seq=130 batch=21 last=true lifetime=4 sample=300 source=Command change=Core(ParameterChanged { module: "tm_main", param: ParameterName("inversion_probability"), previous: Some(Float(0.25)), new: Float(0.5), source: Command })
+[ready]> status
+patch=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron version=1.0 origin=Some(File("/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interact
+ive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron")) last_save=None sample=371 running=true global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main display_name="Clock Main" kind=clock
+  bpm=120
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main display_name="LFO Main" kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main display_name="MIDI Main" kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main display_name="Tm Main" kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.5
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+[ready]>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli::ui::completion_editing_freshness_watch_and_save_reload
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 10.73s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`

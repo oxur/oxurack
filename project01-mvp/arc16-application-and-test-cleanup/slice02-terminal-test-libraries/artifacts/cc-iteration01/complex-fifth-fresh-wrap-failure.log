@@ -1,0 +1,130 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.06s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... FAILED
+
+failures:
+
+---- cli::ui::completion_editing_freshness_watch_and_save_reload stdout ----
+UI terminal pid=Some(36543) product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-lfo.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiDVGLt/interactive-midi.trace
+UI process inventory parent=36543 children=[36544, 36545]
+36544 36543 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-36543-1
+36545 36543 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-36543-1 --editor-mode tty --history-capacity 1000
+post-exit pgrep parent=36543 code=Some(1) stdout="" stderr=""
+UI terminal pid=Some(36550) product_args=["/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack", "--patch", "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiDVGLt/completion-saved-patch.ron"] stdout=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiDVGLt/fresh-midi.trace
+
+thread 'cli::ui::completion_editing_freshness_watch_and_save_reload' (136101259) panicked at crates/oxurack/tests/app_cli/ui.rs:145:13:
+new response "sample=0 running=false" for "status" not observed: timed out after 2s while waiting for the screen predicate to hold — note: 43 rows have scrolled off the top and are not on this screen; if the text you are waiting for is among them, Screen::full_text() spans history
+--- screen at timeout ---
+size: 244x100  cursor: 99,9
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+rack-live: paused at sample 0; enter help for commands
+rack-live: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+[ready]> get clock_main bpm
+clock_main.bpm=1000
+[ready]> get tm_main inversion_probability
+tm_main.inversion_probability=0.5
+[ready]> note list
+note id=1 revision=1 deleted=false author=Some("Duncan") text=Some("completion recovery witness")
+[ready]> status
+patch=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiDVGLt/completion-saved-patch.ron version=1.1 origin=Some(File("/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpiDVGLt/completion-saved-patch.ron")) last_save=None sample=0 running
+=false global_bpm=120
+global BPM is patch metadata and differs from a Clock module's audible bpm parameter
+module=clock_main display_name="Clock Main" kind=clock
+  bpm=1000
+  ppqn=4
+  pulse_width_ms=1
+module=lfo_main display_name="LFO Main" kind=lfo
+  frequency_hz=0.5
+  phase_offset=0
+  pulse_width=0.5
+  waveform=sine
+module=midi_main display_name="MIDI Main" kind=midi_out
+  channel=0
+  noise_cc=-1
+  note_cc=-1
+  velocity_cc=-1
+module=tm_main display_name="Tm Main" kind=turing_machine
+  engine_version=mk2-v1
+  inversion_probability=0.5
+  length=8
+  length_position=5
+  note_max=72
+  note_min=48
+  root=0
+  scale=Scale(Scale { root: 0, intervals: [0, 2, 4, 7, 9], name: Some("Major Pentatonic") })
+  scale_output_root=0
+  scale_output_scale=Scale(Scale { root: 0, intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], name: Some("Chromatic") })
+  volts_weight_1=1
+  volts_weight_2=1
+  volts_weight_3=1
+  volts_weight_4=1
+  volts_weight_5=1
+  write_mode=normal
+[ready]>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli::ui::completion_editing_freshness_watch_and_save_reload
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 11.22s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`
