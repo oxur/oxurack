@@ -1,6 +1,12 @@
 # Arc16 — application and test cleanup
 
-Version1.16,2026-11-29. Operator approves reviewing the trace deadline and trimming duplicate pressure coverage in the plan before further debugging. The revised policy and matrix below govern future implementation; no source/workflow change or new CI result is claimed. Main/origin remains ebc0f3f, CI01 remains OPEN, and Scope stays paused.
+Version1.17,2026-11-29. Operator authorizes the bounded three-file policy/selection implementation and independent local review. Main/origin remains ebc0f3f; CI01-F1/F2 remain OPEN. No diagnosis, remote delivery or Scope work is authorized here; original allowances are not reset.
+
+## Current bounded implementation authority
+
+Project3.134 / Arc16v1.17: Duncan explicitly authorizes one bounded implementation of the eight graph-off pressure exclusions and supplied-time policy checks, then independent local review before further debugging. Only Makefile, ci.yml and trace.rs cfg(test) may change. Both EOF arms and all default pressure cases remain active; runtime500ms is unchanged. Original5/5 and the completed timing follow-up are not reset. CI01-F1/F2 remain OPEN; no EOF diagnosis, main/push/remoteCI or Scope action is authorized in this assignment.
+
+The immutable [Slice04 iteration03](slice04-application-migration-closeout/cc-prompt-iteration03.md) defines the exact three paths, two supplied-time tests, eight-name set proof, fresh active EOF proof and fail-stop gate. Same selected CDC6.1Sol/high and existing distinct CC6Luna/high work serially. Stop and return exact blockers if a required gate fails; no diagnosis/fix/retry campaign is inferred. Earlier planning-only descriptions below are historical; their policy/coverage boundaries remain binding.
 
 ## Trace policy and proportionate pressure coverage
 
@@ -97,6 +103,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.17 (2026-11-29): Operator explicitly approves implementing only the three-file pressure profile/policy-check change, with current default/graph-off inventory and active EOF execution proof, then independent local review. No debugging, remote delivery, Scope work or budget reset is implied.
 
 - 1.16 (2026-11-29): Operator-approved policy/plan review retains provisional runtime500ms and active EOF regression, separates policy boundary checks from host timing, and plans eight exact graph-off-only pressure exclusions while preserving the complete default pressure family. No implementation/diagnosis/retry or finding closure is claimed; exhausted allowance and Scope hold remain.
 

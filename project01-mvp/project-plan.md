@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current approved pressure-profile implementation —2026-11-29
+
+Project3.134 / Arc16v1.17: Duncan explicitly authorizes one bounded implementation of the eight graph-off pressure exclusions and supplied-time policy checks, then independent local review before further debugging. Only Makefile, ci.yml and trace.rs cfg(test) may change. Both EOF arms and all default pressure cases remain active; runtime500ms is unchanged. Original5/5 and the completed timing follow-up are not reset. CI01-F1/F2 remain OPEN; no EOF diagnosis, main/push/remoteCI or Scope action is authorized in this assignment.
+
 ## Current trace policy and coverage review —2026-11-29
 
 Project3.133 / Arc16v1.16: Duncan approved reviewing500ms and trimming duplicate pressure coverage before further debugging, retaining EOF and pausing Scope. The [source-grounded plan](arc16-application-and-test-cleanup/arc-plan.md#trace-policy-and-proportionate-pressure-coverage) keeps500ms as a provisional oldest-unacknowledged-trace-row failure policy, not a musical or command-response SLO. It plans eight exact graph-off-only pressure exclusions while retaining the complete default pressure family, graph-off functional/feature checks and both EOF regressions. Test boundary semantics through existing supplied-time seams; no new timing framework or numeric tuning.
@@ -1840,3 +1844,8 @@ Project3.132 / Arc16v1.15: accepted source and local composition are preserved; 
 ## Version3.133 — Operator-approved policy and matrix planning review,2026-11-29
 
 Review500ms as provisional trace-row failure policy, without changing the runtime number or claiming a host response SLO. Plan eight exact pressure exclusions from graph-off only, preserve default pressure and both EOF regressions, and sequence that bounded selection/policy-proof delivery before further debugging. No source/workflow/test/CI change or finding closure occurred in this planning pass. Arc16v1.16/Slice04v1.4 carry details; all protected boundaries and the exhausted allowance remain.
+
+
+## Version3.134 — approved policy/profile implementation,2026-11-29
+
+Project3.134 / Arc16v1.17: Duncan explicitly authorizes one bounded implementation of the eight graph-off pressure exclusions and supplied-time policy checks, then independent local review before further debugging. Only Makefile, ci.yml and trace.rs cfg(test) may change. Both EOF arms and all default pressure cases remain active; runtime500ms is unchanged. Original5/5 and the completed timing follow-up are not reset. CI01-F1/F2 remain OPEN; no EOF diagnosis, main/push/remoteCI or Scope action is authorized in this assignment.

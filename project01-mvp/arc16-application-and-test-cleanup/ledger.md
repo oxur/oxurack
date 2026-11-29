@@ -1,6 +1,6 @@
 # Arc16 acceptance ledger
 
-Version1.16. Operator approves the policy/coverage plan review: provisional runtime500ms retained, eight exact duplicate pressure executions planned for exclusion only in graph-off, both EOF regressions retained. [Current plan](arc-plan.md#trace-policy-and-proportionate-pressure-coverage) distinguishes planned selection from unchanged installed commands. No source or CI change/test is claimed. All accepted child/local rows remain source-qualified; CI01-F1/F2 remain OPEN and closure held at main/origin ebc0f3f. Original5/5 plus the timing follow-up remain consumed; TD08 stays deferred.
+Version1.17. One Operator-approved policy/selection implementation is active under Slice04 iteration03. Three source paths only; exact eight graph-off exclusions, deterministic policy controls and active EOF/default pressure proof remain required. CI01-F1/F2 and closure stay OPEN until supported disposition. Main/origin ebc0f3f is unchanged; no original allowance is reset.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
