@@ -16,7 +16,7 @@ Start with sections 1–3 for an offline tour. Add section 4 to hear the instrum
 then try persistence in section 5. Section 6 is optional. Commands go in the
 **same terminal**, in order. Stop on unexpected errors and keep their messages.
 No repository fixtures are edited; all captures and experimental patches go into
-a fresh temporary directory. Python 3 is used for small CSV summaries and copies.
+a fresh temporary directory.
 
 ## 1. Prepare
 

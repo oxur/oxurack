@@ -60,7 +60,7 @@ and [quick start](#quick-start) below describe what is available today.
 - Save a patch you built during a late-night experiment, come back in a
   week, load it with the same seed, and recreate its starting configuration.
   Exact mid-performance checkpoints remain future work.
-- Map a nanoKONTROL2 (or any MIDI controller) to module parameters and
+- Map a nanoKONTROL2 (or any MIDI controller) to live rack parameters and
   play oxurack like an instrument while it plays your synth.
 - Sync to your DAW as a clock slave so your generative performance
   records cleanly into an existing session — or run oxurack as the
@@ -81,9 +81,10 @@ oxurack is a Cargo workspace:
   Turing Machine can run standalone; their optional `rack` feature adds
   Bevy/core integration.
 - `oxurack-graph` — optional rack navigation and topology queries.
-- `oxurack` — the public rack API, patch loading, persistence, Scope capture
-  and executable examples. `rack-live` provides a paused terminal command
-  interface; visual editing and controller mapping remain future work.
+- `oxurack` — the umbrella binary and public rack API for patch loading,
+  persistence, Scope capture, and executable examples. `rack-live` provides a
+  paused terminal command interface with configured MIDI controller mappings;
+  visual editing and external transport controls remain future/held work.
 
 Install module types with the facade, for example
 `rack.install::<TuringMachineModule>()`, before loading a patch that uses them.
@@ -119,9 +120,9 @@ Available on `main`:
 
 The umbrella `oxurack` binary provides these capabilities. Without a subcommand
 it starts a paused live terminal session with play/pause, parameter and note
-commands, status, and ordered change observation; it is a command interface,
-not a visual editor. Controller mapping and external transport controls remain
-future work.
+commands, status, and ordered change observation. The live session also supports
+configured MIDI controller mappings; it remains a command interface, not a visual
+editor. Visual editing and external transport controls remain future/held work.
 The finite-run Scope view is printed after the run, rather than continuously
 redrawn. Additional modules, including Chord, remain planned.
 
@@ -135,6 +136,33 @@ For standalone Turing Machine use, see its
 Run these commands from the repository root with Rust and Cargo installed.
 The examples are built from this workspace; no separate CLI installation is
 needed. Trace-only runs do not open a MIDI device or produce audio.
+
+Build the umbrella application and its copied binary:
+
+```bash
+make build
+```
+
+Start an empty live rack, load a patch at the prompt, inspect commands, and quit:
+
+```bash
+./bin/oxurack <<'EOF'
+load crates/oxurack/resources/patches/turing-machine-lfo.ron
+help
+quit
+EOF
+```
+
+A separate launch can preload the same patch; another launch runs it for a finite
+sample count without a MIDI endpoint:
+
+```bash
+./bin/oxurack --patch crates/oxurack/resources/patches/turing-machine-lfo.ron <<'EOF'
+help
+quit
+EOF
+./bin/oxurack run --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 2000
+```
 
 Start with a short Clock/Turing Machine trace:
 
@@ -399,6 +427,7 @@ To rehearse the save across two fresh processes without opening a MIDI output:
 
 ```bash
 NOTE_SESSION_DIR="$(mktemp -d)"
+make build
 cargo build --locked -p oxurack --examples
 ./bin/oxurack --patch crates/oxurack/resources/patches/turing-machine-lfo.ron <<EOF
 label set rack notes ["alpha", "beta"]

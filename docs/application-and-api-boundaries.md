@@ -28,13 +28,17 @@ The RT bridge classifies malformed queued MIDI as
 exhaustive matches on `RtWarningCode` must handle the new variant; use a
 fallback arm if future variants should be accepted without a source change.
 
-Module authors may depend directly on `oxurack-core` for lower-level Bevy/ECS
-extension points and on standalone module crates for their module hooks; those
-are intentionally outside the curated `oxurack::` facade. The umbrella crate
-does not re-export every internal core type or hook. The
-application's private test helpers likewise do not create a public API or a
-second test framework; integration coverage lives in the Rust tests under
-`crates/oxurack/tests`.
+Module authors implement `oxurack::Module`, an alias for
+`oxurack_core::OxurackModule`. The umbrella re-exports `ModuleSpawnContext` for
+context-aware `spawn_with_context` implementations. Other module hooks include
+`register_systems`, `parameter_setters`, `parameter_getters`, and `on_remove`.
+Direct `oxurack_core::ModuleRegistry` and `ParameterRegistry` access and the ECS
+spawn helpers remain supported advanced extension points; they are not ordinary
+rack-consumer operations. Standalone module engines and their optional rack
+adapters remain supported. The umbrella does not re-export every internal core
+type or hook. The application's private test helpers likewise do not create a
+public API or a second test framework; integration coverage lives in the Rust
+tests under `crates/oxurack/tests`.
 
 Patch and user-configuration RON files, finite MIDI trace rows, and Scope CSV
 are persisted or exported consumer data. Their documented fields and CLI

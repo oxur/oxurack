@@ -2289,11 +2289,23 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         "Scope run reached only sample {live_sample}"
     );
     let initial_live_wait = session.wait_for(|bytes| {
-        distinct_increasing_live_scope_frames(&complete_scope_panel_frames(
+        let frames = distinct_increasing_live_scope_frames(&complete_scope_panel_frames(
             &bytes[initial_live_start..],
-        ))
-        .len()
-            >= 2
+        ));
+        frames.len() >= 2
+            && frames.iter().any(|frame| {
+                frame.sample >= 1200
+                    && complete_scope_plot_frame(frame.text.as_bytes())
+                        .ok()
+                        .and_then(|plot| {
+                            plot.lines()
+                                .find_map(|line| line.strip_prefix("completed_samples="))
+                                .and_then(|value| value.parse::<u64>().ok())
+                        })
+                        .is_some_and(|completed_samples| {
+                            completed_samples >= 1200 && completed_samples == frame.sample
+                        })
+            })
     });
     assert!(
         matches!(initial_live_wait, Ok(PtyWait::Predicate)),
@@ -2322,6 +2334,30 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         initial_live_frames.len() >= 2,
         "live Scope had fewer than two complete increasing panels: {initial_live_frames:?}"
     );
+    let live_barrier_frame = initial_live_frames
+        .iter()
+        .find(|frame| {
+            frame.sample >= 1200
+                && complete_scope_plot_frame(frame.text.as_bytes())
+                    .ok()
+                    .and_then(|plot| {
+                        plot.lines()
+                            .find_map(|line| line.strip_prefix("completed_samples="))
+                            .and_then(|value| value.parse::<u64>().ok())
+                    })
+                    .is_some_and(|completed_samples| completed_samples >= 1200 && completed_samples == frame.sample)
+        })
+        .unwrap_or_else(|| {
+            panic!("live Scope lacked a complete frame and plot body at the 1200-sample barrier: {initial_live_frames:?}")
+        });
+    let live_barrier_body = complete_scope_plot_frame(live_barrier_frame.text.as_bytes())
+        .expect("live Scope barrier frame has a complete plot body");
+    let live_body_sample = live_barrier_body
+        .lines()
+        .find_map(|line| line.strip_prefix("completed_samples="))
+        .and_then(|value| value.parse::<u64>().ok())
+        .expect("live Scope barrier body sample");
+    assert!(live_barrier_frame.sample >= 1200 && live_body_sample >= 1200);
     let frozen_start = session.captured.len();
     command(&mut session, "scope freeze", b"Scope frozen").unwrap();
     let frozen = scope_status(&mut session);
@@ -3761,6 +3797,139 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     } else {
         Err("mapped parameter getter withheld because controller status failed".to_owned())
     };
+
+    // Preserve the old public Tab-completion/freeze composition. This controller
+    // case uses CC-at-300; the separate diagnostics case owns SET-at-0.5.
+    let tab_start = session.captured.len();
+    let tab_input = session.send(b"scope fr\t");
+    let freeze_menu = if tab_input.is_ok() {
+        session.wait_for(|bytes| {
+            bytes[tab_start..]
+                .windows(b"FREEZE".len())
+                .any(|window| window == b"FREEZE")
+        })
+    } else {
+        Err("Tab completion menu wait withheld because raw input failed".to_owned())
+    };
+    let accept_completion = if matches!(&freeze_menu, Ok(PtyWait::Predicate)) {
+        session.send(b"\r")
+    } else {
+        Err(format!(
+            "Tab completion menu was not observed: {freeze_menu:?}"
+        ))
+    };
+    let completed_buffer = if accept_completion.is_ok() {
+        session.wait_for(|bytes| {
+            visible_terminal(&bytes[tab_start..])
+                .windows(b"scope freeze".len())
+                .any(|window| window == b"scope freeze")
+        })
+    } else {
+        Err("completed-buffer wait withheld because Tab acceptance failed".to_owned())
+    };
+    let submit_freeze = if matches!(&completed_buffer, Ok(PtyWait::Predicate)) {
+        session.send(b"\r")
+    } else {
+        Err(format!(
+            "full-buffer freeze command was not observed: {completed_buffer:?}"
+        ))
+    };
+    let freeze_reply = if submit_freeze.is_ok() {
+        session.wait_for(|bytes| {
+            bytes[tab_start..]
+                .windows(b"Scope frozen".len())
+                .any(|window| window == b"Scope frozen")
+        })
+    } else {
+        Err("freeze response wait withheld because Enter submission failed".to_owned())
+    };
+    let freeze_response_observed = matches!(&freeze_reply, Ok(PtyWait::Predicate));
+    let freeze_end = response_end(&session.captured, tab_start, b"Scope frozen");
+    let freeze_ready = if freeze_response_observed {
+        let freeze_end = freeze_end.expect("observed Tab freeze response marker");
+        if empty_ready_prompt_is_current(&session.captured[freeze_end..]) {
+            Ok(PtyWait::Predicate)
+        } else {
+            session.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[freeze_end..]))
+        }
+    } else {
+        Err(format!(
+            "Ready wait withheld because freeze reply was absent: {freeze_reply:?}"
+        ))
+    };
+    let frozen_tab_status = if matches!(&freeze_ready, Ok(PtyWait::Predicate)) {
+        Some(scope_status(&mut session))
+    } else {
+        None
+    };
+    let frozen_identity = frozen_tab_status
+        .as_ref()
+        .and_then(|status| Some((status.revision, status.image?, status.captured_sample?)));
+    let frozen_tab_frame_wait = if frozen_identity.is_some() {
+        session.wait_for(|bytes| {
+            complete_scope_panel_frames(&bytes[tab_start..])
+                .iter()
+                .any(|frame| {
+                    let Some((revision, image_id, sample)) = frozen_identity else {
+                        return false;
+                    };
+                    frame.mode == "frozen"
+                        && (frame.revision, frame.image_id, frame.sample)
+                            == (revision, image_id, sample)
+                        && frame.sample >= 420
+                        && complete_scope_plot_frame(frame.text.as_bytes())
+                            .ok()
+                            .and_then(|plot| {
+                                plot.lines()
+                                    .find_map(|line| line.strip_prefix("completed_samples="))
+                                    .and_then(|value| value.parse::<u64>().ok())
+                            })
+                            .is_some_and(|completed_samples| {
+                                completed_samples >= 420 && completed_samples == frame.sample
+                            })
+                })
+        })
+    } else {
+        Err("frozen frame wait withheld because typed frozen status was absent".to_owned())
+    };
+    let frozen_tab_frame = complete_scope_panel_frames(&session.captured[tab_start..])
+        .into_iter()
+        .find(|frame| {
+            let Some((revision, image_id, sample)) = frozen_identity else {
+                return false;
+            };
+            frame.mode == "frozen"
+                && (frame.revision, frame.image_id, frame.sample) == (revision, image_id, sample)
+                && frame.sample >= 420
+        });
+    let frozen_tab_body = frozen_tab_frame
+        .as_ref()
+        .and_then(|frame| complete_scope_plot_frame(frame.text.as_bytes()).ok());
+    let frozen_tab_body_sample = frozen_tab_body.as_ref().and_then(|plot| {
+        plot.lines()
+            .find_map(|line| line.strip_prefix("completed_samples="))
+            .and_then(|value| value.parse::<u64>().ok())
+    });
+    let tab_freeze_assertions = matches!(&freeze_menu, Ok(PtyWait::Predicate))
+        && matches!(&completed_buffer, Ok(PtyWait::Predicate))
+        && matches!(&freeze_reply, Ok(PtyWait::Predicate))
+        && matches!(&freeze_ready, Ok(PtyWait::Predicate))
+        && frozen_tab_status.as_ref().is_some_and(|status| {
+            status.mode == "frozen"
+                && status.image.is_some()
+                && status.captured_sample.is_some_and(|sample| sample >= 420)
+        })
+        && matches!(&frozen_tab_frame_wait, Ok(PtyWait::Predicate))
+        && frozen_tab_frame
+            .as_ref()
+            .zip(frozen_tab_body_sample)
+            .is_some_and(|(frame, sample)| sample >= 420 && sample == frame.sample);
+    session.metadata.push_str(&format!(
+        "tab_start={tab_start}\ntab_input={tab_input:?}\nfreeze_menu={freeze_menu:?}\naccept_completion={accept_completion:?}\ncompleted_buffer={completed_buffer:?}\nsubmit_freeze={submit_freeze:?}\nfreeze_reply={freeze_reply:?}\nfreeze_ready={freeze_ready:?}\nfrozen_tab_status={frozen_tab_status:?}\nfrozen_tab_frame_wait={frozen_tab_frame_wait:?}\nfrozen_tab_frame={frozen_tab_frame:?}\nfrozen_tab_body_sample={frozen_tab_body_sample:?}\n"
+    ));
+    command(&mut session, "scope resume", b"Scope live").unwrap();
+    command(&mut session, "scope off", b"Scope off").unwrap();
+    let off_status = scope_status(&mut session);
     let terminal_before_quit = visible_terminal(&session.captured);
     let terminal_before_quit = String::from_utf8_lossy(&terminal_before_quit);
     let changed_lines = terminal_before_quit
@@ -3820,6 +3989,13 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
         session.metadata,
         String::from_utf8_lossy(&session.captured)
     );
+    assert!(
+        tab_freeze_assertions,
+        "actual Tab completion did not produce a fresh matching frozen frame/body at sample420: menu={freeze_menu:?}, accepted={accept_completion:?}, full_buffer={completed_buffer:?}, submitted={submit_freeze:?}, reply={freeze_reply:?}, ready={freeze_ready:?}, status={frozen_tab_status:?}, frame_wait={frozen_tab_frame_wait:?}, frame={frozen_tab_frame:?}, body_sample={frozen_tab_body_sample:?}; {}\n{}",
+        session.metadata,
+        String::from_utf8_lossy(&session.captured)
+    );
+    assert_eq!(off_status.mode, "off", "Tab freeze resume/off sequence");
     assert_eq!(
         changed_lines.len(),
         1,
