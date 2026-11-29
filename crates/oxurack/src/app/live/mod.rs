@@ -503,7 +503,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
     #[cfg(unix)]
     {
         startup_message.push_str(&format!(
-            "\nrack-live: Unix trace capacity={} rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms",
+            "\noxurack: Unix trace capacity={} rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms",
             cli.trace_capacity.unwrap_or(4096)
         ));
         let mode = if io::stdin().is_terminal() {
@@ -535,8 +535,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             let mut session = playback::Session::new(sender);
             control::run_supervised(
                 &mut rack,
-                patch,
-                scope_preferences,
+                control::SessionInit {
+                    patch,
+                    scope_preferences,
+                },
                 (Some(&mut session), &mut trace),
                 &startup_message,
                 &cancellation,
@@ -546,8 +548,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         } else {
             control::run_supervised::<NativeSender, _>(
                 &mut rack,
-                patch,
-                scope_preferences,
+                control::SessionInit {
+                    patch,
+                    scope_preferences,
+                },
                 (None, &mut trace),
                 &startup_message,
                 &cancellation,
@@ -568,8 +572,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             let mut session = playback::Session::new(sender);
             control::run(
                 &mut rack,
-                patch,
-                scope_preferences,
+                control::SessionInit {
+                    patch,
+                    scope_preferences,
+                },
                 Some(&mut session),
                 &mut trace,
                 &mut diagnostics,
@@ -579,8 +585,10 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
         } else {
             control::run::<NativeSender, _, _>(
                 &mut rack,
-                patch,
-                scope_preferences,
+                control::SessionInit {
+                    patch,
+                    scope_preferences,
+                },
                 None,
                 &mut trace,
                 &mut diagnostics,
@@ -600,7 +608,7 @@ pub(super) fn run_cli(cli: Cli) -> ExitCode {
     #[cfg(unix)]
     for warning in ui_diagnostics::finish_all() {
         let mut stderr = io::stderr().lock();
-        let _ = writeln!(stderr, "rack-live: {warning}").and_then(|()| stderr.flush());
+        let _ = writeln!(stderr, "oxurack: {warning}").and_then(|()| stderr.flush());
     }
     match outcome {
         Ok(()) => ExitCode::SUCCESS,
@@ -608,7 +616,7 @@ pub(super) fn run_cli(cli: Cli) -> ExitCode {
             #[cfg(unix)]
             if editor_worker {
                 let message = protocol::bounded_format(
-                    format_args!("rack-live: {error}"),
+                    format_args!("oxurack: {error}"),
                     protocol::MAX_REASON,
                 );
                 let mut stderr = io::stderr().lock();

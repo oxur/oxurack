@@ -507,7 +507,7 @@ mod tests {
             &suggestion.value,
         );
         if suggestion.append_whitespace {
-            applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
+            applied.insert(suggestion.span.start + suggestion.value.len(), ' ');
         }
         assert_eq!(applied, "get tm_main inversion_probability ");
 

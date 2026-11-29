@@ -151,7 +151,7 @@ fn finalize_scope<C: Write, V: Write>(
         }
         if csv.is_some() {
             eprintln!(
-                "turing-machine-midi: Scope capacity={} retained={} overwritten={}",
+                "oxurack run: Scope capacity={} retained={} overwritten={}",
                 capture.capacity(),
                 capture.records().count(),
                 capture.overwritten()
@@ -260,7 +260,7 @@ fn run_live(cli: &Cli) -> Result<(), Box<dyn Error>> {
         };
         let connection = output.connect(&ports[selected], "oxurack turing-machine-midi")?;
         eprintln!(
-            "turing-machine-midi: connected to MIDI output {selected}|{}",
+            "oxurack run: connected to MIDI output {selected}|{}",
             names[selected]
         );
 

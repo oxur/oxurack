@@ -6,8 +6,8 @@ in the repository root. Replies and Scope/watch output remain visible on stderr;
 only the MIDI trace is redirected.
 
 ```bash
-cargo run --locked -p oxurack --example rack-live -- \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+cargo run --locked -p oxurack --features app --bin oxurack -- \
+  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
   --scope-port lfo_main.bipolar_out --scope-capacity 64 \
   > /tmp/oxurack-session-midi.txt
 ```
@@ -75,11 +75,11 @@ Expected behavior:
   bounded final watch flush.
 
 To repeat the software-only interaction without the optional graph feature,
-start a second session with:
+start the same umbrella binary with the `app` feature enabled explicitly:
 
 ```bash
-cargo run --locked -p oxurack --no-default-features --example rack-live -- \
-  --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+cargo run --locked -p oxurack --no-default-features --features app --bin oxurack -- \
+  --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
   --scope-port lfo_main.bipolar_out --scope-capacity 64 \
   > /tmp/oxurack-session-no-graph-midi.txt
 ```

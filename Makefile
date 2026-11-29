@@ -15,6 +15,7 @@ GIT_COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")
 BUILD_TIME := $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')
 RUST_VERSION := $(shell rustc --version 2>/dev/null || echo "unknown")
+TARGET_DIR ?= target
 
 # Git remotes to push to
 GIT_REMOTES := macpro github codeberg
@@ -34,16 +35,17 @@ help:
 	@echo "$(CYAN)╚══════════════════════════════════════════════════════════╝$(RESET)"
 	@echo ""
 	@echo "$(GREEN)Building:$(RESET)"
-	@echo "  $(YELLOW)make build$(RESET)            - Build the library"
-	@echo "  $(YELLOW)make build-release$(RESET)    - Build optimized release"
+	@echo "  $(YELLOW)make build$(RESET)            - Build the app and copy ./bin/oxurack"
+	@echo "  $(YELLOW)make build-release$(RESET)    - Build and copy release ./bin/oxurack"
 	@echo "  $(YELLOW)make docs$(RESET)             - Generate API documentation"
 	@echo ""
 	@echo "$(GREEN)Testing & Quality:$(RESET)"
-	@echo "  $(YELLOW)make test$(RESET)             - Run all tests"
+	@echo "  $(YELLOW)make test$(RESET)             - Run locked all-feature workspace targets and doctests"
+	@echo "  $(YELLOW)make test-app$(RESET)         - Test the umbrella app without default features"
 	@echo "  $(YELLOW)make lint$(RESET)             - Run clippy and format check"
 	@echo "  $(YELLOW)make format$(RESET)           - Format all code with rustfmt"
 	@echo "  $(YELLOW)make coverage$(RESET)         - Generate test coverage report"
-	@echo "  $(YELLOW)make check$(RESET)            - Build + lint + test"
+	@echo "  $(YELLOW)make check$(RESET)            - Build + lint + test (once each)"
 	@echo "  $(YELLOW)make check-all$(RESET)        - Build + lint + coverage"
 	@echo ""
 	@echo "$(GREEN)Cleaning:$(RESET)"
@@ -102,14 +104,18 @@ check-tools:
 .PHONY: build
 build:
 	@echo "$(BLUE)Building $(PROJECT_NAME)...$(RESET)"
-	@cargo build
-	@echo "$(GREEN)✓ Build complete$(RESET)"
+	@cargo build --locked -p $(CODE_NAME) --features app --bin $(CODE_NAME) --target-dir $(TARGET_DIR)
+	@mkdir -p ./bin
+	@cp $(TARGET_DIR)/debug/$(CODE_NAME) ./bin/$(CODE_NAME)
+	@echo "$(GREEN)✓ Build complete: ./bin/$(CODE_NAME)$(RESET)"
 
 .PHONY: build-release
 build-release:
 	@echo "$(BLUE)Building $(PROJECT_NAME) in release mode...$(RESET)"
-	@cargo build --release
-	@echo "$(GREEN)✓ Release build complete$(RESET)"
+	@cargo build --locked --release -p $(CODE_NAME) --features app --bin $(CODE_NAME) --target-dir $(TARGET_DIR)
+	@mkdir -p ./bin
+	@cp $(TARGET_DIR)/release/$(CODE_NAME) ./bin/$(CODE_NAME)
+	@echo "$(GREEN)✓ Release build complete: ./bin/$(CODE_NAME)$(RESET)"
 
 # Cleaning targets
 .PHONY: clean
@@ -122,15 +128,21 @@ clean:
 .PHONY: test
 test:
 	@echo "$(BLUE)Running tests...$(RESET)"
-	@echo "$(CYAN)• Running all workspace tests...$(RESET)"
-	@cargo test --all-features --workspace
+	@echo "$(CYAN)• Running all workspace targets with all features...$(RESET)"
+	@cargo test --locked --all-features --workspace --all-targets
+	@echo "$(CYAN)• Running all workspace doctests with all features...$(RESET)"
+	@cargo test --locked --all-features --workspace --doc
 	@echo "$(GREEN)✓ All tests passed$(RESET)"
+
+.PHONY: test-app
+test-app:
+	@cargo test --locked -p $(CODE_NAME) --no-default-features --features app --all-targets
 
 .PHONY: lint
 lint:
 	@echo "$(BLUE)Running linter checks...$(RESET)"
 	@echo "$(CYAN)• Running clippy...$(RESET)"
-	@cargo clippy --all-features --workspace -- -D warnings
+	@cargo clippy --locked --all-features --workspace --all-targets -- -D warnings
 	@echo "$(GREEN)✓ Clippy passed$(RESET)"
 	@echo "$(CYAN)• Checking code formatting...$(RESET)"
 	@cargo fmt --all -- --check
@@ -159,7 +171,7 @@ coverage-html:
 
 # Common checks
 .PHONY: common-checks
-common-checks: check-deps lint build
+common-checks: lint build
 
 # Combined check targets
 .PHONY: check
@@ -211,7 +223,7 @@ deps: ensure-binstall
 
 docs: DOCS_PATH = target/doc/$(CODE_NAME)
 docs:
-	@cargo doc --all-features --no-deps --workspace
+	@cargo doc --locked --all-features --no-deps --workspace -- -D warnings
 	@echo
 	@echo "Docs are available here:"
 	@echo " * $(DOCS_PATH)"

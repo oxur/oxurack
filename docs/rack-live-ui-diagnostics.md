@@ -9,14 +9,14 @@ Use the same successful native command and device route that already reproduces 
 The intended controls are the nanoKONTROL2 first slider/knob → MIDI Bus 1 → PatchWork → Zebra omni. The separate nano keyboard controller is not part of this reproduction.
 
 ```sh
-cargo build --locked -p oxurack --example rack-live
+make build
 CTLR_INPUT=2
 ui_diag_parent=$(mktemp -d /tmp/oxurack-ui.XXXXXX)
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
-  target/debug/examples/rack-live \
-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+  ./bin/oxurack \
+    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
     --config /tmp/rack-live-controller-discovery.ron \
     --controller-input-index $CTLR_INPUT \
     --output-name "MIDI Bus 1" \
@@ -47,8 +47,8 @@ ui_diag_parent=$(mktemp -d /tmp/oxurack-ui-offline.XXXXXX)
 env -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE \
   -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS \
   -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE \
-  target/debug/examples/rack-live \
-    --patch crates/oxurack/examples/patches/turing-machine-lfo.ron \
+  ./bin/oxurack \
+    --patch crates/oxurack/resources/patches/turing-machine-lfo.ron \
     --ui-diagnostics "$ui_diag_parent/offline" \
     > "$ui_diag_parent/offline-midi.stdout"
 run_status=$?

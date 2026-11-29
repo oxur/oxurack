@@ -6,7 +6,7 @@ commit in your report.
 **You can test these now.** Clock drives the Turing Machine, LFO modulates it,
 and Scope captures signals and MIDI. The terminal Scope view appears when a run
 ends; CSV lets you inspect the entire retained window or plot it in a spreadsheet.
-The paused `rack-live` command interface is available for interactive play,
+The umbrella `oxurack` binary defaults to a paused live command interface for play,
 pause, parameter, note and observation commands; this finite-run tour does not
 use it.
 This Clock produces internal rack pulses; these examples do not send MIDI Clock
@@ -24,27 +24,27 @@ a fresh temporary directory. Python 3 is used for small CSV summaries and copies
 cd /Users/oubiwann/lab/oxur/oxurack
 git branch --show-current
 git rev-parse HEAD
+make build
 cargo build --locked -p oxurack \
-  --example turing-machine-midi --example save-live-patch \
+  --example save-live-patch \
   --example annotate-live-patch --example rewire-live-patch --example rack-session
 export OXURACK_TRY_DIR=$(mktemp -d /tmp/oxurack-workbench.XXXXXX)
 printf 'Keep these results: %s\n' "$OXURACK_TRY_DIR"
 git rev-parse HEAD > "$OXURACK_TRY_DIR/source.txt"
-cp crates/oxurack/examples/patches/turing-machine-lfo.ron "$OXURACK_TRY_DIR/original.ron"
+cp crates/oxurack/resources/patches/turing-machine-lfo.ron "$OXURACK_TRY_DIR/original.ron"
 ```
 
-Expect branch `main` and a successful build. Record the actual commit in your
-report.
-The commands below use the just-built
-binary, so Cargo messages do not obscure the Scope view. If you use a custom
-`CARGO_TARGET_DIR`, substitute its `debug/examples` directory for `./target/debug/examples`.
+Expect branch `main` and successful builds. Record the actual commit in your
+report. The commands below use `./bin/oxurack` for the umbrella application and
+the remaining named Rust examples from Cargo's `target/debug/examples` output.
+If you use a custom `CARGO_TARGET_DIR`, substitute its configured build path.
 
 ## 2. Inspect Scope and the LFO
 
 Capture ten seconds of simulation, without opening a MIDI output:
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/original.ron" --samples 10000 \
   --scope-view --scope-rows 8 --scope-capacity 100000 \
   --scope-port clock_main.pulse --scope-port lfo_main.bipolar_out \
@@ -67,18 +67,9 @@ retained_counts signal=40000 generated=78 sent=0
 
 The recent tail is only eight rows per category, not the entire waveform.
 `sent=0` is correct: no output was selected. The LFO runs at **0.5 Hz**, so one
-cycle spans **2,000 samples / two seconds**. Inspect a few points:
-
-```bash
-python3 - <<'PY'
-import csv, os
-from pathlib import Path
-rows = list(csv.DictReader((Path(os.environ['OXURACK_TRY_DIR']) / 'scope.csv').open()))
-for r in rows:
-    if r['module'] == 'lfo_main' and int(r['sample']) in (0, 500, 1000, 1500, 2000):
-        print('sample', r['sample'], 'LFO', r['value'])
-PY
-```
+cycle spans **2,000 samples / two seconds**. In a spreadsheet, filter `scope.csv`
+to `record=signal`, `module=lfo_main`, `port=bipolar_out`, then inspect samples
+0, 500, 1000, 1500 and 2000.
 
 Expect approximately **0, +1, 0, −1, 0**. Tiny floating-point differences around
 zero are normal. For a visual waveform, open `scope.csv` in your spreadsheet,
@@ -100,38 +91,25 @@ more useful while experimenting?
 Create four variants of the same patch. Only the **Clock module parameters**
 change; the patch-level BPM metadata intentionally stays at 120.
 
+First inspect `original.ron` and confirm the Clock parameter text is
+`"bpm": Float(120.0), "ppqn": Int(4), "pulse_width_ms": Int(1)`. In a text
+editor, save four copies named `slow.ron`, `normal.ron`, `fast.ron` and
+`wide.ron`. Change only the Clock values shown in the table below; keep the
+patch-level BPM metadata at 120. Then run:
+
 ```bash
-python3 - <<'PY'
-import os
-from pathlib import Path
-root = Path(os.environ['OXURACK_TRY_DIR'])
-source = (root / 'original.ron').read_text()
-needle = '"bpm": Float(120.0), "ppqn": Int(4), "pulse_width_ms": Int(1)'
-assert source.count(needle) == 1, 'Fixture changed; inspect its Clock parameters first'
-for name, bpm, width in [('slow', 60, 1), ('normal', 120, 1), ('fast', 240, 1), ('wide', 120, 5)]:
-    replacement = f'"bpm": Float({bpm}.0), "ppqn": Int(4), "pulse_width_ms": Int({width})'
-    (root / f'{name}.ron').write_text(source.replace(needle, replacement))
-PY
 for variant in slow normal fast wide; do
-  ./target/debug/examples/turing-machine-midi \
+  ./bin/oxurack run \
     --patch "$OXURACK_TRY_DIR/$variant.ron" --samples 1000 \
     --scope-csv "$OXURACK_TRY_DIR/clock-$variant.csv" --scope-port clock_main.pulse \
     > "$OXURACK_TRY_DIR/clock-$variant.trace" || break
 done
-python3 - <<'PY'
-import csv, os
-from pathlib import Path
-root = Path(os.environ['OXURACK_TRY_DIR'])
-for name in ('slow', 'normal', 'fast', 'wide'):
-    rows = [r for r in csv.DictReader((root / f'clock-{name}.csv').open())
-            if r['record'] == 'signal' and r['module'] == 'clock_main']
-    highs = [int(r['sample']) for r in rows if r['value'] == 'true']
-    edges = [t for i, t in enumerate(highs) if i == 0 or t != highs[i-1] + 1]
-    print(name, 'high samples=', len(highs), 'rising edges=', edges)
-PY
 ```
 
-Each file contains 1,000 signal samples, plus any MIDI records. Expect:
+Each file contains 1,000 signal samples, plus any MIDI records. In a
+spreadsheet, filter each CSV to `record=signal`, `module=clock_main`, and
+`port=pulse`; count `value=true` rows and inspect rising-edge sample numbers.
+Expect:
 
 | Variant | BPM / PPQN | Rising edges in the first second | High samples |
 | --- | --- | --- | --- |
@@ -151,7 +129,7 @@ note gaps are not a reliable substitute for inspecting the Clock pulses.
 List outputs and select the exact name of the destination you have routed:
 
 ```bash
-./target/debug/examples/turing-machine-midi --list-outputs
+./bin/oxurack --list-outputs
 OXURACK_MIDI_OUTPUT='MIDI Bus 1'
 ```
 
@@ -164,21 +142,21 @@ are easy to distinguish from stuck notes.
 Run the three tempos separately, listening to each before starting the next:
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/slow.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
   --samples 8000 > "$OXURACK_TRY_DIR/live-slow.trace"
 printf 'Slow exit: %s\n' "$?"
 ```
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/normal.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
   --samples 8000 > "$OXURACK_TRY_DIR/live-normal.trace"
 printf 'Normal exit: %s\n' "$?"
 ```
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/fast.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
   --samples 8000 > "$OXURACK_TRY_DIR/live-fast.trace"
 printf 'Fast exit: %s\n' "$?"
@@ -192,7 +170,7 @@ at completion. Report unexpected silence, lingering notes or routing errors.
 Now capture a live session and press **Ctrl-C once while a note is sounding**:
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/original.ron" --output-name "$OXURACK_MIDI_OUTPUT" \
   --samples 60000 --scope-view --scope-capacity 150000 \
   --scope-port clock_main.pulse --scope-port lfo_main.bipolar_out \
@@ -219,11 +197,11 @@ continues to sample 300. It does not send to a device:
   > "$OXURACK_TRY_DIR/edit-summary.txt"
 printf 'Save example exit: %s\n' "$?"
 cat "$OXURACK_TRY_DIR/edit-summary.txt"
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/edited.ron" --samples 10000 --scope-view \
   --scope-port lfo_main.bipolar_out \
   --scope-csv "$OXURACK_TRY_DIR/edited.csv" > "$OXURACK_TRY_DIR/edited-1.trace"
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/edited.ron" --samples 10000 \
   > "$OXURACK_TRY_DIR/edited-2.trace"
 cmp "$OXURACK_TRY_DIR/edited-1.trace" "$OXURACK_TRY_DIR/edited-2.trace"
@@ -246,7 +224,7 @@ the first run; a fresh replay deliberately starts over.
 Try a deliberately tiny Scope buffer:
 
 ```bash
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/original.ron" --samples 10000 \
   --scope-view --scope-port lfo_main.bipolar_out --scope-capacity 3 \
   > "$OXURACK_TRY_DIR/tiny.trace" 2> "$OXURACK_TRY_DIR/tiny-view.txt"
@@ -271,7 +249,7 @@ You can also exercise metadata, cable edits and the complete lifecycle recipe:
 ./target/debug/examples/rack-session \
   --patch "$OXURACK_TRY_DIR/original.ron" --save "$OXURACK_TRY_DIR/session.ron" \
   --samples 2000 > "$OXURACK_TRY_DIR/session.trace"
-./target/debug/examples/turing-machine-midi \
+./bin/oxurack run \
   --patch "$OXURACK_TRY_DIR/session.ron" --samples 2000 \
   > "$OXURACK_TRY_DIR/session-fresh.trace"
 cmp "$OXURACK_TRY_DIR/session.trace" "$OXURACK_TRY_DIR/session-fresh.trace"

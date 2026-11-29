@@ -47,6 +47,11 @@ const PROTECTED_ACK_LIMIT: Duration = Duration::from_secs(2);
 #[cfg(unix)]
 const RENDER_PROGRESS_LIMIT: Duration = Duration::from_millis(1500);
 
+pub(super) struct SessionInit<'a> {
+    pub(super) patch: Option<&'a Path>,
+    pub(super) scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+}
+
 #[cfg(unix)]
 #[derive(Debug)]
 struct RendererLiveness {
@@ -83,8 +88,7 @@ impl RendererLiveness {
 #[cfg(any(test, not(unix)))]
 pub(super) fn run<S, W, E>(
     rack: &mut Oxurack,
-    patch: Option<&Path>,
-    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+    init: SessionInit<'_>,
     session: Option<&mut playback::Session<S>>,
     trace: &mut W,
     diagnostics: &mut E,
@@ -96,6 +100,10 @@ where
     W: TraceSink,
     E: Write,
 {
+    let SessionInit {
+        patch,
+        scope_preferences,
+    } = init;
     let mut session = session;
     let mut deadline = Instant::now() + SAMPLE_PERIOD;
     let mut pending = None;
@@ -154,12 +162,12 @@ pub(super) fn bounded_startup_message(output: Option<(usize, &str)>) -> String {
     match output {
         Some((index, name)) => bounded_format(
             format_args!(
-                "rack-live: paused at sample 0; enter help for commands\nrack-live: connected to MIDI output {index}|{name}"
+                "oxurack: paused at sample 0; enter help for commands\noxurack: connected to MIDI output {index}|{name}"
             ),
             MAX_REPLY_TEXT,
         ),
         None => bounded_text(
-            "rack-live: paused at sample 0; enter help for commands",
+            "oxurack: paused at sample 0; enter help for commands",
             MAX_REPLY_TEXT,
         ),
     }
@@ -217,8 +225,7 @@ impl Write for BoundedReply {
 #[cfg(unix)]
 pub(super) fn run_supervised<S, W>(
     rack: &mut Oxurack,
-    patch: Option<&Path>,
-    scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+    init: SessionInit<'_>,
     owner_io: (Option<&mut playback::Session<S>>, &mut W),
     startup_message: &str,
     cancellation: &AtomicBool,
@@ -232,6 +239,10 @@ where
     S: playback::MidiSender,
     W: TraceSink,
 {
+    let SessionInit {
+        patch,
+        scope_preferences,
+    } = init;
     let (session, trace) = owner_io;
     let (mut controller_ingress, controller_config) = controller;
     let mut session = session;
@@ -502,7 +513,7 @@ where
                                         id,
                                         status: ReplyStatus::Error,
                                         disposition: ExecutionDisposition::Completed,
-                                        text: format!("rack-live: {message}; session stopped"),
+                                        text: format!("oxurack: {message}; session stopped"),
                                         scope_fence: None,
                                     },
                                     true,
@@ -510,7 +521,7 @@ where
                             }
                             Err(error) => {
                                 let text = bounded_format(
-                                    format_args!("rack-live: command failed: {error}"),
+                                    format_args!("oxurack: command failed: {error}"),
                                     MAX_REPLY_TEXT,
                                 );
                                 failure.push("owner command", error);
@@ -589,7 +600,7 @@ where
                         id,
                         status: ReplyStatus::Rejected,
                         disposition: ExecutionDisposition::NotStarted,
-                        text: format!("rack-live: {reason}"),
+                        text: format!("oxurack: {reason}"),
                         scope_fence: None,
                     };
                     if let Err(error) = credits.retain(outcome.clone()) {
@@ -1062,7 +1073,7 @@ fn account_cancelled_request(
         id,
         status: ReplyStatus::CancelledBeforeExecution,
         disposition: ExecutionDisposition::NotStarted,
-        text: "rack-live: command cancelled before execution".to_owned(),
+        text: "oxurack: command cancelled before execution".to_owned(),
         scope_fence: None,
     };
     if let Err(error) = credits.admit_expected(id) {
@@ -1498,7 +1509,7 @@ fn finish_owner<S, W, E>(
     for error in cleanup_errors {
         if let Err(diagnostic_error) = writeln!(
             diagnostics,
-            "rack-live: MIDI shutdown cleanup failed: {error}"
+            "oxurack: MIDI shutdown cleanup failed: {error}"
         ) {
             failure.push(
                 "MIDI cleanup diagnostic write",
@@ -1917,7 +1928,7 @@ where
     let line = match input {
         Input::Line(line) => line,
         Input::RejectedLine(reason) => {
-            writeln!(diagnostics, "rack-live: {reason}")?;
+            writeln!(diagnostics, "oxurack: {reason}")?;
             diagnostics.flush()?;
             return Ok(CommandResult {
                 action: InputAction::Continue,
@@ -1960,7 +1971,7 @@ where
         }
         "play" if rest.is_empty() => {
             if !rack.has_patch() {
-                writeln!(diagnostics, "rack-live: play rejected; no patch is loaded")?;
+                writeln!(diagnostics, "oxurack: play rejected; no patch is loaded")?;
                 diagnostics.flush()?;
                 return Ok(CommandResult {
                     action: InputAction::Continue,
@@ -1975,7 +1986,7 @@ where
             }
             writeln!(
                 diagnostics,
-                "rack-live: playing from sample {}",
+                "oxurack: playing from sample {}",
                 rack.sample_time().completed_samples()
             )?;
             if !was_running {
@@ -1995,13 +2006,13 @@ where
                 deliver_drained(rack, session, trace, DrainPurpose::Cleanup)?;
                 writeln!(
                     diagnostics,
-                    "rack-live: paused at sample {}",
+                    "oxurack: paused at sample {}",
                     rack.sample_time().completed_samples()
                 )?;
             } else {
                 writeln!(
                     diagnostics,
-                    "rack-live: already paused at sample {}",
+                    "oxurack: already paused at sample {}",
                     rack.sample_time().completed_samples()
                 )?;
             }
@@ -2013,7 +2024,7 @@ where
             advance_scope_boundary(rack, view, super::scope_live::ScopeBoundaryReason::Reset)?;
             writeln!(
                 diagnostics,
-                "rack-live: reset at sample {}",
+                "oxurack: reset at sample {}",
                 rack.sample_time().completed_samples()
             )?;
         }
@@ -2026,12 +2037,12 @@ where
                 )?,
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: get failed: {error}")?
+                    writeln!(diagnostics, "oxurack: get failed: {error}")?
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "set" => match parse_set(rest) {
@@ -2044,13 +2055,13 @@ where
                     )?,
                     Err(error) => {
                         status = ReplyStatus::Error;
-                        writeln!(diagnostics, "rack-live: set failed: {error}")?
+                        writeln!(diagnostics, "oxurack: set failed: {error}")?
                     }
                 }
             }
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "status" if rest.is_empty() && !rack.has_patch() => {
@@ -2092,7 +2103,7 @@ where
             }
             Err(error) => {
                 status = ReplyStatus::Error;
-                writeln!(diagnostics, "rack-live: status failed: {error}")?
+                writeln!(diagnostics, "oxurack: status failed: {error}")?
             }
         },
         "scope" if matches!(rest, "live" | "freeze" | "resume" | "off" | "status") => {
@@ -2165,7 +2176,7 @@ where
                             super::scope_live::ScopeMode::Frozen => "frozen",
                         };
                         view.pending_scope_fence = Some(update);
-                        writeln!(diagnostics, "rack-live: Scope {mode}")?;
+                        writeln!(diagnostics, "oxurack: Scope {mode}")?;
                     }
                     Ok(None) => {
                         let mode = match view.scope_live.mode() {
@@ -2173,13 +2184,13 @@ where
                             super::scope_live::ScopeMode::Live => "live",
                             super::scope_live::ScopeMode::Frozen => "frozen",
                         };
-                        writeln!(diagnostics, "rack-live: Scope {mode} (unchanged)")?;
+                        writeln!(diagnostics, "oxurack: Scope {mode} (unchanged)")?;
                     }
                     Err(super::scope_live::ScopeCommandError::RequiresLiveOrFrozen) => {
                         status = ReplyStatus::Rejected;
                         writeln!(
                             diagnostics,
-                            "rack-live: freeze/resume requires Scope live or frozen"
+                            "oxurack: freeze/resume requires Scope live or frozen"
                         )?;
                     }
                     Err(error) => {
@@ -2195,7 +2206,7 @@ where
             }
             None => {
                 status = ReplyStatus::Error;
-                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
+                writeln!(diagnostics, "oxurack: Scope capture is unavailable")?
             }
         },
         "scope" if rest.is_empty() => match rack.scope() {
@@ -2210,14 +2221,14 @@ where
             }
             None => {
                 status = ReplyStatus::Error;
-                writeln!(diagnostics, "rack-live: Scope capture is unavailable")?
+                writeln!(diagnostics, "oxurack: Scope capture is unavailable")?
             }
         },
         "scope" => {
             status = ReplyStatus::Rejected;
             writeln!(
                 diagnostics,
-                "rack-live: usage: scope [text|live|freeze|resume|off|status]"
+                "oxurack: usage: scope [text|live|freeze|resume|off|status]"
             )?;
         }
         "scope-select" => {
@@ -2225,7 +2236,7 @@ where
             match parse_scope_select(rest) {
                 Err(message) => {
                     status = ReplyStatus::Rejected;
-                    writeln!(diagnostics, "rack-live: {message}")?
+                    writeln!(diagnostics, "oxurack: {message}")?
                 }
                 Ok(selectors) => match rack.configure_scope(&selectors, capacity) {
                     Ok(_) => {
@@ -2236,11 +2247,11 @@ where
                             view,
                             super::scope_live::ScopeBoundaryReason::Select,
                         )?;
-                        writeln!(diagnostics, "rack-live: Scope selectors updated")?
+                        writeln!(diagnostics, "oxurack: Scope selectors updated")?
                     }
                     Err(error) => {
                         status = ReplyStatus::Error;
-                        writeln!(diagnostics, "rack-live: Scope selection failed: {error}")?
+                        writeln!(diagnostics, "oxurack: Scope selection failed: {error}")?
                     }
                 },
             }
@@ -2249,7 +2260,7 @@ where
             Ok(path) => match rack.execute_command(&CoreCommand::SavePatch(path.clone())) {
                 Ok(()) => writeln!(
                     diagnostics,
-                    "rack-live: saved live configuration to {}",
+                    "oxurack: saved live configuration to {}",
                     path.display()
                 )
                 .and_then(|()| {
@@ -2258,29 +2269,29 @@ where
                 })?,
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: save failed: {error}")?
+                    writeln!(diagnostics, "oxurack: save failed: {error}")?
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "scope-save" => match one_path(rest) {
             Ok(path) => match save_scope(rack, &path) {
                 Ok(()) => writeln!(
                     diagnostics,
-                    "rack-live: saved Scope CSV to {}",
+                    "oxurack: saved Scope CSV to {}",
                     path.display()
                 )?,
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: Scope save failed: {error}")?
+                    writeln!(diagnostics, "oxurack: Scope save failed: {error}")?
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "watch" => match rest {
@@ -2292,7 +2303,7 @@ where
                             status = ReplyStatus::Error;
                             writeln!(
                                 diagnostics,
-                                "rack-live: observation watch unavailable: {error}"
+                                "oxurack: observation watch unavailable: {error}"
                             )?;
                             diagnostics.flush()?;
                             return Ok(CommandResult {
@@ -2302,22 +2313,22 @@ where
                         }
                     }
                 }
-                writeln!(diagnostics, "rack-live: observation watch on")?;
+                writeln!(diagnostics, "oxurack: observation watch on")?;
             }
             "off" => {
                 view.cursor = None;
-                writeln!(diagnostics, "rack-live: observation watch off")?;
+                writeln!(diagnostics, "oxurack: observation watch off")?;
             }
             _ => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: usage: watch on|off")?
+                writeln!(diagnostics, "oxurack: usage: watch on|off")?
             }
         },
         "load" => match one_path(rest) {
             Ok(path) => match rack.execute_command(&CoreCommand::LoadPatch(path.clone())) {
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: load failed: {error}")?
+                    writeln!(diagnostics, "oxurack: load failed: {error}")?
                 }
                 Ok(()) => {
                     view.refresh(rack, Some(path.clone()));
@@ -2328,12 +2339,12 @@ where
                         diagnostics,
                         super::scope_live::ScopeBoundaryReason::Load,
                     )?;
-                    writeln!(diagnostics, "rack-live: loaded {}", path.display())?;
+                    writeln!(diagnostics, "oxurack: loaded {}", path.display())?;
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "restart" if rest.is_empty() => {
@@ -2347,11 +2358,11 @@ where
                         diagnostics,
                         super::scope_live::ScopeBoundaryReason::Restart,
                     )?;
-                    writeln!(diagnostics, "rack-live: restarted at sample 0")?;
+                    writeln!(diagnostics, "oxurack: restarted at sample 0")?;
                 }
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: restart failed: {error}")?
+                    writeln!(diagnostics, "oxurack: restart failed: {error}")?
                 }
             }
         }
@@ -2370,11 +2381,11 @@ where
                         view,
                         super::scope_live::ScopeBoundaryReason::Unload,
                     )?;
-                    writeln!(diagnostics, "rack-live: unloaded")?
+                    writeln!(diagnostics, "oxurack: unloaded")?
                 }
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: unload failed: {error}")?
+                    writeln!(diagnostics, "oxurack: unload failed: {error}")?
                 }
             }
         }
@@ -2410,17 +2421,17 @@ where
                                 super::scope_live::ScopeBoundaryReason::Remove,
                             )?;
                         }
-                        writeln!(diagnostics, "rack-live: removed {module}")?;
+                        writeln!(diagnostics, "oxurack: removed {module}")?;
                     }
                     Err(error) => {
                         status = ReplyStatus::Error;
-                        writeln!(diagnostics, "rack-live: remove failed: {error}")?
+                        writeln!(diagnostics, "oxurack: remove failed: {error}")?
                     }
                 }
             }
             None => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: usage: remove MODULE")?
+                writeln!(diagnostics, "oxurack: usage: remove MODULE")?
             }
         },
         "cables" if rest.is_empty() => match rack.cables() {
@@ -2441,7 +2452,7 @@ where
             }
             Err(error) => {
                 status = ReplyStatus::Error;
-                writeln!(diagnostics, "rack-live: cables unavailable: {error}")?
+                writeln!(diagnostics, "oxurack: cables unavailable: {error}")?
             }
         },
         "patch" => match parse_patch(rest) {
@@ -2452,16 +2463,16 @@ where
                 oxurack::ChangeSource::Command,
             ) {
                 Ok(occurrence) => {
-                    writeln!(diagnostics, "rack-live: connected occurrence {occurrence}")?
+                    writeln!(diagnostics, "oxurack: connected occurrence {occurrence}")?
                 }
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: patch failed: {error}")?
+                    writeln!(diagnostics, "oxurack: patch failed: {error}")?
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "unpatch" => match parse_unpatch(rest) {
@@ -2473,16 +2484,16 @@ where
             ) {
                 Ok(()) => writeln!(
                     diagnostics,
-                    "rack-live: disconnected occurrence {occurrence}"
+                    "oxurack: disconnected occurrence {occurrence}"
                 )?,
                 Err(error) => {
                     status = ReplyStatus::Error;
-                    writeln!(diagnostics, "rack-live: unpatch failed: {error}")?
+                    writeln!(diagnostics, "oxurack: unpatch failed: {error}")?
                 }
             },
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "find" => match parse_find_with_scope(rest) {
@@ -2501,19 +2512,19 @@ where
                     }
                     Err(error) => {
                         status = ReplyStatus::Error;
-                        writeln!(diagnostics, "rack-live: find failed: {error:?}")?
+                        writeln!(diagnostics, "oxurack: find failed: {error:?}")?
                     }
                 }
             }
             Err(message) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: {message}")?
+                writeln!(diagnostics, "oxurack: {message}")?
             }
         },
         "controller" if one_word(rest) == Some("status") => {
             writeln!(
                 diagnostics,
-                "rack-live: controller {}",
+                "oxurack: controller {}",
                 view.controller_status
                     .as_deref()
                     .unwrap_or("disabled epoch=1 last_cc=none")
@@ -2521,7 +2532,7 @@ where
         }
         "controller" => {
             status = ReplyStatus::Rejected;
-            writeln!(diagnostics, "rack-live: usage: controller status")?;
+            writeln!(diagnostics, "oxurack: usage: controller status")?;
         }
         "note" => match handle_note(rack, rest, diagnostics) {
             Ok(()) => {
@@ -2532,7 +2543,7 @@ where
             }
             Err(error) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: note failed: {error}")?
+                writeln!(diagnostics, "oxurack: note failed: {error}")?
             }
         },
         "label" => match handle_label(rack, rest, diagnostics) {
@@ -2544,7 +2555,7 @@ where
             }
             Err(error) => {
                 status = ReplyStatus::Rejected;
-                writeln!(diagnostics, "rack-live: label failed: {error}")?
+                writeln!(diagnostics, "oxurack: label failed: {error}")?
             }
         },
         "quit" if rest.is_empty() => {
@@ -2557,7 +2568,7 @@ where
             status = ReplyStatus::Rejected;
             writeln!(
                 diagnostics,
-                "rack-live: unknown command or extra arguments; enter help"
+                "oxurack: unknown command or extra arguments; enter help"
             )?
         }
     }
@@ -2723,7 +2734,7 @@ pub(super) fn take_watch_page(
                 from: 0,
                 through: 0,
                 omitted: None,
-                text: format!("rack-live: observation watch stopped: {error}"),
+                text: format!("oxurack: observation watch stopped: {error}"),
             }));
         }
     };
@@ -2909,7 +2920,7 @@ fn handle_note<W: Write>(
         "list" if tail.is_empty() => {
             let notes = rack.notes()?;
             if notes.is_empty() {
-                writeln!(output, "rack-live: no notes")?;
+                writeln!(output, "oxurack: no notes")?;
                 return Ok(());
             }
             for note in &notes {
@@ -2933,21 +2944,21 @@ fn handle_note<W: Write>(
         "add" => {
             let (text, author) = ron::from_str::<(String, Option<String>)>(tail)?;
             rack.execute_command(&CoreCommand::AddNote { text, author })?;
-            writeln!(output, "rack-live: note added; use note list for ID")?;
+            writeln!(output, "oxurack: note added; use note list for ID")?;
             Ok(())
         }
         "edit" => {
             let (id, value) = note_id_tail(tail)?;
             let (text, author) = ron::from_str::<(String, Option<String>)>(value)?;
             rack.execute_command(&CoreCommand::EditNote { id, text, author })?;
-            writeln!(output, "rack-live: note edited id={}", id.get())?;
+            writeln!(output, "oxurack: note edited id={}", id.get())?;
             Ok(())
         }
         "delete" => {
             let (id, value) = note_id_tail(tail)?;
             let author = ron::from_str::<Option<String>>(value)?;
             rack.execute_command(&CoreCommand::DeleteNote { id, author })?;
-            writeln!(output, "rack-live: note deleted id={}", id.get())?;
+            writeln!(output, "oxurack: note deleted id={}", id.get())?;
             Ok(())
         }
         _ => Err(boxed(
@@ -3049,7 +3060,7 @@ fn handle_label<W: Write>(
                 kind,
                 value,
             })?;
-            writeln!(output, "rack-live: label cleared")?;
+            writeln!(output, "oxurack: label cleared")?;
             Ok(())
         }
         "set" if !value_tail.is_empty() => {
@@ -3074,7 +3085,7 @@ fn handle_label<W: Write>(
                 kind,
                 value,
             })?;
-            writeln!(output, "rack-live: label updated")?;
+            writeln!(output, "oxurack: label updated")?;
             Ok(())
         }
         _ => Err(boxed("usage: label get|set|clear TARGET FIELD [RON_VALUE]")),
@@ -3210,21 +3221,21 @@ fn reconfigure_scope<E: Write>(
             if invalid_selector(&error) {
                 writeln!(
                     diagnostics,
-                    "rack-live: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: {error}"
+                    "oxurack: load succeeded; invalid remembered Scope selector; falling back to MIDI-only capture: {error}"
                 )?;
                 view.selectors.clear();
                 if let Err(fallback) = rack.configure_scope(&[], capacity) {
                     rack.disable_scope();
                     writeln!(
                         diagnostics,
-                        "rack-live: load succeeded; capture unavailable: {fallback}"
+                        "oxurack: load succeeded; capture unavailable: {fallback}"
                     )?;
                 }
             } else {
                 rack.disable_scope();
                 writeln!(
                     diagnostics,
-                    "rack-live: load succeeded; capture unavailable: {error}"
+                    "oxurack: load succeeded; capture unavailable: {error}"
                 )?;
             }
         }
@@ -3968,7 +3979,6 @@ mod tests {
             }
         }
         rack.stop();
-        drop(session_ref);
         let before_cancel = sent.lock().unwrap().clone();
         let (note_status, note) = before_cancel
             .iter()
@@ -4186,8 +4196,10 @@ mod tests {
         };
         let result = run_supervised::<RecordingSender, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             (Some(&mut session), &mut trace),
             "test startup",
             &cancellation,
@@ -5444,7 +5456,7 @@ mod tests {
         assert!(after_reads.records.is_empty());
         assert!(trace.is_empty());
         let diagnostics = String::from_utf8(diagnostics).unwrap();
-        assert_eq!(diagnostics.matches("rack-live: note failed:").count(), 7);
+        assert_eq!(diagnostics.matches("oxurack: note failed:").count(), 7);
         assert!(diagnostics.contains("author must contain a non-whitespace character"));
         assert!(
             diagnostics.contains("note id=2 revision=1 deleted=false author=None text=Some(\"\")")
@@ -7299,8 +7311,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         let result = run::<RecordingSender, _, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             None,
             &mut trace,
             &mut diagnostics,
@@ -7337,8 +7351,10 @@ mod tests {
             let mut diagnostics = Vec::new();
             run::<RecordingSender, _, _>(
                 &mut rack,
-                Some(fixture.as_path()),
-                None,
+                SessionInit {
+                    patch: Some(fixture.as_path()),
+                    scope_preferences: None,
+                },
                 None,
                 &mut trace,
                 &mut diagnostics,
@@ -7390,8 +7406,10 @@ mod tests {
         };
         let error = run(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             Some(&mut session),
             &mut trace,
             &mut diagnostics,
@@ -7425,8 +7443,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             None,
             &mut trace,
             &mut diagnostics,
@@ -7453,8 +7473,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             Some(&mut session),
             &mut trace,
             &mut diagnostics,
@@ -7492,8 +7514,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             Some(&mut session),
             &mut trace,
             &mut diagnostics,
@@ -7534,8 +7558,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         run::<RecordingSender, _, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             None,
             &mut trace,
             &mut diagnostics,
@@ -7564,8 +7590,10 @@ mod tests {
         let mut diagnostics = Vec::new();
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             None,
             &mut trace,
             &mut diagnostics,
@@ -7584,8 +7612,10 @@ mod tests {
         drop(sender);
         let error = run::<RecordingSender, _, _>(
             &mut rack,
-            Some(fixture.as_path()),
-            None,
+            SessionInit {
+                patch: Some(fixture.as_path()),
+                scope_preferences: None,
+            },
             None,
             &mut Vec::new(),
             &mut Vec::new(),

@@ -198,7 +198,7 @@ mod tests {
         }
 
         let reader = Reader::spawn(PanicReader);
-        assert!(matches!(reader.receiver.recv(), Err(_)));
+        assert!(reader.receiver.recv().is_err());
         let error = reader.shutdown().unwrap_err();
         assert!(error.to_string().contains("injected reader panic"));
     }

@@ -1910,7 +1910,7 @@ fn merge_watch_pages(previous: DataMessage, latest: DataMessage) -> DataMessage 
 
 fn nonempty_reply(text: String) -> String {
     if text.trim().is_empty() {
-        "rack-live: command completed".to_owned()
+        "oxurack: command completed".to_owned()
     } else {
         text
     }
