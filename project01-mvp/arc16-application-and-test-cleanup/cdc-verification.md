@@ -1,6 +1,6 @@
 # Arc16 assembled verification
 
-CDC `/root/cdc_controller_config`, gpt-6.1-sol/high,2026-11-29. **All four children are independently accepted; arc composition remains OPEN pending root's fresh assembled check.** Accepted source is `d88c124632ce0e4b93adee1f70c5671c346e36c7` on codex/terminal-tech-debt-cleanup. Shared maintenance corrections are5/5, not reset by slicing.
+CDC `/root/cdc_controller_config`, gpt-6.1-sol/high,2026-11-29. **All four children are independently accepted. Root's fresh local composition check passes below; main delivery and final arc disposition remain pending.** Accepted product source is `d88c124632ce0e4b93adee1f70c5671c346e36c7` on codex/terminal-tech-debt-cleanup. Shared maintenance corrections are5/5, not reset by slicing.
 
 | Child | Accepted source | Signed evidence |
 | --- | --- | --- |
@@ -13,8 +13,33 @@ Current independent d88 evidence is1370/0/4 across45 workspace/all-target/doc bl
 
 All nine original RTA/RUST findings are independently DONE through03; TD01–07 are DONE through04. TD08/presentation remains deferred. No Scope WIP, renderer feature, external transport, native endpoint or physical witness is included. The termlens risk disposition remains dev-only and nonblocking; CI timeouts are containment, not a claim that library waits bound spawn.
 
-## Root independent composition and delivery — pending
+## Issued root composition and delivery handoff
 
 Root receives explicit X/W/index release after the child closeout commit. Install the exact independently reviewed proposal SHA `de969bb563176f7d33db23fad2a4c4a51c3bd65695cda8842cf0e33430d55d35` as `.github/workflows/ci.yml` (matching the existing badge), run actionlint and commit only that file. Record actual installed hash/ref and independently check assembled Make/copied-binary empty/preload/finite/CSV behavior here, retaining the full child matrix instead of repeating the specialized campaign. Main integration/push/meaningful hosted CI remains the already-authorized root endpoint; no publication/tags. Arc A16-04 cannot close from child acceptance alone.
 
 X's original873-byte README whitespace line remains unstaged; unknown cache and forbidden audit are not inputs or cleanup targets. Preserve all refs and parked41ec357. Scope remains paused after delivery. CDC resumes only the serial final arc disposition/retrospective/bubble-up after root's committed composition evidence; no successor feature work is authorized.
+
+## Root independent composition — PASS; main delivery pending
+
+Signed `/root` (Sofie), 2026-11-29. I independently executed the assembled application after reviewing CDC's four child dispositions and the changed source, complete coverage map, Make/API boundaries and CI proposal. I did not implement CC's product/test refactor or assemble CDC's child acceptance. This entry proves local composition; it does not yet claim main integration or hosted CI success.
+
+Source is `ef727105865b6d13243621a17811ef07546b4466`, whose parent is exactly accepted `d88c124`. Its only added path is `.github/workflows/ci.yml`, 100 lines. Installed SHA256 is `de969bb563176f7d33db23fad2a4c4a51c3bd65695cda8842cf0e33430d55d35`, byte-identical to the independently reviewed proposal; actionlint and staged whitespace check both exit 0. CDC independently verified that Git-object identity and one-file delta. The path matches the existing README workflow badge. There are no release, registry publication, deployment or tag actions.
+
+Fresh root HOST receipts are retained in `/tmp/oxurack-arc16-root.g1Kml7`. Each application command used the copied `./bin/oxurack`, private XDG config/data/cache paths there, and removed exactly `OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE`, `OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE` and `OXURACK_RACK_LIVE_TEST_POST_REAP_MS`. No output selector or native endpoint was used. No signal/intervention was used in these runs.
+
+| Root check | Actual result |
+| --- | --- |
+| `make build`, immediately followed by `cmp target/debug/oxurack bin/oxurack` | Both exit 0; `make-build.log` retained |
+| `git check-ignore bin/oxurack` | Exit 0, prints `bin/oxurack` |
+| `./bin/oxurack < /dev/null` | Natural exit 0; `empty.stdout` is empty; stderr retained |
+| `./bin/oxurack --patch crates/oxurack/resources/patches/turing-machine-lfo.ron`, stdin `status\nquit\n` | Natural exit 0, empty stdout; complete status identifies that loaded patch, sample 0, running=false; `preload.*` retained |
+| `./bin/oxurack run --patch crates/oxurack/resources/patches/turing-machine-midi.ron --samples 0` | Exit 0, empty stdout; `zero.*` retained |
+| Four-port LFO10000 invocation below | Exit 0; full stdout and CSV `cmp` each exit 0 against the separately committed CC selected-signal run |
+
+The last invocation was `./bin/oxurack run --patch crates/oxurack/resources/patches/turing-machine-lfo.ron --samples 10000 --scope-csv /tmp/oxurack-arc16-root.g1Kml7/selected.csv --scope-port clock_main.pulse --scope-port lfo_main.bipolar_out --scope-port tm_main.change_modulation --scope-port tm_main.note --scope-capacity 100000`, with stdout/stderr captured as `selected.stdout`/`selected.stderr`. Actual output is 78 MIDI rows / 1086 bytes, SHA256 `0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`; CSV is 40,079 lines including the header, SHA256 `c4c8440df6084855267bee04b63afdbd1d19a3fc7c229be2437cd1d61f147264`. Stderr reports `Scope capacity=100000 retained=40078 overwritten=0`. Both complete files match [the accepted selected-signal captures](slice04-application-migration-closeout/artifacts/cc-initial/lfo10000-selected.argv.txt); the MIDI stdout also matches the independently accepted legacy comparison. That comparison's MIDI-only 79-line CSV is a separate input configuration, not the selected-signal CSV above. Existing committed identical payloads are reused rather than copied into another archive.
+
+Read-only final-source Git checks confirm exactly the eight named Python deletions and no tracked `.py` files. The examples tree contains only the four existing Rust demonstrations. Parked Scope sizing `41ec357` is not an ancestor (the ancestry command's exit 1 is the expected negative result). The source index is clean after the one-file CI commit; the sole tracked worktree delta remains the original one-line README whitespace change, SHA256 `90c574f581f4eb688820499c815eee7e3f070f8ce085a5f54bebabc8dd66d9bb` including its newline. Unknown cache and forbidden audit contents were not read, staged or cleaned.
+
+The exact expected payloads reused for the root comparisons are [MIDI stdout](slice04-application-migration-closeout/artifacts/cc-initial/lfo10000-selected.stdout.bin) and [selected-signal CSV](slice04-application-migration-closeout/artifacts/cc-initial/lfo10000-selected.csv).
+
+The slices compose: established ordinary CLI/UI libraries, checked specialized ownership, private umbrella application, generated binary copy, actual empty/preload/finite operation and selected signal/MIDI capture all work together on this source. I retain CDC's current full workspace/feature proof and the explicit unchanged-product release/doc/library/legacy qualifications above; I did not repeat every specialized test or historical investigation. There is no claim of final terminal cells, viewport sizing, hardware playback or new Scope acceptance. Main merge/push/hosted CI and CDC's final arc disposition are still required before this task is complete.
