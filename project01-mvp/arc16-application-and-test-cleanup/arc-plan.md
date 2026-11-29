@@ -1,5 +1,10 @@
 # Arc16 — application and test cleanup
 
+## Current approved startup repair —2026-11-29
+
+Duncan separately approves the concrete iteration04 proposal: single validated Ready/Hello consumption with later inbox preservation, plus existing startupAfterChild error visibility. Same selected CDC6.1Sol/high and CC6Luna/high execute the immutable Slice04 cc-prompt-iteration05.md in only supervisor.rs/live/mod.rs and existing tests, with red-before-green and affected gates. The closed inquiry is not extended and original5/5/prior follow-ups are not reset. Source starts dd2c690; original CI cause remains unproved. No new logger/protocol/dependency/harness, main/push/remoteCI, broader debugging or Scope action. CDC owns preparation; CC owns source/index/named execution records after dispatch; root HOLD until explicit committed release.
+
+
 ## Current inquiry disposition —2026-11-29
 
 Project3.136 / Arc16v1.19: the authorized EOF/startup inquiry is complete and stopped within its30-minute cap. One retained default app_cli workload passed58/0/1; all eight fixed Null/closed-PIPE diagnostic-on/off controls passed on the same default binary. Original hosted F2 was not reproduced. Independent source review supports a two-file startup queue/error-visibility repair proposal only; no fix, CI retry or delivery is authorized. Source remains dd2c690, main/origin ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. Scope and prior allowances remain unchanged. See canonical signed iteration04 findings.
