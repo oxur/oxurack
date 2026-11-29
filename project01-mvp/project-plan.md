@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16/Slice02 accepted — 2026-11-29
+## Current Arc16/Slice03 execution — 2026-11-29
+
+Project3.123 / Arc16v1.6: [03 assignment](arc16-application-and-test-cleanup/slice03-owned-process-fixtures/cc-prompt.md) removes the remaining commodity process/query/temp owners using established tools and repairs the nine concrete audit branches in necessary specialized support. One fresh selected Luna6/high CC implements serially after complete bounded source/guideline intake; Sol6.1/high CDC independently reviews. No new backend/framework/research, source Scope feature or product-body change. Shared corrections remain2/5; accepted01/02 and all global04/hardware/integration obligations retain their status.
+
+## Historical Arc16/Slice02 accepted — 2026-11-29
 
 Project3.122 / Arc16v1.5: Slice02 is accepted at0b4be59, all six UI rows independently reviewed. UI4/0 in both graph modes (three workflows and one literal control), cli12/0, fmt/tree pass; retained Clippy21 test sites plus five distinct product pairs remain03/04. Shared corrections2/5. [Signed review](arc16-application-and-test-cleanup/slice02-terminal-test-libraries/cdc-verification.md) preserves old FileExists/source/formatter qualifications and actual stream limits. CDC prepares03 using one fresh selected Luna6/high CC, with serial ownership and no reset. All TD/global audit rows remain open, Scope stays paused, original03 human witness stays open, and root integration follows the completed accepted arc.
 
@@ -1733,3 +1737,7 @@ Opened the concrete termlens ordinary-UI increment and recorded the mixed-case s
 ## Version3.122 — Arc16/Slice02 accepted,2026-11-29
 
 Independent review accepts0b4be59 after two finite corrective executions and exact current UI/CLI reproduction. Preserve unexplained historical startup and source-qualified artifact limits; retain final quality and specialized ownership obligations03/04. Root authorized a fresh selected CC for the next support-removal domain, without parallel ownership or allowance reset.
+
+## Version3.123 — Arc16/Slice03 issued,2026-11-29
+
+Open the source-guided support-removal increment and all nine finding dispositions with one fresh selected CC. Standard tools own finite ordinary cases; actual typed-Termios/protocol/pressure/foreground-host contracts keep only necessary glue. Existing source/caller evidence avoids a new inquiry. Final application/parity/docs/Python/strict closure stays04.

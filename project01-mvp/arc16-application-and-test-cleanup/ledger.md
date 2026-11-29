@@ -1,12 +1,12 @@
 # Arc16 acceptance ledger
 
-Version 1.3. Shared maintenance corrections: **2/5 consumed**, no reset across slices. Slice02 is independently accepted0b4be59;03/04 and all global carryovers remain open. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). Evidence below is proposed until independently disposed.
+Version 1.4. Shared maintenance corrections: **2/5 consumed**, no reset across slices. Slice02 is independently accepted0b4be59;03 is issued and04/all global carryovers remain open. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). Evidence below is proposed until independently disposed.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A16-01 | Ordinary CLI tools replace bespoke paths with preserved public behaviour | Slice01 row walk; CDC | correctness-grade | Approved cleanup | done | reproduced; slice01-cli-test-libraries/cdc-verification.md; source50c1546 | Scoped Clippy carry03/04, full arc gate still owed |
 | A16-02 | Ordinary UI automation uses the agreed library and preserves response/stream contracts | Slice02 row walk; CDC | correctness-grade | Approved risk disposition | done | reproduced; slice02-terminal-test-libraries/cdc-verification.md; source0b4be59 | Scoped lint carry03/04; no safety or viewport proof inferred |
-| A16-03 | Remaining specialized support is minimal, coherent and checked | Slice03 row walk; CDC | serious | Audits | open | — | |
+| A16-03 | Remaining specialized support is minimal, coherent and checked | Slice03 row walk; CDC | serious | Audits | open | slice03-owned-process-fixtures/cc-prompt.md | Initial assignment; all nine finding dispositions still proposed |
 | A16-04 | Accepted slices compose into usable application/build/test delivery | Final real commands, feature matrix and independent root composition gate | serious | Arc outcome | open | — | Root integration follows accepted handoff |
 | TD01 | Invalid wire length 0/>3 is distinct nonfatal RT rejection in all three modes, valid bytes preserved | Slice04 retain/review repairs and actual focused tests | correctness-grade | Original TD01 | open | — | |
 | TD02 | Invalid PitchBend returns None; all 16384 valid values retain exact mapping | Slice04 focused tests and independent source review | correctness-grade | Original TD02 | open | — | |

@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current — 2026-11-29 / Project3.123: Arc16/03 issued from accepted0b4be59 to a fresh selected Luna6/high CC, serially. Remove generic process/query/temp owners and repair all nine retained audit branches with stock tools, typed propagation and existing real composition cases. Shared corrections2/5 unchanged;01/02 accepted. No new backend/supervisor/research or Scope feature. Final application/parity/Python/docs/Make/strict quality remains04; root main integration follows accepted full handoff.
+
 > Current — 2026-11-29 / Project3.122: Arc16/02 **accepted0b4be59**, six UI rows independently closed after UI4/0 in each graph mode and cli12/0. Current fmt/tree pass; retained strict-Clippy21 test sites/five product pairs remain03/04. Shared corrections2/5. CDC prepares03 with one fresh selected Luna6/high CC; source is quiescent, no overlapping writer. Historical FileExists remains unexplained. Scope/original03 human gates are unchanged; main integration follows full accepted Arc16.
 
 > Current — 2026-11-29 / Project3.121: Arc16/02 issued from accepted50c1546. Ordinary history/completion/watch/save-reload moves to direct termlens APIs with fixed stdout redirection and actual helper checks; mixed Termios/protocol/pressure and diagnostic/Scope composition remain03/04. Same CC, unchanged intake reused, serial source/named-record ownership.01 remains accepted; shared corrections0/5. Scope stays paused; final strict quality and root integration follow later.
