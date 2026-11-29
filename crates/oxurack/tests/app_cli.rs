@@ -43,6 +43,7 @@ struct ChildGuard {
     child: Child,
     process_group: Option<i32>,
     cleanup_group_after_exit: bool,
+    failure_receipt: Option<PathBuf>,
 }
 
 impl ChildGuard {
@@ -80,12 +81,35 @@ impl ChildGuard {
 
 impl Drop for ChildGuard {
     fn drop(&mut self) {
-        let leader_live = self.child.try_wait().ok().flatten().is_none();
+        let before_cleanup = self.child.try_wait();
+        let leader_live = !matches!(&before_cleanup, Ok(Some(_)));
+        let mut final_status = before_cleanup.as_ref().ok().and_then(Clone::clone);
+        let mut cleanup_outcome = "already_exited";
         if leader_live || self.cleanup_group_after_exit {
+            cleanup_outcome = "owned_group_signaled";
             self.signal_owned_group();
             if leader_live {
-                let _ = self.wait_until(Instant::now() + CLEANUP_LIMIT);
+                final_status = self.wait_until(Instant::now() + CLEANUP_LIMIT);
+                cleanup_outcome = if final_status.is_some() {
+                    "owned_group_signaled_and_reaped"
+                } else {
+                    "owned_group_signaled_unreaped"
+                };
             }
+        }
+        if thread::panicking()
+            && let Some(path) = self.failure_receipt.as_ref()
+        {
+            #[cfg(unix)]
+            let group_probe = self.process_group.map(owned_process_group_exists);
+            #[cfg(not(unix))]
+            let group_probe: Option<Result<bool, String>> = None;
+            let receipt = format!(
+                "panic_unwind=true\npid={}\nowned_process_group={:?}\nbefore_cleanup={before_cleanup:?}\ncleanup_outcome={cleanup_outcome}\nfinal_status={final_status:?}\nowned_group_after_cleanup={group_probe:?}\n",
+                self.child.id(),
+                self.process_group
+            );
+            let _ = std::fs::write(path, receipt);
         }
     }
 }
@@ -129,7 +153,8 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
                 code_value
                     .as_i64()
                     .ok_or_else(|| "JSON rack_code must be an integer or null".to_owned())?
-                    as i32,
+                    .try_into()
+                    .map_err(|_| "JSON rack_code is outside the i32 range".to_owned())?,
             )
         };
         let signal_value = value
@@ -142,7 +167,8 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
                 signal_value
                     .as_i64()
                     .ok_or_else(|| "JSON rack_signal must be an integer or null".to_owned())?
-                    as i32,
+                    .try_into()
+                    .map_err(|_| "JSON rack_signal is outside the i32 range".to_owned())?,
             )
         };
         let success = value
@@ -242,6 +268,26 @@ fn rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files() {
         parse_rack_exit_receipt(r#"{"rack_code":"zero","rack_signal":null,"rack_success":true}"#)
             .is_err()
     );
+    assert_eq!(
+        parse_rack_exit_receipt(
+            r#"{"rack_code":2147483647,"rack_signal":-2147483648,"rack_success":true}"#
+        )
+        .unwrap()
+        .code,
+        Some(i32::MAX)
+    );
+    assert_eq!(
+        parse_rack_exit_receipt(
+            r#"{"rack_code":2147483648,"rack_signal":null,"rack_success":true}"#
+        )
+        .unwrap_err(),
+        "JSON rack_code is outside the i32 range"
+    );
+    assert_eq!(
+        parse_rack_exit_receipt(r#"{"rack_code":0,"rack_signal":-2147483649,"rack_success":true}"#)
+            .unwrap_err(),
+        "JSON rack_signal is outside the i32 range"
+    );
 }
 
 struct Output {
@@ -277,8 +323,25 @@ impl Output {
     fn failed_normally(&self) -> bool {
         !self.timed_out
             && self.errors.is_empty()
-            && self.status.is_some_and(|status| !status.success())
+            && self
+                .status
+                .is_some_and(|status| status.code().is_some_and(|code| code != 0))
     }
+
+    fn failed_with_code(&self, expected: i32) -> bool {
+        !self.timed_out
+            && self.errors.is_empty()
+            && self
+                .status
+                .is_some_and(|status| status.code() == Some(expected))
+    }
+}
+
+fn wait_thread_finished<T>(handle: &thread::JoinHandle<T>, deadline: Instant) -> bool {
+    while !handle.is_finished() && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(2));
+    }
+    handle.is_finished()
 }
 
 fn read_bounded(mut reader: impl Read, raw_path: PathBuf) -> Captured {
@@ -408,6 +471,7 @@ fn bounded_query_output(mut command: Command, label: &str) -> std::process::Outp
         child,
         process_group: None,
         cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("query.guard-cleanup.txt")),
     };
     let pid = guard.child.id();
     let program = command.get_program().to_string_lossy().into_owned();
@@ -594,6 +658,7 @@ fn run_with_env(args: &[OsString], input: &[u8], env: &[(&str, &str)]) -> Output
         child,
         process_group,
         cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
     };
     let stdout_reader = guard.child.stdout.take().expect("child stdout");
     let stderr_reader = guard.child.stderr.take().expect("child stderr");
@@ -693,16 +758,49 @@ fn run_with_env(args: &[OsString], input: &[u8], env: &[(&str, &str)]) -> Output
         }
         thread::sleep(Duration::from_millis(5));
     }
-    if input_result.is_some() {
-        let _ = input_thread.join();
-    }
-    if stdout_result.is_some() {
-        let _ = stdout_thread.join();
-    }
-    if stderr_result.is_some() {
-        let _ = stderr_thread.join();
+    let join_deadline = Instant::now() + CLEANUP_LIMIT;
+    let all_threads_finished = [&input_thread, &stdout_thread, &stderr_thread]
+        .into_iter()
+        .all(|handle| wait_thread_finished(handle, join_deadline));
+    let mut forced_thread_cleanup = false;
+    if !all_threads_finished {
+        forced_thread_cleanup = true;
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+        let second_deadline = Instant::now() + CLEANUP_LIMIT;
+        for handle in [&input_thread, &stdout_thread, &stderr_thread] {
+            let _ = wait_thread_finished(handle, second_deadline);
+        }
     }
     let mut errors = Vec::new();
+    if forced_thread_cleanup {
+        errors
+            .push("forced owned-group cleanup was needed for an unfinished pipe thread".to_owned());
+    }
+    let mut thread_join_outcomes = Vec::new();
+    for (label, handle) in [
+        ("stdin worker", input_thread),
+        ("stdout reader", stdout_thread),
+        ("stderr reader", stderr_thread),
+    ] {
+        if handle.is_finished() {
+            if handle.join().is_err() {
+                errors.push(format!("{label} panicked"));
+                thread_join_outcomes
+                    .push(format!("{label}:finished=true,joined=true,panicked=true"));
+            } else {
+                thread_join_outcomes
+                    .push(format!("{label}:finished=true,joined=true,panicked=false"));
+            }
+        } else {
+            errors.push(format!("{label} did not join before cleanup deadline"));
+            thread_join_outcomes.push(format!(
+                "{label}:finished=false,joined=false,panicked=unknown"
+            ));
+        }
+    }
     if let Some(error) = wait_error {
         errors.push(error);
     }
@@ -752,7 +850,7 @@ fn run_with_env(args: &[OsString], input: &[u8], env: &[(&str, &str)]) -> Output
         }
     };
     let metadata = format!(
-        "pid={}\nprocess_group={:?}\nstatus={:?}\ntimed_out={timed_out}\nerrors={errors:?}\n",
+        "pid={}\nprocess_group={:?}\nstatus={:?}\ntimed_out={timed_out}\nforced_thread_cleanup={forced_thread_cleanup}\nthread_join_outcomes={thread_join_outcomes:?}\nerrors={errors:?}\n",
         guard.child.id(),
         process_group,
         status
@@ -1723,6 +1821,7 @@ fn inactive_controller_config_is_accepted_empty_and_input_selection_is_rejected_
         selected.context(),
         selected.stderr
     );
+    assert!(selected.failed_with_code(1), "{}", selected.context());
     assert!(
         String::from_utf8_lossy(&selected.stderr)
             .contains("explicit controller input requires --patch")
@@ -1868,6 +1967,7 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         discovery.context(),
         discovery.stderr
     );
+    assert!(discovery.failed_with_code(1), "{}", discovery.context());
     assert!(String::from_utf8_lossy(&discovery.stderr).contains(&expected_rejection));
     assert!(
         discovery.stdout.is_empty(),
@@ -1910,6 +2010,7 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         live.context(),
         live.stderr
     );
+    assert!(live.failed_with_code(1), "{}", live.context());
     assert!(String::from_utf8_lossy(&live.stderr).contains(&expected_rejection));
     assert!(
         live.stdout.is_empty(),
@@ -2223,6 +2324,11 @@ fn root_and_run_help_use_one_discoverable_cli_grammar() {
         mixed.context(),
         mixed.stderr
     );
+    assert!(
+        mixed.failed_with_code(2),
+        "parse error was not exit2: {}",
+        mixed.context()
+    );
     assert!(String::from_utf8_lossy(&mixed.stderr).contains("error:"));
     assert!(
         mixed.stdout.is_empty(),
@@ -2268,12 +2374,7 @@ fn ui_diagnostics_default_off_and_startup_errors_are_public() {
         ],
         b"",
     );
-    assert!(
-        rejected
-            .status
-            .as_ref()
-            .is_some_and(|status| !status.success())
-    );
+    assert!(rejected.failed_with_code(1), "{}", rejected.context());
     let stderr = String::from_utf8_lossy(&rejected.stderr);
     assert!(stderr.contains("create diagnostics directory"), "{stderr}");
     assert!(stderr.contains(&existing.display().to_string()), "{stderr}");
@@ -2297,10 +2398,9 @@ fn ui_diagnostics_default_off_and_startup_errors_are_public() {
         b"",
     );
     assert!(
-        rejected_link
-            .status
-            .as_ref()
-            .is_some_and(|status| !status.success())
+        rejected_link.failed_with_code(1),
+        "{}",
+        rejected_link.context()
     );
     let stderr = String::from_utf8_lossy(&rejected_link.stderr);
     assert!(stderr.contains("create diagnostics directory"), "{stderr}");
@@ -2320,10 +2420,9 @@ fn ui_diagnostics_default_off_and_startup_errors_are_public() {
         b"",
     );
     assert!(
-        list_conflict
-            .status
-            .as_ref()
-            .is_some_and(|status| !status.success())
+        list_conflict.failed_with_code(2),
+        "{}",
+        list_conflict.context()
     );
     assert!(String::from_utf8_lossy(&list_conflict.stderr).contains("cannot be used"));
     assert!(!root.path().join("list-mode").exists());
@@ -3113,7 +3212,27 @@ fn drain_pty_after_exit_with_limit(
 }
 
 #[cfg(unix)]
+fn set_harness_fd_nonblocking(fd: std::os::fd::RawFd, label: &str) -> Result<(), String> {
+    // SAFETY: fcntl reads/updates flags on the caller-owned descriptor only.
+    let flags = unsafe { nix::libc::fcntl(fd, nix::libc::F_GETFL) };
+    if flags < 0 {
+        return Err(format!("get {label} flags: {}", io::Error::last_os_error()));
+    }
+    if flags & nix::libc::O_NONBLOCK == 0
+        // SAFETY: preserve all existing flags and add O_NONBLOCK to this harness-owned fd.
+        && unsafe { nix::libc::fcntl(fd, nix::libc::F_SETFL, flags | nix::libc::O_NONBLOCK) } < 0
+    {
+        return Err(format!(
+            "set {label} nonblocking: {}",
+            io::Error::last_os_error()
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
 fn pty_write_until(master: &OwnedFd, bytes: &[u8], deadline: Instant) -> Result<(), String> {
+    set_harness_fd_nonblocking(master.as_raw_fd(), "PTY master")?;
     let mut written = 0;
     while written < bytes.len() {
         let remaining = deadline.saturating_duration_since(Instant::now());
@@ -3260,6 +3379,7 @@ impl PtySession {
             child,
             process_group: Some(pid),
             cleanup_group_after_exit: false,
+            failure_receipt: None,
         };
         let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
         let process_group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
@@ -3640,7 +3760,7 @@ fn public_config_write_validation_and_formatter_are_preserved() {
         ],
         b"",
     );
-    assert!(!unknown.status.as_ref().is_some_and(ExitStatus::success));
+    assert!(unknown.failed_with_code(1), "{}", unknown.context());
     let unknown_text = String::from_utf8_lossy(&unknown.stderr);
     assert!(
         unknown_text.contains("Unexpected field named"),
@@ -3656,7 +3776,7 @@ fn public_config_write_validation_and_formatter_are_preserved() {
         ],
         b"",
     );
-    assert!(!oversized.status.as_ref().is_some_and(ExitStatus::success));
+    assert!(oversized.failed_with_code(1), "{}", oversized.context());
     let error = String::from_utf8_lossy(&oversized.stderr);
     assert!(error.contains("65536"), "{error}");
 }
@@ -4368,6 +4488,120 @@ impl JsonFrameReader {
 }
 
 #[cfg(unix)]
+struct ControlFrameReader {
+    reader: JsonFrameReader,
+    last_progress_epoch: u64,
+    progress_epochs: Vec<u64>,
+}
+
+#[cfg(unix)]
+fn validate_render_progress(
+    message: &serde_json::Value,
+    last_epoch: &mut u64,
+) -> io::Result<Option<u64>> {
+    if message.get("type").and_then(serde_json::Value::as_str) != Some("render_progress") {
+        return Ok(None);
+    }
+    let epoch = message
+        .get("epoch")
+        .and_then(serde_json::Value::as_u64)
+        .filter(|epoch| *epoch > 0)
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidData,
+                format!("renderer progress epoch must be a positive u64: {message:?}"),
+            )
+        })?;
+    if epoch <= *last_epoch {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!(
+                "renderer progress epochs must increase: previous={}, next={epoch}",
+                *last_epoch
+            ),
+        ));
+    }
+    *last_epoch = epoch;
+    Ok(Some(epoch))
+}
+
+#[cfg(unix)]
+impl ControlFrameReader {
+    fn new(stream: UnixStream) -> io::Result<Self> {
+        Ok(Self {
+            reader: JsonFrameReader::new(stream)?,
+            last_progress_epoch: 0,
+            progress_epochs: Vec::new(),
+        })
+    }
+
+    fn receive(&mut self, timeout: Duration) -> io::Result<Option<serde_json::Value>> {
+        let deadline = Instant::now() + timeout;
+        loop {
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            let Some(message) = self.reader.receive(remaining)? else {
+                return Ok(None);
+            };
+            let Some(epoch) = validate_render_progress(&message, &mut self.last_progress_epoch)?
+            else {
+                return Ok(Some(message));
+            };
+            self.progress_epochs.push(epoch);
+        }
+    }
+
+    fn require(&mut self, label: &str, timeout: Duration) -> io::Result<serde_json::Value> {
+        self.receive(timeout)?.ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::TimedOut,
+                format!(
+                    "timed out waiting for {label}; buffered={:?}",
+                    self.reader.buffer
+                ),
+            )
+        })
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn renderer_progress_epoch_controls_reject_invalid_or_nonincreasing_values() {
+    let mut last = 0;
+    assert_eq!(
+        validate_render_progress(&serde_json::json!({"type":"ready"}), &mut last).unwrap(),
+        None
+    );
+    assert_eq!(
+        validate_render_progress(
+            &serde_json::json!({"type":"render_progress","epoch":7}),
+            &mut last
+        )
+        .unwrap(),
+        Some(7)
+    );
+    assert_eq!(
+        validate_render_progress(
+            &serde_json::json!({"type":"render_progress","epoch":11}),
+            &mut last
+        )
+        .unwrap(),
+        Some(11)
+    );
+    for invalid in [
+        serde_json::json!({"type":"render_progress","epoch":0}),
+        serde_json::json!({"type":"render_progress","epoch":true}),
+        serde_json::json!({"type":"render_progress"}),
+        serde_json::json!({"type":"render_progress","epoch":11}),
+        serde_json::json!({"type":"render_progress","epoch":10}),
+    ] {
+        assert!(
+            validate_render_progress(&invalid, &mut last).is_err(),
+            "{invalid:?}"
+        );
+    }
+}
+
+#[cfg(unix)]
 fn send_json_frame(stream: &mut UnixStream, message: serde_json::Value) -> io::Result<()> {
     let deadline = Instant::now() + Duration::from_secs(3);
     stream.set_write_timeout(Some(Duration::from_secs(3)))?;
@@ -4465,18 +4699,35 @@ fn pump_worker_terminal(
     raw_path: &Path,
     deadline: Instant,
 ) -> Result<(), String> {
+    pump_worker_terminal_until(master, stderr, output, raw_path, deadline, |bytes| {
+        visible_terminal(bytes).ends_with(b"[ready]> ")
+    })
+}
+
+#[cfg(unix)]
+fn pump_worker_terminal_until(
+    master: &OwnedFd,
+    stderr: Option<&std::process::ChildStderr>,
+    output: &mut Vec<u8>,
+    raw_path: &Path,
+    deadline: Instant,
+    predicate: impl Fn(&[u8]) -> bool,
+) -> Result<(), String> {
     use nix::errno::Errno;
     use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
     use nix::unistd::read;
 
-    let Some(stderr) = stderr else {
-        return Err("worker stderr reader is closed".to_owned());
-    };
     while Instant::now() < deadline {
-        let mut descriptors = [
-            PollFd::new(master.as_fd(), PollFlags::POLLIN | PollFlags::POLLHUP),
-            PollFd::new(stderr.as_fd(), PollFlags::POLLIN | PollFlags::POLLHUP),
-        ];
+        let mut descriptors = vec![PollFd::new(
+            master.as_fd(),
+            PollFlags::POLLIN | PollFlags::POLLHUP,
+        )];
+        if let Some(stderr) = stderr {
+            descriptors.push(PollFd::new(
+                stderr.as_fd(),
+                PollFlags::POLLIN | PollFlags::POLLHUP,
+            ));
+        }
         poll(&mut descriptors, PollTimeout::from(20u16))
             .map_err(|error| format!("poll worker terminal: {error}"))?;
         for index in 0..descriptors.len() {
@@ -4489,8 +4740,10 @@ fn pump_worker_terminal(
             let mut bytes = [0u8; 4096];
             let read_result = if index == 0 {
                 read(master, &mut bytes)
-            } else {
+            } else if let Some(stderr) = stderr {
                 read(stderr, &mut bytes)
+            } else {
+                continue;
             };
             match read_result {
                 Ok(0) => continue,
@@ -4510,7 +4763,7 @@ fn pump_worker_terminal(
         if output.len() as u64 > OUTPUT_LIMIT {
             return Err(format!("worker terminal exceeded {OUTPUT_LIMIT} bytes"));
         }
-        if visible_terminal(output).ends_with(b"[ready]> ") {
+        if predicate(output) {
             return Ok(());
         }
     }
@@ -4518,6 +4771,101 @@ fn pump_worker_terminal(
         "worker terminal prompt exceeded deadline; tail={:?}",
         String::from_utf8_lossy(&output[output.len().saturating_sub(800)..])
     ))
+}
+
+#[cfg(unix)]
+fn pump_worker_terminal_once(
+    master: &OwnedFd,
+    stderr: Option<&std::process::ChildStderr>,
+    output: &mut Vec<u8>,
+    raw_path: &Path,
+) -> Result<(), String> {
+    use nix::errno::Errno;
+    use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
+    use nix::unistd::read;
+
+    let mut descriptors = vec![PollFd::new(
+        master.as_fd(),
+        PollFlags::POLLIN | PollFlags::POLLHUP,
+    )];
+    if let Some(stderr) = stderr {
+        descriptors.push(PollFd::new(
+            stderr.as_fd(),
+            PollFlags::POLLIN | PollFlags::POLLHUP,
+        ));
+    }
+    poll(&mut descriptors, PollTimeout::from(0u16))
+        .map_err(|error| format!("poll worker terminal once: {error}"))?;
+    for index in 0..descriptors.len() {
+        if !descriptors[index]
+            .revents()
+            .is_some_and(|events| events.intersects(PollFlags::POLLIN | PollFlags::POLLHUP))
+        {
+            continue;
+        }
+        let mut chunk = [0u8; 4096];
+        match if index == 0 {
+            read(master, &mut chunk)
+        } else if let Some(stderr) = stderr {
+            read(stderr, &mut chunk)
+        } else {
+            continue;
+        } {
+            Ok(0) => continue,
+            Ok(count) => {
+                output.extend_from_slice(&chunk[..count]);
+                let mut raw = std::fs::OpenOptions::new()
+                    .append(true)
+                    .open(raw_path)
+                    .map_err(|error| format!("open worker terminal receipt: {error}"))?;
+                raw.write_all(&chunk[..count])
+                    .map_err(|error| format!("write worker terminal receipt: {error}"))?;
+            }
+            Err(Errno::EINTR) | Err(Errno::EAGAIN) => {}
+            Err(error) => return Err(format!("read worker terminal: {error}")),
+        }
+    }
+    if output.len() as u64 > OUTPUT_LIMIT {
+        return Err(format!("worker terminal exceeded {OUTPUT_LIMIT} bytes"));
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn wait_worker_frame_pumping(
+    reader: &mut ControlFrameReader,
+    master: &OwnedFd,
+    stderr: Option<&std::process::ChildStderr>,
+    terminal: &mut Vec<u8>,
+    raw_path: &Path,
+    guard: &mut ChildGuard,
+    label: &str,
+    timeout: Duration,
+) -> io::Result<serde_json::Value> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        if let Some(message) = reader.receive(Duration::from_millis(20))? {
+            return Ok(message);
+        }
+        pump_worker_terminal_once(master, stderr, terminal, raw_path).map_err(|error| {
+            io::Error::other(format!("pump while waiting for {label}: {error}"))
+        })?;
+        if let Some(status) = guard.child.try_wait()? {
+            return Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                format!("worker exited before {label}: {status:?}"),
+            ));
+        }
+        if Instant::now() >= deadline {
+            return Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                format!(
+                    "timed out waiting for {label}; buffered={:?}",
+                    reader.reader.buffer
+                ),
+            ));
+        }
+    }
 }
 
 #[cfg(unix)]
@@ -4643,6 +4991,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         child,
         process_group: Some(pid),
         cleanup_group_after_exit: false,
+        failure_receipt: None,
     };
     let mut metadata = format!(
         "pid={pid}\nprocess_group={pid}\nTERM=xterm-256color\ntest_hooks=removed\ninitial_geometry={}x{}\nconfigured_geometry={}x{}\n",
@@ -4780,6 +5129,120 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
 
 #[cfg(unix)]
 #[test]
+fn empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation() {
+    let mut eof = PtySession::spawn(&[], &[], "empty-buffer Ctrl-D EOF");
+    let ready = eof.wait_prompt();
+    let eof_write = if ready.is_ok() {
+        eof.send(b"\x04")
+    } else {
+        Err("Ctrl-D withheld because the empty ready prompt was absent".to_owned())
+    };
+    eof.finish_without_quit();
+    assert!(
+        ready.is_ok(),
+        "empty session did not become ready: {ready:?}"
+    );
+    assert!(
+        eof_write.is_ok(),
+        "empty-buffer Ctrl-D failed: {eof_write:?}"
+    );
+    assert_eq!(
+        eof.finished_kind,
+        Some("natural"),
+        "Ctrl-D needed forced cleanup"
+    );
+    assert!(
+        eof.finished_status
+            .is_some_and(|status| status.code() == Some(0))
+    );
+    assert_eq!(eof.termios_restored, Some(true));
+    let eof_stdout = eof.stdout.as_ref().expect("empty EOF stdout capture");
+    assert_eq!(
+        capture_completion_error("empty Ctrl-D stdout", eof_stdout, true),
+        None
+    );
+    assert!(eof_stdout.bytes.is_empty(), "empty Ctrl-D emitted MIDI");
+
+    let patch = resource("turing-machine-lfo.ron");
+    let args = [OsString::from("--patch"), OsString::from(patch.as_os_str())];
+    let mut partial = PtySession::spawn(&args, &[], "partial mutation Ctrl-C cancellation");
+    let ready = partial.wait_prompt();
+    let partial_write = if ready.is_ok() {
+        partial.send(b"set tm_main inversion_probability 0.9")
+    } else {
+        Err("partial command withheld because the prompt was absent".to_owned())
+    };
+    let interrupt = if partial_write.is_ok() {
+        partial.send(b"\x03")
+    } else {
+        Err("Ctrl-C withheld because partial input was not written".to_owned())
+    };
+    let cleared_prompt = if interrupt.is_ok() {
+        partial.wait_prompt()
+    } else {
+        Err("ready wait withheld because Ctrl-C was not sent".to_owned())
+    };
+    let getter = if matches!(cleared_prompt, Ok(PtyWait::Predicate)) {
+        command(
+            &mut partial,
+            "get tm_main inversion_probability",
+            b"tm_main.inversion_probability=0.25",
+        )
+    } else {
+        Err("getter withheld because cancelled input did not return to ready".to_owned())
+    };
+    partial.finish();
+    let partial_text = String::from_utf8_lossy(&partial.captured);
+    assert!(ready.is_ok(), "partial session prompt missing: {ready:?}");
+    assert!(
+        partial_write.is_ok(),
+        "could not type partial mutation: {partial_write:?}"
+    );
+    assert!(interrupt.is_ok(), "raw Ctrl-C failed: {interrupt:?}");
+    assert!(
+        cleared_prompt.is_ok(),
+        "Ctrl-C did not return to ready: {cleared_prompt:?}"
+    );
+    assert!(
+        getter.is_ok(),
+        "getter did not prove unchanged q=.25: {getter:?}; {partial_text}"
+    );
+    assert!(
+        !partial_text.contains("= 0.9"),
+        "partial setter executed: {partial_text}"
+    );
+    assert_eq!(
+        partial.finished_kind,
+        Some("natural"),
+        "partial Ctrl-C session needed forced cleanup"
+    );
+    assert!(
+        partial
+            .finished_status
+            .is_some_and(|status| status.code() == Some(0))
+    );
+    assert_eq!(partial.termios_restored, Some(true));
+    let partial_stdout = partial
+        .stdout
+        .as_ref()
+        .expect("partial cancellation stdout capture");
+    assert_eq!(
+        capture_completion_error("partial Ctrl-C stdout", partial_stdout, true),
+        None
+    );
+    assert!(
+        partial_stdout.bytes.is_empty(),
+        "partial cancellation emitted MIDI"
+    );
+    partial
+        .cleanup()
+        .expect("remove partial Ctrl-C artifacts after assertions");
+    eof.cleanup()
+        .expect("remove empty Ctrl-D artifacts after assertions");
+}
+
+#[cfg(unix)]
+#[test]
 fn real_tty_completion_history_and_edited_line_execute_commands() {
     use nix::pty::openpty;
     use nix::unistd::Pid;
@@ -4837,6 +5300,7 @@ fn real_tty_completion_history_and_edited_line_execute_commands() {
         child,
         process_group: Some(pid),
         cleanup_group_after_exit: false,
+        failure_receipt: None,
     };
     let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
     let process_group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
@@ -5701,17 +6165,30 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     }
     let child = command.spawn().expect("spawn controlled editor worker");
     let pid = child.id() as i32;
+    let argv = std::iter::once(command.get_program().to_string_lossy().into_owned())
+        .chain(
+            command
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned()),
+        )
+        .collect::<Vec<_>>();
     let mut guard = ChildGuard {
         child,
         process_group: Some(pid),
         cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
     };
     drop(pty.slave);
+    let mut metadata = format!(
+        "stage=child_spawned\nargv={argv:?}\npid={pid}\nprocess_group={pid}\nmode=tty\nTERM=dumb\n"
+    );
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record worker ownership before querying process metadata");
     let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
     let group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
-    let mut metadata = format!(
-        "pid={pid}\nprocess_group={pid}\nobserved_session={session:?}\nobserved_group={group:?}\nmode=tty\nTERM=dumb\n"
-    );
+    metadata.push_str(&format!(
+        "observed_session={session:?}\nobserved_group={group:?}\n"
+    ));
     std::fs::write(artifacts.path().join("process.txt"), &metadata)
         .expect("record process identity before assertions");
     let stdout = guard.child.stdout.take().expect("worker stdout pipe");
@@ -5728,7 +6205,7 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     let mut data_reader = JsonFrameReader::new(data.try_clone().expect("clone data reader"))
         .expect("configure nonblocking data reader");
     let mut control_reader =
-        JsonFrameReader::new(control.try_clone().expect("clone control reader"))
+        ControlFrameReader::new(control.try_clone().expect("clone control reader"))
             .expect("configure nonblocking control reader");
     let ready = data_reader
         .require("worker Ready", Duration::from_secs(3))
@@ -5809,14 +6286,32 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
         guard.signal_owned_group();
         status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
     }
-    let stdout_result = stdout_reader.join().ok();
+    let mut reader_forced_cleanup = false;
+    let first_reader_deadline = Instant::now() + CLEANUP_LIMIT;
+    if !wait_thread_finished(&stdout_reader, first_reader_deadline) {
+        reader_forced_cleanup = true;
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+        let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+    }
+    let reader_joined = stdout_reader.is_finished();
+    let (stdout_result, reader_join_panicked) = if reader_joined {
+        match stdout_reader.join() {
+            Ok(result) => (Some(result), false),
+            Err(_) => (None, true),
+        }
+    } else {
+        (None, false)
+    };
     let termios_after = tcgetattr(&pty.master);
     let restored = termios_after
         .as_ref()
         .ok()
         .is_some_and(|after| *after == baseline);
     metadata.push_str(&format!(
-        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\nexit_status={status:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout={stdout_result:?}\n"
+        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\nexit_status={status:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout_reader_joined={reader_joined}\nstdout_reader_panicked={reader_join_panicked}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout={stdout_result:?}\n"
     ));
     std::fs::write(artifacts.path().join("process.txt"), &metadata)
         .expect("record failure outcome before assertions");
@@ -5839,6 +6334,11 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     assert!(
         protected.is_ok(),
         "failed-paint Protected frame was not delivered; {}\n{metadata}",
+        artifacts.path().display()
+    );
+    assert!(
+        reader_joined && !reader_join_panicked && !reader_forced_cleanup,
+        "failed-paint stdout reader required forced cleanup; {}\n{metadata}",
         artifacts.path().display()
     );
     assert!(
@@ -5879,6 +6379,1057 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     artifacts
         .cleanup()
         .expect("remove successful failed-paint artifacts");
+}
+
+#[cfg(unix)]
+#[test]
+fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() {
+    use nix::pty::openpty;
+    use nix::sys::termios::tcgetattr;
+    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::process::CommandExt;
+
+    let artifacts = TempDir::new();
+    let terminal_path = artifacts.path().join("terminal.raw");
+    let input_path = artifacts.path().join("stdin.raw");
+    let stdout_path = artifacts.path().join("stdout.raw");
+    std::fs::write(&terminal_path, []).expect("create full-book terminal receipt");
+    std::fs::write(&input_path, []).expect("create full-book input receipt");
+    let directory_path = Path::new("/tmp").join(format!(
+        "oxurack-ui-{}-{}",
+        std::process::id(),
+        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir(&directory_path).expect("create full-book IPC directory");
+    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
+        .expect("restrict full-book IPC directory");
+    let owned_directory = OwnedIpcDir(directory_path.clone());
+    let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind data listener");
+    let control_listener =
+        UnixListener::bind(directory_path.join("c")).expect("bind control listener");
+    let requested_size = nix::libc::winsize {
+        ws_row: 100,
+        ws_col: 100,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    let pty = openpty(Some(&requested_size), None).expect("open full-book worker PTY");
+    let baseline = tcgetattr(&pty.master).expect("read full-book master Termios");
+    let slave_fd = pty.slave.as_raw_fd();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
+    clear_inherited_test_hooks(&mut command);
+    command
+        .env("TERM", "dumb")
+        .arg("--editor-worker")
+        .arg(&directory_path)
+        .args(["--editor-mode", "tty"])
+        .stdin(Stdio::from(
+            pty.slave.try_clone().expect("clone worker stdin"),
+        ))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::from(
+            pty.slave.try_clone().expect("clone worker stderr"),
+        ));
+    // SAFETY: this self-host helper attaches its owned slave as the controlling
+    // terminal; the child becomes the foreground session/process-group leader.
+    unsafe {
+        command.pre_exec(move || {
+            if nix::libc::setsid() == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            if nix::libc::ioctl(slave_fd, nix::libc::TIOCSCTTY.into(), 0) == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let child = command.spawn().expect("spawn controlled full-book editor");
+    let pid = child.id() as i32;
+    let argv = std::iter::once(command.get_program().to_string_lossy().into_owned())
+        .chain(
+            command
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned()),
+        )
+        .collect::<Vec<_>>();
+    let mut guard = ChildGuard {
+        child,
+        process_group: Some(pid),
+        cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
+    };
+    drop(pty.slave);
+    let mut metadata = format!(
+        "stage=child_spawned\nargv={argv:?}\npid={pid}\nprocess_group={pid}\nmode=tty\nTERM=dumb\ngeometry=100x100\ninitial_termios={baseline:?}\n"
+    );
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record full-book child identity");
+    let stdout = guard.child.stdout.take().expect("worker stdout pipe");
+    let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+    let stderr = guard.child.stderr.take();
+    let connect_deadline = Instant::now() + Duration::from_secs(3);
+    let mut data = accept_owned(&data_listener, connect_deadline).expect("accept worker data");
+    let control = accept_owned(&control_listener, connect_deadline).expect("accept worker control");
+    let mut data_reader = JsonFrameReader::new(data.try_clone().expect("clone data reader"))
+        .expect("configure nonblocking data reader");
+    let mut control_reader =
+        ControlFrameReader::new(control.try_clone().expect("clone control reader"))
+            .expect("configure nonblocking control reader");
+    let ready = data_reader
+        .require("worker Ready", Duration::from_secs(3))
+        .expect("read worker Ready");
+    let hello = control_reader
+        .require("worker Hello", Duration::from_secs(3))
+        .expect("read worker Hello");
+    let ready_expected =
+        serde_json::json!({"type":"ready","version":3,"process_id":pid,"mode":"tty"});
+    let hello_expected =
+        serde_json::json!({"type":"hello","version":3,"process_id":pid,"mode":"tty"});
+    let handshake_ok = ready == ready_expected && hello == hello_expected;
+    let mut control = control;
+    send_json_frame(
+        &mut control,
+        serde_json::json!({"type":"initial_credits","count":32}),
+    )
+    .expect("grant the source-prescribed 32 initial credits");
+    let mut terminal = Vec::new();
+    pump_worker_terminal(
+        &pty.master,
+        stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+    )
+    .expect("wait for initial full-book prompt");
+
+    let mut ordered_requests = Vec::new();
+    let mut prompt_order_ok = true;
+    for request_id in 1..=32 {
+        let line = format!("get tm_main parameter_{request_id:02}");
+        let request_start = terminal.len();
+        record_pty_input(&input_path, line.as_bytes()).expect("record full-book command");
+        record_pty_input(&input_path, b"\r").expect("record full-book Enter");
+        pty_write_until(
+            &pty.master,
+            format!("{line}\r").as_bytes(),
+            Instant::now() + Duration::from_secs(5),
+        )
+        .expect("write ordered full-book request");
+        let request = data_reader
+            .require(&format!("Request {request_id}"), Duration::from_secs(5))
+            .expect("read ordered full-book Request");
+        let expected = serde_json::json!({"type":"request","id":request_id,"line":line});
+        let request_ok = request == expected;
+        ordered_requests.push((request_id, request_ok));
+        let prompt = if request_id == 32 {
+            b"[busy; edit retained]> ".as_slice()
+        } else {
+            b"[ready]> ".as_slice()
+        };
+        let wait = pump_worker_terminal_until(
+            &pty.master,
+            stderr.as_ref(),
+            &mut terminal,
+            &terminal_path,
+            Instant::now() + Duration::from_secs(5),
+            |bytes| visible_terminal(&bytes[request_start..]).ends_with(prompt),
+        );
+        prompt_order_ok &= wait.is_ok();
+        if !request_ok || wait.is_err() {
+            break;
+        }
+    }
+
+    let held_start = terminal.len();
+    record_pty_input(&input_path, b"status\r").expect("record held request 33");
+    pty_write_until(
+        &pty.master,
+        b"status\r",
+        Instant::now() + Duration::from_secs(5),
+    )
+    .expect("type held request 33");
+    let held_prompt = pump_worker_terminal_until(
+        &pty.master,
+        stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+        |bytes| visible_terminal(&bytes[held_start..]).ends_with(b"[busy; edit retained]> status"),
+    );
+    let held_no_request = data_reader.receive(Duration::from_millis(150)).ok() == Some(None)
+        && data_reader.buffer.is_empty();
+
+    let protected1 = send_json_frame(
+        &mut data,
+        serde_json::json!({
+            "type":"protected","id":1,"status":"ok","disposition":"completed",
+            "text":"oxurack: controlled protected result 1"
+        }),
+    );
+    let protected_start = terminal.len();
+    let painted1 = pump_worker_terminal_until(
+        &pty.master,
+        stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+        |bytes| {
+            visible_terminal(&bytes[protected_start..])
+                .windows(b"controlled protected result 1".len())
+                .any(|window| window == b"controlled protected result 1")
+        },
+    );
+    let paint_ack1 = control_reader
+        .require("child PaintAck 1", Duration::from_secs(3))
+        .ok();
+    let first_paint_ack_ok = paint_ack1
+        .as_ref()
+        .is_some_and(|message| *message == serde_json::json!({"type":"paint_ack","id":1}));
+    record_pty_input(&input_path, b"\r").expect("record retry Enter before parent ACK");
+    let retry_before_parent_ack =
+        pty_write_until(&pty.master, b"\r", Instant::now() + Duration::from_secs(3));
+    let child_ack_did_not_release_credit = data_reader.receive(Duration::from_millis(150)).ok()
+        == Some(None)
+        && data_reader.buffer.is_empty();
+    let parent_ack1 = send_json_frame(&mut control, serde_json::json!({"type":"paint_ack","id":1}));
+    let retry_start = terminal.len();
+    let retry_ready = pump_worker_terminal_until(
+        &pty.master,
+        stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+        |bytes| visible_terminal(&bytes[retry_start..]).ends_with(b"[ready]> status"),
+    );
+    record_pty_input(&input_path, b"\r").expect("record retained request retry Enter");
+    pty_write_until(&pty.master, b"\r", Instant::now() + Duration::from_secs(3))
+        .expect("submit the exactly-once retained request");
+    let request33 = data_reader
+        .require("retry Request 33", Duration::from_secs(3))
+        .ok();
+    let request33_ok = request33.as_ref().is_some_and(|message| {
+        *message == serde_json::json!({"type":"request","id":33,"line":"status"})
+    });
+    let no_duplicate33 = data_reader.receive(Duration::from_millis(150)).ok() == Some(None)
+        && data_reader.buffer.is_empty();
+
+    let partial_line = b"get tm_main inversion_probability";
+    let partial_start = terminal.len();
+    record_pty_input(&input_path, partial_line).expect("record partial full-book line");
+    pty_write_until(
+        &pty.master,
+        partial_line,
+        Instant::now() + Duration::from_secs(3),
+    )
+    .expect("type partial full-book line");
+    let partial_painted = pump_worker_terminal_until(
+        &pty.master,
+        stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(3),
+        |bytes| {
+            visible_terminal(&bytes[partial_start..])
+                .ends_with(b"[busy; edit retained]> get tm_main inversion_probability")
+        },
+    );
+    record_pty_input(&input_path, b"\x03").expect("record full-book raw Ctrl-C");
+    pty_write_until(
+        &pty.master,
+        b"\x03",
+        Instant::now() + Duration::from_secs(3),
+    )
+    .expect("send full-book raw Ctrl-C");
+    let cancel = control_reader
+        .require("raw Ctrl-C Cancel", Duration::from_secs(3))
+        .ok();
+    let cancel_ok = cancel.as_ref().is_some_and(|message| {
+        *message == serde_json::json!({"type":"cancel","reason":"frontend_ctrl_c"})
+    });
+    let no_request34 = data_reader.receive(Duration::from_millis(150)).ok() == Some(None)
+        && data_reader.buffer.is_empty();
+    let stop_admission =
+        send_json_frame(&mut control, serde_json::json!({"type":"stop_admission"}));
+
+    let mut cancellation_acks = Vec::new();
+    for request_id in 2..=33 {
+        let send = send_json_frame(
+            &mut data,
+            serde_json::json!({
+                "type":"protected","id":request_id,
+                "status":"cancelled_before_execution","disposition":"not_started",
+                "text":format!("oxurack: controlled cancellation {request_id}")
+            }),
+        );
+        let ack = wait_worker_frame_pumping(
+            &mut control_reader,
+            &pty.master,
+            stderr.as_ref(),
+            &mut terminal,
+            &terminal_path,
+            &mut guard,
+            &format!("cancelled child PaintAck {request_id}"),
+            Duration::from_secs(5),
+        )
+        .ok();
+        let ack_ok = ack.as_ref().is_some_and(|message| {
+            *message == serde_json::json!({"type":"paint_ack","id":request_id})
+        });
+        cancellation_acks.push((request_id, send.is_ok(), ack_ok));
+        if !send.is_ok() || !ack_ok {
+            break;
+        }
+        send_json_frame(
+            &mut control,
+            serde_json::json!({"type":"paint_ack","id":request_id}),
+        )
+        .expect("release parent credit after cancellation PaintAck");
+    }
+    let shutdown = send_json_frame(&mut control, serde_json::json!({"type":"shutdown"}));
+    let exit_deadline = Instant::now() + Duration::from_secs(8);
+    let mut status = None;
+    let mut pump_error = None;
+    while Instant::now() < exit_deadline {
+        if let Some(found) = guard
+            .child
+            .try_wait()
+            .expect("poll full-book helper status")
+        {
+            status = Some(found);
+            break;
+        }
+        if let Err(error) =
+            pump_worker_terminal_once(&pty.master, stderr.as_ref(), &mut terminal, &terminal_path)
+        {
+            pump_error = Some(error);
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let mut reader_forced_cleanup = false;
+    if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+        reader_forced_cleanup = true;
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+        let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+    }
+    let stdout_joined = stdout_reader.is_finished();
+    let stdout_capture = if stdout_joined {
+        stdout_reader.join().ok()
+    } else {
+        None
+    };
+    let termios_after = tcgetattr(&pty.master);
+    let termios_restored = termios_after
+        .as_ref()
+        .ok()
+        .is_some_and(|after| *after == baseline);
+    let group_probe = owned_process_group_exists(pid);
+    metadata.push_str(&format!(
+        "ready={ready:?}\nhello={hello:?}\nhandshake_ok={handshake_ok}\nprogress_epochs={:?}\nordered_requests={ordered_requests:?}\nprompt_order_ok={prompt_order_ok}\nheld_start={held_start}\nheld_prompt={held_prompt:?}\nheld_no_request={held_no_request}\nprotected1={protected1:?}\npainted1={painted1:?}\npaint_ack1={paint_ack1:?}\nfirst_paint_ack_ok={first_paint_ack_ok}\nretry_before_parent_ack={retry_before_parent_ack:?}\nchild_ack_did_not_release_credit={child_ack_did_not_release_credit}\nparent_ack1={parent_ack1:?}\nretry_ready={retry_ready:?}\nrequest33={request33:?}\nrequest33_ok={request33_ok}\nno_duplicate33={no_duplicate33}\npartial_painted={partial_painted:?}\ncancel={cancel:?}\ncancel_ok={cancel_ok}\nno_request34={no_request34}\nstop_admission={stop_admission:?}\ncancellation_acks={cancellation_acks:?}\nshutdown={shutdown:?}\nstatus={status:?}\npump_error={pump_error:?}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout_joined={stdout_joined}\nstdout_capture={stdout_capture:?}\ntermios_after={termios_after:?}\ntermios_restored={termios_restored}\nowned_group_after_exit={group_probe:?}\nterminal_bytes={}\n",
+        control_reader.progress_epochs,
+        terminal.len()
+    ));
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record full-book outcome before assertions");
+
+    assert!(
+        handshake_ok,
+        "worker handshake mismatch; {}\n{metadata}",
+        artifacts.path().display()
+    );
+    assert!(
+        !control_reader.progress_epochs.is_empty(),
+        "renderer progress frames were not observed; {metadata}"
+    );
+    assert_eq!(
+        ordered_requests.len(),
+        32,
+        "full-book request count; {metadata}"
+    );
+    assert!(
+        ordered_requests.iter().all(|(_, ok)| *ok),
+        "request order/payload mismatch; {metadata}"
+    );
+    assert!(
+        prompt_order_ok,
+        "full-book prompt sequence mismatch; {metadata}"
+    );
+    assert!(
+        held_prompt.is_ok() && held_no_request,
+        "33rd line was not held without ID advance; {metadata}"
+    );
+    assert!(
+        protected1.is_ok() && painted1.is_ok(),
+        "protected outcome 1 did not paint; {metadata}"
+    );
+    assert!(first_paint_ack_ok, "child PaintAck 1 missing; {metadata}");
+    assert!(
+        retry_before_parent_ack.is_ok() && child_ack_did_not_release_credit,
+        "child ACK alone restored parent-owned credit; {metadata}"
+    );
+    assert!(
+        parent_ack1.is_ok() && retry_ready.is_ok() && request33_ok && no_duplicate33,
+        "parent ACK did not enable exactly one retained Request 33; {metadata}"
+    );
+    assert!(
+        partial_painted.is_ok() && cancel_ok && no_request34,
+        "raw Ctrl-C did not cancel the partial line before Request 34; {metadata}"
+    );
+    assert!(
+        stop_admission.is_ok(),
+        "could not stop admission; {metadata}"
+    );
+    assert_eq!(
+        cancellation_acks.len(),
+        32,
+        "pending full-book outcomes; {metadata}"
+    );
+    assert!(
+        cancellation_acks
+            .iter()
+            .all(|(_, sent, acked)| *sent && *acked),
+        "not every cancellation outcome was painted and ACKed; {metadata}"
+    );
+    assert!(
+        shutdown.is_ok(),
+        "could not request helper shutdown; {metadata}"
+    );
+    assert!(
+        pump_error.is_none(),
+        "terminal pump failed: {pump_error:?}; {metadata}"
+    );
+    assert!(
+        status
+            .as_ref()
+            .is_some_and(|status| status.code() == Some(0)),
+        "helper did not exit naturally with code0; {metadata}"
+    );
+    assert!(
+        stdout_joined && !reader_forced_cleanup,
+        "stdout reader required forced cleanup; {metadata}"
+    );
+    assert!(
+        stdout_capture
+            .as_ref()
+            .is_some_and(|capture| capture.bytes.is_empty()
+                && !capture.overflow
+                && capture.error.is_none()),
+        "controlled TTY helper wrote stdout or had incomplete capture; {metadata}"
+    );
+    assert!(
+        termios_restored,
+        "controlled helper did not restore full master Termios; {metadata}"
+    );
+    assert_eq!(
+        group_probe,
+        Ok(false),
+        "controlled helper process group remained or was unobservable; {metadata}"
+    );
+
+    drop(data_reader);
+    drop(control_reader);
+    drop(data);
+    drop(control);
+    drop(data_listener);
+    drop(control_listener);
+    drop(stderr);
+    drop(owned_directory);
+    artifacts
+        .cleanup()
+        .expect("remove successful full-book artifacts");
+}
+
+#[cfg(unix)]
+#[test]
+fn controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_line() {
+    use nix::pty::openpty;
+    use nix::sys::termios::tcgetattr;
+    use nix::unistd::Pid;
+    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::process::CommandExt;
+
+    let artifacts = TempDir::new();
+    let terminal_path = artifacts.path().join("terminal.raw");
+    let input_path = artifacts.path().join("stdin.raw");
+    let stdout_path = artifacts.path().join("stdout.raw");
+    std::fs::write(&terminal_path, []).expect("create terminal receipt");
+    std::fs::write(&input_path, []).expect("create stdin receipt");
+    let directory_path = Path::new("/tmp").join(format!(
+        "oxurack-ui-{}-{}",
+        std::process::id(),
+        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir(&directory_path).expect("create owned editor IPC directory");
+    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
+        .expect("restrict owned editor IPC directory");
+    let owned_directory = OwnedIpcDir(directory_path.clone());
+    let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind data listener");
+    let control_listener =
+        UnixListener::bind(directory_path.join("c")).expect("bind control listener");
+    let size = nix::libc::winsize {
+        ws_row: 100,
+        ws_col: 100,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    let pty = openpty(Some(&size), None).expect("open controlled editor PTY");
+    let baseline = tcgetattr(&pty.master).expect("read baseline master Termios");
+    let slave_fd = pty.slave.as_raw_fd();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
+    clear_inherited_test_hooks(&mut command);
+    command
+        .env("TERM", "dumb")
+        .arg("--editor-worker")
+        .arg(&directory_path)
+        .args(["--editor-mode", "tty"])
+        .stdin(Stdio::from(
+            pty.slave.try_clone().expect("clone editor stdin"),
+        ))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::from(
+            pty.slave.try_clone().expect("clone editor stderr"),
+        ));
+    // SAFETY: this test-owned child becomes a session leader and attaches
+    // the owned slave PTY as its controlling terminal before exec.
+    unsafe {
+        command.pre_exec(move || {
+            if nix::libc::setsid() == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            if nix::libc::ioctl(slave_fd, nix::libc::TIOCSCTTY.into(), 0) == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let child = command.spawn().expect("spawn controlled SIGINT editor");
+    let pid = child.id() as i32;
+    let argv = std::iter::once(command.get_program().to_string_lossy().into_owned())
+        .chain(
+            command
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned()),
+        )
+        .collect::<Vec<_>>();
+    let mut guard = ChildGuard {
+        child,
+        process_group: Some(pid),
+        cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
+    };
+    drop(pty.slave);
+    let mut metadata = format!(
+        "stage=child_spawned\nargv={argv:?}\npid={pid}\nprocess_group={pid}\nmode=tty\nTERM=dumb\ngeometry=100x100\ninitial_termios={baseline:?}\n"
+    );
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record child ownership before fallible setup");
+    let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
+    let process_group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
+    metadata.push_str(&format!(
+        "observed_session={session:?}\nobserved_group={process_group:?}\n"
+    ));
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record child session and group");
+    let stdout = guard.child.stdout.take().expect("editor stdout pipe");
+    let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+    let stdout_stderr = None;
+    let connect_deadline = Instant::now() + Duration::from_secs(3);
+    let mut data = accept_owned(&data_listener, connect_deadline).expect("accept editor data");
+    let control = accept_owned(&control_listener, connect_deadline).expect("accept editor control");
+    let mut data_reader = JsonFrameReader::new(data.try_clone().expect("clone data reader"))
+        .expect("configure nonblocking data reader");
+    let mut control_reader =
+        ControlFrameReader::new(control.try_clone().expect("clone control reader"))
+            .expect("configure nonblocking control reader");
+    let ready = data_reader
+        .require("SIGINT Ready", Duration::from_secs(3))
+        .expect("read SIGINT Ready");
+    let hello = control_reader
+        .require("SIGINT Hello", Duration::from_secs(3))
+        .expect("read SIGINT Hello");
+    let handshake_ok = ready
+        == serde_json::json!({"type":"ready","version":3,"process_id":pid,"mode":"tty"})
+        && hello == serde_json::json!({"type":"hello","version":3,"process_id":pid,"mode":"tty"});
+    let mut control = control;
+    let credits = send_json_frame(
+        &mut control,
+        serde_json::json!({"type":"initial_credits","count":32}),
+    );
+    let mut terminal = Vec::new();
+    let prompt = pump_worker_terminal_until(
+        &pty.master,
+        stdout_stderr.as_ref(),
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+        |bytes| visible_terminal(bytes).ends_with(b"[ready]> "),
+    );
+    let status_write = pty_write_until(
+        &pty.master,
+        b"status\r",
+        Instant::now() + Duration::from_secs(5),
+    );
+    let request = if prompt.is_ok() && status_write.is_ok() {
+        data_reader
+            .require("SIGINT Request 1", Duration::from_secs(3))
+            .ok()
+    } else {
+        None
+    };
+    let request_ok = request.as_ref().is_some_and(|message| {
+        *message == serde_json::json!({"type":"request","id":1,"line":"status"})
+    });
+    let partial = b"set tm_main inversion_probability 0.";
+    let partial_write = if request_ok {
+        pty_write_until(
+            &pty.master,
+            partial,
+            Instant::now() + Duration::from_secs(3),
+        )
+    } else {
+        Err("partial mutation withheld because Request 1 was not admitted".to_owned())
+    };
+    let child_sigint = if partial_write.is_ok() {
+        nix::sys::signal::kill(Pid::from_raw(pid), nix::sys::signal::Signal::SIGINT)
+            .map_err(|error| error.to_string())
+    } else {
+        Err("child SIGINT withheld because partial input was not written".to_owned())
+    };
+    let cancel = if child_sigint.is_ok() {
+        control_reader
+            .require("urgent child SIGINT Cancel", Duration::from_secs(3))
+            .ok()
+    } else {
+        None
+    };
+    let cancel_ok = cancel.as_ref().is_some_and(|message| {
+        *message == serde_json::json!({"type":"cancel","reason":"frontend_sigint"})
+    });
+    let no_request2 = data_reader.receive(Duration::from_millis(150)).ok() == Some(None)
+        && data_reader.buffer.is_empty();
+    let raw_ctrl_c = if cancel_ok {
+        pty_write_until(
+            &pty.master,
+            b"\x03",
+            Instant::now() + Duration::from_secs(3),
+        )
+    } else {
+        Err("raw Ctrl-C withheld because urgent Cancel was absent".to_owned())
+    };
+    let marker = "oxurack: child SIGINT protected result";
+    let protected = if raw_ctrl_c.is_ok() {
+        send_json_frame(
+            &mut data,
+            serde_json::json!({
+                "type":"protected","id":1,"status":"ok","disposition":"completed","text":marker
+            }),
+        )
+        .map_err(|error| error.to_string())
+    } else {
+        Err("protected outcome withheld because raw Ctrl-C failed".to_owned())
+    };
+    let marker_start = terminal.len();
+    let painted = if protected.is_ok() {
+        pump_worker_terminal_until(
+            &pty.master,
+            stdout_stderr.as_ref(),
+            &mut terminal,
+            &terminal_path,
+            Instant::now() + Duration::from_secs(5),
+            |bytes| {
+                visible_terminal(&bytes[marker_start..])
+                    .windows(marker.len())
+                    .any(|window| window == marker.as_bytes())
+            },
+        )
+    } else {
+        Err("protected marker withheld because its frame was not sent".to_owned())
+    };
+    let paint_ack = if painted.is_ok() {
+        control_reader
+            .require("PaintAck 1 after visible marker", Duration::from_secs(3))
+            .ok()
+    } else {
+        None
+    };
+    let paint_ack_ok = paint_ack
+        .as_ref()
+        .is_some_and(|message| *message == serde_json::json!({"type":"paint_ack","id":1}));
+    let parent_ack = if paint_ack_ok {
+        send_json_frame(&mut control, serde_json::json!({"type":"paint_ack","id":1}))
+            .map_err(|error| error.to_string())
+    } else {
+        Err("parent PaintAck withheld until child ACK and visible marker".to_owned())
+    };
+    let no_request_after_cancel = data_reader.receive(Duration::from_millis(150)).ok()
+        == Some(None)
+        && data_reader.buffer.is_empty();
+    let shutdown = if parent_ack.is_ok() && no_request2 && no_request_after_cancel {
+        send_json_frame(&mut control, serde_json::json!({"type":"shutdown"}))
+            .map_err(|error| error.to_string())
+    } else {
+        Err("Shutdown withheld because cancellation/admission oracle failed".to_owned())
+    };
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut status = None;
+    let mut pump_error = None;
+    while Instant::now() < deadline {
+        match guard.child.try_wait() {
+            Ok(Some(found)) => {
+                status = Some(found);
+                break;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                pump_error = Some(error.to_string());
+                break;
+            }
+        }
+        if let Err(error) = pump_worker_terminal_once(
+            &pty.master,
+            stdout_stderr.as_ref(),
+            &mut terminal,
+            &terminal_path,
+        ) {
+            pump_error = Some(error);
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let mut forced_reader_cleanup = false;
+    if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+        forced_reader_cleanup = true;
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+        let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+    }
+    let stdout_joined = stdout_reader.is_finished();
+    let stdout_capture = if stdout_joined {
+        stdout_reader.join().ok()
+    } else {
+        None
+    };
+    let termios_after = tcgetattr(&pty.master);
+    let termios_restored = termios_after
+        .as_ref()
+        .ok()
+        .is_some_and(|after| *after == baseline);
+    let group_after = owned_process_group_exists(pid);
+    metadata.push_str(&format!(
+        "ready={ready:?}\nhello={hello:?}\nhandshake_ok={handshake_ok}\ncredits={credits:?}\nprompt={prompt:?}\nstatus_write={status_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\npartial_write={partial_write:?}\nchild_sigint={child_sigint:?}\ncancel={cancel:?}\ncancel_ok={cancel_ok}\nno_request2={no_request2}\nraw_ctrl_c={raw_ctrl_c:?}\nprotected={protected:?}\npainted={painted:?}\npaint_ack={paint_ack:?}\nparent_ack={parent_ack:?}\nno_request_after_cancel={no_request_after_cancel}\nshutdown={shutdown:?}\nstatus={status:?}\npump_error={pump_error:?}\nforced_reader_cleanup={forced_reader_cleanup}\nstdout_joined={stdout_joined}\nstdout_capture={stdout_capture:?}\ntermios_after={termios_after:?}\ntermios_restored={termios_restored}\nowned_group_after_exit={group_after:?}\nterminal_bytes={}\n",
+        terminal.len()
+    ));
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record child SIGINT outcome before assertions");
+
+    assert!(handshake_ok, "worker handshake mismatch; {metadata}");
+    assert!(credits.is_ok(), "initial credits failed; {metadata}");
+    assert!(prompt.is_ok(), "worker prompt missing; {metadata}");
+    assert!(request_ok, "Request 1 was not admitted; {metadata}");
+    assert!(
+        partial_write.is_ok(),
+        "partial line was not typed; {metadata}"
+    );
+    assert!(
+        child_sigint.is_ok(),
+        "child SIGINT was not delivered; {metadata}"
+    );
+    assert!(
+        cancel_ok,
+        "child SIGINT did not send urgent Cancel; {metadata}"
+    );
+    assert!(
+        no_request2,
+        "partial line became Request 2 after child SIGINT; {metadata}"
+    );
+    assert!(raw_ctrl_c.is_ok(), "repeated raw Ctrl-C failed; {metadata}");
+    assert!(protected.is_ok(), "Protected 1 frame failed; {metadata}");
+    assert!(
+        painted.is_ok(),
+        "unique Protected 1 marker was not painted; {metadata}"
+    );
+    assert!(paint_ack_ok, "child PaintAck 1 missing; {metadata}");
+    assert!(parent_ack.is_ok(), "parent credit ACK failed; {metadata}");
+    assert!(
+        no_request_after_cancel,
+        "cancelled line was later admitted; {metadata}"
+    );
+    assert!(shutdown.is_ok(), "graceful Shutdown failed; {metadata}");
+    assert!(
+        pump_error.is_none(),
+        "terminal pump failed: {pump_error:?}; {metadata}"
+    );
+    assert!(
+        status
+            .as_ref()
+            .is_some_and(|status| status.code() == Some(0)),
+        "worker did not exit naturally with code 0; {metadata}"
+    );
+    assert!(
+        stdout_joined && !forced_reader_cleanup,
+        "stdout reader needed forced cleanup; {metadata}"
+    );
+    assert!(
+        stdout_capture
+            .as_ref()
+            .is_some_and(|capture| capture.bytes.is_empty()
+                && !capture.overflow
+                && capture.error.is_none()),
+        "stdout was not complete and empty; {metadata}"
+    );
+    assert!(
+        termios_restored,
+        "master Termios was not restored; {metadata}"
+    );
+    assert_eq!(
+        group_after,
+        Ok(false),
+        "owned worker group remained; {metadata}"
+    );
+    drop(control);
+    drop(data);
+    drop(data_listener);
+    drop(control_listener);
+    drop(owned_directory);
+    artifacts
+        .cleanup()
+        .expect("remove child SIGINT evidence after assertions");
+}
+
+#[cfg(unix)]
+#[test]
+fn controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup() {
+    use nix::pty::openpty;
+    use nix::sys::termios::tcgetattr;
+    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::process::CommandExt;
+
+    let artifacts = TempDir::new();
+    let terminal_path = artifacts.path().join("terminal.raw");
+    let input_path = artifacts.path().join("stdin.raw");
+    let stdout_path = artifacts.path().join("stdout.raw");
+    std::fs::write(&terminal_path, []).expect("create Fatal terminal receipt");
+    std::fs::write(&input_path, []).expect("create Fatal input receipt");
+    let directory_path = Path::new("/tmp").join(format!(
+        "oxurack-ui-{}-{}",
+        std::process::id(),
+        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+    ));
+    std::fs::create_dir(&directory_path).expect("create Fatal IPC directory");
+    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
+        .expect("restrict Fatal IPC directory");
+    let owned_directory = OwnedIpcDir(directory_path.clone());
+    let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind Fatal data");
+    let control_listener =
+        UnixListener::bind(directory_path.join("c")).expect("bind Fatal control");
+    let requested_size = nix::libc::winsize {
+        ws_row: 100,
+        ws_col: 100,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    let pty = openpty(Some(&requested_size), None).expect("open Fatal worker PTY");
+    let baseline = tcgetattr(&pty.master).expect("read Fatal baseline Termios");
+    let slave_fd = pty.slave.as_raw_fd();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
+    clear_inherited_test_hooks(&mut command);
+    command
+        .env("TERM", "dumb")
+        .arg("--editor-worker")
+        .arg(&directory_path)
+        .args(["--editor-mode", "tty"])
+        .stdin(Stdio::from(
+            pty.slave.try_clone().expect("clone Fatal stdin"),
+        ))
+        .stdout(Stdio::piped())
+        .stderr(Stdio::from(
+            pty.slave.try_clone().expect("clone Fatal stderr"),
+        ));
+    // SAFETY: the helper owns this controlling PTY session and process group.
+    unsafe {
+        command.pre_exec(move || {
+            if nix::libc::setsid() == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            if nix::libc::ioctl(slave_fd, nix::libc::TIOCSCTTY.into(), 0) == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let child = command.spawn().expect("spawn controlled Fatal editor");
+    let pid = child.id() as i32;
+    let argv = std::iter::once(command.get_program().to_string_lossy().into_owned())
+        .chain(
+            command
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned()),
+        )
+        .collect::<Vec<_>>();
+    let mut guard = ChildGuard {
+        child,
+        process_group: Some(pid),
+        cleanup_group_after_exit: false,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
+    };
+    drop(pty.slave);
+    let mut metadata = format!(
+        "stage=child_spawned\nargv={argv:?}\npid={pid}\nprocess_group={pid}\nmode=tty\nTERM=dumb\ngeometry=100x100\ninitial_termios={baseline:?}\n"
+    );
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record Fatal child identity");
+    let stdout = guard.child.stdout.take().expect("Fatal stdout pipe");
+    let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+    let connect_deadline = Instant::now() + Duration::from_secs(3);
+    let data = accept_owned(&data_listener, connect_deadline).expect("accept Fatal data");
+    let mut control =
+        accept_owned(&control_listener, connect_deadline).expect("accept Fatal control");
+    let mut data_reader = JsonFrameReader::new(data.try_clone().expect("clone Fatal data reader"))
+        .expect("configure Fatal data reader");
+    let mut control_reader =
+        ControlFrameReader::new(control.try_clone().expect("clone Fatal control reader"))
+            .expect("configure Fatal control reader");
+    let ready = data_reader
+        .require("Fatal worker Ready", Duration::from_secs(3))
+        .expect("read Fatal worker Ready");
+    let hello = control_reader
+        .require("Fatal worker Hello", Duration::from_secs(3))
+        .expect("read Fatal worker Hello");
+    let handshake_ok = ready
+        == serde_json::json!({"type":"ready","version":3,"process_id":pid,"mode":"tty"})
+        && hello == serde_json::json!({"type":"hello","version":3,"process_id":pid,"mode":"tty"});
+    send_json_frame(
+        &mut control,
+        serde_json::json!({"type":"initial_credits","count":32}),
+    )
+    .expect("grant Fatal initial credits");
+    let mut terminal = Vec::new();
+    pump_worker_terminal(
+        &pty.master,
+        None,
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_secs(5),
+    )
+    .expect("wait for Fatal helper prompt");
+    let reason = "CDC-CORRECTION03-HEALTHY-FATAL-REASON";
+    let fatal_send = send_json_frame(
+        &mut control,
+        serde_json::json!({"type":"fatal","reason":reason}),
+    );
+    let shutdown_send = send_json_frame(&mut control, serde_json::json!({"type":"shutdown"}));
+    let exit_deadline = Instant::now() + Duration::from_secs(8);
+    let mut status = None;
+    let mut pump_error = None;
+    while Instant::now() < exit_deadline {
+        if let Some(found) = guard.child.try_wait().expect("poll Fatal status") {
+            status = Some(found);
+            break;
+        }
+        if let Err(error) =
+            pump_worker_terminal_once(&pty.master, None, &mut terminal, &terminal_path)
+        {
+            pump_error = Some(error);
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let fatal_rendered = pump_worker_terminal_until(
+        &pty.master,
+        None,
+        &mut terminal,
+        &terminal_path,
+        Instant::now() + Duration::from_millis(250),
+        |bytes| {
+            visible_terminal(bytes)
+                .windows(reason.len())
+                .any(|window| window == reason.as_bytes())
+        },
+    );
+    let mut reader_forced_cleanup = false;
+    if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+        reader_forced_cleanup = true;
+        guard.signal_owned_group();
+        if status.is_none() {
+            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        }
+        let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+    }
+    let stdout_joined = stdout_reader.is_finished();
+    let stdout_capture = if stdout_joined {
+        stdout_reader.join().ok()
+    } else {
+        None
+    };
+    let termios_after = tcgetattr(&pty.master);
+    let termios_restored = termios_after
+        .as_ref()
+        .ok()
+        .is_some_and(|after| *after == baseline);
+    let group_probe = owned_process_group_exists(pid);
+    metadata.push_str(&format!(
+        "ready={ready:?}\nhello={hello:?}\nhandshake_ok={handshake_ok}\nprogress_epochs={:?}\nfatal_reason={reason}\nfatal_send={fatal_send:?}\nshutdown_send={shutdown_send:?}\nfatal_rendered={fatal_rendered:?}\nstatus={status:?}\npump_error={pump_error:?}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout_joined={stdout_joined}\nstdout_capture={stdout_capture:?}\ntermios_after={termios_after:?}\ntermios_restored={termios_restored}\nowned_group_after_exit={group_probe:?}\nterminal_bytes={}\n",
+        control_reader.progress_epochs,
+        terminal.len()
+    ));
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record healthy Fatal outcome before assertions");
+    assert!(handshake_ok, "Fatal handshake failed; {metadata}");
+    assert!(
+        fatal_send.is_ok() && shutdown_send.is_ok(),
+        "Fatal/shutdown control frame failed; {metadata}"
+    );
+    assert!(
+        fatal_rendered.is_ok(),
+        "healthy Fatal reason was not rendered; {metadata}"
+    );
+    assert!(
+        pump_error.is_none(),
+        "Fatal terminal pump failed; {metadata}"
+    );
+    assert!(
+        status
+            .as_ref()
+            .is_some_and(|status| status.code() == Some(1)),
+        "healthy Fatal did not exit1; {metadata}"
+    );
+    assert!(
+        stdout_joined && !reader_forced_cleanup,
+        "Fatal stdout reader required forced cleanup; {metadata}"
+    );
+    assert!(
+        stdout_capture
+            .as_ref()
+            .is_some_and(|capture| capture.bytes.is_empty()
+                && !capture.overflow
+                && capture.error.is_none()),
+        "healthy Fatal wrote stdout or capture was incomplete; {metadata}"
+    );
+    assert!(
+        termios_restored,
+        "healthy Fatal did not restore full Termios; {metadata}"
+    );
+    assert_eq!(
+        group_probe,
+        Ok(false),
+        "healthy Fatal group remained/unobservable; {metadata}"
+    );
+
+    drop(data_reader);
+    drop(control_reader);
+    drop(data);
+    drop(control);
+    drop(data_listener);
+    drop(control_listener);
+    drop(owned_directory);
+    artifacts
+        .cleanup()
+        .expect("remove successful Fatal artifacts");
 }
 
 #[cfg(unix)]
@@ -7048,6 +8599,7 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
         child,
         process_group: Some(host_pid as i32),
         cleanup_group_after_exit: true,
+        failure_receipt: None,
     };
     drop(pty.slave);
     let start_receipt = format!(
@@ -7442,22 +8994,87 @@ fn foreground_host_trace_worker_death_reaps_and_restores_terminal() {
 #[cfg(unix)]
 fn status_sample_after(bytes: &[u8]) -> Option<u64> {
     let plain = visible_terminal(bytes);
-    if !plain
-        .windows(b"global BPM is patch metadata".len())
-        .any(|window| window == b"global BPM is patch metadata")
+    let completion = b"global BPM is patch metadata";
+    let completion_at = plain
+        .windows(completion.len())
+        .position(|window| window == completion)?;
+    let patch_at = plain[..completion_at]
+        .windows(b"patch=".len())
+        .rposition(|window| window == b"patch=")?;
+    let line_start = plain[..patch_at]
+        .iter()
+        .rposition(|byte| matches!(byte, b'\r' | b'\n'))
+        .map_or(0, |index| index + 1);
+    let line_end = plain[patch_at..]
+        .iter()
+        .position(|byte| matches!(byte, b'\r' | b'\n'))
+        .map_or(completion_at, |offset| patch_at + offset);
+    let line = &plain[line_start..line_end];
+    if !line.starts_with(b"patch=")
+        || ![
+            b" version=".as_slice(),
+            b" origin=",
+            b" last_save=",
+            b" running=",
+            b" global_bpm=",
+        ]
+        .into_iter()
+        .all(|field| line.windows(field.len()).any(|window| window == field))
     {
         return None;
     }
-    let marker = b"sample=";
-    let start = plain
-        .windows(marker.len())
-        .rposition(|window| window == marker)?
-        + marker.len();
-    let end = plain[start..]
+    let sample_marker = b" sample=";
+    let sample_start = line
+        .windows(sample_marker.len())
+        .position(|window| window == sample_marker)?
+        + sample_marker.len();
+    let sample_end = line[sample_start..]
         .iter()
         .position(|byte| !byte.is_ascii_digit())?
-        + start;
-    std::str::from_utf8(&plain[start..end]).ok()?.parse().ok()
+        + sample_start;
+    if line.get(sample_end..)?.get(..9)? != b" running=" {
+        return None;
+    }
+    if !line
+        .windows(b" global_bpm=".len())
+        .any(|window| window == b" global_bpm=")
+    {
+        return None;
+    }
+    std::str::from_utf8(&line[sample_start..sample_end])
+        .ok()?
+        .parse()
+        .ok()
+}
+
+#[cfg(unix)]
+#[test]
+fn status_sample_requires_complete_fresh_patch_record() {
+    let complete = concat!(
+        "scope sample=999 captured_epoch=1\r\n",
+        "patch=/fixture version=1 origin=Some(File(\"/fixture\")) ",
+        "last_save=None sample=300 running=true global_bpm=120\r\n",
+        "global BPM is patch metadata\r\n",
+    );
+    assert_eq!(status_sample_after(complete.as_bytes()), Some(300));
+    assert_eq!(
+        status_sample_after(
+            b"patch=/fixture version=1 origin=Some(File(\"/fixture\")) last_save=None sample=300 running=true global_bpm=120\r\n"
+        ),
+        None
+    );
+    assert_eq!(
+        status_sample_after(
+            b"patch=/fixture version=1 origin=Some(File(\"/fixture\")) last_save=None sample=300 running=true global_bpm=120\r\nglobal BPM is patch metadata\r\n"
+        ),
+        Some(300)
+    );
+    assert_eq!(
+        status_sample_after(
+            b"patch=/fixture version=1 last_save=None sample=300 running=true\r\nglobal BPM is patch metadata\r\n"
+        ),
+        None
+    );
 }
 
 #[cfg(unix)]
@@ -7683,6 +9300,7 @@ fn hosted_status_sample(run: &mut HostedPtySession) -> Result<(u64, Duration), S
     let sent_at = Instant::now();
     run.send(b"status\r")?;
     run.wait_for(|bytes| status_sample_after(&bytes[start..]).is_some())?;
+    run.wait_prompt()?;
     let sample = status_sample_after(&run.captured[start..])
         .ok_or_else(|| "fresh status reply omitted numeric sample".to_owned())?;
     Ok((sample, sent_at.elapsed()))
@@ -8595,6 +10213,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         child,
         process_group: Some(pid as i32),
         cleanup_group_after_exit: true,
+        failure_receipt: None,
     };
     let stdout = guard.child.stdout.take().expect("public MIDI stdout pipe");
     let stderr = guard
@@ -8648,9 +10267,34 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         &process_snapshot.stdout,
     )
     .expect("preserve exact editor/trace process inventory");
-    let write_result = stdin.write_all(&commands);
-    let input_written = write_result.is_ok();
-    let write_error = write_result.err().map(|error| error.to_string());
+    // The fixed burst is below POSIX's 512-byte minimum PIPE_BUF. Make only
+    // this fresh test stdin descriptor nonblocking and preserve the legacy
+    // single-write burst oracle (no partial retry can obscure the result).
+    let input_nonblocking = set_harness_fd_nonblocking(stdin.as_raw_fd(), "flood stdin");
+    let input_write = if commands.len() <= 512 && input_nonblocking.is_ok() {
+        stdin.write(&commands)
+    } else if commands.len() > 512 {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!(
+                "fixed one-write burst is {} bytes, above 512",
+                commands.len()
+            ),
+        ))
+    } else {
+        Err(io::Error::other(
+            input_nonblocking.as_ref().unwrap_err().clone(),
+        ))
+    };
+    let input_written = matches!(&input_write, Ok(count) if *count == commands.len());
+    let write_error = match input_write {
+        Ok(count) if count == commands.len() => None,
+        Ok(count) => Some(format!(
+            "single stdin write accepted {count} of {} bytes",
+            commands.len()
+        )),
+        Err(error) => Some(error.to_string()),
+    };
     drop(stdin);
 
     let deadline = Instant::now() + PROCESS_LIMIT;
@@ -8730,7 +10374,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     let stderr_completion_error =
         capture_completion_error("command-flood stderr", &stderr_capture, stderr_joined);
     let metadata = format!(
-        "pid={pid}\nprocess_group={pid}\nstatus={status:?}\ntimed_out={timed_out}\ninput_write_complete={input_written}\ninput_bytes={}\nwrite_error={write_error:?}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nstdout_completion_error={stdout_completion_error:?}\nstderr_completion_error={stderr_completion_error:?}\nchild_inventory={:?}\nchildren={:?}\nworkers={workers:?}\nhelper_states={helper_states:?}\nowned_group={group_probe:?}\nstatus_count={status_count}\nsamples={samples:?}\nmonotonic_samples={monotonic_samples}\nproduct_midi_bytes={}\nproduct_midi_rows={rows:?}\nstdout_capture={:?}\nstderr_capture={:?}\n",
+        "pid={pid}\nprocess_group={pid}\nstatus={status:?}\ntimed_out={timed_out}\ninput_nonblocking={input_nonblocking:?}\ninput_write_complete={input_written}\ninput_bytes={}\nwrite_error={write_error:?}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nstdout_completion_error={stdout_completion_error:?}\nstderr_completion_error={stderr_completion_error:?}\nchild_inventory={:?}\nchildren={:?}\nworkers={workers:?}\nhelper_states={helper_states:?}\nowned_group={group_probe:?}\nstatus_count={status_count}\nsamples={samples:?}\nmonotonic_samples={monotonic_samples}\nproduct_midi_bytes={}\nproduct_midi_rows={rows:?}\nstdout_capture={:?}\nstderr_capture={:?}\n",
         commands.len(),
         inventory.status,
         process_snapshot.status,
@@ -8847,6 +10491,278 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     artifacts
         .cleanup()
         .expect("remove successful command-flood temp artifacts");
+}
+
+#[cfg(unix)]
+#[test]
+fn public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes() {
+    use std::os::unix::process::CommandExt;
+
+    let artifacts = TempDir::new();
+    let patch = resource("turing-machine-lfo.ron");
+    let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
+    clear_inherited_test_hooks(&mut command);
+    command
+        .args([OsString::from("--patch"), OsString::from(patch.as_os_str())])
+        .env("TERM", "xterm-256color")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0);
+    let child = command.spawn().expect("spawn public pipe rack");
+    let pid = child.id();
+    let argv = std::iter::once(command.get_program().to_string_lossy().into_owned())
+        .chain(
+            command
+                .get_args()
+                .map(|arg| arg.to_string_lossy().into_owned()),
+        )
+        .collect::<Vec<_>>();
+    let mut guard = ChildGuard {
+        child,
+        process_group: Some(pid as i32),
+        cleanup_group_after_exit: true,
+        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
+    };
+    let mut metadata = format!(
+        "stage=child_spawned\nargv={argv:?}\npid={pid}\nprocess_group={pid}\nmode=public_pipe\n"
+    );
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("record rack ownership before taking pipes");
+    let mut stdin = guard.child.stdin.take().expect("public rack stdin");
+    let mut stdout = guard.child.stdout.take().expect("public MIDI stdout");
+    let mut stderr = guard
+        .child
+        .stderr
+        .take()
+        .expect("public diagnostics stderr");
+    for fd in [stdout.as_raw_fd(), stderr.as_raw_fd()] {
+        // SAFETY: these are owned readers from the just-spawned product pipes.
+        let flags = unsafe { nix::libc::fcntl(fd, nix::libc::F_GETFL) };
+        assert!(
+            flags >= 0,
+            "read product pipe flags: {}",
+            io::Error::last_os_error()
+        );
+        assert_eq!(
+            unsafe { nix::libc::fcntl(fd, nix::libc::F_SETFL, flags | nix::libc::O_NONBLOCK) },
+            0,
+            "set product pipe readers nonblocking: {}",
+            io::Error::last_os_error()
+        );
+    }
+    let mut stdout_bytes = Vec::new();
+    let mut stderr_bytes = Vec::new();
+    let mut stdout_eof = false;
+    let mut stdout_error = None;
+    let startup_command = stdin.write_all(b"get tm_main inversion_probability\n");
+    let startup_flush = if startup_command.is_ok() {
+        stdin.flush()
+    } else {
+        Ok(())
+    };
+    let startup_deadline = Instant::now() + Duration::from_secs(5);
+    let mut startup_done = false;
+    let mut startup_error = None;
+    while Instant::now() < startup_deadline {
+        let mut chunk = [0u8; 4096];
+        match stderr.read(&mut chunk) {
+            Ok(0) => startup_error = Some("stderr reached EOF before startup/getter".to_owned()),
+            Ok(count) => stderr_bytes.extend_from_slice(&chunk[..count]),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => startup_error = Some(error.to_string()),
+        }
+        match stdout.read(&mut chunk) {
+            Ok(0) => stdout_eof = true,
+            Ok(count) => stdout_bytes.extend_from_slice(&chunk[..count]),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => stdout_error = Some(error.to_string()),
+        }
+        let visible = String::from_utf8_lossy(&stderr_bytes);
+        startup_done = visible.contains("paused at sample 0")
+            && visible.contains("tm_main.inversion_probability=0.25");
+        if startup_done
+            || startup_error.is_some()
+            || guard.child.try_wait().ok().flatten().is_some()
+        {
+            break;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    let before_close_status = guard.child.try_wait();
+    let children = startup_done.then(|| scoped_child_processes(pid));
+    let worker_rows = children
+        .as_ref()
+        .map(|(_, rows)| parse_process_rows(rows, pid))
+        .unwrap_or_default();
+    let editor = worker_rows
+        .iter()
+        .find(|(_, command)| command.contains("--editor-worker"));
+    let trace = worker_rows
+        .iter()
+        .find(|(_, command)| command.contains("--trace-worker"));
+    let editor_pid = editor.map(|(worker, _)| *worker);
+    let trace_pid = trace.map(|(worker, _)| *worker);
+    let editor_dir = editor.and_then(|(_, command)| worker_directory(command, "--editor-worker"));
+    let trace_dir = trace.and_then(|(_, command)| worker_directory(command, "--trace-worker"));
+    std::fs::write(artifacts.path().join("startup.stderr.raw"), &stderr_bytes)
+        .expect("preserve startup/getter bytes before closing stderr");
+    let worker_process_raw = children.as_ref().map_or(&[][..], |(_, rows)| &rows.stdout);
+    std::fs::write(artifacts.path().join("workers.ps.raw"), worker_process_raw)
+        .expect("preserve exact scoped worker inventory");
+    let stderr_closed =
+        startup_done && startup_error.is_none() && startup_command.is_ok() && startup_flush.is_ok();
+    if stderr_closed {
+        drop(stderr);
+    }
+    let trigger_write = if stderr_closed {
+        stdin.write_all(b"status\n")
+    } else {
+        Err(io::Error::other(
+            "status withheld because startup/getter was not observed",
+        ))
+    };
+    let trigger_flush = if trigger_write.is_ok() {
+        stdin.flush()
+    } else {
+        Ok(())
+    };
+    let exit_deadline = Instant::now() + Duration::from_secs(4);
+    let mut exit_status = None;
+    let mut wait_error = None;
+    while Instant::now() < exit_deadline {
+        let mut chunk = [0u8; 4096];
+        match stdout.read(&mut chunk) {
+            Ok(0) => stdout_eof = true,
+            Ok(count) => stdout_bytes.extend_from_slice(&chunk[..count]),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {}
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => stdout_error = Some(error.to_string()),
+        }
+        match guard.child.try_wait() {
+            Ok(Some(status)) => {
+                exit_status = Some(status);
+                break;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                wait_error = Some(error.to_string());
+                break;
+            }
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    if exit_status.is_some() {
+        for _ in 0..8 {
+            let mut chunk = [0u8; 4096];
+            match stdout.read(&mut chunk) {
+                Ok(0) => {
+                    stdout_eof = true;
+                    break;
+                }
+                Ok(count) => stdout_bytes.extend_from_slice(&chunk[..count]),
+                Err(error) if error.kind() == io::ErrorKind::WouldBlock => break,
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => {
+                    stdout_error = Some(error.to_string());
+                    break;
+                }
+            }
+        }
+    }
+    let editor_exists = editor_pid.map(owned_process_exists).transpose();
+    let trace_exists = trace_pid.map(owned_process_exists).transpose();
+    let editor_dir_exists = editor_dir.as_ref().map(|path| path.exists());
+    let trace_dir_exists = trace_dir.as_ref().map(|path| path.exists());
+    let group_after = owned_process_group_exists(pid as i32);
+    metadata.push_str(&format!(
+        "startup_command={startup_command:?}\nstartup_flush={startup_flush:?}\nstartup_done={startup_done}\nstartup_error={startup_error:?}\nbefore_close_status={before_close_status:?}\nworker_rows={worker_rows:?}\neditor_pid={editor_pid:?}\ntrace_pid={trace_pid:?}\neditor_dir={editor_dir:?}\ntrace_dir={trace_dir:?}\nstderr_reader_closed={stderr_closed}\ntrigger_write={trigger_write:?}\ntrigger_flush={trigger_flush:?}\nexit_status={exit_status:?}\nwait_error={wait_error:?}\nstdout_eof={stdout_eof}\nstdout_error={stdout_error:?}\nstdout_bytes={}\neditor_exists={editor_exists:?}\ntrace_exists={trace_exists:?}\neditor_dir_exists={editor_dir_exists:?}\ntrace_dir_exists={trace_dir_exists:?}\nowned_group_after_exit={group_after:?}\n",
+        stdout_bytes.len()
+    ));
+    std::fs::write(artifacts.path().join("process.txt"), &metadata)
+        .expect("preserve closed-stderr outcome before assertions");
+    drop(stdin);
+    drop(stdout);
+
+    assert!(
+        startup_command.is_ok() && startup_flush.is_ok(),
+        "initial getter write failed; {metadata}"
+    );
+    assert!(
+        startup_done,
+        "startup notice and initial q getter were not both observed; {metadata}"
+    );
+    assert!(
+        startup_error.is_none(),
+        "stderr startup capture failed: {startup_error:?}; {metadata}"
+    );
+    assert!(
+        before_close_status
+            .as_ref()
+            .is_ok_and(|status| status.is_none()),
+        "rack exited before stderr close: {before_close_status:?}; {metadata}"
+    );
+    assert!(
+        stderr_closed,
+        "public stderr was not closed after getter; {metadata}"
+    );
+    assert!(
+        editor_pid.is_some() && trace_pid.is_some(),
+        "both direct workers were not inventoried; {metadata}"
+    );
+    assert!(
+        editor_dir.is_some() && trace_dir.is_some(),
+        "both worker directories were not identified; {metadata}"
+    );
+    assert!(
+        trigger_write.is_ok() && trigger_flush.is_ok(),
+        "post-close status trigger failed: {trigger_write:?} {trigger_flush:?}; {metadata}"
+    );
+    assert!(
+        exit_status
+            .as_ref()
+            .is_some_and(|status| status.code() == Some(1)),
+        "closed-stderr route did not exit naturally with code 1; {metadata}"
+    );
+    assert!(
+        wait_error.is_none(),
+        "rack wait failed: {wait_error:?}; {metadata}"
+    );
+    assert_eq!(
+        editor_exists,
+        Ok(Some(false)),
+        "editor remained or became unobservable; {metadata}"
+    );
+    assert_eq!(
+        trace_exists,
+        Ok(Some(false)),
+        "trace remained or became unobservable; {metadata}"
+    );
+    assert_eq!(
+        editor_dir_exists,
+        Some(false),
+        "editor IPC path remained; {metadata}"
+    );
+    assert_eq!(
+        trace_dir_exists,
+        Some(false),
+        "trace IPC path remained; {metadata}"
+    );
+    assert_eq!(
+        group_after,
+        Ok(false),
+        "rack process group remained; {metadata}"
+    );
+    assert!(
+        stdout_bytes.is_empty() && stdout_eof && stdout_error.is_none(),
+        "stdout was not complete and empty; {metadata}"
+    );
+    drop(children);
+    artifacts
+        .cleanup()
+        .expect("remove closed-stderr artifacts after assertions");
 }
 
 #[test]
@@ -9007,6 +10923,101 @@ fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
     artifacts
         .cleanup()
         .expect("remove controlled missing-save artifacts");
+}
+
+#[test]
+fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
+    let artifacts = TempDir::new();
+    let source = resource("turing-machine-lfo.ron");
+    let saved = artifacts.path().join("saved-lfo.ron");
+    let save_input = format!(
+        "set tm_main inversion_probability 0.75\nnote add (\"interactive LFO note\", Some(\"Duncan\"))\nsave {}\nquit\n",
+        saved.display()
+    );
+    let save = run(
+        &[
+            OsString::from("--patch"),
+            OsString::from(source.as_os_str()),
+        ],
+        save_input.as_bytes(),
+    );
+    assert!(
+        save.succeeded(),
+        "{}; stderr={:?}",
+        save.context(),
+        save.stderr
+    );
+    assert!(saved.is_file(), "public save did not create the LFO Patch");
+    let saved_text = String::from_utf8_lossy(&save.stderr);
+    assert!(
+        saved_text.contains("inversion_probability=0.75"),
+        "{saved_text}"
+    );
+    assert!(
+        saved_text.contains("note added") && saved_text.contains("saved"),
+        "{saved_text}"
+    );
+    assert!(save.stdout.is_empty(), "save process emitted MIDI");
+
+    let reload = run(
+        &[OsString::from("--patch"), OsString::from(saved.as_os_str())],
+        b"get tm_main inversion_probability\nnote list\nquit\n",
+    );
+    assert!(
+        reload.succeeded(),
+        "{}; stderr={:?}",
+        reload.context(),
+        reload.stderr
+    );
+    let reload_text = String::from_utf8_lossy(&reload.stderr);
+    assert!(
+        reload_text.contains("inversion_probability=0.75"),
+        "{reload_text}"
+    );
+    assert!(
+        reload_text.contains("interactive LFO note") && reload_text.contains("Duncan"),
+        "{reload_text}"
+    );
+    assert!(reload.stdout.is_empty(), "read-only reload emitted MIDI");
+
+    let csv = artifacts.path().join("saved-lfo.csv");
+    let play = run(
+        &[
+            OsString::from("run"),
+            OsString::from("--patch"),
+            OsString::from(saved.as_os_str()),
+            OsString::from("--samples"),
+            OsString::from("2000"),
+            OsString::from("--scope-csv"),
+            OsString::from(csv.as_os_str()),
+        ],
+        b"",
+    );
+    assert!(
+        play.succeeded(),
+        "{}; stderr={:?}",
+        play.context(),
+        play.stderr
+    );
+    let rows = strict_midi_trace_rows(&play.stdout).expect("complete strict saved-LFO MIDI");
+    assert!(rows > 0, "saved LFO playback produced no MIDI");
+    let csv_text = std::fs::read_to_string(&csv).expect("saved-LFO Scope CSV");
+    assert!(
+        csv_text.starts_with("sample,record,module,port,value_kind,value,status,data1,data2\n")
+    );
+    assert!(csv_text.lines().count() > 1, "saved-LFO Scope CSV is empty");
+
+    println!(
+        "public LFO save/reload/play: saved q=0.75 and authored Duncan note; fresh load recovered both; finite run emitted {rows} strict MIDI rows and nonempty Scope CSV"
+    );
+    save.cleanup().expect("remove LFO save process artifacts");
+    reload
+        .cleanup()
+        .expect("remove LFO reload process artifacts");
+    play.cleanup().expect("remove LFO finite-play artifacts");
+    artifacts
+        .cleanup()
+        .expect("remove public LFO lifecycle fixtures");
 }
 
 #[cfg(unix)]
@@ -10029,6 +12040,7 @@ impl HostedPtySession {
             child,
             process_group: Some(host_pid as i32),
             cleanup_group_after_exit: true,
+            failure_receipt: None,
         };
         drop(pty.slave);
         let host_sid = nix::unistd::getsid(Some(Pid::from_raw(host_pid as i32)));
@@ -10366,10 +12378,15 @@ impl HostedPtySession {
         let path = self.metadata_path.with_extension("exit.json");
         let deadline = Instant::now() + PROCESS_LIMIT;
         loop {
+            if Instant::now() >= deadline {
+                return Err("bounded wait for rack exit receipt expired".to_owned());
+            }
             if path.is_file() {
                 let bytes = std::fs::read(&path)
                     .map_err(|error| format!("read rack receipt {}: {error}", path.display()))?;
-                let raw_path = self.artifacts.path().join("rack-exit-receipt.read.raw");
+                let read_id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+                let raw_name = format!("rack-exit-receipt.read-{read_id}.raw");
+                let raw_path = self.artifacts.path().join(&raw_name);
                 let mut raw = std::fs::OpenOptions::new()
                     .write(true)
                     .create_new(true)
@@ -10394,6 +12411,9 @@ impl HostedPtySession {
                 let source = String::from_utf8(bytes)
                     .map_err(|error| format!("rack receipt is not UTF-8: {error}"))?;
                 let receipt = parse_rack_exit_receipt(&source)?;
+                if Instant::now() >= deadline {
+                    return Err("rack exit receipt validation exceeded its deadline".to_owned());
+                }
                 return Ok((source, receipt));
             }
             if self.guard.child.try_wait().ok().flatten().is_some() {
@@ -10428,10 +12448,43 @@ impl HostedPtySession {
     ) -> Result<RackExitReceipt, String> {
         let path = self.metadata_path.with_extension("rack-status.json");
         loop {
+            if Instant::now() >= deadline {
+                return Err("bounded wait for rack exit status expired".to_owned());
+            }
             if path.is_file() {
-                let source = std::fs::read_to_string(&path)
+                let bytes = std::fs::read(&path)
                     .map_err(|error| format!("read rack status {}: {error}", path.display()))?;
-                return parse_rack_exit_receipt(&source);
+                let read_id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+                let raw_name = format!("rack-status-receipt.read-{read_id}.raw");
+                let raw_path = self.artifacts.path().join(&raw_name);
+                let mut raw = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&raw_path)
+                    .map_err(|error| {
+                        format!(
+                            "create exact rack status read {}: {error}",
+                            raw_path.display()
+                        )
+                    })?;
+                raw.write_all(&bytes).map_err(|error| {
+                    format!(
+                        "preserve exact rack status read {}: {error}",
+                        raw_path.display()
+                    )
+                })?;
+                self.metadata.push_str(&format!(
+                    "rack_status_receipt_read_path={}\nrack_status_receipt_read_bytes={}\n",
+                    raw_path.display(),
+                    bytes.len()
+                ));
+                let source = String::from_utf8(bytes)
+                    .map_err(|error| format!("rack status is not UTF-8: {error}"))?;
+                let receipt = parse_rack_exit_receipt(&source)?;
+                if Instant::now() >= deadline {
+                    return Err("rack status receipt validation exceeded its deadline".to_owned());
+                }
+                return Ok(receipt);
             }
             if self.guard.child.try_wait().ok().flatten().is_some() {
                 return Err("host exited before writing rack status".to_owned());
@@ -10466,6 +12519,7 @@ impl HostedPtySession {
             "product.meta.exit.json",
             "product.meta.rack-status.json",
             "rack-exit-receipt.read.raw",
+            "rack-status-receipt.read.raw",
             "product-midi.stdout.raw",
             "product-midi.prefill.raw",
             "terminal.prefill.raw",
@@ -10478,6 +12532,20 @@ impl HostedPtySession {
             if source.is_file() {
                 std::fs::copy(&source, retained.join(name))
                     .expect("copy successful hosted-run evidence file");
+            }
+        }
+        for entry in std::fs::read_dir(self.artifacts.path())
+            .expect("list hosted artifacts for exact receipt reads")
+        {
+            let entry = entry.expect("read hosted artifact entry");
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if (name.starts_with("rack-exit-receipt.read-")
+                || name.starts_with("rack-status-receipt.read-"))
+                && name.ends_with(".raw")
+            {
+                std::fs::copy(entry.path(), retained.join(name.as_ref()))
+                    .expect("copy exact hosted receipt bytes");
             }
         }
         std::fs::write(retained.join("captured-terminal.snapshot"), &self.captured)
