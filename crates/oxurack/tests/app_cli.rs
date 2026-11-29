@@ -10739,6 +10739,9 @@ impl HostedPtySession {
     }
 
     fn wait_prompt(&mut self) -> Result<PtyWait, String> {
+        if empty_ready_prompt_is_current(&self.captured) {
+            return Ok(PtyWait::Predicate);
+        }
         let start = self.captured.len();
         match self.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[start..]))? {
             PtyWait::Predicate => Ok(PtyWait::Predicate),

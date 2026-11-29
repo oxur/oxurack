@@ -2054,7 +2054,9 @@ fn run_tty(
                         }
                     }
                 }
-                Ok(Signal::CtrlC) if !ending && !urgent.stop_admission.load(Ordering::Acquire) => {
+                Ok(Signal::CtrlC(_))
+                    if !ending && !urgent.stop_admission.load(Ordering::Acquire) =>
+                {
                     io.cancel("frontend_ctrl_c");
                     ending = true;
                 }
@@ -2068,7 +2070,7 @@ fn run_tty(
                         "unexpected Reedline external break; staged outcomes are unpainted".into(),
                     );
                 }
-                Ok(Signal::Success(_)) | Ok(Signal::CtrlC) | Ok(Signal::CtrlD) => {}
+                Ok(Signal::Success(_)) | Ok(Signal::CtrlC(_)) | Ok(Signal::CtrlD) => {}
                 Ok(_) => return Err("unsupported Reedline signal".into()),
                 Err(error) => {
                     io.cancel(&format!("editor_error: {error}"));

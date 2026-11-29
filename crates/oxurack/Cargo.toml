@@ -46,7 +46,7 @@ bevy_time     = { version = "0.18", default-features = false, features = ["std"]
 clap = { version = "4", features = ["derive"], optional = true }
 ctrlc = { version = "3.5", optional = true }
 midir = { version = "0.11", optional = true }
-reedline = { version = "=0.52.1", features = ["external_printer"], optional = true }
+reedline = { version = "=0.53.0", features = ["external_printer"], optional = true }
 ron = { version = "0.12", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "=1.0.149", optional = true }
