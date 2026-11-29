@@ -1,3 +1,9 @@
+## Current approved bounded timing follow-up —2026-11-29
+
+Project3.131 / Arc16v1.14: Duncan explicitly approved both timing probes as opt-in controlled-host measurements, preserving assertions and functional tests, and one bounded Autonomous follow-up through independent review, push and fresh CI. Original shared5/5 remains exhausted, not reset. The only source change is two reasoned ignore attributes and the ordinary command documentation in timing.rs. CI01 stays OPEN until the approved proof and delivery complete. Scope remains paused.
+
+CDC owns prospective planning until iteration02 dispatch. The same selected CC then solely owns X/index and only its named iteration02 W report/artifacts; CDC/root HOLD overlapping writes/Cargo until explicit committed release. Root owns later main/push/freshCI after CDC acceptance. This approval supersedes the prior CI policy HOLD only for this exact follow-up; it does not resume Scope or reset any budget.
+
 ## Current Arc16 CI policy HOLD —2026-11-29
 
 Project3.130 / Arc16v1.13: source, all four children, TD01–07, nine audit findings and local composition are accepted. Exact ef727105 is on main/origin. Hosted run46279613074 failed twice at the unchanged timing-accuracy upper bound (82ms, then40ms). CI01 remains OPEN and formal arc closure is on HOLD for an explicit Operator validation-policy decision. No third retry or implementation is authorized; the two-test classification is only a proposal. Shared corrections remain5/5 without reset. Scope/TD08 and original03 CC09 remain unchanged.

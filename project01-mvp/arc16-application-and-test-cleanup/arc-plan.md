@@ -1,8 +1,14 @@
 # Arc16 — application and test cleanup
 
-Version1.13,2026-11-29. All four slices, TD01–07, nine audit findings and local composition are accepted. Exact ef727105 is on main/origin. CI01 is OPEN after two hosted failures of the unchanged timing-accuracy upper bound. Formal arc closure is on HOLD for an Operator validation-policy decision. Shared corrections remain5/5; Scope stays paused.
+Version1.14,2026-11-29. Source/children/local composition remain accepted; CI01 has an explicitly approved single test-classification follow-up. Original5/5 is not reset. Formal closure remains pending proof and fresh hosted delivery; Scope stays paused.
 
-## Current delivery hold
+## Current limited follow-up authority
+
+Project3.131 / Arc16v1.14: Duncan explicitly approved both timing probes as opt-in controlled-host measurements, preserving assertions and functional tests, and one bounded Autonomous follow-up through independent review, push and fresh CI. Original shared5/5 remains exhausted, not reset. The only source change is two reasoned ignore attributes and the ordinary command documentation in timing.rs. CI01 stays OPEN until the approved proof and delivery complete. Scope remains paused.
+
+The exact immutable assignment is [Slice04 iteration02](slice04-application-migration-closeout/cc-prompt-iteration02.md). Same selected CDC6.1Sol/high and CC6Luna/high; serial ownership and all protected boundaries persist. No new clock, dependency, harness, threshold or functional-test change is authorized. Earlier proposal/HOLD text below describes the pre-approval state.
+
+## Historical delivery hold
 
 Root's independent assembled check and the separate main-checkout build/copy/empty/selected-signal checks pass. Hosted run46279613074 attempts1 and2 both fail the same unchanged RT test (82ms, then40ms against8–30ms); later hosted gates are skipped. Source and local acceptance remain valid, but this is an unresolved delivery finding, not green hosted validation. No third retry, source change or tolerance/ignore change is authorized. [Canonical evidence and the unimplemented policy proposal](cdc-verification.md#subsequent-terminal-observation-and-disposition) govern CI01. No existing criterion is rewritten to invent a green-CI requirement.
 
@@ -44,6 +50,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.14 (2026-11-29): Operator explicitly approves one two-test opt-in classification follow-up through independent review/push/freshCI, beyond but without resetting the exhausted5/5. CI01 remains OPEN; source/application decisions and Scope hold remain unchanged.
 
 - 1.13 (2026-11-29): Root composition is independently accepted and exact ef727105 is pushed to main/origin. Two unchanged hosted attempts fail the existing accuracy test; CI01 records the unresolved validation-policy finding. Formal close remains held, with no third retry, implementation or budget reset.
 
