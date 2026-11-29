@@ -82,9 +82,9 @@ oxurack is a Cargo workspace:
   Bevy/core integration.
 - `oxurack-graph` — optional rack navigation and topology queries.
 - `oxurack` — the umbrella binary and public rack API for patch loading,
-  persistence, Scope capture, and executable examples. `rack-live` provides a
-  paused terminal command interface with configured MIDI controller mappings;
-  visual editing and external transport controls remain future/held work.
+  persistence, Scope capture, and executable examples. Its paused live command
+  interface supports configured MIDI controller mappings; visual editing and
+  external transport controls remain future/held work.
 
 Install module types with the facade, for example
 `rack.install::<TuringMachineModule>()`, before loading a patch that uses them.
@@ -113,8 +113,8 @@ Available on `main`:
   inspection and CSV export.
 - Live parameter, metadata and cable edits through the Rust API; saving the
   current configuration and replaying it in a fresh rack.
-- A paused `rack-live` terminal session with play/pause, parameter, note,
-  status and observation commands.
+- The paused live session in the umbrella `oxurack` binary provides play/pause,
+  parameter, note, status and observation commands.
 - Explicit reset/restart/load/unload operations, module removal, typed instance
   handles and bounded command processing.
 
