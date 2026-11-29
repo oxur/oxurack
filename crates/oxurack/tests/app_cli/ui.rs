@@ -67,8 +67,10 @@ fn selected_row_matches(row: &str, candidate: &str) -> bool {
         return false;
     };
     selected
+        .trim_start()
         .split(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_')
-        .any(|token| token == candidate)
+        .find(|token| !token.is_empty())
+        .is_some_and(|token| token == candidate)
 }
 
 fn selected_candidate(screen: &termlens::Screen, candidate: &str) -> bool {
@@ -155,6 +157,12 @@ fn literal_screen_and_process_decoder_controls() {
     assert!(selected_row_matches("> 1) first", "1"));
     assert!(!selected_row_matches("> 10) tenth", "1"));
     assert!(!selected_row_matches("> 20) twentieth", "2"));
+    let reference_token_matches = selected_row_matches(">10) reference 1", "1");
+    let description_token_matches = selected_row_matches(">OTHER) STATUS", "STATUS");
+    assert!(
+        !reference_token_matches && !description_token_matches,
+        "selected row matched noncandidate reference={reference_token_matches} description={description_token_matches}"
+    );
     assert!(!selected_row_matches("[ready]> note history 1", "1"));
     let menu_snapshot = "| sta\n>STATUS) }\n";
     assert!(current_draft_text_is(">STATUS) }", menu_snapshot, "sta"));
@@ -959,7 +967,7 @@ fn completion_editing_freshness_watch_and_save_reload() {
         .unwrap();
     accept_candidate(
         &mut terminal,
-        "BIPOLAR_OUT",
+        "LFO_MAIN",
         r#"scope-select [("lfo_main","bipolar_out")]"#,
     );
     submit_current_and_wait(
@@ -1167,6 +1175,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
             .contains("author=Some(\"Duncan\")")
     );
     submit_and_wait(&mut fresh, "status", "sample=0", Duration::from_secs(2));
+    assert!(
+        fresh
+            .screen()
+            .logical_text()
+            .contains("sample=0 running=false")
+    );
     fresh.send_str("quit").unwrap();
     fresh.send(Key::Enter).unwrap();
     assert!(
