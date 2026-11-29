@@ -1,0 +1,7 @@
+       0 /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/empty.stdout
+       0 /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/preload.stdout
+    1086 /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/lfo-current.stdout
+    1086 total
+      79 /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/lfo-current.csv
+0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8  /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/lfo-current.stdout
+81a43ae08a9c0b8ddd25d68578cf4ad45b0d372314d41ee84a733b62651032d2  /Users/oubiwann/lab/oxur/oxurack/.worktrees/planning/project01-mvp/arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/cdc-iteration01/lfo-current.csv

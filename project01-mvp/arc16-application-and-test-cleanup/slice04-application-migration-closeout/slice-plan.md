@@ -1,5 +1,7 @@
 # Slice04 — application migration closeout
 
+Version1.2,2026-11-29: independently ACCEPTED at d88c124632ce0e4b93adee1f70c5671c346e36c7, all seven MC rows DONE. Shared corrections finish5/5. Current1370/0/4 workspace and405/0/1 graph-off gates, copied-binary and same-LFO comparison pass; [signed review](cdc-verification.md), [close](closing-report.md) and [retrospective](cdc-retrospective.md) record limits. Root assembled composition/CI delivery remains at the canonical arc verification; Scope stays paused. Earlier execution descriptions below are historical.
+
 Version1.1,2026-11-29: candidate8bccdc6 requires final correction01 for existing Scope/Tab proof and application documentation. Shared allowance5/5 on execution. No production change is requested; prior green matrix remains source-qualified, and independent acceptance is pending.
 
 Version1.0,2026-11-29. Initial assignment from accepted03 source `3bae6e4f689216d41cf7d1d96525067bcafaeb3e`; [Arc16](../arc-plan.md) full execution authority remains active. Shared maintenance corrections4/5, not reset. CDC Sol6.1/high designs/reviews; same distinct selected CC Luna6/high implements serially. Scope features remain paused.

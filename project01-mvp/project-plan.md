@@ -1,6 +1,12 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16/Slice04 final correction —2026-11-29
+## Current Arc16/Slice04 accepted —2026-11-29
+
+Project3.129 / Arc16v1.12: Slice04 is independently accepted at d88c124632ce0e4b93adee1f70c5671c346e36c7, all seven MC rows DONE. Current HOST Make gates pass1370/0/4 across45 workspace/all-target/doc blocks and405/0/1 across22 graph-off blocks; fresh copied-binary and same-LFO10000 stdout/CSV comparisons pass. All four children, TD01–07 and nine audit findings are DONE; A16-04 remains OPEN for root’s fresh composition. Shared corrections finish5/5 without reset. Root receives the stable release for exact reviewed CI installation and already-authorized main/push/actualCI. TD08/Scope41ec357 remains deferred; original03 CC09 and all project release/hardware gates are unchanged.
+
+Earlier dated state entries below are historical snapshots; current authority and the canonical Arc16 verification govern.
+
+## Historical Arc16/Slice04 final correction —2026-11-29
 
 Project3.128 / Arc16v1.11: candidate04 source8bccdc6 has green CC gates, but independent source/map review finds missing initial-Live1200 and executed Tab-freeze oracles plus current application documentation gaps. One consolidated canonical correction01 uses existing cases and four test/Markdown paths only. Shared maintenance4/5→5/5 on execution, no reset. All04 rows remain OPEN; root product/Make/CI reviews find no other blocker. Scope/hardware/main-delivery boundaries remain unchanged.
 
@@ -289,7 +295,9 @@ boundary from [the architecture](artifacts/0005-oxurack-system-architecture.md).
 The [original catalog](artifacts/0009-module-catalog-and-build-order-v2.md) explicitly
 requires usability at every phase; its historical week labels are not a schedule.
 
-**Current outcome:** Arc15 is accepted and formally closed:01 at48b5655/all10/3of5,02 atae13d66/all8/1of5,03 atbcb56c5/all8/3of5, all26 children and all7 arc rows. [Fresh independent gate](arc15-interactive-runtime-foundations/cdc-verification.md)94f625c and [closing report](arc15-interactive-runtime-foundations/closing-report.md) supply current composition/retention/carryover proof. SourceXbcb56c5 is now fast-forwarded to main and pushed to origin/main by Duncan's2026-11-04 instruction; remote/API verified. S9b/I7f/originalaudit remain unchanged. No active contributor assignment remains; STOP before Arc07/06 execution.
+**Current outcome:** Arc16 has four independently accepted cleanup children through d88c124: real umbrella application, established CLI/UI test libraries, minimal specialized ownership support, complete Rust recipe mapping and exact tracked Python removal. Root independent composition and main/push/hostedCI are pending at [Arc16 verification](arc16-application-and-test-cleanup/cdc-verification.md). Scope presentation remains paused and original03 CC09 remains open.
+
+**Historical Arc15 outcome:** Arc15 is accepted and formally closed:01 at48b5655/all10/3of5,02 atae13d66/all8/1of5,03 atbcb56c5/all8/3of5, all26 children and all7 arc rows. [Fresh independent gate](arc15-interactive-runtime-foundations/cdc-verification.md)94f625c and [closing report](arc15-interactive-runtime-foundations/closing-report.md) supply current composition/retention/carryover proof. SourceXbcb56c5 is now fast-forwarded to main and pushed to origin/main by Duncan's2026-11-04 instruction; remote/API verified. S9b/I7f/originalaudit remain unchanged. No active contributor assignment remains; STOP before Arc07/06 execution.
 
 **Accepted inputs:** Arc14 is formally accepted/closed2026-10-31 at95d5085:
 four children/37criteria,18findings,6arcrows done. Fresh54da540 independently
@@ -323,7 +331,9 @@ branch. Integration is not an invented prerequisite for valid candidate05 work.
 | Accepted/closed — [Arc15](arc15-interactive-runtime-foundations/arc-plan.md) | Reliable interactive commands, bounded trace policy and coordinated session failure lifecycle in the real entrypoint | All3 children/all26 rows and all7 arc rows independently accepted; sourcebcb56c5/review94f625c,2026-11-04. Strict UI/MIDI streams, bounded admission/trace/fault cleanup and usable recipe delivered; now integrated/pushed main/originbcb56c5 (was stale: local candidate only, main5b unchanged) |
 | Accepted local — [Arc07/06](arc07-live-interface/slice06-terminal-completion/cdc-verification.md) | Full current grammar/port/parameter/ID Tab selection, refreshed finite snapshots, editing/bounded history and watch-safe UX | All8TC accepted124c3d8/3of5, independent current entrypoint proof and dated feature retention; [retrospective](arc07-live-interface/slice06-terminal-completion/cdc-retrospective.md). Dedicated branch only; main integration not performed |
 | Accepted local — Arc07/08 and [09](arc07-live-interface/slice09-live-graphical-scope/cdc-verification.md) | Frozen and live synchronized native/gate/pitch/outgoing-note view, freeze/resume/off/status with current raw CSV/text and owned terminal | 08cf/all8FS/2of5;09 at77c9d924/all8LS/2of5 independently accepted. Current b3 proof334/332/22/all132/six suites/native artifacts retained for README-only77; signed close/retro complete. Local only, no main integration; STOP before03/04 |
-| Remaining Arc07 — 03, then 04 | Play parameters from MIDI controls and persist configuration; then distinct external clock/transport | 03 now has current source-guided initial+refinement01 packet (was unissued design), consumes current parameter/metadata API; same selected CC completes partialde26 then independent CDC review. ActualnanoK/Bus1→PatchWork→Zebra setup chosen, finalwitness pending.04 remains unissued and consumes accepted lifecycle plus actual RT bridge/endpoint ownership |
+| Children accepted; composition pending — [Arc16](arc16-application-and-test-cleanup/arc-plan.md) | Real umbrella oxurack binary, empty/preload/run, Make copies and maintainable Rust-only tests | All four children and TD01–07 accepted through d88c124; root fresh composition/CI/main delivery remains A16-04. Shared5/5; [canonical verification](arc16-application-and-test-cleanup/cdc-verification.md) |
+| Paused — Arc07/11 and TD08 | Scope presentation/viewport work is unaccepted and parked41ec357 | No viewport/Ratatui feature is included in Arc16; resume only on separate Operator authority |
+| Remaining Arc07 — 03 human gate, then04 | Software controller/configuration is accepted; distinct external clock/transport remains later | Original03 has eight software rows DONE at362; CC09 physical/listening/save-reload/clean-stop witness remains OPEN. Arc16 preserves software behavior, not human acceptance.04 remains unissued |
 | Planned destination — Arc13 | Add the seven remaining baseline modules one usable standalone+rack increment at a time | Consume accepted spawn/sample/seed/port/persistence contracts from 09–12. Inventory and only vocabulary needed by the next selected module belong with its delivery; CDC chooses and opens the first slice when near |
 | Remaining — [Arc08](arc08-validation-and-release/arc-plan.md) | Establish final reproducibility, measured resources/timing, musical acceptance and release readiness | Trusted coverage before percentage-based hardening; actual transport before its timing claim; named hardware/Operator for physical checks. Final composition uses the integrated candidate |
 
@@ -349,7 +359,7 @@ not an added MVP requirement; MIDI-in remains post-MVP.
 
 - **Deliver the use case together.** Source/API wiring, an executable musical
   example or command, user instructions and adequate tests land in the same
-  increment. Use existing rack-live, fixtures, Scope and synchronous MIDI ownership.
+  increment. Use the umbrella oxurack application, existing resources, Scope and synchronous MIDI ownership.
   Introduce infrastructure only for a concrete assigned behavior that needs it.
 - **Preserve what works positively.** Keep standalone engines usable, saved seeded
   configuration replayable, MIDI ordered/cleanly stopped and trace stdout usable.
@@ -1784,3 +1794,8 @@ Project3.127 / Arc16v1.10: Slice04 initial assignment opens from accepted3bae6e4
 ## Version3.128 — Arc16/Slice04 correction01,2026-11-29
 
 Project3.128 / Arc16v1.11: candidate04 source8bccdc6 has green CC gates, but independent source/map review finds missing initial-Live1200 and executed Tab-freeze oracles plus current application documentation gaps. One consolidated canonical correction01 uses existing cases and four test/Markdown paths only. Shared maintenance4/5→5/5 on execution, no reset. All04 rows remain OPEN; root product/Make/CI reviews find no other blocker. Scope/hardware/main-delivery boundaries remain unchanged.
+
+
+## Version3.129 — Arc16/Slice04 accepted,2026-11-29
+
+Project3.129 / Arc16v1.12: Slice04 is independently accepted at d88c124632ce0e4b93adee1f70c5671c346e36c7, all seven MC rows DONE. Current HOST Make gates pass1370/0/4 across45 workspace/all-target/doc blocks and405/0/1 across22 graph-off blocks; fresh copied-binary and same-LFO10000 stdout/CSV comparisons pass. All four children, TD01–07 and nine audit findings are DONE; A16-04 remains OPEN for root’s fresh composition. Shared corrections finish5/5 without reset. Root receives the stable release for exact reviewed CI installation and already-authorized main/push/actualCI. TD08/Scope41ec357 remains deferred; original03 CC09 and all project release/hardware gates are unchanged.

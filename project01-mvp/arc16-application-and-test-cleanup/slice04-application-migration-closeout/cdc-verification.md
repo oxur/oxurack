@@ -1,4 +1,30 @@
-# Slice04 CDC review — candidate requires correction
+# Slice04 CDC acceptance
+
+Signed by CDC `/root/cdc_controller_config`, gpt-6.1-sol/high, on 2026-11-29. **Accepted source: `d88c124632ce0e4b93adee1f70c5671c346e36c7`. All seven MC rows are DONE.** The implementation and its candidate evidence are separate contributions from the selected gpt-6-luna/high CC; W candidate evidence is `050ad278e66e89ffe58bb8bb71c8b7c13510800d`. Shared maintenance corrections are exhausted at 5/5, without reset.
+
+I independently reviewed the complete final four-file correction and the two-name README follow-on. The live wait now requires a complete transported frame whose metadata and plot body agree at sample1200 or later. The existing controller workflow actually types Tab, accepts and submits `scope freeze`, checks a fresh frozen identity and matching complete body at sample420 or later, then resumes/off and exits naturally. The earlier production/Make/resource/API review remains applicable: the correction changes tests and Markdown only. Prior design and diagnostic involvement are disclosed; I did not repair product or test code during review.
+
+| Row | Independent disposition |
+| --- | --- |
+| MC01 | DONE. Complete source/call-site review retained; the current workspace run actually passes all-three-clock-mode invalid-MIDI continuation, all-valid-value PitchBend and all-u8 Scale controls. |
+| MC02 | DONE. Fresh host runs of the retained main-bcb legacy executable and copied current application use the same LFO blob,10000 samples, capacity100000 and no selected ports. Both stdout and CSV compare byte-for-byte:1086 bytes and79 lines including header, hashes recorded below. This is MIDI-record CSV parity, not selected-signal parity or an exact048 whole-dependency build. |
+| MC03 | DONE. Both corrected public Scope/controller cases pass in both current feature modes. Complete live/frozen/resumed transport, raw-capture CSV relationships, actual Tab composition and natural cleanup are inspected and executed; no terminal-cell or physical-controller conclusion follows. |
+| MC04 | DONE. The eight frozen recipe populations and current owner map were reviewed against actual sources. Exactly eight tracked Python sources are deleted; current tracked-Python inventory is empty. The optional historically failing session-leader boundary remains disclosed, not an ignored success. The map's mistaken pure-control name for the SET0.5 workflow is corrected to its actual executed diagnostics owner. |
+| MC05 | DONE. Fresh make-build/copy comparison, true-Null empty start, preload and finite copied-binary commands pass. README primary launch commands, resource locations, Make ownership and the named module-author/advanced-extension distinction match source. Original README whitespace remains unstaged. |
+| MC06 | DONE. Independent HOST `make check`:1370 passed/0 failed/4 ignored across45 complete result blocks, comprising1360 all-target passes in35 blocks plus10 doctest passes in10 blocks. Independent `make test-app`:405/0/1 across22 blocks. App integration is58/0/1 in each mode; all168 app-bin units pass. Strict Clippy and formatting pass within make check. |
+| MC07 | DONE for the assigned recipe criterion. CDC and root read the complete adapted workflow; its source-qualified actionlint receipt passes. Exact proposal SHA is `de969bb563176f7d33db23fad2a4c4a51c3bd65695cda8842cf0e33430d55d35`. Installation and actual hosted CI remain root delivery work, not an already-observed result. |
+
+Raw independent receipts are in [artifacts/cdc-iteration01](artifacts/cdc-iteration01/). Logs were redirected from command start, with actual HOST tool mode. The current RT/PitchBend/Scale test names and both corrected Scope names appear as passed. The app's one ignore is the explicitly invoked host adapter; three RT ignores predate this work. No zero-selected attempt is counted.
+
+The fresh LFO stdout SHA256 is `0e140b2f6b9fe92fdb798326339e834445fc617d5aab83ad7d8bc3a4562cc6d8`; CSV is `81a43ae08a9c0b8ddd25d68578cf4ad45b0d372314d41ee84a733b62651032d2`. The legacy binary remains in ignored target storage, not Git. Its currently measured SHA is `725d4dd4708e09a743b6763a14c51ac0af07fdf48019156e82d82f60f73908fe` and size19561176 bytes. Original source/native dependency lineage is retained in the map. The first manual composition command removed an incorrectly named third hook; it is preserved as a precursor. Acceptance uses the separate exact SET/CC/POST_REAP-unset run, whose status and outputs are retained.
+
+Unchanged product-source evidence from8b remains explicitly retained: no-app libraries78/76, strict docs, release/copy smokes and the separate40079-line four-selected-port capture. They are not relabelled fresh d88 executions. Both independent current Make matrices are fresh. Earlier fixture-path failures, ambiguous interrupted Null attempt, pre-refresh copy mismatch, Scope exit1/raw and intake/PID/guard qualifications remain preserved; later passes or absence inventories do not establish historical causes or retroactive compliance.
+
+Final current inventory has no matching X application/test executable processes. X has an empty index, only the original README line and known untracked cache dirname. README SHA is `ecca19bd32760b79d208236e7738fe4a2b9c1fe49056ae5b6e0dbaa967b4291f`; its873-byte residual line remains SHA `90c574f581f4eb688820499c815eee7e3f070f8ce085a5f54bebabc8dd66d9bb`. Unknown cache and forbidden audit contents were not inspected or cleaned. Scope presentation debt, parked41ec357 and original03 CC09 remain unchanged. Arc16 still needs root's independent assembled composition at [the canonical arc verification](../cdc-verification.md), then final arc disposition and already-authorized integration/CI delivery.
+
+---
+
+# Previous Slice04 CDC review — candidate requires correction
 
 Signed CDC /root/cdc_controller_config, gpt-6.1-sol/high,2026-11-29. Source `8bccdc615c5c77fea97973aea75da681234580f7`; candidate evidence `24a67c92fc2716052bd0ae9ed368f26f82e28703`. This is independent changed-source/evidence review, not acceptance. All MC rows remain OPEN pending the finite correction and current independent gates. Shared maintenance allowance is4/5 before correction execution.
 

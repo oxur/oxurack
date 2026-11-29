@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version1.11,2026-11-29. Status: active; Slices01–03 accepted50c1546/0b4be59/3bae6e4. All nine retained audit rows are independently DONE; final application/parity/removal and strict assembled gates remain04, then root composition. Shared corrections4/5. Scope stays paused.
+Version1.12,2026-11-29. All four slices are independently accepted, latest source d88c124. TD01–07 and all nine original audit findings are DONE; A16-04 remains OPEN pending root independent composition and delivery. Shared corrections5/5. Scope stays paused.
 
 ## Authority and outcome
 
@@ -38,6 +38,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.12 (2026-11-29): Accepted04 at d88c124 after independent1370/0/4 workspace and405/0/1 graph-off matrices plus copied-binary/same-LFO comparison. All children and TD01–07 close; canonical arc verification reserves root composition. Exact reviewed CI install/main/push/actualCI remain root delivery; TD08 and original hardware gates remain unchanged.
 
 - 1.11 (2026-11-29): Final04 candidate8bccdc6 retains green CC matrix but misses two inherited Scope/completion oracles and current documentation details. One consolidated test/Markdown-only correction consumes shared5/5 on execution; independent acceptance/root composition remain pending.
 

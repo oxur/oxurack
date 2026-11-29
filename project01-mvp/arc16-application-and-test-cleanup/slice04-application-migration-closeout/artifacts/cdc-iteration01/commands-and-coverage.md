@@ -1,0 +1,11 @@
+# Independent execution receipt
+
+Source d88c124632ce0e4b93adee1f70c5671c346e36c7; starting W050ad278e66e89ffe58bb8bb71c8b7c13510800d. Actual tool mode for application/IPC commands and the filtered process inventory was HOST (`require_escalated`). Cwd and branch/HEAD were checked before commands. Start time is in start.txt. No product/test code was edited by CDC.
+
+Commands were `make check`, then `make test-app`, with combined output redirected from command start to make-check.log/test-app.log and exit status to the matching .status files. Complete result summaries produce1370/0/4 in45 blocks and405/0/1 in22 blocks. Strict Clippy/fmt are within make check; the three public-input repair tests and two corrected Scope cases are actual passed names.
+
+Then `make build` refreshed the graph-on debug copy immediately before `cmp target/debug/oxurack bin/oxurack`. Copied `bin/oxurack </dev/null` and preload with stdin `status\nhelp\nquit\n` exited0 with empty stdout. The retained legacy target and copied current `oxurack run` each used `--patch crates/oxurack/resources/patches/turing-machine-lfo.ron --samples 10000 --scope-csv NEW_OWNED_PATH --scope-capacity 100000`, without any scope-port or endpoint. Both stdout/CSV cmp0. Exact current/legacy files and statuses use the exact-hooks-* prefix; hashes agree with the original CC comparison.
+
+The first manual precursor mistakenly unset a nonexistent LFO_ADVERSARIAL third hook instead of POST_REAP_MS. Those outputs remain under the earlier lfo-/empty/preload names and are not the exact-hook acceptance receipt. The corrected command explicitly unset OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE, OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE and OXURACK_RACK_LIVE_TEST_POST_REAP_MS before all four fresh commands, with separate destinations and no overwrites. This was a command-method correction, not an observed product failure or a matrix retry.
+
+The final HOST ps inventory filtered executable comm paths to this X's bin/oxurack and target application/test/legacy binaries. It found no current matching rows; it does not prove historical cleanup. source-status.txt records only the protected README residual and known unknown-cache dirname. tracked-python.txt is empty. The873-byte README line hash matches the original. No raw log/CSV/grid was whitespace-normalized or whitespace-checked.

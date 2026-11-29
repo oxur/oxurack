@@ -1,5 +1,11 @@
 # Application migration and debt cleanup
 
+## Current accepted cleanup children —2026-11-29
+
+Project3.129 / Arc16v1.12: Slice04 is independently accepted at d88c124632ce0e4b93adee1f70c5671c346e36c7, all seven MC rows DONE. Current HOST Make gates pass1370/0/4 across45 workspace/all-target/doc blocks and405/0/1 across22 graph-off blocks; fresh copied-binary and same-LFO10000 stdout/CSV comparisons pass. All four children, TD01–07 and nine audit findings are DONE; A16-04 remains OPEN for root’s fresh composition. Shared corrections finish5/5 without reset. Root receives the stable release for exact reviewed CI installation and already-authorized main/push/actualCI. TD08/Scope41ec357 remains deferred; original03 CC09 and all project release/hardware gates are unchanged.
+
+[Canonical verification](../../arc16-application-and-test-cleanup/cdc-verification.md) and signed child reviews supply current dispositions. Earlier proposals, issued prompt and raw attempts remain historical inputs; they do not reinstate the superseded termlens veto or persist-then-close advice.
+
 ## Current accepted03 —2026-11-29
 
 Project3.126 / Arc16v1.9: Slice03 ACCEPTED3bae6e4, all10 OP rows and nine original audit findings DONE. Independent final app targets each58/0/1; bin168 retained source-identically from8c450; fmt passes. Five product lint pairs and all TD01–07/parity/Make/docs/Python-removal/global gates remain04; shared4/5. CDC opens04 immediately under existing full-arc authority. Scope/original hardware and root integration boundaries remain unchanged. Current Arc16 signed verification and ledger govern; older candidate/HOLD statuses below are historical.

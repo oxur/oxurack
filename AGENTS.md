@@ -1,3 +1,9 @@
+## Current Arc16 accepted children / root composition —2026-11-29
+
+Project3.129 / Arc16v1.12: Slice04 is independently accepted at d88c124632ce0e4b93adee1f70c5671c346e36c7, all seven MC rows DONE. Current HOST Make gates pass1370/0/4 across45 workspace/all-target/doc blocks and405/0/1 across22 graph-off blocks; fresh copied-binary and same-LFO10000 stdout/CSV comparisons pass. All four children, TD01–07 and nine audit findings are DONE; A16-04 remains OPEN for root’s fresh composition. Shared corrections finish5/5 without reset. Root receives the stable release for exact reviewed CI installation and already-authorized main/push/actualCI. TD08/Scope41ec357 remains deferred; original03 CC09 and all project release/hardware gates are unchanged.
+
+CDC owns only the exact closeout commit until explicit release; root then owns X/W/index for reviewed ci.yml installation and independent assembled composition. No active CC assignment, product repair or successor feature is implied. The canonical record is project01-mvp/arc16-application-and-test-cleanup/cdc-verification.md. Earlier dated authority snapshots are superseded where they conflict.
+
 ## Current Arc16/Slice04 final correction —2026-11-29
 
 Project3.128 / Arc16v1.11: candidate04 source8bccdc6 has green CC gates, but independent source/map review finds missing initial-Live1200 and executed Tab-freeze oracles plus current application documentation gaps. One consolidated canonical correction01 uses existing cases and four test/Markdown paths only. Shared maintenance4/5→5/5 on execution, no reset. All04 rows remain OPEN; root product/Make/CI reviews find no other blocker. Scope/hardware/main-delivery boundaries remain unchanged.

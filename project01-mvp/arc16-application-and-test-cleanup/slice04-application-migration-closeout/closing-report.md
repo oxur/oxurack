@@ -1,0 +1,9 @@
+# Slice04 closing report
+
+Accepted on2026-11-29 at source `d88c124632ce0e4b93adee1f70c5671c346e36c7`, all seven MC criteria independently DONE. [Signed CDC verification](cdc-verification.md) contains the row walk, exact current1370/0/4 workspace and405/0/1 graph-off results, fresh copied-binary/legacy comparison and source-qualified retention. Shared corrections finish at5/5, without a sixth pass.
+
+The umbrella application now has a real optional-app binary, genuine empty REPL, explicit preload and finite run mode; Make produces the generated bin copy. Private app/resources and Rust tests replace the oversized executable example and eight tracked Python harnesses. The original RT/MIDI/Scale repairs retain valid-input behavior. Current usage and API ownership are documented; standalone engines and intentional module-author/ECS extension points remain available.
+
+Silent-drop review retains all eight recipe populations, their changed empty/CtrlC contracts, meaningful Scope transport/CSV/Tab composition, strict MIDI, lifecycle/pressure and diagnostics obligations. MIDI/.125 pressure evidence is explicitly distinct from same-LFO signal parity. The optional failing session-leader boundary and documented termlens dev-infrastructure risk remain visible. Mechanical grouping of the remaining large specialized test module is a bounded maintainability follow-up, not a concealed coverage gap or new framework assignment.
+
+TD01–07 can close from this slice and the three accepted predecessors; TD08 remains deferred. Root composition, exact reviewed CI installation and main/push/actual hosted results remain separate Arc16 delivery steps. Scope/viewport/Ratatui/transport implementation and original03's human witness are not accepted by this cleanup. Original user README bytes and unknown residue remain protected.
