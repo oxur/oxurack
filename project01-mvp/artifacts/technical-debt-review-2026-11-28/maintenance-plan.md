@@ -1,6 +1,12 @@
 # Application migration and debt cleanup
 
-## Current proposal — 2026-11-29 — awaiting Duncan's review
+## Current authority — Arc16 approved, 2026-11-29
+
+Duncan approved updating the plans, opening the first slice, and executing the entire refactor/removal in Autonomous Mode. [Arc16](../../arc16-application-and-test-cleanup/arc-plan.md) is now the execution plan-of-record; its ledger carries every TD01–07 and RTA/RUST finding with original evidence and the unchanged shared0/5 correction allowance. TD08 and Scope remain deferred. The [approved practical-risk reassessment](termlens-assessment/practical-risk-reassessment.md) supersedes the earlier termlens veto: use pinned dev-only termlens for ordinary UI flows, document the nonblocking risk and ordinary CI containment, retain custom support only for concrete uncovered contracts. No new inquiry, local fork or custom supervisor is authorized or required.
+
+The immutable old cc-prompt.md and the proposal/history below remain preserved inputs, not current competing assignments. One API correction governs new instructions: assert_fs1.1.4 persistence is irreversible and a persisted directory's close() is a no-op. Do not use persist-then-close as a cleanup recipe; use ordinary library ownership with optional diagnostic persistence and record actual retention mode. No new fixture framework is needed. Root coordinates already-authorized main merge/push/CI after accepted Arc16 handoff; no release/Scope feature/native endpoint action.
+
+## Historical proposal — 2026-11-29 — reviewed before approval
 
 **PLAN ONLY. Implementation remains on HOLD.** Duncan requested a concrete cleanup plan based on the Rust audits and bounded termlens assessment, with established libraries first and minimal custom support. Approval to prepare/review this plan is not approval to execute it. No CC assignment is issued, source edited, dependency added, test run, merge/push performed or acceptance changed by this proposal. Scope presentation work remains paused; parked `41ec357` is not an implementation input.
 

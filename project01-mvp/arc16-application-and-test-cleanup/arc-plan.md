@@ -1,0 +1,42 @@
+# Arc16 — application and test cleanup
+
+Version 1.0, 2026-11-29. Status: active. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+
+## Authority and outcome
+
+Duncan approved updating plans, opening the first slice, and continuing the **entire refactor and removal in Autonomous Mode**. This lifts the maintenance implementation HOLD. Deliver the real umbrella-crate application with maintainable Rust tests, remove replaced bespoke support and all eight tracked Python harnesses after meaningful coverage is accounted for, independently verify each increment and arc composition, close and retrospect, then stop. Root coordinates the already-authorized main merge/push/hosted-CI delivery after this accepted handoff. No release/tags, endpoint opening, new inquiry, or Scope/Ratatui/transport feature work.
+
+CDC `/root/cdc_controller_config`, selected gpt-6.1-sol/high, designs and independently reviews one distinct CC selected gpt-6-luna/high. Settings persist from the explicit Operator choice. Use serial X/W/index ownership and local scoped commits. CDC owns planning until dispatch; CC then owns X/index and the named slice execution records until an exact committed release. Root holds overlapping mutations/builds. Arc composition needs root's independent review of CDC's assembled result, recorded at closure; child acceptances alone do not establish composition.
+
+X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations`, actual branch `codex/terminal-tech-debt-cleanup`. W is the existing `planning` worktree. Preserve the current mixed README (`fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79` at opening), separating its original user whitespace from authorized migration prose at final staging. Do not consume or alter unknown bytecode, the forbidden original audit, protected refs/worktrees, or parked Scope `41ec357`.
+
+**Shared correction allowance: 0/5 consumed at opening, inherited from the maintenance assignment.** Four initial slices do not reset it; actual corrective executions increment the shared count. Original03/11 budgets and human gates remain unchanged.
+
+## Approved engineering decisions
+
+- Ordinary CLI/finite tests use assert_cmd 2.2.2, predicates 3.1.4 and assert_fs 1.1.4 as dev dependencies, exercising Cargo's actual compiled binary. No custom runner or nested Cargo builds.
+- Ordinary interactive UI tests use dev-only pinned termlens 0.11.11. The [approved practical-risk disposition](../artifacts/technical-debt-review-2026-11-28/termlens-assessment/practical-risk-reassessment.md) supersedes the earlier adoption veto. Its allocating post-fork path remains a documented, nonblocking test-infrastructure risk. Standard CI step/job timeout contains a hung run; library wait deadlines do not cover every spawn hang or guarantee local termination. No upstream-fix prerequisite, local fork or custom supervisor.
+- A literal, correctly quoted OS exec/redirection launched from Rust may isolate ordinary UI stdout without a new Cargo binary or test-launcher framework. Real pressure/EOF tests keep their actual stream contract; the research file/FIFO adapters are not automatic parity.
+- Custom Unix support remains only for concrete unread-terminal, private protocol, or parent-live foreground-host obligations. Preserve domain/freshness/complete-capture/Termios/cleanup assertions; remove replaced owners rather than retaining equally large facades. Reassess mechanisms against the actual user behaviour without silently waiving coverage.
+- assert_fs persistence is irreversible: `into_persistent()` changes `close()` into a no-op in 1.1.4. **Do not prescribe persist-then-close as deletion.** Use normal library ownership and explicit close on ordinary success; documented opt-in persistence may retain diagnostic fixtures. Record the actual validation retention mode. No catch_unwind or fixture framework solely for ordinary leaf failures; assert_cmd failure diagnostics and captured Cargo logs suffice there.
+
+## Usable increments
+
+| Slice | Delivered improvement | Dependency and retained work |
+| --- | --- | --- |
+| 01-cli-test-libraries | Ordinary CLI/finite/config cases use established tools and isolated fixtures directly | First; removes replaced ordinary bodies, retains specialized support until its actual consumers move |
+| 02-terminal-test-libraries | Ordinary editing/history/completion/diagnostic UI flows use termlens screen/input APIs | Consumes 01; preserves strict stdout and response freshness, excludes new viewport work |
+| 03-owned-process-fixtures | Minimal shared ownership/protocol/pressure support, nine audit findings disposed | Consumes 02's removal boundary; bounded typed outcomes, no false success, useful coverage rather than old helper replication |
+| 04-application-migration-closeout | Remaining parity, application/Make/docs/API inventory, Python removal and assembled validation | Consumes 01–03; same-fixture LFO10000 stdout/CSV and inherited Scope frame/capture/CSV regression preservation, not new Scope scenarios |
+
+The [arc ledger](ledger.md) carries TD01–07 and all nine audit rows with their original identities. TD08 remains deferred to future presentation design. All eight frozen Python suites remain read-only data until coverage mapping and Rust proof permit exact tracked deletion; no Python execution or new Python code. Preserve the original issued maintenance prompt and raw evidence.
+
+## Gates and closing boundary
+
+Each slice uses focused affected tests and applicable quality checks; final assembled gates retain workspace all-features/all-targets **and doctests**, app graph on/off, no-app library modes, strict Clippy/docs, fmt, Make build/build-release/test/test-app/lint/check, copied debug/release binary identity and launch smokes. Run every app/PTY/PIPE test and copied-binary smoke through the authorized host route, and Git writes likewise; no repeated default-route IPC failures. No simultaneous build changes beneath live test processes. Preserve actual failures/retries and source/input/tool-mode provenance. Do not whitespace-check raw logs/grids.
+
+Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
+
+## Version history
+
+- 1.0 (2026-11-29): Operator-approved whole-arc library-first cleanup supersedes the maintenance HOLD and earlier termlens veto without changing historical findings or the shared correction cap. Opened 01.

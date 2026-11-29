@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current maintenance plan review — 2026-11-29
+## Current Arc16 execution — 2026-11-29
+
+Project3.119: Duncan approved the entire refactor/removal in Autonomous Mode. [Arc16 application and test cleanup](arc16-application-and-test-cleanup/arc-plan.md) now owns the maintenance carryover and nine audit findings: 01 ordinary CLI libraries, 02 terminal-test libraries, 03 minimal owned-process fixtures, 04 application/parity/docs/Make/Python-removal closeout. Slice01 is opened with a concrete direct-library recipe at sourcefe591615 on codex/terminal-tech-debt-cleanup; one selected Luna6/high CC implements and Sol6.1/high CDC independently reviews, with serial ownership and the original shared0/5 correction allowance. Approved dev-only termlens0.11.11 has a documented nonblocking test-infrastructure risk, not an upstream-fix gate. The old HOLD is lifted only for this cleanup. Scope11/41ec357 stays parked; original03 witness and all project/arc release/hardware obligations retain their owners/status. Root coordinates the already-authorized main merge/push/actualCI after accepted handoff. No release/tag/native/new-inquiry/Scope-feature work; stop after Arc16.
+
+## Historical maintenance plan review — 2026-11-29
 
 Project3.118: Duncan requests a concrete, reviewable cleanup plan from the Rust audits and bounded termlens assessment. The [maintenance proposal](artifacts/technical-debt-review-2026-11-28/maintenance-plan.md) sequences established CLI/fixture libraries, minimal specialized-support repairs, scenario reconciliation, remaining application migration and final independent verification. **Planning/review only; implementation remains HOLD pending Duncan's review.** Source freezefe591615, branchcodex/terminal-tech-debt-cleanup, existing implementation worktree. TD01–07 remainOPEN/TD08DEFERRED; no audit finding closed, correction budget reset or CC prompt issued. Termlens adoption stays held for unresolved spawn-safety/stdout/topology requirements; no further inquiry automatically authorized. Scope11/41ec357 stays parked, existing arc/slice acceptance and human witness gates unchanged. Main merge/push/CI delivery remains a separate held step before any Scope resumption.
 
@@ -1701,3 +1705,7 @@ Currentdata:365/363/22/158allnamesretained,8fullmains/6tracecases; no newglobalR
 ## Version3.118 — maintenance/testing cleanup proposal,2026-11-29
 
 Added a current pointer to the Operator-requested plan review after diagnosis and one bounded termlens trial. The existing maintenance record owns the detailed five-package proposal and audit-row mapping. No new arc/slice, source execution, acceptance, budget reset, dependency adoption, Scope resumption or main action. Historical issued prompts and source-qualified evidence remain intact; approval to plan is not approval to implement.
+
+## Version3.119 — approved Arc16 refactor and removal,2026-11-29
+
+Duncan approved execution of the entire cleanup using the revised practical-risk decision. Opened Arc16 and its first usable CLI-library slice; carried all TD and audit identities without acceptance or correction-budget reset. Established-library use and removal are the delivery, with minimal specialized support and full inherited application/parity gates. Root retains final integration coordination; Scope/physical/release gates are unchanged.

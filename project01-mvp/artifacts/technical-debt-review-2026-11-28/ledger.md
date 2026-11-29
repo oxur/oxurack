@@ -1,5 +1,10 @@
 # Maintenance acceptance ledger
 
+## Current carryover owner — Arc16, 2026-11-29
+
+Duncan approved full refactor/removal execution. [Arc16 ledger](../../arc16-application-and-test-cleanup/ledger.md) carries ALL TD01–07 and nine audit findings with original identities/evidence; their current independent dispositions will be recorded there and reconciled here at close. TD08 remains deferred. The shared correction allowance remains0/5; new initial slices do not reset it. The historical HOLD and termlens-veto proposal below are superseded by the Arc16 authority and approved practical-risk disposition, not rewritten as if they never occurred.
+
+## Historical maintenance state before Arc16 approval
 TD01–TD07 remain OPEN; TD08 remains DEFERRED. CC evidence is proposed until CDC independently disposes it. Correction budget0/5 in the recorded assignment, with no reset or pass consumed by this proposal. Original source baseline048b055; current audited freezefe591615. Scope11 is paused and03 CC09 remains open. The requested no-Python policy is committed; integration coverage must migrate to Rust. The 2026-11-29 [cleanup-plan amendment](maintenance-plan.md#current-proposal--2026-11-29--awaiting-duncans-review) is awaiting Duncan's review. **Implementation HOLD.**
 
 | ID | Required result | Status | Evidence / disposition |

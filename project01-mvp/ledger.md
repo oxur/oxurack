@@ -1,5 +1,7 @@
 # Project01 MVP — composition ledger
 
+Current 2026-11-29: [Arc16](arc16-application-and-test-cleanup/ledger.md) owns the approved application/test cleanup carryover. P01–06 remain open, P07 retains its original acceptance; no higher-scale or hardware/visual gate closes from opening this arc. The original shared maintenance correction allowance remains0/5. Scope work remains paused. Historical ledger/evidence below is retained.
+
 Opened 2026-09-17 during retrospective migration. These are current reconciliation
 and composition obligations, not reconstructed historical acceptance records.
 All rows start open. One-Contributor checks will be recorded as attested; any
