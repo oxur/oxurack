@@ -1,0 +1,9 @@
+# Slice02 closing report
+
+Accepted on2026-11-29 at source `0b4be59c3ab1dc8b4294031500c9d87540e88654`, after CC evidence release `c367c3332c08840233a8a57b9c618e76b16f0d1e` and independent CDC source review/reproduction. All six UI rows are done. See [signed verification](cdc-verification.md) for exact commands, populations, raw receipts and limits. Two shared corrective executions were consumed:2/5 across the maintenance assignment.
+
+Ordinary history/completion/edit/watch/save-reload now uses direct dev-only termlens APIs with one fixed quoted stdout redirection. Old business bodies and unused menu helpers are removed. Current empty-prompt, submitted-response, first-selected-token and known-child checks discriminate the actual false-positive patterns found during review. A fresh process retains saved values/author and starts at sample0 with playback stopped. Representative natural stream/EOF/known-helper checks pass; this does not resolve paused viewport/painter issues or replace real pressure/Termios/transport owners.
+
+Silent-drop comparison retains sync-failure/full-Termios, cancellation, unread pressure, private protocol, controller and diagnostic/frame/CSV obligations under03/04. Retained Clippy21 test sites plus five distinct product pairs remain there; final strict quality is still mandatory. Historical startup FileExists remains unexplained, not relabeled fixed. Original prompts/raw failures and source-qualified persisted data remain intact.
+
+Project3.122 / Arc16v1.5 records this child acceptance. Whole Arc16 continues through03 and04; a fresh selected Luna6/high CC will implement03 after its compact assignment, with no parallel writer or correction reset. No main/native/Scope/release action was performed. CDC owns planning until the next dispatch; source/index are quiescent with only protected README and unknown bytecode remaining.

@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16/Slice02 execution — 2026-11-29
+## Current Arc16/Slice02 accepted — 2026-11-29
+
+Project3.122 / Arc16v1.5: Slice02 is accepted at0b4be59, all six UI rows independently reviewed. UI4/0 in both graph modes (three workflows and one literal control), cli12/0, fmt/tree pass; retained Clippy21 test sites plus five distinct product pairs remain03/04. Shared corrections2/5. [Signed review](arc16-application-and-test-cleanup/slice02-terminal-test-libraries/cdc-verification.md) preserves old FileExists/source/formatter qualifications and actual stream limits. CDC prepares03 using one fresh selected Luna6/high CC, with serial ownership and no reset. All TD/global audit rows remain open, Scope stays paused, original03 human witness stays open, and root integration follows the completed accepted arc.
+
+## Historical Arc16/Slice02 execution — 2026-11-29
 
 Project3.121 / Arc16v1.2: initial [02 prompt](arc16-application-and-test-cleanup/slice02-terminal-test-libraries/cc-prompt.md) issues ordinary history/completion/edit/watch/save-reload replacement using approved dev-only termlens and fixed stdout redirection. Mixed Termios/cancel/pressure/protocol and diagnostic/frame/CSV obligations retain explicit03/04 owners. Same selected CC reuses completed unchanged intake; source baseline accepted50c1546, serial ownership. Shared0/5 unchanged;01 remains accepted and full strict lint remains owed. No Scope feature or main delivery work starts.
 
@@ -1725,3 +1729,7 @@ Independent review accepts the ordinary CLI replacement at50c1546, with explicit
 ## Version3.121 — Arc16/Slice02 issued,2026-11-29
 
 Opened the concrete termlens ordinary-UI increment and recorded the mixed-case split discovered during preparation. Existing restoration/transport obligations remain with03/04; no old helper mechanism is automatically a product requirement. Whole-arc authority, selected contributors, shared correction cap and paused Scope remain unchanged.
+
+## Version3.122 — Arc16/Slice02 accepted,2026-11-29
+
+Independent review accepts0b4be59 after two finite corrective executions and exact current UI/CLI reproduction. Preserve unexplained historical startup and source-qualified artifact limits; retain final quality and specialized ownership obligations03/04. Root authorized a fresh selected CC for the next support-removal domain, without parallel ownership or allowance reset.
