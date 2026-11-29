@@ -1,0 +1,8 @@
+Source branch/head and pre-gate status:
+codex/terminal-tech-debt-cleanup
+8bccdc615c5c77fea97973aea75da681234580f7
+ M README.md
+ M crates/oxurack/tests/app_cli.rs
+ M docs/application-and-api-boundaries.md
+ M docs/user-testing-workbench.md
+?? crates/oxurack/examples/rack_live/

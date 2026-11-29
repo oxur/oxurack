@@ -1,0 +1,4 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-c77d47249b4e4931)
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmp3DjL2b
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpGl6EmC

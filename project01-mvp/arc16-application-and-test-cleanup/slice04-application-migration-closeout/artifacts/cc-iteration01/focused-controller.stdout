@@ -1,0 +1,7 @@
+
+running 1 test
+retained public controller evidence at /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpGl6EmC
+test public_controller_mapping_watch_and_partial_line_are_correlated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 2.02s
+

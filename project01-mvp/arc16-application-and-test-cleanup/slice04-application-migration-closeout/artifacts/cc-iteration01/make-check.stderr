@@ -1,0 +1,50 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.38s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.90s
+     Running unittests src/lib.rs (target/debug/deps/oxurack-2686407be5ed3e27)
+     Running unittests src/main.rs (target/debug/deps/oxurack-72260516deffe11f)
+     Running tests/app_cli.rs (target/debug/deps/app_cli-fc0f323cee1809ff)
+     Running tests/cables.rs (target/debug/deps/cables-7e696af630214750)
+     Running tests/clock.rs (target/debug/deps/clock-d0f2ddb40a454407)
+     Running tests/expanders.rs (target/debug/deps/expanders-6fa2730ff0f31fda)
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-81507ff01718bf24)
+     Running tests/labels.rs (target/debug/deps/labels-ddb90205260f6e54)
+     Running tests/lfo.rs (target/debug/deps/lfo-ca3b4f2d432c199a)
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-f28f9c87a81c6427)
+     Running tests/midi_output.rs (target/debug/deps/midi_output-69076120b075087d)
+     Running tests/module_installation.rs (target/debug/deps/module_installation-8bad6e6420c933c8)
+     Running tests/observations.rs (target/debug/deps/observations-4d9c88cdbeab2462)
+     Running tests/persistence.rs (target/debug/deps/persistence-b3cb5b02ca5c31e5)
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-391feee974d8269f)
+     Running tests/scope.rs (target/debug/deps/scope-02602bc72523186e)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-ade08de481c01394)
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-7fd05cc263ce7d00)
+     Running unittests examples/annotate-live-patch.rs (target/debug/examples/annotate_live_patch-7b1e7494788c403c)
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-6aa62cf941c127b7)
+     Running unittests examples/rewire-live-patch.rs (target/debug/examples/rewire_live_patch-1b745c82d4e71905)
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-c73a871a9d3514c7)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_core-50557aef1d669969)
+     Running tests/integration_full_cycle.rs (target/debug/deps/integration_full_cycle-8acfb15558ff6635)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-26652439384bb3fc)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_graph-b17e1ef998a0144d)
+     Running tests/patch_load_populates_graph.rs (target/debug/deps/patch_load_populates_graph-93639f4fad44403c)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_midi-0d89fd13245d877e)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_clock-30b740322fefe764)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_lfo-2d23d887e627b116)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_midiout-b3d3c86a15cddd72)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_turingmachine-08fe6d58094da06e)
+     Running unittests examples/mk2-core.rs (target/debug/examples/mk2_core-7761daa2ab12591b)
+     Running unittests examples/validated-midi.rs (target/debug/examples/validated_midi-a4705cf01b86794d)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_rt-cec35e858752eb0c)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+   Doc-tests oxurack
+   Doc-tests oxurack_core
+   Doc-tests oxurack_graph
+   Doc-tests oxurack_midi
+   Doc-tests oxurack_mod_clock
+   Doc-tests oxurack_mod_lfo
+   Doc-tests oxurack_mod_midiout
+   Doc-tests oxurack_mod_turingmachine
+   Doc-tests oxurack_rt
