@@ -1,0 +1,42 @@
+# Slice03 CC candidate — CDC review pending
+
+This is a proposed candidate only. All Slice03/Arc16 ledger rows remain open. CC does not accept the work or begin Slice04.
+
+## Immutable source
+
+- X branch `codex/terminal-tech-debt-cleanup`; final source commit `1a0a568d7fcfbefa69963363d08cc8121e90a3f1` (parent `a98fc01`). Source sequence: `e3391a9` removal, `d6e7b85` status/Ready fences, `a98fc01` completion/evidence corrections, `1a0a568` atomic hosted metadata and remaining child receipts.
+- The four authorized source files only. SHA-256: `src/app/mod.rs` `2932ae8a78b28752cbbdce810ad714c6d68ae8f002d62e4add407b3fc5529eb9`; `tests/app_cli.rs` `80f32c502ce2dcd402f6a5eab0331d60a5f13df54bd7a6a75615dd803325f26f`; `tests/app_cli/cli.rs` `3bada7671b258a50163771aa6b7f9e06fe681e5efeab011c5d80ba2f5af6ba84`; `tests/app_cli/ui.rs` `b4fa3a3bae57a0e820e0db3f2d960c505c1d244728b95b2e41cd5ee9fdc9fe6e`.
+- Baseline `cargo test --list`: 57 names; final actual list: 59. Every baseline name remains. The two added controls are `pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue` and `stdout_snapshot_fails_closed_when_capture_lock_is_held`. The sole ignored test remains the invoked helper `owned_pty_host_adapter`.
+
+## Nine finding dispositions
+
+| Ledger | CC disposition |
+| --- | --- |
+| OP01 / RTA-04 | Removed generic runner/output/temp/query machinery after moving finite ordinary callers to assert_cmd/assert_fs. Kept specialized PTY, PIPE, protocol, process-pressure and cleanup owners where their contracts require bounded capture or control. |
+| OP02 / RTA-01 | Centralized strict completion facts; primary errors, wrong exit, unavailable/error/overflow capture, unjoined reader and forced rescue reject success. Added pure policy cases and preserved explicit negative outcomes. |
+| OP03 / RTA-02 | Replaced the broad query runner with bounded pgrep/ps leaves and a shared strict process-row decoder. No-match, malformed output and query failures remain distinct and diagnostic. |
+| OP04 / RTA-03 | Staged capture metadata under short locks, writes raw bytes outside the mutex, and made unavailable snapshots fail closed without blocking. |
+| OP05 / RUST-001 | Typed `wait_until` results are propagated through callers; Drop records best-effort errors without panicking or claiming natural completion. |
+| OP06 / RUST-002 | All `ChildGuard` constructors now attach an owned panic receipt before fallible post-spawn work. Hosted metadata uses atomic replacement; exact bytes read are recorded before parsing. Hosted panic cleanup uses its existing persistent owner and best-effort stderr reporting. |
+| OP07 / RUST-003 | Checked JSON count conversion with target-qualified range evidence; no fabricated 32-bit run. |
+| OP08 / RUST-004 | Replaced raw host topology queries with safe nix APIs and explicit outcomes; retained the documented syscall-only `pre_exec` setup. |
+| OP09 / RUST-005 | The existing root/run conflict control supplies otherwise-valid required arguments. No product behavior changed. |
+
+## Final frozen gates
+
+- `cargo fmt --all -- --check`: passed.
+- Final features app-cli family, normal parallel mode: **57 passed, 1 failed, 1 ignored**. `foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live` observed seven queued status replies where eight are required. Raw: `artifacts/cc-initial/app-cli-features-final-1a0.log`.
+- Final no-default app-cli family, normal parallel mode: **57 passed, 1 failed, 1 ignored**, same 7/8 failure. Raw: `artifacts/cc-initial/app-cli-no-default-final-1a0.log`.
+- Root/run grammar control: 1/1 passed, raw `artifacts/cc-initial/root-cli-grammar-final-1a0.log`.
+- Strict Clippy exited 101 only on the assigned five existing product warning pairs/six occurrences in control/completion/input; no test or new-source warning. Raw: `artifacts/cc-initial/clippy-final-1a0.log`.
+- Do not report the app families as green. Earlier failures and retries remain unmodified in the same artifact directory; see `execution-notes.md` for the complete chronology and raw names.
+
+## Preserved 7/8 evidence and open review points
+
+- Final features capture: `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpDs0vAe`; final no-default capture: `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAcWwCG`. Both retain `host.process.txt`, `pty.raw`, `pty-input.raw`, product metadata/exit/rack-status/cleanup receipts, MIDI output, process inventory, observer attempts, cleanup receipt, captured terminal/input snapshots and `panic-cleanup.txt`.
+- Both input receipts show ten total status writes: initial sample, eight queued writes, then the separate later sample probe. Both PTY raws contain nine complete status footer markers: one initial, seven queued, and the later probe. Sample sequences: features `26,60,69,79,88,95,103,111,1572`; no-default `23,58,65,74,83,91,98,105,1555`. Earlier same-shape capture: `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpPrG0HE`, samples `24,57,63,71,80,89,98,106,1557`.
+- No cause or disposition is inferred for the eighth queued request. CDC reports Reedline stops event collection at the first Enter and leaves later buffered keys; that is review context only. No stimulus/count/deadline or product change was made. This test passed once on a98 and failed in d6 and both final 1a0 graphs; retain all outcomes.
+- The a98 metadata publication failure is preserved in `app-cli-features-final-a98.log` and `/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpSIFPYz` (empty `product.meta.raw`, PTY and input captures at the prepublication window). Final 1a0 cleanup receipts report each failed slow-stderr host exited 0, its rack PID was absent, and its owned group was empty; no independent post-run process query was made.
+- Other review questions retained: the latest `HostedPtySession::wait_prompt` fresh-start marker might miss a Ready already captured during metadata wait; status parsing itself already requires its complete visible footer, so the separate contiguous raw footer marker is not proof that truncation caused the earlier status failure. The source-backed status predicate correction passed focused validation. Do not broaden these observations into unverified claims.
+
+Protected state remains: README SHA-256 `fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79`; unknown `examples/rack_live/__pycache__/` remains untracked and untouched; the forbidden original audit was not read. Shared correction count remains 2/5. Source and W ledgers await independent CDC disposition.

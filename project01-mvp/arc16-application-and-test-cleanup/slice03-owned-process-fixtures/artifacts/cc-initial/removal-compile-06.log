@@ -1,0 +1,3 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.73s
+  Executable tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)

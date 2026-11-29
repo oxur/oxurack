@@ -1,0 +1,638 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error[E0425]: cannot find function `decode_pgrep_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:192:23
+    |
+192 |     assert_eq!(super::decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
+    |                       ^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::decode_pgrep_rows;
+    |
+help: if you import `decode_pgrep_rows`, refer to it directly
+    |
+192 -     assert_eq!(super::decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
+192 +     assert_eq!(decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
+    |
+
+error[E0425]: cannot find function `decode_pgrep_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:193:20
+    |
+193 |     assert!(super::decode_pgrep_rows(b"41\n41\n").is_err());
+    |                    ^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::decode_pgrep_rows;
+    |
+help: if you import `decode_pgrep_rows`, refer to it directly
+    |
+193 -     assert!(super::decode_pgrep_rows(b"41\n41\n").is_err());
+193 +     assert!(decode_pgrep_rows(b"41\n41\n").is_err());
+    |
+
+error[E0425]: cannot find function `decode_pgrep_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:194:20
+    |
+194 |     assert!(super::decode_pgrep_rows(b"41\ninvalid\n").is_err());
+    |                    ^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::decode_pgrep_rows;
+    |
+help: if you import `decode_pgrep_rows`, refer to it directly
+    |
+194 -     assert!(super::decode_pgrep_rows(b"41\ninvalid\n").is_err());
+194 +     assert!(decode_pgrep_rows(b"41\ninvalid\n").is_err());
+    |
+
+error[E0425]: cannot find function `parse_process_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:196:16
+    |
+196 |         super::parse_process_rows(
+    |                ^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::parse_process_rows;
+    |
+help: if you import `parse_process_rows`, refer to it directly
+    |
+196 -         super::parse_process_rows(
+196 +         parse_process_rows(
+    |
+
+error[E0425]: cannot find function `parse_process_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:204:16
+    |
+204 |         super::parse_process_rows(
+    |                ^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::parse_process_rows;
+    |
+help: if you import `parse_process_rows`, refer to it directly
+    |
+204 -         super::parse_process_rows(
+204 +         parse_process_rows(
+    |
+
+error[E0425]: cannot find function `parse_process_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:212:16
+    |
+212 |         super::parse_process_rows(
+    |                ^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::parse_process_rows;
+    |
+help: if you import `parse_process_rows`, refer to it directly
+    |
+212 -         super::parse_process_rows(
+212 +         parse_process_rows(
+    |
+
+error[E0425]: cannot find function `decode_pgrep_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:255:29
+    |
+255 |     let child_pids = super::decode_pgrep_rows(&children.stdout)
+    |                             ^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::decode_pgrep_rows;
+    |
+help: if you import `decode_pgrep_rows`, refer to it directly
+    |
+255 -     let child_pids = super::decode_pgrep_rows(&children.stdout)
+255 +     let child_pids = decode_pgrep_rows(&children.stdout)
+    |
+
+error[E0425]: cannot find function `parse_process_rows` in module `super`
+   --> crates/oxurack/tests/app_cli/ui.rs:277:31
+    |
+277 |     let process_rows = super::parse_process_rows(&process_listing.stdout, &child_pids, app_pid)
+    |                               ^^^^^^^^^^^^^^^^^^ not found in `super`
+    |
+help: consider importing this function
+    |
+  3 + use crate::parse_process_rows;
+    |
+help: if you import `parse_process_rows`, refer to it directly
+    |
+277 -     let process_rows = super::parse_process_rows(&process_listing.stdout, &child_pids, app_pid)
+277 +     let process_rows = parse_process_rows(&process_listing.stdout, &child_pids, app_pid)
+    |
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4222:9
+     |
+4222 |         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+     |         ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4499:9
+     |
+4499 |         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+     |         ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4960:9
+     |
+4960 |         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+     |         ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5317:9
+     |
+5317 |         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+     |         ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+     --> crates/oxurack/tests/app_cli.rs:10456:31
+      |
+10456 |                 let read_id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+      |                               ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `NEXT_TEMP` in this scope
+     --> crates/oxurack/tests/app_cli.rs:10526:31
+      |
+10526 |                 let read_id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+      |                               ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:1705:9
+     |
+1705 |         capture_completion_error("diagnostics MIDI", midi, true),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:2168:9
+     |
+2168 |         capture_completion_error("hook-free Scope MIDI", midi, true),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded_shared` in this scope
+    --> crates/oxurack/tests/app_cli.rs:2571:17
+     |
+2571 |                 read_bounded_shared(stdout, stdout_path, reader_snapshot, output_limit)
+     |                 ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:2654:17
+     |
+2651 |           let mut status = match &exit_wait {
+     |  __________________________-
+2652 | |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     | |                                            -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+2653 | |             Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
+2654 | |                 self.guard.wait_until(self.deadline)
+     | |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+2655 | |             }
+2656 | |         };
+     | |_________- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+2655 |             }.expect("REASON")
+     |              +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:2765:22
+     |
+2757 |           let mut status = before_cleanup
+     |  __________________________-
+2758 | |             .as_ref()
+2759 | |             .ok()
+2760 | |             .and_then(|status| status.clone());
+     | |______________________________________________- expected due to this value
+...
+2765 |               status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+2765 |             status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                           +++++++++++++++++
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:3299:9
+     |
+3299 |         capture_completion_error("controller MIDI", &midi, true),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:4032:32
+     |
+4030 |       let mut exit_status = match &exit_wait {
+     |  ___________________________-
+4031 | |         Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     | |                                        -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+4032 | |         Ok(PtyWait::Closed) => guard.wait_until(deadline),
+     | |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+4033 | |         Ok(PtyWait::Predicate) | Err(_) => guard.wait_until(deadline),
+4034 | |     };
+     | |_____- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4032 |         Ok(PtyWait::Closed) => guard.wait_until(deadline).expect("REASON"),
+     |                                                          +++++++++++++++++
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4122:9
+     |
+4122 |         capture_completion_error("empty Ctrl-D stdout", eof_stdout, true),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4191:9
+     |
+4191 |         capture_completion_error("partial Ctrl-C stdout", partial_stdout, true),
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4296:17
+     |
+4296 |         move || read_bounded(stdout, stdout_path)
+     |                 ^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4386:18
+     |
+4383 |     let mut status = guard.child.try_wait().ok().flatten();
+     |                      ------------------------------------- expected due to this value
+...
+4386 |         status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4386 |         status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                  +++++++++++++++++
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4390:9
+     |
+4390 |     if !wait_thread_finished(&stdout_reader, first_reader_deadline) {
+     |         ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4394:22
+     |
+4383 |     let mut status = guard.child.try_wait().ok().flatten();
+     |                      ------------------------------------- expected due to this value
+...
+4394 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4394 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4396:17
+     |
+4396 |         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+     |                 ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4566:47
+     |
+4566 |     let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+     |                                               ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4808:9
+     |
+4808 |     if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+     |         ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4812:22
+     |
+4788 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+4812 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4812 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:4814:17
+     |
+4814 |         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+     |                 ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5034:47
+     |
+5034 |     let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+     |                                               ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5200:9
+     |
+5200 |     if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+     |         ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:5204:22
+     |
+5174 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+5204 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+5204 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5206:17
+     |
+5206 |         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+     |                 ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5383:47
+     |
+5383 |     let stdout_reader = thread::spawn(move || read_bounded(stdout, stdout_path));
+     |                                               ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5451:9
+     |
+5451 |     if !wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT) {
+     |         ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:5455:22
+     |
+5423 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+5455 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+5455 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0425]: cannot find function `wait_thread_finished` in this scope
+    --> crates/oxurack/tests/app_cli.rs:5457:17
+     |
+5457 |         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
+     |                 ^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0599]: no method named `path` found for struct `PathBuf` in the current scope
+    --> crates/oxurack/tests/app_cli.rs:5745:18
+     |
+5745 |         retained.path().display(),
+     |                  ^^^^
+     |
+help: there is a method `as_path` with a similar name
+     |
+5745 |         retained.as_path().display(),
+     |                  +++
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:6714:32
+     |
+6712 |       let mut host_status = match pty_outcome {
+     |  ___________________________-
+6713 | |         Ok(PtyWait::Exited(status)) => Some(status),
+     | |                                        ------------ this is found to be of type `Option<std::process::ExitStatus>`
+6714 | |         Ok(PtyWait::Closed) => guard.wait_until(deadline),
+     | |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+6715 | |         Ok(PtyWait::Predicate) => None,
+...    |
+6720 | |     };
+     | |_____- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+6714 |         Ok(PtyWait::Closed) => guard.wait_until(deadline).expect("REASON"),
+     |                                                          +++++++++++++++++
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:8314:36
+     |
+8314 |             let _ = stdout_tx.send(read_bounded(stdout, path));
+     |                                    ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:8320:36
+     |
+8320 |             let _ = stderr_tx.send(read_bounded(stderr, path));
+     |                                    ^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8336:19
+     |
+8336 |             .any(|(_, cmd)| cmd.contains("--editor-worker"))
+     |                   ^^^^^^^^
+     |                   |
+     |                   expected `ProcessRow`, found `(_, _)`
+     |                   expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8339:23
+     |
+8339 |                 .any(|(_, cmd)| cmd.contains("--trace-worker"))
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8405:22
+     |
+8386 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+8405 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+8405 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8413:22
+     |
+8386 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+8413 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+8413 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8426:15
+     |
+8426 |         .map(|(child_pid, _)| *child_pid)
+     |               ^^^^^^^^^^^^^^
+     |               |
+     |               expected `ProcessRow`, found `(_, _)`
+     |               expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:8458:9
+     |
+8458 |         capture_completion_error("command-flood stdout", &stdout_capture, stdout_joined);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `capture_completion_error` in this scope
+    --> crates/oxurack/tests/app_cli.rs:8460:9
+     |
+8460 |         capture_completion_error("command-flood stderr", &stderr_capture, stderr_joined);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+help: a local variable with a similar name exists
+     |
+8460 -         capture_completion_error("command-flood stderr", &stderr_capture, stderr_joined);
+8460 +         stdout_completion_error("command-flood stderr", &stderr_capture, stderr_joined);
+     |
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8490:23
+     |
+8490 |                 .any(|(_, cmd)| cmd.contains("--editor-worker"))
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8493:23
+     |
+8493 |                 .any(|(_, cmd)| cmd.contains("--trace-worker")),
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8698:65
+     |
+8698 |     let worker_process_raw = children.as_ref().map_or(&[][..], |(_, rows)| &rows.stdout);
+     |                                                                 ^^^^^^^^^
+     |                                                                 |
+     |                                                                 expected a tuple with 3 elements, found one with 2 elements
+     |                                                                 expected due to this
+     |
+     = note: expected tuple `(Output, Output, Vec<ProcessRow>)`
+                found tuple `(_, _)`
+
+error[E0425]: cannot find function `read_bounded` in this scope
+    --> crates/oxurack/tests/app_cli.rs:9819:28
+     |
+9819 |             let captured = read_bounded(stdout, stdout_path);
+     |                            ^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: `match` arms have incompatible types
+     --> crates/oxurack/tests/app_cli.rs:10640:17
+      |
+10637 |           let mut status = match &exit_wait {
+      |  __________________________-
+10638 | |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+      | |                                            -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+10639 | |             Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
+10640 | |                 self.guard.wait_until(Instant::now() + CLEANUP_LIMIT)
+      | |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+10641 | |             }
+10642 | |         };
+      | |_________- `match` arms have incompatible types
+      |
+      = note: expected enum `Option<_>`
+                 found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+      |
+10641 |             }.expect("REASON")
+      |              +++++++++++++++++
+
+warning: variable does not need to be mutable
+    --> crates/oxurack/tests/app_cli.rs:2745:16
+     |
+2745 |     fn cleanup(mut self) -> io::Result<()> {
+     |                ----^^^^
+     |                |
+     |                help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `label`
+     --> crates/oxurack/tests/app_cli.rs:10580:32
+      |
+10580 |     fn retain_artifacts(&self, label: &str) -> PathBuf {
+      |                                ^^^^^ help: if this is intentional, prefix it with an underscore: `_label`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/oxurack/tests/app_cli.rs:10669:16
+      |
+10669 |     fn cleanup(mut self) -> io::Result<()> {
+      |                ----^^^^
+      |                |
+      |                help: remove this `mut`
+
+Some errors have detailed explanations: E0308, E0425, E0599.
+For more information about an error, try `rustc --explain E0308`.
+warning: `oxurack` (test "app_cli") generated 3 warnings
+error: could not compile `oxurack` (test "app_cli") due to 56 previous errors; 3 warnings emitted
+exit=101

@@ -1,0 +1,9 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.64s
+

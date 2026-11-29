@@ -1,0 +1,338 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: unused import: `ProcessRow`
+  --> crates/oxurack/tests/app_cli/cli.rs:11:63
+   |
+11 | pub(super) use super::{decode_pgrep_rows, parse_process_rows, ProcessRow};
+   |                                                               ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:2773:17
+     |
+2770 |           let mut status = match &exit_wait {
+     |  __________________________-
+2771 | |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     | |                                            -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+2772 | |             Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
+2773 | |                 self.guard.wait_until(self.deadline)
+     | |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+2774 | |             }
+2775 | |         };
+     | |_________- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+2774 |             }.expect("REASON")
+     |              +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:2884:22
+     |
+2876 |           let mut status = before_cleanup
+     |  __________________________-
+2877 | |             .as_ref()
+2878 | |             .ok()
+2879 | |             .and_then(|status| status.clone());
+     | |______________________________________________- expected due to this value
+...
+2884 |               status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+2884 |             status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                           +++++++++++++++++
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:4151:32
+     |
+4149 |       let mut exit_status = match &exit_wait {
+     |  ___________________________-
+4150 | |         Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     | |                                        -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+4151 | |         Ok(PtyWait::Closed) => guard.wait_until(deadline),
+     | |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+4152 | |         Ok(PtyWait::Predicate) | Err(_) => guard.wait_until(deadline),
+4153 | |     };
+     | |_____- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4151 |         Ok(PtyWait::Closed) => guard.wait_until(deadline).expect("REASON"),
+     |                                                          +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4505:18
+     |
+4502 |     let mut status = guard.child.try_wait().ok().flatten();
+     |                      ------------------------------------- expected due to this value
+...
+4505 |         status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4505 |         status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                  +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4513:22
+     |
+4502 |     let mut status = guard.child.try_wait().ok().flatten();
+     |                      ------------------------------------- expected due to this value
+...
+4513 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4513 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:4931:22
+     |
+4907 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+4931 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+4931 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:5323:22
+     |
+5293 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+5323 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+5323 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:5574:22
+     |
+5542 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+5574 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+5574 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0599]: no method named `path` found for struct `PathBuf` in the current scope
+    --> crates/oxurack/tests/app_cli.rs:5864:18
+     |
+5864 |         retained.path().display(),
+     |                  ^^^^
+     |
+help: there is a method `as_path` with a similar name
+     |
+5864 |         retained.as_path().display(),
+     |                  +++
+
+error[E0308]: `match` arms have incompatible types
+    --> crates/oxurack/tests/app_cli.rs:6833:32
+     |
+6831 |       let mut host_status = match pty_outcome {
+     |  ___________________________-
+6832 | |         Ok(PtyWait::Exited(status)) => Some(status),
+     | |                                        ------------ this is found to be of type `Option<std::process::ExitStatus>`
+6833 | |         Ok(PtyWait::Closed) => guard.wait_until(deadline),
+     | |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+6834 | |         Ok(PtyWait::Predicate) => None,
+...    |
+6839 | |     };
+     | |_____- `match` arms have incompatible types
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+6833 |         Ok(PtyWait::Closed) => guard.wait_until(deadline).expect("REASON"),
+     |                                                          +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8455:19
+     |
+8455 |             .any(|(_, cmd)| cmd.contains("--editor-worker"))
+     |                   ^^^^^^^^
+     |                   |
+     |                   expected `ProcessRow`, found `(_, _)`
+     |                   expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8458:23
+     |
+8458 |                 .any(|(_, cmd)| cmd.contains("--trace-worker"))
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8524:22
+     |
+8505 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+8524 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+8524 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8532:22
+     |
+8505 |     let mut status = None;
+     |                      ---- expected due to this value
+...
+8532 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+     |
+     = note: expected enum `Option<_>`
+                found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+     |
+8532 |             status = guard.wait_until(Instant::now() + CLEANUP_LIMIT).expect("REASON");
+     |                                                                      +++++++++++++++++
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8545:15
+     |
+8545 |         .map(|(child_pid, _)| *child_pid)
+     |               ^^^^^^^^^^^^^^
+     |               |
+     |               expected `ProcessRow`, found `(_, _)`
+     |               expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8609:23
+     |
+8609 |                 .any(|(_, cmd)| cmd.contains("--editor-worker"))
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8612:23
+     |
+8612 |                 .any(|(_, cmd)| cmd.contains("--trace-worker")),
+     |                       ^^^^^^^^
+     |                       |
+     |                       expected `ProcessRow`, found `(_, _)`
+     |                       expected due to this
+     |
+     = note: expected struct `ProcessRow`
+                 found tuple `(_, _)`
+
+error[E0308]: mismatched types
+    --> crates/oxurack/tests/app_cli.rs:8817:65
+     |
+8817 |     let worker_process_raw = children.as_ref().map_or(&[][..], |(_, rows)| &rows.stdout);
+     |                                                                 ^^^^^^^^^
+     |                                                                 |
+     |                                                                 expected a tuple with 3 elements, found one with 2 elements
+     |                                                                 expected due to this
+     |
+     = note: expected tuple `(Output, Output, Vec<ProcessRow>)`
+                found tuple `(_, _)`
+
+error[E0308]: `match` arms have incompatible types
+     --> crates/oxurack/tests/app_cli.rs:10759:17
+      |
+10756 |           let mut status = match &exit_wait {
+      |  __________________________-
+10757 | |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+      | |                                            -------------------- this is found to be of type `Option<std::process::ExitStatus>`
+10758 | |             Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
+10759 | |                 self.guard.wait_until(Instant::now() + CLEANUP_LIMIT)
+      | |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Option<ExitStatus>`, found `Result<Option<ExitStatus>, Error>`
+10760 | |             }
+10761 | |         };
+      | |_________- `match` arms have incompatible types
+      |
+      = note: expected enum `Option<_>`
+                 found enum `Result<Option<_>, std::io::Error>`
+help: consider using `Result::expect` to unwrap the `Result<Option<std::process::ExitStatus>, std::io::Error>` value, panicking if the value is a `Result::Err`
+      |
+10760 |             }.expect("REASON")
+      |              +++++++++++++++++
+
+warning: variable does not need to be mutable
+    --> crates/oxurack/tests/app_cli.rs:2864:16
+     |
+2864 |     fn cleanup(mut self) -> io::Result<()> {
+     |                ----^^^^
+     |                |
+     |                help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `label`
+     --> crates/oxurack/tests/app_cli.rs:10699:32
+      |
+10699 |     fn retain_artifacts(&self, label: &str) -> PathBuf {
+      |                                ^^^^^ help: if this is intentional, prefix it with an underscore: `_label`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/oxurack/tests/app_cli.rs:10788:16
+      |
+10788 |     fn cleanup(mut self) -> io::Result<()> {
+      |                ----^^^^
+      |                |
+      |                help: remove this `mut`
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+warning: `oxurack` (test "app_cli") generated 4 warnings
+error: could not compile `oxurack` (test "app_cli") due to 19 previous errors; 4 warnings emitted
+exit=101

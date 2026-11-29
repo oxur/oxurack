@@ -1,0 +1,86 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.02s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-a02569aa2081b539)
+
+running 59 tests
+test cleanup_observation_witness_rejects_each_unavailable_predicate ... ok
+test cleanup_observation_request_requires_two_exact_helpers_and_paths ... ok
+test cli::root_and_run_help_use_one_discoverable_cli_grammar ... ok
+test cli::missing_and_malformed_patch_are_rejected_before_session ... ok
+test cli::ui::literal_screen_and_process_decoder_controls ... ok
+test complete_scope_plot_frame_requires_footer_and_ascii_bounds ... ok
+test cli::finite_run_matches_the_seeded_legacy_midi_trace ... ok
+test cli::finite_run_matches_the_seeded_legacy_scope_csv ... ok
+test cli::inactive_controller_config_is_accepted_empty_and_input_selection_is_rejected_early ... ok
+test cli::ui_diagnostics_default_off_and_startup_errors_are_public ... ok
+test controlled_editor_closed_stderr_fails_paint_without_ack ... ok
+test cli::public_config_write_validation_and_formatter_are_preserved ... ok
+test controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup ... ok
+test fixed_duration_pump_accepts_only_its_bounded_interval_completion ... ok
+test cli::empty_pipe_session_and_failed_load_remain_unloaded ... ok
+test file_backed_tty_history_sync_failure_restores_termios ... ok
+test empty_real_tty_session_restores_complete_termios_after_natural_exit ... ok
+test empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation ... ok
+test controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_line ... ok
+test cli::ui::completion_history_and_edited_line_execute_commands ... ok
+test foreground_host_trace_stdout_release_before_deadline_preserves_midi ... ok
+test cli::ui::file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error ... ok
+test foreground_host_editor_worker_death_reaps_and_restores_terminal ... ok
+test foreground_host_direct_sigint_recovers_idle_blocked_editor ... ok
+test foreground_host_trace_worker_death_reaps_and_restores_terminal ... ok
+test hosted_metadata_write_failure_reaps_only_its_owned_rack_group ... ok
+test live_scope_frame_pair_requires_complete_distinct_increasing_images ... ok
+test owned_group_probe_distinguishes_absent_present_and_unobservable ... ok
+test owned_pty_host_adapter ... ignored, invoked as an owned foreground-session host by PTY integration cases
+test foreground_host_watch_partial_input_parent_sigint_cleans_up ... ok
+test foreground_host_held_stdout_fails_without_early_drain ... ok
+test patch_preload_and_empty_start_load_share_the_lifecycle ... ok
+test pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue ... ok
+preserved failed hosted PTY evidence at /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAcWwCG
+test foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live ... FAILED
+test foreground_no_result_stall_preserves_combined_output_prefixes ... ok
+test controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order ... ok
+test foreground_no_result_stall_recovers_with_terminal_unread ... ok
+test public_lfo_patch_save_reload_and_finite_play_preserve_patch_data ... ok
+test pipe_mode_playing_command_flood_completes_and_reaps_helpers ... ok
+test rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files ... ok
+test pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered ... ok
+test renderer_progress_epoch_controls_reject_invalid_or_nonincreasing_values ... ok
+test scope_status_literal_keeps_zero_none_and_record_boundaries_distinct ... ok
+test readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch ... ok
+test status_sample_requires_complete_fresh_patch_record ... ok
+test stdout_snapshot_fails_closed_when_capture_lock_is_held ... ok
+test trace_failure_accounting_requires_one_complete_final_summary ... ok
+test shutdown_rejected_commands_preserve_live_patch_and_watch_state ... ok
+test ui_diagnostics_pipe_records_startup_environment_and_scope_transport ... ok
+test ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct ... ok
+test public_controller_mapping_watch_and_partial_line_are_correlated ... ok
+test public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_exit ... ok
+test public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes ... ok
+test public_editor_worker_death_reaps_and_restores_terminal ... ok
+test ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown ... ok
+test foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure ... ok
+test public_trace_worker_death_reaps_and_restores_terminal ... ok
+test hook_free_public_scope_csv_and_context_boundaries ... ok
+test cli::ui::completion_editing_freshness_watch_and_save_reload ... ok
+
+failures:
+
+---- foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live stdout ----
+owned test artifacts: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpAcWwCG
+process query pgrep -P 64694: status=ExitStatus(unix_wait_status(0)), stdout="64695\n64696\n", stderr=""
+process query ps -p 64695,64696,64694: status=ExitStatus(unix_wait_status(0)), stdout="64694 64677 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --patch /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/resources/patches/turing-machine-midi.ron\n64695 64694 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --trace-worker /tmp/oxurack-trace-64694-1\n64696 64694 /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack --editor-worker /tmp/oxurack-ui-64694-1 --editor-mode tty --history-capacity 1000\n", stderr=""
+
+thread 'foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live' (136401147) panicked at crates/oxurack/tests/app_cli.rs:8703:5:
+assertion `left == right` failed: slow PTY consumer lost or duplicated queued status outcomes
+  left: 7
+ right: 8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live
+
+test result: FAILED. 57 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 9.48s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`

@@ -1,0 +1,364 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: unnecessary `>= y + 1` or `x - 1 >=`
+   --> crates/oxurack/tests/app_cli.rs:625:21
+    |
+625 |                     line.len() + 1 <= 32 * 1024,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: change it to: `line.len() < 32 * 1024`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#int_plus_one
+    = note: `-D clippy::int-plus-one` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::int_plus_one)]`
+
+error: you seem to want to iterate on a map's keys
+    --> crates/oxurack/tests/app_cli.rs:2123:22
+     |
+2123 |     for (name, _) in &logs {
+     |                      ^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#for_kv_map
+     = note: `-D clippy::for-kv-map` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::for_kv_map)]`
+help: use the corresponding method
+     |
+2123 -     for (name, _) in &logs {
+2123 +     for name in logs.keys() {
+     |
+
+error: using `clone` on type `ExitStatus` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:2918:49
+     |
+2918 |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     |                                                 ^^^^^^^^^^^^^^ help: try dereferencing it: `*status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+     = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: using `clone` on type `Option<ExitStatus>` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:3021:32
+     |
+3021 |         self.finished_status = status.clone();
+     |                                ^^^^^^^^^^^^^^ help: try removing the `clone` call: `status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: using `clone` on type `Option<ExitStatus>` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:3059:32
+     |
+3059 |             .and_then(|status| status.clone());
+     |                                ^^^^^^^^^^^^^^ help: try dereferencing it: `*status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: using `clone` on type `Option<ExitStatus>` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:3278:23
+     |
+3278 |     let sync_status = syncing.finished_status.clone();
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `syncing.finished_status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: called `Iterator::last` on a `DoubleEndedIterator`; this will needlessly iterate the entire iterator
+    --> crates/oxurack/tests/app_cli.rs:3351:9
+     |
+3351 | /         complete_scope_panel_frames(&session.captured)
+3352 | |             .into_iter()
+3353 | |             .filter(|frame| frame.mode == "live" && frame.sample >= 150)
+3354 | |             .last()
+     | |___________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#double_ended_iterator_last
+     = note: `-D clippy::double-ended-iterator-last` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::double_ended_iterator_last)]`
+help: try
+     |
+3354 -             .last()
+3354 +             .next_back()
+     |
+
+error: this expression creates a reference which is immediately dereferenced by the compiler
+    --> crates/oxurack/tests/app_cli.rs:3607:53
+     |
+3607 |         capture_completion_error("controller MIDI", &midi, true),
+     |                                                     ^^^^^ help: change this to: `midi`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_borrow
+     = note: `-D clippy::needless-borrow` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: the loop variable `index` is used to index `descriptors`
+    --> crates/oxurack/tests/app_cli.rs:4003:22
+     |
+4003 |         for index in 0..descriptors.len() {
+     |                      ^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+     = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+     |
+4003 -         for index in 0..descriptors.len() {
+4003 +         for (index, <item>) in descriptors.iter().enumerate() {
+     |
+
+error: the loop variable `index` is used to index `descriptors`
+    --> crates/oxurack/tests/app_cli.rs:4069:18
+     |
+4069 |     for index in 0..descriptors.len() {
+     |                  ^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+4069 -     for index in 0..descriptors.len() {
+4069 +     for (index, <item>) in descriptors.iter().enumerate() {
+     |
+
+error: this function has too many arguments (8/7)
+    --> crates/oxurack/tests/app_cli.rs:4105:1
+     |
+4105 | / fn wait_worker_frame_pumping(
+4106 | |     reader: &mut ControlFrameReader,
+4107 | |     master: &OwnedFd,
+4108 | |     stderr: Option<&std::process::ChildStderr>,
+...    |
+4113 | |     timeout: Duration,
+4114 | | ) -> io::Result<serde_json::Value> {
+     | |__________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+     = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: using `clone` on type `ExitStatus` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:4341:45
+     |
+4341 |         Ok(PtyWait::Exited(status)) => Some(status.clone()),
+     |                                             ^^^^^^^^^^^^^^ help: try dereferencing it: `*status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: using `clone` on type `Option<ExitStatus>` which implements the `Copy` trait
+    --> crates/oxurack/tests/app_cli.rs:6876:18
+     |
+6876 |     let status = run.finished_status.clone();
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `run.finished_status`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: this `if` statement can be collapsed
+    --> crates/oxurack/tests/app_cli.rs:7580:9
+     |
+7580 | /         if let Some((key, value)) = field.split_once('=') {
+7581 | |             if fields.insert(key, value).is_some() {
+7582 | |                 return None;
+7583 | |             }
+7584 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+     = note: `-D clippy::collapsible-if` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+     |
+7580 ~         if let Some((key, value)) = field.split_once('=')
+7581 ~             && fields.insert(key, value).is_some() {
+7582 |                 return None;
+7583 ~             }
+     |
+
+error: this method chain can be written more clearly with `if .. else ..`
+    --> crates/oxurack/tests/app_cli.rs:7695:29
+     |
+7695 |       let observation = match registration_matches
+     |  _____________________________^
+7696 | |         .then(|| run.arm_cleanup_observation(origin, deadline))
+7697 | |         .unwrap_or_else(|| Err("cleanup identities were not registered before stimulus".to_owned()))
+     | |____________________________________________________________________________________________________^ help: try: `if registration_matches { run.arm_cleanup_observation(origin, deadline) } else { Err("cleanup identities were not registered before stimulus".to_owned()) }`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#obfuscated_if_else
+     = note: `-D clippy::obfuscated-if-else` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::obfuscated_if_else)]`
+
+error: this `if` statement can be collapsed
+    --> crates/oxurack/tests/app_cli.rs:9924:13
+     |
+9924 | /             if request.armed {
+9925 | |                 if let Some(remaining_ms) = request.remaining_ms {
+9926 | |                     let observation_deadline =
+9927 | |                         *local_observation_deadline.get_or_insert_with(|| {
+...    |
+9983 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+9924 ~             if request.armed
+9925 ~                 && let Some(remaining_ms) = request.remaining_ms {
+9926 |                     let observation_deadline =
+ ...
+9981 |                     }
+9982 ~                 }
+     |
+
+error: this `if` statement can be collapsed
+    --> crates/oxurack/tests/app_cli.rs:9986:13
+     |
+9986 | /             if !receipt_finished {
+9987 | |                 if let Some(request) = last_request.as_ref() {
+9988 | |                     persist_cleanup_receipt(
+9989 | |                         request,
+...    |
+9995 | |             }
+     | |_____________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+9986 ~             if !receipt_finished
+9987 ~                 && let Some(request) = last_request.as_ref() {
+9988 |                     persist_cleanup_receipt(
+ ...
+9993 |                     )?;
+9994 ~                 }
+     |
+
+error: this `if` statement can be collapsed
+     --> crates/oxurack/tests/app_cli.rs:9999:13
+      |
+ 9999 | /             if !receipt_finished {
+10000 | |                 if let Some(request) = last_request.as_ref() {
+10001 | |                     persist_cleanup_receipt(
+10002 | |                         request,
+...     |
+10008 | |             }
+      | |_____________^
+      |
+      = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+      |
+ 9999 ~             if !receipt_finished
+10000 ~                 && let Some(request) = last_request.as_ref() {
+10001 |                     persist_cleanup_receipt(
+  ...
+10006 |                     )?;
+10007 ~                 }
+      |
+
+error: using `clone` on type `ExitStatus` which implements the `Copy` trait
+     --> crates/oxurack/tests/app_cli.rs:11042:49
+      |
+11042 |             Ok(PtyWait::Exited(status)) => Some(status.clone()),
+      |                                                 ^^^^^^^^^^^^^^ help: try dereferencing it: `*status`
+      |
+      = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#clone_on_copy
+
+error: useless use of `vec!`
+    --> crates/oxurack/tests/app_cli.rs:1432:19
+     |
+1432 |     let desired = vec![live.clone(), frozen.clone(), awaiting.clone(), off.clone()];
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use an array directly: `[live.clone(), frozen.clone(), awaiting.clone(), off.clone()]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#useless_vec
+     = note: `-D clippy::useless-vec` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::useless_vec)]`
+
+error: useless use of `vec!`
+    --> crates/oxurack/tests/app_cli.rs:1443:18
+     |
+1443 |     let panels = vec![panel_for(&live), panel_for(&frozen), panel_for(&awaiting)];
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: you can use an array directly: `[panel_for(&live), panel_for(&frozen), panel_for(&awaiting)]`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#useless_vec
+
+error: could not compile `oxurack` (test "app_cli") due to 21 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many arguments (8/7)
+   --> crates/oxurack/src/app/live/control.rs:218:1
+    |
+218 | / pub(super) fn run_supervised<S, W>(
+219 | |     rack: &mut Oxurack,
+220 | |     patch: Option<&Path>,
+221 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...   |
+232 | |     S: playback::MidiSender,
+233 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `oxurack` (bin "oxurack") due to 1 previous error
+error: calling `insert_str()` using a single-character string literal
+   --> crates/oxurack/src/app/live/completion.rs:510:13
+    |
+510 |             applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `insert` with a character literal: `applied.insert(suggestion.span.start + suggestion.value.len(), ' ')`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#single_char_add_str
+    = note: `-D clippy::single-char-add-str` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_char_add_str)]`
+
+error: this function has too many arguments (8/7)
+  --> crates/oxurack/src/app/live/control.rs:84:1
+   |
+84 | / pub(super) fn run<S, W, E>(
+85 | |     rack: &mut Oxurack,
+86 | |     patch: Option<&Path>,
+87 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...  |
+96 | |     W: TraceSink,
+97 | |     E: Write,
+   | |_____________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+   = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/oxurack/src/app/live/control.rs:218:1
+    |
+218 | / pub(super) fn run_supervised<S, W>(
+219 | |     rack: &mut Oxurack,
+220 | |     patch: Option<&Path>,
+221 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...   |
+232 | |     S: playback::MidiSender,
+233 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
+    --> crates/oxurack/src/app/live/control.rs:3971:9
+     |
+3971 |         drop(session_ref);
+     |         ^^^^^^^^^^^^^^^^^
+     |
+note: argument has type `std::option::Option<&mut app::playback::Session<app::live::control::tests::RecordingSender>>`
+    --> crates/oxurack/src/app/live/control.rs:3971:14
+     |
+3971 |         drop(session_ref);
+     |              ^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#drop_non_drop
+     = note: `-D clippy::drop-non-drop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::drop_non_drop)]`
+
+error: redundant pattern matching
+   --> crates/oxurack/src/app/live/input.rs:201:17
+    |
+201 |         assert!(matches!(reader.receiver.recv(), Err(_)));
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#redundant_pattern_matching
+    = note: `-D clippy::redundant-pattern-matching` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_pattern_matching)]`
+help: consider using `is_err()`
+    |
+201 -         assert!(matches!(reader.receiver.recv(), Err(_)));
+201 +         assert!(reader.receiver.recv().is_err());
+    |
+
+error: could not compile `oxurack` (bin "oxurack" test) due to 5 previous errors

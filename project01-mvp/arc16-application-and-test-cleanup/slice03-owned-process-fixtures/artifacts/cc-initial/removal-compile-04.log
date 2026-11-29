@@ -1,0 +1,36 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error[E0425]: cannot find value `process_snapshot` in this scope
+    --> crates/oxurack/tests/app_cli.rs:8975:30
+     |
+8975 |     let worker_process_raw = process_snapshot.as_ref().map_or(&[][..], |output| &output.stdout);
+     |                              ^^^^^^^^^^^^^^^^ not found in this scope
+
+warning: variable does not need to be mutable
+    --> crates/oxurack/tests/app_cli.rs:2989:16
+     |
+2989 |     fn cleanup(mut self) -> io::Result<()> {
+     |                ----^^^^
+     |                |
+     |                help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `label`
+     --> crates/oxurack/tests/app_cli.rs:10857:32
+      |
+10857 |     fn retain_artifacts(&self, label: &str) -> PathBuf {
+      |                                ^^^^^ help: if this is intentional, prefix it with an underscore: `_label`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+     --> crates/oxurack/tests/app_cli.rs:10981:16
+      |
+10981 |     fn cleanup(mut self) -> io::Result<()> {
+      |                ----^^^^
+      |                |
+      |                help: remove this `mut`
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `oxurack` (test "app_cli") generated 3 warnings
+error: could not compile `oxurack` (test "app_cli") due to 1 previous error; 3 warnings emitted
