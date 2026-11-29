@@ -1,3 +1,9 @@
+## Current functional CI HOLD —2026-11-29
+
+Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
+
+Only serial planning reconciliation is authorized now. The proposed maximum30-minute existing-instrumentation startup/EOF diagnosis is NOT approved or issued; no source/test/workflow change, Cargo run, CI retry, CC assignment or formal arc close may start from that proposal. Root receives W/index after the exact record commit/release. Earlier dated timing approval is consumed and does not grant a general exception.
+
 ## Current approved bounded timing follow-up —2026-11-29
 
 Project3.131 / Arc16v1.14: Duncan explicitly approved both timing probes as opt-in controlled-host measurements, preserving assertions and functional tests, and one bounded Autonomous follow-up through independent review, push and fresh CI. Original shared5/5 remains exhausted, not reset. The only source change is two reasoned ignore attributes and the ordinary command documentation in timing.rs. CI01 stays OPEN until the approved proof and delivery complete. Scope remains paused.

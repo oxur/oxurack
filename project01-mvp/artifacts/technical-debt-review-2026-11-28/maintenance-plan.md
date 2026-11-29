@@ -1,5 +1,11 @@
 # Application migration and debt cleanup
 
+## Current delivered source / functional CI hold —2026-11-29
+
+Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
+
+The next possible scope is ONLY the [proposed maximum30-minute startup/EOF diagnosis](../../arc16-application-and-test-cleanup/cdc-verification.md#cdc-final-held-disposition), ending with an evidenced branch/repair proposal or an inconclusive stop. It includes no implementation/CI retry authority. The earlier pressure failure remains open separately; no new assignment is issued.
+
 ## Current source delivered / validation-policy hold —2026-11-29
 
 Project3.130 / Arc16v1.13: source, all four children, TD01–07, nine audit findings and local composition are accepted. Exact ef727105 is on main/origin. Hosted run46279613074 failed twice at the unchanged timing-accuracy upper bound (82ms, then40ms). CI01 remains OPEN and formal arc closure is on HOLD for an explicit Operator validation-policy decision. No third retry or implementation is authorized; the two-test classification is only a proposal. Shared corrections remain5/5 without reset. Scope/TD08 and original03 CC09 remain unchanged.

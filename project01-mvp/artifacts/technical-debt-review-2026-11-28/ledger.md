@@ -1,5 +1,11 @@
 # Maintenance acceptance ledger
 
+## Current separate functional delivery blockers —2026-11-29
+
+Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
+
+The original accepted TD/audit rows remain unchanged. [CI01-F1/F2 and the proposed decision](../../arc16-application-and-test-cleanup/cdc-verification.md#cdc-final-held-disposition) distinguish the two actual failures from the completed timing classification and retention-config repair.
+
 ## Current accepted source / open delivery finding —2026-11-29
 
 Project3.130 / Arc16v1.13: source, all four children, TD01–07, nine audit findings and local composition are accepted. Exact ef727105 is on main/origin. Hosted run46279613074 failed twice at the unchanged timing-accuracy upper bound (82ms, then40ms). CI01 remains OPEN and formal arc closure is on HOLD for an explicit Operator validation-policy decision. No third retry or implementation is authorized; the two-test classification is only a proposal. Shared corrections remain5/5 without reset. Scope/TD08 and original03 CC09 remain unchanged.
@@ -8,7 +14,7 @@ The sixteen original TD/audit rows remain DONE, TD08 remains DEFERRED, and local
 
 | ID | Required disposition | Status | Evidence |
 | --- | --- | --- | --- |
-| CI01 | Explicit Operator decision on the repeated hosted upper-bound timing failure, followed only by prospectively authorized validation | OPEN | [Canonical evidence/proposal](../../arc16-application-and-test-cleanup/cdc-verification.md#subsequent-terminal-observation-and-disposition); run46279613074 attempts1/2 |
+| CI01 | Disposition of separate hosted graph-off pressure and true-Null startup failures; further diagnosis requires prospective Operator authority | OPEN | [CI01-F1/F2 canonical disposition](../../arc16-application-and-test-cleanup/cdc-verification.md#cdc-final-held-disposition); current main ebc0f3f/run46291125997 failure |
 
 ## Current independent dispositions —2026-11-29
 

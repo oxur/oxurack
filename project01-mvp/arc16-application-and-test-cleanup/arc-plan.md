@@ -1,8 +1,16 @@
 # Arc16 — application and test cleanup
 
-Version1.14,2026-11-29. Source/children/local composition remain accepted; the single approved CI01 follow-up is locally independently accepted at2ccb81e (RT150/0/5 and explicit opt-in2/0, quality pass). Original5/5 is not reset. CI01 and formal closure remain pending fresh hosted delivery; Scope stays paused.
+Version1.15,2026-11-29. Source/children/local composition remain accepted, main/origin ebc0f3f. Two separate functional hosted findings remain unresolved; CI01 is OPEN and formal arc closure is on HOLD. Original5/5 plus the approved timing follow-up remain consumed without reset. Scope stays paused.
 
-## Current limited follow-up authority
+## Current delivered-but-CI-blocked state
+
+Project3.132 / Arc16v1.15: accepted source and local composition are preserved; main/origin is ebc0f3f44807e426934430eceaa2e30b28d703b8. Hosted run46291125997 failed the true-Null empty-start arm (code1, empty streams). The earlier graph-off pressure/status failure remains separate and unresolved. CI01 is OPEN; formal closure is on HOLD. Original5/5 plus the single explicitly approved timing follow-up are consumed, without reset. No further code, test, retry or investigation is authorized. Scope/TD08 and original03 CC09 remain held/open.
+
+The timing classification is implemented and independently accepted; run46290193877 actually passed its complete workspace/doctest gate1368/0/6. It then failed the graph-off held-stdout/status case. The capture-only workflow repair executed successfully in run46291125997, which instead failed valid true-Null startup. Neither a default-mode pressure pass nor missing ordinary fixture data resolves those failures. [Canonical disposition](cdc-verification.md#cdc-final-held-disposition) governs.
+
+PROPOSED ONLY: at most30 minutes of startup/EOF diagnosis using existing --ui-diagnostics and OXURACK_TEST_KEEP_FILES, ending with the earliest evidenced failing branch and one bounded repair proposal, or an explicit inconclusive stop. No fix or CI retry authority is included before that proposal. The separate graph-off pressure failure remains open and is not silently added to this inquiry. No assignment has been issued. Earlier dated authority/HOLD states below are historical.
+
+## Prior limited timing-follow-up authority
 
 Project3.131 / Arc16v1.14: Duncan explicitly approved both timing probes as opt-in controlled-host measurements, preserving assertions and functional tests, and one bounded Autonomous follow-up through independent review, push and fresh CI. Original shared5/5 remains exhausted, not reset. The only source change is two reasoned ignore attributes and the ordinary command documentation in timing.rs. CI01 stays OPEN until the approved proof and delivery complete. Scope remains paused.
 
@@ -50,6 +58,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.15 (2026-11-29): Accepted timing policy delivered; full workspace1368/0/6 observed at2ccb81e. Separate graph-off pressure and current true-Null startup failures keep CI01/formal closure held at main/origin ebc0f3f. Record a proposed30-minute diagnosis only, with no repair/retry authority or budget reset.
 
 - 1.14 (2026-11-29): Operator explicitly approves one two-test opt-in classification follow-up through independent review/push/freshCI, beyond but without resetting the exhausted5/5. CI01 remains OPEN; source/application decisions and Scope hold remain unchanged.
 
