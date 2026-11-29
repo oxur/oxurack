@@ -28,9 +28,11 @@ static NEXT_CLEANUP_RECORD: AtomicU64 = AtomicU64::new(0);
 use assert_fs::TempDir;
 
 fn artifact_dir() -> TempDir {
-    assert_fs::TempDir::new()
+    let artifacts = assert_fs::TempDir::new()
         .expect("create owned test artifact directory")
-        .into_persistent()
+        .into_persistent();
+    eprintln!("owned test artifacts: {}", artifacts.path().display());
+    artifacts
 }
 
 fn remove_artifacts(artifacts: TempDir) -> io::Result<()> {
@@ -188,6 +190,10 @@ fn pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue() 
     let mut overflow = clean.clone();
     overflow.capture.as_mut().unwrap().overflow = true;
     assert!(completion_error(&overflow).is_some());
+
+    let mut capture_error = clean.clone();
+    capture_error.capture.as_mut().unwrap().error = Some("raw capture write failed".to_owned());
+    assert!(completion_error(&capture_error).is_some());
 
     let mut unjoined = clean.clone();
     unjoined.reader_joined = false;
@@ -1934,13 +1940,46 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
             status_sample_after(&visible_terminal(&bytes[completion_start..])).is_some()
         })
         .unwrap();
+    let status_end = response_end(
+        &session.captured,
+        completion_start,
+        b"global BPM is patch metadata",
+    )
+    .expect("complete partial status response marker");
+    if !empty_ready_prompt_is_current(&session.captured[status_end..]) {
+        let ready = session.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[status_end..]));
+        assert!(
+            matches!(ready, Ok(PtyWait::Predicate)),
+            "status Ready: {ready:?}"
+        );
+    }
     let mut status = visible_terminal(&session.captured[completion_start..]);
     let mut sample = status_sample_after(&status).expect("partial status sample");
-    assert!(matches!(session.wait_prompt(), Ok(PtyWait::Predicate)));
     let sample_deadline = Instant::now() + Duration::from_secs(8);
     while sample < 420 && Instant::now() < sample_deadline {
         let status_start = session.captured.len();
-        command(&mut session, "status", b"patch=").unwrap();
+        session.send(b"status\r").unwrap();
+        let response = session.wait_for(|bytes| {
+            status_sample_after(&visible_terminal(&bytes[status_start..])).is_some()
+        });
+        assert!(
+            matches!(response, Ok(PtyWait::Predicate)),
+            "sample-barrier status response: {response:?}"
+        );
+        let status_end = response_end(
+            &session.captured,
+            status_start,
+            b"global BPM is patch metadata",
+        )
+        .expect("complete sample-barrier status response marker");
+        if !empty_ready_prompt_is_current(&session.captured[status_end..]) {
+            let ready =
+                session.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[status_end..]));
+            assert!(
+                matches!(ready, Ok(PtyWait::Predicate)),
+                "sample-barrier Ready: {ready:?}"
+            );
+        }
         status = visible_terminal(&session.captured[status_start..]);
         sample = status_sample_after(&status).expect("sample-barrier status");
     }
@@ -2486,6 +2525,18 @@ fn empty_ready_prompt_is_current(bytes: &[u8]) -> bool {
 }
 
 #[cfg(unix)]
+fn response_end(captured: &[u8], start: usize, response: &[u8]) -> Option<usize> {
+    if response.is_empty() {
+        return None;
+    }
+    captured
+        .get(start..)?
+        .windows(response.len())
+        .position(|window| window == response)
+        .map(|offset| start + offset + response.len())
+}
+
+#[cfg(unix)]
 fn status_response_is_followed_by_ready(bytes: &[u8]) -> bool {
     let needle = b"patch=<unloaded> sample=0 running=false";
     let Some(start) = bytes
@@ -2878,7 +2929,12 @@ impl PtySession {
 
     fn wait_prompt(&mut self) -> Result<PtyWait, String> {
         let start = self.captured.len();
-        self.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[start..]))
+        match self.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[start..]))? {
+            PtyWait::Predicate => Ok(PtyWait::Predicate),
+            other => Err(format!(
+                "PTY closed or child exited before Ready: {other:?}"
+            )),
+        }
     }
 
     fn pump_for(&mut self, duration: Duration) -> Result<PtyWait, String> {
@@ -3282,6 +3338,7 @@ fn file_backed_tty_history_sync_failure_restores_termios() {
     ];
     let mut syncing = PtySession::spawn(&sync_args, &[], "history file sync failure");
     let ready = syncing.wait_prompt();
+    let ready_observed = matches!(&ready, Ok(PtyWait::Predicate));
     let start = syncing.captured.len();
     let status_write = syncing.send(b"status\r");
     let status_wait = if status_write.is_ok() {
@@ -3298,8 +3355,9 @@ fn file_backed_tty_history_sync_failure_restores_termios() {
     let sync_capture = syncing.captured.clone();
     let sync_termios = syncing.termios_restored;
     let sync_text = String::from_utf8_lossy(&sync_capture);
+    let status_ready_observed = matches!(&status_wait, Ok(PtyWait::Predicate));
     assert!(
-        ready.is_ok() && status_wait.is_ok() && status_write.is_ok() && eof.is_ok(),
+        ready_observed && status_ready_observed && status_write.is_ok() && eof.is_ok(),
         "history sync setup: ready={ready:?}, status={status_wait:?}, write={status_write:?}, eof={eof:?}"
     );
     assert!(
@@ -3483,13 +3541,21 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     } else {
         Err("status reply wait withheld because completion input failed".to_owned())
     };
-    let prompt = if status_reply.is_ok() {
-        session.wait_prompt()
+    let status_response_observed = matches!(&status_reply, Ok(PtyWait::Predicate));
+    let status_end = response_end(&session.captured, completion_start, b"patch=");
+    let prompt = if status_response_observed {
+        let status_end = status_end.expect("observed status response marker");
+        if empty_ready_prompt_is_current(&session.captured[status_end..]) {
+            Ok(PtyWait::Predicate)
+        } else {
+            session.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[status_end..]))
+        }
     } else {
         Err("fresh prompt wait withheld because status reply was absent".to_owned())
     };
+    let prompt_observed = matches!(&prompt, Ok(PtyWait::Predicate));
     let controller_start = session.captured.len();
-    let controller = if prompt.is_ok() {
+    let controller = if prompt_observed {
         command(
             &mut session,
             "controller status",
@@ -3555,7 +3621,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
         session.metadata
     );
     assert!(
-        complete.is_ok() && status_reply.is_ok() && prompt.is_ok(),
+        complete.is_ok() && status_response_observed && prompt_observed,
         "edited status command did not complete through Ready: complete={complete:?}, reply={status_reply:?}, prompt={prompt:?}; {}\n{}",
         session.metadata,
         String::from_utf8_lossy(&session.captured)
@@ -3696,10 +3762,12 @@ fn command(session: &mut PtySession, line: &str, expected: &[u8]) -> Result<(), 
             "PTY closed or child exited before response {expected:?}: {response:?}"
         ));
     }
-    let ready = if empty_ready_prompt_is_current(&session.captured[start..]) {
+    let response_end = response_end(&session.captured, start, expected)
+        .ok_or_else(|| format!("PTY response {expected:?} was not captured"))?;
+    let ready = if empty_ready_prompt_is_current(&session.captured[response_end..]) {
         PtyWait::Predicate
     } else {
-        session.wait_prompt()?
+        session.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[response_end..]))?
     };
     if !matches!(ready, PtyWait::Predicate) {
         return Err(format!(
@@ -7811,8 +7879,11 @@ fn hosted_status_sample(run: &mut HostedPtySession) -> Result<(u64, Duration), S
     let start = run.captured.len();
     let sent_at = Instant::now();
     run.send(b"status\r")?;
-    run.wait_for(|bytes| status_sample_after(&bytes[start..]).is_some())?;
-    run.wait_prompt()?;
+    run.wait_for(|bytes| {
+        status_sample_after(&bytes[start..]).is_some()
+            && response_end(bytes, start, b"global BPM is patch metadata")
+                .is_some_and(|end| empty_ready_prompt_is_current(&bytes[end..]))
+    })?;
     let sample = status_sample_after(&run.captured[start..])
         .ok_or_else(|| "fresh status reply omitted numeric sample".to_owned())?;
     Ok((sample, sent_at.elapsed()))
@@ -10651,7 +10722,13 @@ impl HostedPtySession {
     }
 
     fn wait_prompt(&mut self) -> Result<PtyWait, String> {
-        self.wait_for(empty_ready_prompt_is_current)
+        let start = self.captured.len();
+        match self.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[start..]))? {
+            PtyWait::Predicate => Ok(PtyWait::Predicate),
+            other => Err(format!(
+                "hosted PTY closed or child exited before Ready: {other:?}"
+            )),
+        }
     }
 
     fn pump_for(&mut self, duration: Duration) -> Result<PtyWait, String> {
@@ -11189,37 +11266,16 @@ impl Drop for HostedPtySession {
             self.artifacts.path().join("host.process.txt"),
             &self.metadata,
         );
-        let retained = artifact_dir();
-        for name in [
-            "host.process.txt",
-            "pty.raw",
-            "pty-input.raw",
-            "product.meta.raw",
-            "product.meta.exit.json",
-            "product.meta.rack-status.json",
-            "rack-exit-receipt.read.raw",
-            "product-midi.stdout.raw",
-            "product-midi.prefill.raw",
-            "terminal.prefill.raw",
-            "rack-children-before-play.ps.raw",
-            "live-observer-attempts.json",
-        ] {
-            let source = self.artifacts.path().join(name);
-            if source.is_file() {
-                let _ = std::fs::copy(&source, retained.path().join(name));
-            }
-        }
+        let retained = self.artifacts.path();
+        let _ = std::fs::write(retained.join("captured-terminal.snapshot"), &self.captured);
         let _ = std::fs::write(
-            retained.path().join("captured-terminal.snapshot"),
-            &self.captured,
-        );
-        let _ = std::fs::write(
-            retained.path().join("captured-input.snapshot"),
+            retained.join("captured-input.snapshot"),
             std::fs::read(&self.input_path).unwrap_or_default(),
         );
-        eprintln!(
+        let _ = writeln!(
+            std::io::stderr().lock(),
             "preserved failed hosted PTY evidence at {}",
-            retained.path().display()
+            retained.display()
         );
     }
 }
