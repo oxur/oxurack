@@ -189,11 +189,11 @@ fn literal_screen_and_process_decoder_controls() {
         "| get lfo\n",
         "remove"
     ));
-    assert_eq!(decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
-    assert!(decode_pgrep_rows(b"41\n41\n").is_err());
-    assert!(decode_pgrep_rows(b"41\ninvalid\n").is_err());
+    assert_eq!(super::decode_pgrep_rows(b"41\n42\n").unwrap(), vec![41, 42]);
+    assert!(super::decode_pgrep_rows(b"41\n41\n").is_err());
+    assert!(super::decode_pgrep_rows(b"41\ninvalid\n").is_err());
     assert!(
-        decode_process_rows(
+        super::parse_process_rows(
             b"41 7 editor --editor-worker\n42 7 trace --trace-worker\n",
             &[41, 42],
             7
@@ -201,7 +201,7 @@ fn literal_screen_and_process_decoder_controls() {
         .is_ok()
     );
     assert!(
-        decode_process_rows(
+        super::parse_process_rows(
             b"41 8 editor --editor-worker\n42 7 trace --trace-worker\n",
             &[41, 42],
             7
@@ -209,7 +209,7 @@ fn literal_screen_and_process_decoder_controls() {
         .is_err()
     );
     assert!(
-        decode_process_rows(
+        super::parse_process_rows(
             b"41 7 editor --editor-worker\n41 7 trace --trace-worker\n",
             &[41, 42],
             7
@@ -220,84 +220,6 @@ fn literal_screen_and_process_decoder_controls() {
 
 fn empty_ready_text(row: &str) -> bool {
     row.trim_end() == "[ready]>"
-}
-
-fn decode_pgrep_rows(bytes: &[u8]) -> Result<Vec<u32>, String> {
-    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
-    let mut pids = Vec::new();
-    for line in text.lines() {
-        let pid = line
-            .trim()
-            .parse::<u32>()
-            .map_err(|error| error.to_string())?;
-        if pid == 0 || i32::try_from(pid).is_err() || pids.contains(&pid) {
-            return Err(format!("invalid or duplicate PID {pid}"));
-        }
-        pids.push(pid);
-    }
-    if pids.is_empty() {
-        return Err("empty pgrep PID set".into());
-    }
-    Ok(pids)
-}
-
-fn decode_process_rows(
-    bytes: &[u8],
-    expected_pids: &[u32],
-    parent: u32,
-) -> Result<Vec<String>, String> {
-    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
-    let mut rows = Vec::new();
-    let mut editor = 0;
-    let mut trace = 0;
-    for line in text.lines() {
-        let mut fields = line.split_whitespace();
-        let pid = fields
-            .next()
-            .ok_or("missing PID")?
-            .parse::<u32>()
-            .map_err(|e| e.to_string())?;
-        let ppid = fields
-            .next()
-            .ok_or("missing PPID")?
-            .parse::<u32>()
-            .map_err(|e| e.to_string())?;
-        let command = fields.collect::<Vec<_>>().join(" ");
-        if !expected_pids.contains(&pid)
-            || ppid != parent
-            || rows
-                .iter()
-                .any(|row: &String| row.starts_with(&format!("{pid} ")))
-        {
-            return Err(format!("unexpected or duplicate ps identity {pid}/{ppid}"));
-        }
-        if command
-            .split_whitespace()
-            .any(|arg| arg == "--editor-worker")
-        {
-            editor += 1;
-        }
-        if command
-            .split_whitespace()
-            .any(|arg| arg == "--trace-worker")
-        {
-            trace += 1;
-        }
-        rows.push(format!("{pid} {ppid} {command}"));
-    }
-    let mut actual = rows
-        .iter()
-        .filter_map(|row| row.split_whitespace().next()?.parse::<u32>().ok())
-        .collect::<Vec<_>>();
-    actual.sort_unstable();
-    let mut expected = expected_pids.to_vec();
-    expected.sort_unstable();
-    if actual != expected || editor != 1 || trace != 1 {
-        return Err(format!(
-            "PID set or helper roles differ: {actual:?}, editor={editor}, trace={trace}"
-        ));
-    }
-    Ok(rows)
 }
 
 #[test]
@@ -570,6 +492,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
         .args(["-P", &app_pid.to_string(), "."])
         .timeout(Duration::from_secs(2));
     let children = pgrep.output().expect("bounded direct-child pgrep");
+    eprintln!(
+        "UI pgrep status={:?} stdout={:?} stderr={:?}",
+        children.status,
+        String::from_utf8_lossy(&children.stdout),
+        String::from_utf8_lossy(&children.stderr)
+    );
     if !children.status.success() {
         if children.status.code() == Some(1) {
             assert!(children.stdout.is_empty(), "pgrep no-match had stdout");
@@ -583,7 +511,7 @@ fn completion_editing_freshness_watch_and_save_reload() {
         );
     }
     assert!(children.stderr.is_empty(), "pgrep wrote stderr");
-    let child_pids = decode_pgrep_rows(&children.stdout)
+    let child_pids = super::decode_pgrep_rows(&children.stdout)
         .unwrap_or_else(|error| panic!("invalid pgrep PID output: {error}"));
     let child_list = child_pids
         .iter()
@@ -594,6 +522,12 @@ fn completion_editing_freshness_watch_and_save_reload() {
     ps.args(["-p", &child_list, "-o", "pid=,ppid=,command="])
         .timeout(Duration::from_secs(2));
     let process_listing = ps.output().expect("bounded direct-child ps listing");
+    eprintln!(
+        "UI ps status={:?} stdout={:?} stderr={:?}",
+        process_listing.status,
+        String::from_utf8_lossy(&process_listing.stdout),
+        String::from_utf8_lossy(&process_listing.stderr)
+    );
     assert!(
         process_listing.status.success(),
         "ps failed: {}",
@@ -605,9 +539,37 @@ fn completion_editing_freshness_watch_and_save_reload() {
         2,
         "expected the known editor and trace helpers"
     );
-    let process_rows = decode_process_rows(&process_listing.stdout, &child_pids, app_pid)
+    let process_rows = super::parse_process_rows(&process_listing.stdout, &child_pids, app_pid)
         .unwrap_or_else(|error| panic!("invalid direct-child ps rows: {error}"));
-    let process_listing = process_rows.join("\n");
+    let editor_roles = process_rows
+        .iter()
+        .filter(|row| {
+            row.command
+                .split_whitespace()
+                .any(|arg| arg == "--editor-worker")
+        })
+        .count();
+    let trace_roles = process_rows
+        .iter()
+        .filter(|row| {
+            row.command
+                .split_whitespace()
+                .any(|arg| arg == "--trace-worker")
+        })
+        .count();
+    assert_eq!(
+        editor_roles, 1,
+        "direct children must include one editor helper: {process_rows:?}"
+    );
+    assert_eq!(
+        trace_roles, 1,
+        "direct children must include one trace helper: {process_rows:?}"
+    );
+    let process_listing = process_rows
+        .iter()
+        .map(|row| format!("{} {} {}", row.pid, row.ppid, row.command))
+        .collect::<Vec<_>>()
+        .join("\n");
     std::fs::write(
         fixture.path().join("ui-children.txt"),
         format!("parent={app_pid}\nchildren={child_pids:?}\n{process_listing}"),

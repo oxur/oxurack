@@ -104,8 +104,17 @@ mod tests {
         assert_eq!(run_help.kind(), ErrorKind::DisplayHelp);
         assert!(run_help.to_string().contains("Usage: oxurack run"));
 
-        let mixed = Cli::try_parse_from(["oxurack", "--patch", "unused.ron", "run"])
-            .expect_err("root live options must not leak into the run command");
+        let mixed = Cli::try_parse_from([
+            "oxurack",
+            "--patch",
+            "unused.ron",
+            "run",
+            "--patch",
+            "unused.ron",
+            "--samples",
+            "1",
+        ])
+        .expect_err("root live options must not leak into the run command");
         assert_eq!(mixed.kind(), ErrorKind::ArgumentConflict);
     }
 }

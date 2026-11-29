@@ -25,6 +25,18 @@ const CLEANUP_LIMIT: Duration = Duration::from_secs(2);
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
 static NEXT_CLEANUP_RECORD: AtomicU64 = AtomicU64::new(0);
 
+use assert_fs::TempDir;
+
+fn artifact_dir() -> TempDir {
+    assert_fs::TempDir::new()
+        .expect("create owned test artifact directory")
+        .into_persistent()
+}
+
+fn remove_artifacts(artifacts: TempDir) -> io::Result<()> {
+    std::fs::remove_dir_all(artifacts.path())
+}
+
 struct ChildGuard {
     child: Child,
     process_group: Option<i32>,
@@ -48,13 +60,13 @@ impl ChildGuard {
         let _ = self.child.kill();
     }
 
-    fn wait_until(&mut self, deadline: Instant) -> Option<ExitStatus> {
+    fn wait_until(&mut self, deadline: Instant) -> io::Result<Option<ExitStatus>> {
         loop {
-            if let Ok(Some(status)) = self.child.try_wait() {
-                return Some(status);
+            if let Some(status) = self.child.try_wait()? {
+                return Ok(Some(status));
             }
             if Instant::now() >= deadline {
-                return None;
+                return Ok(None);
             }
             thread::sleep(Duration::from_millis(5));
         }
@@ -70,12 +82,16 @@ impl Drop for ChildGuard {
         let before_cleanup = self.child.try_wait();
         let leader_live = !matches!(&before_cleanup, Ok(Some(_)));
         let mut final_status = before_cleanup.as_ref().ok().and_then(Clone::clone);
+        let mut wait_error = before_cleanup.as_ref().err().map(ToString::to_string);
         let mut cleanup_outcome = "already_exited";
         if leader_live || self.cleanup_group_after_exit {
             cleanup_outcome = "owned_group_signaled";
             self.signal_owned_group();
             if leader_live {
-                final_status = self.wait_until(Instant::now() + CLEANUP_LIMIT);
+                match self.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                    Ok(status) => final_status = status,
+                    Err(error) => wait_error = Some(error.to_string()),
+                }
                 cleanup_outcome = if final_status.is_some() {
                     "owned_group_signaled_and_reaped"
                 } else {
@@ -91,7 +107,7 @@ impl Drop for ChildGuard {
             #[cfg(not(unix))]
             let group_probe: Option<Result<bool, String>> = None;
             let receipt = format!(
-                "panic_unwind=true\npid={}\nowned_process_group={:?}\nbefore_cleanup={before_cleanup:?}\ncleanup_outcome={cleanup_outcome}\nfinal_status={final_status:?}\nowned_group_after_cleanup={group_probe:?}\n",
+                "panic_unwind=true\npid={}\nowned_process_group={:?}\nbefore_cleanup={before_cleanup:?}\nwait_error={wait_error:?}\ncleanup_outcome={cleanup_outcome}\nfinal_status={final_status:?}\nowned_group_after_cleanup={group_probe:?}\n",
                 self.child.id(),
                 self.process_group
             );
@@ -107,9 +123,231 @@ struct Captured {
     error: Option<String>,
 }
 
-struct InputResult {
-    written: usize,
-    error: Option<String>,
+#[derive(Clone, Debug)]
+struct CompletionFacts {
+    status_observed: bool,
+    expected_exit: bool,
+    primary_error: Option<String>,
+    capture: Option<Captured>,
+    reader_joined: bool,
+    forced_rescue: bool,
+}
+
+fn completion_error(facts: &CompletionFacts) -> Option<String> {
+    if let Some(error) = &facts.primary_error {
+        return Some(format!("primary completion error: {error}"));
+    }
+    if facts.forced_rescue {
+        return Some("forced owned-process rescue was required".to_owned());
+    }
+    if !facts.status_observed {
+        return Some("child exit status was not observed".to_owned());
+    }
+    if !facts.expected_exit {
+        return Some("child exit status did not match the expected outcome".to_owned());
+    }
+    if !facts.reader_joined {
+        return Some("stdout reader did not join".to_owned());
+    }
+    let Some(capture) = facts.capture.as_ref() else {
+        return Some("stdout capture snapshot was unavailable".to_owned());
+    };
+    if capture.overflow {
+        return Some("stdout capture exceeded its byte limit".to_owned());
+    }
+    capture
+        .error
+        .as_ref()
+        .map(|error| format!("stdout capture failed: {error}"))
+}
+
+#[test]
+fn pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue() {
+    let clean = CompletionFacts {
+        status_observed: true,
+        expected_exit: true,
+        primary_error: None,
+        capture: Some(Captured {
+            bytes: Vec::new(),
+            overflow: false,
+            error: None,
+        }),
+        reader_joined: true,
+        forced_rescue: false,
+    };
+    assert_eq!(completion_error(&clean), None);
+
+    let mut exit_zero_with_error = clean.clone();
+    exit_zero_with_error.primary_error = Some("quit write failed".to_owned());
+    assert!(completion_error(&exit_zero_with_error).is_some());
+
+    let mut unexpected_exit = clean.clone();
+    unexpected_exit.expected_exit = false;
+    assert!(completion_error(&unexpected_exit).is_some());
+
+    let mut overflow = clean.clone();
+    overflow.capture.as_mut().unwrap().overflow = true;
+    assert!(completion_error(&overflow).is_some());
+
+    let mut unjoined = clean.clone();
+    unjoined.reader_joined = false;
+    assert!(completion_error(&unjoined).is_some());
+
+    let mut forced = clean;
+    forced.forced_rescue = true;
+    assert!(completion_error(&forced).is_some());
+}
+
+fn wait_thread_finished<T>(handle: &thread::JoinHandle<T>, deadline: Instant) -> bool {
+    while !handle.is_finished() && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(2));
+    }
+    handle.is_finished()
+}
+
+#[cfg(unix)]
+fn try_snapshot_capture(shared: &Mutex<Captured>) -> Result<Captured, String> {
+    match shared.try_lock() {
+        Ok(captured) => Ok(captured.clone()),
+        Err(std::sync::TryLockError::WouldBlock) => {
+            Err("stdout capture snapshot unavailable: reader still holds the lock".to_owned())
+        }
+        Err(std::sync::TryLockError::Poisoned(_)) => {
+            Err("stdout capture snapshot unavailable: lock is poisoned".to_owned())
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn stdout_snapshot_fails_closed_when_capture_lock_is_held() {
+    let shared = Mutex::new(Captured {
+        bytes: Vec::new(),
+        overflow: false,
+        error: None,
+    });
+    let held = shared.lock().unwrap();
+    assert!(try_snapshot_capture(&shared).is_err());
+    drop(held);
+    assert_eq!(
+        try_snapshot_capture(&shared).unwrap().bytes,
+        Vec::<u8>::new()
+    );
+}
+
+fn read_bounded(mut reader: impl Read, raw_path: PathBuf) -> Captured {
+    let mut bytes = Vec::new();
+    let mut overflow = false;
+    let mut error = None;
+    let mut raw = match std::fs::File::create(raw_path) {
+        Ok(file) => Some(file),
+        Err(file_error) => {
+            error = Some(format!("create raw capture: {file_error}"));
+            None
+        }
+    };
+    let mut buffer = [0u8; 8192];
+    loop {
+        match reader.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(count) => {
+                let remaining = OUTPUT_LIMIT.saturating_sub(bytes.len() as u64) as usize;
+                let capture = count.min(remaining);
+                if capture > 0 {
+                    bytes.extend_from_slice(&buffer[..capture]);
+                    if let Some(file) = &mut raw
+                        && let Err(write_error) = file.write_all(&buffer[..capture])
+                    {
+                        error.get_or_insert_with(|| format!("write raw capture: {write_error}"));
+                        raw = None;
+                    }
+                }
+                overflow |= capture < count;
+            }
+            Err(read_error) if read_error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(read_error) => {
+                error.get_or_insert_with(|| format!("read capture: {read_error}"));
+                break;
+            }
+        }
+    }
+    Captured {
+        bytes,
+        overflow,
+        error,
+    }
+}
+
+#[cfg(unix)]
+fn read_bounded_shared(
+    mut reader: impl Read,
+    raw_path: PathBuf,
+    shared: Arc<Mutex<Captured>>,
+    limit: u64,
+) {
+    let mut raw = match std::fs::File::create(&raw_path) {
+        Ok(file) => Some(file),
+        Err(error) => {
+            if let Ok(mut captured) = shared.lock() {
+                captured
+                    .error
+                    .get_or_insert_with(|| format!("create raw stdout capture: {error}"));
+            }
+            None
+        }
+    };
+    let mut buffer = [0u8; 8192];
+    loop {
+        match reader.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(count) => {
+                let (take, captured_bytes) = {
+                    let mut captured = match shared.lock() {
+                        Ok(captured) => captured,
+                        Err(_) => return,
+                    };
+                    let remaining = limit.saturating_sub(captured.bytes.len() as u64) as usize;
+                    let take = count.min(remaining);
+                    captured.bytes.extend_from_slice(&buffer[..take]);
+                    captured.overflow |= take < count;
+                    (take, buffer[..take].to_vec())
+                };
+                if take > 0
+                    && let Some(file) = &mut raw
+                    && let Err(error) = file.write_all(&captured_bytes)
+                {
+                    if let Ok(mut captured) = shared.lock() {
+                        captured
+                            .error
+                            .get_or_insert_with(|| format!("write raw stdout: {error}"));
+                    }
+                    raw = None;
+                }
+            }
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+            Err(error) => {
+                if let Ok(mut captured) = shared.lock() {
+                    captured
+                        .error
+                        .get_or_insert_with(|| format!("read stdout: {error}"));
+                }
+                break;
+            }
+        }
+    }
+}
+
+fn capture_completion_error(label: &str, capture: &Captured, joined: bool) -> Option<String> {
+    if !joined {
+        return Some(format!("{label} reader thread did not join"));
+    }
+    if capture.overflow {
+        return Some(format!("{label} capture exceeded its byte limit"));
+    }
+    capture
+        .error
+        .as_ref()
+        .map(|error| format!("{label} capture failed: {error}"))
 }
 
 #[derive(Debug, PartialEq)]
@@ -161,6 +399,18 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
             .get("rack_success")
             .and_then(serde_json::Value::as_bool)
             .ok_or_else(|| "JSON receipt missing rack_success".to_owned())?;
+        let stdout_bytes = match value.get("stdout_bytes") {
+            None | Some(serde_json::Value::Null) => None,
+            Some(raw) => {
+                let bytes = raw.as_u64().ok_or_else(|| {
+                    "JSON stdout_bytes must be an unsigned integer or null".to_owned()
+                })?;
+                Some(
+                    usize::try_from(bytes)
+                        .map_err(|_| "JSON stdout_bytes is outside the usize range".to_owned())?,
+                )
+            }
+        };
         Ok(RackExitReceipt {
             code,
             signal,
@@ -174,10 +424,7 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
             stdout_reader_joined: value
                 .get("stdout_reader_joined")
                 .and_then(serde_json::Value::as_bool),
-            stdout_bytes: value
-                .get("stdout_bytes")
-                .and_then(serde_json::Value::as_u64)
-                .map(|bytes| bytes as usize),
+            stdout_bytes,
             stdout_overflow: value
                 .get("stdout_overflow")
                 .and_then(serde_json::Value::as_bool),
@@ -256,6 +503,43 @@ fn rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files() {
     );
     assert_eq!(
         parse_rack_exit_receipt(
+            r#"{"rack_code":0,"rack_signal":null,"rack_success":true,"stdout_bytes":null}"#
+        )
+        .unwrap()
+        .stdout_bytes,
+        None
+    );
+    assert_eq!(
+        parse_rack_exit_receipt(
+            r#"{"rack_code":0,"rack_signal":null,"rack_success":true,"stdout_bytes":0}"#
+        )
+        .unwrap()
+        .stdout_bytes,
+        Some(0)
+    );
+    assert_eq!(
+        parse_rack_exit_receipt(
+            r#"{"rack_code":0,"rack_signal":null,"rack_success":true,"stdout_bytes":"0"}"#
+        )
+        .unwrap_err(),
+        "JSON stdout_bytes must be an unsigned integer or null"
+    );
+    let max_u64_receipt = r#"{"rack_code":0,"rack_signal":null,"rack_success":true,"stdout_bytes":18446744073709551615}"#;
+    if usize::BITS == 64 {
+        assert_eq!(
+            parse_rack_exit_receipt(max_u64_receipt)
+                .unwrap()
+                .stdout_bytes,
+            Some(usize::MAX)
+        );
+    } else {
+        assert_eq!(
+            parse_rack_exit_receipt(max_u64_receipt).unwrap_err(),
+            "JSON stdout_bytes is outside the usize range"
+        );
+    }
+    assert_eq!(
+        parse_rack_exit_receipt(
             r#"{"rack_code":2147483647,"rack_signal":-2147483648,"rack_success":true}"#
         )
         .unwrap()
@@ -276,582 +560,6 @@ fn rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files() {
     );
 }
 
-struct Output {
-    status: Option<ExitStatus>,
-    timed_out: bool,
-    stdout: Vec<u8>,
-    stderr: Vec<u8>,
-    errors: Vec<String>,
-    artifacts: TempDir,
-}
-
-impl Output {
-    fn context(&self) -> String {
-        format!(
-            "status={:?}, timed_out={}, errors={:?}, artifacts={}",
-            self.status,
-            self.timed_out,
-            self.errors,
-            self.artifacts.path().display()
-        )
-    }
-
-    fn cleanup(self) -> io::Result<()> {
-        self.artifacts.cleanup()
-    }
-
-    fn succeeded(&self) -> bool {
-        !self.timed_out
-            && self.errors.is_empty()
-            && self.status.is_some_and(|status| status.success())
-    }
-
-    fn failed_normally(&self) -> bool {
-        !self.timed_out
-            && self.errors.is_empty()
-            && self
-                .status
-                .is_some_and(|status| status.code().is_some_and(|code| code != 0))
-    }
-
-    fn failed_with_code(&self, expected: i32) -> bool {
-        !self.timed_out
-            && self.errors.is_empty()
-            && self
-                .status
-                .is_some_and(|status| status.code() == Some(expected))
-    }
-}
-
-fn wait_thread_finished<T>(handle: &thread::JoinHandle<T>, deadline: Instant) -> bool {
-    while !handle.is_finished() && Instant::now() < deadline {
-        thread::sleep(Duration::from_millis(2));
-    }
-    handle.is_finished()
-}
-
-fn read_bounded(mut reader: impl Read, raw_path: PathBuf) -> Captured {
-    let mut bytes = Vec::new();
-    let mut overflow = false;
-    let mut error = None;
-    let mut raw = match std::fs::File::create(raw_path) {
-        Ok(file) => Some(file),
-        Err(file_error) => {
-            error = Some(format!("create raw capture: {file_error}"));
-            None
-        }
-    };
-    let mut buffer = [0u8; 8192];
-    loop {
-        match reader.read(&mut buffer) {
-            Ok(0) => break,
-            Ok(count) => {
-                let remaining = OUTPUT_LIMIT.saturating_sub(bytes.len() as u64) as usize;
-                let capture = count.min(remaining);
-                if capture > 0 {
-                    bytes.extend_from_slice(&buffer[..capture]);
-                    if let Some(file) = &mut raw
-                        && let Err(write_error) = file.write_all(&buffer[..capture])
-                    {
-                        error.get_or_insert_with(|| format!("write raw capture: {write_error}"));
-                        raw = None;
-                    }
-                }
-                overflow |= capture < count;
-            }
-            Err(read_error) if read_error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(read_error) => {
-                error.get_or_insert_with(|| format!("read capture: {read_error}"));
-                break;
-            }
-        }
-    }
-    Captured {
-        bytes,
-        overflow,
-        error,
-    }
-}
-
-#[cfg(unix)]
-fn read_bounded_shared(
-    mut reader: impl Read,
-    raw_path: PathBuf,
-    shared: Arc<Mutex<Captured>>,
-    limit: u64,
-) {
-    let mut raw = match std::fs::File::create(&raw_path) {
-        Ok(file) => Some(file),
-        Err(error) => {
-            if let Ok(mut captured) = shared.lock() {
-                captured
-                    .error
-                    .get_or_insert_with(|| format!("create raw stdout capture: {error}"));
-            }
-            None
-        }
-    };
-    let mut buffer = [0u8; 8192];
-    loop {
-        match reader.read(&mut buffer) {
-            Ok(0) => break,
-            Ok(count) => {
-                let mut captured = match shared.lock() {
-                    Ok(captured) => captured,
-                    Err(_) => return,
-                };
-                let remaining = limit.saturating_sub(captured.bytes.len() as u64) as usize;
-                let take = count.min(remaining);
-                if take > 0 {
-                    captured.bytes.extend_from_slice(&buffer[..take]);
-                    if let Some(file) = &mut raw
-                        && let Err(error) = file.write_all(&buffer[..take])
-                    {
-                        captured
-                            .error
-                            .get_or_insert_with(|| format!("write raw stdout: {error}"));
-                        raw = None;
-                    }
-                }
-                captured.overflow |= take < count;
-            }
-            Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
-            Err(error) => {
-                if let Ok(mut captured) = shared.lock() {
-                    captured
-                        .error
-                        .get_or_insert_with(|| format!("read stdout: {error}"));
-                }
-                break;
-            }
-        }
-    }
-}
-
-fn capture_completion_error(label: &str, capture: &Captured, joined: bool) -> Option<String> {
-    if !joined {
-        return Some(format!("{label} reader thread did not join"));
-    }
-    if capture.overflow {
-        return Some(format!("{label} capture exceeded its byte limit"));
-    }
-    capture
-        .error
-        .as_ref()
-        .map(|error| format!("{label} capture failed: {error}"))
-}
-
-#[cfg(unix)]
-fn bounded_query_output(mut command: Command, label: &str) -> std::process::Output {
-    let artifacts = TempDir::new();
-    let stdout_path = artifacts.path().join("query.stdout.raw");
-    let stderr_path = artifacts.path().join("query.stderr.raw");
-    command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    let child = command
-        .spawn()
-        .unwrap_or_else(|error| panic!("spawn bounded {label} query: {error}"));
-    let mut guard = ChildGuard {
-        child,
-        process_group: None,
-        cleanup_group_after_exit: false,
-        failure_receipt: Some(artifacts.path().join("query.guard-cleanup.txt")),
-    };
-    let pid = guard.child.id();
-    let program = command.get_program().to_string_lossy().into_owned();
-    let args = command
-        .get_args()
-        .map(|arg| arg.to_string_lossy().into_owned())
-        .collect::<Vec<_>>();
-    let receipt_path = artifacts.path().join("query.process");
-    let mut receipt =
-        format!("label={label:?}\npid={pid}\nprogram={program:?}\nargs={args:?}\nstage=spawned\n");
-    std::fs::write(&receipt_path, &receipt)
-        .unwrap_or_else(|error| panic!("write bounded {label} query start receipt: {error}"));
-    drop(command);
-    let stdout = guard
-        .child
-        .stdout
-        .take()
-        .expect("bounded query stdout pipe");
-    let stderr = guard
-        .child
-        .stderr
-        .take()
-        .expect("bounded query stderr pipe");
-    let (stdout_tx, stdout_rx) = std::sync::mpsc::sync_channel(1);
-    let (stderr_tx, stderr_rx) = std::sync::mpsc::sync_channel(1);
-    let stdout_thread = thread::spawn(move || {
-        let _ = stdout_tx.send(read_bounded(stdout, stdout_path));
-    });
-    let stderr_thread = thread::spawn(move || {
-        let _ = stderr_tx.send(read_bounded(stderr, stderr_path));
-    });
-    let deadline = Instant::now() + PROCESS_LIMIT;
-    let mut status = None;
-    let mut stdout_capture = None;
-    let mut stderr_capture = None;
-    let mut wait_error = None;
-    loop {
-        if status.is_none() {
-            match guard.child.try_wait() {
-                Ok(found) => status = found,
-                Err(error) => {
-                    wait_error = Some(format!("wait bounded {label} query: {error}"));
-                    break;
-                }
-            }
-        }
-        if stdout_capture.is_none() {
-            stdout_capture = stdout_rx.try_recv().ok();
-        }
-        if stderr_capture.is_none() {
-            stderr_capture = stderr_rx.try_recv().ok();
-        }
-        if status.is_some() && stdout_capture.is_some() && stderr_capture.is_some() {
-            break;
-        }
-        if Instant::now() >= deadline {
-            break;
-        }
-        thread::sleep(Duration::from_millis(5));
-    }
-    let timed_out = Instant::now() >= deadline
-        || status.is_none()
-        || stdout_capture.is_none()
-        || stderr_capture.is_none();
-    if timed_out || wait_error.is_some() {
-        guard.signal_owned_group();
-        if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
-        }
-    }
-    let cleanup_deadline = Instant::now() + CLEANUP_LIMIT;
-    while Instant::now() < cleanup_deadline
-        && (stdout_capture.is_none() || stderr_capture.is_none())
-    {
-        if stdout_capture.is_none() {
-            stdout_capture = stdout_rx.try_recv().ok();
-        }
-        if stderr_capture.is_none() {
-            stderr_capture = stderr_rx.try_recv().ok();
-        }
-        thread::sleep(Duration::from_millis(5));
-    }
-    let join_deadline = Instant::now() + CLEANUP_LIMIT;
-    while Instant::now() < join_deadline
-        && ((stdout_capture.is_some() && !stdout_thread.is_finished())
-            || (stderr_capture.is_some() && !stderr_thread.is_finished()))
-    {
-        thread::sleep(Duration::from_millis(5));
-    }
-    let stdout_joined =
-        stdout_capture.is_some() && stdout_thread.is_finished() && stdout_thread.join().is_ok();
-    let stderr_joined =
-        stderr_capture.is_some() && stderr_thread.is_finished() && stderr_thread.join().is_ok();
-    receipt.push_str(&format!(
-        "stage=finished\nstatus={status:?}\ntimed_out={timed_out}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nstdout={:?}\nstderr={:?}\n",
-        stdout_capture.as_ref().map(|capture| (capture.bytes.len(), capture.overflow, &capture.error)),
-        stderr_capture.as_ref().map(|capture| (capture.bytes.len(), capture.overflow, &capture.error)),
-    ));
-    std::fs::write(&receipt_path, &receipt).unwrap_or_else(|error| {
-        panic!(
-            "write bounded {label} query completion receipt: {error}; start receipt={}",
-            artifacts.path().display()
-        )
-    });
-    if let Some(error) = wait_error {
-        panic!(
-            "bounded {label} query failed: {error}; status={status:?}, timeout={timed_out}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
-            artifacts.path().display()
-        );
-    }
-    if timed_out {
-        panic!(
-            "bounded {label} query deadline expired; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
-            artifacts.path().display()
-        );
-    }
-    let stdout_capture = stdout_capture.expect("bounded query stdout capture was recorded");
-    let stderr_capture = stderr_capture.expect("bounded query stderr capture was recorded");
-    if let Some(error) = capture_completion_error(label, &stdout_capture, stdout_joined) {
-        panic!(
-            "bounded query capture failed: {error}; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
-            artifacts.path().display()
-        );
-    }
-    if let Some(error) = capture_completion_error(label, &stderr_capture, stderr_joined) {
-        panic!(
-            "bounded query capture failed: {error}; status={status:?}, stdout={stdout_capture:?}, stderr={stderr_capture:?}, artifacts={}",
-            artifacts.path().display()
-        );
-    }
-    let status = status.expect("bounded query child status was recorded");
-    let output = std::process::Output {
-        status,
-        stdout: stdout_capture.bytes,
-        stderr: stderr_capture.bytes,
-    };
-    artifacts
-        .cleanup()
-        .unwrap_or_else(|error| panic!("remove successful {label} query artifacts: {error}"));
-    output
-}
-
-fn run(args: &[OsString], input: &[u8]) -> Output {
-    run_with_env(args, input, &[])
-}
-
-fn run_with_env(args: &[OsString], input: &[u8], env: &[(&str, &str)]) -> Output {
-    let artifacts = TempDir::new();
-    let argv = std::iter::once("oxurack".to_owned())
-        .chain(args.iter().map(|arg| arg.to_string_lossy().into_owned()))
-        .collect::<Vec<_>>()
-        .join("\n");
-    std::fs::write(artifacts.path().join("argv.txt"), argv).expect("write argv artifact");
-    std::fs::write(artifacts.path().join("stdin.raw"), input).expect("write stdin artifact");
-    let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
-    clear_inherited_test_hooks(&mut command);
-    command
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    for (key, value) in env {
-        command.env(key, value);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        // SAFETY: setpgid is async-signal-safe and establishes an owned child group.
-        unsafe {
-            command.pre_exec(|| {
-                if nix::libc::setpgid(0, 0) == -1 {
-                    return Err(io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-    }
-    let child = command.spawn().expect("spawn compiled oxurack binary");
-    #[cfg(unix)]
-    let process_group = Some(child.id() as i32);
-    #[cfg(not(unix))]
-    let process_group = None;
-    let mut guard = ChildGuard {
-        child,
-        process_group,
-        cleanup_group_after_exit: false,
-        failure_receipt: Some(artifacts.path().join("child-guard-unwind.txt")),
-    };
-    let stdout_reader = guard.child.stdout.take().expect("child stdout");
-    let stderr_reader = guard.child.stderr.take().expect("child stderr");
-    let stdin_writer = guard.child.stdin.take().expect("child stdin");
-    let (stdout_tx, stdout_rx) = std::sync::mpsc::sync_channel(1);
-    let (stderr_tx, stderr_rx) = std::sync::mpsc::sync_channel(1);
-    let (input_tx, input_rx) = std::sync::mpsc::sync_channel(1);
-    let stdout_path = artifacts.path().join("stdout.raw");
-    let stderr_path = artifacts.path().join("stderr.raw");
-    let stdout_thread = thread::spawn(move || {
-        let _ = stdout_tx.send(read_bounded(stdout_reader, stdout_path));
-    });
-    let stderr_thread = thread::spawn(move || {
-        let _ = stderr_tx.send(read_bounded(stderr_reader, stderr_path));
-    });
-    let input_bytes = input.to_vec();
-    let input_thread = thread::spawn(move || {
-        let mut writer = stdin_writer;
-        let mut written = 0;
-        let mut error = None;
-        while written < input_bytes.len() {
-            match writer.write(&input_bytes[written..]) {
-                Ok(0) => {
-                    error = Some("stdin write returned zero".to_owned());
-                    break;
-                }
-                Ok(count) => written += count,
-                Err(write_error) if write_error.kind() == io::ErrorKind::Interrupted => continue,
-                Err(write_error) => {
-                    error = Some(format!("stdin write after {written} bytes: {write_error}"));
-                    break;
-                }
-            }
-        }
-        let _ = input_tx.send(InputResult { written, error });
-    });
-
-    let deadline = Instant::now() + PROCESS_LIMIT;
-    let mut status = None;
-    let mut input_result = None;
-    let mut stdout_result = None;
-    let mut stderr_result = None;
-    let mut wait_error = None;
-    loop {
-        if status.is_none() {
-            match guard.child.try_wait() {
-                Ok(found) => status = found,
-                Err(error) => {
-                    wait_error = Some(format!("wait child: {error}"));
-                    break;
-                }
-            }
-        }
-        if input_result.is_none() {
-            input_result = input_rx.try_recv().ok();
-        }
-        if stdout_result.is_none() {
-            stdout_result = stdout_rx.try_recv().ok();
-        }
-        if stderr_result.is_none() {
-            stderr_result = stderr_rx.try_recv().ok();
-        }
-        if status.is_some()
-            && input_result.is_some()
-            && stdout_result.is_some()
-            && stderr_result.is_some()
-        {
-            break;
-        }
-        if Instant::now() >= deadline {
-            break;
-        }
-        thread::sleep(Duration::from_millis(5));
-    }
-    let timed_out = Instant::now() >= deadline
-        || input_result.is_none()
-        || stdout_result.is_none()
-        || stderr_result.is_none();
-    if timed_out || wait_error.is_some() {
-        guard.signal_owned_group();
-        if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
-        }
-    }
-    let cleanup_deadline = Instant::now() + CLEANUP_LIMIT;
-    while Instant::now() < cleanup_deadline
-        && (input_result.is_none() || stdout_result.is_none() || stderr_result.is_none())
-    {
-        if input_result.is_none() {
-            input_result = input_rx.try_recv().ok();
-        }
-        if stdout_result.is_none() {
-            stdout_result = stdout_rx.try_recv().ok();
-        }
-        if stderr_result.is_none() {
-            stderr_result = stderr_rx.try_recv().ok();
-        }
-        thread::sleep(Duration::from_millis(5));
-    }
-    let join_deadline = Instant::now() + CLEANUP_LIMIT;
-    let all_threads_finished = [&input_thread, &stdout_thread, &stderr_thread]
-        .into_iter()
-        .all(|handle| wait_thread_finished(handle, join_deadline));
-    let mut forced_thread_cleanup = false;
-    if !all_threads_finished {
-        forced_thread_cleanup = true;
-        guard.signal_owned_group();
-        if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
-        }
-        let second_deadline = Instant::now() + CLEANUP_LIMIT;
-        for handle in [&input_thread, &stdout_thread, &stderr_thread] {
-            let _ = wait_thread_finished(handle, second_deadline);
-        }
-    }
-    let mut errors = Vec::new();
-    if forced_thread_cleanup {
-        errors
-            .push("forced owned-group cleanup was needed for an unfinished pipe thread".to_owned());
-    }
-    let mut thread_join_outcomes = Vec::new();
-    for (label, handle) in [
-        ("stdin worker", input_thread),
-        ("stdout reader", stdout_thread),
-        ("stderr reader", stderr_thread),
-    ] {
-        if handle.is_finished() {
-            if handle.join().is_err() {
-                errors.push(format!("{label} panicked"));
-                thread_join_outcomes
-                    .push(format!("{label}:finished=true,joined=true,panicked=true"));
-            } else {
-                thread_join_outcomes
-                    .push(format!("{label}:finished=true,joined=true,panicked=false"));
-            }
-        } else {
-            errors.push(format!("{label} did not join before cleanup deadline"));
-            thread_join_outcomes.push(format!(
-                "{label}:finished=false,joined=false,panicked=unknown"
-            ));
-        }
-    }
-    if let Some(error) = wait_error {
-        errors.push(error);
-    }
-    match input_result {
-        Some(result) => {
-            if result.written != input.len() {
-                errors.push(format!(
-                    "stdin wrote {} of {} bytes",
-                    result.written,
-                    input.len()
-                ));
-            }
-            if let Some(error) = result.error {
-                errors.push(error);
-            }
-        }
-        None => errors.push("stdin worker exceeded its bounded deadline".to_owned()),
-    }
-    let stdout = match stdout_result {
-        Some(result) => {
-            if result.overflow {
-                errors.push(format!("stdout exceeded {OUTPUT_LIMIT} bytes"));
-            }
-            if let Some(error) = result.error {
-                errors.push(format!("stdout: {error}"));
-            }
-            result.bytes
-        }
-        None => {
-            errors.push("stdout reader exceeded its bounded deadline".to_owned());
-            Vec::new()
-        }
-    };
-    let stderr = match stderr_result {
-        Some(result) => {
-            if result.overflow {
-                errors.push(format!("stderr exceeded {OUTPUT_LIMIT} bytes"));
-            }
-            if let Some(error) = result.error {
-                errors.push(format!("stderr: {error}"));
-            }
-            result.bytes
-        }
-        None => {
-            errors.push("stderr reader exceeded its bounded deadline".to_owned());
-            Vec::new()
-        }
-    };
-    let metadata = format!(
-        "pid={}\nprocess_group={:?}\nstatus={:?}\ntimed_out={timed_out}\nforced_thread_cleanup={forced_thread_cleanup}\nthread_join_outcomes={thread_join_outcomes:?}\nerrors={errors:?}\n",
-        guard.child.id(),
-        process_group,
-        status
-    );
-    let _ = std::fs::write(artifacts.path().join("process.txt"), metadata);
-    Output {
-        status,
-        timed_out,
-        stdout,
-        stderr,
-        errors,
-        artifacts,
-    }
-}
-
 fn clear_inherited_test_hooks(command: &mut Command) {
     for hook in [
         "OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE",
@@ -859,63 +567,6 @@ fn clear_inherited_test_hooks(command: &mut Command) {
         "OXURACK_RACK_LIVE_TEST_POST_REAP_MS",
     ] {
         command.env_remove(hook);
-    }
-}
-
-fn temp_dir() -> PathBuf {
-    unique_evidence_dir("app-cli", std::process::id()).expect("create unique test directory")
-}
-
-fn unique_evidence_dir(label: &str, owner_pid: u32) -> io::Result<PathBuf> {
-    let timestamp = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    for _ in 0..32 {
-        let attempt = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-        let path =
-            std::env::temp_dir().join(format!("oxurack-{label}-{owner_pid}-{timestamp}-{attempt}"));
-        match std::fs::create_dir(&path) {
-            Ok(()) => return Ok(path),
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(error),
-        }
-    }
-    Err(io::Error::new(
-        io::ErrorKind::AlreadyExists,
-        "could not allocate a unique retained evidence directory",
-    ))
-}
-
-struct TempDir {
-    path: PathBuf,
-    cleaned: bool,
-}
-
-impl TempDir {
-    fn new() -> Self {
-        Self {
-            path: temp_dir(),
-            cleaned: false,
-        }
-    }
-
-    fn path(&self) -> &Path {
-        &self.path
-    }
-
-    fn cleanup(mut self) -> io::Result<()> {
-        std::fs::remove_dir_all(&self.path)?;
-        self.cleaned = true;
-        Ok(())
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        if !self.cleaned && !thread::panicking() {
-            let _ = std::fs::remove_dir_all(&self.path);
-        }
     }
 }
 
@@ -975,7 +626,7 @@ fn read_ui_diagnostics(
             .lines()
             .map(|line| {
                 assert!(
-                    line.len() + 1 <= 32 * 1024,
+                    line.len() < 32 * 1024,
                     "oversized diagnostic row in {path:?}"
                 );
                 let value: serde_json::Value = serde_json::from_str(line).unwrap();
@@ -1782,7 +1433,7 @@ fn ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct() {
         })
     };
     let event = |name: &str, payload: Value| json!({"event": name, "payload": payload});
-    let desired = vec![live.clone(), frozen.clone(), awaiting.clone(), off.clone()];
+    let desired = [live.clone(), frozen.clone(), awaiting.clone(), off.clone()];
     let wire = desired.iter().map(wire_for).collect::<Vec<_>>();
     let received = desired.iter().map(receipt_for).collect::<Vec<_>>();
     let outcomes = desired
@@ -1793,7 +1444,7 @@ fn ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct() {
             })
         })
         .collect::<Vec<_>>();
-    let panels = vec![panel_for(&live), panel_for(&frozen), panel_for(&awaiting)];
+    let panels = [panel_for(&live), panel_for(&frozen), panel_for(&awaiting)];
     let logs = std::collections::BTreeMap::from([
         (
             "parent.jsonl".to_owned(),
@@ -1973,7 +1624,7 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
     assert!(readme.contains("crates/oxurack/resources/patches/turing-machine-lfo.ron"));
     assert!(readme.contains("crates/oxurack/resources/rack-live-controller.ron"));
 
-    let temp = TempDir::new();
+    let temp = cli::fixture();
     let patch = resource("turing-machine-lfo.ron");
     let config_source =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/rack-live-controller.ron");
@@ -1995,22 +1646,17 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         unavailable_index.clone(),
     );
 
-    let discovery = run_with_env(
-        &discovery_args
-            .into_iter()
-            .map(OsString::from)
-            .collect::<Vec<_>>(),
-        b"",
-        &[],
-    );
+    let discovery = cli::app_command(&temp)
+        .args(&discovery_args)
+        .output()
+        .expect("run README controller discovery command");
     let expected_rejection = format!("controller input index {unavailable_index} is unavailable");
     assert!(
-        discovery.failed_normally(),
-        "{}; stderr={:?}",
-        discovery.context(),
+        !discovery.status.success(),
+        "discovery unexpectedly succeeded; stderr={:?}",
         discovery.stderr
     );
-    assert!(discovery.failed_with_code(1), "{}", discovery.context());
+    assert_eq!(discovery.status.code(), Some(1), "{:?}", discovery.stderr);
     assert!(String::from_utf8_lossy(&discovery.stderr).contains(&expected_rejection));
     assert!(
         discovery.stdout.is_empty(),
@@ -2039,21 +1685,16 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         "--output-name",
         "__nonexistent_review_output__".to_owned(),
     );
-    let live = run_with_env(
-        &live_args
-            .into_iter()
-            .map(OsString::from)
-            .collect::<Vec<_>>(),
-        b"",
-        &[],
-    );
+    let live = cli::app_command(&temp)
+        .args(&live_args)
+        .output()
+        .expect("run README controller live rejection command");
     assert!(
-        live.failed_normally(),
-        "{}; stderr={:?}",
-        live.context(),
+        !live.status.success(),
+        "live rejection unexpectedly succeeded; stderr={:?}",
         live.stderr
     );
-    assert!(live.failed_with_code(1), "{}", live.context());
+    assert_eq!(live.status.code(), Some(1), "{:?}", live.stderr);
     assert!(String::from_utf8_lossy(&live.stderr).contains(&expected_rejection));
     assert!(
         live.stdout.is_empty(),
@@ -2065,15 +1706,14 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         "set tm_main inversion_probability 0.75\nset lfo_main frequency_hz 3\nsave {}\nquit\n",
         saved_patch.display()
     );
-    let saver = run_with_env(
-        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
-        save_commands.as_bytes(),
-        &[],
-    );
+    let saver = cli::app_command(&temp)
+        .args([OsString::from("--patch"), patch.as_os_str().to_owned()])
+        .write_stdin(save_commands.as_bytes())
+        .output()
+        .expect("run README patch save commands");
     assert!(
-        saver.succeeded(),
-        "{}; stderr={:?}",
-        saver.context(),
+        saver.status.success(),
+        "README patch save failed; stderr={:?}",
         saver.stderr
     );
     assert!(
@@ -2101,18 +1741,16 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
         "--patch",
         saved_patch.display().to_string(),
     );
-    let reload = run_with_env(
-        &reload_args
-            .into_iter()
-            .map(OsString::from)
-            .collect::<Vec<_>>(),
-        b"controller status\nget tm_main inversion_probability\nget lfo_main frequency_hz\nquit\n",
-        &[],
-    );
+    let reload = cli::app_command(&temp)
+        .args(&reload_args)
+        .write_stdin(
+            b"controller status\nget tm_main inversion_probability\nget lfo_main frequency_hz\nquit\n",
+        )
+        .output()
+        .expect("run README saved-patch reload commands");
     assert!(
-        reload.succeeded(),
-        "{}; stderr={:?}",
-        reload.context(),
+        reload.status.success(),
+        "README saved-patch reload failed; stderr={:?}",
         reload.stderr
     );
     let reload_stderr = String::from_utf8_lossy(&reload.stderr);
@@ -2130,18 +1768,12 @@ fn readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch(
     );
     assert!(reload.stdout.is_empty(), "Patch-only reload emitted MIDI");
 
-    for output in [discovery, live, saver, reload] {
-        output
-            .cleanup()
-            .expect("remove controller launch output artifacts");
-    }
-    temp.cleanup()
-        .expect("remove controller launch fixture artifacts");
+    cli::finish_fixture(temp);
 }
 
 #[test]
 fn patch_preload_and_empty_start_load_share_the_lifecycle() {
-    let temp = TempDir::new();
+    let temp = cli::fixture();
     let patch = resource("turing-machine-lfo.ron");
     let save = temp.path().join("saved.ron");
     let scope_csv = temp.path().join("scope.csv");
@@ -2151,23 +1783,25 @@ fn patch_preload_and_empty_start_load_share_the_lifecycle() {
         save.display(),
         patch.display()
     );
-    let loaded = run(
-        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
-        b"status\nquit\n",
-    );
+    let loaded = cli::app_command(&temp)
+        .args([OsString::from("--patch"), patch.as_os_str().to_owned()])
+        .write_stdin(b"status\nquit\n")
+        .output()
+        .expect("run preloaded empty-start lifecycle");
     assert!(
-        loaded.succeeded(),
-        "{}; stderr={:?}",
-        loaded.context(),
+        loaded.status.success(),
+        "preloaded empty-start failed; stderr={:?}",
         loaded.stderr
     );
     assert!(String::from_utf8_lossy(&loaded.stderr).contains("origin=Some(File("));
 
-    let empty_started = run(&[], input.as_bytes());
+    let empty_started = cli::app_command(&temp)
+        .write_stdin(input.as_bytes())
+        .output()
+        .expect("run empty-start lifecycle");
     assert!(
-        empty_started.succeeded(),
-        "{}; stderr={:?}",
-        empty_started.context(),
+        empty_started.status.success(),
+        "empty-start lifecycle failed; stderr={:?}",
         empty_started.stderr
     );
     let stderr = String::from_utf8_lossy(&empty_started.stderr);
@@ -2188,19 +1822,19 @@ fn patch_preload_and_empty_start_load_share_the_lifecycle() {
         patch.display(),
         scope_csv.display(),
     );
-    let scope_started = run(
-        &[
+    let scope_started = cli::app_command(&temp)
+        .args([
             OsString::from("--scope-capacity"),
             OsString::from("4"),
             OsString::from("--scope-port"),
             OsString::from("lfo_main.bipolar_out"),
-        ],
-        scope_input.as_bytes(),
-    );
+        ])
+        .write_stdin(scope_input.as_bytes())
+        .output()
+        .expect("run empty-start Scope preference lifecycle");
     assert!(
-        scope_started.succeeded(),
-        "{}; stderr={:?}",
-        scope_started.context(),
+        scope_started.status.success(),
+        "Scope preference lifecycle failed; stderr={:?}",
         scope_started.stderr
     );
     let scope_stderr = String::from_utf8_lossy(&scope_started.stderr);
@@ -2225,21 +1859,13 @@ fn patch_preload_and_empty_start_load_share_the_lifecycle() {
         "Scope capture exceeded requested capacity: {csv}"
     );
 
-    loaded.cleanup().expect("remove preload output artifacts");
-    empty_started
-        .cleanup()
-        .expect("remove empty-start output artifacts");
-    scope_started
-        .cleanup()
-        .expect("remove preference lifecycle output artifacts");
-    temp.cleanup()
-        .expect("remove successful lifecycle artifacts");
+    cli::finish_fixture(temp);
 }
 
 #[cfg(unix)]
 #[test]
 fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
-    let evidence = TempDir::new();
+    let evidence = artifact_dir();
     let diagnostics = evidence.path().join("diagnostics");
     let patch = resource("turing-machine-lfo.ron");
     let args = [
@@ -2305,9 +1931,7 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
     session.send(b"tus\r").unwrap();
     session
         .wait_for(|bytes| {
-            bytes[completion_start..]
-                .windows(b"patch=".len())
-                .any(|window| window == b"patch=")
+            status_sample_after(&visible_terminal(&bytes[completion_start..])).is_some()
         })
         .unwrap();
     let mut status = visible_terminal(&session.captured[completion_start..]);
@@ -2406,8 +2030,7 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
         "did not observe both chronological live and Scope-off geometry pairs: {observed_geometry:?}"
     );
     assert_ui_scope_diagnostics_correlate(&logs);
-    let retained = unique_evidence_dir("ui-diagnostics-tty-success", std::process::id())
-        .expect("create unique diagnostics TTY evidence directory");
+    let retained = artifact_dir();
     for name in [
         "argv.txt",
         "process.txt",
@@ -2417,46 +2040,53 @@ fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
     ] {
         let source = session.artifacts.path().join(name);
         if source.is_file() {
-            std::fs::copy(&source, retained.join(name))
+            std::fs::copy(&source, retained.path().join(name))
                 .unwrap_or_else(|error| panic!("retain diagnostics TTY {name}: {error}"));
         }
     }
     for name in ["parent.jsonl", "editor-main.jsonl", "editor-ipc.jsonl"] {
-        std::fs::copy(diagnostics.join(name), retained.join(name))
+        std::fs::copy(diagnostics.join(name), retained.path().join(name))
             .unwrap_or_else(|error| panic!("retain diagnostics role {name}: {error}"));
     }
     println!(
         "retained diagnostics TTY evidence at {}",
-        retained.display()
+        retained.path().display()
     );
-    evidence
-        .cleanup()
-        .expect("remove successful diagnostics artifacts");
+    remove_artifacts(evidence).expect("remove successful diagnostics artifacts");
 }
 
 #[cfg(unix)]
 #[test]
 fn ui_diagnostics_pipe_records_startup_environment_and_scope_transport() {
-    let evidence = TempDir::new();
+    let evidence = artifact_dir();
     let diagnostics = evidence.path().join("diagnostics");
     let patch = resource("turing-machine-lfo.ron");
-    let output = run_with_env(
-        &[
-            OsString::from("--patch"),
-            OsString::from(patch.as_os_str()),
-            OsString::from("--ui-diagnostics"),
-            OsString::from(diagnostics.as_os_str()),
-        ],
-        b"scope live\nscope status\nscope off\nstatus\nquit\n",
-        &[
-            ("TERM", "xterm-256color"),
-            ("OXURACK_DIAGNOSTICS_SENTINEL", "must-not-appear"),
-        ],
-    );
+    let args = [
+        OsString::from("--patch"),
+        patch.as_os_str().to_owned(),
+        OsString::from("--ui-diagnostics"),
+        diagnostics.as_os_str().to_owned(),
+    ];
+    let mut command = cli::app_command(&evidence);
+    command
+        .args(&args)
+        .env("TERM", "xterm-256color")
+        .env("OXURACK_DIAGNOSTICS_SENTINEL", "must-not-appear")
+        .write_stdin(b"scope live\nscope status\nscope off\nstatus\nquit\n");
+    let output = command.output().expect("run diagnostics PIPE scenario");
+    std::fs::write(evidence.path().join("stdout.raw"), &output.stdout)
+        .expect("retain diagnostics PIPE stdout before assertions");
+    std::fs::write(evidence.path().join("stderr.raw"), &output.stderr)
+        .expect("retain diagnostics PIPE stderr before assertions");
+    std::fs::write(
+        evidence.path().join("process.txt"),
+        format!("args={args:?}\nstatus={:?}\n", output.status),
+    )
+    .expect("retain diagnostics PIPE command receipt before assertions");
     assert!(
-        output.succeeded(),
-        "enabled diagnostics pipe failed: {}; stderr={:?}",
-        output.context(),
+        output.status.success(),
+        "enabled diagnostics pipe failed: status={:?}; stderr={:?}",
+        output.status,
         output.stderr
     );
     assert!(
@@ -2492,7 +2122,7 @@ fn ui_diagnostics_pipe_records_startup_environment_and_scope_transport() {
         editor_start["payload"]["environment"]["TERM"]["value"],
         parent_start["payload"]["environment"]["TERM"]["value"]
     );
-    for (name, _) in &logs {
+    for name in logs.keys() {
         let contents = std::fs::read_to_string(diagnostics.join(name)).unwrap();
         assert!(
             !contents.contains("must-not-appear"),
@@ -2519,28 +2149,31 @@ fn ui_diagnostics_pipe_records_startup_environment_and_scope_transport() {
         }),
         "no Scope revision correlated from parent request to editor receipt"
     );
-    let retained = unique_evidence_dir("ui-diagnostics-pipe-success", std::process::id())
-        .expect("create unique diagnostics pipe evidence directory");
+    let retained = artifact_dir();
     for name in ["argv.txt", "stdout.raw", "stderr.raw"] {
-        std::fs::copy(output.artifacts.path().join(name), retained.join(name))
+        let source = if name == "argv.txt" {
+            evidence.path().join("process.txt")
+        } else {
+            evidence.path().join(name)
+        };
+        std::fs::copy(source, retained.path().join(name))
             .unwrap_or_else(|error| panic!("retain diagnostics pipe {name}: {error}"));
     }
     for name in ["parent.jsonl", "editor-main.jsonl", "editor-ipc.jsonl"] {
-        std::fs::copy(diagnostics.join(name), retained.join(name))
+        std::fs::copy(diagnostics.join(name), retained.path().join(name))
             .unwrap_or_else(|error| panic!("retain diagnostics role {name}: {error}"));
     }
     println!(
         "retained diagnostics pipe evidence at {}",
-        retained.display()
+        retained.path().display()
     );
-    output.cleanup().unwrap();
-    evidence.cleanup().unwrap();
+    remove_artifacts(evidence).unwrap();
 }
 
 #[cfg(unix)]
 #[test]
 fn hook_free_public_scope_csv_and_context_boundaries() {
-    let evidence = TempDir::new();
+    let evidence = artifact_dir();
     let patch = resource("turing-machine-lfo.ron");
     let csv_before = evidence.path().join("frozen-before.csv");
     let csv_after = evidence.path().join("frozen-after.csv");
@@ -2806,9 +2439,7 @@ fn hook_free_public_scope_csv_and_context_boundaries() {
         "first LFO MIDI row changed: {:?}",
         String::from_utf8_lossy(&midi.bytes[..midi.bytes.len().min(160)])
     );
-    evidence
-        .cleanup()
-        .expect("remove public Scope lifecycle artifacts");
+    remove_artifacts(evidence).expect("remove public Scope lifecycle artifacts");
 }
 
 #[cfg(unix)]
@@ -3127,7 +2758,7 @@ impl PtySession {
         use nix::unistd::Pid;
         use std::os::unix::process::CommandExt;
 
-        let artifacts = TempDir::new();
+        let artifacts = artifact_dir();
         let raw_path = artifacts.path().join("pty.raw");
         let input_path = artifacts.path().join("pty-input.raw");
         std::fs::write(&raw_path, []).expect("create PTY raw artifact");
@@ -3182,7 +2813,7 @@ impl PtySession {
             child,
             process_group: Some(pid),
             cleanup_group_after_exit: false,
-            failure_receipt: None,
+            failure_receipt: Some(artifacts.path().join("child-panic-cleanup.txt")),
         };
         let session = nix::unistd::getsid(Some(Pid::from_raw(pid)));
         let process_group = nix::unistd::getpgid(Some(Pid::from_raw(pid)));
@@ -3263,35 +2894,72 @@ impl PtySession {
     }
 
     fn finish(&mut self) {
-        self.finish_inner(true);
+        self.finish_inner(true, 0);
     }
 
     fn finish_without_quit(&mut self) {
-        self.finish_inner(false);
+        self.finish_inner(false, 0);
     }
 
-    fn finish_inner(&mut self, send_quit: bool) {
+    fn finish_without_quit_expect_exit_code(&mut self, code: i32) {
+        self.finish_inner(false, code);
+    }
+
+    fn finish_inner(&mut self, send_quit: bool, expected_exit_code: i32) {
+        let mut quit_skipped_after_exit = None;
+        let mut primary_error = None;
         let quit = if send_quit {
-            self.send(b"quit\r")
+            match self.guard.child.try_wait() {
+                Ok(Some(status)) => {
+                    quit_skipped_after_exit = Some(status);
+                    Ok(())
+                }
+                Ok(None) => self.send(b"quit\r"),
+                Err(error) => {
+                    let message = format!("query child before quit: {error}");
+                    primary_error = Some(message.clone());
+                    Err(message)
+                }
+            }
         } else {
             Ok(())
         };
+        if primary_error.is_none() {
+            primary_error = quit.as_ref().err().map(ToString::to_string);
+        }
         let exit_wait = if quit.is_ok() {
             self.wait_for(|_| false)
         } else {
             Err("quit input not written".to_owned())
         };
+        if let Err(error) = &exit_wait {
+            primary_error.get_or_insert_with(|| format!("PTY exit capture: {error}"));
+        }
         let mut status = match &exit_wait {
-            Ok(PtyWait::Exited(status)) => Some(status.clone()),
+            Ok(PtyWait::Exited(status)) => Some(*status),
             Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
-                self.guard.wait_until(self.deadline)
+                match self.guard.wait_until(self.deadline) {
+                    Ok(status) => status,
+                    Err(error) => {
+                        primary_error.get_or_insert_with(|| format!("child try_wait: {error}"));
+                        None
+                    }
+                }
             }
         };
+        let mut forced_rescue = false;
         let mut kind = if status.is_some() {
             "natural"
         } else {
+            forced_rescue = true;
             self.guard.signal_owned_group();
-            status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = match self.guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                Ok(status) => status,
+                Err(error) => {
+                    primary_error.get_or_insert_with(|| format!("cleanup child try_wait: {error}"));
+                    None
+                }
+            };
             "forced"
         };
         if status.is_none() {
@@ -3315,10 +2983,19 @@ impl PtySession {
             .is_some_and(|reader| !reader.is_finished())
         {
             reader_cleanup_forced = true;
+            forced_rescue = true;
             reader_cleanup_signal = "SIGKILL exact owned process group";
             self.guard.signal_owned_group();
             if status.is_none() {
-                status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+                status = match self.guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                    Ok(status) => status,
+                    Err(error) => {
+                        primary_error.get_or_insert_with(|| {
+                            format!("reader cleanup child try_wait: {error}")
+                        });
+                        None
+                    }
+                };
             }
             let final_join_deadline = Instant::now() + CLEANUP_LIMIT;
             while stdout_reader
@@ -3336,11 +3013,13 @@ impl PtySession {
                 false
             }
         });
-        let mut stdout = self
-            .stdout_snapshot
-            .lock()
-            .ok()
-            .map(|captured| captured.clone());
+        let mut stdout = match try_snapshot_capture(&self.stdout_snapshot) {
+            Ok(captured) => Some(captured),
+            Err(error) => {
+                primary_error.get_or_insert(error);
+                None
+            }
+        };
         if (stdout_join == Some(false) || reader_cleanup_forced)
             && let Some(capture) = stdout.as_mut()
         {
@@ -3356,11 +3035,11 @@ impl PtySession {
         let owned_group_after_reader_cleanup =
             self.guard.process_group.map(owned_process_group_exists);
         self.metadata.push_str(&format!(
-            "exit_wait={exit_wait:?}\nquit_requested={send_quit}\nquit={quit:?}\nexit_kind={kind}\nexit_status={status:?}\nafter_termios={after:?}\ntermios_restored={restored:?}\nstdout_reader_joined={stdout_join:?}\nstdout_reader_cleanup_forced={reader_cleanup_forced}\nstdout_reader_cleanup_signal={reader_cleanup_signal}\nowned_group_after_reader_cleanup={owned_group_after_reader_cleanup:?}\nstdout={stdout:?}\n"
+            "exit_wait={exit_wait:?}\nquit_requested={send_quit}\nquit_skipped_after_exit={quit_skipped_after_exit:?}\nquit={quit:?}\nexpected_exit_code={expected_exit_code}\nprimary_completion_error={primary_error:?}\nforced_rescue={forced_rescue}\nexit_kind={kind}\nexit_status={status:?}\nafter_termios={after:?}\ntermios_restored={restored:?}\nstdout_reader_joined={stdout_join:?}\nstdout_reader_cleanup_forced={reader_cleanup_forced}\nstdout_reader_cleanup_signal={reader_cleanup_signal}\nowned_group_after_reader_cleanup={owned_group_after_reader_cleanup:?}\nstdout={stdout:?}\n"
         ));
         std::fs::write(self.artifacts.path().join("process.txt"), &self.metadata)
             .expect("record PTY completion before assertions");
-        self.finished_status = status.clone();
+        self.finished_status = status;
         self.finished_kind = Some(if reader_cleanup_forced {
             "forced_reader_cleanup"
         } else {
@@ -3369,18 +3048,23 @@ impl PtySession {
         self.stdout = stdout;
         self.termios_restored = restored;
         assert!(
-            !reader_cleanup_forced,
-            "PTY finalization required forced owned-group cleanup; leader_status={status:?}; group_probe={owned_group_after_reader_cleanup:?}; artifacts={}",
+            completion_error(&CompletionFacts {
+                status_observed: status.is_some(),
+                expected_exit: status
+                    .is_some_and(|status| status.code() == Some(expected_exit_code)),
+                primary_error,
+                capture: self.stdout.clone(),
+                reader_joined: stdout_join == Some(true),
+                forced_rescue,
+            })
+            .is_none(),
+            "PTY completion policy rejected finalization; leader_status={status:?}; reader_cleanup_forced={reader_cleanup_forced}; group_probe={owned_group_after_reader_cleanup:?}; artifacts={}",
             self.artifacts.path().display()
         );
     }
 
-    fn cleanup(mut self) -> io::Result<()> {
-        let result = std::fs::remove_dir_all(self.artifacts.path());
-        if result.is_ok() {
-            self.artifacts.cleaned = true;
-        }
-        result
+    fn cleanup(self) -> io::Result<()> {
+        std::fs::remove_dir_all(self.artifacts.path())
     }
 }
 
@@ -3391,15 +3075,19 @@ impl Drop for PtySession {
             return;
         }
         let before_cleanup = self.guard.child.try_wait();
-        let mut status = before_cleanup
-            .as_ref()
-            .ok()
-            .and_then(|status| status.clone());
+        let mut status = before_cleanup.as_ref().ok().and_then(|status| *status);
+        let mut wait_error = before_cleanup.as_ref().err().map(ToString::to_string);
         let outcome = if status.is_some() {
             "already_exited"
         } else {
             self.guard.signal_owned_group();
-            status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = match self.guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                Ok(status) => status,
+                Err(error) => {
+                    wait_error = Some(error.to_string());
+                    None
+                }
+            };
             if status.is_some() {
                 "forced_and_reaped"
             } else {
@@ -3419,13 +3107,9 @@ impl Drop for PtySession {
             }
         }
         let after_termios = nix::sys::termios::tcgetattr(&self.master);
-        let capture = self
-            .stdout_snapshot
-            .lock()
-            .ok()
-            .map(|capture| capture.clone());
+        let capture = try_snapshot_capture(&self.stdout_snapshot);
         let receipt = format!(
-            "panic_unwind=true\npre_cleanup_child_status={before_cleanup:?}\ncleanup_outcome={outcome}\nfinal_child_status={status:?}\nowned_process_group={:?}\npty_bytes_captured={}\nafter_termios={after_termios:?}\nstdout_reader_joined={reader_joined:?}\nstdout_capture={capture:?}\n",
+            "panic_unwind=true\npre_cleanup_child_status={before_cleanup:?}\nwait_error={wait_error:?}\ncleanup_outcome={outcome}\nfinal_child_status={status:?}\nowned_process_group={:?}\npty_bytes_captured={}\nafter_termios={after_termios:?}\nstdout_reader_joined={reader_joined:?}\nstdout_capture_snapshot={capture:?}\n",
             self.guard.process_group,
             self.captured.len(),
         );
@@ -3436,48 +3120,146 @@ impl Drop for PtySession {
 }
 
 #[cfg(unix)]
-fn scoped_child_processes(parent_pid: u32) -> (std::process::Output, std::process::Output) {
-    let children = bounded_query_output(
-        {
-            let mut command = Command::new("pgrep");
-            command.args(["-P", &parent_pid.to_string()]);
-            command
-        },
-        "direct child inventory",
+fn scoped_child_processes(
+    parent_pid: u32,
+) -> Result<(std::process::Output, std::process::Output, Vec<ProcessRow>), String> {
+    let mut pgrep = assert_cmd::Command::new("pgrep");
+    pgrep
+        .args(["-P", &parent_pid.to_string()])
+        .timeout(Duration::from_secs(2));
+    let children = pgrep
+        .output()
+        .map_err(|error| format!("spawn or wait for pgrep -P {parent_pid}: {error}"))?;
+    eprintln!(
+        "process query pgrep -P {parent_pid}: status={:?}, stdout={:?}, stderr={:?}",
+        children.status,
+        String::from_utf8_lossy(&children.stdout),
+        String::from_utf8_lossy(&children.stderr)
     );
-    let mut pids = String::from_utf8_lossy(&children.stdout)
-        .lines()
-        .filter_map(|line| line.trim().parse::<u32>().ok())
-        .collect::<Vec<_>>();
-    pids.push(parent_pid);
-    let pid_list = pids
+    let child_pids = if children.status.success() {
+        if !children.stderr.is_empty() {
+            return Err(format!("pgrep wrote stderr: {:?}", children.stderr));
+        }
+        decode_pgrep_rows(&children.stdout)?
+    } else if children.status.code() == Some(1)
+        && children.stdout.is_empty()
+        && children.stderr.is_empty()
+    {
+        Vec::new()
+    } else {
+        return Err(format!(
+            "pgrep -P {parent_pid} failed: status={:?}, stdout={:?}, stderr={:?}",
+            children.status,
+            String::from_utf8_lossy(&children.stdout),
+            String::from_utf8_lossy(&children.stderr)
+        ));
+    };
+    let mut expected_pids = child_pids;
+    expected_pids.push(parent_pid);
+    let pid_list = expected_pids
         .iter()
         .map(u32::to_string)
         .collect::<Vec<_>>()
         .join(",");
-    let processes = bounded_query_output(
-        {
-            let mut command = Command::new("ps");
-            command.args(["-p", &pid_list, "-o", "pid=,ppid=,command="]);
-            command
-        },
-        "exact owned parent/child process rows",
+    let mut ps = assert_cmd::Command::new("ps");
+    ps.args(["-p", &pid_list, "-o", "pid=,ppid=,command="])
+        .timeout(Duration::from_secs(2));
+    let processes = ps
+        .output()
+        .map_err(|error| format!("spawn or wait for exact ps rows {pid_list}: {error}"))?;
+    eprintln!(
+        "process query ps -p {pid_list}: status={:?}, stdout={:?}, stderr={:?}",
+        processes.status,
+        String::from_utf8_lossy(&processes.stdout),
+        String::from_utf8_lossy(&processes.stderr)
     );
-    (children, processes)
+    if !processes.status.success() || !processes.stderr.is_empty() {
+        return Err(format!(
+            "ps -p {pid_list} failed: status={:?}, stdout={:?}, stderr={:?}",
+            processes.status,
+            String::from_utf8_lossy(&processes.stdout),
+            String::from_utf8_lossy(&processes.stderr)
+        ));
+    }
+    let rows = parse_process_rows(&processes.stdout, &expected_pids, parent_pid)?;
+    let workers = rows
+        .into_iter()
+        .filter(|row| row.pid != parent_pid)
+        .collect();
+    Ok((children, processes, workers))
 }
 
-#[cfg(unix)]
-fn parse_process_rows(output: &std::process::Output, parent_pid: u32) -> Vec<(u32, String)> {
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split_whitespace();
-            let pid = fields.next()?.parse::<u32>().ok()?;
-            let ppid = fields.next()?.parse::<u32>().ok()?;
-            let command = fields.collect::<Vec<_>>().join(" ");
-            (ppid == parent_pid).then_some((pid, command))
-        })
-        .collect()
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ProcessRow {
+    pid: u32,
+    ppid: u32,
+    command: String,
+}
+
+fn decode_pgrep_rows(bytes: &[u8]) -> Result<Vec<u32>, String> {
+    let text = std::str::from_utf8(bytes)
+        .map_err(|error| format!("pgrep output is not UTF-8: {error}"))?;
+    let mut pids = Vec::new();
+    for line in text.lines() {
+        let pid = line
+            .trim()
+            .parse::<u32>()
+            .map_err(|error| format!("invalid pgrep PID row {line:?}: {error}"))?;
+        if pid == 0 || i32::try_from(pid).is_err() || pids.contains(&pid) {
+            return Err(format!("invalid or duplicate pgrep PID {pid}"));
+        }
+        pids.push(pid);
+    }
+    if pids.is_empty() {
+        return Err("successful pgrep returned no PID rows".to_owned());
+    }
+    Ok(pids)
+}
+
+fn parse_process_rows(
+    bytes: &[u8],
+    expected_pids: &[u32],
+    parent_pid: u32,
+) -> Result<Vec<ProcessRow>, String> {
+    let text =
+        std::str::from_utf8(bytes).map_err(|error| format!("ps output is not UTF-8: {error}"))?;
+    let mut rows = Vec::new();
+    for line in text.lines() {
+        let mut fields = line.split_whitespace();
+        let pid = fields
+            .next()
+            .ok_or_else(|| format!("ps row has no PID: {line:?}"))?
+            .parse::<u32>()
+            .map_err(|error| format!("invalid ps PID in {line:?}: {error}"))?;
+        let ppid = fields
+            .next()
+            .ok_or_else(|| format!("ps row has no PPID: {line:?}"))?
+            .parse::<u32>()
+            .map_err(|error| format!("invalid ps PPID in {line:?}: {error}"))?;
+        let command = fields.collect::<Vec<_>>().join(" ");
+        if pid == 0 || i32::try_from(pid).is_err() || command.is_empty() {
+            return Err(format!("invalid ps identity or empty command in {line:?}"));
+        }
+        if pid != parent_pid && ppid != parent_pid {
+            return Err(format!(
+                "ps row {pid}/{ppid} is outside parent {parent_pid}"
+            ));
+        }
+        if rows.iter().any(|row: &ProcessRow| row.pid == pid) {
+            return Err(format!("duplicate ps PID {pid}"));
+        }
+        rows.push(ProcessRow { pid, ppid, command });
+    }
+    let mut actual = rows.iter().map(|row| row.pid).collect::<Vec<_>>();
+    actual.sort_unstable();
+    let mut expected = expected_pids.to_vec();
+    expected.sort_unstable();
+    if actual != expected {
+        return Err(format!(
+            "ps PID set differs: actual={actual:?}, expected={expected:?}"
+        ));
+    }
+    Ok(rows)
 }
 
 fn user_config_with_history(path: &Path, capacity: usize) -> String {
@@ -3490,7 +3272,7 @@ fn user_config_with_history(path: &Path, capacity: usize) -> String {
 #[cfg(unix)]
 #[test]
 fn file_backed_tty_history_sync_failure_restores_termios() {
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let sync_history = artifacts.path().join("history-sync.txt");
     let sync_config = artifacts.path().join("history-sync.ron");
     std::fs::write(&sync_config, user_config_with_history(&sync_history, 3)).unwrap();
@@ -3511,8 +3293,8 @@ fn file_backed_tty_history_sync_failure_restores_termios() {
     std::fs::create_dir(&sync_history).unwrap();
     std::fs::write(sync_history.join("preserved"), b"keep").unwrap();
     let eof = syncing.send(b"\x04");
-    syncing.finish_without_quit();
-    let sync_status = syncing.finished_status.clone();
+    syncing.finish_without_quit_expect_exit_code(1);
+    let sync_status = syncing.finished_status;
     let sync_capture = syncing.captured.clone();
     let sync_termios = syncing.termios_restored;
     let sync_text = String::from_utf8_lossy(&sync_capture);
@@ -3587,8 +3369,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     let baseline_panel = if setup.is_ok() {
         complete_scope_panel_frames(&session.captured)
             .into_iter()
-            .filter(|frame| frame.mode == "live" && frame.sample >= 150)
-            .last()
+            .rfind(|frame| frame.mode == "live" && frame.sample >= 150)
     } else {
         None
     };
@@ -3841,7 +3622,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
         .as_ref()
         .expect("joined controller-case MIDI reader");
     assert_eq!(
-        capture_completion_error("controller MIDI", &midi, true),
+        capture_completion_error("controller MIDI", midi, true),
         None
     );
     assert!(
@@ -3854,8 +3635,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
             .windows(b"last_cc=(channel=3,cc=74,value=17)".len())
             .any(|w| w == b"last_cc=(channel=3,cc=74,value=17)")
     );
-    let retained = unique_evidence_dir("controller-cc-success", std::process::id())
-        .expect("create unique public controller evidence directory");
+    let retained = artifact_dir();
     for name in [
         "argv.txt",
         "process.txt",
@@ -3865,7 +3645,7 @@ fn public_controller_mapping_watch_and_partial_line_are_correlated() {
     ] {
         let source = session.artifacts.path().join(name);
         if source.is_file() {
-            std::fs::copy(&source, retained.join(name))
+            std::fs::copy(&source, retained.path().join(name))
                 .unwrap_or_else(|error| panic!("retain controller evidence {name}: {error}"));
         }
     }
@@ -3906,12 +3686,26 @@ fn command(session: &mut PtySession, line: &str, expected: &[u8]) -> Result<(), 
     let start = session.captured.len();
     session.send(line.as_bytes())?;
     session.send(b"\r")?;
-    session.wait_for(|bytes| {
+    let response = session.wait_for(|bytes| {
         bytes[start..]
             .windows(expected.len())
             .any(|window| window == expected)
     })?;
-    session.wait_prompt()?;
+    if !matches!(response, PtyWait::Predicate) {
+        return Err(format!(
+            "PTY closed or child exited before response {expected:?}: {response:?}"
+        ));
+    }
+    let ready = if empty_ready_prompt_is_current(&session.captured[start..]) {
+        PtyWait::Predicate
+    } else {
+        session.wait_prompt()?
+    };
+    if !matches!(ready, PtyWait::Predicate) {
+        return Err(format!(
+            "PTY closed or child exited before the next ready prompt: {ready:?}"
+        ));
+    }
     Ok(())
 }
 
@@ -4238,8 +4032,8 @@ fn pump_worker_terminal_until(
         }
         poll(&mut descriptors, PollTimeout::from(20u16))
             .map_err(|error| format!("poll worker terminal: {error}"))?;
-        for index in 0..descriptors.len() {
-            if !descriptors[index]
+        for (index, descriptor) in descriptors.iter().enumerate() {
+            if !descriptor
                 .revents()
                 .is_some_and(|events| events.intersects(PollFlags::POLLIN | PollFlags::POLLHUP))
             {
@@ -4304,8 +4098,8 @@ fn pump_worker_terminal_once(
     }
     poll(&mut descriptors, PollTimeout::from(0u16))
         .map_err(|error| format!("poll worker terminal once: {error}"))?;
-    for index in 0..descriptors.len() {
-        if !descriptors[index]
+    for (index, descriptor) in descriptors.iter().enumerate() {
+        if !descriptor
             .revents()
             .is_some_and(|events| events.intersects(PollFlags::POLLIN | PollFlags::POLLHUP))
         {
@@ -4340,6 +4134,12 @@ fn pump_worker_terminal_once(
 }
 
 #[cfg(unix)]
+struct WorkerFrameWait<'a> {
+    label: &'a str,
+    timeout: Duration,
+}
+
+#[cfg(unix)]
 fn wait_worker_frame_pumping(
     reader: &mut ControlFrameReader,
     master: &OwnedFd,
@@ -4347,29 +4147,28 @@ fn wait_worker_frame_pumping(
     terminal: &mut Vec<u8>,
     raw_path: &Path,
     guard: &mut ChildGuard,
-    label: &str,
-    timeout: Duration,
+    wait: WorkerFrameWait<'_>,
 ) -> io::Result<serde_json::Value> {
-    let deadline = Instant::now() + timeout;
+    let deadline = Instant::now() + wait.timeout;
     loop {
         if let Some(message) = reader.receive(Duration::from_millis(20))? {
             return Ok(message);
         }
         pump_worker_terminal_once(master, stderr, terminal, raw_path).map_err(|error| {
-            io::Error::other(format!("pump while waiting for {label}: {error}"))
+            io::Error::other(format!("pump while waiting for {}: {error}", wait.label))
         })?;
         if let Some(status) = guard.child.try_wait()? {
             return Err(io::Error::new(
                 io::ErrorKind::BrokenPipe,
-                format!("worker exited before {label}: {status:?}"),
+                format!("worker exited before {}: {status:?}", wait.label),
             ));
         }
         if Instant::now() >= deadline {
             return Err(io::Error::new(
                 io::ErrorKind::TimedOut,
                 format!(
-                    "timed out waiting for {label}; buffered={:?}",
-                    reader.reader.buffer
+                    "timed out waiting for {}; buffered={:?}",
+                    wait.label, reader.reader.buffer
                 ),
             ));
         }
@@ -4404,7 +4203,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         PromptState::Ready
     );
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let raw_path = artifacts.path().join("pty.raw");
     std::fs::write(&raw_path, []).expect("create PTY raw artifact");
     let input_path = artifacts.path().join("pty-input.raw");
@@ -4555,12 +4354,14 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
     let status_ready = matches!(&status_result, Some(Ok(PtyWait::Predicate)));
 
     let quit_input_record = record_pty_input(&input_path, b"quit\r");
-    let quit_input_write =
-        if quit_input_record.is_ok() && guard.child.try_wait().ok().flatten().is_none() {
-            pty_write_until(&pty.master, b"quit\r", deadline)
-        } else {
-            Err("quit input not written because recording failed or the child exited".to_owned())
-        };
+    let pre_quit_status = guard.child.try_wait();
+    let quit_input_write = if quit_input_record.is_ok() && matches!(pre_quit_status, Ok(None)) {
+        pty_write_until(&pty.master, b"quit\r", deadline)
+    } else {
+        Err(format!(
+            "quit input not written because recording failed or child status query was not live: {pre_quit_status:?}"
+        ))
+    };
     let exit_wait = if quit_input_write.is_ok() {
         pty_capture_until(
             &pty.master,
@@ -4574,15 +4375,24 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         Err("quit input unavailable".to_owned())
     };
     let mut exit_status = match &exit_wait {
-        Ok(PtyWait::Exited(status)) => Some(status.clone()),
-        Ok(PtyWait::Closed) => guard.wait_until(deadline),
-        Ok(PtyWait::Predicate) | Err(_) => guard.wait_until(deadline),
+        Ok(PtyWait::Exited(status)) => Some(*status),
+        Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
+            guard.wait_until(deadline).unwrap_or_else(|error| {
+                eprintln!("PTY child wait failed: {error}");
+                None
+            })
+        }
     };
     let mut exit_kind = if exit_status.is_some() {
         "natural"
     } else {
         guard.signal_owned_group();
-        exit_status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        exit_status = guard
+            .wait_until(Instant::now() + CLEANUP_LIMIT)
+            .unwrap_or_else(|error| {
+                eprintln!("PTY child cleanup wait failed: {error}");
+                None
+            });
         "forced"
     };
     if exit_status.is_none() {
@@ -4630,9 +4440,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         "complete master Termios state was not restored or observable after natural exit; artifacts={}; metadata={metadata}",
         artifacts.path().display()
     );
-    artifacts
-        .cleanup()
-        .expect("remove successful PTY case artifacts");
+    remove_artifacts(artifacts).expect("remove successful PTY case artifacts");
 }
 
 #[cfg(unix)]
@@ -4640,16 +4448,14 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
 fn empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation() {
     let mut eof = PtySession::spawn(&[], &[], "empty-buffer Ctrl-D EOF");
     let ready = eof.wait_prompt();
-    let eof_write = if ready.is_ok() {
+    let ready_ok = matches!(&ready, Ok(PtyWait::Predicate));
+    let eof_write = if ready_ok {
         eof.send(b"\x04")
     } else {
         Err("Ctrl-D withheld because the empty ready prompt was absent".to_owned())
     };
     eof.finish_without_quit();
-    assert!(
-        ready.is_ok(),
-        "empty session did not become ready: {ready:?}"
-    );
+    assert!(ready_ok, "empty session did not become ready: {ready:?}");
     assert!(
         eof_write.is_ok(),
         "empty-buffer Ctrl-D failed: {eof_write:?}"
@@ -4675,49 +4481,64 @@ fn empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation() {
     let args = [OsString::from("--patch"), OsString::from(patch.as_os_str())];
     let mut partial = PtySession::spawn(&args, &[], "partial mutation Ctrl-C cancellation");
     let ready = partial.wait_prompt();
-    let partial_write = if ready.is_ok() {
-        partial.send(b"set tm_main inversion_probability 0.9")
+    let ready_ok = matches!(&ready, Ok(PtyWait::Predicate));
+    let partial_start = partial.captured.len();
+    let partial_write = if ready_ok {
+        let write = partial.send(b"set tm_main inversion_probability 0.9");
+        if write.is_ok() {
+            partial.wait_for(|bytes| {
+                String::from_utf8_lossy(&visible_terminal(&bytes[partial_start..]))
+                    .contains("set tm_main inversion_probability 0.9")
+            })
+        } else {
+            Err("partial command was not written".to_owned())
+        }
     } else {
         Err("partial command withheld because the prompt was absent".to_owned())
     };
-    let interrupt = if partial_write.is_ok() {
+    let interrupt = if matches!(&partial_write, Ok(PtyWait::Predicate)) {
         partial.send(b"\x03")
     } else {
         Err("Ctrl-C withheld because partial input was not written".to_owned())
     };
-    let cleared_prompt = if interrupt.is_ok() {
-        partial.wait_prompt()
+    if interrupt.is_ok() {
+        partial.finish_without_quit();
     } else {
-        Err("ready wait withheld because Ctrl-C was not sent".to_owned())
-    };
-    let getter = if matches!(cleared_prompt, Ok(PtyWait::Predicate)) {
-        command(
-            &mut partial,
-            "get tm_main inversion_probability",
-            b"tm_main.inversion_probability=0.25",
-        )
-    } else {
-        Err("getter withheld because cancelled input did not return to ready".to_owned())
-    };
-    partial.finish();
+        partial.finish();
+    }
     let partial_text = String::from_utf8_lossy(&partial.captured);
-    assert!(ready.is_ok(), "partial session prompt missing: {ready:?}");
+    assert!(ready_ok, "partial session prompt missing: {ready:?}");
     assert!(
-        partial_write.is_ok(),
-        "could not type partial mutation: {partial_write:?}"
+        matches!(&partial_write, Ok(PtyWait::Predicate)),
+        "partial mutation was not visible before Ctrl-C: {partial_write:?}"
     );
     assert!(interrupt.is_ok(), "raw Ctrl-C failed: {interrupt:?}");
-    assert!(
-        cleared_prompt.is_ok(),
-        "Ctrl-C did not return to ready: {cleared_prompt:?}"
+    assert_eq!(
+        partial.finished_kind,
+        Some("natural"),
+        "ordinary raw Ctrl-C should perform its documented full-session cancellation"
     );
     assert!(
-        getter.is_ok(),
-        "getter did not prove unchanged q=.25: {getter:?}; {partial_text}"
+        partial
+            .finished_status
+            .is_some_and(|status| status.success())
+    );
+    assert_eq!(partial.termios_restored, Some(true));
+    assert!(
+        !partial_text.contains("tm_main.inversion_probability=0.9"),
+        "partial setter produced a mutation result: {partial_text}"
+    );
+    let partial_stdout = partial
+        .stdout
+        .as_ref()
+        .expect("partial Ctrl-C stdout capture");
+    assert_eq!(
+        capture_completion_error("partial Ctrl-C stdout", partial_stdout, true),
+        None
     );
     assert!(
-        !partial_text.contains("= 0.9"),
-        "partial setter executed: {partial_text}"
+        partial_stdout.bytes.is_empty(),
+        "partial Ctrl-C emitted MIDI"
     );
     assert_eq!(
         partial.finished_kind,
@@ -4758,7 +4579,7 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let terminal_path = artifacts.path().join("terminal.raw");
     let input_path = artifacts.path().join("stdin.raw");
     std::fs::write(&terminal_path, []).expect("create raw terminal receipt");
@@ -4915,22 +4736,51 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     );
 
     let mut controls = Vec::new();
+    let mut wait_error = None;
+    let mut control_reader_eof = false;
+    let exit_wait_started = Instant::now();
     let exit_deadline = Instant::now() + Duration::from_secs(3);
-    while guard.child.try_wait().ok().flatten().is_none() && Instant::now() < exit_deadline {
+    let mut status = None;
+    while Instant::now() < exit_deadline {
+        match guard.child.try_wait() {
+            Ok(Some(found)) => {
+                status = Some(found);
+                break;
+            }
+            Ok(None) => {}
+            Err(error) => {
+                wait_error = Some(error.to_string());
+                break;
+            }
+        }
         match control_reader.receive(Duration::from_millis(20)) {
             Ok(Some(message)) => controls.push(message),
             Ok(None) => {}
-            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => break,
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {
+                control_reader_eof = true;
+                break;
+            }
             Err(error) => {
                 controls.push(serde_json::json!({"test_reader_error":error.to_string()}));
                 break;
             }
         }
     }
-    let mut status = guard.child.try_wait().ok().flatten();
+    if status.is_none() && wait_error.is_none() {
+        match guard.wait_until(exit_deadline) {
+            Ok(found) => status = found,
+            Err(error) => wait_error = Some(error.to_string()),
+        }
+    }
     if status.is_none() {
         guard.signal_owned_group();
-        status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        status = match guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+            Ok(found) => found,
+            Err(error) => {
+                wait_error.get_or_insert_with(|| error.to_string());
+                None
+            }
+        };
     }
     let mut reader_forced_cleanup = false;
     let first_reader_deadline = Instant::now() + CLEANUP_LIMIT;
@@ -4938,7 +4788,12 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
         reader_forced_cleanup = true;
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("lifecycle child reader-cleanup wait failed: {error}");
+                    None
+                });
         }
         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
     }
@@ -4952,12 +4807,13 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
         (None, false)
     };
     let termios_after = tcgetattr(&pty.master);
+    let exit_wait_elapsed = exit_wait_started.elapsed();
     let restored = termios_after
         .as_ref()
         .ok()
         .is_some_and(|after| *after == baseline);
     metadata.push_str(&format!(
-        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\nexit_status={status:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout_reader_joined={reader_joined}\nstdout_reader_panicked={reader_join_panicked}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout={stdout_result:?}\n"
+        "ready={ready:?}\nhello={hello:?}\nready_ok={ready_ok}\nhello_ok={hello_ok}\nprompt_result={prompt_result:?}\nprompt_ready={prompt_ready}\ninput_record={input_record:?}\ninput_write={input_write:?}\nrequest={request:?}\nrequest_ok={request_ok}\nstderr_reader_closed=true\nprotected_send={protected:?}\ncontrols={controls:?}\ncontrol_reader_eof={control_reader_eof}\nwait_error={wait_error:?}\nexit_wait_elapsed={exit_wait_elapsed:?}\nexit_status={status:?}\ntermios_after={termios_after:?}\ntermios_restored={restored}\nstdout_reader_joined={reader_joined}\nstdout_reader_panicked={reader_join_panicked}\nreader_forced_cleanup={reader_forced_cleanup}\nstdout={stdout_result:?}\n"
     ));
     std::fs::write(artifacts.path().join("process.txt"), &metadata)
         .expect("record failure outcome before assertions");
@@ -5022,9 +4878,7 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     drop(data_listener);
     drop(control_listener);
     drop(owned_directory);
-    artifacts
-        .cleanup()
-        .expect("remove successful failed-paint artifacts");
+    remove_artifacts(artifacts).expect("remove successful failed-paint artifacts");
 }
 
 #[cfg(unix)]
@@ -5035,7 +4889,7 @@ fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() 
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let terminal_path = artifacts.path().join("terminal.raw");
     let input_path = artifacts.path().join("stdin.raw");
     let stdout_path = artifacts.path().join("stdout.raw");
@@ -5314,8 +5168,10 @@ fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() 
             &mut terminal,
             &terminal_path,
             &mut guard,
-            &format!("cancelled child PaintAck {request_id}"),
-            Duration::from_secs(5),
+            WorkerFrameWait {
+                label: &format!("cancelled child PaintAck {request_id}"),
+                timeout: Duration::from_secs(5),
+            },
         )
         .ok();
         let ack_ok = ack.as_ref().is_some_and(|message| {
@@ -5357,7 +5213,12 @@ fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() 
         reader_forced_cleanup = true;
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("protocol child cleanup wait failed: {error}");
+                    None
+                });
         }
         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
     }
@@ -5483,9 +5344,7 @@ fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() 
     drop(control_listener);
     drop(stderr);
     drop(owned_directory);
-    artifacts
-        .cleanup()
-        .expect("remove successful full-book artifacts");
+    remove_artifacts(artifacts).expect("remove successful full-book artifacts");
 }
 
 #[cfg(unix)]
@@ -5497,7 +5356,7 @@ fn controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let terminal_path = artifacts.path().join("terminal.raw");
     let input_path = artifacts.path().join("stdin.raw");
     let stdout_path = artifacts.path().join("stdout.raw");
@@ -5750,7 +5609,12 @@ fn controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_
         forced_reader_cleanup = true;
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("protocol child reader-cleanup wait failed: {error}");
+                    None
+                });
         }
         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
     }
@@ -5842,9 +5706,7 @@ fn controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_
     drop(data_listener);
     drop(control_listener);
     drop(owned_directory);
-    artifacts
-        .cleanup()
-        .expect("remove child SIGINT evidence after assertions");
+    remove_artifacts(artifacts).expect("remove child SIGINT evidence after assertions");
 }
 
 #[cfg(unix)]
@@ -5855,7 +5717,7 @@ fn controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup() {
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let terminal_path = artifacts.path().join("terminal.raw");
     let input_path = artifacts.path().join("stdin.raw");
     let stdout_path = artifacts.path().join("stdout.raw");
@@ -6002,7 +5864,12 @@ fn controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup() {
         reader_forced_cleanup = true;
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("protocol child forced-cleanup wait failed: {error}");
+                    None
+                });
         }
         let _ = wait_thread_finished(&stdout_reader, Instant::now() + CLEANUP_LIMIT);
     }
@@ -6073,9 +5940,7 @@ fn controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup() {
     drop(data_listener);
     drop(control_listener);
     drop(owned_directory);
-    artifacts
-        .cleanup()
-        .expect("remove successful Fatal artifacts");
+    remove_artifacts(artifacts).expect("remove successful Fatal artifacts");
 }
 
 #[cfg(unix)]
@@ -6111,23 +5976,14 @@ fn foreground_no_result_pressure_case(combined_stdout: bool) {
     let mut workers;
     let mut startup_poll_error = None;
     loop {
-        (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-        if !children_raw.status.success() {
-            startup_poll_error = Some(format!(
-                "exact host/rack process snapshot exited {:?}: {}",
-                children_raw.status,
-                String::from_utf8_lossy(&children_raw.stderr)
-            ));
-            workers = Vec::new();
-            break;
-        }
-        workers = parse_process_rows(&children_raw, run.rack_pid);
+        (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+            .unwrap_or_else(|error| panic!("startup process inventory failed: {error}"));
         let have_both = workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
             && workers
                 .iter()
-                .any(|(_, command)| command.contains("--trace-worker"));
+                .any(|row| row.command.contains("--trace-worker"));
         if have_both || Instant::now() >= startup_deadline {
             break;
         }
@@ -6140,16 +5996,16 @@ fn foreground_no_result_pressure_case(combined_stdout: bool) {
             }
         }
     }
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -6170,10 +6026,10 @@ fn foreground_no_result_pressure_case(combined_stdout: bool) {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\nstartup_poll_error={startup_poll_error:?}\nstartup_elapsed={:?}\nterminal_prefill_bytes={}\nstdout_prefill_bytes={}\nfirst_terminal_read=after-rack-exit\nfirst_stdout_read=after-rack-exit\n",
         run.started_at.elapsed(),
@@ -6339,18 +6195,18 @@ fn foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure() {
     let rack_sid = getsid(Some(rack));
     let rack_group = getpgid(Some(rack));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -6370,10 +6226,10 @@ fn foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure() {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\nproduct_slave_blocking={}\n",
         run.product_slave_blocking,
@@ -6578,18 +6434,18 @@ fn foreground_host_direct_sigint_recovers_idle_blocked_editor() {
     let rack_sid = getsid(Some(rack_pid));
     let rack_group = getpgid(Some(rack_pid));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     let topology_ok = matches!(ready, Ok(PtyWait::Predicate))
         && host_sid.ok() == Some(host_pid)
@@ -6632,7 +6488,11 @@ fn foreground_host_direct_sigint_recovers_idle_blocked_editor() {
         "PTY output queue did not reach and hold the threshold: {queue_before}->{queue_after}"
     );
     assert!(
-        run.guard.child.try_wait().ok().flatten().is_none(),
+        run.guard
+            .child
+            .try_wait()
+            .expect("query rack before SIGINT")
+            .is_none(),
         "rack exited before direct parent-only SIGINT"
     );
     for pid in &helper_pids {
@@ -6749,18 +6609,18 @@ fn public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_e
     let rack_sid = nix::unistd::getsid(Some(nix::unistd::Pid::from_raw(run.rack_pid as i32)));
     let rack_group = nix::unistd::getpgid(Some(nix::unistd::Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -6780,10 +6640,10 @@ fn public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_e
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "stdout_reader=closed before rack spawn\nhost_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\n",
     ));
@@ -6902,26 +6762,26 @@ fn actual_worker_death_case(kind: &str) {
     );
     let prompt = run.wait_prompt();
     let parent_pid = run.guard.child.id();
-    let (child_snapshot, process_snapshot) = scoped_child_processes(parent_pid);
+    let (child_snapshot, process_snapshot, workers) = scoped_child_processes(parent_pid)
+        .unwrap_or_else(|error| panic!("worker-death process inventory failed: {error}"));
     std::fs::write(
         run.artifacts.path().join("children-before-play.ps.raw"),
         &process_snapshot.stdout,
     )
     .expect("preserve worker process snapshot");
-    let workers = parse_process_rows(&process_snapshot, parent_pid);
     let editor = workers
         .iter()
-        .find(|(_, command)| command.contains("--editor-worker"));
+        .find(|row| row.command.contains("--editor-worker"));
     let trace = workers
         .iter()
-        .find(|(_, command)| command.contains("--trace-worker"));
+        .find(|row| row.command.contains("--trace-worker"));
     let worker_dirs = [
-        editor.and_then(|(_, command)| worker_directory(command, "--editor-worker")),
-        trace.and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+        editor.and_then(|row| worker_directory(&row.command, "--editor-worker")),
+        trace.and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     let victim_pid = match kind {
-        "editor" => editor.map(|(pid, _)| *pid),
-        "trace" => trace.map(|(pid, _)| *pid),
+        "editor" => editor.map(|row| row.pid),
+        "trace" => trace.map(|row| row.pid),
         _ => unreachable!(),
     };
     run.metadata.push_str(&format!(
@@ -6992,7 +6852,7 @@ fn actual_worker_death_case(kind: &str) {
         let before = run.guard.child.try_wait();
         let helper_probes = workers
             .iter()
-            .map(|(pid, _)| (*pid, owned_process_exists(*pid)))
+            .map(|row| (row.pid, owned_process_exists(row.pid)))
             .collect::<Vec<_>>();
         let path_probes = worker_dirs
             .iter()
@@ -7071,8 +6931,8 @@ fn actual_worker_death_case(kind: &str) {
     run.metadata.push_str(&format!(
         "parent_live_cleanup={parent_live_cleanup}\nobserver_poll_error={observation_error:?}\nobserver_attempt_count={observation_attempt_count}\n"
     ));
-    run.finish_without_quit();
-    let status = run.finished_status.clone();
+    run.finish_without_quit_expect_exit_code(1);
+    let status = run.finished_status;
     let restored_after_exit = run.termios_restored;
     run.metadata.push_str(&format!(
         "final_exit={status:?}\ntermios_restored_after_exit={restored_after_exit:?}\nelapsed_ms={:.1}\n",
@@ -7115,8 +6975,8 @@ fn actual_worker_death_case(kind: &str) {
     );
     println!(
         "public {kind} worker death: parent_pid={parent_pid}, editor_pid={:?}, trace_pid={:?}, signaled_{kind}_pid={victim_pid:?}, parent_live_cleanup={parent_live_cleanup}, worker_dirs={worker_dirs:?}, exit={status:?}, termios_after_exit={restored_after_exit:?}, elapsed_ms={:.1}",
-        editor.map(|(pid, _)| *pid),
-        trace.map(|(pid, _)| *pid),
+        editor.map(|row| row.pid),
+        trace.map(|row| row.pid),
         before_kill.elapsed().as_secs_f64() * 1000.0,
     );
     run.cleanup()
@@ -7183,7 +7043,7 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     use nix::pty::openpty;
     use std::os::unix::process::{CommandExt, ExitStatusExt};
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let metadata_path = artifacts.path().join("missing-parent/product.meta.raw");
     let failure_receipt_path = artifacts.path().join("metadata-failure.receipt");
     let start_receipt_path = artifacts.path().join("control.start.txt");
@@ -7271,7 +7131,10 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     let mut wait_error = None;
     let mut host_status = match pty_outcome {
         Ok(PtyWait::Exited(status)) => Some(status),
-        Ok(PtyWait::Closed) => guard.wait_until(deadline),
+        Ok(PtyWait::Closed) => guard.wait_until(deadline).unwrap_or_else(|error| {
+            wait_error = Some(error.to_string());
+            None
+        }),
         Ok(PtyWait::Predicate) => None,
         Err(ref error) => {
             wait_error = Some(error.clone());
@@ -7280,7 +7143,12 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     };
     if host_status.is_none() {
         guard.signal_owned_group();
-        host_status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+        host_status = guard
+            .wait_until(Instant::now() + CLEANUP_LIMIT)
+            .unwrap_or_else(|error| {
+                wait_error.get_or_insert_with(|| error.to_string());
+                None
+            });
     }
     let failure_receipt = std::fs::read_to_string(&failure_receipt_path);
     let failure_text = failure_receipt.as_deref().unwrap_or("");
@@ -7310,8 +7178,7 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     );
     std::fs::write(artifacts.path().join("control.process.txt"), &report)
         .expect("preserve metadata-failure cleanup outcome");
-    let retained = unique_evidence_dir("host-metadata-failure", host_pid)
-        .expect("create exclusive metadata-failure evidence directory");
+    let retained = artifact_dir();
     for name in [
         "control.start.txt",
         "control.pty.raw",
@@ -7320,14 +7187,14 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     ] {
         let source = artifacts.path().join(name);
         if source.is_file() {
-            std::fs::copy(&source, retained.join(name))
+            std::fs::copy(&source, retained.path().join(name))
                 .expect("retain metadata-failure control evidence");
         }
     }
     println!(
         "metadata failure control receipt: temp={} retained={} report={report}",
         artifacts.path().display(),
-        retained.display(),
+        retained.path().display(),
     );
     let host_status = host_status.expect("metadata-failure host exits within bounded cleanup");
     assert_eq!(host_status.signal(), Some(nix::libc::SIGKILL));
@@ -7358,9 +7225,7 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
         retained.display(),
     );
     guard.disarm_group_cleanup();
-    artifacts
-        .cleanup()
-        .expect("remove successful metadata-failure temp artifacts");
+    remove_artifacts(artifacts).expect("remove successful metadata-failure temp artifacts");
 }
 
 #[cfg(unix)]
@@ -7375,7 +7240,8 @@ fn hosted_worker_death_case(kind: &str) {
     let rack_group = getpgid(Some(Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
     let prompt = run.wait_prompt();
-    let (child_snapshot, process_snapshot) = scoped_child_processes(run.rack_pid);
+    let (child_snapshot, process_snapshot, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("hosted worker process inventory failed: {error}"));
     std::fs::write(
         run.artifacts
             .path()
@@ -7383,21 +7249,20 @@ fn hosted_worker_death_case(kind: &str) {
         &process_snapshot.stdout,
     )
     .expect("preserve actual rack child inventory");
-    let workers = parse_process_rows(&process_snapshot, run.rack_pid);
     let editor = workers
         .iter()
-        .find(|(_, command)| command.contains("--editor-worker"));
+        .find(|row| row.command.contains("--editor-worker"));
     let trace = workers
         .iter()
-        .find(|(_, command)| command.contains("--trace-worker"));
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+        .find(|row| row.command.contains("--trace-worker"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
-        editor.and_then(|(_, command)| worker_directory(command, "--editor-worker")),
-        trace.and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+        editor.and_then(|row| worker_directory(&row.command, "--editor-worker")),
+        trace.and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     let victim_pid = match kind {
-        "editor" => editor.map(|(pid, _)| *pid),
-        "trace" => trace.map(|(pid, _)| *pid),
+        "editor" => editor.map(|row| row.pid),
+        "trace" => trace.map(|row| row.pid),
         _ => unreachable!(),
     };
     run.metadata.push_str(&format!(
@@ -7615,8 +7480,8 @@ fn hosted_worker_death_case(kind: &str) {
         "foreground-host public {kind} death: host/rack/editor/trace={}/{}/{:?}/{:?}, victim={victim_pid:?}, SID/PGID/TPGID={host_sid:?}/{rack_sid:?}/{foreground:?}, rack-live cleanup={}, rack exit={:?}, stdout bytes={:?}, final Termios={restored_after_exit:?}, owned group empty={owned_group_empty}",
         run.host_pid,
         run.rack_pid,
-        editor.map(|(pid, _)| *pid),
-        trace.map(|(pid, _)| *pid),
+        editor.map(|row| row.pid),
+        trace.map(|row| row.pid),
         cleanup.witness,
         rack_exit.code,
         rack_exit.stdout_bytes,
@@ -7771,10 +7636,10 @@ fn trace_failure_accounting(report: &str) -> Option<TraceFailureAccounting> {
         .find(|line| line.contains("trace capacity="))?;
     let mut fields = std::collections::BTreeMap::new();
     for field in summary.split_whitespace() {
-        if let Some((key, value)) = field.split_once('=') {
-            if fields.insert(key, value).is_some() {
-                return None;
-            }
+        if let Some((key, value)) = field.split_once('=')
+            && fields.insert(key, value).is_some()
+        {
+            return None;
         }
     }
     let number = |key: &str| fields.get(key)?.parse::<u64>().ok();
@@ -7886,10 +7751,11 @@ fn observe_hosted_cleanup_until(
                     .is_some_and(|path| ticket.worker_dirs.contains(path))
             })
     });
-    let observation = match registration_matches
-        .then(|| run.arm_cleanup_observation(origin, deadline))
-        .unwrap_or_else(|| Err("cleanup identities were not registered before stimulus".to_owned()))
-    {
+    let observation = match if registration_matches {
+        run.arm_cleanup_observation(origin, deadline)
+    } else {
+        Err("cleanup identities were not registered before stimulus".to_owned())
+    } {
         Ok(ticket) => run.wait_cleanup_observation(&ticket, deadline, pump_pty),
         Err(error) => HostedCleanupObservation {
             receipt: serde_json::json!({
@@ -7969,18 +7835,18 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
     let rack_sid = getsid(Some(Pid::from_raw(run.rack_pid as i32)));
     let rack_group = getpgid(Some(Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -8000,10 +7866,10 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nchildren={workers:?}\nworker_dirs={worker_dirs:?}\n",
         child_inventory.status,
@@ -8173,18 +8039,18 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
     let rack_sid = getsid(Some(Pid::from_raw(run.rack_pid as i32)));
     let rack_group = getpgid(Some(Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -8204,10 +8070,10 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\nstdout_prefill_bytes={}\n",
         child_inventory.status,
@@ -8395,18 +8261,18 @@ fn foreground_host_watch_partial_input_parent_sigint_cleans_up() {
     let rack_sid = getsid(Some(Pid::from_raw(run.rack_pid as i32)));
     let rack_group = getpgid(Some(Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     std::fs::write(
         run.artifacts
@@ -8426,10 +8292,10 @@ fn foreground_host_watch_partial_input_parent_sigint_cleans_up() {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\nstdout_prefill_bytes={}\n",
         child_inventory.status,
@@ -8617,18 +8483,18 @@ fn foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live() {
     let rack_sid = getsid(Some(Pid::from_raw(run.rack_pid as i32)));
     let rack_group = getpgid(Some(Pid::from_raw(run.rack_pid as i32)));
     let foreground = nix::unistd::tcgetpgrp(&run.master);
-    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
-    let workers = parse_process_rows(&children_raw, run.rack_pid);
-    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let (child_inventory, children_raw, workers) = scoped_child_processes(run.rack_pid)
+        .unwrap_or_else(|error| panic!("owned process query failed: {error}"));
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let worker_dirs = [
         workers
             .iter()
-            .find(|(_, command)| command.contains("--editor-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+            .find(|row| row.command.contains("--editor-worker"))
+            .and_then(|row| worker_directory(&row.command, "--editor-worker")),
         workers
             .iter()
-            .find(|(_, command)| command.contains("--trace-worker"))
-            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+            .find(|row| row.command.contains("--trace-worker"))
+            .and_then(|row| worker_directory(&row.command, "--trace-worker")),
     ];
     let topology_ok = host_sid.ok() == Some(expected_host)
         && host_group.ok() == Some(expected_host)
@@ -8641,10 +8507,10 @@ fn foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live() {
         && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
         && workers
             .iter()
-            .any(|(_, command)| command.contains("--trace-worker"));
+            .any(|row| row.command.contains("--trace-worker"));
     std::fs::write(
         run.artifacts
             .path()
@@ -8818,7 +8684,7 @@ fn status_sample_values(stderr: &[u8]) -> Vec<u64> {
 fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let patch = resource("turing-machine-midi.ron");
     let commands = format!(
         "set clock_main bpm 1000.0\nset clock_main ppqn 30\nplay\n{}quit\n",
@@ -8888,21 +8754,24 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     let mut process_snapshot = None;
     let mut workers = Vec::new();
     while Instant::now() < inventory_deadline {
-        let (children, processes) = scoped_child_processes(pid);
-        workers = parse_process_rows(&processes, pid);
+        let (children, processes, rows) = scoped_child_processes(pid)
+            .unwrap_or_else(|error| panic!("command-flood process inventory failed: {error}"));
+        workers = rows;
         inventory = Some(children);
         process_snapshot = Some(processes);
         if workers
             .iter()
-            .any(|(_, cmd)| cmd.contains("--editor-worker"))
+            .any(|row| row.command.contains("--editor-worker"))
             && workers
                 .iter()
-                .any(|(_, cmd)| cmd.contains("--trace-worker"))
+                .any(|row| row.command.contains("--trace-worker"))
         {
             break;
         }
-        if guard.child.try_wait().ok().flatten().is_some() {
-            break;
+        match guard.child.try_wait() {
+            Ok(Some(_)) => break,
+            Ok(None) => {}
+            Err(error) => panic!("query command-flood child status: {error}"),
         }
         thread::sleep(Duration::from_millis(10));
     }
@@ -8963,7 +8832,12 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     if timed_out || wait_error.is_some() || write_error.is_some() {
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("command-flood cleanup wait failed: {error}");
+                    None
+                });
         }
     }
     let mut stdout_capture = stdout_rx.recv_timeout(CLEANUP_LIMIT).ok();
@@ -8971,7 +8845,12 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     if stdout_capture.is_none() || stderr_capture.is_none() {
         guard.signal_owned_group();
         if status.is_none() {
-            status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = guard
+                .wait_until(Instant::now() + CLEANUP_LIMIT)
+                .unwrap_or_else(|error| {
+                    eprintln!("command-flood reader cleanup wait failed: {error}");
+                    None
+                });
         }
         if stdout_capture.is_none() {
             stdout_capture = stdout_rx.recv_timeout(CLEANUP_LIMIT).ok();
@@ -8982,10 +8861,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     }
     let stdout_joined = stdout_thread.is_finished() && stdout_thread.join().is_ok();
     let stderr_joined = stderr_thread.is_finished() && stderr_thread.join().is_ok();
-    let helper_pids = workers
-        .iter()
-        .map(|(child_pid, _)| *child_pid)
-        .collect::<Vec<_>>();
+    let helper_pids = workers.iter().map(|row| row.pid).collect::<Vec<_>>();
     let helper_deadline = Instant::now() + Duration::from_secs(2);
     let helper_states = loop {
         let states = helper_pids
@@ -9048,10 +8924,10 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
             && workers.len() == 2
             && workers
                 .iter()
-                .any(|(_, cmd)| cmd.contains("--editor-worker"))
+                .any(|row| row.command.contains("--editor-worker"))
             && workers
                 .iter()
-                .any(|(_, cmd)| cmd.contains("--trace-worker")),
+                .any(|row| row.command.contains("--trace-worker")),
         "command-flood did not record editor and trace workers: {metadata}"
     );
     assert!(
@@ -9106,8 +8982,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         Ok(false),
         "owned command-flood process group remains or is unobservable: {group_probe:?}"
     );
-    let retained = unique_evidence_dir("trace-command-flood", pid)
-        .expect("create exclusive retained command-flood evidence directory");
+    let retained = artifact_dir();
     for name in [
         "argv.txt",
         "stdin.raw",
@@ -9120,7 +8995,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     ] {
         let source = artifacts.path().join(name);
         if source.is_file() {
-            std::fs::copy(&source, retained.join(name))
+            std::fs::copy(&source, retained.path().join(name))
                 .expect("retain command-flood evidence file");
         }
     }
@@ -9131,12 +9006,10 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         samples.last(),
         stdout_capture.bytes.len(),
         rows.unwrap_or_default(),
-        retained.display(),
+        retained.path().display(),
     );
     guard.disarm_group_cleanup();
-    artifacts
-        .cleanup()
-        .expect("remove successful command-flood temp artifacts");
+    remove_artifacts(artifacts).expect("remove successful command-flood temp artifacts");
 }
 
 #[cfg(unix)]
@@ -9144,7 +9017,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
 fn public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes() {
     use std::os::unix::process::CommandExt;
 
-    let artifacts = TempDir::new();
+    let artifacts = artifact_dir();
     let patch = resource("turing-machine-lfo.ron");
     let mut command = Command::new(env!("CARGO_BIN_EXE_oxurack"));
     clear_inherited_test_hooks(&mut command);
@@ -9231,31 +9104,40 @@ fn public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes() {
             && visible.contains("tm_main.inversion_probability=0.25");
         if startup_done
             || startup_error.is_some()
-            || guard.child.try_wait().ok().flatten().is_some()
+            || guard
+                .child
+                .try_wait()
+                .expect("query rack during startup")
+                .is_some()
         {
             break;
         }
         thread::sleep(Duration::from_millis(5));
     }
     let before_close_status = guard.child.try_wait();
-    let children = startup_done.then(|| scoped_child_processes(pid));
+    let children = startup_done.then(|| {
+        scoped_child_processes(pid)
+            .unwrap_or_else(|error| panic!("cleanup process inventory failed: {error}"))
+    });
     let worker_rows = children
         .as_ref()
-        .map(|(_, rows)| parse_process_rows(rows, pid))
+        .map(|(_, _, rows)| rows.clone())
         .unwrap_or_default();
     let editor = worker_rows
         .iter()
-        .find(|(_, command)| command.contains("--editor-worker"));
+        .find(|row| row.command.contains("--editor-worker"));
     let trace = worker_rows
         .iter()
-        .find(|(_, command)| command.contains("--trace-worker"));
-    let editor_pid = editor.map(|(worker, _)| *worker);
-    let trace_pid = trace.map(|(worker, _)| *worker);
-    let editor_dir = editor.and_then(|(_, command)| worker_directory(command, "--editor-worker"));
-    let trace_dir = trace.and_then(|(_, command)| worker_directory(command, "--trace-worker"));
+        .find(|row| row.command.contains("--trace-worker"));
+    let editor_pid = editor.map(|worker| worker.pid);
+    let trace_pid = trace.map(|worker| worker.pid);
+    let editor_dir = editor.and_then(|row| worker_directory(&row.command, "--editor-worker"));
+    let trace_dir = trace.and_then(|row| worker_directory(&row.command, "--trace-worker"));
     std::fs::write(artifacts.path().join("startup.stderr.raw"), &stderr_bytes)
         .expect("preserve startup/getter bytes before closing stderr");
-    let worker_process_raw = children.as_ref().map_or(&[][..], |(_, rows)| &rows.stdout);
+    let worker_process_raw = children
+        .as_ref()
+        .map_or(&[][..], |(_, processes, _)| &processes.stdout);
     std::fs::write(artifacts.path().join("workers.ps.raw"), worker_process_raw)
         .expect("preserve exact scoped worker inventory");
     let stderr_closed =
@@ -9406,36 +9288,37 @@ fn public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes() {
         "stdout was not complete and empty; {metadata}"
     );
     drop(children);
-    artifacts
-        .cleanup()
-        .expect("remove closed-stderr artifacts after assertions");
+    remove_artifacts(artifacts).expect("remove closed-stderr artifacts after assertions");
 }
 
 #[test]
 fn pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered() {
-    let final_line = run(&[], b"status");
+    let fixture = cli::fixture();
+    let final_line = cli::app_command(&fixture)
+        .write_stdin(b"status")
+        .output()
+        .expect("run unterminated final status line");
     assert!(
-        final_line.succeeded(),
-        "unterminated final status line failed: {}",
-        final_line.context()
+        final_line.status.success(),
+        "unterminated final status line failed: {:?}",
+        final_line.stderr
     );
     let final_stderr = String::from_utf8_lossy(&final_line.stderr);
     assert!(final_stderr.contains("patch=<unloaded>"), "{final_stderr}");
     assert!(final_line.stdout.is_empty(), "status emitted MIDI bytes");
-    final_line
-        .cleanup()
-        .expect("remove final-line pipe artifacts");
-
     let mut long_input = Vec::with_capacity(12 * 8193);
     for _ in 0..12 {
         long_input.extend(std::iter::repeat_n(b'x', 8192));
         long_input.push(b'\n');
     }
-    let large_eof = run(&[], &long_input);
+    let large_eof = cli::app_command(&fixture)
+        .write_stdin(long_input)
+        .output()
+        .expect("run 12 maximum-length command lines");
     assert!(
-        large_eof.succeeded(),
-        "12 maximum-length lines failed: {}",
-        large_eof.context()
+        large_eof.status.success(),
+        "12 maximum-length lines failed: {:?}",
+        large_eof.stderr
     );
     let large_stderr = String::from_utf8_lossy(&large_eof.stderr);
     assert_eq!(
@@ -9444,17 +9327,16 @@ fn pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered() {
         "all maximum-length lines must receive a response"
     );
     assert!(large_eof.stdout.is_empty(), "unknown commands emitted MIDI");
-    large_eof
-        .cleanup()
-        .expect("remove large-line pipe artifacts");
-
     let burst_input = b"help\nstatus\n".repeat(32);
     assert_eq!(burst_input.len(), 384);
-    let burst = run(&[], &burst_input);
+    let burst = cli::app_command(&fixture)
+        .write_stdin(burst_input.as_slice())
+        .output()
+        .expect("run alternating help/status command input");
     assert!(
-        burst.succeeded(),
-        "64-command pipe burst failed: {}",
-        burst.context()
+        burst.status.success(),
+        "64-command pipe burst failed: {:?}",
+        burst.stderr
     );
     let burst_stderr = String::from_utf8_lossy(&burst.stderr);
     let help_positions = burst_stderr
@@ -9479,17 +9361,16 @@ fn pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered() {
         "64 alternating help/status responses lost input order"
     );
     assert!(burst.stdout.is_empty(), "help/status burst emitted MIDI");
-    burst.cleanup().expect("remove burst pipe artifacts");
-
     let patch = resource("turing-machine-midi.ron");
-    let final_watch = run(
-        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
-        b"watch on\nset tm_main inversion_probability 0.75\n",
-    );
+    let final_watch = cli::app_command(&fixture)
+        .args([OsString::from("--patch"), patch.as_os_str().to_owned()])
+        .write_stdin(b"watch on\nset tm_main inversion_probability 0.75\n")
+        .output()
+        .expect("run watch mutation followed by EOF");
     assert!(
-        final_watch.succeeded(),
-        "final watch mutation before EOF failed: {}",
-        final_watch.context()
+        final_watch.status.success(),
+        "final watch mutation before EOF failed: {:?}",
+        final_watch.stderr
     );
     let watch_stderr = String::from_utf8_lossy(&final_watch.stderr);
     let mutation = watch_stderr
@@ -9505,15 +9386,13 @@ fn pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered() {
     );
     assert!(watch_stderr.contains("0.75"), "{watch_stderr}");
     assert!(final_watch.stdout.is_empty(), "watch mutation emitted MIDI");
-    final_watch
-        .cleanup()
-        .expect("remove final-watch pipe artifacts");
+    cli::finish_fixture(fixture);
 }
 
 #[test]
 fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
-    let artifacts = TempDir::new();
-    let missing_root = artifacts.path().join("missing-save-root");
+    let fixture = cli::fixture();
+    let missing_root = fixture.path().join("missing-save-root");
     std::fs::create_dir(&missing_root).expect("create controlled missing-save root");
     std::fs::remove_dir(&missing_root).expect("remove controlled missing-save root");
     let missing_patch = missing_root.join("missing.ron");
@@ -9524,14 +9403,15 @@ fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
         missing_patch.display(),
         missing_save.display()
     );
-    let output = run(
-        &[OsString::from("--patch"), OsString::from(patch.as_os_str())],
-        commands.as_bytes(),
-    );
+    let output = cli::app_command(&fixture)
+        .args([OsString::from("--patch"), patch.as_os_str().to_owned()])
+        .write_stdin(commands.as_bytes())
+        .output()
+        .expect("run rejected-command patch lifecycle");
     assert!(
-        output.succeeded(),
-        "rejected-command session failed: {}",
-        output.context()
+        output.status.success(),
+        "rejected-command session failed: {:?}",
+        output.stderr
     );
     assert!(
         !missing_save.exists(),
@@ -9563,34 +9443,26 @@ fn shutdown_rejected_commands_preserve_live_patch_and_watch_state() {
         output.stdout.is_empty(),
         "rejected command flow emitted MIDI"
     );
-    output
-        .cleanup()
-        .expect("remove rejected-command pipe artifacts");
-    artifacts
-        .cleanup()
-        .expect("remove controlled missing-save artifacts");
+    cli::finish_fixture(fixture);
 }
 
 #[test]
 fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
-    let artifacts = TempDir::new();
+    let artifacts = cli::fixture();
     let source = resource("turing-machine-lfo.ron");
     let saved = artifacts.path().join("saved-lfo.ron");
     let save_input = format!(
         "set tm_main inversion_probability 0.75\nnote add (\"interactive LFO note\", Some(\"Duncan\"))\nsave {}\nquit\n",
         saved.display()
     );
-    let save = run(
-        &[
-            OsString::from("--patch"),
-            OsString::from(source.as_os_str()),
-        ],
-        save_input.as_bytes(),
-    );
+    let save = cli::app_command(&artifacts)
+        .args([OsString::from("--patch"), source.as_os_str().to_owned()])
+        .write_stdin(save_input.as_bytes())
+        .output()
+        .expect("save and quit the public LFO patch");
     assert!(
-        save.succeeded(),
-        "{}; stderr={:?}",
-        save.context(),
+        save.status.success(),
+        "public LFO save failed; stderr={:?}",
         save.stderr
     );
     assert!(saved.is_file(), "public save did not create the LFO Patch");
@@ -9605,14 +9477,14 @@ fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
     );
     assert!(save.stdout.is_empty(), "save process emitted MIDI");
 
-    let reload = run(
-        &[OsString::from("--patch"), OsString::from(saved.as_os_str())],
-        b"get tm_main inversion_probability\nnote list\nquit\n",
-    );
+    let reload = cli::app_command(&artifacts)
+        .args([OsString::from("--patch"), saved.as_os_str().to_owned()])
+        .write_stdin(b"get tm_main inversion_probability\nnote list\nquit\n")
+        .output()
+        .expect("reload and inspect the saved LFO patch");
     assert!(
-        reload.succeeded(),
-        "{}; stderr={:?}",
-        reload.context(),
+        reload.status.success(),
+        "saved LFO reload failed; stderr={:?}",
         reload.stderr
     );
     let reload_text = String::from_utf8_lossy(&reload.stderr);
@@ -9627,8 +9499,8 @@ fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
     assert!(reload.stdout.is_empty(), "read-only reload emitted MIDI");
 
     let csv = artifacts.path().join("saved-lfo.csv");
-    let play = run(
-        &[
+    let play = cli::app_command(&artifacts)
+        .args([
             OsString::from("run"),
             OsString::from("--patch"),
             OsString::from(saved.as_os_str()),
@@ -9636,13 +9508,12 @@ fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
             OsString::from("2000"),
             OsString::from("--scope-csv"),
             OsString::from(csv.as_os_str()),
-        ],
-        b"",
-    );
+        ])
+        .output()
+        .expect("run the saved LFO patch for 2000 samples");
     assert!(
-        play.succeeded(),
-        "{}; stderr={:?}",
-        play.context(),
+        play.status.success(),
+        "finite saved LFO run failed; stderr={:?}",
         play.stderr
     );
     let rows = strict_midi_trace_rows(&play.stdout).expect("complete strict saved-LFO MIDI");
@@ -9656,14 +9527,7 @@ fn public_lfo_patch_save_reload_and_finite_play_preserve_patch_data() {
     println!(
         "public LFO save/reload/play: saved q=0.75 and authored Duncan note; fresh load recovered both; finite run emitted {rows} strict MIDI rows and nonempty Scope CSV"
     );
-    save.cleanup().expect("remove LFO save process artifacts");
-    reload
-        .cleanup()
-        .expect("remove LFO reload process artifacts");
-    play.cleanup().expect("remove LFO finite-play artifacts");
-    artifacts
-        .cleanup()
-        .expect("remove public LFO lifecycle fixtures");
+    cli::finish_fixture(artifacts);
 }
 
 #[cfg(unix)]
@@ -10117,14 +9981,51 @@ fn wait_rack_with_cleanup_observation(
                 parse_cleanup_observation_request(&source, host_pid, rack.child.id())?;
             request.ticket.request_path = request_path.to_path_buf();
             request.ticket.receipt_path = receipt_path.to_path_buf();
-            if request.armed {
-                if let Some(remaining_ms) = request.remaining_ms {
-                    let observation_deadline =
-                        *local_observation_deadline.get_or_insert_with(|| {
-                            Instant::now() + Duration::from_millis(remaining_ms)
-                        });
-                    last_request = Some(request.clone());
-                    if Instant::now() >= observation_deadline {
+            if request.armed
+                && let Some(remaining_ms) = request.remaining_ms
+            {
+                let observation_deadline = *local_observation_deadline
+                    .get_or_insert_with(|| Instant::now() + Duration::from_millis(remaining_ms));
+                last_request = Some(request.clone());
+                if Instant::now() >= observation_deadline {
+                    persist_cleanup_receipt(
+                        &request,
+                        last_attempt.clone(),
+                        attempt_count,
+                        Some(
+                            "observation deadline expired without a live cleanup bracket"
+                                .to_owned(),
+                        ),
+                    )?;
+                    receipt_finished = true;
+                } else {
+                    let attempt = cleanup_probe_attempt(rack, &request, baseline);
+                    attempt_count = attempt_count.saturating_add(1);
+                    let witness =
+                        attempt.get("witness").and_then(serde_json::Value::as_bool) == Some(true);
+                    let child_exited = attempt
+                        .get("rack_live_after")
+                        .and_then(serde_json::Value::as_bool)
+                        == Some(false);
+                    let expired = Instant::now() >= observation_deadline;
+                    last_attempt = Some(attempt);
+                    if witness && !expired {
+                        persist_cleanup_receipt(
+                            &request,
+                            last_attempt.clone(),
+                            attempt_count,
+                            None,
+                        )?;
+                        receipt_finished = true;
+                    } else if child_exited || status.is_some() {
+                        persist_cleanup_receipt(
+                            &request,
+                            last_attempt.clone(),
+                            attempt_count,
+                            Some("rack child exited before a live cleanup bracket".to_owned()),
+                        )?;
+                        receipt_finished = true;
+                    } else if expired {
                         persist_cleanup_receipt(
                             &request,
                             last_attempt.clone(),
@@ -10135,72 +10036,29 @@ fn wait_rack_with_cleanup_observation(
                             ),
                         )?;
                         receipt_finished = true;
-                    } else {
-                        let attempt = cleanup_probe_attempt(rack, &request, baseline);
-                        attempt_count = attempt_count.saturating_add(1);
-                        let witness = attempt.get("witness").and_then(serde_json::Value::as_bool)
-                            == Some(true);
-                        let child_exited = attempt
-                            .get("rack_live_after")
-                            .and_then(serde_json::Value::as_bool)
-                            == Some(false);
-                        let expired = Instant::now() >= observation_deadline;
-                        last_attempt = Some(attempt);
-                        if witness && !expired {
-                            persist_cleanup_receipt(
-                                &request,
-                                last_attempt.clone(),
-                                attempt_count,
-                                None,
-                            )?;
-                            receipt_finished = true;
-                        } else if child_exited || status.is_some() {
-                            persist_cleanup_receipt(
-                                &request,
-                                last_attempt.clone(),
-                                attempt_count,
-                                Some("rack child exited before a live cleanup bracket".to_owned()),
-                            )?;
-                            receipt_finished = true;
-                        } else if expired {
-                            persist_cleanup_receipt(
-                                &request,
-                                last_attempt.clone(),
-                                attempt_count,
-                                Some(
-                                    "observation deadline expired without a live cleanup bracket"
-                                        .to_owned(),
-                                ),
-                            )?;
-                            receipt_finished = true;
-                        }
                     }
                 }
             }
         }
         if let Some(status) = status {
-            if !receipt_finished {
-                if let Some(request) = last_request.as_ref() {
-                    persist_cleanup_receipt(
-                        request,
-                        last_attempt.clone(),
-                        attempt_count,
-                        Some("rack child exited before a live cleanup bracket".to_owned()),
-                    )?;
-                }
+            if !receipt_finished && let Some(request) = last_request.as_ref() {
+                persist_cleanup_receipt(
+                    request,
+                    last_attempt.clone(),
+                    attempt_count,
+                    Some("rack child exited before a live cleanup bracket".to_owned()),
+                )?;
             }
             return Ok(Some(status));
         }
         if Instant::now() >= wait_deadline {
-            if !receipt_finished {
-                if let Some(request) = last_request.as_ref() {
-                    persist_cleanup_receipt(
-                        request,
-                        last_attempt.clone(),
-                        attempt_count,
-                        Some("hosted rack wait deadline expired".to_owned()),
-                    )?;
-                }
+            if !receipt_finished && let Some(request) = last_request.as_ref() {
+                persist_cleanup_receipt(
+                    request,
+                    last_attempt.clone(),
+                    attempt_count,
+                    Some("hosted rack wait deadline expired".to_owned()),
+                )?;
             }
             return Ok(None);
         }
@@ -10226,9 +10084,13 @@ fn owned_pty_host_adapter() {
     let stdout_prefilled =
         std::env::var("OXURACK_TEST_HOST_STDOUT_PREFILL").as_deref() == Ok("yes");
     let host_pid = std::process::id();
-    let host_sid = unsafe { nix::libc::getsid(0) };
-    let host_pgid = unsafe { nix::libc::getpgrp() };
-    let foreground = unsafe { nix::libc::tcgetpgrp(0) };
+    let host_sid = nix::unistd::getsid(None)
+        .expect("query host session id")
+        .as_raw();
+    let host_pgid = nix::unistd::getpgrp().as_raw();
+    let foreground = nix::unistd::tcgetpgrp(std::io::stdin())
+        .expect("query foreground process group on owned stdin")
+        .as_raw();
     let owned_group = host_pgid;
     // SAFETY: stdin is the owned foreground-session PTY slave inherited from
     // the integration test and remains open throughout the hosted rack wait.
@@ -10600,7 +10462,7 @@ impl HostedPtySession {
         use nix::unistd::Pid;
         use std::os::unix::process::CommandExt;
 
-        let artifacts = TempDir::new();
+        let artifacts = artifact_dir();
         let raw_path = artifacts.path().join("pty.raw");
         let input_path = artifacts.path().join("pty-input.raw");
         let metadata_path = artifacts.path().join("product.meta.raw");
@@ -10700,7 +10562,12 @@ impl HostedPtySession {
         let deadline = Instant::now() + PROCESS_LIMIT;
         let mut captured = Vec::new();
         while !metadata_path.is_file() {
-            if guard.child.try_wait().ok().flatten().is_some() {
+            if guard
+                .child
+                .try_wait()
+                .expect("query host before rack metadata")
+                .is_some()
+            {
                 panic!(
                     "Rust host exited before rack metadata; {}",
                     artifacts.path().display()
@@ -11062,8 +10929,12 @@ impl HostedPtySession {
                 }
                 return Ok((source, receipt));
             }
-            if self.guard.child.try_wait().ok().flatten().is_some() {
-                return Err("host exited before writing rack exit receipt".to_owned());
+            match self.guard.child.try_wait() {
+                Ok(Some(_)) => {
+                    return Err("host exited before writing rack exit receipt".to_owned());
+                }
+                Ok(None) => {}
+                Err(error) => return Err(format!("query host before rack exit receipt: {error}")),
             }
             if Instant::now() >= deadline {
                 return Err("bounded wait for rack exit receipt expired".to_owned());
@@ -11132,8 +11003,12 @@ impl HostedPtySession {
                 }
                 return Ok(receipt);
             }
-            if self.guard.child.try_wait().ok().flatten().is_some() {
-                return Err("host exited before writing rack status".to_owned());
+            match self.guard.child.try_wait() {
+                Ok(Some(_)) => return Err("host exited before writing rack status".to_owned()),
+                Ok(None) => {}
+                Err(error) => {
+                    return Err(format!("query host before rack status receipt: {error}"));
+                }
             }
             if Instant::now() >= deadline {
                 return Err("bounded wait for rack exit status expired".to_owned());
@@ -11155,8 +11030,7 @@ impl HostedPtySession {
     }
 
     fn retain_artifacts(&self, label: &str) -> PathBuf {
-        let retained = unique_evidence_dir(label, self.host_pid)
-            .expect("create exclusive retained hosted-run evidence directory");
+        let retained = artifact_dir();
         for name in [
             "host.process.txt",
             "pty.raw",
@@ -11176,7 +11050,7 @@ impl HostedPtySession {
         ] {
             let source = self.artifacts.path().join(name);
             if source.is_file() {
-                std::fs::copy(&source, retained.join(name))
+                std::fs::copy(&source, retained.path().join(name))
                     .expect("copy successful hosted-run evidence file");
             }
         }
@@ -11190,7 +11064,7 @@ impl HostedPtySession {
                 || name.starts_with("rack-status-receipt.read-"))
                 && name.ends_with(".raw")
             {
-                std::fs::copy(entry.path(), retained.join(name.as_ref()))
+                std::fs::copy(entry.path(), retained.path().join(name.as_ref()))
                     .expect("copy exact hosted receipt bytes");
             }
         }
@@ -11201,7 +11075,8 @@ impl HostedPtySession {
             std::fs::read(&self.input_path).expect("read complete hosted PTY input record"),
         )
         .expect("retain exact captured hosted PTY input");
-        retained
+        std::fs::write(retained.join("scenario.txt"), label).expect("retain hosted scenario label");
+        retained.path().to_path_buf()
     }
 
     fn release_after_observer(&mut self) {
@@ -11212,17 +11087,36 @@ impl HostedPtySession {
         )
         .expect("release the owned rack process group after verified cleanup");
         let exit_wait = self.wait_for(|_| false);
+        let mut primary_error = match &exit_wait {
+            Err(error) => Some(format!("PTY exit capture: {error}")),
+            Ok(PtyWait::Predicate) => Some("PTY exit capture deadline expired".to_owned()),
+            Ok(PtyWait::Exited(_) | PtyWait::Closed) => None,
+        };
         let mut status = match &exit_wait {
-            Ok(PtyWait::Exited(status)) => Some(status.clone()),
-            Ok(PtyWait::Closed) | Ok(PtyWait::Predicate) | Err(_) => {
-                self.guard.wait_until(Instant::now() + CLEANUP_LIMIT)
+            Ok(PtyWait::Exited(status)) => Some(*status),
+            Ok(PtyWait::Closed | PtyWait::Predicate) | Err(_) => {
+                match self.guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                    Ok(status) => status,
+                    Err(error) => {
+                        primary_error.get_or_insert_with(|| format!("child try_wait: {error}"));
+                        None
+                    }
+                }
             }
         };
+        let mut forced_rescue = false;
         let kind = if status.is_some() {
             "natural"
         } else {
+            forced_rescue = true;
             self.guard.signal_owned_group();
-            status = self.guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+            status = match self.guard.wait_until(Instant::now() + CLEANUP_LIMIT) {
+                Ok(status) => status,
+                Err(error) => {
+                    primary_error.get_or_insert_with(|| format!("cleanup child try_wait: {error}"));
+                    None
+                }
+            };
             "forced"
         };
         let after = nix::sys::termios::tcgetattr(&self.master);
@@ -11230,7 +11124,7 @@ impl HostedPtySession {
         let group_probe = owned_process_group_exists(self.host_pid as i32);
         let group_empty = matches!(group_probe, Ok(false));
         self.metadata.push_str(&format!(
-            "host_exit_wait={exit_wait:?}\nhost_exit_kind={kind}\nhost_status={status:?}\nowned_group_probe={group_probe:?}\nowned_group_empty={group_empty}\nafter_termios={after:?}\ntermios_restored={restored:?}\n",
+            "host_exit_wait={exit_wait:?}\nhost_primary_completion_error={primary_error:?}\nhost_forced_rescue={forced_rescue}\nhost_exit_kind={kind}\nhost_status={status:?}\nowned_group_probe={group_probe:?}\nowned_group_empty={group_empty}\nafter_termios={after:?}\ntermios_restored={restored:?}\n",
         ));
         std::fs::write(
             self.artifacts.path().join("host.process.txt"),
@@ -11239,15 +11133,30 @@ impl HostedPtySession {
         .expect("record hosted PTY completion before assertions");
         self.host_status = status;
         self.termios_restored = restored;
+        let facts = CompletionFacts {
+            status_observed: self.host_status.is_some(),
+            expected_exit: self.host_status.as_ref().is_some_and(ExitStatus::success),
+            primary_error,
+            capture: Some(Captured {
+                bytes: self.captured.clone(),
+                overflow: false,
+                error: None,
+            }),
+            reader_joined: matches!(exit_wait, Ok(PtyWait::Exited(_) | PtyWait::Closed)),
+            forced_rescue,
+        };
+        assert!(
+            completion_error(&facts).is_none(),
+            "hosted PTY completion policy rejected finalization; facts={facts:?}; group_probe={group_probe:?}; artifacts={}",
+            self.artifacts.path().display()
+        );
         if self.host_status.is_some_and(|status| status.success()) && group_empty {
             self.guard.disarm_group_cleanup();
         }
     }
 
-    fn cleanup(mut self) -> io::Result<()> {
-        let result = std::fs::remove_dir_all(self.artifacts.path());
-        self.artifacts.cleaned = true;
-        result
+    fn cleanup(self) -> io::Result<()> {
+        std::fs::remove_dir_all(self.artifacts.path())
     }
 }
 
@@ -11280,10 +11189,7 @@ impl Drop for HostedPtySession {
             self.artifacts.path().join("host.process.txt"),
             &self.metadata,
         );
-        let retained = match unique_evidence_dir("hosted-failure", self.host_pid) {
-            Ok(path) => path,
-            Err(_) => return,
-        };
+        let retained = artifact_dir();
         for name in [
             "host.process.txt",
             "pty.raw",
@@ -11300,17 +11206,20 @@ impl Drop for HostedPtySession {
         ] {
             let source = self.artifacts.path().join(name);
             if source.is_file() {
-                let _ = std::fs::copy(&source, retained.join(name));
+                let _ = std::fs::copy(&source, retained.path().join(name));
             }
         }
-        let _ = std::fs::write(retained.join("captured-terminal.snapshot"), &self.captured);
         let _ = std::fs::write(
-            retained.join("captured-input.snapshot"),
+            retained.path().join("captured-terminal.snapshot"),
+            &self.captured,
+        );
+        let _ = std::fs::write(
+            retained.path().join("captured-input.snapshot"),
             std::fs::read(&self.input_path).unwrap_or_default(),
         );
         eprintln!(
             "preserved failed hosted PTY evidence at {}",
-            retained.display()
+            retained.path().display()
         );
     }
 }

@@ -8,6 +8,8 @@ use assert_fs::TempDir;
 use assert_fs::prelude::*;
 use predicates::prelude::*;
 
+pub(super) use super::{decode_pgrep_rows, parse_process_rows};
+
 const SEEDED_MIDI: &str = concat!(
     "376|90 43 41\n",
     "501|80 43 00\n",
@@ -45,7 +47,7 @@ const SEEDED_CSV: &str = concat!(
     "1876,midi_generated,,,midi,,90,3E,1D\n",
 );
 
-fn fixture() -> TempDir {
+pub(super) fn fixture() -> TempDir {
     let keep = std::env::var_os("OXURACK_TEST_KEEP_FILES").is_some();
     let fixture = TempDir::new().unwrap().into_persistent_if(keep);
     if keep {
@@ -54,13 +56,13 @@ fn fixture() -> TempDir {
     fixture
 }
 
-fn finish_fixture(fixture: TempDir) {
+pub(super) fn finish_fixture(fixture: TempDir) {
     if std::env::var_os("OXURACK_TEST_KEEP_FILES").is_none() {
         fixture.close().unwrap();
     }
 }
 
-fn app_command(fixture: &TempDir) -> Command {
+pub(super) fn app_command(fixture: &TempDir) -> Command {
     for directory in ["home", "xdg/config", "xdg/data", "xdg/cache"] {
         fixture.child(directory).create_dir_all().unwrap();
     }
