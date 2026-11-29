@@ -1,6 +1,12 @@
 # Arc16 — application and test cleanup
 
-Version1.12,2026-11-29. All four slices are independently accepted, latest source d88c124. TD01–07 and all nine original audit findings are DONE; A16-04 remains OPEN pending root independent composition and delivery. Shared corrections5/5. Scope stays paused.
+Version1.13,2026-11-29. All four slices, TD01–07, nine audit findings and local composition are accepted. Exact ef727105 is on main/origin. CI01 is OPEN after two hosted failures of the unchanged timing-accuracy upper bound. Formal arc closure is on HOLD for an Operator validation-policy decision. Shared corrections remain5/5; Scope stays paused.
+
+## Current delivery hold
+
+Root's independent assembled check and the separate main-checkout build/copy/empty/selected-signal checks pass. Hosted run46279613074 attempts1 and2 both fail the same unchanged RT test (82ms, then40ms against8–30ms); later hosted gates are skipped. Source and local acceptance remain valid, but this is an unresolved delivery finding, not green hosted validation. No third retry, source change or tolerance/ignore change is authorized. [Canonical evidence and the unimplemented policy proposal](cdc-verification.md#subsequent-terminal-observation-and-disposition) govern CI01. No existing criterion is rewritten to invent a green-CI requirement.
+
+The proposal would classify exactly two existing wall-clock upper-bound measurements as opt-in controlled-host checks, with bodies/bounds unchanged. It requires explicit Operator authority beyond the exhausted5/5 allowance and does not reset that allowance or resume Scope. No follow-up assignment has been issued.
 
 ## Authority and outcome
 
@@ -38,6 +44,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.13 (2026-11-29): Root composition is independently accepted and exact ef727105 is pushed to main/origin. Two unchanged hosted attempts fail the existing accuracy test; CI01 records the unresolved validation-policy finding. Formal close remains held, with no third retry, implementation or budget reset.
 
 - 1.12 (2026-11-29): Accepted04 at d88c124 after independent1370/0/4 workspace and405/0/1 graph-off matrices plus copied-binary/same-LFO comparison. All children and TD01–07 close; canonical arc verification reserves root composition. Exact reviewed CI install/main/push/actualCI remain root delivery; TD08 and original hardware gates remain unchanged.
 
