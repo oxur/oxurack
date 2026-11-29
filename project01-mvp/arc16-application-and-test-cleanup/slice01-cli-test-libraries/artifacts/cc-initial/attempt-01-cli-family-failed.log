@@ -1,0 +1,26 @@
+Command:
+cargo test --locked -p oxurack --features app --test app_cli cli::
+
+Observed result: exit 101, 8 tests selected, 7 passed, 1 failed, 47 filtered out. The missing patch case expected stderr to contain the nonexistent path, but the real application emits a useful generic I/O diagnostic without the path. This attempt is retained as a failure and is not treated as a passing run.
+
+failures:
+
+---- cli::missing_and_malformed_patch_are_rejected_before_session stdout ----
+
+thread 'cli::missing_and_malformed_patch_are_rejected_before_session' panicked at crates/oxurack/tests/app_cli/cli.rs:369:10:
+Unexpected stderr, failed var.contains(/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/missing-patch.ron)
+├── var: oxurack: patch error: I/O error: No such file or directory (os error 2)
+└── var as str: oxurack: patch error: I/O error: No such file or directory (os error 2)
+
+command=env -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE HOME=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/home XDG_CACHE_HOME=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/xdg/cache XDG_CONFIG_HOME=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/xdg/config XDG_DATA_HOME=/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/xdg/data oxurack --patch /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpMKbiue/missing-patch.ron
+code=1
+stdout=""
+stderr="oxurack: patch error: I/O error: No such file or directory (os error 2)
+"
+
+failures:
+    cli::missing_and_malformed_patch_are_rejected_before_session
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.62s
+
+error: test failed, to rerun pass -p oxurack --test app_cli

@@ -1,0 +1,7 @@
+    Checking bevy_ecs v0.18.1
+    Checking bevy_app v0.18.1
+    Checking oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+    Checking bevy_time v0.18.1
+    Checking oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.57s

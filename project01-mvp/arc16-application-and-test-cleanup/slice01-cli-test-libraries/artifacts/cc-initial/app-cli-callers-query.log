@@ -1,0 +1,50 @@
+285:    artifacts: TempDir,
+446:    let artifacts = TempDir::new();
+603:fn run(args: &[OsString], input: &[u8]) -> Output {
+604:    run_with_env(args, input, &[])
+607:fn run_with_env(args: &[OsString], input: &[u8], env: &[(&str, &str)]) -> Output {
+608:    let artifacts = TempDir::new();
+855:fn clear_inherited_test_hooks(command: &mut Command) {
+890:struct TempDir {
+895:impl TempDir {
+914:impl Drop for TempDir {
+1976:    let temp = TempDir::new();
+1998:    let discovery = run_with_env(
+2042:    let live = run_with_env(
+2068:    let saver = run_with_env(
+2104:    let reload = run_with_env(
+2144:    let temp = TempDir::new();
+2154:    let loaded = run(
+2166:    let empty_started = run(&[], input.as_bytes());
+2191:    let scope_started = run(
+2241:fn ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown() {
+2242:    let evidence = TempDir::new();
+2440:    let evidence = TempDir::new();
+2443:    let output = run_with_env(
+2542:fn hook_free_public_scope_csv_and_context_boundaries() {
+2543:    let evidence = TempDir::new();
+3085:    artifacts: TempDir,
+3130:        let artifacts = TempDir::new();
+3493:    let artifacts = TempDir::new();
+3617:    let piped = run(
+4698:    let artifacts = TempDir::new();
+5050:    let artifacts = TempDir::new();
+5914:    let artifacts = TempDir::new();
+6191:    let artifacts = TempDir::new();
+6653:    let artifacts = TempDir::new();
+7011:    let artifacts = TempDir::new();
+8339:    let artifacts = TempDir::new();
+9974:    let artifacts = TempDir::new();
+10300:    let artifacts = TempDir::new();
+10569:    let final_line = run(&[], b"status");
+10587:    let large_eof = run(&[], &long_input);
+10606:    let burst = run(&[], &burst_input);
+10638:    let final_watch = run(
+10668:    let artifacts = TempDir::new();
+10680:    let output = run(
+10729:    let artifacts = TempDir::new();
+10736:    let save = run(
+10761:    let reload = run(
+10783:    let play = run(
+11637:    artifacts: TempDir,
+11756:        let artifacts = TempDir::new();

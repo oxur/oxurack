@@ -1,0 +1,4 @@
+Command:
+cargo fmt --all
+
+Observed result: exit 1. Cargo metadata rejected duplicate key assert_cmd in crates/oxurack/Cargo.toml:61 while an attempted edit had inserted the exact dev-dependency block twice. Removed the duplicate, then cargo fmt --all succeeded. This attempt is retained, not counted as a successful formatter gate.
