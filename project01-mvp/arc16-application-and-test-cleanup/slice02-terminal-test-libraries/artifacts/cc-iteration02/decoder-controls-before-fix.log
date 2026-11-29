@@ -1,0 +1,22 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.07s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-07cad09d42824bb8)
+
+running 1 test
+test cli::ui::literal_screen_and_process_decoder_controls ... FAILED
+
+failures:
+
+---- cli::ui::literal_screen_and_process_decoder_controls stdout ----
+
+thread 'cli::ui::literal_screen_and_process_decoder_controls' (136171694) panicked at crates/oxurack/tests/app_cli/ui.rs:160:5:
+selected row matched noncandidate reference=true description=true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cli::ui::literal_screen_and_process_decoder_controls
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p oxurack --test app_cli`
