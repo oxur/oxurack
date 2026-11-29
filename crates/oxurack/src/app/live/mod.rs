@@ -112,6 +112,29 @@ fn trace_startup_failure_with_limit<W: TraceSink>(
 }
 
 #[cfg(unix)]
+fn map_startup_failure<W: TraceSink>(
+    failure: supervisor::SpawnFailure,
+    trace: &mut W,
+) -> Box<dyn Error> {
+    match failure {
+        supervisor::SpawnFailure::BeforeChild(error) => {
+            trace_startup_failure(Box::new(error), trace)
+        }
+        supervisor::SpawnFailure::AfterChild(error) => {
+            trace_startup_failure(Box::new(error), trace)
+        }
+    }
+}
+
+#[cfg(unix)]
+fn write_parent_error(error: &(dyn Error + 'static), writer: &mut impl Write) {
+    if error.downcast_ref::<SupervisedRunFailure>().is_none() {
+        let _ = writeln!(writer, "oxurack: {error}");
+        let _ = writer.flush();
+    }
+}
+
+#[cfg(unix)]
 mod completion;
 mod control;
 #[cfg(unix)]
@@ -523,13 +546,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             ui_diagnostics::directory().as_deref(),
         ) {
             Ok(supervisor) => supervisor,
-            Err(supervisor::SpawnFailure::BeforeChild(error)) => {
-                return Err(trace_startup_failure(Box::new(error), &mut trace));
-            }
-            Err(supervisor::SpawnFailure::AfterChild(error)) => {
-                let failure = trace_startup_failure(Box::new(error), &mut trace);
-                return Err(Box::new(SupervisedRunFailure(failure)));
-            }
+            Err(error) => return Err(map_startup_failure(error, &mut trace)),
         };
         let result = if let Some((sender, _, _)) = native_sender {
             let mut session = playback::Session::new(sender);
@@ -623,10 +640,9 @@ pub(super) fn run_cli(cli: Cli) -> ExitCode {
                 let _ = writeln!(stderr, "{message}").and_then(|()| stderr.flush());
             }
             #[cfg(unix)]
-            if !editor_worker && error.downcast_ref::<SupervisedRunFailure>().is_none() {
+            if !editor_worker {
                 let mut stderr = io::stderr().lock();
-                let _ = writeln!(stderr, "oxurack: {error}");
-                let _ = stderr.flush();
+                write_parent_error(error.as_ref(), &mut stderr);
             }
             #[cfg(not(unix))]
             {
@@ -718,6 +734,52 @@ mod tests {
         assert!(detail.contains("unique final helper status"));
         assert!(trace.service_calls > 0);
         assert_eq!(trace.force_calls, 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn startup_failure_visibility_uses_parent_writer_and_preserves_established_suppression() {
+        let mut before_trace = StartupCleanupTrace::default();
+        let before = map_startup_failure(
+            supervisor::SpawnFailure::BeforeChild(supervisor::SupervisorFailure {
+                stage: "before child",
+                message: "unique before-child failure".to_owned(),
+            }),
+            &mut before_trace,
+        );
+        let mut output = Vec::new();
+        write_parent_error(before.as_ref(), &mut output);
+        let before_text = String::from_utf8(output.clone()).unwrap();
+        assert!(before_text.contains("unique before-child failure"));
+        assert!(before_text.contains("unique service cleanup error"));
+        assert_eq!(before_text.lines().count(), 1);
+
+        let mut after_trace = StartupCleanupTrace::default();
+        let after = map_startup_failure(
+            supervisor::SpawnFailure::AfterChild(supervisor::SupervisorFailure {
+                stage: "after child",
+                message: "unique after-child failure".to_owned(),
+            }),
+            &mut after_trace,
+        );
+        output.clear();
+        write_parent_error(after.as_ref(), &mut output);
+        let after_text = String::from_utf8(output.clone()).unwrap();
+        assert!(after_text.contains("unique after-child failure"));
+        assert!(after_text.contains("unique service cleanup error"));
+        assert_eq!(after_text.lines().count(), 1);
+        assert!(after.downcast_ref::<SupervisedRunFailure>().is_none());
+
+        let established: Box<dyn Error> = Box::new(SupervisedRunFailure(Box::new(
+            io::Error::other("unique established failure"),
+        )));
+        output.clear();
+        write_parent_error(established.as_ref(), &mut output);
+        assert!(output.is_empty());
+        assert!(before_trace.service_calls > 0);
+        assert_eq!(before_trace.force_calls, 1);
+        assert!(after_trace.service_calls > 0);
+        assert_eq!(after_trace.force_calls, 1);
     }
 
     #[test]
