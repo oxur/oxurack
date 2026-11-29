@@ -33,6 +33,7 @@ const SEEDED_MIDI: &str = concat!(
     "1876|90 3E 1D\n",
 );
 static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
+static NEXT_CLEANUP_RECORD: AtomicU64 = AtomicU64::new(0);
 
 struct ChildGuard {
     child: Child,
@@ -3396,6 +3397,8 @@ fn foreground_no_result_pressure_case(combined_stdout: bool) {
         "no-result setup failed to observe actual editor and trace workers: {}",
         run.metadata
     );
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register actual no-result workers before recovery observation");
     let cleanup = observe_hosted_cleanup_with_pty_pump(
         &mut run,
         &helper_pids,
@@ -3591,6 +3594,8 @@ fn foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure() {
         "raw-interrupt case lost foreground host/workers: {}",
         run.metadata
     );
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register actual raw-interrupt workers before setup");
 
     let getter_start = run.captured.len();
     run.send(b"get tm_main inversion_probability\r")
@@ -3813,6 +3818,8 @@ fn public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_e
     run.metadata.push_str(&format!(
         "stdout_reader=closed before rack spawn\nhost_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\n",
     ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register closed-reader workers before play stimulus");
     run.send(b"set clock_main bpm 1000.0\r")
         .expect("set bounded fast clock");
     run.wait_for(|bytes| {
@@ -4008,38 +4015,93 @@ fn actual_worker_death_case(kind: &str) {
     ));
 
     let mut parent_live_cleanup = false;
-    let mut last_child_snapshot = String::new();
+    let mut observation_attempts = Vec::new();
+    let mut observation_error = None;
     let witness_deadline = Instant::now() + Duration::from_secs(3);
     while setup.is_ok() && kill_result.is_ok() && Instant::now() < witness_deadline {
-        let (_, snapshot) = scoped_child_processes(parent_pid);
-        let child_rows = parse_process_rows(&snapshot, parent_pid);
-        last_child_snapshot = String::from_utf8_lossy(&snapshot.stdout).into_owned();
-        let helpers_gone = workers
+        let started = wall_clock_epoch_ms();
+        let before = run.guard.child.try_wait();
+        let helper_probes = workers
             .iter()
-            .all(|(pid, _)| !child_rows.iter().any(|(candidate, _)| candidate == pid));
-        let paths_removed = worker_dirs
+            .map(|(pid, _)| (*pid, owned_process_exists(*pid)))
+            .collect::<Vec<_>>();
+        let path_probes = worker_dirs
             .iter()
-            .flatten()
-            .all(|directory| !directory.exists());
-        let parent_alive = run.guard.child.try_wait().ok().flatten().is_none();
-        let termios = nix::sys::termios::tcgetattr(&run.master);
-        let restored = termios
+            .map(|path| path.as_ref().map(|path| (path.clone(), path.try_exists())))
+            .collect::<Vec<_>>();
+        let current = nix::sys::termios::tcgetattr(&run.master);
+        let after = run.guard.child.try_wait();
+        let helpers_absent = helper_probes.len() == 2
+            && helper_probes
+                .iter()
+                .all(|(_, probe)| matches!(probe, Ok(false)));
+        let paths_absent = path_probes.len() == 2
+            && path_probes.iter().all(|probe| {
+                probe
+                    .as_ref()
+                    .is_some_and(|(_, exists)| matches!(exists, Ok(false)))
+            });
+        let restored = current
             .as_ref()
             .is_ok_and(|current| *current == run.baseline);
-        if parent_alive && helpers_gone && paths_removed && restored {
+        let before_live = matches!(&before, Ok(None));
+        let after_live = matches!(&after, Ok(None));
+        let witness = cleanup_bracket_witness(
+            before_live,
+            after_live,
+            helpers_absent,
+            paths_absent,
+            restored,
+        );
+        observation_attempts.push(serde_json::json!({
+            "started_epoch_ms": started,
+            "finished_epoch_ms": wall_clock_epoch_ms(),
+            "owner_pid": parent_pid,
+            "rack_pid": parent_pid,
+            "rack_child_before": format!("{before:?}"),
+            "rack_child_after": format!("{after:?}"),
+            "rack_live_before": before_live,
+            "rack_live_after": after_live,
+            "helper_probes": helper_probes.iter().map(|(pid, probe)| serde_json::json!({"pid": pid, "signal_zero": format!("{probe:?}"), "absent": matches!(probe, Ok(false))})).collect::<Vec<_>>(),
+            "paths": path_probes.iter().map(|probe| match probe {
+                Some((path, result)) => serde_json::json!({"path": path, "try_exists": format!("{result:?}"), "absent": matches!(result, Ok(false))}),
+                None => serde_json::json!({"error": "worker path was missing"}),
+            }).collect::<Vec<_>>(),
+            "baseline_termios": format!("{:?}", run.baseline),
+            "current_termios": format!("{current:?}"),
+            "termios_equal": restored,
+            "witness": witness,
+        }));
+        if witness {
             parent_live_cleanup = true;
-            run.metadata.push_str(&format!(
-                "parent_live_cleanup=true\nhelpers_gone=true\nworker_paths_removed=true\ntermios_restored_while_parent_alive=true\ntermios_observation={termios:?}\n"
-            ));
             break;
         }
-        if !parent_alive {
+        if !after_live {
             break;
         }
-        let _ = run.pump_for(Duration::from_millis(5));
+        if let Err(error) = require_poll_timeout_or_success(run.pump_for(Duration::from_millis(5)))
+        {
+            observation_error = Some(error);
+            break;
+        }
     }
+    let observation_attempt_count = observation_attempts.len();
+    let observation_receipt = serde_json::json!({
+        "origin": "direct-owner worker-death cleanup",
+        "deadline_ms": 3000,
+        "attempt_count": observation_attempt_count,
+        "witness": parent_live_cleanup,
+        "poll_error": observation_error,
+        "attempts": observation_attempts,
+    });
+    std::fs::write(
+        run.artifacts.path().join("live-observer-attempts.json"),
+        serde_json::to_vec_pretty(&observation_receipt)
+            .expect("serialize direct-owner cleanup witness"),
+    )
+    .expect("preserve direct-owner cleanup observation");
     run.metadata.push_str(&format!(
-        "parent_live_cleanup={parent_live_cleanup}\nlast_direct_child_snapshot={last_child_snapshot:?}\n"
+        "parent_live_cleanup={parent_live_cleanup}\nobserver_poll_error={observation_error:?}\nobserver_attempt_count={observation_attempt_count}\n"
     ));
     run.finish_without_quit();
     let status = run.finished_status.clone();
@@ -4110,19 +4172,6 @@ fn worker_directory(command: &str, flag: &str) -> Option<PathBuf> {
     let tokens = command.split_whitespace().collect::<Vec<_>>();
     let index = tokens.iter().position(|token| *token == flag)?;
     tokens.get(index + 1).map(PathBuf::from)
-}
-
-#[cfg(unix)]
-fn scoped_process_states(pids: &[u32]) -> std::process::Output {
-    let pid_list = pids
-        .iter()
-        .map(u32::to_string)
-        .collect::<Vec<_>>()
-        .join(",");
-    Command::new("ps")
-        .args(["-p", &pid_list, "-o", "pid=,stat="])
-        .output()
-        .expect("read one exact rack/helper PID-state snapshot")
 }
 
 #[cfg(unix)]
@@ -4346,25 +4395,6 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
 }
 
 #[cfg(unix)]
-fn state_in_snapshot(output: &std::process::Output, pid: u32) -> Option<String> {
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .find_map(|line| {
-            let mut fields = line.split_whitespace();
-            (fields.next()?.parse::<u32>().ok()? == pid)
-                .then(|| fields.next().map(str::to_owned))
-                .flatten()
-        })
-}
-
-#[cfg(unix)]
-fn state_text_is_live(state: Option<&str>) -> bool {
-    state
-        .and_then(|state| state.chars().next())
-        .is_some_and(|state| !matches!(state, 'Z' | 'E' | 'X'))
-}
-
-#[cfg(unix)]
 fn hosted_worker_death_case(kind: &str) {
     use nix::unistd::{Pid, getpgid, getsid};
     assert!(matches!(kind, "editor" | "trace"));
@@ -4391,6 +4421,7 @@ fn hosted_worker_death_case(kind: &str) {
     let trace = workers
         .iter()
         .find(|(_, command)| command.contains("--trace-worker"));
+    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
     let worker_dirs = [
         editor.and_then(|(_, command)| worker_directory(command, "--editor-worker")),
         trace.and_then(|(_, command)| worker_directory(command, "--trace-worker")),
@@ -4432,6 +4463,7 @@ fn hosted_worker_death_case(kind: &str) {
                 "expected direct editor and trace workers, saw {workers:?}"
             ));
         }
+        run.register_cleanup_observation(&helper_pids, &worker_dirs)?;
         run.send(b"set clock_main bpm 1000.0\r")?;
         run.wait_for(|bytes| {
             bytes
@@ -4469,133 +4501,38 @@ fn hosted_worker_death_case(kind: &str) {
         "play_setup={setup:?}\nkill_result={kill_result:?}\n"
     ));
 
-    let observer_origin = Instant::now();
-    let mut rack_parent_live_cleanup = false;
-    let mut observer_attempts = Vec::new();
-    let mut observer_overflow = false;
-    let mut observer_poll_error = None;
-    let witness_deadline = Instant::now() + Duration::from_secs(3);
-    while setup.is_ok() && kill_result.is_ok() && Instant::now() < witness_deadline {
-        if observer_attempts.len() >= 128 {
-            observer_overflow = true;
-            break;
+    let cleanup = if setup.is_ok() && kill_result.is_ok() {
+        observe_hosted_cleanup_until(
+            &mut run,
+            &helper_pids,
+            &worker_dirs,
+            "after owned editor/trace worker signal",
+            true,
+            Instant::now() + Duration::from_secs(3),
+        )
+    } else {
+        HostedCleanupObservation {
+            receipt: serde_json::json!({
+                "origin": "after owned editor/trace worker signal",
+                "witness": false,
+                "terminal_error": "worker setup or signal failed before cleanup observation",
+                "attempt_count": 0,
+            }),
+            witness: false,
+            poll_error: Some("worker setup or signal failed before observation".to_owned()),
         }
-        let attempt_started = Instant::now();
-        let mut pids = vec![run.rack_pid];
-        pids.extend(workers.iter().map(|(pid, _)| *pid));
-        let before = scoped_process_states(&pids);
-        let rack_state_before = state_in_snapshot(&before, run.rack_pid);
-        let helper_states = workers
-            .iter()
-            .map(|(pid, _)| (*pid, state_in_snapshot(&before, *pid)))
-            .collect::<Vec<_>>();
-        let helpers_absent = helper_states.iter().all(|(_, state)| state.is_none());
-        let path_exists = worker_dirs
-            .iter()
-            .map(|path| path.as_ref().is_some_and(|path| path.exists()))
-            .collect::<Vec<_>>();
-        let paths_removed = path_exists.iter().all(|exists| !exists);
-        let rack_live_before = state_text_is_live(rack_state_before.as_deref());
-        let before_error = (!before.status.success()).then(|| {
-            format!(
-                "ps exit={:?} stderr={:?}",
-                before.status,
-                String::from_utf8_lossy(&before.stderr)
-            )
-        });
-        let termios =
-            if before_error.is_none() && rack_live_before && helpers_absent && paths_removed {
-                Some(nix::sys::termios::tcgetattr(&run.master))
-            } else {
-                None
-            };
-        let after = if termios.is_some() {
-            Some(scoped_process_states(&[run.rack_pid]))
-        } else {
-            None
-        };
-        let rack_state_after = after
-            .as_ref()
-            .and_then(|snapshot| state_in_snapshot(snapshot, run.rack_pid));
-        let rack_live_after = state_text_is_live(rack_state_after.as_deref());
-        let termios_restored = termios
-            .as_ref()
-            .and_then(|termios| termios.as_ref().ok())
-            .is_some_and(|current| *current == run.baseline);
-        let after_error = after.as_ref().and_then(|snapshot| {
-            (!snapshot.status.success()).then(|| {
-                format!(
-                    "rack bracket ps exit={:?} stderr={:?}",
-                    snapshot.status,
-                    String::from_utf8_lossy(&snapshot.stderr)
-                )
-            })
-        });
-        let observer_error = before_error.or(after_error.clone()).or_else(|| {
-            termios.as_ref().and_then(|termios| {
-                termios
-                    .as_ref()
-                    .err()
-                    .map(|error| format!("tcgetattr master: {error}"))
-            })
-        });
-        let attempt_witness = observer_error.is_none()
-            && rack_live_before
-            && rack_live_after
-            && helpers_absent
-            && paths_removed
-            && termios_restored;
-        observer_attempts.push(serde_json::json!({
-            "elapsed_ms": observer_origin.elapsed().as_millis(),
-            "duration_ms": attempt_started.elapsed().as_millis(),
-            "snapshot_exit": before.status.code(),
-            "snapshot_stderr": String::from_utf8_lossy(&before.stderr),
-            "rack_state_before": rack_state_before,
-            "helper_states": helper_states,
-            "helpers_absent": helpers_absent,
-            "worker_paths_exist": path_exists,
-            "worker_paths_removed": paths_removed,
-            "termios_observation": termios.as_ref().map(|result| format!("{result:?}")),
-            "termios_restored": termios_restored,
-            "rack_bracket_exit": after.as_ref().and_then(|snapshot| snapshot.status.code()),
-            "rack_state_after": rack_state_after,
-            "rack_live_before": rack_live_before,
-            "rack_live_after": rack_live_after,
-            "error": observer_error,
-            "witness": attempt_witness,
-        }));
-        if attempt_witness {
-            rack_parent_live_cleanup = true;
-            run.metadata.push_str(&format!(
-                "rack_parent_live_cleanup=true\nhelpers_gone=true\nworker_paths_removed=true\nrack_state_before={rack_state_before:?}\nrack_state_after={rack_state_after:?}\ntermios_restored_between_live_state_brackets=true\ntermios_observation={termios:?}\n"
-            ));
-            break;
-        }
-        if let Err(error) = run.pump_for_poll(Duration::from_millis(5)) {
-            observer_poll_error = Some(error);
-            break;
-        }
-    }
-    let attempt_count = observer_attempts.len();
-    let observer_receipt = serde_json::json!({
-        "origin": "after owned editor/trace worker signal",
-        "deadline_ms": 3000,
-        "attempt_count": attempt_count,
-        "overflow": observer_overflow,
-        "poll_error": observer_poll_error,
-        "rack_parent_live_cleanup": rack_parent_live_cleanup,
-        "attempts": observer_attempts,
-    });
-    let observer_bytes = serde_json::to_vec_pretty(&observer_receipt)
-        .expect("serialize bounded live-state observer attempts");
+    };
+    let observer_bytes = serde_json::to_vec_pretty(&cleanup.receipt)
+        .expect("serialize owner-local cleanup observation");
     std::fs::write(
         run.artifacts.path().join("live-observer-attempts.json"),
         &observer_bytes,
     )
     .expect("preserve bounded timestamped observer attempts");
     run.metadata.push_str(&format!(
-        "rack_parent_live_cleanup={rack_parent_live_cleanup}\nobserver_attempts={}\nobserver_overflow={observer_overflow}\nobserver_poll_error={observer_poll_error:?}\nobserver_receipt={} bytes\n",
-        attempt_count,
+        "rack_parent_live_cleanup={}\nobserver_poll_error={:?}\nobserver_receipt={} bytes\n",
+        cleanup.witness,
+        cleanup.poll_error,
         observer_bytes.len(),
     ));
     let rack_receipt_result = run.wait_for_rack_receipt();
@@ -4617,14 +4554,15 @@ fn hosted_worker_death_case(kind: &str) {
         run.metadata
     );
     assert!(
-        rack_parent_live_cleanup,
+        cleanup.witness,
         "rack did not reap workers/paths and restore terminal while rack remained live; {}; {}",
         run.artifacts.path().display(),
         run.metadata
     );
     assert!(
-        observer_poll_error.is_none(),
-        "PTY polling failed during cleanup observation: {observer_poll_error:?}"
+        cleanup.poll_error.is_none(),
+        "PTY polling failed during cleanup observation: {:?}",
+        cleanup.poll_error
     );
     let (_, rack_exit) = rack_receipt_result.as_ref().expect("bounded rack receipt");
     assert_eq!(
@@ -4705,11 +4643,12 @@ fn hosted_worker_death_case(kind: &str) {
         run.metadata
     );
     println!(
-        "foreground-host public {kind} death: host/rack/editor/trace={}/{}/{:?}/{:?}, victim={victim_pid:?}, SID/PGID/TPGID={host_sid:?}/{rack_sid:?}/{foreground:?}, rack-live cleanup={rack_parent_live_cleanup}, rack exit={:?}, stdout bytes={:?}, final Termios={restored_after_exit:?}, owned group empty={owned_group_empty}",
+        "foreground-host public {kind} death: host/rack/editor/trace={}/{}/{:?}/{:?}, victim={victim_pid:?}, SID/PGID/TPGID={host_sid:?}/{rack_sid:?}/{foreground:?}, rack-live cleanup={}, rack exit={:?}, stdout bytes={:?}, final Termios={restored_after_exit:?}, owned group empty={owned_group_empty}",
         run.host_pid,
         run.rack_pid,
         editor.map(|(pid, _)| *pid),
         trace.map(|(pid, _)| *pid),
+        cleanup.witness,
         rack_exit.code,
         rack_exit.stdout_bytes,
     );
@@ -4841,118 +4780,36 @@ fn observe_hosted_cleanup_until(
     pump_pty: bool,
     deadline: Instant,
 ) -> HostedCleanupObservation {
-    let started = Instant::now();
-    let deadline_ms = deadline.saturating_duration_since(started).as_millis();
-    let mut attempts = Vec::new();
-    let mut witness = false;
-    let mut overflow = false;
-    let mut poll_error = None;
-    let mut rack_exit_observed = false;
-    while Instant::now() < deadline {
-        if attempts.len() >= 128 {
-            overflow = true;
-            break;
-        }
-        let attempt_started = Instant::now();
-        let mut pids = vec![run.rack_pid];
-        pids.extend(helper_pids.iter().copied());
-        let before = scoped_process_states(&pids);
-        if !before.status.success() {
-            poll_error = Some(format!(
-                "exact PID-state snapshot exited {:?}: {}",
-                before.status,
-                String::from_utf8_lossy(&before.stderr)
-            ));
-            break;
-        }
-        let rack_state_before = state_in_snapshot(&before, run.rack_pid);
-        let helper_states = helper_pids
-            .iter()
-            .map(|pid| (*pid, state_in_snapshot(&before, *pid)))
-            .collect::<Vec<_>>();
-        let helpers_absent = helper_states.iter().all(|(_, state)| state.is_none());
-        let path_exists = worker_dirs
-            .iter()
-            .map(|path| path.as_ref().is_some_and(|path| path.exists()))
-            .collect::<Vec<_>>();
-        let paths_removed = path_exists.iter().all(|exists| !exists);
-        let rack_live_before = state_text_is_live(rack_state_before.as_deref());
-        let termios = if rack_live_before && helpers_absent && paths_removed {
-            Some(nix::sys::termios::tcgetattr(&run.master))
-        } else {
-            None
-        };
-        let after = termios
-            .as_ref()
-            .map(|_| scoped_process_states(&[run.rack_pid]));
-        let rack_state_after = after
-            .as_ref()
-            .and_then(|snapshot| state_in_snapshot(snapshot, run.rack_pid));
-        let rack_live_after = state_text_is_live(rack_state_after.as_deref());
-        let termios_restored = termios
-            .as_ref()
-            .and_then(|result| result.as_ref().ok())
-            .is_some_and(|current| *current == run.baseline);
-        let after_ok = after
-            .as_ref()
-            .is_none_or(|snapshot| snapshot.status.success());
-        let attempt_witness = rack_live_before
-            && rack_live_after
-            && helpers_absent
-            && paths_removed
-            && termios_restored
-            && after_ok;
-        attempts.push(serde_json::json!({
-            "elapsed_ms": started.elapsed().as_millis(),
-            "duration_ms": attempt_started.elapsed().as_millis(),
-            "snapshot_status": format!("{:?}", before.status),
-            "rack_state_before": rack_state_before,
-            "helper_states": helper_states,
-            "worker_paths_exist": path_exists,
-            "termios": termios.as_ref().map(|result| format!("{result:?}")),
-            "rack_state_after": rack_state_after,
-            "rack_live_before": rack_live_before,
-            "rack_live_after": rack_live_after,
-            "helpers_absent": helpers_absent,
-            "paths_removed": paths_removed,
-            "termios_restored": termios_restored,
-            "rack_bracket_status": after
-                .as_ref()
-                .map(|snapshot| format!("{:?}", snapshot.status)),
-            "witness": attempt_witness,
-        }));
-        if attempt_witness {
-            witness = true;
-            break;
-        }
-        if !rack_live_before {
-            rack_exit_observed = true;
-            break;
-        }
-        if pump_pty {
-            if let Err(error) = run.pump_for_poll(Duration::from_millis(5)) {
-                poll_error = Some(error);
-                break;
-            }
-        } else {
-            thread::sleep(Duration::from_millis(5));
-        }
-    }
-    HostedCleanupObservation {
-        receipt: serde_json::json!({
-            "origin": origin,
-            "deadline_ms": deadline_ms,
-            "attempt_count": attempts.len(),
-            "overflow": overflow,
-            "poll_error": poll_error,
-            "parent_live_cleanup": witness,
-            "rack_exit_observed": rack_exit_observed,
-            "elapsed_ms": started.elapsed().as_millis(),
-            "attempts": attempts,
-        }),
-        witness,
-        poll_error,
-    }
+    let registration_matches = run.cleanup_ticket.as_ref().is_some_and(|ticket| {
+        helper_pids.len() == 2
+            && worker_dirs.len() == 2
+            && helper_pids
+                .iter()
+                .all(|pid| ticket.helper_pids.contains(pid))
+            && worker_dirs.iter().all(|path| {
+                path.as_ref()
+                    .is_some_and(|path| ticket.worker_dirs.contains(path))
+            })
+    });
+    let observation = match registration_matches
+        .then(|| run.arm_cleanup_observation(origin, deadline))
+        .unwrap_or_else(|| Err("cleanup identities were not registered before stimulus".to_owned()))
+    {
+        Ok(ticket) => run.wait_cleanup_observation(&ticket, deadline, pump_pty),
+        Err(error) => HostedCleanupObservation {
+            receipt: serde_json::json!({
+                "origin": origin,
+                "witness": false,
+                "terminal_error": error,
+                "attempt_count": 0,
+            }),
+            witness: false,
+            poll_error: Some("cleanup registration/arming failed".to_owned()),
+        },
+    };
+    let _ = helper_pids;
+    let _ = worker_dirs;
+    observation
 }
 
 #[cfg(unix)]
@@ -5031,6 +4888,8 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nchildren={workers:?}\nworker_dirs={worker_dirs:?}\n",
         child_inventory.status,
     ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register trace-release workers before play stimulus");
     run.send(b"set clock_main bpm 1000.0\r")
         .expect("set bounded fast clock");
     run.wait_for(|bytes| {
@@ -5234,6 +5093,8 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
         child_inventory.status,
         run.prefilled_stdout.len(),
     ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register held-stdout workers before play stimulus");
     run.send(b"set clock_main bpm 1000.0\r")
         .expect("set bounded fast clock");
     run.wait_for(|bytes| {
@@ -5265,96 +5126,19 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
     let sample_progressed = second > first;
     let samples_before_deadline = second_after_play < Duration::from_millis(500);
 
-    let observer_origin = Instant::now();
-    let witness_deadline = Instant::now() + Duration::from_secs(3);
-    let mut attempts = Vec::new();
-    let mut parent_live_cleanup = false;
-    let mut observer_overflow = false;
-    let mut observer_poll_error = None;
-    while Instant::now() < witness_deadline {
-        if attempts.len() >= 128 {
-            observer_overflow = true;
-            break;
-        }
-        let attempt_started = Instant::now();
-        let mut pids = vec![run.rack_pid];
-        pids.extend(helper_pids.iter().copied());
-        let before = scoped_process_states(&pids);
-        let rack_state_before = state_in_snapshot(&before, run.rack_pid);
-        let helper_states = helper_pids
-            .iter()
-            .map(|pid| (*pid, state_in_snapshot(&before, *pid)))
-            .collect::<Vec<_>>();
-        let helpers_absent = helper_states.iter().all(|(_, state)| state.is_none());
-        let path_exists = worker_dirs
-            .iter()
-            .map(|path| path.as_ref().is_some_and(|path| path.exists()))
-            .collect::<Vec<_>>();
-        let paths_removed = path_exists.iter().all(|exists| !exists);
-        let rack_live_before = state_text_is_live(rack_state_before.as_deref());
-        let before_ok = before.status.success();
-        let termios = if before_ok && rack_live_before && helpers_absent && paths_removed {
-            Some(nix::sys::termios::tcgetattr(&run.master))
-        } else {
-            None
-        };
-        let after = termios
-            .as_ref()
-            .map(|_| scoped_process_states(&[run.rack_pid]));
-        let rack_state_after = after
-            .as_ref()
-            .and_then(|snapshot| state_in_snapshot(snapshot, run.rack_pid));
-        let rack_live_after = state_text_is_live(rack_state_after.as_deref());
-        let termios_restored = termios
-            .as_ref()
-            .and_then(|result| result.as_ref().ok())
-            .is_some_and(|current| *current == run.baseline);
-        let attempt_witness = before_ok
-            && after
-                .as_ref()
-                .is_none_or(|snapshot| snapshot.status.success())
-            && rack_live_before
-            && rack_live_after
-            && helpers_absent
-            && paths_removed
-            && termios_restored;
-        attempts.push(serde_json::json!({
-            "elapsed_ms": observer_origin.elapsed().as_millis(),
-            "duration_ms": attempt_started.elapsed().as_millis(),
-            "snapshot_status": format!("{:?}", before.status),
-            "rack_state_before": rack_state_before,
-            "helper_states": helper_states,
-            "worker_paths_exist": path_exists,
-            "termios": termios.as_ref().map(|result| format!("{result:?}")),
-            "rack_state_after": rack_state_after,
-            "rack_live_before": rack_live_before,
-            "rack_live_after": rack_live_after,
-            "helpers_absent": helpers_absent,
-            "paths_removed": paths_removed,
-            "termios_restored": termios_restored,
-            "witness": attempt_witness,
-        }));
-        if attempt_witness {
-            parent_live_cleanup = true;
-            break;
-        }
-        if let Err(error) = run.pump_for_poll(Duration::from_millis(5)) {
-            observer_poll_error = Some(error);
-            break;
-        }
-    }
-    let observer_receipt = serde_json::json!({
-        "origin": "automatic held-stdout deadline failure",
-        "deadline_ms": 3000,
-        "attempt_count": attempts.len(),
-        "overflow": observer_overflow,
-        "poll_error": observer_poll_error,
-        "parent_live_cleanup": parent_live_cleanup,
-        "attempts": attempts,
-    });
+    let cleanup = observe_hosted_cleanup_until(
+        &mut run,
+        &helper_pids,
+        &worker_dirs,
+        "automatic held-stdout deadline failure",
+        true,
+        Instant::now() + Duration::from_secs(3),
+    );
+    let parent_live_cleanup = cleanup.witness;
+    let observer_poll_error = cleanup.poll_error.clone();
     std::fs::write(
         run.artifacts.path().join("live-observer-attempts.json"),
-        serde_json::to_vec_pretty(&observer_receipt).expect("serialize cleanup observer attempts"),
+        serde_json::to_vec_pretty(&cleanup.receipt).expect("serialize cleanup observer attempts"),
     )
     .expect("preserve bounded held-failure cleanup observations");
     let failure_terminal = trace_failure_report(&run.captured);
@@ -5362,7 +5146,7 @@ fn foreground_host_held_stdout_fails_without_early_drain() {
         .wait_for_rack_status()
         .expect("capture automatic rack failure status before releasing stdout");
     run.metadata.push_str(&format!(
-        "play_samples={first},{second}\nstatus_elapsed={first_elapsed:?},{second_elapsed:?}\nsecond_after_play={second_after_play:?}\nsample_progressed={sample_progressed}\nsamples_before_deadline={samples_before_deadline}\nparent_live_cleanup={parent_live_cleanup}\nobserver_overflow={observer_overflow}\nobserver_poll_error={observer_poll_error:?}\nstatus_receipt={status_receipt:?}\nfailure_terminal={failure_terminal}\n"
+        "play_samples={first},{second}\nstatus_elapsed={first_elapsed:?},{second_elapsed:?}\nsecond_after_play={second_after_play:?}\nsample_progressed={sample_progressed}\nsamples_before_deadline={samples_before_deadline}\nparent_live_cleanup={parent_live_cleanup}\nobserver_poll_error={observer_poll_error:?}\nstatus_receipt={status_receipt:?}\nfailure_terminal={failure_terminal}\n"
     ));
     std::fs::write(run.artifacts.path().join("host.process.txt"), &run.metadata)
         .expect("preserve held-failure status before releasing stdout");
@@ -5531,6 +5315,8 @@ fn foreground_host_watch_partial_input_parent_sigint_cleans_up() {
         child_inventory.status,
         run.prefilled_stdout.len(),
     ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register SIGINT workers before play stimulus");
     run.send(b"set clock_main bpm 1000.0\r")
         .expect("set bounded fast clock");
     run.wait_for(|bytes| {
@@ -5749,6 +5535,8 @@ fn foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live() {
     run.metadata.push_str(&format!(
         "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\n",
     ));
+    run.register_cleanup_observation(&helper_pids, &worker_dirs)
+        .expect("register slow-stderr workers before play stimulus");
     run.send(b"set clock_main bpm 1000.0\r")
         .expect("set bounded fast clock");
     run.wait_for(|bytes| {
@@ -6222,20 +6010,6 @@ impl HostedRackGuard {
         }
     }
 
-    fn wait_until(&mut self, deadline: Instant) -> Result<Option<ExitStatus>, String> {
-        loop {
-            match self.child.try_wait() {
-                Ok(Some(status)) => return Ok(Some(status)),
-                Ok(None) => {}
-                Err(error) => return Err(format!("wait rack: {error}")),
-            }
-            if Instant::now() >= deadline {
-                return Ok(None);
-            }
-            thread::sleep(Duration::from_millis(5));
-        }
-    }
-
     fn disarm(&mut self) {
         self.armed = false;
     }
@@ -6255,12 +6029,496 @@ impl Drop for HostedRackGuard {
 }
 
 #[cfg(unix)]
+#[derive(Clone, Debug)]
+struct CleanupObservationTicket {
+    request_id: String,
+    request_path: PathBuf,
+    receipt_path: PathBuf,
+    host_pid: u32,
+    rack_pid: u32,
+    helper_pids: [u32; 2],
+    worker_dirs: [PathBuf; 2],
+}
+
+#[cfg(unix)]
+#[derive(Debug)]
+struct CleanupObservationRequest {
+    ticket: CleanupObservationTicket,
+    armed: bool,
+    origin: String,
+    deadline_epoch_ms: Option<u128>,
+}
+
+#[cfg(unix)]
+fn atomic_replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let parent = path.parent().ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "atomic record has no parent")
+    })?;
+    let filename = path.file_name().ok_or_else(|| {
+        io::Error::new(io::ErrorKind::InvalidInput, "atomic record has no filename")
+    })?;
+    let sequence = NEXT_CLEANUP_RECORD.fetch_add(1, Ordering::Relaxed);
+    let temporary = parent.join(format!(
+        ".{}.{}.{}.tmp",
+        filename.to_string_lossy(),
+        std::process::id(),
+        sequence
+    ));
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temporary)?;
+    let write_result = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    if let Err(error) = write_result {
+        let _ = std::fs::remove_file(&temporary);
+        return Err(error);
+    }
+    if let Err(error) = std::fs::rename(&temporary, path) {
+        let _ = std::fs::remove_file(&temporary);
+        return Err(error);
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn parse_cleanup_observation_request(
+    source: &str,
+    expected_host_pid: u32,
+    expected_rack_pid: u32,
+) -> Result<CleanupObservationRequest, String> {
+    let value: serde_json::Value =
+        serde_json::from_str(source).map_err(|error| format!("decode cleanup request: {error}"))?;
+    let field = |name: &str| {
+        value
+            .get(name)
+            .ok_or_else(|| format!("cleanup request omitted {name}"))
+    };
+    let text = |name: &str| {
+        field(name)?
+            .as_str()
+            .map(str::to_owned)
+            .ok_or_else(|| format!("cleanup request {name} was not text"))
+    };
+    let number = |name: &str| {
+        field(name)?
+            .as_u64()
+            .map(u32::try_from)
+            .transpose()
+            .map_err(|_| format!("cleanup request {name} exceeded u32"))?
+            .ok_or_else(|| format!("cleanup request {name} was not an unsigned integer"))
+    };
+    let request_id = text("request_id")?;
+    if request_id.is_empty() {
+        return Err("cleanup request identity was empty".to_owned());
+    }
+    let host_pid = number("host_pid")?;
+    let rack_pid = number("rack_pid")?;
+    if host_pid != expected_host_pid || rack_pid != expected_rack_pid || host_pid == rack_pid {
+        return Err(format!(
+            "cleanup request owner mismatch: expected {expected_host_pid}/{expected_rack_pid}, got {host_pid}/{rack_pid}"
+        ));
+    }
+    let helper_values = field("helper_pids")?
+        .as_array()
+        .ok_or_else(|| "cleanup request helper_pids was not an array".to_owned())?;
+    if helper_values.len() != 2 {
+        return Err(format!(
+            "cleanup request needs exactly two helper PIDs, got {}",
+            helper_values.len()
+        ));
+    }
+    let helpers = helper_values
+        .iter()
+        .map(|value| {
+            value
+                .as_u64()
+                .and_then(|pid| u32::try_from(pid).ok())
+                .filter(|pid| *pid > 0 && *pid != host_pid && *pid != rack_pid)
+                .ok_or_else(|| "cleanup request helper PID was invalid".to_owned())
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if helpers[0] == helpers[1] {
+        return Err("cleanup request helper PIDs were duplicated".to_owned());
+    }
+    let path_values = field("worker_dirs")?
+        .as_array()
+        .ok_or_else(|| "cleanup request worker_dirs was not an array".to_owned())?;
+    if path_values.len() != 2 {
+        return Err(format!(
+            "cleanup request needs exactly two worker paths, got {}",
+            path_values.len()
+        ));
+    }
+    let paths = path_values
+        .iter()
+        .map(|value| {
+            let path = value
+                .as_str()
+                .ok_or_else(|| "cleanup request worker path was not text".to_owned())?;
+            let path = PathBuf::from(path);
+            if !path.is_absolute() {
+                return Err("cleanup request worker path was not absolute".to_owned());
+            }
+            Ok(path)
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    if paths[0] == paths[1] {
+        return Err("cleanup request worker paths were duplicated".to_owned());
+    }
+    let phase = text("phase")?;
+    let armed = match phase.as_str() {
+        "registered" => false,
+        "armed" => true,
+        _ => return Err(format!("cleanup request phase was invalid: {phase}")),
+    };
+    let origin = value
+        .get("origin")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("unlabelled cleanup observation")
+        .to_owned();
+    let deadline_epoch_ms = value
+        .get("deadline_epoch_ms")
+        .and_then(serde_json::Value::as_u64)
+        .map(u128::from);
+    if armed && deadline_epoch_ms.is_none() {
+        return Err("armed cleanup request omitted its deadline".to_owned());
+    }
+    Ok(CleanupObservationRequest {
+        ticket: CleanupObservationTicket {
+            request_id,
+            request_path: PathBuf::new(),
+            receipt_path: PathBuf::new(),
+            host_pid,
+            rack_pid,
+            helper_pids: [helpers[0], helpers[1]],
+            worker_dirs: [paths[0].clone(), paths[1].clone()],
+        },
+        armed,
+        origin,
+        deadline_epoch_ms,
+    })
+}
+
+#[cfg(unix)]
+fn cleanup_bracket_witness(
+    rack_live_before: bool,
+    rack_live_after: bool,
+    helpers_absent: bool,
+    paths_absent: bool,
+    termios_equal: bool,
+) -> bool {
+    rack_live_before && rack_live_after && helpers_absent && paths_absent && termios_equal
+}
+
+#[cfg(unix)]
+#[test]
+fn cleanup_observation_request_requires_two_exact_helpers_and_paths() {
+    let valid = serde_json::json!({
+        "request_id": "test-1",
+        "phase": "armed",
+        "origin": "control",
+        "host_pid": 10,
+        "rack_pid": 11,
+        "helper_pids": [12, 13],
+        "worker_dirs": ["/tmp/editor-11", "/tmp/trace-11"],
+        "deadline_epoch_ms": 1234,
+    });
+    let parsed = parse_cleanup_observation_request(&valid.to_string(), 10, 11)
+        .expect("two exact helper identities and owned paths are accepted");
+    assert!(parsed.armed);
+    assert_eq!(parsed.ticket.helper_pids, [12, 13]);
+    assert_eq!(
+        parsed.ticket.worker_dirs,
+        [
+            PathBuf::from("/tmp/editor-11"),
+            PathBuf::from("/tmp/trace-11")
+        ]
+    );
+
+    for invalid in [
+        serde_json::json!({
+            "request_id": "missing-helper", "phase": "armed", "host_pid": 10,
+            "rack_pid": 11, "helper_pids": [12], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
+            "deadline_epoch_ms": 1234
+        }),
+        serde_json::json!({
+            "request_id": "duplicate-helper", "phase": "armed", "host_pid": 10,
+            "rack_pid": 11, "helper_pids": [12, 12], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
+            "deadline_epoch_ms": 1234
+        }),
+        serde_json::json!({
+            "request_id": "relative-path", "phase": "armed", "host_pid": 10,
+            "rack_pid": 11, "helper_pids": [12, 13], "worker_dirs": ["editor", "/tmp/trace"],
+            "deadline_epoch_ms": 1234
+        }),
+        serde_json::json!({
+            "request_id": "wrong-rack", "phase": "armed", "host_pid": 10,
+            "rack_pid": 99, "helper_pids": [12, 13], "worker_dirs": ["/tmp/editor", "/tmp/trace"],
+            "deadline_epoch_ms": 1234
+        }),
+        serde_json::json!({
+            "request_id": "missing-deadline", "phase": "armed", "host_pid": 10,
+            "rack_pid": 11, "helper_pids": [12, 13], "worker_dirs": ["/tmp/editor", "/tmp/trace"]
+        }),
+    ] {
+        assert!(
+            parse_cleanup_observation_request(&invalid.to_string(), 10, 11).is_err(),
+            "invalid request was accepted: {invalid}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn cleanup_observation_witness_rejects_each_unavailable_predicate() {
+    assert!(cleanup_bracket_witness(true, true, true, true, true));
+    assert!(!cleanup_bracket_witness(false, true, true, true, true));
+    assert!(!cleanup_bracket_witness(true, false, true, true, true));
+    assert!(!cleanup_bracket_witness(true, true, false, true, true));
+    assert!(!cleanup_bracket_witness(true, true, true, false, true));
+    assert!(!cleanup_bracket_witness(true, true, true, true, false));
+}
+
+#[cfg(unix)]
+fn wall_clock_epoch_ms() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis()
+}
+
+#[cfg(unix)]
+fn cleanup_probe_attempt(
+    rack: &mut HostedRackGuard,
+    request: &CleanupObservationRequest,
+    baseline: &Result<nix::sys::termios::Termios, nix::errno::Errno>,
+) -> serde_json::Value {
+    let started_ms = wall_clock_epoch_ms();
+    let child_before = rack.child.try_wait();
+    let helper_probes = request
+        .ticket
+        .helper_pids
+        .iter()
+        .map(|pid| {
+            let probe = owned_process_exists(*pid);
+            serde_json::json!({
+                "pid": pid,
+                "signal_zero": format!("{probe:?}"),
+                "absent": matches!(&probe, Ok(false)),
+            })
+        })
+        .collect::<Vec<_>>();
+    let helper_probes_absent = helper_probes
+        .iter()
+        .all(|probe| probe.get("absent").and_then(serde_json::Value::as_bool) == Some(true));
+    let path_probes = request
+        .ticket
+        .worker_dirs
+        .iter()
+        .map(|path| {
+            let probe = path.try_exists();
+            serde_json::json!({
+                "path": path,
+                "try_exists": format!("{probe:?}"),
+                "absent": matches!(&probe, Ok(false)),
+            })
+        })
+        .collect::<Vec<_>>();
+    let paths_absent = path_probes
+        .iter()
+        .all(|probe| probe.get("absent").and_then(serde_json::Value::as_bool) == Some(true));
+    // SAFETY: the hosted adapter inherited stdin as the owned controlling PTY
+    // slave and keeps that descriptor open through the rack wait.
+    let terminal_fd = unsafe { std::os::fd::BorrowedFd::borrow_raw(nix::libc::STDIN_FILENO) };
+    let current = nix::sys::termios::tcgetattr(terminal_fd);
+    let child_after = rack.child.try_wait();
+    let attrs_equal = baseline
+        .as_ref()
+        .ok()
+        .zip(current.as_ref().ok())
+        .is_some_and(|(before, after)| before == after);
+    let child_live_before = matches!(&child_before, Ok(None));
+    let child_live_after = matches!(&child_after, Ok(None));
+    let witness = cleanup_bracket_witness(
+        child_live_before,
+        child_live_after,
+        helper_probes_absent,
+        paths_absent,
+        attrs_equal,
+    );
+    serde_json::json!({
+        "started_epoch_ms": started_ms,
+        "finished_epoch_ms": wall_clock_epoch_ms(),
+        "owner_pid": request.ticket.host_pid,
+        "rack_pid": request.ticket.rack_pid,
+        "rack_child_before": format!("{child_before:?}"),
+        "rack_child_after": format!("{child_after:?}"),
+        "rack_live_before": child_live_before,
+        "rack_live_after": child_live_after,
+        "helper_probes": helper_probes,
+        "paths": path_probes,
+        "baseline_termios": format!("{baseline:?}"),
+        "current_termios": format!("{current:?}"),
+        "termios_equal": attrs_equal,
+        "witness": witness,
+    })
+}
+
+#[cfg(unix)]
+fn cleanup_receipt(
+    request: &CleanupObservationRequest,
+    attempt: Option<serde_json::Value>,
+    attempt_count: usize,
+    terminal_error: Option<String>,
+) -> serde_json::Value {
+    let witness = attempt
+        .as_ref()
+        .and_then(|attempt| attempt.get("witness"))
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    serde_json::json!({
+        "request_id": request.ticket.request_id,
+        "origin": request.origin,
+        "owner_pid": request.ticket.host_pid,
+        "rack_pid": request.ticket.rack_pid,
+        "helper_pids": request.ticket.helper_pids,
+        "worker_dirs": request.ticket.worker_dirs,
+        "deadline_epoch_ms": request.deadline_epoch_ms,
+        "attempt_count": attempt_count,
+        "witness": witness,
+        "terminal_error": terminal_error,
+        "attempt": attempt,
+    })
+}
+
+#[cfg(unix)]
+fn persist_cleanup_receipt(
+    request: &CleanupObservationRequest,
+    attempt: Option<serde_json::Value>,
+    attempt_count: usize,
+    terminal_error: Option<String>,
+) -> Result<(), String> {
+    let bytes = serde_json::to_vec_pretty(&cleanup_receipt(
+        request,
+        attempt,
+        attempt_count,
+        terminal_error,
+    ))
+    .map_err(|error| format!("encode cleanup observation receipt: {error}"))?;
+    atomic_replace(&request.ticket.receipt_path, &bytes)
+        .map_err(|error| format!("atomically write cleanup observation receipt: {error}"))
+}
+
+#[cfg(unix)]
+fn wait_rack_with_cleanup_observation(
+    rack: &mut HostedRackGuard,
+    wait_deadline: Instant,
+    request_path: &Path,
+    receipt_path: &Path,
+    host_pid: u32,
+    baseline: &Result<nix::sys::termios::Termios, nix::errno::Errno>,
+) -> Result<Option<ExitStatus>, String> {
+    let mut last_request = None;
+    let mut last_attempt = None;
+    let mut attempt_count = 0usize;
+    let mut receipt_finished = false;
+    loop {
+        let status = rack
+            .child
+            .try_wait()
+            .map_err(|error| format!("wait hosted rack child: {error}"))?;
+        if !receipt_finished && request_path.exists() {
+            let source = std::fs::read_to_string(request_path).map_err(|error| {
+                format!("read cleanup request {}: {error}", request_path.display())
+            })?;
+            let mut request =
+                parse_cleanup_observation_request(&source, host_pid, rack.child.id())?;
+            request.ticket.request_path = request_path.to_path_buf();
+            request.ticket.receipt_path = receipt_path.to_path_buf();
+            if request.armed {
+                if let Some(deadline_ms) = request.deadline_epoch_ms {
+                    let attempt = cleanup_probe_attempt(rack, &request, baseline);
+                    attempt_count = attempt_count.saturating_add(1);
+                    let witness =
+                        attempt.get("witness").and_then(serde_json::Value::as_bool) == Some(true);
+                    let child_exited = attempt
+                        .get("rack_live_after")
+                        .and_then(serde_json::Value::as_bool)
+                        == Some(false);
+                    let expired = wall_clock_epoch_ms() >= deadline_ms;
+                    last_attempt = Some(attempt);
+                    if witness {
+                        persist_cleanup_receipt(
+                            &request,
+                            last_attempt.clone(),
+                            attempt_count,
+                            None,
+                        )?;
+                        receipt_finished = true;
+                    } else if child_exited || status.is_some() {
+                        persist_cleanup_receipt(
+                            &request,
+                            last_attempt.clone(),
+                            attempt_count,
+                            Some("rack child exited before a live cleanup bracket".to_owned()),
+                        )?;
+                        receipt_finished = true;
+                    } else if expired {
+                        persist_cleanup_receipt(
+                            &request,
+                            last_attempt.clone(),
+                            attempt_count,
+                            Some(
+                                "observation deadline expired without a live cleanup bracket"
+                                    .to_owned(),
+                            ),
+                        )?;
+                        receipt_finished = true;
+                    }
+                    last_request = Some(request);
+                }
+            }
+        }
+        if let Some(status) = status {
+            if !receipt_finished {
+                if let Some(request) = last_request.as_ref() {
+                    persist_cleanup_receipt(
+                        request,
+                        last_attempt.clone(),
+                        attempt_count,
+                        Some("rack child exited before a live cleanup bracket".to_owned()),
+                    )?;
+                }
+            }
+            return Ok(Some(status));
+        }
+        if Instant::now() >= wait_deadline {
+            if !receipt_finished {
+                if let Some(request) = last_request.as_ref() {
+                    persist_cleanup_receipt(
+                        request,
+                        last_attempt.clone(),
+                        attempt_count,
+                        Some("hosted rack wait deadline expired".to_owned()),
+                    )?;
+                }
+            }
+            return Ok(None);
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[cfg(unix)]
 #[test]
 #[ignore = "invoked as an owned foreground-session host by PTY integration cases"]
 fn owned_pty_host_adapter() {
     let metadata_path =
         PathBuf::from(std::env::var_os("OXURACK_TEST_HOST_METADATA").expect("host metadata path"));
     let stdout_path = metadata_path.with_file_name("product-midi.stdout.raw");
+    let cleanup_request_path = metadata_path.with_extension("cleanup-request.json");
+    let cleanup_receipt_path = metadata_path.with_extension("cleanup-observation.json");
     let patch = std::env::var_os("OXURACK_TEST_HOST_PATCH").expect("host Patch path");
     let release_path = metadata_path.with_extension("release");
     let fail_metadata = std::env::var_os("OXURACK_TEST_HOST_FAIL_METADATA").is_some();
@@ -6274,6 +6532,10 @@ fn owned_pty_host_adapter() {
     let host_pgid = unsafe { nix::libc::getpgrp() };
     let foreground = unsafe { nix::libc::tcgetpgrp(0) };
     let owned_group = host_pgid;
+    // SAFETY: stdin is the owned foreground-session PTY slave inherited from
+    // the integration test and remains open throughout the hosted rack wait.
+    let terminal_fd = unsafe { std::os::fd::BorrowedFd::borrow_raw(nix::libc::STDIN_FILENO) };
+    let baseline_termios = nix::sys::termios::tcgetattr(terminal_fd);
     let (stdout_reader, stdout_writer) = if held_stdout || closed_stdout {
         let mut descriptors = [-1; 2];
         // SAFETY: pipe initializes exactly two owned descriptors on success.
@@ -6437,7 +6699,14 @@ fn owned_pty_host_adapter() {
             let _ = stdout_tx.send(captured);
         }))
     };
-    let wait_result = rack.wait_until(Instant::now() + PROCESS_LIMIT);
+    let wait_result = wait_rack_with_cleanup_observation(
+        &mut rack,
+        Instant::now() + PROCESS_LIMIT,
+        &cleanup_request_path,
+        &cleanup_receipt_path,
+        host_pid,
+        &baseline_termios,
+    );
     let status = wait_result.as_ref().ok().and_then(Option::as_ref);
     #[cfg(unix)]
     use std::os::unix::process::ExitStatusExt;
@@ -6526,6 +6795,7 @@ struct HostedPtySession {
     host_pid: u32,
     rack_pid: u32,
     metadata_path: PathBuf,
+    cleanup_ticket: Option<CleanupObservationTicket>,
     metadata: String,
     host_status: Option<ExitStatus>,
     termios_restored: Option<bool>,
@@ -6783,6 +7053,7 @@ impl HostedPtySession {
             host_pid,
             rack_pid,
             metadata_path,
+            cleanup_ticket: None,
             metadata,
             host_status: None,
             termios_restored: None,
@@ -6834,6 +7105,202 @@ impl HostedPtySession {
 
     fn wait_for_rack_receipt(&mut self) -> Result<(String, RackExitReceipt), String> {
         self.wait_for_rack_receipt_with_pty_pump(true)
+    }
+
+    fn register_cleanup_observation(
+        &mut self,
+        helper_pids: &[u32],
+        worker_dirs: &[Option<PathBuf>],
+    ) -> Result<(), String> {
+        if helper_pids.len() != 2 || worker_dirs.len() != 2 {
+            return Err(format!(
+                "cleanup observation needs two helpers and paths, got {}/{}",
+                helper_pids.len(),
+                worker_dirs.len()
+            ));
+        }
+        if helper_pids[0] == 0
+            || helper_pids[1] == 0
+            || helper_pids[0] == helper_pids[1]
+            || helper_pids.contains(&self.host_pid)
+            || helper_pids.contains(&self.rack_pid)
+        {
+            return Err(format!(
+                "cleanup helper identities invalid: {helper_pids:?}"
+            ));
+        }
+        let dirs = worker_dirs
+            .iter()
+            .map(|path| {
+                let path = path
+                    .as_ref()
+                    .ok_or_else(|| "cleanup worker path was missing".to_owned())?;
+                if !path.is_absolute() {
+                    return Err(format!(
+                        "cleanup worker path was not absolute: {}",
+                        path.display()
+                    ));
+                }
+                match path.try_exists() {
+                    Ok(true) => Ok(path.clone()),
+                    Ok(false) => Err(format!(
+                        "cleanup worker path did not exist: {}",
+                        path.display()
+                    )),
+                    Err(error) => Err(format!(
+                        "check cleanup worker path {}: {error}",
+                        path.display()
+                    )),
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if dirs[0] == dirs[1] {
+            return Err("cleanup worker paths were duplicated".to_owned());
+        }
+        let sequence = NEXT_CLEANUP_RECORD.fetch_add(1, Ordering::Relaxed);
+        let request_id = format!(
+            "{}-{}-{}-{}",
+            self.host_pid,
+            self.rack_pid,
+            wall_clock_epoch_ms(),
+            sequence
+        );
+        let request_path = self.metadata_path.with_extension("cleanup-request.json");
+        let receipt_path = self
+            .metadata_path
+            .with_extension("cleanup-observation.json");
+        let ticket = CleanupObservationTicket {
+            request_id,
+            request_path,
+            receipt_path,
+            host_pid: self.host_pid,
+            rack_pid: self.rack_pid,
+            helper_pids: [helper_pids[0], helper_pids[1]],
+            worker_dirs: [dirs[0].clone(), dirs[1].clone()],
+        };
+        let request = serde_json::json!({
+            "request_id": ticket.request_id,
+            "phase": "registered",
+            "origin": "awaiting scenario trigger",
+            "host_pid": ticket.host_pid,
+            "rack_pid": ticket.rack_pid,
+            "helper_pids": ticket.helper_pids,
+            "worker_dirs": ticket.worker_dirs,
+            "registered_epoch_ms": wall_clock_epoch_ms(),
+        });
+        atomic_replace(
+            &ticket.request_path,
+            &serde_json::to_vec(&request)
+                .map_err(|error| format!("encode cleanup registration: {error}"))?,
+        )
+        .map_err(|error| format!("atomically register cleanup observation: {error}"))?;
+        self.cleanup_ticket = Some(ticket);
+        Ok(())
+    }
+
+    fn arm_cleanup_observation(
+        &self,
+        origin: &str,
+        deadline: Instant,
+    ) -> Result<CleanupObservationTicket, String> {
+        let ticket = self
+            .cleanup_ticket
+            .as_ref()
+            .ok_or_else(|| "cleanup observation was not registered before stimulus".to_owned())?;
+        let remaining_ms = deadline
+            .saturating_duration_since(Instant::now())
+            .as_millis();
+        let deadline_epoch_ms = wall_clock_epoch_ms().saturating_add(remaining_ms);
+        let request = serde_json::json!({
+            "request_id": ticket.request_id,
+            "phase": "armed",
+            "origin": origin,
+            "host_pid": ticket.host_pid,
+            "rack_pid": ticket.rack_pid,
+            "helper_pids": ticket.helper_pids,
+            "worker_dirs": ticket.worker_dirs,
+            "registered_epoch_ms": wall_clock_epoch_ms(),
+            "deadline_epoch_ms": deadline_epoch_ms,
+        });
+        atomic_replace(
+            &ticket.request_path,
+            &serde_json::to_vec(&request)
+                .map_err(|error| format!("encode armed cleanup request: {error}"))?,
+        )
+        .map_err(|error| format!("atomically arm cleanup observation: {error}"))?;
+        Ok(ticket.clone())
+    }
+
+    fn wait_cleanup_observation(
+        &mut self,
+        ticket: &CleanupObservationTicket,
+        deadline: Instant,
+        pump_pty: bool,
+    ) -> HostedCleanupObservation {
+        let mut receipt = serde_json::json!({
+            "request_id": ticket.request_id,
+            "witness": false,
+            "terminal_error": null,
+            "attempt_count": 0,
+        });
+        let mut witness = false;
+        let mut poll_error = None;
+        loop {
+            match std::fs::read_to_string(&ticket.receipt_path) {
+                Ok(source) => match serde_json::from_str::<serde_json::Value>(&source) {
+                    Ok(value) => {
+                        let request_id =
+                            value.get("request_id").and_then(serde_json::Value::as_str);
+                        if request_id != Some(ticket.request_id.as_str()) {
+                            poll_error =
+                                Some(format!("cleanup receipt identity mismatch: {request_id:?}"));
+                            receipt = value;
+                            break;
+                        }
+                        witness =
+                            value.get("witness").and_then(serde_json::Value::as_bool) == Some(true);
+                        let terminal_error = value
+                            .get("terminal_error")
+                            .filter(|error| !error.is_null())
+                            .map(|error| error.to_string());
+                        receipt = value;
+                        if witness {
+                            break;
+                        }
+                        if let Some(error) = terminal_error {
+                            poll_error = Some(error);
+                            break;
+                        }
+                    }
+                    Err(error) => {
+                        poll_error = Some(format!("decode atomic cleanup receipt: {error}"));
+                        break;
+                    }
+                },
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                Err(error) => {
+                    poll_error = Some(format!("read cleanup receipt: {error}"));
+                    break;
+                }
+            }
+            if Instant::now() >= deadline {
+                poll_error = Some("cleanup observation deadline expired".to_owned());
+                break;
+            }
+            if pump_pty {
+                if let Err(error) = self.pump_for_poll(Duration::from_millis(5)) {
+                    poll_error = Some(error);
+                    break;
+                }
+            } else {
+                thread::sleep(Duration::from_millis(5));
+            }
+        }
+        HostedCleanupObservation {
+            receipt,
+            witness,
+            poll_error,
+        }
     }
 
     fn wait_for_rack_receipt_unread(&mut self) -> Result<(String, RackExitReceipt), String> {
@@ -6925,6 +7392,8 @@ impl HostedPtySession {
             "product-midi.stdout.raw",
             "product-midi.prefill.raw",
             "terminal.prefill.raw",
+            "product.meta.cleanup-request.json",
+            "product.meta.cleanup-observation.json",
             "rack-children-before-play.ps.raw",
             "live-observer-attempts.json",
         ] {
