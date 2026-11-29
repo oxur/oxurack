@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version1.10,2026-11-29. Status: active; Slices01–03 accepted50c1546/0b4be59/3bae6e4. All nine retained audit rows are independently DONE; final application/parity/removal and strict assembled gates remain04, then root composition. Shared corrections4/5. Scope stays paused.
+Version1.11,2026-11-29. Status: active; Slices01–03 accepted50c1546/0b4be59/3bae6e4. All nine retained audit rows are independently DONE; final application/parity/removal and strict assembled gates remain04, then root composition. Shared corrections4/5. Scope stays paused.
 
 ## Authority and outcome
 
@@ -10,7 +10,7 @@ CDC `/root/cdc_controller_config`, selected gpt-6.1-sol/high, designs and indepe
 
 X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations`, actual branch `codex/terminal-tech-debt-cleanup`. W is the existing `planning` worktree. Preserve the current mixed README (`fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79` at opening), separating its original user whitespace from authorized migration prose at final staging. Do not consume or alter unknown bytecode, the forbidden original audit, protected refs/worktrees, or parked Scope `41ec357`.
 
-**Shared correction allowance: 4/5 on Slice03 correction02 execution, inherited across the maintenance assignment.** Four initial slices do not reset it. Original03/11 budgets and human gates remain unchanged.
+**Shared correction allowance: 5/5 on Slice04 correction01 execution, inherited across the maintenance assignment.** Four initial slices do not reset it. Original03/11 budgets and human gates remain unchanged.
 
 ## Approved engineering decisions
 
@@ -38,6 +38,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.11 (2026-11-29): Final04 candidate8bccdc6 retains green CC matrix but misses two inherited Scope/completion oracles and current documentation details. One consolidated test/Markdown-only correction consumes shared5/5 on execution; independent acceptance/root composition remain pending.
 
 - 1.10 (2026-11-29): Opened04 final application/parity/removal/Make/docs/strict matrix from accepted3bae6e4, same selected CC and shared4/5. No Scope feature/new infrastructure; root composition follows independent04.
 

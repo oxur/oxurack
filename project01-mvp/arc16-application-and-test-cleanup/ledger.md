@@ -1,6 +1,6 @@
 # Arc16 acceptance ledger
 
-Version1.10. Shared maintenance corrections4/5. Slice03 independently accepted3bae6e4, all10 OP rows and nine original audit findings DONE; both final app families58/0/1, bin168 retained source-identically, fmt pass. Five product lint pairs and TD01–07/final composition remain04/root. TD08 stays deferred. Earlier evidence is source-qualified. Origin records remain the maintenance ledger and separate CDC/CC audits.
+Version1.11. Shared maintenance corrections5/5 on Slice04 correction01 execution. Slice03 independently accepted3bae6e4, all10 OP rows and nine original audit findings DONE; both final app families58/0/1, bin168 retained source-identically, fmt pass. Five product lint pairs and TD01–07/final composition remain04/root. TD08 stays deferred. Earlier evidence is source-qualified. Origin records remain the maintenance ledger and separate CDC/CC audits.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

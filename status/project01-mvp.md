@@ -1,5 +1,8 @@
 # project01-mvp — status
 
+> Current —2026-11-29: Project3.128 / Arc16v1.11: candidate04 source8bccdc6 has green CC gates, but independent source/map review finds missing initial-Live1200 and executed Tab-freeze oracles plus current application documentation gaps. One consolidated canonical correction01 uses existing cases and four test/Markdown paths only. Shared maintenance4/5→5/5 on execution, no reset. All04 rows remain OPEN; root product/Make/CI reviews find no other blocker. Scope/hardware/main-delivery boundaries remain unchanged.
+
+
 > Current —2026-11-29: Project3.127 / Arc16v1.10: Slice04 initial assignment opens from accepted3bae6e4. Same selected Luna6/high CC completes inherited LFO10000/Scope regression relationships, Make/docs/API wiring, five product lint pairs and mapped tracked Python removal, then one final assembled matrix. Shared4/5 unchanged. No new support framework, Scope feature or endpoint. CDC independently reviews; root composition/delivery follows stable accepted handoff.
 
 
