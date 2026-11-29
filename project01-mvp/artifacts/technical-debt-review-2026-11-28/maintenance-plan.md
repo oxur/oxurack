@@ -1,6 +1,10 @@
 # Application migration and debt cleanup
 
-## Current authority — Arc16 approved, 2026-11-29
+## Current Arc16 correction state — 2026-11-29
+
+Arc16/01–02 are accepted;03 initial1a0 is not accepted. Its canonical correction01 uses released Reedline0.53.0 for the source-confirmed Ctrl-J batch mismatch, with the original eight-command witness intact. Shared maintenance corrections3/5 on execution, not reset. The Arc16 ledger and current child prompt govern;04 and all global closure/Scope/hardware boundaries remain. The opening0/5 statement below is historical.
+
+## Arc16 opening authority — 2026-11-29
 
 Duncan approved updating the plans, opening the first slice, and executing the entire refactor/removal in Autonomous Mode. [Arc16](../../arc16-application-and-test-cleanup/arc-plan.md) is now the execution plan-of-record; its ledger carries every TD01–07 and RTA/RUST finding with original evidence and the unchanged shared0/5 correction allowance. TD08 and Scope remain deferred. The [approved practical-risk reassessment](termlens-assessment/practical-risk-reassessment.md) supersedes the earlier termlens veto: use pinned dev-only termlens for ordinary UI flows, document the nonblocking risk and ordinary CI containment, retain custom support only for concrete uncovered contracts. No new inquiry, local fork or custom supervisor is authorized or required.
 

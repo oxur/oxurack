@@ -1,6 +1,6 @@
 # Arc16 acceptance ledger
 
-Version 1.4. Shared maintenance corrections: **2/5 consumed**, no reset across slices. Slice02 is independently accepted0b4be59;03 is issued and04/all global carryovers remain open. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). Evidence below is proposed until independently disposed.
+Version 1.5. Shared maintenance corrections: **3/5 on Slice03 correction01 execution**, no reset across slices. Slice02 is independently accepted0b4be59;03 initial1a0 is not accepted (both families57/1/1). Released Reedline correction01 is issued;04/all global carryovers remain open. Origin records: [maintenance ledger](../artifacts/technical-debt-review-2026-11-28/ledger.md), [CDC audit](../artifacts/technical-debt-review-2026-11-28/cdc-rust-testing-audit.md), [CC audit](../artifacts/technical-debt-review-2026-11-28/cc-rust-testing-self-audit.md). Evidence below is proposed until independently disposed.
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |

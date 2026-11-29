@@ -1,6 +1,10 @@
 # Maintenance acceptance ledger
 
-## Current carryover owner — Arc16, 2026-11-29
+## Current correction state — Arc16, 2026-11-29
+
+Shared maintenance corrections3/5 on Slice03 correction01 execution, no reset. Accepted01/02 retain their scoped evidence. Initial03 is not accepted; both actual59-name app families report57/1/1. All original finding/TD dispositions remain with the current Arc16 ledger; released Reedline fix and existing stimulus are the finite correction. The opening0/5 record below is historical.
+
+## Arc16 opening carryover — 2026-11-29
 
 Duncan approved full refactor/removal execution. [Arc16 ledger](../../arc16-application-and-test-cleanup/ledger.md) carries ALL TD01–07 and nine audit findings with original identities/evidence; their current independent dispositions will be recorded there and reconciled here at close. TD08 remains deferred. The shared correction allowance remains0/5; new initial slices do not reset it. The historical HOLD and termlens-veto proposal below are superseded by the Arc16 authority and approved practical-risk disposition, not rewritten as if they never occurred.
 

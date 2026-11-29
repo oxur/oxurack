@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16/Slice03 execution — 2026-11-29
+## Current Arc16/Slice03 correction01 — 2026-11-29
+
+Project3.124 / Arc16v1.7: [Correction01](arc16-application-and-test-cleanup/slice03-owned-process-fixtures/cc-prompt-iteration01.md) follows a signed failed-candidate review of1a0. Both actual59-name app families fail at seven of eight queued replies. Released Reedline0.53.0 contains the exact input-batch fix; keep the original eight-write oracle, make only required signal compatibility and startup-Ready corrections, then run both whole families and full bin units. Shared maintenance3/5 on execution, no reset. All global04, Scope pause, original03 human and root integration boundaries remain.
+
+## Historical Arc16/Slice03 initial execution — 2026-11-29
 
 Project3.123 / Arc16v1.6: [03 assignment](arc16-application-and-test-cleanup/slice03-owned-process-fixtures/cc-prompt.md) removes the remaining commodity process/query/temp owners using established tools and repairs the nine concrete audit branches in necessary specialized support. One fresh selected Luna6/high CC implements serially after complete bounded source/guideline intake; Sol6.1/high CDC independently reviews. No new backend/framework/research, source Scope feature or product-body change. Shared corrections remain2/5; accepted01/02 and all global04/hardware/integration obligations retain their status.
 
@@ -1741,3 +1745,7 @@ Independent review accepts0b4be59 after two finite corrective executions and exa
 ## Version3.123 — Arc16/Slice03 issued,2026-11-29
 
 Open the source-guided support-removal increment and all nine finding dispositions with one fresh selected CC. Standard tools own finite ordinary cases; actual typed-Termios/protocol/pressure/foreground-host contracts keep only necessary glue. Existing source/caller evidence avoids a new inquiry. Final application/parity/docs/Python/strict closure stays04.
+
+## Version3.124 — Arc16/Slice03 correction01,2026-11-29
+
+Retain the real recurring seven-of-eight failure and adopt its exact released Reedline fix without an input workaround or library fork. Require complete affected app/bin proof; accepted01/02 remain source-qualified and all Scope/hardware/integration holds retain their owners. Shared correction3/5 on execution.

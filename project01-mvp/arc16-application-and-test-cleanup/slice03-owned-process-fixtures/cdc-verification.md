@@ -1,0 +1,31 @@
+# Slice03 independent CDC review — initial candidate not accepted
+
+Reviewed by CDC /root/cdc_controller_config (gpt-6.1-sol/high),2026-11-29. Candidate source1a0a568d7fcfbefa69963363d08cc8121e90a3f1; CC evidence2164b0129dd32835bfc1b8e9a1f3aa9f80b05c3d. All rows remain OPEN. This is a failed-candidate review, not Slice03 or arc acceptance.
+
+## Evidence and independence
+
+CDC reviewed the complete four-file changed-source diff from accepted0b4be59 through e339 and each d6/a98/1a0 delta, recovering clipped extents before conclusions. Critical constructor/finalizer/Drop, wait, query/decoder, capture-lock and all changed caller blocks were inspected directly. This is changed-maintenance coverage, not an exhaustive13,000-line audit. Root supplied separate immutable source review and the pinned-library lookup; CDC's prior design and preliminary feedback are disclosed. Distinct CC implementation is not CDC acceptance.
+
+On handoff, CDC verified X branch/HEAD, W2164, clean indexes as reported inventory, and unchanged protected README SHAfd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79. Only README/cache and W's forbidden audit dirname remain reported dirt; no forbidden contents were consumed. No independent runtime gate has been claimed on this knowingly failing candidate.
+
+The source now removes commodity run/Output/query/temp owners, preserves typed primary errors/forced rescue, moves capture I/O outside its mutex, uses fail-closed snapshot, checked count conversion, safe topology APIs, valid grammar control and immediate owned receipts. The initial-source review found and consolidated additional false-pass/retention/publication branches before release. These source improvements remain proposed until affected independent proof.
+
+## Actual failed gates and bounded diagnosis
+
+CC's exact1a0 normal-parallel app families both report57passed/1failed/1ignored (59 actual names; all57 baseline names plus two pure controls). Grammar1/1 and fmt pass. Strict Clippy retains only five product source/rule pairs/six occurrences, assigned04. The recurring failure is foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live, observing seven of eight queued STATUS replies. Earlier a98 pass does not explain or fix the recurring failure.
+
+Default failed session: /var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/.tmpDs0vAe. No-default: .tmpAcWwCG in that parent. CDC inspected default input/raw/host receipt: ten total status writes, nine complete responses (initial, seven queued, later probe). The default receipt records natural host/rack0, joined error-free11810-byte MIDI capture, full Termios equality and owned-group/rack absence. These are receipt observations, not a fresh external PID probe.
+
+Root independently found one bare status CRLF echo between seven Reedline-painted burst entries. Accepted child readiness means initialized&&!stopped, full only at32 credits; source does not support generic BUSY-drop as intended behavior. The app request/retention/pending/protected-print path does not reveal a healthy silent-discard branch. Pinned crossterm/Reedline source exposes a concrete LF/Ctrl-J collector mismatch; raw evidence is consistent with the canonical-mode boundary but does not trace the particular internal event.
+
+Official Reedline0.53.0 includes exact fix PR1263. CDC independently read the upstream patch and consequential released printer/idle/Signal APIs; root separately checked compatibility. The ordinary dependency update is justified by actual failure, with no local fork, new supervisor or input-timing workaround. The existing eight-write witness stays unchanged. Incidental released painter changes do not accept or resume paused Scope work.
+
+The new hosted wait_prompt also needs to preserve an initial current Ready already read by its metadata wait; Predicate-only success remains required. The suggested sample-before-footer allegation was withdrawn: status_sample_after already requires the complete visible footer. No further footer investigation is warranted without an actual failure.
+
+## Disposition
+
+Issue Slice03 correction01, shared maintenance correction3/5, with only manifest/lock, the two CtrlC payload matches and the supported startup-Ready repair. Reproduce both whole app populations, full bin units and affected quality after exact freeze. No acceptance, count/deadline relaxation, new platform or Scope feature.
+
+Historical qualification: a98 did not install the four remaining host/control guard receipts;1a0 did. The a98 zero-byte retained metadata and source publication race are real observations; exact bytes read were not recorded before that parse failure and must not be reconstructed as original evidence. Other failed/zero-test/clipped-intake/name-population attempts remain source-qualified in the original notes, not rewritten.
+
+Signed: CDC /root/cdc_controller_config. Reviewer does not repair product source or self-accept.
