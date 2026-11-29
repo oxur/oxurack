@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16/Slice03 correction01 — 2026-11-29
+## Current Arc16/Slice03 correction02 — 2026-11-29
+
+Project3.125 / Arc16v1.8: independent8c450 passes both59-name app families and168 bin units; source review still finds a failed-paint test that can miss pending ACKs or accept observation errors/rescue. [Correction02](arc16-application-and-test-cleanup/slice03-owned-process-fixtures/cc-prompt-iteration02.md) uses the existing reader/policy and original3s budget only. Shared4/5 on execution, no reset. Whole-slice/global04/Scope/hardware/integration dispositions remain open as before.
+
+## Historical Arc16/Slice03 correction01 — 2026-11-29
 
 Project3.124 / Arc16v1.7: [Correction01](arc16-application-and-test-cleanup/slice03-owned-process-fixtures/cc-prompt-iteration01.md) follows a signed failed-candidate review of1a0. Both actual59-name app families fail at seven of eight queued replies. Released Reedline0.53.0 contains the exact input-batch fix; keep the original eight-write oracle, make only required signal compatibility and startup-Ready corrections, then run both whole families and full bin units. Shared maintenance3/5 on execution, no reset. All global04, Scope pause, original03 human and root integration boundaries remain.
 
@@ -1749,3 +1753,7 @@ Open the source-guided support-removal increment and all nine finding dispositio
 ## Version3.124 — Arc16/Slice03 correction01,2026-11-29
 
 Retain the real recurring seven-of-eight failure and adopt its exact released Reedline fix without an input workaround or library fork. Require complete affected app/bin proof; accepted01/02 remain source-qualified and all Scope/hardware/integration holds retain their owners. Shared correction3/5 on execution.
+
+## Version3.125 — Arc16/Slice03 correction02,2026-11-29
+
+Independent current software gates pass, including the original eight-write witness. Source review prevents a false no-ACK conclusion after early exit/error/rescue in one negative test. Correct that existing proof within its original budget using shared policy; shared4/5, all wider scope and delivery unchanged.

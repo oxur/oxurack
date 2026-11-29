@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current — 2026-11-29 / Project3.125: Arc16/03 source8c450 independently passes both59-name app targets58/0/1, bin168/0/0 and fmt; Clippy retains only five product pairs/six occurrences for04. Source review finds one failed-paint observation gap; correction02/shared4/5 repairs errors/rescue/complete control EOF within the existing3s budget, with no new scenario/platform. Whole03 acceptance and04 remain pending. Scope/hardware/root integration boundaries are unchanged.
+
 > Current — 2026-11-29 / Project3.124: Arc16/03 initial1a0 is not accepted; both actual59-name app families57/1/1 at the unchanged eight-command witness. Correction01 uses released Reedline0.53.0/PR1263, required CtrlC payload matches and already-captured startup Ready preservation. Shared3/5 on execution; same selected CDC/CC, serial ownership. No fork, stimulus/count/deadline relaxation or Scope feature. Whole Arc16/04 and root integration remain authorized after acceptance.
 
 > Current — 2026-11-29 / Project3.123: Arc16/03 issued from accepted0b4be59 to a fresh selected Luna6/high CC, serially. Remove generic process/query/temp owners and repair all nine retained audit branches with stock tools, typed propagation and existing real composition cases. Shared corrections2/5 unchanged;01/02 accepted. No new backend/supervisor/research or Scope feature. Final application/parity/Python/docs/Make/strict quality remains04; root main integration follows accepted full handoff.

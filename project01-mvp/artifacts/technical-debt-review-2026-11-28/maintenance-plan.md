@@ -2,7 +2,7 @@
 
 ## Current Arc16 correction state — 2026-11-29
 
-Arc16/01–02 are accepted;03 initial1a0 is not accepted. Its canonical correction01 uses released Reedline0.53.0 for the source-confirmed Ctrl-J batch mismatch, with the original eight-command witness intact. Shared maintenance corrections3/5 on execution, not reset. The Arc16 ledger and current child prompt govern;04 and all global closure/Scope/hardware boundaries remain. The opening0/5 statement below is historical.
+Arc16/01–02 are accepted. Independent03 source8c450 passes both59-name families and168 bin units; canonical correction02 repairs one remaining failed-paint error/rescue/EOF proof within its existing3s budget. The released Reedline fix and original eight-write witness remain intact. Shared maintenance corrections4/5 on execution, not reset. Arc16/current child prompt govern;04 and all global closure/Scope/hardware boundaries remain. The opening0/5 statement below is historical.
 
 ## Arc16 opening authority — 2026-11-29
 

@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version 1.7, 2026-11-29. Status: active; Slice01 accepted50c1546 and02 accepted0b4be59; initial03 candidate1a0a568 is not accepted. [03 correction01](slice03-owned-process-fixtures/cc-prompt-iteration01.md) uses the released Reedline0.53.0 fix for recurring queued-input loss, required signal compatibility and startup Ready preservation. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+Version 1.8, 2026-11-29. Status: active; Slice01 accepted50c1546 and02 accepted0b4be59. Source8c450 independently passes both59-name app families and168 bin units; [03 correction02](slice03-owned-process-fixtures/cc-prompt-iteration02.md) closes a remaining failed-paint error/rescue/EOF observation gap before acceptance. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
 
 ## Authority and outcome
 
@@ -10,7 +10,7 @@ CDC `/root/cdc_controller_config`, selected gpt-6.1-sol/high, designs and indepe
 
 X is `/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations`, actual branch `codex/terminal-tech-debt-cleanup`. W is the existing `planning` worktree. Preserve the current mixed README (`fd88f54936291d050b1f224ec995cb198130204204137f26ce36d7a5944ccf79` at opening), separating its original user whitespace from authorized migration prose at final staging. Do not consume or alter unknown bytecode, the forbidden original audit, protected refs/worktrees, or parked Scope `41ec357`.
 
-**Shared correction allowance: 3/5 on Slice03 correction01 execution, inherited across the maintenance assignment.** Four initial slices do not reset it. Original03/11 budgets and human gates remain unchanged.
+**Shared correction allowance: 4/5 on Slice03 correction02 execution, inherited across the maintenance assignment.** Four initial slices do not reset it. Original03/11 budgets and human gates remain unchanged.
 
 ## Approved engineering decisions
 
@@ -39,6 +39,7 @@ Slice closure includes independent CDC review/reproduction, row walk, silent-dro
 
 ## Version history
 
+- 1.8 (2026-11-29): Independent8c450 gives58/0/1 per graph and168 bin units, with original8/8 slow-output witness. One existing failed-paint case still erases errors/rescue and may stop before buffered ACK observation; correction02 uses the existing reader/policy and original3s budget. Shared4/5 on execution; no new scenario/framework.
 - 1.7 (2026-11-29): Initial03 failed both actual59-name families at the recurring7/8 reply witness. Source diagnosis finds an exact released Reedline input-batch fix; correction01 retains original eight writes/count/deadlines, upgrades only the existing dependency and required signal matches, and preserves already-captured initial Ready. No Scope feature or dependency fork; shared3/5 on execution.
 - 1.6 (2026-11-29): Opened03 with a fresh selected Luna6/high CC for support ownership and all nine retained audit findings. Direct stock finite/query/fixture replacement and concrete typed specialized repairs only; no fake backend, new supervisor or research. Initial03 does not consume/reset shared2/5. Product-body lint/remaining parity/application closeout stay04.
 - 1.5 (2026-11-29): Slice02 accepted0b4be59 after independent UI4/0 in both modes and cli12/0, source review and explicit retained-lint carry. All six child rows close; audit/TD/global quality remain open. A fresh selected Luna6/high CC is authorized for03 to reduce accumulated UI-context errors, serially after02 release. Existing source/caller intake is retained for authoring; no new inquiry.

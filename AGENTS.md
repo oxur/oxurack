@@ -1,4 +1,8 @@
-## Current Arc16/Slice03 correction01 — 2026-11-29
+## Current Arc16/Slice03 correction02 — 2026-11-29
+
+Project3.125 / Arc16v1.8: source8c450 independently passes both59-name families and168 bin units, but source review finds incomplete failed-paint control observation and unasserted error/rescue branches. Canonical slice03 cc-prompt-iteration02.md repairs only that existing test with its existing reader/policy and original3s budget. Shared maintenance4/5 on execution; no reset. Same selected CDC/CC, serial ownership; all Scope/hardware/user-data and full Arc16/root-integration boundaries remain.
+
+## Historical Arc16/Slice03 correction01 — 2026-11-29
 
 Project3.124 / Arc16v1.7: initial candidate1a0a568 is not accepted; both app modes fail the unchanged eight-command slow-stderr witness. The released Reedline0.53.0 fix for PR1263 is a concrete dependency correction, with only required CtrlC payload matches and startup-Ready preservation. Same selected CDC/CC, serial ownership; shared maintenance corrections3/5 on execution, no reset. Preserve the original stimulus and all Scope/hardware/user-data boundaries. See the canonical slice03 cc-prompt-iteration01.md. Whole Arc16 and later root integration remain authorized; Scope stays paused.
 

@@ -2,7 +2,7 @@
 
 ## Current correction state — Arc16, 2026-11-29
 
-Shared maintenance corrections3/5 on Slice03 correction01 execution, no reset. Accepted01/02 retain their scoped evidence. Initial03 is not accepted; both actual59-name app families report57/1/1. All original finding/TD dispositions remain with the current Arc16 ledger; released Reedline fix and existing stimulus are the finite correction. The opening0/5 record below is historical.
+Shared maintenance corrections4/5 on Slice03 correction02 execution, no reset. Accepted01/02 retain their scoped evidence. Independent8c450 passes both59-name families and168 bin units;03 remains unaccepted pending one existing failed-paint error/rescue/EOF proof repair. All original finding/TD dispositions remain with the current Arc16 ledger. The opening0/5 record below is historical.
 
 ## Arc16 opening carryover — 2026-11-29
 
