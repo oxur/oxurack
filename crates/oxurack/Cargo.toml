@@ -55,6 +55,9 @@ serde_json = { version = "=1.0.149", optional = true }
 nix = { version = "=0.30.1", features = ["term", "poll"], optional = true }
 
 [dev-dependencies]
+assert_cmd = "=2.2.2"
+assert_fs = "=1.1.4"
+predicates = "=3.1.4"
 pretty_assertions = "1"
 ron = "0.12"
 oxurack-mod-clock = { version = "0.1.0", path = "../oxurack-mod-clock", features = ["rack"] }
