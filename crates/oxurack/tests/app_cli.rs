@@ -4366,7 +4366,7 @@ fn empty_real_tty_session_restores_complete_termios_after_natural_exit() {
         child,
         process_group: Some(pid),
         cleanup_group_after_exit: false,
-        failure_receipt: None,
+        failure_receipt: Some(artifacts.path().join("panic-cleanup.txt")),
     };
     let mut metadata = format!(
         "pid={pid}\nprocess_group={pid}\nTERM=xterm-256color\ntest_hooks=removed\ninitial_geometry={}x{}\nconfigured_geometry={}x{}\n",
@@ -7181,7 +7181,7 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
         child,
         process_group: Some(host_pid as i32),
         cleanup_group_after_exit: true,
-        failure_receipt: None,
+        failure_receipt: Some(artifacts.path().join("panic-cleanup.txt")),
     };
     drop(pty.slave);
     let start_receipt = format!(
@@ -8809,7 +8809,7 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         child,
         process_group: Some(pid as i32),
         cleanup_group_after_exit: true,
-        failure_receipt: None,
+        failure_receipt: Some(artifacts.path().join("panic-cleanup.txt")),
     };
     let stdout = guard.child.stdout.take().expect("public MIDI stdout pipe");
     let stderr = guard
@@ -10282,23 +10282,21 @@ fn owned_pty_host_adapter() {
     // receipt write or capture setup.
     let mut rack = HostedRackGuard::new(rack, owned_group);
     let rack_pid = rack.child.id();
-    let metadata_write = std::fs::write(
-        &metadata_path,
-        format!(
-            "host_pid={host_pid}\nhost_sid={host_sid}\nhost_pgid={host_pgid}\nforeground_pgid={foreground}\nrack_pid={rack_pid}\nstdout_mode={}\n",
-            if held_stdout {
-                if stdout_prefilled {
-                    "harness-prefilled-pipe"
-                } else {
-                    "harness-held-empty-pipe"
-                }
-            } else if closed_stdout {
-                "reader-closed-before-spawn"
+    let metadata = format!(
+        "host_pid={host_pid}\nhost_sid={host_sid}\nhost_pgid={host_pgid}\nforeground_pgid={foreground}\nrack_pid={rack_pid}\nstdout_mode={}\n",
+        if held_stdout {
+            if stdout_prefilled {
+                "harness-prefilled-pipe"
             } else {
-                "host-drain-reader"
+                "harness-held-empty-pipe"
             }
-        ),
+        } else if closed_stdout {
+            "reader-closed-before-spawn"
+        } else {
+            "host-drain-reader"
+        }
     );
+    let metadata_write = atomic_replace(&metadata_path, metadata.as_bytes());
     if fail_metadata {
         assert!(
             metadata_write.is_err(),
@@ -10632,7 +10630,7 @@ impl HostedPtySession {
             child,
             process_group: Some(host_pid as i32),
             cleanup_group_after_exit: true,
-            failure_receipt: None,
+            failure_receipt: Some(artifacts.path().join("panic-cleanup.txt")),
         };
         drop(pty.slave);
         let host_sid = nix::unistd::getsid(Some(Pid::from_raw(host_pid as i32)));
@@ -10679,6 +10677,12 @@ impl HostedPtySession {
             }
         }
         let record = std::fs::read_to_string(&metadata_path).expect("read host PID record");
+        metadata.push_str(&format!(
+            "host_metadata_read_bytes={:?}\n",
+            record.as_bytes()
+        ));
+        std::fs::write(artifacts.path().join("host.process.txt"), &metadata)
+            .expect("preserve exact host metadata bytes before parsing");
         let rack_pid = record
             .lines()
             .find_map(|line| line.strip_prefix("rack_pid=")?.parse::<u32>().ok())
