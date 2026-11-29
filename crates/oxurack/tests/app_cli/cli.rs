@@ -84,6 +84,10 @@ fn resource(name: &str) -> PathBuf {
         .join(name)
 }
 
+#[cfg(unix)]
+#[path = "ui.rs"]
+mod ui;
+
 #[test]
 fn empty_pipe_session_and_failed_load_remain_unloaded() {
     let fixture = fixture();
