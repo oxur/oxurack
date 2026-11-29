@@ -1,0 +1,90 @@
+    Checking oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error: this function has too many arguments (8/7)
+   --> crates/oxurack/src/app/live/control.rs:218:1
+    |
+218 | / pub(super) fn run_supervised<S, W>(
+219 | |     rack: &mut Oxurack,
+220 | |     patch: Option<&Path>,
+221 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...   |
+232 | |     S: playback::MidiSender,
+233 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `oxurack` (bin "oxurack") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: calling `insert_str()` using a single-character string literal
+   --> crates/oxurack/src/app/live/completion.rs:510:13
+    |
+510 |             applied.insert_str(suggestion.span.start + suggestion.value.len(), " ");
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `insert` with a character literal: `applied.insert(suggestion.span.start + suggestion.value.len(), ' ')`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#single_char_add_str
+    = note: `-D clippy::single-char-add-str` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_char_add_str)]`
+
+error: this function has too many arguments (8/7)
+  --> crates/oxurack/src/app/live/control.rs:84:1
+   |
+84 | / pub(super) fn run<S, W, E>(
+85 | |     rack: &mut Oxurack,
+86 | |     patch: Option<&Path>,
+87 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...  |
+96 | |     W: TraceSink,
+97 | |     E: Write,
+   | |_____________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+   = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this function has too many arguments (8/7)
+   --> crates/oxurack/src/app/live/control.rs:218:1
+    |
+218 | / pub(super) fn run_supervised<S, W>(
+219 | |     rack: &mut Oxurack,
+220 | |     patch: Option<&Path>,
+221 | |     scope_preferences: Option<(Vec<oxurack::ScopeSelector>, usize)>,
+...   |
+232 | |     S: playback::MidiSender,
+233 | |     W: TraceSink,
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+error: call to `std::mem::drop` with a value that does not implement `Drop`. Dropping such a type only extends its contained lifetimes
+    --> crates/oxurack/src/app/live/control.rs:3971:9
+     |
+3971 |         drop(session_ref);
+     |         ^^^^^^^^^^^^^^^^^
+     |
+note: argument has type `std::option::Option<&mut app::playback::Session<app::live::control::tests::RecordingSender>>`
+    --> crates/oxurack/src/app/live/control.rs:3971:14
+     |
+3971 |         drop(session_ref);
+     |              ^^^^^^^^^^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#drop_non_drop
+     = note: `-D clippy::drop-non-drop` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::drop_non_drop)]`
+
+error: redundant pattern matching
+   --> crates/oxurack/src/app/live/input.rs:201:17
+    |
+201 |         assert!(matches!(reader.receiver.recv(), Err(_)));
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#redundant_pattern_matching
+    = note: `-D clippy::redundant-pattern-matching` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_pattern_matching)]`
+help: consider using `is_err()`
+    |
+201 -         assert!(matches!(reader.receiver.recv(), Err(_)));
+201 +         assert!(reader.receiver.recv().is_err());
+    |
+
+error: could not compile `oxurack` (bin "oxurack" test) due to 5 previous errors
