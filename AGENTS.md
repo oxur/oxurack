@@ -1,5 +1,12 @@
 ## Current bounded result — stop for review,2026-11-29
 
+## Current EOF/startup inquiry result —2026-11-29
+
+Project3.136 / Arc16v1.19: the authorized EOF/startup inquiry is complete and stopped within its30-minute cap. One retained default app_cli workload passed58/0/1; all eight fixed Null/closed-PIPE diagnostic-on/off controls passed on the same default binary. Original hosted F2 was not reproduced. Independent source review supports a two-file startup queue/error-visibility repair proposal only; no fix, CI retry or delivery is authorized. Source remains dd2c690, main/origin ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. Scope and prior allowances remain unchanged. See canonical signed iteration04 findings.
+
+All execution/W/index ownership returns to root after this record commit. No active CC assignment or further investigation remains. Earlier dated authority entries are historical.
+
+
 ## Current EOF/startup inquiry authority —2026-11-29
 
 Duncan explicitly approves a maximum30-minute inquiry,2026-11-29 22:47:07–23:17:07UTC, including review and records. Stop process collection by23:12:07. Existing diagnostics and retained fixtures only; findings and FIX PROPOSAL, no implementation or CI retry. Source dd2c690 remains immutable; Scope stays paused. Same selected CDC6.1Sol/high and CC6Luna/high work serially under the immutable Slice04 cc-prompt-iteration04.md. Original5/5 and prior follow-ups are not reset. This authority supersedes the prior stop-for-review only for this bounded inquiry; F1/F2 remain OPEN. Root permits one default app_cli workload control/build, followed by at most eight fixed direct EOF controls, with diagnostics-on explicitly distinct. No broader campaign is authorized.

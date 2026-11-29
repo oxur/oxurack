@@ -1,5 +1,10 @@
 # Project 01 — oxurack MVP
 
+## Current EOF/startup inquiry result —2026-11-29
+
+Project3.136 / Arc16v1.19: the authorized EOF/startup inquiry is complete and stopped within its30-minute cap. One retained default app_cli workload passed58/0/1; all eight fixed Null/closed-PIPE diagnostic-on/off controls passed on the same default binary. Original hosted F2 was not reproduced. Independent source review supports a two-file startup queue/error-visibility repair proposal only; no fix, CI retry or delivery is authorized. Source remains dd2c690, main/origin ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. Scope and prior allowances remain unchanged. See canonical signed iteration04 findings.
+
+
 ## Current bounded policy/profile result —2026-11-29
 
 Project3.135 / Arc16v1.18: the bounded policy/profile change is independently accepted locally at dd2c690. Fresh HOST bin170/0, default app58/0/1, graph-off399/0/1/8filtered across22 blocks and exact59/59/51 name-set proof pass; both sequential EOF arms passed in each family. Runtime500ms and all production/app_cli bodies are unchanged. Main/origin remains ebc0f3f; no push, remote CI or diagnosis occurred. CI01-F1/F2 and formal closure stay OPEN/HOLD; Scope and all prior allowances are unchanged. Stop for root review before further work.

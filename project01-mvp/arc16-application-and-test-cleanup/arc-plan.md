@@ -1,5 +1,14 @@
 # Arc16 — application and test cleanup
 
+## Current inquiry disposition —2026-11-29
+
+Project3.136 / Arc16v1.19: the authorized EOF/startup inquiry is complete and stopped within its30-minute cap. One retained default app_cli workload passed58/0/1; all eight fixed Null/closed-PIPE diagnostic-on/off controls passed on the same default binary. Original hosted F2 was not reproduced. Independent source review supports a two-file startup queue/error-visibility repair proposal only; no fix, CI retry or delivery is authorized. Source remains dd2c690, main/origin ebc0f3f; CI01-F1/F2 and formal closure remain OPEN/HOLD. Scope and prior allowances remain unchanged. See canonical signed iteration04 findings.
+
+Proposed next work, not issued: in existing supervisor.rs consume one validated Ready/Hello per socket, preserving subsequent inbox frames while waiting for the other socket; retain established duplicate/identity rejection. In live/mod.rs return existing TraceStartupFailure directly for startup AfterChild, preserving established-session stderr suppression. Use the existing test_with_peer coalesced Hello+frontend_eof red regression before repair plus identity/duplicate negatives. No new logger, protocol, harness or further inquiry. Original CI cause remains unproved; Operator approval is required before implementation.
+
+[Signed findings](cdc-verification.md#iteration04--bounded-eofstartup-inquiry-proposal-only).
+
+
 ## Current EOF/startup inquiry authority —2026-11-29
 
 Duncan explicitly approves a maximum30-minute inquiry,2026-11-29 22:47:07–23:17:07UTC, including review and records. Stop process collection by23:12:07. Existing diagnostics and retained fixtures only; findings and FIX PROPOSAL, no implementation or CI retry. Source dd2c690 remains immutable; Scope stays paused. Same selected CDC6.1Sol/high and CC6Luna/high work serially under the immutable Slice04 cc-prompt-iteration04.md. Original5/5 and prior follow-ups are not reset. This authority supersedes the prior stop-for-review only for this bounded inquiry; F1/F2 remain OPEN. Root permits one default app_cli workload control/build, followed by at most eight fixed direct EOF controls, with diagnostics-on explicitly distinct. No broader campaign is authorized.

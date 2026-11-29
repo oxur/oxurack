@@ -1,5 +1,8 @@
 # Slice04 — application migration closeout
 
+Version1.7,2026-11-29: the approved iteration04 inquiry is complete, proposal only. Actual default58/0/1 and eight direct EOF controls passed; no original hosted cause is established. Source dd2c690 is unchanged. The canonical arc signed findings propose only the existing two-file startup queue/error-visibility repair, pending Operator approval. CI01-F1/F2 stay OPEN; no implementation, retry, Scope work or allowance reset.
+
+
 Version1.6,2026-11-29: iteration03 is locally independently accepted at dd2c690 after exact selected-set proof, both fresh EOF arms, full default pressure and graph-off profile gates. See signed CDC/canonical records. Main/remoteCI remains at ebc0f3f; old F1/F2 and formal closure remain OPEN/HOLD. The bounded implementation endpoint is complete: release all ownership and stop before any debugging, push or new assignment. Scope and original allowances are unchanged.
 
 Version1.5,2026-11-29: Operator-approved [iteration03](cc-prompt-iteration03.md) implements the existing eight-name graph-off pressure profile and two deterministic supplied-time trace-policy controls in exactly three source files. Fresh selected-set and active EOF/default-pressure results are required. Stop at any failed required gate and return evidence before diagnosis or retry. Existing acceptances remain source-qualified; all prior allowances are preserved without reset. No main/push/remoteCI, EOF repair or Scope work.
