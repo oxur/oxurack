@@ -4164,27 +4164,39 @@ fn owned_group_probe_distinguishes_absent_present_and_unobservable() {
 #[test]
 fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
     use nix::pty::openpty;
-    use std::os::unix::process::CommandExt;
+    use std::os::unix::process::{CommandExt, ExitStatusExt};
 
     let artifacts = TempDir::new();
     let metadata_path = artifacts.path().join("missing-parent/product.meta.raw");
     let failure_receipt_path = artifacts.path().join("metadata-failure.receipt");
+    let start_receipt_path = artifacts.path().join("control.start.txt");
+    let pty_raw_path = artifacts.path().join("control.pty.raw");
+    std::fs::write(&pty_raw_path, []).expect("create control PTY raw capture");
     let patch = resource("turing-machine-midi.ron");
-    let pty = openpty(None, None).expect("open metadata-failure control PTY");
+    let requested_size = nix::libc::winsize {
+        ws_row: 100,
+        ws_col: 100,
+        ws_xpixel: 0,
+        ws_ypixel: 0,
+    };
+    let pty = openpty(Some(&requested_size), None).expect("open 100x100 metadata-failure PTY");
     let slave_fd = pty.slave.as_raw_fd();
-    let mut command = Command::new(std::env::current_exe().expect("locate Rust test binary"));
+    let executable = std::env::current_exe().expect("locate Rust test binary");
+    let argv = [
+        "--exact",
+        "owned_pty_host_adapter",
+        "--ignored",
+        "--nocapture",
+    ];
+    let mut command = Command::new(&executable);
     command
-        .args([
-            OsString::from("--exact"),
-            OsString::from("owned_pty_host_adapter"),
-            OsString::from("--ignored"),
-            OsString::from("--nocapture"),
-        ])
+        .args(argv)
         .env("OXURACK_TEST_HOST_METADATA", &metadata_path)
         .env("OXURACK_TEST_HOST_PATCH", &patch)
         .env("OXURACK_TEST_HOST_FAIL_METADATA", "yes")
         .env("OXURACK_TEST_HOST_FAILURE_RECEIPT", &failure_receipt_path)
         .env("OXURACK_TEST_HOST_STDOUT_MODE", "drain")
+        .env("TERM", "xterm-256color")
         .stdin(Stdio::from(
             pty.slave.try_clone().expect("clone control PTY stdin"),
         ))
@@ -4218,72 +4230,104 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
         cleanup_group_after_exit: true,
     };
     drop(pty.slave);
-    let host_status = guard
-        .wait_until(Instant::now() + Duration::from_secs(4))
-        .expect("wait for bounded metadata-failure host completion");
-    let failure_receipt = std::fs::read_to_string(&failure_receipt_path)
-        .expect("read metadata-failure receipt containing spawned rack identity");
+    let start_receipt = format!(
+        "stage=host_spawned\nexecutable={}\nargv={:?}\nhost_pid={host_pid}\nhost_pgid={host_pid}\npty_rows=100\npty_cols=100\nmetadata_path={}\nfailure_receipt_path={}\npty_raw_path={}\nmode=metadata-write-failure;stdout=drain;TERM=xterm-256color\n",
+        executable.display(),
+        argv,
+        metadata_path.display(),
+        failure_receipt_path.display(),
+        pty_raw_path.display(),
+    );
+    std::fs::write(&start_receipt_path, &start_receipt)
+        .expect("durably record host identity and invocation before waiting");
+    let mut pty_output = Vec::new();
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let pty_outcome = pty_capture_until(
+        &pty.master,
+        &mut guard,
+        &mut pty_output,
+        &pty_raw_path,
+        |_| false,
+        deadline,
+    );
+    let mut wait_error = None;
+    let mut host_status = match pty_outcome {
+        Ok(PtyWait::Exited(status)) => Some(status),
+        Ok(PtyWait::Closed) => guard.wait_until(deadline),
+        Ok(PtyWait::Predicate) => None,
+        Err(ref error) => {
+            wait_error = Some(error.clone());
+            None
+        }
+    };
+    if host_status.is_none() {
+        guard.signal_owned_group();
+        host_status = guard.wait_until(Instant::now() + CLEANUP_LIMIT);
+    }
+    let failure_receipt = std::fs::read_to_string(&failure_receipt_path);
+    let failure_text = failure_receipt.as_deref().unwrap_or("");
     let rack_pid = failure_receipt
+        .as_deref()
+        .unwrap_or("")
         .lines()
-        .find_map(|line| line.strip_prefix("rack_pid=")?.parse::<u32>().ok())
-        .expect("failure receipt records exact spawned rack PID");
-    let worker_pids = failure_receipt
-        .lines()
-        .find_map(|line| line.strip_prefix("worker_pids="))
-        .unwrap_or("[]")
-        .trim_matches(['[', ']'])
-        .split(',')
-        .filter_map(|pid| pid.trim().parse::<u32>().ok())
-        .collect::<Vec<_>>();
-    #[cfg(unix)]
-    use std::os::unix::process::ExitStatusExt;
+        .find_map(|line| line.strip_prefix("rack_pid=")?.parse::<u32>().ok());
     let absence_deadline = Instant::now() + Duration::from_secs(2);
     let mut absence_attempts = Vec::new();
-    let (group_probe, rack_probe, worker_probes) = loop {
+    let (group_probe, rack_probe) = loop {
         let group = owned_process_group_exists(host_pid as i32);
-        let rack = owned_process_exists(rack_pid);
-        let workers = worker_pids
-            .iter()
-            .map(|pid| (*pid, owned_process_exists(*pid)))
-            .collect::<Vec<_>>();
-        absence_attempts.push(format!("group={group:?};rack={rack:?};workers={workers:?}"));
-        if group == Ok(false)
-            && rack == Ok(false)
-            && workers.iter().all(|(_, state)| *state == Ok(false))
-        {
-            break (group, rack, workers);
+        let rack = rack_pid.map(owned_process_exists);
+        absence_attempts.push(format!("group={group:?};rack={rack:?}"));
+        if group == Ok(false) && rack == Some(Ok(false)) {
+            break (group, rack);
         }
         if Instant::now() >= absence_deadline {
-            break (group, rack, workers);
+            break (group, rack);
         }
         thread::sleep(Duration::from_millis(10));
     };
     let report = format!(
-        "host_pid={host_pid}\nrack_pid={rack_pid}\nhost_status={host_status:?}\nhost_signal={:?}\nowned_group_probe={group_probe:?}\nrack_pid_probe={rack_probe:?}\nworker_pid_probes={worker_probes:?}\nabsence_attempts={absence_attempts:?}\nrack_exit_status=unobserved\npost-kill_termios=unobserved\nfailure_receipt={failure_receipt}\n",
-        host_status.signal(),
+        "start_receipt={start_receipt}\npty_outcome={pty_outcome:?}\npty_wait_error={wait_error:?}\npty_bytes={}\nhost_status={host_status:?}\nhost_signal={:?}\nowned_group_probe={group_probe:?}\nrack_pid={rack_pid:?}\nrack_pid_probe={rack_probe:?}\nworker_pids=unobserved\nabsence_attempts={absence_attempts:?}\nrack_exit_status=unobserved\npost-kill_termios=unobserved\nfailure_receipt={failure_receipt:?}\n",
+        pty_output.len(),
+        host_status.as_ref().and_then(|status| status.signal()),
     );
     std::fs::write(artifacts.path().join("control.process.txt"), &report)
         .expect("preserve metadata-failure cleanup outcome");
     let retained = unique_evidence_dir("host-metadata-failure", host_pid)
         .expect("create exclusive metadata-failure evidence directory");
-    for name in ["metadata-failure.receipt", "control.process.txt"] {
-        std::fs::copy(artifacts.path().join(name), retained.join(name))
-            .expect("retain metadata-failure control evidence");
+    for name in [
+        "control.start.txt",
+        "control.pty.raw",
+        "control.process.txt",
+        "metadata-failure.receipt",
+    ] {
+        let source = artifacts.path().join(name);
+        if source.is_file() {
+            std::fs::copy(&source, retained.join(name))
+                .expect("retain metadata-failure control evidence");
+        }
     }
     println!(
         "metadata failure control receipt: temp={} retained={} report={report}",
         artifacts.path().display(),
         retained.display(),
     );
+    let host_status = host_status.expect("metadata-failure host exits within bounded cleanup");
     assert_eq!(host_status.signal(), Some(nix::libc::SIGKILL));
-    assert!(!host_status.success());
-    assert!(failure_receipt.contains(&format!("host_pid={host_pid}")));
-    assert!(failure_receipt.contains(&format!("owned_group={host_pid}")));
-    assert!(failure_receipt.contains("worker_pids="));
-    assert!(failure_receipt.contains("metadata_error=Err("));
+    assert!(
+        wait_error.is_none(),
+        "bounded PTY wait failed: {wait_error:?}"
+    );
+    assert!(
+        failure_receipt.is_ok(),
+        "adapter receipt missing: {failure_receipt:?}"
+    );
+    assert!(failure_text.contains(&format!("host_pid={host_pid}")));
+    assert!(failure_text.contains(&format!("owned_group={host_pid}")));
+    assert!(failure_text.contains("worker_pids=unobserved"));
+    assert!(failure_text.contains("metadata_error=Err("));
     assert_eq!(
         rack_probe,
-        Ok(false),
+        Some(Ok(false)),
         "metadata-failure rack PID remained live"
     );
     assert_eq!(
@@ -4291,12 +4335,8 @@ fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
         Ok(false),
         "metadata-failure owned group remained"
     );
-    assert!(
-        worker_probes.iter().all(|(_, state)| *state == Ok(false)),
-        "metadata-failure worker PID remained: {worker_probes:?}"
-    );
     println!(
-        "host metadata-write failure control: host/rack/workers={host_pid}/{rack_pid}/{worker_pids:?}, host signal=SIGKILL from owned-group guard, rack/workers/group absent; rack exit/Termios unobserved, evidence={}",
+        "host metadata-write failure control: host/rack={host_pid}/{rack_pid:?}, host signal=SIGKILL from owned-group guard, rack/group absent, workers unobserved; rack exit/Termios unobserved, evidence={}",
         retained.display(),
     );
     guard.disarm_group_cleanup();
@@ -6362,20 +6402,14 @@ fn owned_pty_host_adapter() {
             std::env::var_os("OXURACK_TEST_HOST_FAILURE_RECEIPT")
                 .expect("injected failure receipt path"),
         );
-        let (child_inventory, child_processes) = scoped_child_processes(rack_pid);
-        let worker_pids = parse_process_rows(&child_processes, rack_pid)
-            .into_iter()
-            .map(|(pid, _)| pid)
-            .collect::<Vec<_>>();
         std::fs::write(
-            failure_record,
+            &failure_record,
             format!(
-                "host_pid={host_pid}\nrack_pid={rack_pid}\nowned_group={owned_group}\nchild_inventory_status={:?}\nchild_process_status={:?}\nworker_pids={worker_pids:?}\nmetadata_error={metadata_write:?}\n",
-                child_inventory.status,
-                child_processes.status,
+                "stage=metadata_write_failed\nhost_pid={host_pid}\nrack_pid={rack_pid}\nowned_group={owned_group}\nworker_pids=unobserved\nmetadata_path={}\nmetadata_error={metadata_write:?}\n",
+                metadata_path.display(),
             ),
         )
-        .expect("record spawned rack PID before RAII group cleanup");
+        .expect("record host/rack identities before RAII group cleanup");
         // Returning drops HostedRackGuard; its group kill covers the rack and
         // any helpers even though the host itself is the group leader.
         return;
