@@ -4,7 +4,7 @@ Version 1.0. Shared maintenance corrections: **0/5**, no reset across slices. Or
 
 | ID | Criterion | Verify / owner | Significance | Origin | Status | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A16-01 | Ordinary CLI tools replace bespoke paths with preserved public behaviour | Slice01 row walk; CDC | correctness-grade | Approved cleanup | open | — | |
+| A16-01 | Ordinary CLI tools replace bespoke paths with preserved public behaviour | Slice01 row walk; CDC | correctness-grade | Approved cleanup | done | reproduced; slice01-cli-test-libraries/cdc-verification.md; source50c1546 | Scoped Clippy carry03/04, full arc gate still owed |
 | A16-02 | Ordinary UI automation uses the agreed library and preserves response/stream contracts | Slice02 row walk; CDC | correctness-grade | Approved risk disposition | open | — | No safety or viewport proof inferred |
 | A16-03 | Remaining specialized support is minimal, coherent and checked | Slice03 row walk; CDC | serious | Audits | open | — | |
 | A16-04 | Accepted slices compose into usable application/build/test delivery | Final real commands, feature matrix and independent root composition gate | serious | Arc outcome | open | — | Root integration follows accepted handoff |

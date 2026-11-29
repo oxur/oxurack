@@ -1,6 +1,6 @@
 # Slice01 — ordinary CLI tests using established libraries
 
-Version 1.0, active, 2026-11-29. Parent: [Arc16](../arc-plan.md). Source baseline `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; X/branch and protected bytes are in the parent. Current assignment: `cc-prompt.md`, initial implementation. Shared maintenance corrections remain 0/5; no new per-slice allowance.
+Version 1.1, accepted/closed, 2026-11-29. Parent: [Arc16](../arc-plan.md). Source baseline `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; accepted candidate50c1546. Current assignment: preserved `cc-prompt.md`, initial implementation accepted. Shared maintenance corrections remain0/5; no new per-slice allowance. [Independent verification](cdc-verification.md) records the root-approved scoped CL05 amendment: retained-region Clippy remains owed03/04, not falsely passed here. [Closing report](closing-report.md) and [retrospective](cdc-retrospective.md) complete.
 
 Deliver seven existing CLI/finite/config test functions using direct assert_cmd, predicates and assert_fs in a cohesive private module. Preserve their public outcomes and exact deterministic MIDI/CSV. Add missing/malformed patch checks at that same public boundary. No product/README/Make/Python/PTY rewrite in this slice. Specialized run/Output/TempDir consumers remain explicit temporary debt for 02/03, not accepted as clean support.
 
@@ -11,3 +11,4 @@ Author readiness: refreshed full prompt-authoring07 and CLI-testing06; inspected
 ## Assignment history
 
 - 2026-11-29: initial `cc-prompt.md`, issued after the scoped planning commit; ordinary-library replacement, no correction consumed. CC records exact intake/source readback before edits, proceeds and returns immutable candidate. Initial prompt is preserved once dispatched.
+- 2026-11-29: returned50c1546/Wd20a826; CDC reproduced both8-test modes,168 bin tests and remaining focused gates, independently measured the broader Clippy failure and accepted the scoped increment under root's explicit carry disposition. Initial prompt unchanged;0/5 corrections. CDC owns planning and stable source for02 preparation.

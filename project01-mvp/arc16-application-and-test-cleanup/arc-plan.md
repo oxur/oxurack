@@ -1,6 +1,6 @@
 # Arc16 — application and test cleanup
 
-Version 1.0, 2026-11-29. Status: active. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
+Version 1.1, 2026-11-29. Status: active; Slice01 accepted50c1546. Depends on the maintenance candidate `fe5916157e582b4d22ef1063ffe78a8ba3c83608`; related to accepted terminal/controller/Scope behaviour and the [maintenance review](../artifacts/technical-debt-review-2026-11-28/review.md). Blocks accepted cleanup delivery to main, not future product design.
 
 ## Authority and outcome
 
@@ -39,4 +39,5 @@ Slice closure includes independent CDC review/reproduction, row walk, silent-dro
 
 ## Version history
 
+- 1.1 (2026-11-29), Slice01: accepted ordinary CLI library replacement after independent8/8 graph modes,168 bin tests and focused checks. Root approved carrying30 diagnostics in unchanged regions to03 (25 retained-test sites) /04 (five product source/rule pairs), preserving the final strict gate. No audit finding globally closes; shared0/5. First failure summaries/excerpts are not relabeled raw; unused Scope helper attribution corrected in the signed review. No structural re-slicing or Scope change.
 - 1.0 (2026-11-29): Operator-approved whole-arc library-first cleanup supersedes the maintenance HOLD and earlier termlens veto without changing historical findings or the shared correction cap. Opened 01.

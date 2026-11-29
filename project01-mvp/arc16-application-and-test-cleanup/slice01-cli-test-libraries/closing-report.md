@@ -1,5 +1,7 @@
 # Slice01 candidate closing report — CC
 
+Current CDC disposition: **accepted at50c1546**, with the explicit scoped Clippy carry and evidence qualifications in [independent verification](cdc-verification.md). The original CC proposal below is retained. [Retrospective](cdc-retrospective.md) complete. All six rows independently disposed; source remains a local candidate, not main-integrated. This delivers Arc16's ordinary-CLI replacement; specialized support and final broad quality remain03/04. No other silent drop or Scope change. Supporting evidence inventory: original `artifacts/cc-initial/` records and new raw `artifacts/cdc-initial/` gate logs; first-class plans/prompts/close documents are separate.
+
 Status: proposed-do, awaiting independent CDC review. This is the initial Slice01 assignment only; Slice02 has not started. Shared maintenance correction allowance remains 0/5.
 
 ## Delivered

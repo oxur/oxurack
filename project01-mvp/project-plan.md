@@ -1,6 +1,10 @@
 # Project 01 — oxurack MVP
 
-## Current Arc16 execution — 2026-11-29
+## Current Arc16 progress — 2026-11-29
+
+Project3.120 / Arc16v1.1: Slice01 accepted50c1546, six CL rows independently disposed, shared0/5 unchanged. Both CLI graph modes8/0, bin168/0, fmt/no-app/tree/persisted finite pass. Thirty strict-Clippy findings in unchanged regions remain03/04; this is scoped child acceptance, not a full strict gate or arc closure. Slice02 ordinary terminal library replacement is next under the same approved roles/ownership. Scope remains paused; all hardware/project/main-delivery boundaries below remain.
+
+## Historical Arc16 opening — 2026-11-29
 
 Project3.119: Duncan approved the entire refactor/removal in Autonomous Mode. [Arc16 application and test cleanup](arc16-application-and-test-cleanup/arc-plan.md) now owns the maintenance carryover and nine audit findings: 01 ordinary CLI libraries, 02 terminal-test libraries, 03 minimal owned-process fixtures, 04 application/parity/docs/Make/Python-removal closeout. Slice01 is opened with a concrete direct-library recipe at sourcefe591615 on codex/terminal-tech-debt-cleanup; one selected Luna6/high CC implements and Sol6.1/high CDC independently reviews, with serial ownership and the original shared0/5 correction allowance. Approved dev-only termlens0.11.11 has a documented nonblocking test-infrastructure risk, not an upstream-fix gate. The old HOLD is lifted only for this cleanup. Scope11/41ec357 stays parked; original03 witness and all project/arc release/hardware obligations retain their owners/status. Root coordinates the already-authorized main merge/push/actualCI after accepted handoff. No release/tag/native/new-inquiry/Scope-feature work; stop after Arc16.
 
@@ -1709,3 +1713,7 @@ Added a current pointer to the Operator-requested plan review after diagnosis an
 ## Version3.119 — approved Arc16 refactor and removal,2026-11-29
 
 Duncan approved execution of the entire cleanup using the revised practical-risk decision. Opened Arc16 and its first usable CLI-library slice; carried all TD and audit identities without acceptance or correction-budget reset. Established-library use and removal are the delivery, with minimal specialized support and full inherited application/parity gates. Root retains final integration coordination; Scope/physical/release gates are unchanged.
+
+## Version3.120 — Arc16/Slice01 accepted,2026-11-29
+
+Independent review accepts the ordinary CLI replacement at50c1546, with explicit baseline lint carry03/04 and original evidence qualifications. First child capability delivered, remaining audit/application/parity obligations stay open; proceed02 under whole-arc authority. No main/Scope/hardware acceptance is inferred.
