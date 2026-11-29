@@ -10,13 +10,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(unix)]
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const OUTPUT_LIMIT: u64 = 1_048_576;
 const PROCESS_LIMIT: Duration = Duration::from_secs(20);
 const CLEANUP_LIMIT: Duration = Duration::from_secs(2);
-const RETAINED_HOST_EXIT_RECEIPT: &str =
-    "/var/folders/dt/kc8ndn6d3kx8c1jnxr05drsh0000gn/T/oxurack-app-cli-1691-0/product.meta.exit.raw";
 const SEEDED_MIDI: &str = concat!(
     "376|90 43 41\n",
     "501|80 43 00\n",
@@ -197,20 +195,13 @@ fn parse_rack_exit_receipt(source: &str) -> Result<RackExitReceipt, String> {
 }
 
 #[test]
-#[ignore = "explicit control against the retained pre-repair hosted-process receipt"]
-fn retained_host_exit_receipt_decodes_some_one_as_code_one() {
-    let path = std::env::var_os("OXURACK_RETAINED_HOST_EXIT_RECEIPT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(RETAINED_HOST_EXIT_RECEIPT));
-    let source = std::fs::read_to_string(&path).expect("read retained pre-repair host receipt");
-    let decoded = parse_rack_exit_receipt(&source).expect("decode retained host receipt");
+fn rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files() {
+    let decoded = parse_rack_exit_receipt("rack_code=Some(1)\nrack_success=false\n")
+        .expect("decode a finite legacy-shaped receipt literal");
     assert_eq!(decoded.code, Some(1));
     assert_eq!(decoded.signal, None);
     assert!(!decoded.success);
-    println!(
-        "retained receipt {:?}: exit_code={:?}, signal={:?}, success={}",
-        path, decoded.code, decoded.signal, decoded.success
-    );
+    assert_eq!(decoded.stdout_reader_started, None);
 }
 
 struct Output {
@@ -295,7 +286,17 @@ fn read_bounded(mut reader: impl Read, raw_path: PathBuf) -> Captured {
 
 #[cfg(unix)]
 fn read_bounded_shared(mut reader: impl Read, raw_path: PathBuf, shared: Arc<Mutex<Captured>>) {
-    let mut raw = std::fs::File::create(raw_path).ok();
+    let mut raw = match std::fs::File::create(&raw_path) {
+        Ok(file) => Some(file),
+        Err(error) => {
+            if let Ok(mut captured) = shared.lock() {
+                captured
+                    .error
+                    .get_or_insert_with(|| format!("create raw stdout capture: {error}"));
+            }
+            None
+        }
+    };
     let mut buffer = [0u8; 8192];
     loop {
         match reader.read(&mut buffer) {
@@ -331,6 +332,19 @@ fn read_bounded_shared(mut reader: impl Read, raw_path: PathBuf, shared: Arc<Mut
             }
         }
     }
+}
+
+fn capture_completion_error(label: &str, capture: &Captured, joined: bool) -> Option<String> {
+    if !joined {
+        return Some(format!("{label} reader thread did not join"));
+    }
+    if capture.overflow {
+        return Some(format!("{label} capture exceeded its byte limit"));
+    }
+    capture
+        .error
+        .as_ref()
+        .map(|error| format!("{label} capture failed: {error}"))
 }
 
 fn run(args: &[OsString], input: &[u8]) -> Output {
@@ -562,13 +576,28 @@ fn clear_inherited_test_hooks(command: &mut Command) {
 }
 
 fn temp_dir() -> PathBuf {
-    let path = std::env::temp_dir().join(format!(
-        "oxurack-app-cli-{}-{}",
-        std::process::id(),
-        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir(&path).expect("create unique test directory");
-    path
+    unique_evidence_dir("app-cli", std::process::id()).expect("create unique test directory")
+}
+
+fn unique_evidence_dir(label: &str, owner_pid: u32) -> io::Result<PathBuf> {
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    for _ in 0..32 {
+        let attempt = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+        let path =
+            std::env::temp_dir().join(format!("oxurack-{label}-{owner_pid}-{timestamp}-{attempt}"));
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Ok(path),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(error),
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "could not allocate a unique retained evidence directory",
+    ))
 }
 
 struct TempDir {
@@ -1273,6 +1302,7 @@ fn pty_capture_until(
             .try_wait()
             .map_err(|error| format!("poll PTY child: {error}"))?
         {
+            drain_pty_after_exit(master, output, raw_path)?;
             return Ok(PtyWait::Exited(status));
         }
         if Instant::now() >= deadline {
@@ -1306,6 +1336,66 @@ fn pty_capture_until(
             }
         }
     }
+}
+
+#[cfg(unix)]
+fn drain_pty_after_exit(
+    master: &OwnedFd,
+    output: &mut Vec<u8>,
+    raw_path: &Path,
+) -> Result<(), String> {
+    use nix::errno::Errno;
+    use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
+    use nix::unistd::read;
+
+    let deadline = Instant::now() + Duration::from_millis(100);
+    for _ in 0..256 {
+        if output.len() as u64 > OUTPUT_LIMIT {
+            return Err(format!("PTY output exceeded {OUTPUT_LIMIT} bytes"));
+        }
+        let timeout_ms = deadline
+            .saturating_duration_since(Instant::now())
+            .as_millis()
+            .min(10) as u16;
+        let mut descriptors = [PollFd::new(master.as_fd(), PollFlags::POLLIN)];
+        poll(&mut descriptors, PollTimeout::from(timeout_ms))
+            .map_err(|error| format!("poll PTY master for final child-exit bytes: {error}"))?;
+        if !descriptors[0]
+            .revents()
+            .is_some_and(|events| events.intersects(PollFlags::POLLIN | PollFlags::POLLHUP))
+        {
+            if Instant::now() >= deadline {
+                return Ok(());
+            }
+            continue;
+        }
+        let mut bytes = [0u8; 4096];
+        match read(master, &mut bytes) {
+            Ok(0) | Err(Errno::EIO) => return Ok(()),
+            Ok(count) => {
+                output.extend_from_slice(&bytes[..count]);
+                let mut raw = std::fs::OpenOptions::new()
+                    .append(true)
+                    .open(raw_path)
+                    .map_err(|error| format!("open PTY raw artifact: {error}"))?;
+                raw.write_all(&bytes[..count])
+                    .map_err(|error| format!("write PTY raw artifact: {error}"))?;
+                if output.len() as u64 > OUTPUT_LIMIT {
+                    return Err(format!("PTY output exceeded {OUTPUT_LIMIT} bytes"));
+                }
+            }
+            Err(Errno::EINTR) | Err(Errno::EAGAIN) => {
+                if Instant::now() >= deadline {
+                    return Ok(());
+                }
+            }
+            Err(error) => return Err(format!("read PTY master after child exit: {error}")),
+        }
+        if Instant::now() >= deadline {
+            return Ok(());
+        }
+    }
+    Err("PTY final child-exit drain exceeded 256 reads".to_owned())
 }
 
 #[cfg(unix)]
@@ -3440,6 +3530,234 @@ fn foreground_no_result_stall_preserves_combined_output_prefixes() {
 
 #[cfg(unix)]
 #[test]
+fn foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure() {
+    use nix::unistd::{Pid, getpgid, getsid};
+    use std::os::unix::fs::OpenOptionsExt;
+
+    let patch = resource("turing-machine-midi.ron");
+    let mut run = HostedPtySession::spawn(
+        &patch,
+        "partial command then raw ETX under PTY output pressure",
+    );
+    run.wait_prompt().expect("wait for real rack ready prompt");
+    let host = Pid::from_raw(run.host_pid as i32);
+    let rack = Pid::from_raw(run.rack_pid as i32);
+    let host_sid = getsid(Some(host));
+    let host_group = getpgid(Some(host));
+    let rack_sid = getsid(Some(rack));
+    let rack_group = getpgid(Some(rack));
+    let foreground = nix::unistd::tcgetpgrp(&run.master);
+    let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
+    let workers = parse_process_rows(&children_raw, run.rack_pid);
+    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let worker_dirs = [
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--editor-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--trace-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+    ];
+    std::fs::write(
+        run.artifacts
+            .path()
+            .join("rack-children-before-play.ps.raw"),
+        &children_raw.stdout,
+    )
+    .expect("preserve raw-interrupt worker inventory");
+    let topology_ok = host_sid.ok() == Some(host)
+        && host_group.ok() == Some(host)
+        && rack_sid.ok() == Some(host)
+        && rack_group.ok() == Some(host)
+        && foreground.ok() == Some(host)
+        && run.rack_pid != run.host_pid
+        && child_inventory.status.success()
+        && children_raw.status.success()
+        && worker_dirs.iter().all(Option::is_some)
+        && workers
+            .iter()
+            .any(|(_, command)| command.contains("--editor-worker"))
+        && workers
+            .iter()
+            .any(|(_, command)| command.contains("--trace-worker"));
+    run.metadata.push_str(&format!(
+        "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nworkers={workers:?}\nworker_dirs={worker_dirs:?}\nproduct_slave_blocking={}\n",
+        run.product_slave_blocking,
+    ));
+    assert!(
+        topology_ok,
+        "raw-interrupt case lost foreground host/workers: {}",
+        run.metadata
+    );
+
+    let getter_start = run.captured.len();
+    run.send(b"get tm_main inversion_probability\r")
+        .expect("request initial fixture getter");
+    run.wait_for(|bytes| {
+        bytes[getter_start..]
+            .windows(b"tm_main.inversion_probability=0.125".len())
+            .any(|window| window == b"tm_main.inversion_probability=0.125")
+    })
+    .expect("observe current MIDI fixture q=0.125");
+    run.wait_for(|bytes| empty_ready_prompt_is_current(&bytes[getter_start..]))
+        .expect("wait for fresh ready prompt after initial getter");
+
+    let watch_start = run.captured.len();
+    run.send(b"watch on\r").expect("enable observation watch");
+    run.wait_for(|bytes| {
+        bytes[watch_start..]
+            .windows(b"observation watch on".len())
+            .any(|window| window == b"observation watch on")
+            && empty_ready_prompt_is_current(&bytes[watch_start..])
+    })
+    .expect("observe watch ACK and a new ready prompt");
+
+    let partial_start = run.captured.len();
+    run.send(b"set tm_main inversion_probability 0.9")
+        .expect("type an unfinished parameter edit");
+    run.wait_for(|bytes| {
+        bytes[partial_start..]
+            .windows(b"0.9".len())
+            .any(|window| window == b"0.9")
+    })
+    .expect("observe the unsubmitted partial edit");
+    let partial_visible = visible_terminal(&run.captured[partial_start..]);
+    assert!(
+        !partial_visible
+            .windows(b"tm_main.inversion_probability=0.9".len())
+            .any(|window| window == b"tm_main.inversion_probability=0.9"),
+        "partial set line was submitted before the pressure trigger"
+    );
+
+    let harness_slave = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(nix::libc::O_NOCTTY | nix::libc::O_NONBLOCK)
+        .open(&run.slave_path)
+        .expect("open an independent nonblocking PTY slave description");
+    // SAFETY: F_GETFL reads flags from this owned harness slave descriptor.
+    let harness_flags = unsafe { nix::libc::fcntl(harness_slave.as_raw_fd(), nix::libc::F_GETFL) };
+    assert!(
+        harness_flags >= 0 && harness_flags & nix::libc::O_NONBLOCK != 0,
+        "fresh harness slave is not nonblocking: flags={harness_flags}"
+    );
+    let terminal_prefill = prefill_pty_fd(harness_slave.as_raw_fd(), b'F')
+        .expect("fill output queue through fresh slave file description");
+    assert!(!terminal_prefill.is_empty());
+    std::fs::write(
+        run.artifacts.path().join("terminal.prefill.raw"),
+        &terminal_prefill,
+    )
+    .expect("preserve exact partial-interrupt output prefill");
+    drop(harness_slave);
+    run.metadata.push_str(&format!(
+        "partial_edit={:?}\nterminal_pressure_bytes={}\nharness_slave_flags={harness_flags}\nproduct_slave_blocking={}\ninterrupt_input=x then raw-03\n",
+        String::from_utf8_lossy(&partial_visible),
+        terminal_prefill.len(),
+        run.product_slave_blocking,
+    ));
+
+    let pressure_started = Instant::now();
+    let pressure_deadline = pressure_started + Duration::from_secs(4);
+    run.send(b"x")
+        .expect("send frozen raw-interrupt prefix byte");
+    run.send(&[0x03])
+        .expect("send raw ETX byte without newline");
+    let cleanup = observe_hosted_cleanup_until(
+        &mut run,
+        &helper_pids,
+        &worker_dirs,
+        "partial line and raw ETX with terminal output queue held",
+        false,
+        pressure_deadline,
+    );
+    std::fs::write(
+        run.artifacts.path().join("live-observer-attempts.json"),
+        serde_json::to_vec_pretty(&cleanup.receipt)
+            .expect("serialize raw-interrupt cleanup witness"),
+    )
+    .expect("preserve raw-interrupt observer receipt");
+    let rack_status = run
+        .wait_for_rack_status_until(pressure_deadline, false)
+        .expect("wait for raw-interrupt rack exit without draining held PTY");
+    let elapsed = pressure_started.elapsed();
+    run.metadata.push_str(&format!(
+        "cleanup_witness={}\ncleanup_poll_error={:?}\nrack_status={rack_status:?}\npressure_elapsed={elapsed:?}\n",
+        cleanup.witness, cleanup.poll_error,
+    ));
+    std::fs::write(run.artifacts.path().join("host.process.txt"), &run.metadata)
+        .expect("preserve raw-interrupt rack status before release");
+    assert!(
+        cleanup.witness,
+        "raw-interrupt missed live helper/Termios cleanup witness"
+    );
+    assert!(
+        cleanup.poll_error.is_none(),
+        "raw-interrupt observer failed: {:?}",
+        cleanup.poll_error
+    );
+    assert_eq!(
+        rack_status.code,
+        Some(1),
+        "raw-interrupt recovery did not exit1"
+    );
+    assert_eq!(rack_status.signal, None, "raw-interrupt rack was signaled");
+    assert!(
+        elapsed <= Duration::from_secs(4),
+        "raw-interrupt exceeded four seconds: {elapsed:?}"
+    );
+
+    let (receipt_text, receipt) = run
+        .wait_for_rack_receipt_unread()
+        .expect("capture raw-interrupt rack receipt without reading terminal");
+    run.metadata
+        .push_str(&format!("rack_receipt={receipt_text}\n"));
+    assert_eq!(receipt.code, Some(1));
+    assert_eq!(receipt.stdout_reader_completed, Some(true));
+    assert_eq!(receipt.stdout_reader_joined, Some(true));
+    assert_eq!(receipt.stdout_overflow, Some(false));
+    assert_eq!(receipt.stdout_error, None);
+    let stdout = std::fs::read(run.artifacts.path().join("product-midi.stdout.raw"))
+        .expect("read raw-interrupt MIDI stdout capture");
+    assert!(
+        stdout.is_empty(),
+        "raw-interrupt no-result case emitted MIDI bytes"
+    );
+    run.release_after_observer();
+    let terminal = std::fs::read(&run.raw_path).expect("read post-exit raw-interrupt PTY bytes");
+    let owned_group_empty = run.metadata.contains("owned_group_empty=true");
+    assert_eq!(
+        run.host_status.as_ref().map(ExitStatus::success),
+        Some(true)
+    );
+    assert_eq!(run.termios_restored, Some(true));
+    assert!(
+        owned_group_empty,
+        "raw-interrupt foreground group retained members"
+    );
+    let retained = run.retain_artifacts("shutdown-partial-raw03");
+    println!(
+        "partial/raw-byte recovery: host/rack/workers={}/{}/{workers:?}, q getter=0.125, watch ACK observed, unsubmitted edit retained, fresh-slave prefill={} bytes, blocking product slave={}, sent x then raw03, no PTY read during recovery, rack exit1 at {elapsed:?}, live cleanup={}, terminal bytes after release={}, MIDI bytes={}, host/Termios/group={:?}/{:?}/{}, evidence={}",
+        run.host_pid,
+        run.rack_pid,
+        terminal_prefill.len(),
+        run.product_slave_blocking,
+        cleanup.witness,
+        terminal.len(),
+        stdout.len(),
+        run.host_status,
+        run.termios_restored,
+        owned_group_empty,
+        retained.display(),
+    );
+    run.cleanup()
+        .expect("remove successful raw-interrupt artifacts");
+}
+
+#[cfg(unix)]
+#[test]
 fn public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_exit() {
     let patch = resource("turing-machine-midi.ron");
     let mut run = HostedPtySession::spawn_with_closed_stdout(
@@ -3840,6 +4158,151 @@ fn owned_group_probe_distinguishes_absent_present_and_unobservable() {
     assert_eq!(decode_owned_group_probe(Ok(())), Ok(true));
     assert_eq!(decode_owned_group_probe(Err(Errno::ESRCH)), Ok(false));
     assert!(decode_owned_group_probe(Err(Errno::EPERM)).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn hosted_metadata_write_failure_reaps_only_its_owned_rack_group() {
+    use nix::pty::openpty;
+    use std::os::unix::process::CommandExt;
+
+    let artifacts = TempDir::new();
+    let metadata_path = artifacts.path().join("missing-parent/product.meta.raw");
+    let failure_receipt_path = artifacts.path().join("metadata-failure.receipt");
+    let patch = resource("turing-machine-midi.ron");
+    let pty = openpty(None, None).expect("open metadata-failure control PTY");
+    let slave_fd = pty.slave.as_raw_fd();
+    let mut command = Command::new(std::env::current_exe().expect("locate Rust test binary"));
+    command
+        .args([
+            OsString::from("--exact"),
+            OsString::from("owned_pty_host_adapter"),
+            OsString::from("--ignored"),
+            OsString::from("--nocapture"),
+        ])
+        .env("OXURACK_TEST_HOST_METADATA", &metadata_path)
+        .env("OXURACK_TEST_HOST_PATCH", &patch)
+        .env("OXURACK_TEST_HOST_FAIL_METADATA", "yes")
+        .env("OXURACK_TEST_HOST_FAILURE_RECEIPT", &failure_receipt_path)
+        .env("OXURACK_TEST_HOST_STDOUT_MODE", "drain")
+        .stdin(Stdio::from(
+            pty.slave.try_clone().expect("clone control PTY stdin"),
+        ))
+        .stdout(Stdio::null())
+        .stderr(Stdio::from(
+            pty.slave.try_clone().expect("clone control PTY stderr"),
+        ));
+    // SAFETY: the test owns this foreground session and its controlling PTY.
+    unsafe {
+        command.pre_exec(move || {
+            if nix::libc::setsid() == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            if nix::libc::ioctl(slave_fd, nix::libc::TIOCSCTTY.into(), 0) == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            if nix::libc::tcsetpgrp(slave_fd, nix::libc::getpgrp()) == -1 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let child = command
+        .spawn()
+        .expect("spawn owned host for metadata-failure cleanup control");
+    drop(command);
+    let host_pid = child.id();
+    let mut guard = ChildGuard {
+        child,
+        process_group: Some(host_pid as i32),
+        cleanup_group_after_exit: true,
+    };
+    drop(pty.slave);
+    let host_status = guard
+        .wait_until(Instant::now() + Duration::from_secs(4))
+        .expect("wait for bounded metadata-failure host completion");
+    let failure_receipt = std::fs::read_to_string(&failure_receipt_path)
+        .expect("read metadata-failure receipt containing spawned rack identity");
+    let rack_pid = failure_receipt
+        .lines()
+        .find_map(|line| line.strip_prefix("rack_pid=")?.parse::<u32>().ok())
+        .expect("failure receipt records exact spawned rack PID");
+    let worker_pids = failure_receipt
+        .lines()
+        .find_map(|line| line.strip_prefix("worker_pids="))
+        .unwrap_or("[]")
+        .trim_matches(['[', ']'])
+        .split(',')
+        .filter_map(|pid| pid.trim().parse::<u32>().ok())
+        .collect::<Vec<_>>();
+    #[cfg(unix)]
+    use std::os::unix::process::ExitStatusExt;
+    let absence_deadline = Instant::now() + Duration::from_secs(2);
+    let mut absence_attempts = Vec::new();
+    let (group_probe, rack_probe, worker_probes) = loop {
+        let group = owned_process_group_exists(host_pid as i32);
+        let rack = owned_process_exists(rack_pid);
+        let workers = worker_pids
+            .iter()
+            .map(|pid| (*pid, owned_process_exists(*pid)))
+            .collect::<Vec<_>>();
+        absence_attempts.push(format!("group={group:?};rack={rack:?};workers={workers:?}"));
+        if group == Ok(false)
+            && rack == Ok(false)
+            && workers.iter().all(|(_, state)| *state == Ok(false))
+        {
+            break (group, rack, workers);
+        }
+        if Instant::now() >= absence_deadline {
+            break (group, rack, workers);
+        }
+        thread::sleep(Duration::from_millis(10));
+    };
+    let report = format!(
+        "host_pid={host_pid}\nrack_pid={rack_pid}\nhost_status={host_status:?}\nhost_signal={:?}\nowned_group_probe={group_probe:?}\nrack_pid_probe={rack_probe:?}\nworker_pid_probes={worker_probes:?}\nabsence_attempts={absence_attempts:?}\nrack_exit_status=unobserved\npost-kill_termios=unobserved\nfailure_receipt={failure_receipt}\n",
+        host_status.signal(),
+    );
+    std::fs::write(artifacts.path().join("control.process.txt"), &report)
+        .expect("preserve metadata-failure cleanup outcome");
+    let retained = unique_evidence_dir("host-metadata-failure", host_pid)
+        .expect("create exclusive metadata-failure evidence directory");
+    for name in ["metadata-failure.receipt", "control.process.txt"] {
+        std::fs::copy(artifacts.path().join(name), retained.join(name))
+            .expect("retain metadata-failure control evidence");
+    }
+    println!(
+        "metadata failure control receipt: temp={} retained={} report={report}",
+        artifacts.path().display(),
+        retained.display(),
+    );
+    assert_eq!(host_status.signal(), Some(nix::libc::SIGKILL));
+    assert!(!host_status.success());
+    assert!(failure_receipt.contains(&format!("host_pid={host_pid}")));
+    assert!(failure_receipt.contains(&format!("owned_group={host_pid}")));
+    assert!(failure_receipt.contains("worker_pids="));
+    assert!(failure_receipt.contains("metadata_error=Err("));
+    assert_eq!(
+        rack_probe,
+        Ok(false),
+        "metadata-failure rack PID remained live"
+    );
+    assert_eq!(
+        group_probe,
+        Ok(false),
+        "metadata-failure owned group remained"
+    );
+    assert!(
+        worker_probes.iter().all(|(_, state)| *state == Ok(false)),
+        "metadata-failure worker PID remained: {worker_probes:?}"
+    );
+    println!(
+        "host metadata-write failure control: host/rack/workers={host_pid}/{rack_pid}/{worker_pids:?}, host signal=SIGKILL from owned-group guard, rack/workers/group absent; rack exit/Termios unobserved, evidence={}",
+        retained.display(),
+    );
+    guard.disarm_group_cleanup();
+    artifacts
+        .cleanup()
+        .expect("remove successful metadata-failure temp artifacts");
 }
 
 #[cfg(unix)]
@@ -4319,12 +4782,32 @@ fn observe_hosted_cleanup_with_pty_pump(
     origin: &str,
     pump_pty: bool,
 ) -> HostedCleanupObservation {
+    observe_hosted_cleanup_until(
+        run,
+        helper_pids,
+        worker_dirs,
+        origin,
+        pump_pty,
+        Instant::now() + Duration::from_secs(3),
+    )
+}
+
+#[cfg(unix)]
+fn observe_hosted_cleanup_until(
+    run: &mut HostedPtySession,
+    helper_pids: &[u32],
+    worker_dirs: &[Option<PathBuf>],
+    origin: &str,
+    pump_pty: bool,
+    deadline: Instant,
+) -> HostedCleanupObservation {
     let started = Instant::now();
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let deadline_ms = deadline.saturating_duration_since(started).as_millis();
     let mut attempts = Vec::new();
     let mut witness = false;
     let mut overflow = false;
     let mut poll_error = None;
+    let mut rack_exit_observed = false;
     while Instant::now() < deadline {
         if attempts.len() >= 128 {
             overflow = true;
@@ -4402,6 +4885,10 @@ fn observe_hosted_cleanup_with_pty_pump(
             witness = true;
             break;
         }
+        if !rack_live_before {
+            rack_exit_observed = true;
+            break;
+        }
         if pump_pty {
             if let Err(error) = run.pump_for_poll(Duration::from_millis(5)) {
                 poll_error = Some(error);
@@ -4414,11 +4901,13 @@ fn observe_hosted_cleanup_with_pty_pump(
     HostedCleanupObservation {
         receipt: serde_json::json!({
             "origin": origin,
-            "deadline_ms": 3000,
+            "deadline_ms": deadline_ms,
             "attempt_count": attempts.len(),
             "overflow": overflow,
             "poll_error": poll_error,
             "parent_live_cleanup": witness,
+            "rack_exit_observed": rack_exit_observed,
+            "elapsed_ms": started.elapsed().as_millis(),
             "attempts": attempts,
         }),
         witness,
@@ -4465,6 +4954,17 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
     let foreground = nix::unistd::tcgetpgrp(&run.master);
     let (child_inventory, children_raw) = scoped_child_processes(run.rack_pid);
     let workers = parse_process_rows(&children_raw, run.rack_pid);
+    let helper_pids = workers.iter().map(|(pid, _)| *pid).collect::<Vec<_>>();
+    let worker_dirs = [
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--editor-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--editor-worker")),
+        workers
+            .iter()
+            .find(|(_, command)| command.contains("--trace-worker"))
+            .and_then(|(_, command)| worker_directory(command, "--trace-worker")),
+    ];
     std::fs::write(
         run.artifacts
             .path()
@@ -4480,6 +4980,7 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
         && run.rack_pid != run.host_pid
         && child_inventory.status.success()
         && children_raw.status.success()
+        && worker_dirs.iter().all(Option::is_some)
         && workers
             .iter()
             .any(|(_, command)| command.contains("--editor-worker"))
@@ -4487,7 +4988,7 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
             .iter()
             .any(|(_, command)| command.contains("--trace-worker"));
     run.metadata.push_str(&format!(
-        "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nchildren={workers:?}\n",
+        "host_sid={host_sid:?}\nhost_group={host_group:?}\nrack_sid={rack_sid:?}\nrack_group={rack_group:?}\nforeground={foreground:?}\nchild_inventory={:?}\nchildren={workers:?}\nworker_dirs={worker_dirs:?}\n",
         child_inventory.status,
     ));
     run.send(b"set clock_main bpm 1000.0\r")
@@ -4541,10 +5042,22 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
         Err(error) => panic!("released trace PTY capture failed: {error}"),
     }
     run.send(b"quit\r").expect("quit after releasing stdout");
+    let cleanup = observe_hosted_cleanup(
+        &mut run,
+        &helper_pids,
+        &worker_dirs,
+        "natural quit after trace stdout release",
+    );
+    std::fs::write(
+        run.artifacts.path().join("live-observer-attempts.json"),
+        serde_json::to_vec_pretty(&cleanup.receipt)
+            .expect("serialize released-trace rack-live cleanup witness"),
+    )
+    .expect("preserve released-trace cleanup observer receipt");
     let (receipt_text, receipt) = run
         .wait_for_rack_receipt()
         .expect("capture natural rack exit receipt");
-    run.metadata.push_str(&format!("trace_release_samples={first},{second}\ntrace_release_elapsed={first_elapsed:?},{second_elapsed:?},{second_after_play:?}\nrack_receipt={receipt_text}\n"));
+    run.metadata.push_str(&format!("trace_release_samples={first},{second}\ntrace_release_elapsed={first_elapsed:?},{second_elapsed:?},{second_after_play:?}\ncleanup_witness={}\ncleanup_poll_error={:?}\nrack_receipt={receipt_text}\n", cleanup.witness, cleanup.poll_error));
     run.release_after_observer();
     let midi = std::fs::read(run.artifacts.path().join("product-midi.stdout.raw"))
         .expect("read complete product MIDI pipe capture");
@@ -4578,6 +5091,15 @@ fn foreground_host_trace_stdout_release_before_deadline_preserves_midi() {
         run.metadata
     );
     assert!(receipt.success, "rack receipt marked successful exit false");
+    assert!(
+        cleanup.witness,
+        "released trace missed rack-live helper-reap/full-Termios bracket"
+    );
+    assert!(
+        cleanup.poll_error.is_none(),
+        "released trace cleanup observation failed: {:?}",
+        cleanup.poll_error
+    );
     assert_eq!(receipt.stdout_reader_completed, Some(true));
     assert_eq!(receipt.stdout_reader_joined, Some(true));
     assert_eq!(receipt.stdout_overflow, Some(false));
@@ -5519,8 +6041,12 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
     let samples = status_sample_values(&stderr_capture.bytes);
     let monotonic_samples = samples.windows(2).all(|pair| pair[0] <= pair[1]);
     let rows = strict_midi_trace_rows(&stdout_capture.bytes);
+    let stdout_completion_error =
+        capture_completion_error("command-flood stdout", &stdout_capture, stdout_joined);
+    let stderr_completion_error =
+        capture_completion_error("command-flood stderr", &stderr_capture, stderr_joined);
     let metadata = format!(
-        "pid={pid}\nprocess_group={pid}\nstatus={status:?}\ntimed_out={timed_out}\ninput_write_complete={input_written}\ninput_bytes={}\nwrite_error={write_error:?}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nchild_inventory={:?}\nchildren={:?}\nworkers={workers:?}\nhelper_states={helper_states:?}\nowned_group={group_probe:?}\nstatus_count={status_count}\nsamples={samples:?}\nmonotonic_samples={monotonic_samples}\nproduct_midi_bytes={}\nproduct_midi_rows={rows:?}\nstdout_capture={:?}\nstderr_capture={:?}\n",
+        "pid={pid}\nprocess_group={pid}\nstatus={status:?}\ntimed_out={timed_out}\ninput_write_complete={input_written}\ninput_bytes={}\nwrite_error={write_error:?}\nwait_error={wait_error:?}\nstdout_joined={stdout_joined}\nstderr_joined={stderr_joined}\nstdout_completion_error={stdout_completion_error:?}\nstderr_completion_error={stderr_completion_error:?}\nchild_inventory={:?}\nchildren={:?}\nworkers={workers:?}\nhelper_states={helper_states:?}\nowned_group={group_probe:?}\nstatus_count={status_count}\nsamples={samples:?}\nmonotonic_samples={monotonic_samples}\nproduct_midi_bytes={}\nproduct_midi_rows={rows:?}\nstdout_capture={:?}\nstderr_capture={:?}\n",
         commands.len(),
         inventory.status,
         process_snapshot.status,
@@ -5574,6 +6100,10 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         stdout_joined && stderr_joined,
         "command-flood readers did not join: {metadata}"
     );
+    assert!(
+        stdout_completion_error.is_none() && stderr_completion_error.is_none(),
+        "command-flood stream proof had an incomplete capture: {metadata}"
+    );
     assert_eq!(
         status_count, 64,
         "command flood completed wrong status count: {metadata}"
@@ -5602,8 +6132,8 @@ fn pipe_mode_playing_command_flood_completes_and_reaps_helpers() {
         Ok(false),
         "owned command-flood process group remains or is unobservable: {group_probe:?}"
     );
-    let retained = PathBuf::from("/private/tmp").join(format!("oxurack-trace-command-flood-{pid}"));
-    std::fs::create_dir_all(&retained).expect("create retained command-flood evidence directory");
+    let retained = unique_evidence_dir("trace-command-flood", pid)
+        .expect("create exclusive retained command-flood evidence directory");
     for name in [
         "argv.txt",
         "stdin.raw",
@@ -5832,10 +6362,17 @@ fn owned_pty_host_adapter() {
             std::env::var_os("OXURACK_TEST_HOST_FAILURE_RECEIPT")
                 .expect("injected failure receipt path"),
         );
+        let (child_inventory, child_processes) = scoped_child_processes(rack_pid);
+        let worker_pids = parse_process_rows(&child_processes, rack_pid)
+            .into_iter()
+            .map(|(pid, _)| pid)
+            .collect::<Vec<_>>();
         std::fs::write(
             failure_record,
             format!(
-                "host_pid={host_pid}\nrack_pid={rack_pid}\nowned_group={owned_group}\nmetadata_error={metadata_write:?}\n"
+                "host_pid={host_pid}\nrack_pid={rack_pid}\nowned_group={owned_group}\nchild_inventory_status={:?}\nchild_process_status={:?}\nworker_pids={worker_pids:?}\nmetadata_error={metadata_write:?}\n",
+                child_inventory.status,
+                child_processes.status,
             ),
         )
         .expect("record spawned rack PID before RAII group cleanup");
@@ -5870,19 +6407,17 @@ fn owned_pty_host_adapter() {
     let status = wait_result.as_ref().ok().and_then(Option::as_ref);
     #[cfg(unix)]
     use std::os::unix::process::ExitStatusExt;
-    if held_stdout {
-        let status_receipt = serde_json::json!({
-            "rack_status": status.map(|status| format!("{status:?}")),
-            "rack_code": status.and_then(ExitStatus::code),
-            "rack_signal": status.and_then(ExitStatusExt::signal),
-            "rack_success": status.is_some_and(ExitStatus::success),
-        });
-        std::fs::write(
-            metadata_path.with_extension("rack-status.json"),
-            serde_json::to_vec_pretty(&status_receipt).expect("serialize rack status receipt"),
-        )
-        .expect("write bounded rack status before releasing held stdout");
-    }
+    let status_receipt = serde_json::json!({
+        "rack_status": status.map(|status| format!("{status:?}")),
+        "rack_code": status.and_then(ExitStatus::code),
+        "rack_signal": status.and_then(ExitStatusExt::signal),
+        "rack_success": status.is_some_and(ExitStatus::success),
+    });
+    std::fs::write(
+        metadata_path.with_extension("rack-status.json"),
+        serde_json::to_vec_pretty(&status_receipt).expect("serialize rack status receipt"),
+    )
+    .expect("write actual rack status before stdout capture completion");
     let capture_result = if closed_stdout {
         None
     } else {
@@ -5947,6 +6482,8 @@ fn owned_pty_host_adapter() {
 struct HostedPtySession {
     artifacts: TempDir,
     master: OwnedFd,
+    slave_path: PathBuf,
+    product_slave_blocking: bool,
     guard: ChildGuard,
     raw_path: PathBuf,
     input_path: PathBuf,
@@ -5969,7 +6506,11 @@ struct HostedPtySession {
 
 #[cfg(unix)]
 fn prefill_pty_slave(slave: &OwnedFd) -> io::Result<Vec<u8>> {
-    let fd = slave.as_raw_fd();
+    prefill_pty_fd(slave.as_raw_fd(), b'H')
+}
+
+#[cfg(unix)]
+fn prefill_pty_fd(fd: i32, byte: u8) -> io::Result<Vec<u8>> {
     // SAFETY: F_GETFL reads flags from this owned PTY slave descriptor.
     let original_flags = unsafe { nix::libc::fcntl(fd, nix::libc::F_GETFL) };
     if original_flags == -1 {
@@ -5987,7 +6528,7 @@ fn prefill_pty_slave(slave: &OwnedFd) -> io::Result<Vec<u8>> {
         return Err(io::Error::last_os_error());
     }
     let result = (|| {
-        let chunk = [b'H'; 4096];
+        let chunk = [byte; 4096];
         let mut filled = Vec::new();
         loop {
             // SAFETY: chunk is readable and the PTY descriptor is owned by this test.
@@ -6072,6 +6613,15 @@ impl HostedPtySession {
         let pty = openpty(Some(&requested_size), None).expect("open hosted 100x100 PTY");
         let baseline = tcgetattr(&pty.master).expect("read hosted master Termios baseline");
         let slave_fd = pty.slave.as_raw_fd();
+        let slave_path = nix::unistd::ttyname(&pty.slave).expect("record owned PTY slave path");
+        // SAFETY: F_GETFL reads status flags from the owned product slave.
+        let original_slave_flags = unsafe { nix::libc::fcntl(slave_fd, nix::libc::F_GETFL) };
+        assert!(
+            original_slave_flags >= 0,
+            "read product slave flags: {}",
+            io::Error::last_os_error()
+        );
+        let product_slave_blocking = original_slave_flags & nix::libc::O_NONBLOCK == 0;
         let prefilled_terminal = if terminal_prefilled {
             let prefill =
                 prefill_pty_slave(&pty.slave).expect("prefill terminal slave output queue");
@@ -6189,6 +6739,8 @@ impl HostedPtySession {
         Self {
             artifacts,
             master: pty.master,
+            slave_path,
+            product_slave_blocking,
             guard,
             raw_path,
             input_path,
@@ -6247,6 +6799,17 @@ impl HostedPtySession {
     }
 
     fn wait_for_rack_receipt(&mut self) -> Result<(String, RackExitReceipt), String> {
+        self.wait_for_rack_receipt_with_pty_pump(true)
+    }
+
+    fn wait_for_rack_receipt_unread(&mut self) -> Result<(String, RackExitReceipt), String> {
+        self.wait_for_rack_receipt_with_pty_pump(false)
+    }
+
+    fn wait_for_rack_receipt_with_pty_pump(
+        &mut self,
+        pump_pty: bool,
+    ) -> Result<(String, RackExitReceipt), String> {
         let path = self.metadata_path.with_extension("exit.json");
         let deadline = Instant::now() + PROCESS_LIMIT;
         loop {
@@ -6262,7 +6825,11 @@ impl HostedPtySession {
             if Instant::now() >= deadline {
                 return Err("bounded wait for rack exit receipt expired".to_owned());
             }
-            self.pump_for_poll(Duration::from_millis(5))?;
+            if pump_pty {
+                self.pump_for_poll(Duration::from_millis(5))?;
+            } else {
+                thread::sleep(Duration::from_millis(5));
+            }
         }
     }
 
@@ -6312,9 +6879,8 @@ impl HostedPtySession {
     }
 
     fn retain_artifacts(&self, label: &str) -> PathBuf {
-        let retained =
-            PathBuf::from("/private/tmp").join(format!("oxurack-{label}-{}", self.host_pid));
-        std::fs::create_dir_all(&retained).expect("create retained hosted-run evidence directory");
+        let retained = unique_evidence_dir(label, self.host_pid)
+            .expect("create exclusive retained hosted-run evidence directory");
         for name in [
             "host.process.txt",
             "pty.raw",
@@ -6420,11 +6986,10 @@ impl Drop for HostedPtySession {
             self.artifacts.path().join("host.process.txt"),
             &self.metadata,
         );
-        let retained =
-            PathBuf::from("/private/tmp").join(format!("oxurack-hosted-failure-{}", self.host_pid));
-        if std::fs::create_dir_all(&retained).is_err() {
-            return;
-        }
+        let retained = match unique_evidence_dir("hosted-failure", self.host_pid) {
+            Ok(path) => path,
+            Err(_) => return,
+        };
         for name in [
             "host.process.txt",
             "pty.raw",
