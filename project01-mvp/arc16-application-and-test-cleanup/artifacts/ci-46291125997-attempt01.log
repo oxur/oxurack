@@ -1,0 +1,508 @@
+macOS build and tests	Test the workspace including the application and doctests	﻿2026-11-29T17:43:40.8557300Z ##[group]Run make test 2>&1 | tee ci-logs/workspace-tests.log
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8557800Z [36;1mmake test 2>&1 | tee ci-logs/workspace-tests.log[0m
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8593950Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8594370Z env:
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8594850Z   CARGO_TERM_COLOR: always
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8595180Z   RUST_BACKTRACE: 1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8595540Z   TMPDIR: /tmp/oxurack-ci.au3cz2
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8595800Z   OXURACK_CI_TMP: /tmp/oxurack-ci.au3cz2
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.8596230Z ##[endgroup]
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.9567470Z [1;34mRunning tests...[0m
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:40.9598450Z [1;36m• Running all workspace targets with all features...[0m
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.1102410Z [1m[92m Downloading[0m crates ...
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.1929140Z [1m[92m  Downloaded[0m diff v0.1.13
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.1980440Z [1m[92m  Downloaded[0m anyhow v1.0.102
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2071200Z [1m[92m  Downloaded[0m cfg_aliases v0.1.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2085560Z [1m[92m  Downloaded[0m filedescriptor v0.8.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2103530Z [1m[92m  Downloaded[0m difflib v0.4.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2121800Z [1m[92m  Downloaded[0m normalize-line-endings v0.3.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2136330Z [1m[92m  Downloaded[0m assert_fs v1.1.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2181850Z [1m[92m  Downloaded[0m autocfg v1.5.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2226540Z [1m[92m  Downloaded[0m predicates-core v1.0.10
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2253380Z [1m[92m  Downloaded[0m same-file v1.0.6
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2275700Z [1m[92m  Downloaded[0m spin_sleep v1.3.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2319810Z [1m[92m  Downloaded[0m downcast-rs v1.2.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2334510Z [1m[92m  Downloaded[0m globwalk v0.9.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2359050Z [1m[92m  Downloaded[0m shell-words v1.1.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2402150Z [1m[92m  Downloaded[0m fastrand v2.5.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2425510Z [1m[92m  Downloaded[0m float-cmp v0.10.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2434600Z [1m[92m  Downloaded[0m predicates-tree v1.0.13
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2481430Z [1m[92m  Downloaded[0m audio_thread_priority v0.34.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2522550Z [1m[92m  Downloaded[0m crossbeam-deque v0.8.8
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2544320Z [1m[92m  Downloaded[0m termtree v0.5.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2576160Z [1m[92m  Downloaded[0m assert_cmd v2.2.2
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2593350Z [1m[92m  Downloaded[0m mach2 v0.4.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2666560Z [1m[92m  Downloaded[0m portable-pty v0.9.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2698210Z [1m[92m  Downloaded[0m crossbeam-epoch v0.9.21
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2740340Z [1m[92m  Downloaded[0m thiserror v1.0.69
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2850810Z [1m[92m  Downloaded[0m wait-timeout v0.2.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2877140Z [1m[92m  Downloaded[0m globset v0.4.21
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2907620Z [1m[92m  Downloaded[0m quanta v0.12.6
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2948550Z [1m[92m  Downloaded[0m predicates v3.1.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.2993230Z [1m[92m  Downloaded[0m rtrb v0.3.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3024970Z [1m[92m  Downloaded[0m serial2 v0.2.39
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3078160Z [1m[92m  Downloaded[0m tempfile v3.27.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3123480Z [1m[92m  Downloaded[0m thiserror-impl v1.0.69
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3145690Z [1m[92m  Downloaded[0m walkdir v2.5.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3181060Z [1m[92m  Downloaded[0m num-traits v0.2.19
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3226350Z [1m[92m  Downloaded[0m ignore v0.4.31
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3264710Z [1m[92m  Downloaded[0m pretty_assertions v1.4.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3290680Z [1m[92m  Downloaded[0m tinyvec v1.13.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3348720Z [1m[92m  Downloaded[0m vt100 v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3378340Z [1m[92m  Downloaded[0m vte v0.15.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3413410Z [1m[92m  Downloaded[0m yansi v1.0.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3457860Z [1m[92m  Downloaded[0m regex v1.13.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3552800Z [1m[92m  Downloaded[0m unicode-normalization v0.1.26
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3607200Z [1m[92m  Downloaded[0m aho-corasick v1.1.5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3693290Z [1m[92m  Downloaded[0m nix v0.28.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3880600Z [1m[92m  Downloaded[0m bstr v1.14.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.3996810Z [1m[92m  Downloaded[0m regex-syntax v0.8.11
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.4092220Z [1m[92m  Downloaded[0m termlens v0.11.11
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.4178690Z [1m[92m  Downloaded[0m regex-automata v0.4.18
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.5473920Z [1m[92m   Compiling[0m crossbeam-utils v0.8.21
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.5514750Z [1m[92m   Compiling[0m hashbrown v0.16.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.5590990Z [1m[92m   Compiling[0m erased-serde v0.4.10
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:41.7542760Z [1m[92m   Compiling[0m once_cell v1.21.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.0085660Z [1m[92m   Compiling[0m bevy_platform v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.0293180Z [1m[92m   Compiling[0m bevy_reflect_derive v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.1424770Z [1m[92m   Compiling[0m bevy_utils v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.2049790Z [1m[92m   Compiling[0m assert_type_match v0.1.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.2239270Z [1m[92m   Compiling[0m indexmap v2.13.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.6502850Z [1m[92m   Compiling[0m crossbeam-queue v0.3.12
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.6905360Z [1m[92m   Compiling[0m concurrent-queue v2.5.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.7516410Z [1m[92m   Compiling[0m bevy_tasks v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.8242030Z [1m[92m   Compiling[0m mach2 v0.4.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:42.9939950Z [1m[92m   Compiling[0m bevy_ecs v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.0291150Z [1m[92m   Compiling[0m audio_thread_priority v0.34.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.1782550Z [1m[92m   Compiling[0m quanta v0.12.6
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.3734070Z [1m[92m   Compiling[0m spin_sleep v1.3.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.4479010Z [1m[92m   Compiling[0m rtrb v0.3.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.5940460Z [1m[92m   Compiling[0m ron v0.12.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:43.5945200Z [1m[92m   Compiling[0m bevy_reflect v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:44.6386520Z [1m[92m   Compiling[0m diff v0.1.13
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:44.8055740Z [1m[92m   Compiling[0m yansi v1.0.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:45.0682570Z [1m[92m   Compiling[0m pretty_assertions v1.4.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:45.2153110Z [1m[92m   Compiling[0m aho-corasick v1.1.5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:46.4308550Z [1m[92m   Compiling[0m oxurack-midi v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-midi)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:46.7824500Z [1m[92m   Compiling[0m oxurack-rt v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-rt)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:47.2704630Z [1m[92m   Compiling[0m regex-syntax v0.8.11
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:47.8308090Z [1m[92m   Compiling[0m rustix v1.1.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:48.2711140Z [1m[92m   Compiling[0m autocfg v1.5.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:48.4757490Z [1m[92m   Compiling[0m num-traits v0.2.19
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:48.5904280Z [1m[92m   Compiling[0m regex-automata v0.4.18
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:50.8298580Z [1m[92m   Compiling[0m bevy_app v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:51.8562730Z [1m[92m   Compiling[0m oxurack-core v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-core)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:52.0901930Z [1m[92m   Compiling[0m crossbeam-epoch v0.9.21
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:52.2702560Z [1m[92m   Compiling[0m bstr v1.14.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:52.8582960Z [1m[92m   Compiling[0m petgraph v0.7.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:53.1088370Z [1m[92m   Compiling[0m thiserror v1.0.69
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:53.2676410Z [1m[92m   Compiling[0m cfg_aliases v0.1.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:53.3120210Z [1m[92m   Compiling[0m crossbeam-deque v0.8.8
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:53.4583590Z [1m[92m   Compiling[0m nix v0.28.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:53.6837140Z [1m[92m   Compiling[0m oxurack-mod-turingmachine v0.2.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-turingmachine)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:54.3455680Z [1m[92m   Compiling[0m thiserror-impl v1.0.69
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:54.4372100Z [1m[92m   Compiling[0m predicates-core v1.0.10
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:54.5265240Z [1m[92m   Compiling[0m same-file v1.0.6
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:54.6023810Z [1m[92m   Compiling[0m anyhow v1.0.102
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:54.8341200Z [1m[92m   Compiling[0m walkdir v2.5.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.0442980Z [1m[92m   Compiling[0m float-cmp v0.10.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.1115830Z [1m[92m   Compiling[0m crossterm v0.29.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.1387900Z [1m[92m   Compiling[0m oxurack-graph v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-graph)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.2996940Z [1m[92m   Compiling[0m globset v0.4.21
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.7794750Z [1m[92m   Compiling[0m regex v1.13.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:55.9021200Z [1m[92m   Compiling[0m crossbeam-channel v0.5.15
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.0420250Z [1m[92m   Compiling[0m arrayvec v0.7.6
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.1532000Z [1m[92m   Compiling[0m termtree v0.5.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.1762410Z [1m[92m   Compiling[0m normalize-line-endings v0.3.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.2204140Z [1m[92m   Compiling[0m difflib v0.4.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.2272020Z [1m[92m   Compiling[0m predicates-tree v1.0.13
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.2966840Z [1m[92m   Compiling[0m reedline v0.53.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.3567660Z [1m[92m   Compiling[0m vte v0.15.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.4584660Z [1m[92m   Compiling[0m predicates v3.1.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.6670840Z [1m[92m   Compiling[0m bevy_time v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:56.9005580Z [1m[92m   Compiling[0m ignore v0.4.31
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:57.7263240Z [1m[92m   Compiling[0m filedescriptor v0.8.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.0486410Z [1m[92m   Compiling[0m oxurack-mod-clock v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-clock)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.0522360Z [1m[92m   Compiling[0m oxurack-mod-midiout v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-midiout)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.3699980Z [1m[92m   Compiling[0m oxurack-mod-lfo v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-lfo)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.5655210Z [1m[92m   Compiling[0m serial2 v0.2.39
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.6921690Z [1m[92m   Compiling[0m shell-words v1.1.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.7745870Z [1m[92m   Compiling[0m assert_cmd v2.2.2
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.8117930Z [1m[92m   Compiling[0m fastrand v2.5.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.9208870Z [1m[92m   Compiling[0m tinyvec v1.13.3
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:58.9713250Z [1m[92m   Compiling[0m downcast-rs v1.2.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.0262880Z [1m[92m   Compiling[0m portable-pty v0.9.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.1620200Z [1m[92m   Compiling[0m unicode-normalization v0.1.26
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.4524960Z [1m[92m   Compiling[0m tempfile v3.27.0
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.5203510Z [1m[92m   Compiling[0m globwalk v0.9.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.5833220Z [1m[92m   Compiling[0m vt100 v0.18.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.6661390Z [1m[92m   Compiling[0m wait-timeout v0.2.1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.7017270Z [1m[92m   Compiling[0m assert_fs v1.1.4
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:43:59.9041860Z [1m[92m   Compiling[0m termlens v0.11.11
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:00.2486190Z [1m[92m   Compiling[0m oxurack v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.5418660Z [1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 44.53s
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.5806610Z [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/oxurack/395ce30dbe1935d7/out/oxurack-395ce30dbe1935d7)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.5873310Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.5874340Z running 78 tests
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6053150Z test cables::tests::configured_parameter_is_visible_through_facade_without_a_tick ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6135300Z test cables::tests::clock_sample_phases_drive_real_turing_machine_and_midi_sink ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6270400Z test commands::tests::command_load_uses_command_provenance ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6353820Z test commands::tests::direct_reset_retains_cancellation_until_one_fifo_collection ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6458440Z test commands::tests::failed_reset_preserves_pending_command_and_all_observed_state_immediately ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6559670Z test commands::tests::identifier_exhaustion_does_not_accept_or_wrap ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6661070Z test corrective_observation_availability_tests::exhausted_observation_keeps_new_authoritative_origin_through_restart ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6762090Z test labels::tests::direct_and_command_events_have_exact_fields_and_call_order ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.6863100Z test labels::tests::formatter_policy_survives_candidate_lifetimes_and_failed_load ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7272970Z test cables::tests::changed_live_transform_preserves_lfo_and_changes_only_target_signal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7374560Z test cables::tests::live_rewire_preserves_engines_scope_and_pending_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7475850Z test lifecycle::tests::candidate_output_and_fault_rejection_preserve_old_owner_and_success_messages_are_typed ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7577250Z test lifecycle::tests::removal_despawns_owned_grandchildren ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7678380Z test lifecycle::tests::removal_preflight_rejects_nested_active_module_without_messages ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7781700Z test lifecycle::tests::in_place_removal_preserves_the_first_output_fault ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7882890Z test lifecycle::tests::reset_preserves_first_fault_and_replacement_clears_it ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.7993360Z test notes::tests::direct_queued_and_replacement_routes_publish_owned_typed_and_paged_receipts ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8094700Z test notes::tests::facade_reads_legacy_without_migration_then_saves_and_reloads_full_history ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8192930Z test observation::tests::facade_counter_exhaustion_is_typed_and_terminal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8229850Z test observation::tests::first_terminal_failure_is_preserved_across_later_failures ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8331030Z test observation::tests::foreign_cursor_precedes_exhaustion_and_failed_reads_keep_position ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8390170Z test observation::tests::malformed_hierarchical_paths_are_typed_and_exact_legacy_stays_available ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8480120Z test notes::tests::candidate_admission_and_lifecycle_keep_note_history_atomic ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8526610Z test observation::tests::staging_failures_keep_their_typed_counter_mapping ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8531030Z test labels::tests::metadata_calls_preserve_running_engines_scope_and_pending_midi ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8533770Z test persistence::tests::direct_set_emits_once_with_previous_value_and_failures_emit_nothing ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8535240Z test observation::tests::scoped_facade_queries_preserve_order_duplicates_and_saved_legacy_paths ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8548040Z test persistence::tests::failed_snapshot_preserves_destination_and_failed_load_keeps_identity ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8548860Z test persistence::tests::missing_getter_fails_snapshot_and_preserves_existing_file ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8549910Z test persistence::tests::parallel_cable_entity_fallback_is_saved_as_reload_order ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8550650Z test persistence::tests::configured_tm_readback_and_direct_event_ignore_held_cv ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8551940Z test persistence::tests::snapshot_is_owned_and_preserves_loaded_header_and_current_labels ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8552780Z test persistence::tests::live_lfo_edit_changes_next_sample_without_resetting_phase_or_time ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8553530Z test persistence::tests::snapshot_uses_only_active_handle_and_accepts_empty_loaded_patch ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8554290Z test queries::tests::subtree_excludes_invalid_stored_paths_but_exact_keeps_legacy_values ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8555070Z test queries::tests::subtree_matching_respects_slashes_case_and_any_all ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8555730Z test scope::tests::configuration_rejects_missing_and_wrong_current_values ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8556420Z test scope::tests::csv_escapes_signal_labels ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8556940Z test scope::tests::csv_has_header_for_empty_capture ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8557500Z test scope::tests::csv_propagates_writer_errors ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8558030Z test persistence::tests::parallel_cable_tie_order_survives_snapshot_and_fresh_load ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8558830Z test tests::empty_unload_retires_owner_then_repeated_noops_preserve_fault_and_hooks ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8559510Z test tests::facade_reports_consume_fault_after_failing_sample_finalizes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8560260Z test tests::failed_restart_snapshot_and_unloaded_restart_preserve_admission_boundaries ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8561510Z test tests::installed_sink_without_sink_instances_keeps_grouped_advancement ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8562260Z test tests::installation_recipe_replays_once_across_restart_unload_and_reload ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8563000Z test tests::midi_facade_denies_unread_next_sample_before_either_clock_advances ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8563720Z test tests::nonempty_unload_cleanup_blocks_repeat_until_the_pending_batch_is_drained ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8564450Z test tests::ordinary_stop_preserves_pending_output_and_resumes_after_drain ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8565120Z test tests::live_driver_replacement_rebases_time_without_catch_up ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8565870Z test tests::public_running_observation_tracks_start_and_stop_without_advancing ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8566590Z test tests::pending_output_rejects_lifecycle_and_reset_preserves_then_cleans_exact_state ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8567180Z test tests::test_driver_transitions_discard_overstep_without_catch_up ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8567700Z test tests::test_graph_accessor_returns_view ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8568150Z test tests::test_install_populates_registry ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8568630Z test tests::test_install_then_apply_patch_spawns_entities ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8569140Z test tests::test_live_transitions_and_stop_start_discard_catch_up ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8569780Z test tests::test_load_patch_makes_graph_current_synchronously ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8570270Z test tests::test_load_patch_replaces_previous_handle ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8570730Z test tests::test_load_patch_stores_handle ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8571220Z test tests::test_load_patch_unregistered_kind_errors ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8571730Z test tests::test_new_has_module_registry ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8572050Z test tests::test_new_has_simulation_running_false ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8572500Z test tests::test_new_has_time_fixed_at_1ms ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8573080Z test tests::test_propagation_runs_in_fixed_update_not_update ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8573640Z test tests::test_reinstall_after_parameter_edit_preserves_loaded_state ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8574240Z test tests::test_step_does_not_panic ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8574710Z test tests::test_stop_accounting_false_then_true_allows_next_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8575400Z test tests::test_stop_accounting_live_error_precedes_mutation_for_all_counts ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8576210Z test tests::real_backpressure_fault_recovers_through_load_restart_and_unload ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8576930Z test tests::test_stop_accounting_repeated_stopped_calls_are_full_noops ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8577830Z test tests::test_stop_accounting_stops_at_sample_one_with_two_complete_samples ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8578480Z test tests::test_stop_accounting_start_resumes_against_uninterrupted_reference ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8579210Z test tests::test_stop_accounting_stops_in_consume_after_one_complete_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8579830Z test tests::test_stop_accounting_stops_in_observe_after_one_complete_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8580420Z test tests::test_stop_accounting_stops_in_produce_after_one_complete_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.8581070Z test tests::test_stop_accounting_uninterrupted_manual_and_zero_count ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9227920Z test persistence::tests::snapshot_preserves_pending_midi_scope_and_continuation ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9228950Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9229930Z test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9230320Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9232330Z [1m[92m     Running[0m unittests src/main.rs (target/debug/build/oxurack/a8a73e66556b7403/out/oxurack-a8a73e66556b7403)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9291460Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9293260Z running 168 tests
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9633680Z test app::finite::tests::clear_and_continue_recipe_drains_each_sample_and_preserves_phase ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9693500Z test app::finite::tests::cli_modes_and_conflicts_are_validated ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9765310Z test app::finite::tests::csv_export_runs_after_primary_failure_and_keeps_that_failure ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9804340Z test app::finite::tests::finalizer_attempts_each_report_in_order_and_preserves_primary_failure ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9808770Z test app::finite::tests::actual_cancelled_play_renders_stopped_partial_capture_without_more_drain ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9836320Z test app::finite::tests::finalizer_keeps_one_successful_report_when_the_other_output_fails ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9839340Z test app::live::completion::tests::completion_uses_exact_context_and_never_falls_back_to_verbs ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9841260Z test app::live::completion::tests::current_state_filters_directions_and_deleted_note_ids ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9843270Z test app::live::completion::tests::every_finite_argument_family_and_raw_boundary_is_explicit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9844330Z test app::live::completion::tests::omitted_unrepresentable_candidate_is_explained ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9845210Z test app::finite::tests::scope_preflight_rejects_selector_and_file_before_start ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9846700Z test app::live::completion::tests::same_token_right_suffix_is_filtered_by_cursor_prefix_and_replaced_whole ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9852720Z test app::live::completion::tests::spans_replace_the_full_utf8_token_and_preserve_suffix ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9854300Z test app::live::completion::tests::truncation_is_explained_and_candidate_list_is_capped ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9856570Z test app::live::completion::tests::unpatch_completes_only_modules_with_input_ports_at_the_target_position ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9857600Z test app::live::completion::tests::unicode_whitespace_delimiters_keep_valid_byte_boundaries ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9858440Z test app::finite::tests::actual_play_failure_is_finalized_after_cleanup_and_keeps_generated_sent_prefix ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9905630Z test app::live::config::tests::atomic_temp_allocation_failure_preserves_existing_destination_bytes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9920730Z test app::live::config::tests::shipped_controller_example_is_valid_and_contains_the_documented_selectors ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:25.9924860Z test app::live::config::tests::validates_config_bounds_and_selector_uniqueness ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0074710Z test app::live::config::tests::config_defaults_unknown_fields_versions_and_relative_history_are_explicit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0086200Z test app::live::control::tests::bounded_reply_writer_rejects_overflow_without_truncating_success ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0113120Z test app::live::control::tests::combining_owner_and_reader_shutdown_errors_keeps_both_causes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0114940Z test app::live::control::tests::command_grammars_preserve_string_tail_and_reject_extras ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0116510Z test app::live::control::tests::completion_routes_never_reference_omitted_modules ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0117760Z test app::live::control::tests::completion_snapshot_byte_budget_drops_whole_escaped_candidates ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0122220Z test app::live::control::tests::empty_session_keeps_scope_preferences_until_first_successful_load ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0163070Z test app::live::config::tests::atomic_write_round_trips_and_preserves_old_file_when_parent_missing ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0176420Z test app::live::control::tests::failed_load_preserves_the_paused_owner_and_observation_position ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0675570Z test app::live::control::tests::exhausted_ui_budget_and_expired_renderer_gate_controller_application ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.0922860Z test app::live::control::tests::finish_owner_core_runs_session_cleanup_after_trace_flush_failure_and_is_idempotent ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.1094120Z test app::live::control::tests::failures_preserve_primary_and_cleanup_causes_and_still_silence_dirty_native_voice ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.1167800Z test app::live::control::tests::graphical_scope_query_is_frozen_and_text_compatibility_is_explicit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.1297530Z test app::live::control::tests::live_get_set_and_save_use_typed_live_values_and_bad_commands_recover ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.1399000Z test app::live::control::tests::malformed_ron_is_recoverable_and_leaves_live_metadata_unchanged ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.2551220Z test app::live::control::tests::frontend_pause_and_resumed_engines_match_a_public_control_after_1000_samples ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.2652330Z test app::live::control::tests::command_subject_and_direct_control_match_while_unchanged_control_diverges ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.2753560Z test app::live::control::tests::note_grammar_uses_nonzero_decimal_ids_and_complete_ron_values ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.2955910Z test app::live::control::tests::native_failure_commits_only_successful_prefix_and_releases_reservation ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3057280Z test app::live::control::tests::owned_completion_snapshot_refreshes_after_module_removal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3159730Z test app::live::control::tests::ordered_eof_waits_for_three_request_fetched_tail_across_prepasses ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3260590Z test app::live::control::tests::owned_completion_snapshot_refreshes_live_routes_notes_and_lifecycle ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3362050Z test app::live::control::tests::pause_reset_and_resume_have_one_cleanup_boundary_and_keep_the_rack_running_state ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3462560Z test app::live::control::tests::native_delivery_keeps_trace_and_records_only_successful_sends ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3548500Z test app::live::control::tests::production_turn_bounds_watch_backlog_after_one_due_sample ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3549500Z test app::live::control::tests::production_turn_preserves_due_sample_across_repeated_play_and_long_status ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3550350Z test app::live::control::tests::production_turn_services_commands_then_admits_one_due_sample_without_burst ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3551180Z test app::live::control::tests::public_note_handler_recovers_from_bad_lines_and_records_only_success ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3633090Z test app::live::control::tests::performance_capacity_rejection_sends_nothing_but_cleanup_keeps_attempting ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3723210Z test app::live::control::tests::quit_while_reader_is_blocked_on_full_bounded_channel_does_not_hang ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3773170Z test app::live::control::tests::owner_ticks_while_terminal_reader_is_blocked_in_stdin ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3780960Z test app::live::control::tests::ready_input_is_capped_at_eight_fifo_messages ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3796120Z test app::live::control::tests::reader_error_is_visible_and_uses_common_cleanup ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3826000Z test app::live::control::tests::renderer_liveness_rejects_zero_ignores_stale_epochs_and_uses_exact_deadline ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.3857770Z test app::live::control::tests::renderer_primary_and_first_native_cleanup_error_preserve_all_cleanup_attempts ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4098840Z test app::live::control::tests::real_peer_cancel_between_controller_events_stops_before_next_apply ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4136770Z test app::live::control::tests::retained_frontend_capacity_wraps_real_handler_payloads_and_blocks_the_thirty_third_mutation ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4371040Z test app::live::control::tests::restart_and_unload_drain_through_the_same_live_sender_session ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4564760Z test app::live::control::tests::quit_and_eof_stop_and_cleanup_the_active_owner ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4651420Z test app::live::control::tests::session_view_keeps_scope_capacity_and_selection_across_unload_reload ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4653110Z test app::live::control::tests::status_and_help_report_sorted_live_parameters_and_clock_bpm_distinction ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4708830Z test app::live::control::tests::scope_export_collision_and_save_keep_current_capture_and_sample_cursor ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4733510Z test app::live::control::tests::structured_command_tails_use_complete_ron_values ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.4906710Z test app::live::control::tests::successful_lifecycle_commands_retire_queued_cc_but_failed_load_keeps_epoch ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:26.5050470Z test app::live::control::tests::stopping_accounts_exhausted_fetched_tail_once_before_credit_release ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.0184830Z test app::live::control::tests::scope_and_save_leave_live_control_continuous_and_replay_matches_for_2000_samples ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.0466510Z test app::live::control::tests::typed_note_label_and_watch_presentations_fail_bounded_without_partial_success ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.0528200Z test app::live::control::tests::typed_real_handler_results_separate_success_rejection_and_domain_error ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.0567580Z test app::live::control::tests::watch_cursor_starts_now_and_off_releases_it ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.0740370Z test app::live::control::tests::watch_gap_reports_current_state_recovery_without_advancing_music ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2000640Z test app::live::control::tests::watch_writer_failure_still_cleans_up_dirty_midi_session ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2003330Z test app::live::controller::tests::cc_conversion_boundaries_and_full_integer_range_are_exact ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2004690Z test app::live::controller::tests::choices_use_floor_partition_and_reject_type_mismatch ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2106500Z test app::live::controller::tests::decoder_accepts_only_three_byte_control_change_messages ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2137480Z test app::live::controller::tests::epoch_advancement_is_checked_and_never_wraps ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.2138380Z test app::live::controller::tests::fixed_queue_latches_overflow_and_close_retires_queued_work ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4204420Z test app::live::control::tests::supervised_cancel_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4205760Z test app::live::controller::tests::pending_controller_work_reserves_four_of_the_same_eight_actions ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4206760Z test app::live::controller::tests::raw_ingress_records_unmapped_cc_before_filter_without_queueing ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4469090Z test app::live::controller::tests::same_target_cc_fifo_preserves_both_changes_at_one_sample_boundary ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4512530Z test app::live::controller::tests::service_respects_the_remaining_four_actions_and_keeps_fifo_tail ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4537930Z test app::live::controller::tests::service_uses_same_fifo_and_admission_gate_before_each_event ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4666750Z test app::live::controller::tests::stale_missing_type_and_domain_cc_targets_never_publish_parameter_success ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4681700Z test app::live::editor::tests::actual_scope_apply_helper_logs_accepted_duplicate_stale_conflict_and_invalid_shape ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4683390Z test app::live::editor::tests::busy_emacs_gate_suppresses_only_nested_submit_events ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4684450Z test app::live::editor::tests::child_credit_reservation_is_nonblocking_and_does_not_advance_on_full ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4689110Z test app::live::editor::tests::configured_history_keeps_newest_thousand_entries_in_memory ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4690110Z test app::live::editor::tests::owned_completion_snapshot_supplies_command_module_and_parameter_candidates ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4691330Z test app::live::editor::tests::pipe_chunk_suffix_resumes_after_the_thirty_third_line_is_backpressured ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4692950Z test app::live::editor::tests::progress_frames_coalesce_but_started_frame_finishes_before_control ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4693750Z test app::live::editor::tests::renderer_progress_is_credit_gated_rate_limited_and_renderer_owned ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4694470Z test app::live::editor::tests::scope_child_slot_ignores_stale_and_rejects_equal_conflicts ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4697260Z test app::live::editor::tests::scope_panel_geometry_includes_three_max_width_metadata_lines ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4698120Z test app::live::editor::tests::watch_coalescing_reports_the_exact_discarded_sequence_interval ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.4699470Z test app::live::input::tests::bounded_lines_recover_after_long_and_invalid_input ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5255070Z test app::live::input::tests::completed_reader_panic_is_reported_by_shutdown ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5302250Z test app::live::input::tests::reader_stops_after_receiver_is_dropped_while_send_is_blocked ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5305900Z test app::live::protocol::tests::decoder_handles_split_header_body_and_multiple_frames ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5343380Z test app::live::protocol::tests::decoder_rejects_zero_oversize_truncated_invalid_json_and_version ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5344890Z test app::live::protocol::tests::outcome_credits_reserve_before_execution_and_release_only_valid_ack ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5346070Z test app::live::protocol::tests::protocol_caps_are_checked_without_truncating_protected_results ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5347430Z test app::live::scope_live::tests::commands_keep_freeze_stable_and_refresh_without_catch_up ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5348200Z test app::live::scope_live::tests::context_boundary_marks_frozen_image_stale_without_replacing_it ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5348790Z test app::live::scope_live::tests::image_geometry_is_checked_before_state_changes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5349390Z test app::live::scope_live::tests::pause_defers_refresh_and_off_clears_display_only ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5379800Z test app::live::scope_plot::tests::crop_open_and_unmatched_states_survive_compressed_marker_collisions ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5527930Z test app::live::scope_plot::tests::crop_regression_empty_and_bounded_omissions_are_explicit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5576730Z test app::live::scope_plot::tests::generated_and_sent_notes_pair_independently_with_incomplete_markers ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5604690Z test app::live::scope_plot::tests::invalid_wire_bytes_are_diagnostic_and_never_change_valid_note_state ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5718970Z test app::live::controller::tests::mapped_cc_fifo_emits_ordered_changes_and_saved_patch_replays_in_a_fresh_rack ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5760710Z test app::live::scope_plot::tests::partial_retained_sample_marks_the_specific_lane_and_bin ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5794870Z test app::live::scope_plot::tests::private_boundary_with_retained_records_reports_empty_view_not_empty_capture ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5817110Z test app::live::scope_plot::tests::private_context_cutoff_drops_pre_boundary_midi_after_ring_overwrite ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5845090Z test app::live::scope_plot::tests::private_context_cutoff_never_pairs_a_pre_boundary_on_with_post_boundary_off ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5846370Z test app::live::scope_plot::tests::pulse_extrema_native_units_and_invalid_coverage_are_literal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5847400Z test app::live::scope_plot::tests::shared_axis_maps_samples_and_keeps_same_bin_extrema ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5899960Z test app::live::scope_plot::tests::visible_note_keys_are_selected_after_window_intersection ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.5927110Z test app::live::scope_plot::tests::writer_failure_propagates ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6201970Z test app::live::supervisor::tests::forced_reap_records_the_actual_helper_kill_status ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6270620Z test app::live::scope_plot::tests::live_frame_is_ascii_bounded_and_surfaces_retention_uncertainty ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6459790Z test app::live::supervisor::tests::owner_turn_budget_caps_control_bytes_and_frames ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6466540Z test app::live::supervisor::tests::owner_turn_budget_caps_nine_prepasses_and_stops_when_exhausted ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6467690Z test app::live::supervisor::tests::partial_scope_frame_finishes_immutable_then_latest_scope_wins ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6468670Z test app::live::supervisor::tests::private_directory_uses_short_owned_unique_name ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6469960Z test app::live::supervisor::tests::production_handshake_predicate_accepts_only_expected_identity_version_and_mode ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6470970Z test app::live::supervisor::tests::partial_snapshot_is_immutable_and_shared_data_budget_stops_second_pump ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6546080Z test app::live::supervisor::tests::supervised_data_turn_shares_budget_across_write_then_read ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6550630Z test app::live::supervisor::tests::typed_data_outbox_keeps_all_protected_and_only_latest_pending_snapshot ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6572610Z test app::live::tests::cli_requires_exact_selection_and_always_accepts_scope_options ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6639910Z test app::live::tests::editor_startup_error_retains_primary_service_reap_and_status ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6697910Z test app::live::tests::prepare_rack_enables_scope_by_default_and_honors_capacity_and_selectors ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6738870Z test app::live::supervisor::tests::send_data_keeps_scope_diagnostics_metadata_absent_when_recording_is_off ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6740310Z test app::live::trace::unix::tests::ack_replay_is_idempotent_and_wrong_ranges_fail ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.6811980Z test app::live::trace::unix::tests::ack_for_prepared_but_partially_written_batch_does_not_release_rows ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7080430Z test app::live::trace::unix::tests::actual_service_splits_sixty_five_retained_rows_in_id_order ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7081420Z test app::live::trace::unix::tests::capacity_and_id_exhaustion_reject_before_commit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7593010Z test app::live::trace::unix::tests::published_ack_retires_once_and_stale_prefix_is_a_noop ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7593910Z test app::live::trace::unix::tests::reservations_do_not_allocate_ids_and_commit_prefix_is_contiguous ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7594670Z test app::live::trace::unix::tests::retained_queue_of_sixty_five_splits_into_valid_64_and_1_wire_batches ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.7595290Z test app::live::trace::unix::tests::startup_reader_rejects_truncated_eof ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.8114190Z test app::live::trace::unix::tests::actual_service_rejects_malformed_oversized_and_truncated_control_input ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.8988410Z test app::live::trace::unix::tests::startup_reader_services_would_block_and_fragmented_ready ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9023420Z test app::live::trace::unix::tests::worker_batch_writer_never_acks_partial_write_or_flush_failure ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9025150Z test app::live::ui_diagnostics::tests::real_cap_writes_terminal_marker_without_exceeding_limit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9029660Z test app::live::ui_diagnostics::tests::records_structured_json_and_caps_oversized_events ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9030350Z test app::live::ui_diagnostics::tests::startup_role_open_error_has_context_and_preserves_original_file ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9036660Z test app::live::ui_diagnostics::tests::write_and_flush_failures_disable_without_retrying_on_finish ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:28.9472520Z test app::playback::tests::cancellation_after_success_keeps_generated_batch_and_sent_prefix ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.7894210Z test app::live::control::tests::supervised_renderer_timeout_cleans_dirty_session_before_held_watch_and_paint_acks ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.7895250Z test app::playback::tests::deadline_rebases_from_dispatch_and_finish_times ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.7895690Z test app::playback::tests::exact_name_selector_requires_one_match ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.7946370Z test app::playback::tests::failed_first_note_on_marks_channel_used_but_not_active ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.7989920Z test app::playback::tests::failed_note_off_keeps_note_active_for_cleanup_retry ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.8508830Z test app::playback::tests::failed_send_marks_only_successful_prefix_sent_and_excludes_cleanup ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.8555010Z test app::playback::tests::finish_orders_cleanup_attempts_continues_and_is_idempotent ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:29.8792130Z test app::playback::tests::production_runner_keeps_primary_send_failure_and_runs_cleanup ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.0090200Z test app::playback::tests::production_runner_matches_independent_oracle_for_24_samples ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.0999250Z test app::playback::tests::production_runner_stops_drain_on_cancel_and_fresh_run_replays_start ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1084160Z test app::playback::tests::successful_note_off_clears_ownership_before_a_later_failed_note_on ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1121130Z test app::playback::tests::zero_sample_runner_finishes_without_sends ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1137610Z test app::tests::root_cli_builds_and_help_errors_use_the_run_namespace ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1188540Z test app::workbench::tests::bounded_signal_tail_empty_capture_and_escaped_labels_are_honest ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1189540Z test app::live::trace::unix::tests::startup_trickle_must_not_extend_one_absolute_deadline ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1240640Z test app::workbench::tests::clear_then_resume_keeps_absolute_sample_and_phase_while_fresh_rack_starts_at_zero ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1269800Z test app::workbench::tests::loaded_saw_up_view_reports_latest_and_independent_tails_in_selector_order ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1298100Z test app::workbench::tests::selectors_keep_caller_order_and_scalar_kinds_are_displayed_without_sanitizing ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:30.1313510Z test app::workbench::tests::midi_only_capture_has_no_selected_signals_and_keeps_delivery_labels ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0381830Z test app::playback::tests::capture_copies_generated_and_successfully_sent_events_without_changing_trace ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0429140Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0439180Z test result: ok. 168 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.10s
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0472850Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0483010Z [1m[92m     Running[0m tests/app_cli.rs (target/debug/build/oxurack/b009c41b30d09345/out/app_cli-b009c41b30d09345)
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0604680Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0605060Z running 59 tests
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0644740Z test cleanup_observation_witness_rejects_each_unavailable_predicate ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.0750180Z test cleanup_observation_request_requires_two_exact_helpers_and_paths ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.2943930Z test cli::finite_run_matches_the_seeded_legacy_scope_csv ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.2954500Z test cli::finite_run_matches_the_seeded_legacy_midi_trace ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.3086750Z test cli::missing_and_malformed_patch_are_rejected_before_session ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.4317820Z test cli::empty_pipe_session_and_failed_load_remain_unloaded ... FAILED
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.4523180Z test cli::root_and_run_help_use_one_discoverable_cli_grammar ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.4624590Z test cli::inactive_controller_config_is_accepted_empty_and_input_selection_is_rejected_early ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:31.5497060Z test cli::public_config_write_validation_and_formatter_are_preserved ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:32.4932430Z test cli::ui::completion_history_and_edited_line_execute_commands ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:32.5048370Z test cli::ui::literal_screen_and_process_decoder_controls ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:32.7482990Z test cli::ui_diagnostics_default_off_and_startup_errors_are_public ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:32.7584270Z test complete_scope_plot_frame_requires_footer_and_ascii_bounds ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:33.3295530Z test controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_line ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:33.5489970Z test controlled_editor_closed_stderr_fails_paint_without_ack ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:33.5880780Z test cli::ui::file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:33.7337280Z test controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:34.2173730Z test empty_ctrl_d_and_partial_ctrl_c_exit_without_submitting_a_mutation ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:34.5888350Z test empty_real_tty_session_restores_complete_termios_after_natural_exit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:34.9230430Z test file_backed_tty_history_sync_failure_restores_termios ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:34.9231440Z test fixed_duration_pump_accepts_only_its_bounded_interval_completion ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:37.1962920Z test foreground_host_direct_sigint_recovers_idle_blocked_editor ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:39.3374290Z test foreground_host_editor_worker_death_reaps_and_restores_terminal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:39.4356590Z test controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:41.0375240Z test foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:42.0752890Z test foreground_host_held_stdout_fails_without_early_drain ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:42.2905860Z test foreground_host_trace_stdout_release_before_deadline_preserves_midi ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:44.3624200Z test foreground_host_trace_worker_death_reaps_and_restores_terminal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:44.4118540Z test cli::ui::completion_editing_freshness_watch_and_save_reload ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:44.6261960Z test foreground_host_watch_partial_input_parent_sigint_cleans_up ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7122890Z test foreground_no_result_stall_preserves_combined_output_prefixes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7579990Z test foreground_no_result_stall_recovers_with_terminal_unread ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7652490Z test hosted_metadata_write_failure_reaps_only_its_owned_rack_group ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7654120Z test live_scope_frame_pair_requires_complete_distinct_increasing_images ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7654780Z test owned_group_probe_distinguishes_absent_present_and_unobservable ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:46.7655500Z test owned_pty_host_adapter ... ignored, invoked as an owned foreground-session host by PTY integration cases
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:47.9321380Z test patch_preload_and_empty_start_load_share_the_lifecycle ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:48.3270520Z test foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:50.8721130Z test pipe_mode_playing_command_flood_completes_and_reaps_helpers ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:50.8722090Z test pty_completion_policy_rejects_primary_errors_incomplete_capture_and_rescue ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:51.6293680Z test pipe_eof_large_lines_burst_and_watch_cleanup_remain_ordered ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:53.0860920Z test public_closed_midi_reader_reaps_workers_and_restores_terminal_before_parent_exit ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:55.2716350Z test public_editor_worker_death_reaps_and_restores_terminal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:55.6066670Z test public_controller_mapping_watch_and_partial_line_are_correlated ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:56.1492440Z test public_lfo_patch_save_reload_and_finite_play_preserve_patch_data ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:57.6124870Z test public_pipe_closed_stderr_after_getter_reaps_workers_without_stdout_bytes ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:57.6125720Z test rack_exit_receipt_decoder_handles_legacy_some_code_without_external_files ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.4111440Z test public_trace_worker_death_reaps_and_restores_terminal ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.4112760Z test renderer_progress_epoch_controls_reject_invalid_or_nonincreasing_values ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.4113820Z test scope_status_literal_keeps_zero_none_and_record_boundaries_distinct ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.9258660Z test readme_controller_launch_shapes_reject_before_devices_and_reload_saved_patch ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.9380190Z test status_sample_requires_complete_fresh_patch_record ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.9481540Z test stdout_snapshot_fails_closed_when_capture_lock_is_held ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:58.9684640Z test trace_failure_accounting_requires_one_complete_final_summary ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:59.3071480Z test shutdown_rejected_commands_preserve_live_patch_and_watch_state ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:59.7691850Z test ui_diagnostics_pipe_records_startup_environment_and_scope_transport ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:44:59.7698210Z test ui_scope_diagnostics_controls_keep_null_zero_and_off_distinct ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.1494770Z test ui_diagnostics_correlate_hooked_live_scope_and_natural_shutdown ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3562610Z test hook_free_public_scope_csv_and_context_boundaries ... ok
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3566780Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3567220Z failures:
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3567590Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3568830Z ---- cli::empty_pipe_session_and_failed_load_remain_unloaded stdout ----
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3699700Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3700110Z thread 'cli::empty_pipe_session_and_failed_load_remain_unloaded' (22983) panicked at crates/oxurack/tests/app_cli/cli.rs:121:14:
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3700740Z Unexpected failure.
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3701810Z code=1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3702040Z stderr=```""```
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3703560Z command=`env -u OXURACK_RACK_LIVE_TEST_CC_AT_SAMPLE -u OXURACK_RACK_LIVE_TEST_POST_REAP_MS -u OXURACK_RACK_LIVE_TEST_SET_AT_SAMPLE HOME="/tmp/oxurack-ci.au3cz2/.tmpxkKJxU/home" XDG_CACHE_HOME="/tmp/oxurack-ci.au3cz2/.tmpxkKJxU/xdg/cache" XDG_CONFIG_HOME="/tmp/oxurack-ci.au3cz2/.tmpxkKJxU/xdg/config" XDG_DATA_HOME="/tmp/oxurack-ci.au3cz2/.tmpxkKJxU/xdg/data" "/bin/sh" "-c" "exec \"$@\" < /dev/null" "oxurack-null-eof" "/Users/runner/work/oxurack/oxurack/target/debug/oxurack"`
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3712150Z stdin=`""`
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3712460Z code=1
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3713340Z stdout=""
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3715160Z stderr=""
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3716410Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3716680Z stack backtrace:
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3717220Z    0: __rustc::rust_begin_unwind
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3719700Z              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3720120Z    1: core::panicking::panic_fmt
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3722410Z              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3723790Z    2: core::panicking::panic_display::<assert_cmd::assert::AssertError>
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3724790Z              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:259:5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3725320Z    3: <assert_cmd::assert::AssertError>::panic::<assert_cmd::assert::Assert>
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3726080Z              at /Users/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/assert_cmd-2.2.2/src/assert.rs:1061:9
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3727190Z    4: <assert_cmd::assert::Assert>::success
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3728490Z              at /Users/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/assert_cmd-2.2.2/src/assert.rs:165:25
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3731010Z    5: app_cli::cli::empty_pipe_session_and_failed_load_remain_unloaded
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3731490Z              at ./tests/app_cli/cli.rs:121:14
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3733850Z    6: app_cli::cli::empty_pipe_session_and_failed_load_remain_unloaded::{closure#0}
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3734250Z              at ./tests/app_cli/cli.rs:97:56
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3736010Z    7: <app_cli::cli::empty_pipe_session_and_failed_load_remain_unloaded::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3737680Z              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3738920Z    8: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3741440Z              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3743630Z note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3744910Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3744920Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3745170Z failures:
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3745790Z     cli::empty_pipe_session_and_failed_load_remain_unloaded
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3746350Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3746980Z test result: FAILED. 57 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 32.28s
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3747830Z 
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3790830Z [1m[91merror[0m: test failed, to rerun pass `-p oxurack --test app_cli`
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.3933800Z make: *** [test] Error 101
+macOS build and tests	Test the workspace including the application and doctests	2026-11-29T17:45:03.4064450Z ##[error]Process completed with exit code 2.
