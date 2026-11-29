@@ -1528,6 +1528,73 @@ mod unix {
             assert_eq!(expected, Some(66));
             assert!(core.reserve(64).is_ok());
         }
+
+        #[test]
+        fn observed_service_deadline_uses_oldest_row_and_exact_boundary() {
+            let anchor = Instant::now();
+            let (mut trace, _peer) = process_trace_pair();
+            assert!(!trace.deadline_expired(anchor));
+            trace.service(anchor).unwrap();
+            assert!(trace.core.rows.is_empty());
+            assert_eq!(trace.core.acked_total, 0);
+
+            trace.core.reserve(2).unwrap();
+            trace.core.commit_row(row(1, 0x90, 60, 90)).unwrap();
+            trace.core.commit_row(row(2, 0x90, 61, 90)).unwrap();
+            trace.core.rows[0].committed_at = anchor;
+            trace.core.rows[1].committed_at = anchor + Duration::from_millis(100);
+
+            let just_before = anchor + Duration::from_nanos(499_999_999);
+            assert!(!trace.deadline_expired(just_before));
+            trace.service(just_before).unwrap();
+            assert_eq!(trace.core.rows.len(), 2);
+            assert_eq!(trace.core.acked_total, 0);
+
+            let boundary = anchor + STALL_LIMIT;
+            assert!(trace.deadline_expired(boundary));
+            let failure = trace.service(boundary).unwrap_err().to_string();
+            assert!(failure.contains("oldest committed trace row exceeded 500ms"));
+            assert_eq!(trace.core.rows.len(), 2);
+            assert_eq!(trace.core.rows.front().unwrap().row.id, 1);
+            assert_eq!(trace.core.rows.back().unwrap().row.id, 2);
+            assert_eq!(trace.core.acked_total, 0);
+            assert!(trace.deadline_expired(boundary + Duration::from_nanos(1)));
+
+            let (mut past, _past_peer) = process_trace_pair();
+            past.core.reserve(2).unwrap();
+            past.core.commit_row(row(1, 0x90, 60, 90)).unwrap();
+            past.core.commit_row(row(2, 0x90, 61, 90)).unwrap();
+            past.core.rows[0].committed_at = anchor;
+            past.core.rows[1].committed_at = anchor + Duration::from_millis(100);
+            let just_past = boundary + Duration::from_nanos(1);
+            assert!(past.deadline_expired(just_past));
+            let failure = past.service(just_past).unwrap_err().to_string();
+            assert!(failure.contains("oldest committed trace row exceeded 500ms"));
+            assert_eq!(past.core.rows.len(), 2);
+            assert_eq!(past.core.acked_total, 0);
+        }
+
+        #[test]
+        fn observed_service_deadline_processes_ready_ack_before_expiry() {
+            let anchor = Instant::now();
+            let (mut trace, mut _peer) = process_trace_pair();
+            trace.core.reserve(1).unwrap();
+            trace.core.commit_row(row(1, 0x90, 60, 90)).unwrap();
+            trace.core.rows[0].committed_at = anchor;
+
+            trace.service(anchor).unwrap();
+            let ParentMessage::Batch { rows } = read_frame(&mut _peer).unwrap() else {
+                panic!("expected a batch frame");
+            };
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].id, 1);
+            send_child(&mut _peer, &ChildMessage::Ack { first: 1, last: 1 }).unwrap();
+
+            trace.service(anchor + STALL_LIMIT).unwrap();
+            assert_eq!(trace.core.acked_total, 1);
+            assert!(trace.core.rows.is_empty());
+            assert!(trace.core.failure.is_none());
+        }
     }
 }
 

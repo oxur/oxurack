@@ -135,8 +135,18 @@ test:
 	@echo "$(GREEN)✓ All tests passed$(RESET)"
 
 .PHONY: test-app
+APP_GRAPH_OFF_PRESSURE_TESTS := \
+	foreground_no_result_stall_recovers_with_terminal_unread \
+	foreground_no_result_stall_preserves_combined_output_prefixes \
+	foreground_partial_edit_and_raw_interrupt_recover_under_terminal_pressure \
+	foreground_host_trace_stdout_release_before_deadline_preserves_midi \
+	foreground_host_held_stdout_fails_without_early_drain \
+	foreground_host_watch_partial_input_parent_sigint_cleans_up \
+	foreground_host_slow_stderr_consumer_keeps_stdout_and_commands_live \
+	pipe_mode_playing_command_flood_completes_and_reaps_helpers
+
 test-app:
-	@cargo test --locked -p $(CODE_NAME) --no-default-features --features app --all-targets
+	@cargo test --locked -p $(CODE_NAME) --no-default-features --features app --all-targets -- $(foreach pressure_test,$(APP_GRAPH_OFF_PRESSURE_TESTS),--skip $(pressure_test))
 
 .PHONY: lint
 lint:

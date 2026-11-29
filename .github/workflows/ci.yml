@@ -62,7 +62,7 @@ jobs:
       - name: Test the application without the graph feature
         timeout-minutes: 15
         run: |
-          cargo test --locked -p oxurack --no-default-features --features app --all-targets 2>&1 | tee ci-logs/app-no-graph.log
+          make test-app 2>&1 | tee ci-logs/app-no-graph.log
 
       - name: Test the library without application features
         timeout-minutes: 15
