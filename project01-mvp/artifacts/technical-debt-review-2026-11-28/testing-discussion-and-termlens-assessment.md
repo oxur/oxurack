@@ -46,3 +46,9 @@ Duncan's 2026-11-29 authorization: “Let's do that bounded termlens assessment 
 **Current observations:** source HEAD rechecked at the frozen revision; an existing `target/debug/oxurack` is present. Binary freshness/provenance, resolved termlens version and executable results are pending. No termlens trial has run as of this initial entry.
 
 **Disposition:** OPEN / IN PROGRESS. Suitability and integration plan remain undecided. Continue only the authorized assessment; all other implementation remains on HOLD.
+
+## Bounded trial return — 2026-11-29
+
+The authorized single-scenario trial is now complete; the broader discussion and tool-selection decision remain **IN PROGRESS / UNDECIDED**. See the [qualified assessment and retained Rust package](termlens-assessment/README.md), including failed attempts and independent CDC review. Pinned termlens 0.11.11 handled a reduced existing play/status/pause/quit dialogue at 244x62 with independent file-backed stdout. Final run: 1 passed/0 failed in 2.27s, eight strict MIDI rows including cleanup, wrong-screen/MIDI controls, and exact product/two direct worker PID and IPC path cleanup checks.
+
+This establishes narrow feasibility only. File output is not pipe-backpressure proof; full_text includes scrollback, not viewport-fit proof; complete tail, all descendants, foreground-host topology and Termios remain unverified. Failed-test Drop left two owned IPC directories which were recorded and manually removed after the recorded PIDs were absent. The spike's unbounded ps/reference subprocess calls and library spawn-safety caveat also preclude adoption-ready claims. No product source/dependency or acceptance changes. Do not restart the rest of implementation on the strength of this result.

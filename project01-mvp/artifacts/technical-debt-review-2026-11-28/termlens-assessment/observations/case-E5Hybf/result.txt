@@ -1,0 +1,1 @@
+Err("stdout was not strict nonempty complete MIDI")

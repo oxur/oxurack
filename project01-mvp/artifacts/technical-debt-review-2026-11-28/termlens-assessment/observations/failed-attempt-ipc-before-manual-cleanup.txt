@@ -1,0 +1,12 @@
+/tmp/oxurack-trace-7176-1:
+total 0
+drwx------@   3 oubiwann  wheel     96 Nov 29 00:14 .
+drwxrwxrwt  657 root      wheel  21024 Nov 29 00:15 ..
+srwxr-xr-x@   1 oubiwann  wheel      0 Nov 29 00:14 t
+
+/tmp/oxurack-ui-7176-1:
+total 0
+drwx------@   4 oubiwann  wheel    128 Nov 29 00:14 .
+drwxrwxrwt  657 root      wheel  21024 Nov 29 00:15 ..
+srwxr-xr-x@   1 oubiwann  wheel      0 Nov 29 00:14 c
+srwxr-xr-x@   1 oubiwann  wheel      0 Nov 29 00:14 d

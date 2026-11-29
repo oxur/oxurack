@@ -1,0 +1,85 @@
+   Compiling termlens-assessment v0.0.0 (/private/tmp/oxurack-termlens-assessment.Pr4kY2)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/main.rs (target/debug/deps/termlens_assessment-7c4961a525c43f9a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interactive.rs (target/debug/deps/interactive-8e7fb672b2718d1f)
+
+running 1 test
+ASSESSMENT_ARTIFACTS=/private/tmp/oxurack-termlens-assessment.Pr4kY2/case-sv7DDr
+Error: Eof { waiting_for: "the screen predicate to hold", screen: Screen(size: 244x62  cursor: 1,0
+oxurack: Operation not permitted (os error 1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+) }
+test lfo_play_status_pause_quit_screen_midi_and_cleanup ... FAILED
+
+failures:
+
+failures:
+    lfo_play_status_pause_quit_screen_midi_and_cleanup
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
+error: test failed, to rerun pass `--test interactive`

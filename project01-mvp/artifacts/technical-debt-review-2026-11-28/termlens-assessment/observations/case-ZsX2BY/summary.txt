@@ -1,0 +1,9 @@
+termlens=0.11.11
+geometry=244x62
+rack_pid=7898
+worker_count=2
+midi_rows=8
+first_two_match_reference=true
+negative_screen_timeout=true
+negative_midi_rejected=true
+elapsed=2.256990167s
