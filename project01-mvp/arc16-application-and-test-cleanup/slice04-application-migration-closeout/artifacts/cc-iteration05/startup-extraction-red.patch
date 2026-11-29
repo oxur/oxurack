@@ -1,0 +1,271 @@
+diff --git a/crates/oxurack/src/app/live/supervisor.rs b/crates/oxurack/src/app/live/supervisor.rs
+index 835718d..df67343 100644
+--- a/crates/oxurack/src/app/live/supervisor.rs
++++ b/crates/oxurack/src/app/live/supervisor.rs
+@@ -730,56 +730,7 @@ impl ChildSupervisor {
+             let mut data_ready = false;
+             let mut control_ready = false;
+             while Instant::now() < deadline && (!data_ready || !control_ready) {
+-                supervisor.pump_control()?;
+-                supervisor.pump_data()?;
+-                while let Some(message) = supervisor.data.pop() {
+-                    match message {
+-                        DataMessage::Ready {
+-                            version,
+-                            process_id,
+-                            mode: child_mode,
+-                        } if valid_handshake(
+-                            version,
+-                            process_id,
+-                            child_mode,
+-                            supervisor.child.id(),
+-                            mode,
+-                        ) =>
+-                        {
+-                            data_ready = true
+-                        }
+-                        _ => {
+-                            return Err(SupervisorFailure {
+-                                stage: "editor handshake",
+-                                message: "invalid data-channel identity/version/mode".to_owned(),
+-                            });
+-                        }
+-                    }
+-                }
+-                while let Some(message) = supervisor.control.pop() {
+-                    match message {
+-                        ControlMessage::Hello {
+-                            version,
+-                            process_id,
+-                            mode: child_mode,
+-                        } if valid_handshake(
+-                            version,
+-                            process_id,
+-                            child_mode,
+-                            supervisor.child.id(),
+-                            mode,
+-                        ) =>
+-                        {
+-                            control_ready = true
+-                        }
+-                        _ => {
+-                            return Err(SupervisorFailure {
+-                                stage: "editor handshake",
+-                                message: "invalid control-channel identity/version/mode".to_owned(),
+-                            });
+-                        }
+-                    }
+-                }
++                supervisor.handshake_step(&mut data_ready, &mut control_ready, mode)?;
+                 if !data_ready || !control_ready {
+                     thread::sleep(Duration::from_millis(2));
+                 }
+@@ -804,6 +755,63 @@ impl ChildSupervisor {
+         })
+     }
+ 
++    fn handshake_step(
++        &mut self,
++        data_ready: &mut bool,
++        control_ready: &mut bool,
++        mode: FrontendMode,
++    ) -> Result<(), SupervisorFailure> {
++        self.pump_control()?;
++        self.pump_data()?;
++        while let Some(message) = self.data.pop() {
++            match message {
++                DataMessage::Ready {
++                    version,
++                    process_id,
++                    mode: child_mode,
++                } if valid_handshake(
++                    version,
++                    process_id,
++                    child_mode,
++                    self.child.id(),
++                    mode,
++                ) => {
++                    *data_ready = true
++                }
++                _ => {
++                    return Err(SupervisorFailure {
++                        stage: "editor handshake",
++                        message: "invalid data-channel identity/version/mode".to_owned(),
++                    });
++                }
++            }
++        }
++        while let Some(message) = self.control.pop() {
++            match message {
++                ControlMessage::Hello {
++                    version,
++                    process_id,
++                    mode: child_mode,
++                } if valid_handshake(
++                    version,
++                    process_id,
++                    child_mode,
++                    self.child.id(),
++                    mode,
++                ) => {
++                    *control_ready = true
++                }
++                _ => {
++                    return Err(SupervisorFailure {
++                        stage: "editor handshake",
++                        message: "invalid control-channel identity/version/mode".to_owned(),
++                    });
++                }
++            }
++        }
++        Ok(())
++    }
++
+     pub(super) fn send_data(&mut self, message: &DataMessage) -> Result<(), SupervisorFailure> {
+         match message {
+             DataMessage::Protected {
+@@ -1380,6 +1388,38 @@ mod tests {
+     use std::os::unix::fs::PermissionsExt;
+     use std::os::unix::net::UnixStream;
+ 
++    fn write_data_message(peer: &mut UnixStream, message: &DataMessage) {
++        peer.write_all(&encode_frame(message, MAX_DATA_FRAME).unwrap())
++            .unwrap();
++    }
++
++    fn write_control_message(peer: &mut UnixStream, message: &ControlMessage) {
++        peer.write_all(&encode_frame(message, MAX_CONTROL_FRAME).unwrap())
++            .unwrap();
++    }
++
++    fn drain_test_initial_credits(peer: &mut UnixStream) {
++        let mut header = [0; 4];
++        peer.read_exact(&mut header).unwrap();
++        let length = u32::from_be_bytes(header) as usize;
++        assert!(length > 0 && length <= MAX_CONTROL_FRAME);
++        let mut payload = vec![0; length];
++        peer.read_exact(&mut payload).unwrap();
++        let message: ControlMessage = serde_json::from_slice(&payload).unwrap();
++        assert_eq!(
++            message,
++            ControlMessage::InitialCredits {
++                count: RETAINED_OUTCOMES as u8
++            }
++        );
++    }
++
++    fn assert_frontend_eof(supervisor: &mut ChildSupervisor) {
++        assert!(supervisor.take_events(8).unwrap().is_empty());
++        let events = supervisor.take_events(8).unwrap();
++        assert!(matches!(events.as_slice(), [ParentEvent::FrontendEof]));
++    }
++
+     #[test]
+     fn send_data_keeps_scope_diagnostics_metadata_absent_when_recording_is_off() {
+         use super::super::protocol::{ExecutionDisposition, ReplyStatus};
+@@ -1518,6 +1558,105 @@ mod tests {
+         ));
+     }
+ 
++    #[test]
++    fn startup_queue_delivers_coalesced_eof_after_both_handshakes() {
++        let (mut supervisor, mut peer_data, mut peer_control, _child_stdin) =
++            ChildSupervisor::test_with_peer().unwrap();
++        let process_id = supervisor.child.id();
++        let mode = FrontendMode::Pipe;
++        write_data_message(
++            &mut peer_data,
++            &DataMessage::Ready {
++                version: PROTOCOL_VERSION,
++                process_id,
++                mode,
++            },
++        );
++        let hello = encode_frame(
++            &ControlMessage::Hello {
++                version: PROTOCOL_VERSION,
++                process_id,
++                mode,
++            },
++            MAX_CONTROL_FRAME,
++        )
++        .unwrap();
++        let cancel = encode_frame(
++            &ControlMessage::Cancel {
++                reason: "frontend_eof".to_owned(),
++            },
++            MAX_CONTROL_FRAME,
++        )
++        .unwrap();
++        let mut coalesced = hello;
++        coalesced.extend_from_slice(&cancel);
++        peer_control.write_all(&coalesced).unwrap();
++
++        let mut data_ready = false;
++        let mut control_ready = false;
++        let result = supervisor.handshake_step(&mut data_ready, &mut control_ready, mode);
++        drain_test_initial_credits(&mut peer_control);
++        result.unwrap();
++        assert!(data_ready && control_ready);
++        assert_eq!(supervisor.control.pending(), 1);
++        assert_frontend_eof(&mut supervisor);
++    }
++
++    #[test]
++    fn startup_queue_retains_eof_while_waiting_for_data_ready() {
++        let (mut supervisor, mut peer_data, mut peer_control, _child_stdin) =
++            ChildSupervisor::test_with_peer().unwrap();
++        let process_id = supervisor.child.id();
++        let mode = FrontendMode::Pipe;
++        let hello = encode_frame(
++            &ControlMessage::Hello {
++                version: PROTOCOL_VERSION,
++                process_id,
++                mode,
++            },
++            MAX_CONTROL_FRAME,
++        )
++        .unwrap();
++        let cancel = encode_frame(
++            &ControlMessage::Cancel {
++                reason: "frontend_eof".to_owned(),
++            },
++            MAX_CONTROL_FRAME,
++        )
++        .unwrap();
++        let mut coalesced = hello;
++        coalesced.extend_from_slice(&cancel);
++        peer_control.write_all(&coalesced).unwrap();
++
++        let mut data_ready = false;
++        let mut control_ready = false;
++        let result = supervisor.handshake_step(&mut data_ready, &mut control_ready, mode);
++        drain_test_initial_credits(&mut peer_control);
++        result.unwrap();
++        assert!(!data_ready && control_ready);
++        assert_eq!(supervisor.control.pending(), 1);
++
++        supervisor
++            .handshake_step(&mut data_ready, &mut control_ready, mode)
++            .unwrap();
++        assert!(!data_ready && control_ready);
++        assert_eq!(supervisor.control.pending(), 1);
++        write_data_message(
++            &mut peer_data,
++            &DataMessage::Ready {
++                version: PROTOCOL_VERSION,
++                process_id,
++                mode,
++            },
++        );
++        supervisor
++            .handshake_step(&mut data_ready, &mut control_ready, mode)
++            .unwrap();
++        assert!(data_ready && control_ready);
++        assert_eq!(supervisor.control.pending(), 1);
++        assert_frontend_eof(&mut supervisor);
++    }
++
+     #[test]
+     fn forced_reap_records_the_actual_helper_kill_status() {
+         let directory = create_private_directory().unwrap();

@@ -1,0 +1,11 @@
+
+running 1 test
+test app::live::tests::startup_failure_visibility_uses_parent_writer_and_preserves_established_suppression ... FAILED
+
+failures:
+
+failures:
+    app::live::tests::startup_failure_visibility_uses_parent_writer_and_preserves_established_suppression
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 172 filtered out; finished in 3.00s
+

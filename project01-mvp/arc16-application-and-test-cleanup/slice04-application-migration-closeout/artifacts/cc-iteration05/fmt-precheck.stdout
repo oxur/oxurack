@@ -1,0 +1,80 @@
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/mod.rs:770:
+         assert_eq!(after_text.lines().count(), 1);
+         assert!(after.downcast_ref::<SupervisedRunFailure>().is_none());
+ 
+-        let established: Box<dyn Error> =
+-            Box::new(SupervisedRunFailure(Box::new(io::Error::other(
+-                "unique established failure",
+-            ))));
++        let established: Box<dyn Error> = Box::new(SupervisedRunFailure(Box::new(
++            io::Error::other("unique established failure"),
++        )));
+         output.clear();
+         write_parent_error(established.as_ref(), &mut output);
+         assert!(output.is_empty());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:763:
+     ) -> Result<(), SupervisorFailure> {
+         self.pump_control()?;
+         self.pump_data()?;
+-        if !*data_ready
+-            && let Some(message) = self.data.pop()
+-        {
++        if !*data_ready && let Some(message) = self.data.pop() {
+             match message {
+                 DataMessage::Ready {
+                     version,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:772:
+                     process_id,
+                     mode: child_mode,
+-                } if valid_handshake(
+-                    version,
+-                    process_id,
+-                    child_mode,
+-                    self.child.id(),
+-                    mode,
+-                ) => *data_ready = true,
++                } if valid_handshake(version, process_id, child_mode, self.child.id(), mode) => {
++                    *data_ready = true
++                }
+                 _ => {
+                     return Err(SupervisorFailure {
+                         stage: "editor handshake",
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:786:
+                 }
+             }
+         }
+-        if !*control_ready
+-            && let Some(message) = self.control.pop()
+-        {
++        if !*control_ready && let Some(message) = self.control.pop() {
+             match message {
+                 ControlMessage::Hello {
+                     version,
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:795:
+                     process_id,
+                     mode: child_mode,
+-                } if valid_handshake(
+-                    version,
+-                    process_id,
+-                    child_mode,
+-                    self.child.id(),
+-                    mode,
+-                ) => *control_ready = true,
++                } if valid_handshake(version, process_id, child_mode, self.child.id(), mode) => {
++                    *control_ready = true
++                }
+                 _ => {
+                     return Err(SupervisorFailure {
+                         stage: "editor handshake",
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:1683:
+                 .unwrap_err();
+             drain_test_initial_credits(&mut peer_control);
+             assert_eq!(error.stage, "editor handshake");
+-            assert_eq!(
+-                error.message,
+-                "invalid data-channel identity/version/mode"
+-            );
++            assert_eq!(error.message, "invalid data-channel identity/version/mode");
+             assert!(!data_ready && !control_ready);
+         }
+ 

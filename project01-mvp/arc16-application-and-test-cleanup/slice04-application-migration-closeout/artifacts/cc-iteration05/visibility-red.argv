@@ -1,0 +1,1 @@
+cargo test --locked -p oxurack --features app --bin oxurack startup_failure_visibility -- --nocapture

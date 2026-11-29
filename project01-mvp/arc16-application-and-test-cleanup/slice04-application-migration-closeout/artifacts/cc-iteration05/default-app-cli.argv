@@ -1,0 +1,1 @@
+cargo test --locked -p oxurack --features app --test app_cli -- --show-output

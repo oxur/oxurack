@@ -1,0 +1,20 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: function `write_control_message` is never used
+    --> crates/oxurack/src/app/live/supervisor.rs:1396:8
+     |
+1396 |     fn write_control_message(peer: &mut UnixStream, message: &ControlMessage) {
+     |        ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (bin "oxurack" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.13s
+     Running unittests src/main.rs (target/debug/deps/oxurack-8c027b36916cace0)
+
+thread 'app::live::supervisor::tests::startup_queue_retains_eof_while_waiting_for_data_ready' (138028769) panicked at crates/oxurack/src/app/live/supervisor.rs:1635:16:
+called `Result::unwrap()` on an `Err` value: SupervisorFailure { stage: "editor handshake", message: "invalid control-channel identity/version/mode" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'app::live::supervisor::tests::startup_queue_delivers_coalesced_eof_after_both_handshakes' (138028768) panicked at crates/oxurack/src/app/live/supervisor.rs:1599:16:
+called `Result::unwrap()` on an `Err` value: SupervisorFailure { stage: "editor handshake", message: "invalid control-channel identity/version/mode" }
+error: test failed, to rerun pass `-p oxurack --bin oxurack`

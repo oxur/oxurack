@@ -1,0 +1,78 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+error[E0277]: `live::supervisor::ParentEvent` doesn't implement `Debug`
+    --> crates/oxurack/src/app/live/supervisor.rs:1747:47
+     |
+1747 |         let error = supervisor.take_events(8).unwrap_err();
+     |                                               ^^^^^^^^^^ the trait `Debug` is not implemented for `live::supervisor::ParentEvent`
+     |
+help: the trait `Debug` is conditionally implemented for `Vec<T, A>`
+    --> /Users/oubiwann/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4376:1
+     |
+4376 | impl<T: fmt::Debug, A: Allocator> fmt::Debug for Vec<T, A> {
+     | ^^^^^^^^----------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |         |
+     |         unsatisfied requirement introduced here: `live::supervisor::ParentEvent: Debug`
+     = note: required for `Vec<live::supervisor::ParentEvent>` to implement `Debug`
+note: required by a bound in `Result::<T, E>::unwrap_err`
+    --> /Users/oubiwann/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/result.rs:1325:12
+     |
+1323 |     pub fn unwrap_err(self) -> E
+     |            ---------- required by a bound in this associated function
+1324 |     where
+1325 |         T: fmt::Debug,
+     |            ^^^^^^^^^^ required by this bound in `Result::<T, E>::unwrap_err`
+help: consider annotating `live::supervisor::ParentEvent` with `#[derive(Debug)]`
+     |
+ 393 + #[derive(Debug)]
+ 394 | pub(super) enum ParentEvent {
+     |
+
+error[E0277]: `live::supervisor::ParentEvent` doesn't implement `Debug`
+    --> crates/oxurack/src/app/live/supervisor.rs:1759:47
+     |
+1759 |         let error = supervisor.take_events(8).unwrap_err();
+     |                                               ^^^^^^^^^^ the trait `Debug` is not implemented for `live::supervisor::ParentEvent`
+     |
+help: the trait `Debug` is conditionally implemented for `Vec<T, A>`
+    --> /Users/oubiwann/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs:4376:1
+     |
+4376 | impl<T: fmt::Debug, A: Allocator> fmt::Debug for Vec<T, A> {
+     | ^^^^^^^^----------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |         |
+     |         unsatisfied requirement introduced here: `live::supervisor::ParentEvent: Debug`
+     = note: required for `Vec<live::supervisor::ParentEvent>` to implement `Debug`
+note: required by a bound in `Result::<T, E>::unwrap_err`
+    --> /Users/oubiwann/.rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/src/rust/library/core/src/result.rs:1325:12
+     |
+1323 |     pub fn unwrap_err(self) -> E
+     |            ---------- required by a bound in this associated function
+1324 |     where
+1325 |         T: fmt::Debug,
+     |            ^^^^^^^^^^ required by this bound in `Result::<T, E>::unwrap_err`
+help: consider annotating `live::supervisor::ParentEvent` with `#[derive(Debug)]`
+     |
+ 393 + #[derive(Debug)]
+ 394 | pub(super) enum ParentEvent {
+     |
+
+warning: variable does not need to be mutable
+    --> crates/oxurack/src/app/live/supervisor.rs:1683:34
+     |
+1683 |             let (mut supervisor, mut peer_data, mut peer_control, _child_stdin) =
+     |                                  ----^^^^^^^^^
+     |                                  |
+     |                                  help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `peer_data`
+    --> crates/oxurack/src/app/live/supervisor.rs:1683:34
+     |
+1683 |             let (mut supervisor, mut peer_data, mut peer_control, _child_stdin) =
+     |                                  ^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_peer_data`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0277`.
+warning: `oxurack` (bin "oxurack" test) generated 2 warnings
+error: could not compile `oxurack` (bin "oxurack" test) due to 2 previous errors; 2 warnings emitted

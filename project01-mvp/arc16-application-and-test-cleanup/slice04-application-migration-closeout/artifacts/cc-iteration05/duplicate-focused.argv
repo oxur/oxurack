@@ -1,0 +1,1 @@
+cargo test --locked -p oxurack --features app --bin oxurack established_receive_path_rejects_duplicate_handshakes -- --nocapture

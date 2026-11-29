@@ -1,0 +1,13 @@
+
+running 2 tests
+test app::live::supervisor::tests::startup_queue_retains_eof_while_waiting_for_data_ready ... FAILED
+test app::live::supervisor::tests::startup_queue_delivers_coalesced_eof_after_both_handshakes ... FAILED
+
+failures:
+
+failures:
+    app::live::supervisor::tests::startup_queue_delivers_coalesced_eof_after_both_handshakes
+    app::live::supervisor::tests::startup_queue_retains_eof_while_waiting_for_data_ready
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.01s
+

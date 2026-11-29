@@ -1,0 +1,17 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+warning: function `write_control_message` is never used
+    --> crates/oxurack/src/app/live/supervisor.rs:1396:8
+     |
+1396 |     fn write_control_message(peer: &mut UnixStream, message: &ControlMessage) {
+     |        ^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `oxurack` (bin "oxurack" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running unittests src/main.rs (target/debug/deps/oxurack-8c027b36916cace0)
+
+thread 'app::live::tests::startup_failure_visibility_uses_parent_writer_and_preserves_established_suppression' (138032562) panicked at crates/oxurack/src/app/live/mod.rs:769:9:
+assertion failed: after_text.contains("unique after-child failure")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p oxurack --bin oxurack`
