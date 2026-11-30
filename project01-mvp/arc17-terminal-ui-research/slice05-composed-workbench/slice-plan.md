@@ -1,5 +1,9 @@
 # Slice05 — composed research workbench
 
+## Current first correction — version1.1
+
+Initial1a09 composition/full independent matrix passes; exact independent literal wire/oversized/older-state controls and two README accuracy items remain. Current [iteration01](cc-prompt-iteration01.md) changes only inline workbench tests and README, with existing functional results retained at their source. One correction1/5 on execution; same08:29/08:39 cutoff. No runtime/error framework, new geometry or production change. Earlier assignment snapshots below are historical.
+
 Version1.0, OPEN. Duncan approves only the next60-minute composed-workbench spike in the same Autonomous CDC6.1Sol/high + CC6Luna/high arrangement, Rust2.0 and cumulative maintainer guides. New conservative window2026-11-30 07:39–08:39UTC includes preparation/recovery/review; implementation/collection ends08:29. No earlier inquiry, correction allowance or product Scope budget is renewed. Stop early supported/inconclusive.
 
 Initial [assignment](cc-prompt.md), root readiness/dispatch pending. Source2900495beba10c28797c8ddfce2656fc5fa53646 on existing codex/ratcn-foundation-spike/package. Compose accepted real Reedline pane and all three RatCN plots, with one structured accepted gain command changing parent-owned presentation gain. A nine-byte private UnixDatagram carries ordinal/finite gain choice, never parsed PTY result text. Standard generic Ratatui backend writes stderr; stdout must be redirected and contains only an explicit finite synthetic byte-record fixture. No product protocol export/copy, new RPC/supervisor/editor/emulator or device/rack integration.
@@ -17,3 +21,4 @@ Root inspected the actual current editor host/pane/child, product protocol visib
 | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- |
 | cc-prompt.md | none | Initial separately approved60-minute composed-workbench research; root dispatch pending |
+| cc-prompt-iteration01.md | cc-prompt.md | Independent literal wire/order controls and precise README; narrow test/doc correction pending root dispatch |
