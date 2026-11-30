@@ -52,3 +52,13 @@ Delete the specimen-only AcceptedGain datagram, hidden clap mode, TempDir namesp
 ## Finite artifact inventory
 
 This iteration adds exactly four files under `artifacts/cc-initial`: `slice05-execution-log.md`, `slice05-failures.txt`, `slice05-workbench-live.txt`, and `slice05-final-matrix.txt`. Earlier Slice04 evidence remains unchanged. CC proposes CW01–CW05 done; independent CDC acceptance is pending.
+
+## Iteration01 correction — CC proposed-done
+
+**Prompt:** `cc-prompt-iteration01.md`, SHA-256 `e826afc229548fcf638dcb69960d6abb310ac58012d3dfd18e2802e1c2dd84d3`.
+
+**Source correction:** exactly `src/workbench.rs` inline tests and `README.md` changed; runtime behavior is unchanged. The existing wire test now compares encoding against literal `[1,2,3,4,5,6,7,8,25]`, independently decodes that literal, and rejects a 10-byte packet. The existing parent-order test rejects repeated ordinal3 and older ordinal2, asserting ordinal/value remain unchanged after each rejection. README enumerates all three complete `set gain 0.25`, `set gain 0.50`, `set gain 0.75` commands and describes `ScopeController`/`ScopeImage` as retained control/identity with a bounded-ASCII image body; typed scalable plot payload remains future design.
+
+**Focused gates (standalone package):** the exact wire selector passed 1/1; workbench library suite passed 26/26; workbench doctests passed 5/5; `cargo fmt --all -- --check` passed after formatting; strict all-target/all-feature Clippy passed. Full final output: `artifacts/cc-initial/slice05-iteration01-final-gates.txt`. First fmt check found only formatting in the newly edited test and is retained here as an earlier attempt; strict Clippy on that same preformatted state passed. An incidental `cargo fmt --all` was invoked from the planning worktree (not the required package cwd); it emitted no captured output and is not counted as a gate. All five prescribed gates were subsequently rerun from the explicit package cwd on the final state. The prior independently observed actual normal flow remains the one at source `1a09c42`; no flow rerun was part of this test/doc correction.
+
+**CC proposal:** CW01–CW05 remain proposed-done based on the prior assigned evidence; this iteration closes the identified independent wire/order and guide wording gaps. Independent CDC review/acceptance is pending.
