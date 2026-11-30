@@ -2,6 +2,8 @@
 
 ## Current Slice04 local result — version1.7
 
+Root accepts UR06 from CDC f118899 at2900495/CC b25fb77, after reviewing the source/close set, all five row dispositions, actual final receipt and retrospective. H04/index and Project3.155 now teach the tested observation/projection/viewport recipe and its limitations. No structural plan change or successor is required; product capture/routing/composition remain decisions. Earlier root-pending text below preserves the local handoff snapshot.
+
 [Slice04](slice04-plotting-and-midi/cdc-verification.md) is independently accepted locally at2900495 after one narrow intermediate-gate correction. Literal scalar/gate/ordered-note fixtures, cursor redaction, actual chart cells, typed freeze/window/resize and real plot-host interaction/pipe rejection pass with current standalone quality/docs. No dependency/lock/product change; earlier source/howto/live-proof qualifications remain. Collection finished07:13:57 within original06:28–07:28 window and07:18 cutoff. UR06 is proposed to root, not self-accepted at arc scale. Product MIDI/rack/Scope/editor composition and any successor remain decisions; Arc17/UR03 stay OPEN, VP/CC09 held.
 
 ## Current Slice04 approval — version1.6

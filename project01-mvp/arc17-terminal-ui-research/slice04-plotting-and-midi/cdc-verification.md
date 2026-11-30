@@ -1,5 +1,11 @@
 # Slice04 independent verification
 
+## Root higher-scale gate — 2026-11-30 CST
+
+Root reviewed CDC f118899 against frozen2900495, CC b25fb77, the seven-file implementation and narrow held-gate correction, cumulative README and actual final receipt. All five PM rows and bubble-up are accounted for. Named-path guards confirm unchanged lock and earlier host/editor/fixture/tests; main is tracked-clean at f1681f49. Root accepts UR06, closes this local research slice, and updates Project3.155/routing/status plus the plotting guide/index. The gate supports representation in this specimen; product capture/IPC/output/editor composition and successors remain decisions. Arc17/UR03 stay OPEN, Scope/VP/CC09 held. No structural arc amendment is needed. Earlier root-pending text below is the preserved handoff snapshot.
+
+Root's final record pass on2026-11-30 around07:19UTC checks clean Markdown whitespace, paired code fences and the resolved new local verification link. CDC's read-only review of H04/index, Project3.155 and UR06 pointers returned PASS with no changes or runtime tests: API example, held-level projection, exact coordinates, overlapping populations and evidence/product limits agree with2900495/f118899. Runtime collection ended07:13:57; research/review stops here, with only the named final record commit/status check before the original07:28 hard end. Contributors released; no active assignment or successor.
+
 ## Final iteration01 verdict — locally accepted, root gate pending
 
 CDC `/root/cdc_controller_config`, selected6.1Sol/high, independently accepts PM01–PM05 at source `2900495beba10c28797c8ddfce2656fc5fa53646`. CC attestation/evidence is pinned by W `b25fb77ff5567c985fb90d7c591d9a45d0dbe253`. Initial issued prompt SHA64d0aa757d647240e5119b3a21bd33c154250d0860b03ca95e9e61fccec8e1aa and correction SHAafc03386d082299bc15dfaf6a820b735e7437b13a19019d2613947c0b7610cbc remain immutable. Initial finding below is preserved. This is local research acceptance; UR06 requires root's higher-scale gate.

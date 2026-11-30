@@ -1,5 +1,9 @@
 # Arc17 Slice04 CC result
 
+## Root close-set pointers — 2026-11-30 CST
+
+The CC proposals below remain preserved. Independent CDC f118899 [accepts all five rows](cdc-verification.md) at2900495 and provides the [retrospective](cdc-retrospective.md); root accepts UR06 and closes the local slice with Project3.155/maintainer-guide rollup. The final source/evidence pair is2900495/b25fb77. The iteration record is [execution-log.md](artifacts/cc-initial/execution-log.md), correcting the nonexistent filename cited in the preserved CC section. No product, Scope or delivery acceptance follows.
+
 **CC proposal:** PM01–PM05 proposed-done; CDC independent review and acceptance pending.
 
 **Assignment:** `cc-prompt.md`, SHA-256 `64d0aa757d647240e5119b3a21bd33c154250d0860b03ca95e9e61fccec8e1aa`.

@@ -1,3 +1,7 @@
+## Current plotting/MIDI spike accepted; stop after Slice04 — 2026-11-30 CST
+
+Project3.155 / Arc17v1.7: source2900495 independently accepted by CDC f118899, all PM01–05 DONE and root UR06 accepted. Current H04/index/README teach actual plots and evidence limits. One correction1/5 inside original06:28–07:28UTC cap, collection ended07:13:57; no renewal. Prior host/editor source and lock unchanged; old live proofs keep their revisions. Product Scope/main f1681f49/VP/CC09/excluded paths unchanged. Arc17/UR03 OPEN; no successor/main/push/CI. Contributors released; root owns final records, then no active assignment. Earlier entries below are historical.
+
 ## Current plotting/MIDI spike executing — 2026-11-30 CST
 
 Project3.154 / Arc17v1.6: current assignment project01-mvp/arc17-terminal-ui-research/slice04-plotting-and-midi/cc-prompt.md, issued SHA64d0aa757d647240e5119b3a21bd33c154250d0860b03ca95e9e61fccec8e1aa. Same selected CDC6.1Sol/high + CC6Luna/high, only04 approved. Whole60min06:28–07:28UTC, collection07:18; no earlier renewal. CC owns exactly7 named research package paths/index/builds plus named04 close/evidence after dispatch; root/CDC HOLD overlap until immutable ALL release. New deps/lock, previous host/editor source, product/Scope/main/workbench/excluded paths and later spikes remain untouched. Literal model/cell/current-host proof required; PM/UR06 open. Root owns project/status/H04/index after review. Earlier entries below are historical.

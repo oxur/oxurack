@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current plotting/MIDI spike accepted — Project 3.155, 2026-11-30 CST
+
+Root accepts UR06 from [Arc17/Slice04's independent review](arc17-terminal-ui-research/slice04-plotting-and-midi/cdc-verification.md), CDC f118899 at source2900495 and CC b25fb77. All five PM rows are done after one intermediate-gate correction: an observed held level now extends to the selected cursor without exposing a future edge. Literal fixture/cell tests and actual plot-host freeze/resume/zoom/theme/view/resize/quit and piped rejection pass. Plot feature16units/2integrations/3doctests, default9/2 and all-feature21library tests/4doctests pass with the quality matrix; these populations overlap. Earlier source/lock/howto/live-proof qualifications remain intact.
+
+The [plotting maintainer guide](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/04-plotting-rack-signals-and-midi.md), index and cumulative source README now teach the concrete observation/projection/viewport boundaries and their evidence. This supports a bounded representation decision; it does not select product capture, MIDI routing, editor composition or a migration. No structural arc expansion is needed. Arc17/UR03 stay OPEN; Scope/VP/CC09 and main f1681f49 remain unchanged. The local spike is closed, contributors released, no active assignment, successor, merge/push or CI.
+
 ## Current plotting/MIDI research spike executing — Project 3.154, 2026-11-30 CST
 
 Duncan approves only [Arc17/Slice04](arc17-terminal-ui-research/slice04-plotting-and-midi/slice-plan.md), same Autonomous contributors and Rust guidance. Extend the existing standalone research package with scalar/step-gate/known MIDI-duration plots, explicit sample bounds, freeze/resume/zoom/resize and a cumulative maintainer recipe. No new dependency or lock change; prior host/editor source and instructions remain preserved. Fixed synthetic intervals are teaching inputs beside ordered events, with future releases hidden from earlier observations. Literal data/cell controls and one actual plot-host flow must support the result before acceptance.
@@ -1999,3 +2005,7 @@ Root reviews frozen5817a6b, CC10ed0ad and independent CDC dadc057, accepts UR05 
 ## Version 3.154 — approved plotting/MIDI spike, 2026-11-30 CST
 
 Duncan approves the next named research spike after03. Arc17/Slice04 uses existing widgets and fixed scalar/gate/note inputs, with explicit freeze identity/window/unknown-onset semantics and real cells/host controls. Pre-issuance readiness fixes the known-interval fixture route, cursor10 future-release oracle and required120×30 layout. No production boundary or earlier investigation budget is changed.
+
+## Version 3.155 — plotting spike accepted and guide extended, 2026-11-30 CST
+
+Root reviews frozen2900495, CC b25fb77 and independent CDC f118899, accepts UR06 and updates the maintained plotting recipe/index. One narrow correction catches an intermediate held-gate omission that complete-fixture checks missed. Model/source/cell/host proof and copied versus fresh evidence remain distinguished. Product and later composition decisions stay open; no successor or delivery action is inferred.

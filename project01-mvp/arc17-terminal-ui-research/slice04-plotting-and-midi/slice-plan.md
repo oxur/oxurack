@@ -1,5 +1,9 @@
 # Slice04 — plotting scalar, gate and MIDI fixtures
 
+## Root close — 2026-11-30 CST
+
+CLOSED locally at2900495. Root accepts UR06 from CDC f118899/CC b25fb77 after frozen-source, all-row, artifact/provenance and retrospective review. Project3.155 and H04/index are updated with the usable recipe, including the corrected intermediate held-gate endpoint. No structural arc amendment or successor is needed; Arc17/UR03 stay OPEN. Product Scope/main/push/CI and earlier obligations remain unchanged. Contributors released, no active assignment. Earlier pending-gate snapshots are historical.
+
 ## Current local result — version1.2
 
 Independently accepted PM01–PM05 at2900495 after one correction1/5; [verification](cdc-verification.md), [retrospective](cdc-retrospective.md) and actual final log retain provenance/limits. Full final standalone matrix and existing actual plot flow/pipe control passed by07:13:57UTC, before original07:18 cutoff. The intermediate gate now holds its known level through the displayed cursor without revealing future edges. Source/lock and prior02/03 recipes/proofs retain explicit qualifiers. Root UR06/project/handbook gate remains pending release; Arc17 stays OPEN and product Scope/VP/CC09 held. Earlier assignments below remain historical.

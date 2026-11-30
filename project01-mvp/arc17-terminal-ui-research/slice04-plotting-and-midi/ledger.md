@@ -1,6 +1,6 @@
 # Slice04 acceptance ledger
 
-Version1.2. PM01–PM05 independently accepted locally at2900495; [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md) preserve initial/corrective evidence. Root UR06 gate pending. No listening/delivery/product claim.
+Version1.2. PM01–PM05 independently accepted locally at2900495; [verification](cdc-verification.md) and [retrospective](cdc-retrospective.md) preserve initial/corrective evidence. Root accepts UR06 from CDC f118899/CC b25fb77 and records the guide/project rollup; Slice04 is CLOSED locally. No listening/delivery/product claim.
 
 | ID | Criterion | Verification | Status | Limits |
 | --- | --- | --- | --- | --- |

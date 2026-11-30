@@ -2,6 +2,10 @@
 
 2026-11-29 CST. First reading-and-notes pass; these are practical tutorial/PoC-component drafts, not completed production components.
 
+## Current tested plotting guide — 2026-11-30 CST
+
+[Guide04](04-plotting-rack-signals-and-midi.md#current-runnable-maintainer-recipe--2026-11-30-cst) now teaches the actual scalar/gate/ordered-note viewer at2900495, independently accepted in [Arc17/Slice04](../../../../arc17-terminal-ui-research/slice04-plotting-and-midi/cdc-verification.md). It covers commands, observation/projection/viewport owners, held-gate endpoints, future-release redaction, known/unknown onset, dataset gaps, exact cell/color and real-host proof. Source README keeps earlier recipes; no new dependencies or lock changes. Root accepts UR06. This remains local research: product Scope, real capture/MIDI routing and editor composition stay open/paused. Historical sketches and earlier receipts keep their original qualifications.
+
 ## Current tested input guide — 2026-11-30 CST
 
 [Guide03](03-reedline-input-and-terminal-panes.md#current-runnable-maintainer-recipe--2026-11-30-cst) now teaches the real Reedline child/PTY/parser/widget composition at5817a6b, independently accepted in [Arc17/Slice03](../../../../arc17-terminal-ui-research/slice03-reedline-command-pane/cdc-verification.md). It includes runnable commands, semantics/completion/history/paste, owners/shutdown, replies/resize, tests and precise notice ordering. The source README retains the earlier host recipe too. Fourteen units, two actual-binary integrations and three doctests pass in the editor feature; default and quality gates pass separately. Root accepts UR05; product MIDI/Scope integration and later research remain open. Earlier sketches and receipts keep their original source/lock qualifications.
