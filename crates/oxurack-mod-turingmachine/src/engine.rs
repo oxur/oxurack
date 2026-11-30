@@ -1058,10 +1058,10 @@ mod tests {
         let bits = outputs.register_bits;
 
         // Verify the AND-gate pulse relationship holds regardless of content.
-        for n in 0..6 {
+        for (n, &pulse) in outputs.pulses.iter().enumerate() {
             let expected = ((bits >> n) & 1 == 1) && ((bits >> (n + 1)) & 1 == 1);
             assert_eq!(
-                outputs.pulses[n],
+                pulse,
                 expected,
                 "pulse[{n}] should be AND of bits {n} and {}",
                 n + 1
