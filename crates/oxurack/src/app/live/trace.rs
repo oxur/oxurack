@@ -67,11 +67,10 @@ mod unix {
     use std::fmt::Display;
     use std::fs;
     use std::io::{self, Read, Write};
-    use std::os::unix::fs::DirBuilderExt;
+    use std::os::unix::fs::PermissionsExt;
     use std::os::unix::net::{UnixListener, UnixStream};
     use std::path::{Path, PathBuf};
     use std::process::{Child, Command, ExitStatus, Stdio};
-    use std::sync::atomic::{AtomicU64, Ordering};
     use std::thread;
     use std::time::{Duration, Instant};
 
@@ -90,7 +89,6 @@ mod unix {
     const GRACEFUL_LIMIT: Duration = Duration::from_millis(1_000);
     const KILL_LIMIT: Duration = Duration::from_millis(500);
     const STALL_LIMIT: Duration = Duration::from_millis(500);
-    static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(1);
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
     struct TraceRow {
@@ -810,18 +808,22 @@ mod unix {
     }
 
     fn create_private_directory() -> io::Result<PathBuf> {
-        let nonce = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
-        let path =
-            PathBuf::from("/tmp").join(format!("oxurack-trace-{}-{nonce}", std::process::id()));
-        if path.as_os_str().len() > 70 {
+        let directory = tempfile::Builder::new()
+            .prefix("oxurack-trace-")
+            .permissions(fs::Permissions::from_mode(0o700))
+            .tempdir_in("/tmp")
+            .map_err(|error| {
+                io::Error::new(
+                    error.kind(),
+                    format!("failed to create trace IPC directory under /tmp: {error}"),
+                )
+            })?;
+        if directory.path().as_os_str().len() > 70 {
             return Err(io::Error::other(
-                "trace socket directory path exceeds safe limit",
+                "trace socket directory path under /tmp exceeds safe limit",
             ));
         }
-        let mut builder = fs::DirBuilder::new();
-        builder.mode(0o700);
-        builder.create(&path)?;
-        Ok(path)
+        Ok(directory.keep())
     }
 
     fn remove_private_directory(directory: &Path) -> io::Result<()> {
@@ -1073,6 +1075,30 @@ mod unix {
                 },
                 peer,
             )
+        }
+
+        #[test]
+        fn private_directory_uses_short_owned_unique_name() {
+            use std::os::unix::fs::PermissionsExt;
+
+            let first = create_private_directory().unwrap();
+            let second = create_private_directory().unwrap();
+            assert_ne!(first, second);
+            for directory in [&first, &second] {
+                assert_eq!(directory.parent(), Some(Path::new("/tmp")));
+                assert!(
+                    directory
+                        .file_name()
+                        .unwrap()
+                        .to_string_lossy()
+                        .starts_with("oxurack-trace-")
+                );
+                assert!(directory.as_os_str().len() <= 70);
+                let metadata = fs::metadata(directory).unwrap();
+                assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
+            }
+            remove_private_directory(&first).unwrap();
+            remove_private_directory(&second).unwrap();
         }
 
         #[test]

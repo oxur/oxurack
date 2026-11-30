@@ -1,12 +1,11 @@
 use std::collections::VecDeque;
 use std::fs;
 use std::io::{self, Read, Write};
-use std::os::unix::fs::DirBuilderExt;
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -57,8 +56,6 @@ impl UiTurnBudget {
         self.data_left = 0;
     }
 }
-
-static NEXT_DIRECTORY: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Debug)]
 pub(super) struct SupervisorFailure {
@@ -1291,20 +1288,23 @@ impl Drop for ChildSupervisor {
 }
 
 fn create_private_directory() -> Result<PathBuf, SupervisorFailure> {
-    let nonce = NEXT_DIRECTORY.fetch_add(1, Ordering::Relaxed);
-    let path = PathBuf::from("/tmp").join(format!("oxurack-ui-{}-{nonce}", std::process::id()));
-    if path.as_os_str().len() > 70 {
+    let directory = tempfile::Builder::new()
+        .prefix("oxurack-ui-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in("/tmp")
+        .map_err(|error| {
+            failure(
+                "private directory",
+                format!("failed to create editor IPC directory under /tmp: {error}"),
+            )
+        })?;
+    if directory.path().as_os_str().len() > 70 {
         return Err(SupervisorFailure {
             stage: "private directory",
-            message: "Unix socket directory path exceeds safe limit".to_owned(),
+            message: "editor IPC directory path under /tmp exceeds safe limit".to_owned(),
         });
     }
-    let mut builder = fs::DirBuilder::new();
-    builder.mode(0o700);
-    builder
-        .create(&path)
-        .map_err(|error| failure("private directory", error))?;
-    Ok(path)
+    Ok(directory.keep())
 }
 
 fn remove_private_directory(directory: &Path) {
@@ -1505,7 +1505,17 @@ mod tests {
         let first = create_private_directory().unwrap();
         let second = create_private_directory().unwrap();
         assert_ne!(first, second);
-        assert!(first.as_os_str().len() < 80);
+        for directory in [&first, &second] {
+            assert_eq!(directory.parent(), Some(Path::new("/tmp")));
+            assert!(
+                directory
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("oxurack-ui-")
+            );
+            assert!(directory.as_os_str().len() <= 70);
+        }
         let metadata = fs::metadata(&first).unwrap();
         assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
         fs::remove_dir(first).unwrap();

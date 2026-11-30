@@ -5024,14 +5024,12 @@ fn controlled_editor_closed_stderr_fails_paint_without_ack() {
     let input_path = artifacts.path().join("stdin.raw");
     std::fs::write(&terminal_path, []).expect("create raw terminal receipt");
     std::fs::write(&input_path, []).expect("create raw stdin receipt");
-    let directory_path = Path::new("/tmp").join(format!(
-        "oxurack-ui-{}-{}",
-        std::process::id(),
-        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir(&directory_path).expect("create owned short IPC directory");
-    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
-        .expect("restrict owned IPC directory");
+    let directory_path = tempfile::Builder::new()
+        .prefix("oxurack-ui-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in("/tmp")
+        .expect("create owned short IPC directory under /tmp")
+        .keep();
     let owned_directory = OwnedIpcDir(directory_path.clone());
     let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind data listener");
     let control_listener =
@@ -5408,14 +5406,12 @@ fn controlled_editor_full_book_preserves_parent_owned_credit_and_cancel_order() 
     let stdout_path = artifacts.path().join("stdout.raw");
     std::fs::write(&terminal_path, []).expect("create full-book terminal receipt");
     std::fs::write(&input_path, []).expect("create full-book input receipt");
-    let directory_path = Path::new("/tmp").join(format!(
-        "oxurack-ui-{}-{}",
-        std::process::id(),
-        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir(&directory_path).expect("create full-book IPC directory");
-    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
-        .expect("restrict full-book IPC directory");
+    let directory_path = tempfile::Builder::new()
+        .prefix("oxurack-ui-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in("/tmp")
+        .expect("create full-book IPC directory under /tmp")
+        .keep();
     let owned_directory = OwnedIpcDir(directory_path.clone());
     let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind data listener");
     let control_listener =
@@ -5875,14 +5871,12 @@ fn controlled_editor_child_sigint_sends_urgent_cancel_without_admitting_partial_
     let stdout_path = artifacts.path().join("stdout.raw");
     std::fs::write(&terminal_path, []).expect("create terminal receipt");
     std::fs::write(&input_path, []).expect("create stdin receipt");
-    let directory_path = Path::new("/tmp").join(format!(
-        "oxurack-ui-{}-{}",
-        std::process::id(),
-        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir(&directory_path).expect("create owned editor IPC directory");
-    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
-        .expect("restrict owned editor IPC directory");
+    let directory_path = tempfile::Builder::new()
+        .prefix("oxurack-ui-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in("/tmp")
+        .expect("create owned editor IPC directory under /tmp")
+        .keep();
     let owned_directory = OwnedIpcDir(directory_path.clone());
     let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind data listener");
     let control_listener =
@@ -6236,14 +6230,12 @@ fn controlled_editor_healthy_fatal_is_rendered_before_natural_cleanup() {
     let stdout_path = artifacts.path().join("stdout.raw");
     std::fs::write(&terminal_path, []).expect("create Fatal terminal receipt");
     std::fs::write(&input_path, []).expect("create Fatal input receipt");
-    let directory_path = Path::new("/tmp").join(format!(
-        "oxurack-ui-{}-{}",
-        std::process::id(),
-        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir(&directory_path).expect("create Fatal IPC directory");
-    std::fs::set_permissions(&directory_path, std::fs::Permissions::from_mode(0o700))
-        .expect("restrict Fatal IPC directory");
+    let directory_path = tempfile::Builder::new()
+        .prefix("oxurack-ui-")
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir_in("/tmp")
+        .expect("create Fatal IPC directory under /tmp")
+        .keep();
     let owned_directory = OwnedIpcDir(directory_path.clone());
     let data_listener = UnixListener::bind(directory_path.join("d")).expect("bind Fatal data");
     let control_listener =
