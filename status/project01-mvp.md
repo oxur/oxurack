@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current — Project3.148 / Arc17v1.0, 2026-11-29 CST: [RatCN foundation Slice01](../project01-mvp/arc17-terminal-ui-research/slice01-ratcn-foundation/slice-plan.md) approved and executing in Autonomous Mode. Shared45-minute cap ends04:11:02UTC; collection cutoff04:02:02. Standalone research package, local branch, Rust tests/tutorial and independent review only. Main f1681f49 unchanged; product Scope held; later spikes, merge/push/CI unassigned. Prior status entries below are historical.
+
 > Current — Project3.147 / Arc07v3.47, 2026-11-29 CST: bounded source-reading/tutorial pass returned early at its agreed stop condition using rust-guidelines. [Handbook](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) covers RatCN, Bevy/async, Reedline/PTY, plotting and Rust testing. Examples source-checked but uncompiled; no code-spike or product execution, no VP/CC09 acceptance. Main unchanged at f1681f49; Arc16 closed.
 
 > Current — Project3.146 / Arc07v3.46, 2026-11-29 CST: Operator requests a strategic terminal-UI research break. [Initial repository notes and proposed spikes](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) start with RatCN themes/components; budget discussion pending, no new execution. Prior narrow inquiry paused/partial, product unchanged at f1681f49, Arc16 closed, Scope/VP/CC09 implementation and acceptance held.

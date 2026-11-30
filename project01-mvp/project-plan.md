@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current approved RatCN foundation spike — Project3.148, 2026-11-29 CST
+
+Duncan authorizes [Arc17/Slice01](arc17-terminal-ui-research/slice01-ratcn-foundation/slice-plan.md) in Autonomous Mode: one standalone RatCN theme/layout specimen, Rust tests, practical tutorial and independent review. The shared 45-minute window is 03:26:02–04:11:02 UTC, with implementation/collection stopping by 04:02:02. CC owns the isolated research package on codex/ratcn-foundation-spike; the root workspace and product Scope stay paused. Arc17 remains open; later spikes are unassigned. No main integration, push or CI is included. Earlier reading and proposal entries below are historical; all existing VP/CC09 obligations remain unchanged.
+
 ## Current UI handbook delivered — Project3.147, 2026-11-29 CST
 
 Duncan approves the maximum90-minute reading-and-notes pass and asks for practical howtos/tutorials/PoC-component docs using rust-guidelines. [Handbook and source map](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) contain five source-backed teaching guides; all code sketches remain uncompiled. The reading pass stopped early at its agreed source-map/first-spike condition after independent source review and two corrected teaching details. Product source and Scope remain paused; proposed code-spike budgets await review. Existing arc/project/VP/CC09 dispositions are unchanged.

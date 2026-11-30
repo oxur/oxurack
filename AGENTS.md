@@ -1,3 +1,7 @@
+## Current approved RatCN foundation spike — 2026-11-29 CST
+
+Project3.148 / Arc17v1.0: read project01-mvp/arc17-terminal-ui-research/slice01-ratcn-foundation/cc-prompt.md. Same selected CDC6.1Sol/high and CC6Luna/high; shared 03:26:02–04:11:02 UTC cap, collection cutoff04:02:02. CC owns five standalone research package paths, source/index/builds and named slice CC execution records after root release. CDC independently reviews only after committed release. Root owns project/status/index records between contributor ownership windows. Product/Scope and interrupted compatibility inquiry remain paused; no later spike/main/push/CI. Preserve all excluded paths and prior acceptance/history. Earlier entries below are historical.
+
 ## Current UI reading/tutorial pass returned — 2026-11-29 CST
 
 Project3.147 / Arc07v3.47: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md. Operator approved up to90minutes reading/notes, requesting usable howtos and Rust guidance. Root delivered/owns planning/index; CDC source review complete with two corrections incorporated, contributors idle, no CC code task. Reading stopped at its agreed source-map/first-spike condition. Product/Scope and old interrupted inquiry remain paused; code-spike budgets are proposals. Never report uncompiled teaching sketches as verified code. Keep all excluded paths/VP/CC09/history unchanged.
