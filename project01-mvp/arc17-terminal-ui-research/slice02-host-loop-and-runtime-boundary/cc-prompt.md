@@ -22,7 +22,28 @@ Only these eight X/research/terminal-ui/ratcn-foundation paths: Cargo.toml, Carg
 
 Retain published RatCN="=0.1.1"/Ratatui="=0.30.2". Add optional bevy="=0.18.1" defaults off with std, optional bevy_ratatui="=0.11.1" defaults off with std/crossterm, grouped under feature bevy-host. Native raw KeyMessage needs no keyboard translation/mouse feature. Add [[bin]] ratcn-bevy-host, src/bin/bevy_host.rs, required-features=["bevy-host"]. Default existing ratcn-foundation binary remains the standard host; disambiguate cargo run instructions. Add dev-only termlens="=0.11.11" and current assert_cmd/predicates for actual process checks; no new testing framework. Record actual resolved versions/features, including any transitive executor infrastructure, rather than claiming no threads solely from our code. If a small actual compile requirement changes this selected feature set, preserve/justify it; no broad dependency upgrade.
 
-Share existing State/draw plus a tiny pure fixture in host_fixture.rs. Fixture is idle initially; r starts a finite supplied-elapsed sequence that ends in stable complete/seq3 (no fleeting stage deadline). Use three literal snapshots and literal commands1/2 with noncommuting outcomes, e.g.SetOffset7 then AddOffset3 yields10, reverse yields7. Include monotonic sequence/last-command state sufficient to test FIFO without an unbounded history. Snapshot progression uses elapsed time supplied to the fixture, NOT redraw count. Exact intermediate times/values/order belong in unit tests; live waits only require eventual stable final state. Held partial command is READ-ONLY throughout; do not implement a field/editor, paste, completion or history. Preserve foundation t/Tab/q and two semantic themes.
+Share existing State/draw plus a tiny pure fixture in host_fixture.rs. Preserve State::default and all existing foundation expectations; a host-only initializer may set the held READ-ONLY literal `> patch tm_main.note -> `. Do not implement editing, paste, completion or history. Preserve t/Tab/q and both themes.
+
+The fixture contract is literal. Before r: seq0/sample0/incomplete. First r starts ONCE; later r is a no-op, not restart. Elapsed is relative to that first start and supplied by the host, never redraw count:
+
+| Relative elapsed ms | seq | sample | complete |
+| --- | --- | --- | --- |
+| 0,249 | 1 | 10 | false |
+| 250,499 | 2 | 20 | false |
+| 500 and later | 3 | 30 | true |
+
+A late first poll (e.g.700ms) selects the latest due snapshot once; it does not replay earlier snapshots or advance because it was drawn. Completion is stable. Independent offset starts0: key1 SetOffset7, key2 AddOffset3; order1→2 yields10 and reverse2→1 yields7. Status exposes seq/sample/offset; sample is synthetic fixture data, not engine time or MIDI. Use bounded current/last-command metadata if needed, not unbounded history.
+
+**Uncompiled conceptual shape; names are discretionary, actual API/rustdoc must compile:**
+
+```text
+start_once(): if not started, accept origin; otherwise no-op
+advance(relative_ms): if idle, unchanged
+  else choose latest due (0,1,10), (250,2,20), (500,3,30)
+apply(SetOffset7): offset = 7
+apply(AddOffset3): offset += 3
+draw(model): borrow only; never advance source
+```
 
 A: retain standard ratatui::run terminal owner; finite Crossterm poll, fixture advancement and one composed draw. B: MinimalPlugins with ScheduleRunnerPlugin::run_loop, RatatuiPlugins, resource wrapper for the SAME model. Consume actual KeyMessage after PreUpdate; explicitly chain input→fixture update→ONE draw in Update. Disable unused Kitty/mouse/input forwarding through public plugin settings. q emits actual AppExit; let bridge's cleanup/Drop own restore. Do not call ratatui::run/init as a second owner in B. Keep fallible draw/system results observable; use selected API, not a generic host abstraction, custom event bus, channel, thread, supervisor or Tokio shell.
 
@@ -30,7 +51,7 @@ Both hosts own research stdout, with upfront IsTerminal guard before either libr
 
 ## Discriminating proof and gates
 
-Preserve five existing foundation checks/doctest. Add literal pure fixture tests for idle/start, supplied elapsed boundaries and stable completion, command FIFO/noncommuting value, held text/theme/view unchanged by snapshots. Use existing Buffer/TestBackend for labels/updated fixture state and same-backend resize; no new parser/screen model. Do not compare the implementation with itself for expected fixture data.
+Preserve five existing foundation checks/doctest. Add one NEW compiling/running doctest on the actual shared fixture API demonstrating start, supplied-time final state and ordered offset commands; the old draw doctest alone does not validate the new tutorial. Add literal pure fixture tests for idle/start, supplied elapsed boundaries and stable completion, command FIFO/noncommuting value, held text/theme/view unchanged by snapshots. Use existing Buffer/TestBackend for labels/updated fixture state and same-backend resize; no new parser/screen model. Do not compare the implementation with itself for expected fixture data.
 
 Gate the combined live test on bevy-host so the default gate does not duplicate a standard-host live flow. ONE parameterized direct termlens test must launch each ACTUAL compiled executable (Cargo CARGO_BIN_EXE or stock cargo_bin APIs),244×62 with explicit TERM and finite normal library timeout. Observe ready/held text; send r, then without another key wait for stable complete/seq3 and preserved held text. Send fixed commands1/2 and verify seq/value, t and Tab with current changed theme/view indicators, resize120×30 and verify current command/fixture/view, then q and actual natural exit0. Use screen predicates jointly/freshly, not stale full history, sleeps, arbitrary cursor assumptions or transient first snapshots. Log actual binary/PID and useful screen/error before fallible waits; use library diagnostics, no new collector/guard facade. If unavailable within cap, preserve failed evidence and leave HL03 OPEN/partial; model tests cannot settle live hosts.
 
