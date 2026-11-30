@@ -1,5 +1,13 @@
 # Arc17 — terminal UI research
 
+## Current Slice03 approval — version1.4
+
+Duncan approves only [Slice03 real Reedline pane](slice03-reedline-command-pane/slice-plan.md), same Autonomous contributors. Whole window2026-11-30 05:07:00–06:37:00UTC includes preparation; collection/implementation stops06:22:00. Standard tested host only: one typed same-executable editor child using public Reedline0.53, portable-pty0.9, vt1000.16.2 and tui-term0.3.4, actual editing/completion/history/paste/external-producer/resize/quit. No Bevy integration, real rack/device/Scope, MIDI separation claim, product migration, main/push/CI or later spike. Prior interrupted consumer remains paused/unaccepted, not renewed.
+
+Source-led preflight supports one outer parser/writer/terminal owner with one blocking reader-to-bounded-byte-channel and one finite joined child notice producer. Parser's public normal6n callback avoids a custom ANSI parser; the tui-term unstable controller is oneshot/blocking and not suitable for the persistent editor. First F2 uses public ExecuteHostCommand/suspended draft then a genuine finite ExternalPrinter producer, not a same-thread substitute; precise send-versus-blocked-read ordering remains unclaimed. Physical outer bracketed-paste mode and both parser/inner-PTY resize are explicit requirements. See [prompt](slice03-reedline-command-pane/cc-prompt.md) for concrete owners/oracles.
+
+Existing01/02 acceptance is retained with source qualifiers; new feature code preserves prior host paths/tests. Product writer placement, full VT/crash behavior and actual musical acceptance remain unresolved. Root readiness-gates before dispatch and owns final higher-scale/project/handbook pointers. Earlier only02/unassigned03 statements below are historical. Arc17 stays OPEN; no old allowance reset.
+
 ## Current Slice02 result — version1.3
 
 [Slice02](slice02-host-loop-and-runtime-boundary/cdc-verification.md) is independently ACCEPTED locally at8c9f80c. Both actual research hosts demonstrate idle fixture refresh, ordered inputs, theme/view changes, resized current screen and natural exit0. Exact compatible optional bridge/default feature checks,9units/2integrations/2doctests and quality pass; actual documented Null launches reject safely. Shared read-only text is not an editor. Generic Ratatui backend choices remain possible; selected helpers/context use research stdout, so product MIDI routing/placement remains unresolved. Transitive task pools/global hooks are qualified; no OS thread count or performance comparison was claimed.
@@ -35,6 +43,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.4: Operator approves only the90-minute genuine command-entry spike. Source preflight selects public library PTY/widget composition, explicit reader/parser/writer/child/producer ownership and current-cell/accepted-input proof; no interrupted prototype, product Scope or later experiment resumed.
 
 - 1.3: Slice02's independently observed two-host result and reusable guide roll up. No structural expansion: production writer/world/editor/async questions remain explicit, later work unassigned. Initial/corrective failed receipts retained.
 
