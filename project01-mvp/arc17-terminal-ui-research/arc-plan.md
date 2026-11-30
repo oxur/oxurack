@@ -1,5 +1,9 @@
 # Arc17 — terminal UI research
 
+## Current Slice04 local result — version1.7
+
+[Slice04](slice04-plotting-and-midi/cdc-verification.md) is independently accepted locally at2900495 after one narrow intermediate-gate correction. Literal scalar/gate/ordered-note fixtures, cursor redaction, actual chart cells, typed freeze/window/resize and real plot-host interaction/pipe rejection pass with current standalone quality/docs. No dependency/lock/product change; earlier source/howto/live-proof qualifications remain. Collection finished07:13:57 within original06:28–07:28 window and07:18 cutoff. UR06 is proposed to root, not self-accepted at arc scale. Product MIDI/rack/Scope/editor composition and any successor remain decisions; Arc17/UR03 stay OPEN, VP/CC09 held.
+
 ## Current Slice04 approval — version1.6
 
 Duncan approves only [Slice04 plotting/MIDI](slice04-plotting-and-midi/slice-plan.md), same Autonomous contributors/Rust guidance and cumulative maintainer docs. New conservative whole window2026-11-30 06:28–07:28UTC, collection cutoff07:18; no earlier budget renewal. Existing standalone package gains only a plot-view feature/model/renderer/binary with existing Ratatui/RatCN, no dependency/lock change. Literal scalar/gate/ordered MIDI fixtures share sample bounds; freeze retains typed observation while resize/zoom reproject, crop-known/unknown onset and invalid/epoch gaps remain truthful. Actual termlens interaction is required alongside cell/model proof.
@@ -55,6 +59,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.7: Slice04 locally accepted from source/model/cell/actual-host proof and one numbered correction; root UR06 gate/handbook rollup pending. No production or later-spike authority.
 
 - 1.6: Operator approves only the60-minute plotting/MIDI fixture spike. Public Chart APIs and independent literal/cell/window proofs guide the bounded research; no production projection or later composition authorized.
 

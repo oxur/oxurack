@@ -1,5 +1,9 @@
 # Slice04 — plotting scalar, gate and MIDI fixtures
 
+## Current local result — version1.2
+
+Independently accepted PM01–PM05 at2900495 after one correction1/5; [verification](cdc-verification.md), [retrospective](cdc-retrospective.md) and actual final log retain provenance/limits. Full final standalone matrix and existing actual plot flow/pipe control passed by07:13:57UTC, before original07:18 cutoff. The intermediate gate now holds its known level through the displayed cursor without revealing future edges. Source/lock and prior02/03 recipes/proofs retain explicit qualifiers. Root UR06/project/handbook gate remains pending release; Arc17 stays OPEN and product Scope/VP/CC09 held. Earlier assignments below remain historical.
+
 ## Current first correction — version1.1
 
 Initial source a7bf6a4 has one confirmed intermediate gate gap: the observed high level at5 is not extended through cursor10. Current [iteration01](cc-prompt-iteration01.md) changes only model/existing inline cell controls, with meaningful red/green and no future edge exposure. [Initial independent findings](cdc-verification.md) preserve the source distinction. One correction1/5 on execution; original07:18/07:28 stops unchanged. Other current/initial assignment statements below are historical snapshots until final handoff.
@@ -25,4 +29,4 @@ Root independently inspected the current source/manifest/default host, live priv
 | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- |
 | cc-prompt.md | none | Initial Operator-approved60-minute plotting/MIDI research spike; root dispatch pending |
-| cc-prompt-iteration01.md | cc-prompt.md | Confirmed intermediate held-gate gap; narrow model/cell control correction pending root dispatch |
+| cc-prompt-iteration01.md | cc-prompt.md | Confirmed intermediate held-gate gap; executed correction1/5, final2900495 independently accepted locally |
