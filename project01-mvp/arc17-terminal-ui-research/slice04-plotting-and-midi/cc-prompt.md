@@ -18,7 +18,7 @@ Use standard ratatui::run and Crossterm poll/read with Press-only dispatch. Rese
 
 ## Literal data and state contract
 
-Sample indices0..20, explicit synthetic units. Ramp values at0/5/10/15/20 are0/.25/.5/.75/1; triangle values0/.5/1/.5/0. Gate low[0,5), high[5,15), low[15,20], with duplicate-x vertices[(0,0),(5,0),(5,1),(15,1),(15,0),(20,0)] so no sloping transition. Fixed GENERATED event order: On60@0, Off60@10, On64@10, Off64@20; same-sample Off-before-On remains visible. Known half-open spans60[0,10),64[10,20). The fixture may explicitly supply known intervals separately beside events, with independent tests that their endpoints/order agree; do not disguise hardcoded intervals as a general event projection. Alternatively a tiny supported On/Off traversal may derive them with unsupported/retrigger policy explicit. No general MIDI engine/parser/pairer. Reveal only observations through latest cursor; a known future Off is not yet an observed release, so earlier snapshots show open state honestly. Raster endpoints are quantized cells, not sample-precision half-open membership; metadata defines that convention.
+Sample indices0..20, explicit synthetic units. Ramp values at0/5/10/15/20 are0/.25/.5/.75/1; triangle values0/.5/1/.5/0. Gate low[0,5), high[5,15), low[15,20], with duplicate-x vertices[(0,0),(5,0),(5,1),(15,1),(15,0),(20,0)] so no sloping transition. Fixed GENERATED event order: On60@0, Off60@10, On64@10, Off64@20; same-sample Off-before-On remains visible. Known half-open spans60[0,10),64[10,20). Supply these known intervals separately beside events, with independent tests that their endpoints/order agree; do not disguise them as a general event projection. No general MIDI engine/parser/pairer. Reveal only observations through latest cursor; a known future Off is not yet an observed release, so earlier snapshots show open state honestly. Raster endpoints are quantized cells, not sample-precision half-open membership; metadata defines that convention.
 
 Idle latest sample0. First r records host Instant and starts once; further r no-op. Supply elapsed milliseconds to a pure fixture update, cursor=min(elapsed_ms/50,20), stable at20 after1000ms. This is deterministic host pacing, not a sample-rate/timing SLO. Drawing never advances data. Freeze captures current typed observation snapshot/identity. Latest cursor continues; f resume selects latest and labels `display jump 0->20; history retained` for this control, NOT dropped capture or20 lost samples. If counting skipped integer observations, only the interior1..19 was not displayed. Fixed fixture history is retained. z toggles[0,20]/[5,15] for every related chart/event view. Zoom/theme/view/resize reproject the SAME frozen snapshot; pixel identity need not persist. All views preserve command text and frozen identity.
 
@@ -29,6 +29,26 @@ Missing/invalid scalar values and epoch change split actual render datasets; nev
 Label sample bounds and each scalar/gate/note range truthfully. Use ordinary Chart/Axis/Dataset widgets; no custom plot rasterizer. A small unblocked/no-axis-label Chart has graphrect exactly its supplied area: useful for deterministic Marker::Dot Buffer controls, while bounds/units can be externally labelled. Example UNCOMPILED test shape: area21×5, bounds[0,20]/[0,1] maps(0,0) tocell(0,4),(10,1) to(10,0),(20,0) to(20,4). Use real shared render-helper construction and literal symbol/color expectations. For the gate, x10 high row0 must plot, x2 low row4 must plot, and x10 middle row2 must be blank; only vertical edges may cross intermediate rows. A separated-run gap test must reject the connecting diagonal in actual cells. Do not derive expected coordinates by calling the projection again or accept generated snapshots blindly. Main axes/labels may instead consume source-verified margins; keep tests tied to declared geometry.
 
 ## Proof, guide and gates
+
+### Recommended construction spine (uncompiled sketches)
+
+Use the explicitly separate known-interval fixture route for this increment. It is teaching data beside the four event records, with independent agreement checks, not a general MIDI projection. Recommended research shapes:
+
+```rust
+struct KnownNote { pitch: u8, onset: u64, release: u64 }
+struct ObservedNote { pitch: u8, onset: Option<u64>, release: Option<u64> }
+struct ScalarObservation { epoch: u64, sample: u64, value: Option<f64> }
+// Illustrative signatures, not verified drop-in code:
+fn observed_notes(known: &[KnownNote], through: u64) -> Vec<ObservedNote>;
+fn scalar_runs(input: &[ScalarObservation], bounds: [u64; 2])
+    -> Vec<Vec<(f64, f64)>>;
+```
+
+Filter out a note whose onset is after `through`; expose its release only when release<=through. A separate explicit unmatched-Off observation has onsetNone and its observed release; it draws a '?' event/context, never a fabricated duration. Known input endpoints can remain in the immutable fixture, but the rendered snapshot must not reveal them early. At cursor10, note64 has observed onset10 and releaseNone; its future20 release must not be presented as observed. Test this intermediate state explicitly as well as the complete20 snapshot. An owned small snapshot is justified for freeze; draw/project functions borrow it. No generic timeline/event framework.
+
+Keep data vectors alive while `Dataset::data` borrows their slices. Build one Dataset per actual scalar run/note, then render before those vectors drop; do not flatten runs after splitting them. The same chart construction helper serves both composed draw and the fixed-rectangle cell controls. Keep title/bounds/unit labels outside its unblocked graph rectangle for the simple literal mapping above.
+
+Recommended ordinary layout uses three charts (ramp+triangle together on0..1, gate0..1 separately, note lanes60/64 separately), a compact ordered event/context area, status and read-only command region. At120×30 reserve at most2 status rows,6 event/context rows and3 command rows, leaving19 rows for the three charts including borders/labels. Ratatui Layout/Constraint is enough; no new layout abstraction. Both244×62 and120×30 must show useful plots, common sample bounds and note crop context. Tiny fallback is for genuinely insufficient geometry, not the required120×30 interaction. z/resize change only presentation of the selected snapshot. These shapes are recommended local mechanics; the earlier observation/state/render contracts are binding.
 
 Use ordinary inline value/Buffer/TestBackend tests for literal ramp/triangle/gate/event/span order; half-open endpoints/crop-known-vs-unknown; missing/epoch segmentation; freeze latest20/display0/resume20 and explicit display-jump/history-retained label; zoom bounds; draw purity. Same TestBackend at244×62 then120×30 verifies plotted regions/labels and retained command/frozen observation. Reasoned tiny/zero fallback reports plots unavailable safely rather than pretending multiple charts fit; keep quit/read-only text honest, no panic/wrapped dimensions. Do not add a layout/test framework.
 

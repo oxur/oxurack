@@ -12,6 +12,10 @@ Source/ownership and exact proof shapes are in the prompt. [Ledger](ledger.md) s
 
 CC owns only seven package paths and its canonical closing-report.md/finite artifacts after root dispatch. CDC/root HOLD overlap until immutable ALL release; CDC independently reviews/reproduces within the same cap. Root owns project/status/AGENTS and H04/index updates after release. Arc17 remains OPEN; Scope/VP/CC09/parked41ec357 remain held.
 
+## Root author-readiness before issuance
+
+Root independently inspected the current source/manifest/default host, live private note semantics, actual locked widgets0.3.2 Chart/Dataset/layout/render bodies and relevant Rust AP23/OB05/DC08–11/CLI testing guidance. Exact source/branch/main states match the packet. Before initial issuance root adds a labelled recommended construction spine: separately supplied note intervals with observed-future-release redaction, borrowed dataset lifetimes, literal cursor10 open-note oracle, and three-chart geometry that fits required120×30. This resolves ordinary construction/proof choices, not new product scope. Source-grounded/design-complete/guideline-applied/executable/falsifiable/coherent readiness PASS; initial prompt remains unissued until root's dispatch. The earlier3214240 draft hash is not the issued identity.
+
 ## Assignment history
 
 | Prompt | Predecessor | Reason / disposition |

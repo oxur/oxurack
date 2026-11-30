@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current plotting/MIDI research spike executing — Project 3.154, 2026-11-30 CST
+
+Duncan approves only [Arc17/Slice04](arc17-terminal-ui-research/slice04-plotting-and-midi/slice-plan.md), same Autonomous contributors and Rust guidance. Extend the existing standalone research package with scalar/step-gate/known MIDI-duration plots, explicit sample bounds, freeze/resume/zoom/resize and a cumulative maintainer recipe. No new dependency or lock change; prior host/editor source and instructions remain preserved. Fixed synthetic intervals are teaching inputs beside ordered events, with future releases hidden from earlier observations. Literal data/cell controls and one actual plot-host flow must support the result before acceptance.
+
+Whole60-minute window06:28–07:28UTC includes preparation/recovery/review; implementation/collection ends07:18. Root source/API/readiness review adds concrete snapshot/borrow/layout shapes before initial issuance. PM01–05/UR06 remain OPEN. Product Scope, main f1681f49, original VP/CC09 and previous allowances remain unchanged. No device/audio/real editor composition, successor, merge/push or CI is authorized.
+
 ## Current Reedline spike accepted — Project 3.153, 2026-11-30 CST
 
 Root accepts UR05 from [Arc17/Slice03's independent review](arc17-terminal-ui-research/slice03-reedline-command-pane/cdc-verification.md), CDC dadc057 at research source5817a6b, CC evidence10ed0ad. All five RP rows are done after one correction. Real completion, fresh submitted values, history, multiline paste, held input through refresh/notice/resize, natural child/reader/outer completion and piped rejection are independently reproduced. Fourteen feature units, two integrations and three doctests pass; default nine units/two doctests and the all-feature quality matrix pass separately. Setup cleanup, reader readiness, ordinary-only CPR and a documentation regression were repaired with narrow controls; OS fault injection and crash/process-tree guarantees are not claimed.
@@ -1989,3 +1995,7 @@ The opening snapshot records Duncan's approval of only Slice03 in the same Auton
 ## Version 3.153 — Reedline spike accepted and guide extended, 2026-11-30 CST
 
 Root reviews frozen5817a6b, CC10ed0ad and independent CDC dadc057, accepts UR05 and updates the current input howto/index. Actual editor/process proof, source-reviewed failure paths and unsupported product/terminal claims remain distinct. Earlier host teaching material is preserved. The bounded slice stops without a successor or delivery action.
+
+## Version 3.154 — approved plotting/MIDI spike, 2026-11-30 CST
+
+Duncan approves the next named research spike after03. Arc17/Slice04 uses existing widgets and fixed scalar/gate/note inputs, with explicit freeze identity/window/unknown-onset semantics and real cells/host controls. Pre-issuance readiness fixes the known-interval fixture route, cursor10 future-release oracle and required120×30 layout. No production boundary or earlier investigation budget is changed.
