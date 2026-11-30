@@ -1,5 +1,10 @@
 ## Current bounded result — stop for review,2026-11-29
 
+## Current approved FileExists repair assignment —2026-11-29 CST /2026-11-30 UTC
+
+Duncan approved the concrete allocator repair. Current immutable assignment is Slice04 cc-prompt-iteration06.md, predecessor iteration05. CDC6.1Sol/high prepares W only, commits and releases ALL ownership to root; ROOT then dispatches selected CC6Luna/high. On dispatch CC owns X/index and only named iteration06 execution records. Source starts5590507, W intake5e9041e. Five source paths only: manifest/lock, trace.rs, supervisor.rs and four existing app_cli.rs fixture blocks; stock tempfile, explicit0700/short/tmp/keep into existing cleanup ownership. Actual binary same-PID red/green plus existing private invariants and final affected gates; no new harness, Scope, main/push/CI or old-directory deletion. This separately approved follow-up does not reset original5/5. G1/G2 and prior hosted causes remain source-qualified/open until independent disposition.
+
+
 ## Current bounded repair result / full-validation HOLD —2026-11-29
 
 Project3.137 / Arc16v1.20: the separately approved two-file startup repair at5590507 is independently verified for its bounded correctness contract; full application validation remains HOLD. Real-peer queue and actual parent-writer regressions fail before and pass after; independent bin175/0, graph-off startup9/0 and exact EOF1/0, strict quality and fresh copied-Null smoke pass. CC graph-off history49/1/1/8 and independent default maximum-line57/1/1 failures both show FileExists and remain unresolved without rerun/diagnosis. Main/origin remains ebc0f3f; historical CI01-F1/F2 causes are unproved, formal closure held, Scope paused and original allowances not reset. No further debugging, delivery or source action is inferred.

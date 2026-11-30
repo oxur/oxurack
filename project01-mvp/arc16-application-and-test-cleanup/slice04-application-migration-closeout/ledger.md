@@ -11,3 +11,11 @@ Accepted by CDC on2026-11-29 at d88c124632ce0e4b93adee1f70c5671c346e36c7, all se
 | MC05 | Umbrella application, Make copies, resources, docs and API boundaries are usable | Actual build/copy/launch commands and source/caller inspection | serious | TD04/05/07 | done | candidate-closing-report.md; artifacts/cc-iteration01/primary-empty.status; primary-preload.status; primary-finite.status; artifacts/cc-initial/final-debug-smokes.log; final-release-smokes.log | Empty/preload/run; preserve user README line |
 | MC06 | Final feature/target/doc/strict quality gates pass | Exact final matrix, counts, source freeze and retention qualifications | serious | TD07; all prior slices | done | candidate-closing-report.md; artifacts/cc-iteration01/make-check.stdout; test-app.stdout; artifacts/cc-initial/final-library.log; final-library-no-graph.log; final-docs.log; final-build-release.log | No all-targets doctest loss |
 | MC07 | Reviewed CI recipe matches final commands and has bounded ordinary test steps | Draft adaptation/actionlint; installation only if explicitly assigned | correctness-grade | Delivery | done | candidate-closing-report.md; artifacts/cc-initial/rust-workflow.yml; rust-workflow.sha256; actionlint-final.log | Root handles main/push/hosted result |
+
+## Approved iteration06 follow-up (existing acceptances retained)
+
+| ID | Criterion | Verify | Status | Evidence / owner |
+| --- | --- | --- | --- | --- |
+| FE01 | Runtime and four existing fixture allocators use stock collision-safe private directories without changing cleanup ownership | Five-file diff, dependency feature graph, unit invariants | open | cc-prompt-iteration06.md; CC then independent reviewer |
+| FE02 | Legacy entries cannot block new startup and remain untouched | Same-PID actual-binary expected red before / green after, both sentinels; trace-first limit retained | open | iteration06 report/raw; no historical cause overclaim |
+| FE03 | Affected default/graph-off behavior and quality/build gates are honestly current | Named failed cases and final Make/feature/docs/copy gates, full summaries and checkpoint on unexpected failure | open | Current failures retained until independent disposition |

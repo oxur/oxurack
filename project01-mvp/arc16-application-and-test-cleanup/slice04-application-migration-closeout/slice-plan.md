@@ -1,5 +1,17 @@
 # Slice04 — application migration closeout
 
+Version1.9,2026-11-29 CST: iteration06 is the current approved FileExists implementation assignment, prepared by CDC for ROOT dispatch. Five-file allocation-only change, existing cleanup owners, explicit stock-library/actual-binary oracles and final gates are ready; no unresolved design choice or sixth source file. Predecessor iteration05 bounded source repair remains accepted; full validation and CI01 remain HOLD. Original5/5 is not reset; Scope/main/push/CI are excluded.
+
+## Current assignment and preserved history
+
+| Prompt | Issue | Predecessor | Reason / disposition |
+| --- | --- | --- | --- |
+| cc-prompt-iteration06.md |2026-11-29 CST /2026-11-30 UTC| cc-prompt-iteration05.md | Operator-approved collision-safe allocation; committed for root dispatch, not yet executing |
+| cc-prompt-iteration05.md | Existing preserved issue record | cc-prompt-iteration04.md | Bounded startup queue/visibility repair5590507 verified; full-profile failures preserved |
+
+Earlier immutable initial/iteration prompts and dated version entries retain their historical scopes/dispositions; this table does not reconstruct or replace them. Author readiness: actual five-file baseline/API/owner interactions inspected; stock allocator and keep transfer resolved; red/green differs on legacy collision; trace-first/editor limit explicit; required readings and failure/return contract supplied.
+
+
 Version1.8,2026-11-29: iteration05 source5590507 is independently verified for the approved queue/error-visibility repair only. Existing red/green peers and actual writer, current bin175/0, graph-off startup9/0/exact EOF1/0, quality/build/copy/Null pass. Full profile gates fail separately in graph-off history and independent default maximum-line flows with FileExists; they are preserved, not retried/diagnosed or treated as passes. See canonical arc verification. Source main remains ebc0f3f; CI01 and closure HOLD, Scope paused, allowances unchanged.
 
 

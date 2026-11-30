@@ -1,5 +1,10 @@
 # Arc16 — application and test cleanup
 
+## Current approved FileExists repair assignment —2026-11-29 CST /2026-11-30 UTC
+
+Duncan approved the concrete allocator repair. Current immutable assignment is Slice04 cc-prompt-iteration06.md, predecessor iteration05. CDC6.1Sol/high prepares W only, commits and releases ALL ownership to root; ROOT then dispatches selected CC6Luna/high. On dispatch CC owns X/index and only named iteration06 execution records. Source starts5590507, W intake5e9041e. Five source paths only: manifest/lock, trace.rs, supervisor.rs and four existing app_cli.rs fixture blocks; stock tempfile, explicit0700/short/tmp/keep into existing cleanup ownership. Actual binary same-PID red/green plus existing private invariants and final affected gates; no new harness, Scope, main/push/CI or old-directory deletion. This separately approved follow-up does not reset original5/5. G1/G2 and prior hosted causes remain source-qualified/open until independent disposition.
+
+
 ## Current FileExists inquiry complete / repair proposed —2026-11-29
 
 Project3.138 / Arc16v1.21: the approved inquiry isolated a real PID/counter IPC directory collision. Existing-binary normal empty start0 and deliberately occupied same-PID trace start1 establish the mechanism; the history failure's PID64029 matches older retained socket paths. The maximum-line historical cause remains unproved without its application PID. Read-only independent CDC review supports the [minimal tempfile proposal](slice04-application-migration-closeout/artifacts/file-exists-investigation-2026-11-29.md): app-only dependency, stock unique creation/retries, explicit0700, short paths and existing actual-reap-before-owned-cleanup; four specialized fixture allocation sites can use the same library with their current owner. No implementation or new harness was added. Source5590507/main ebc0f3f unchanged; full validation/closure HOLD, Scope paused. Stop for Operator review before repair or delivery; no allowance reset or original CI-cause closure.
