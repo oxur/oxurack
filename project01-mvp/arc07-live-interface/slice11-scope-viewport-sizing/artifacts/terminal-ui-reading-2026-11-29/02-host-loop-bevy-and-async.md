@@ -1,5 +1,52 @@
 # How to choose the UI host: Ratatui, Bevy and async I/O
 
+## Current runnable maintainer recipe — 2026-11-29 CST
+
+[Arc17/Slice02](../../../../arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cdc-verification.md) now independently validates two actual hosts at source `8c9f80c890daa5196c1ec3ee0a71e694938b4b76`, on `codex/ratcn-foundation-spike`. The working package is `research/terminal-ui/ratcn-foundation`; its README is the evolving source howto. This section supersedes the original unexecuted-comparison status below. It does not turn the older clone-based sketch into compiled code or establish product integration.
+
+### Build and run the same specimen through either host
+
+From that source checkout, use a terminal with stdout attached to it:
+
+```sh
+cd research/terminal-ui/ratcn-foundation
+cargo run --locked --bin ratcn-foundation
+cargo run --locked --features bevy-host --bin ratcn-bevy-host
+```
+
+Run one host at a time. Both commands explicitly name the binary: the earlier bare `cargo run --locked` actually failed with Cargo101 after the second binary was added. Independent checks of the corrected commands with Null stdin and captured stdout now reach their application guards, exit1, produce empty stdout and emit no terminal escapes. Those rejection controls do not demonstrate product MIDI routing.
+
+Both hosts start with `> patch tm_main.note -> ` held read-only. Press **r** once: synthetic values10,20,30 become due at relative0,250,500ms, then remain complete at seq3. **1** sets offset7; **2** adds3. **t** switches Catppuccin/Nord, **Tab** switches Scope/Logs, **q** exits. There is no command editor or submission here.
+
+### Construct the component by keeping its owners separate
+
+1. Reuse `host_fixture::Fixture` for the supplied-time model, `State` for view/theme/quit state, and `draw_with_status` for the composed frame. The fixture exposes start-once, advance, snapshot and ordered command operations. Both host adapters use these same APIs; neither has its own sample algorithm.
+2. Keep the start origin in the host. Set its `Instant` only when `start_once()` returns true, then supply elapsed milliseconds to `advance`. A late poll selects the latest due value. Rendering borrows state and cannot advance the source. The fixture rustdoc demonstrates this actual API and runs as a test; use it when extending the model.
+3. Give terminal acquisition, input and exit to ONE host. The implementations are small enough to read directly; do not add a common event framework just to hide their different lifecycle APIs.
+
+| Responsibility | Standard host: `src/main.rs` | Bevy host: `src/bin/bevy_host.rs` |
+| --- | --- | --- |
+| Terminal lifecycle | `ratatui::run` owns the default terminal and restoration | Published bridge0.11.1 creates context in Startup, removes it in Last on AppExit, restores through Drop |
+| Input and wakeup | Crossterm poll with50ms timeout; process Press events | Bridge emits KeyMessage in PreUpdate; process Press in Update |
+| Update and paint | Input, supplied-time update, one composed draw per loop | Explicit chained input → fixture advancement → one draw; ScheduleRunner40ms |
+| Exit result | Fallible loop returns through the standard helper | Native `fn main() -> AppExit` returns `app.run()`; pre-init rejection returns `AppExit::error()` |
+| Integration cost | Ordinary polling/drawing code | Optional Bevy resources/schedules, task-pool infrastructure and bridge global panic/error hooks |
+
+4. Keep clocks and policies explicit. The40/50ms host settings are not a performance comparison or latency guarantee. The supplied500ms fixture boundary is a deterministic data rule; it is not the product's simulation clock or a real-time acceptance threshold. Repeated r does not restart it.
+5. Preserve the output boundary. Ratatui's generic `Terminal<B>` can use another backend/writer, but this specimen's `ratatui::run` default and the selected bridge context target Stdout. Both research executables own their terminal stdout and reject a pipe. The comparison does not select a stderr adapter, separate UI process or product writer/world arrangement.
+
+### Verify the boundary that changed
+
+Run the exact package check commands in its README. The accepted current matrix has nine unit tests, two integration tests and two doctests, with overlapping default/feature/doc executions distinguished in the verification record. Five foundation tests and the original draw doctest remain; four fixture tests and a new actual fixture-API doctest add the deterministic model proof.
+
+The integration file uses direct Termlens0.11.11 and assert_cmd APIs. One test parameterizes BOTH actual compiled executables through initial screen, r followed by idle completion, ordered offsets7→10, Nord/Logs, a fresh120×30 redraw with held text, and observed natural q exit0. The other checks both pipe rejections. Current screen cells, not historical transcript text, satisfy the waits. No custom terminal harness, parser, supervisor, channel or application worker was introduced.
+
+The research package pins Bevy0.18.1 alongside RatCN0.1.1/Ratatui0.30.2, without changing Oxurack's dependency graph. Its selected transitive graph still includes Bevy task pools/async_executor; no operating-system thread count was measured. No application async task is needed for THIS finite fixture. This is not evidence for a universally synchronous production design or a lock-free library stack.
+
+Both hosts are viable for this task. Keep the shared model/renderer and these tests as the baseline; resolve actual Reedline/input and product stdout needs before choosing production placement. Real editing, history, completion, device routing, physical terminal/crash restoration, performance and product Scope remain untested here. The next experiment requires its own agreement.
+
+## Historical reading-pass tutorial and clone-based sketch
+
 **Source-checked design tutorial; no host comparison has been executed.** Its purpose is to make the next experiment small and answerable.
 
 ## Start by assigning jobs

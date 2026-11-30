@@ -4,7 +4,7 @@
 
 [Slice02](slice02-host-loop-and-runtime-boundary/cdc-verification.md) is independently ACCEPTED locally at8c9f80c. Both actual research hosts demonstrate idle fixture refresh, ordered inputs, theme/view changes, resized current screen and natural exit0. Exact compatible optional bridge/default feature checks,9units/2integrations/2doctests and quality pass; actual documented Null launches reject safely. Shared read-only text is not an editor. Generic Ratatui backend choices remain possible; selected helpers/context use research stdout, so product MIDI routing/placement remains unresolved. Transitive task pools/global hooks are qualified; no OS thread count or performance comparison was claimed.
 
-The source README and actual fixture doctest extend the low-level maintainer guide. One finite correction repaired launch documentation/native AppExit/report wording; earlier attempts remain preserved. Root higher-scale review follows this release. Arc17 stays OPEN; no later research, real Scope/REPL, main/push/CI or old-budget reset. The original90-minute cap was not extended and supported work stopped early.
+The source README and actual fixture doctest extend the low-level maintainer guide. One finite correction repaired launch documentation/native AppExit/report wording; earlier attempts remain preserved. Root higher-scale review accepts UR04 at this source, using CDC8e087f5 and CC43bc538, and updates the handbook/current project pointers. Arc17 stays OPEN; no later research, real Scope/REPL, main/push/CI or old-budget reset. The original90-minute cap was not extended and supported work stopped early.
 
 ## Current Slice02 approval — version1.2
 

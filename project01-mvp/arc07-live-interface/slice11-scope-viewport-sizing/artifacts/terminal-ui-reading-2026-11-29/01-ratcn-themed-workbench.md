@@ -1,5 +1,7 @@
 # How to build a themed workbench with RatCN
 
+Latest working package: [Guide02's tested host recipe](02-host-loop-bevy-and-async.md#current-runnable-maintainer-recipe--2026-11-29-cst) and Arc17/Slice02 at8c9f80c now exercise both real hosts while retaining this foundation's five tests and draw doctest. That new proof does not retroactively compile the original sketch below; the source README/fixture doctest are the current executable howto.
+
 **Reading-pass tutorial draft. API/source checked, not compiled or exercised.** This teaches the first proposed PoC; it does not claim the UI exists in Oxurack.
 
 Follow-on: the [accepted standalone foundation](../../../../arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md) implements this shape in `research/terminal-ui/ratcn-foundation` (source71a5186, doc follow-up fad769d). Its README and shared `draw`/`State` rustdoc are the runnable maintainer tutorial. Five unit tests and one doctest were independently reproduced; interactive terminal behavior and Oxurack integration remain unproved. The original sketch below keeps its original uncompiled status.

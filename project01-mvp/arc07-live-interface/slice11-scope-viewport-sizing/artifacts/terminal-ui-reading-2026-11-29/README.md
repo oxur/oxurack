@@ -2,6 +2,12 @@
 
 2026-11-29 CST. First reading-and-notes pass; these are practical tutorial/PoC-component drafts, not completed production components.
 
+## Current tested host guide — 2026-11-29 CST
+
+[Guide02](02-host-loop-bevy-and-async.md#current-runnable-maintainer-recipe--2026-11-29-cst) now includes the working two-host construction recipe, explicit Cargo launch commands, owner/schedule/exit table, exact tested fixture and extension/testing route. [Arc17/Slice02 verification](../../../../arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cdc-verification.md) independently accepts source8c9f80c: nine units, two integrations and two doctests, including BOTH real host flows and corrected documented-launch controls. Its source README is the reusable maintainer howto in `research/terminal-ui/ratcn-foundation`.
+
+This extends the compiled foundation below. Original reading-pass sketches keep their original uncompiled status; current actual screen/model proof is named separately. Product writer routing, real editor/REPL, Scope and future experiments remain unassigned/paused as recorded in the current project plan.
+
 ## Follow-on compiled foundation — 2026-11-29 CST
 
 The separately approved [Arc17/Slice01](../../../../arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md) now supplies the first runnable maintainer guide: `research/terminal-ui/ratcn-foundation/README.md` on `codex/ratcn-foundation-spike`, specimen71a5186 and doc-only follow-up fad769d. It teaches theme/state/draw/host boundaries, exact package commands, extension points and five unit tests plus one compiling rustdoc example. CDC independently reproduced the required package gates; actual interactive screen behavior was not exercised. The original reading-pass sketches below remain uncompiled historical inputs, rather than being retroactively validated by that specimen.

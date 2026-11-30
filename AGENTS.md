@@ -1,3 +1,7 @@
+## Current host-loop comparison accepted; stop at Slice02 — 2026-11-29 CST
+
+Project3.151 / Arc17v1.3: source8c9f80c independently accepted by CDC8e087f5; all HL01–05 DONE and root accepts UR04 rollup. Root updates the current howto in handbook02 and index, retaining historical sketches/receipts. Source, normal/Bevy feature checks, nine units/two integrations/two doctests, actual both-host flows and exact README guard launches pass at recorded revisions. One correction1/5 consumed inside original90-minute cap; no renewal. Product/main f1681f49, old VP/CC09/Scope holds and excluded paths remain unchanged. Arc17/UR03 OPEN, no successor/main/push/CI. Contributors released; root owns final records only, then no active assignment. Earlier entries below are historical.
+
 ## Current host-loop correction01 — 2026-11-29 CST
 
 Current assignment is project01-mvp/arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cc-prompt-iteration01.md, superseding the initial prompt for execution only. Same selected contributors and original05:13 collection/05:28 hard cap. Source d140bd8 requires only research-package README and Bevy main correction plus CC report; actual documented Cargo101 failure preserved. CC owns these named paths/index/builds/records after root dispatch; CDC/root HOLD overlap. All HL rows pending independent final review; no new scenario/framework/Scope/main/push/CI. Earlier entries below are historical.

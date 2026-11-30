@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current host/event-loop comparison accepted — Project3.151, 2026-11-29 CST
+
+Root accepts the [Arc17/Slice02 rollup](arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cdc-verification.md) from independent CDC8e087f5 at source8c9f80c. All five HL rows are DONE: compatible optional Bevy host, shared deterministic model, actual BOTH-host input/idle-refresh/resize/natural-exit proof, safe pipe/documented-launch rejection and evolving maintainer guide. Nine units, two integrations and two doctests pass with their actual overlapping feature populations recorded. One finite correction fixed the reproduced Cargo101 README command, native AppExit forwarding and report wording; prior failures remain history.
+
+The [host guide](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/02-host-loop-bevy-and-async.md) now teaches actual construction, schedules/resources, tests and limits alongside the source README. Both hosts work for this fixture; no application async task, channel or worker was added, while Bevy's transitive task-pool/executor and global-hook costs remain explicit. This does not select product host/writer/process placement or establish real editing/MIDI/Scope. Main f1681f49 is unchanged; research source is local on codex/ratcn-foundation-spike. Arc17/UR03 stay OPEN; no successor, merge/push/CI or product Scope work is assigned.
+
 ## Current host/event-loop spike executing — Project3.150, 2026-11-29 CST
 
 Duncan approves only [Arc17/Slice02](arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/slice-plan.md) in the same Autonomous Mode with Rust guidance and evolving maintainer guides. Compare two real standalone host loops sharing the accepted RatCN drawing/state and a finite deterministic fixture; exact published bridge0.11.1/Bevy0.18.1 avoids a product upgrade. Both research hosts own stdout, with real nonTTY rejection and no product MIDI-separation claim. Actual termlens flows on both executables are required to settle live behaviour; model tests alone leave that row open. Whole90-minute window is conservatively03:58–05:28UTC; implementation/collection ends05:13. Source starts fad769d on existing codex/ratcn-foundation-spike; main f1681f49 and product Scope stay unchanged. Root reviewed the final unissued packet at4151eded before dispatch; later spikes/main/push/CI remain unassigned.
@@ -1957,3 +1963,11 @@ Operator approves one45-minute Autonomous RatCN foundation specimen, local isola
 ## Version3.149 — accepted foundation and durable-guide principle, 2026-11-29 CST
 
 Root reviews CDC42aed84 and CC6638a07, accepts the source-qualified five-row foundation rollup, and records the Operator's docs-oriented development principle. Source71a5186 contains the specimen; fad769d contains only repository guidance and the corrected API link, independently reviewed by CDC. No package proof is relabeled as interactive/product proof. Arc17 remains open; no successor or external delivery is authorized.
+
+## Version3.150 — approved host/event-loop comparison, 2026-11-29 CST
+
+Operator approves only the next90-minute host spike in the same Autonomous Mode with Rust guidance and maintained howtos. Arc17/Slice02 fixes a deterministic shared fixture and real two-host observation before execution; published compatible bridge avoids a product upgrade. One preserved correction follows the actual README ambiguity and native exit-result review; no scope/budget reset.
+
+## Version3.151 — host comparison accepted and guide extended, 2026-11-29 CST
+
+Root reviews source8c9f80c, CC43bc538 and independent CDC8e087f5, accepts UR04's child composition, and updates the reusable host howto/index. Both real flows and documented guards are observed; model tests remain separate. Production routing/placement, Reedline/editing, Scope and subsequent research remain decisions rather than implied authorizations. Historical source/API findings and failed attempts remain preserved.
