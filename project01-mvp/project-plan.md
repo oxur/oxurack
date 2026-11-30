@@ -1,5 +1,10 @@
 # Project 01 — oxurack MVP
 
+## Current test-only correction / approved delivery pending —2026-11-29 CST
+
+Project 3.142 / Arc16 v1.25: the separately approved two-line test-only Clippy correction is independently ACCEPTED locally at f1681f49. Default Rust1.100.1/Clippy0.1.100 are verified; package all-feature library tests167/0, the named all-ones pulse test, workspace fmt, strict workspace Clippy and the committed tiny diff whitespace pass. All six assertions/formula/messages/setup and runtime code are unchanged. Root now owns the already-approved exact reviewed-commit push and one fresh full CI run; hosted CI01-F3/formal closure remain pending that actual outcome. Retain d0aaeced's69 passing hosted test blocks with source qualification; previous skipped docs/release are not passes. Scope and original allowances remain unchanged.
+
+
 ## Current main delivered / hosted lint hold —2026-11-29 CST
 
 Project3.141 / Arc16v1.24: exact accepted d0aaeced is now local/remote main after the approved fast-forward and push. Fresh local main generated binary matches its Cargo output and exits naturally on isolated true-Null stdin with empty stdout. Hosted run46335742539 passes every test configuration and copied startup, then fails strict Clippy in unchanged engine.rs test_all_ones_register under Rust1.100.1; local validation used1.99.1. Docs/release gates were skipped. CI01-F3 and formal closure remain OPEN/HOLD; no rerun or product edit occurred. The [concrete two-line test-only proposal](arc16-application-and-test-cleanup/cdc-verification.md#main-delivery-result--hosted-tests-pass-new-lint-hold) preserves all six assertions and needs separate one-file follow-up authority. Scope remains paused and historical evidence/allowances remain unchanged.

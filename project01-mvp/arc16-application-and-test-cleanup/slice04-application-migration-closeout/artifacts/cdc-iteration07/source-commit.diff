@@ -1,0 +1,25 @@
+commit f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7
+Author:     Duncan McGreggor <oubiwann@gmail.com>
+AuthorDate: Sun Nov 29 19:56:25 2026 -0600
+Commit:     Duncan McGreggor <oubiwann@gmail.com>
+CommitDate: Sun Nov 29 19:56:25 2026 -0600
+
+    test(turingmachine): satisfy strict clippy in pulse test
+
+diff --git a/crates/oxurack-mod-turingmachine/src/engine.rs b/crates/oxurack-mod-turingmachine/src/engine.rs
+index 6eda3f0..5be03a7 100644
+--- a/crates/oxurack-mod-turingmachine/src/engine.rs
++++ b/crates/oxurack-mod-turingmachine/src/engine.rs
+@@ -1058,10 +1058,10 @@ mod tests {
+         let bits = outputs.register_bits;
+ 
+         // Verify the AND-gate pulse relationship holds regardless of content.
+-        for n in 0..6 {
++        for (n, &pulse) in outputs.pulses.iter().enumerate() {
+             let expected = ((bits >> n) & 1 == 1) && ((bits >> (n + 1)) & 1 == 1);
+             assert_eq!(
+-                outputs.pulses[n],
++                pulse,
+                 expected,
+                 "pulse[{n}] should be AND of bits {n} and {}",
+                 n + 1

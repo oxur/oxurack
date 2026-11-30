@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (target/debug/build/oxurack-mod-turingmachine/a46b6e21b002ca6d/out/oxurack_mod_turingmachine-a46b6e21b002ca6d)

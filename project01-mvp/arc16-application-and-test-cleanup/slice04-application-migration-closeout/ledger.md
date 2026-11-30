@@ -24,5 +24,5 @@ Accepted by CDC on2026-11-29 at d88c124632ce0e4b93adee1f70c5671c346e36c7, all se
 
 | ID | Criterion | Verify | Status | Evidence / owner |
 | --- | --- | --- | --- | --- |
-| LC01 | Iterator correction preserves all six existing bit-AND assertions/message | Complete two-line diff, fixed [bool;6] source and named existing test | open | cc-prompt-iteration07.md; CC then CDC |
-| LC02 | Local default1.100.1 package tests/fmt/strict Clippy pass; fresh hosted result remains root-owned | Actual toolchain output/nonzero package population, no policy suppression | open | Named iteration07 report/raw; root later approved push/CI |
+| LC01 | Iterator correction preserves all six existing bit-AND assertions/message | Complete two-line diff, fixed [bool;6] source and named existing test | done | f1681f49 full tiny diff and independent named test167/0; canonical iteration07 review |
+| LC02 | Local default1.100.1 package tests/fmt/strict Clippy pass; fresh hosted result remains root-owned | Actual toolchain output/nonzero package population, no policy suppression | done | Independent actual1.100.1/Clippy0.1.100 package167/0/fmt/strictClippy0; fresh hosted result remains CI01-F3 root-owned |
