@@ -1,5 +1,10 @@
 # Arc16 — application and test cleanup
 
+## Current approved test-only CI correction —2026-11-29 CST
+
+Duncan explicitly approved the two-line engine.rs test correction through independent review, root push and one fresh full CI run. Current assignment is Slice04 cc-prompt-iteration07.md, predecessor iteration06; source starts d0aaeced. Same CDC6.1Sol/high and reused CC6Luna/high; CDC prepares W only and releases, ROOT dispatches, then CC owns only the single engine.rs source path/index and named iteration07 records. No product runtime/assertion/formula/message, warning policy, dependency, workflow or Scope change. Duncan owns local1.100.1 update; CC holds Cargo gates until actual default Rust/Clippy readiness, with no install/default change. Existing5/5 is not reset. Root alone performs approved reviewed-commit delivery and hosted observation; current closure remains held until actual outcome.
+
+
 ## Main delivered / hosted lint hold —2026-11-29 CST
 
 Project3.141 / Arc16v1.24: clean main was fast-forwarded and exact d0aaeced pushed/remote-confirmed. Hosted run46335742539 passes workspace1376/0/6, graph-off405/0/1/8 and both no-app libraries, plus debug/copy startup; strict Clippy then fails one needless_range_loop in unchanged Turing Machine unit-test engine.rs1061 under Rust1.100.1. Docs/release gates are skipped. Preserve the actual failed outcome; no retry or source edit. [Concrete test-only proposal](cdc-verification.md#main-delivery-result--hosted-tests-pass-new-lint-hold) is outside the prior five-file allocator assignment and awaits Operator authority. CI01-F3/formal closure stay held; Scope and existing allowances unchanged.

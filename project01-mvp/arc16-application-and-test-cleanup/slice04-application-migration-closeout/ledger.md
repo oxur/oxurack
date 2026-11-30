@@ -19,3 +19,10 @@ Accepted by CDC on2026-11-29 at d88c124632ce0e4b93adee1f70c5671c346e36c7, all se
 | FE01 | Runtime and four existing fixture allocators use stock collision-safe private directories without changing cleanup ownership | Five-file diff, dependency feature graph, unit invariants | done | d0aaeced; canonical arc iteration06 CDC review; complete five-file diff and feature proof |
 | FE02 | Legacy entries cannot block new startup and remain untouched | Same-PID actual-binary expected red before / green after, both sentinels; trace-first limit retained | done | CC red/green and independent PID85034 green; both sentinels preserved; trace-first and historical G2 limits retained |
 | FE03 | Affected default/graph-off behavior and quality/build gates are honestly current | Named failed cases and final Make/feature/docs/copy gates, full summaries and checkpoint on unexpected failure | done | Independent Make check1376/0/6; test-app405/0/1/8; former cases, quality/docs/features/copy pass at d0aaeced; historical raw retained |
+
+## Approved iteration07 test-only follow-up
+
+| ID | Criterion | Verify | Status | Evidence / owner |
+| --- | --- | --- | --- | --- |
+| LC01 | Iterator correction preserves all six existing bit-AND assertions/message | Complete two-line diff, fixed [bool;6] source and named existing test | open | cc-prompt-iteration07.md; CC then CDC |
+| LC02 | Local default1.100.1 package tests/fmt/strict Clippy pass; fresh hosted result remains root-owned | Actual toolchain output/nonzero package population, no policy suppression | open | Named iteration07 report/raw; root later approved push/CI |
