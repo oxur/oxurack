@@ -1,5 +1,9 @@
 # Slice02 — host loop and runtime boundary
 
+## Current accepted result — version1.2
+
+ACCEPTED locally by CDC at8c9f80c after source review and complete independent standalone matrix:9units,2actual-both-host integration tests,2doctests and quality gates; both corrected README commands reach expected nonTTY guard1. [Verification](cdc-verification.md), implementer [closing report](closing-report.md), [retrospective](cdc-retrospective.md). All HL rows DONE, first correction complete (1/5 as recorded), no old allowance reset. Root higher-scale rollup is pending; no active CC/successor. Earlier active/open text is historical. Product routing/editor/Scope and all physical gates remain unchanged.
+
 ## Current first correction — version1.1
 
 Independent review of d140bd8 found the documented bare Cargo run actually exits101 on two-binary ambiguity; native Bevy main discards AppExit; CC bubble-up wrongly labels the required, performed live flow optional. [Iteration01](cc-prompt-iteration01.md) consolidates the small README/Bevy-main/report repair without new scenarios, deps or model changes. Initial prompt/attempts remain intact; this is the first correction, no old allowance reset. Same05:13 collection/05:28 whole cap. All HL rows remain pending independent final disposition. Root dispatches after CDC releases this planning commit.
@@ -8,12 +12,12 @@ Historical initial assignment — Version1.0, OPEN, 2026-11-29 CST. Parent [Arc1
 
 ## Assignment history
 
-Current assignment: cc-prompt-iteration01.md. First correction; one of five permitted refinements on execution, still within the original timebox.
+Last completed assignment: cc-prompt-iteration01.md, final issued SHA0a94e84a973005f56201c463ae8fff37892fca8fdf0c537cca8fcffc6346b6de. First correction accepted;1/5 used within original timebox. No current execution assignment.
 
 | Issued date (CST) | Prompt | Predecessor | Reason | Disposition |
 | --- | --- | --- | --- | --- |
 | 2026-11-29 | cc-prompt.md | none | Initial approved host comparison | Returned for review at d140bd8 / c279427 |
-| 2026-11-29 | cc-prompt-iteration01.md | cc-prompt.md | Correct documented launch, propagate native AppExit and clarify performed live proof | Active on root dispatch |
+| 2026-11-29 | cc-prompt-iteration01.md | cc-prompt.md | Correct documented launch, propagate native AppExit and clarify performed live proof | Accepted locally at8c9f80c; CCW43bc538, independent cdc-verification.md |
 
 Evolve the same standalone research/terminal-ui/ratcn-foundation package on codex/ratcn-foundation-spike from fad769dc60571ae173156bc3ce5912792f5fc2bd. Keep the accepted foundation state/draw behavior, then compare standard Ratatui polling with published bevy_ratatui0.11.1/Bevy0.18.1 using exact Ratatui0.30.2/RatCN0.1.1. The optional bridge binary shares pure fixture/state/draw code. Both hosts intentionally own research stdout. Actual piped nonTTY rejection is required, not a product MIDI-separation claim. No real rack, Scope, editor, PTY embedding, hardware, root dependency change, upgrade, vendor patch or supervisor.
 

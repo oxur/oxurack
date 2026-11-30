@@ -1,5 +1,11 @@
 # Arc17 — terminal UI research
 
+## Current Slice02 result — version1.3
+
+[Slice02](slice02-host-loop-and-runtime-boundary/cdc-verification.md) is independently ACCEPTED locally at8c9f80c. Both actual research hosts demonstrate idle fixture refresh, ordered inputs, theme/view changes, resized current screen and natural exit0. Exact compatible optional bridge/default feature checks,9units/2integrations/2doctests and quality pass; actual documented Null launches reject safely. Shared read-only text is not an editor. Generic Ratatui backend choices remain possible; selected helpers/context use research stdout, so product MIDI routing/placement remains unresolved. Transitive task pools/global hooks are qualified; no OS thread count or performance comparison was claimed.
+
+The source README and actual fixture doctest extend the low-level maintainer guide. One finite correction repaired launch documentation/native AppExit/report wording; earlier attempts remain preserved. Root higher-scale review follows this release. Arc17 stays OPEN; no later research, real Scope/REPL, main/push/CI or old-budget reset. The original90-minute cap was not extended and supported work stopped early.
+
 ## Current Slice02 approval — version1.2
 
 Duncan approves [Slice02 host-loop comparison](slice02-host-loop-and-runtime-boundary/slice-plan.md), and no later spike. Whole window2026-11-30 03:58:00–05:28:00UTC conservatively includes preparation; implementation/collection ends05:13:00. Same selected Autonomous contributors; root dispatches after readiness review. Compare the evolving standalone foundation's standard polling host with an optional published Bevy0.18.1/bridge0.11.1 host sharing deterministic fixture/state/draw. Required actual two-executable termlens proof settles live behavior; failure to obtain it leaves that row OPEN/partial rather than substituting model tests. Initial held command is READ-ONLY, not an editor. No real rack/Scope, device, product migration, main/push/CI or later research.
@@ -29,6 +35,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.3: Slice02's independently observed two-host result and reusable guide roll up. No structural expansion: production writer/world/editor/async questions remain explicit, later work unassigned. Initial/corrective failed receipts retained.
 
 - 1.2: Operator approves only the next90-minute host comparison after01. Exact bridge API preflight changes the implementation recipe from clone0.13 to published0.11.1, preserves research stdout limitation and requires both live loops before settling the comparison. No product or later-spike authority.
 
