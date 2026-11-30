@@ -1,0 +1,1 @@
+env -i HOME=fresh/home XDG_CONFIG_HOME=fresh/config XDG_DATA_HOME=fresh/data XDG_CACHE_HOME=fresh/cache PATH=/usr/bin:/bin /bin/sh -c [recorded fixed same-PID create-two-legacy-directories, sentinel, exec copied binary] oxurack-cdc-legacy ABSOLUTE_BIN PROBE_ROOT < /dev/null

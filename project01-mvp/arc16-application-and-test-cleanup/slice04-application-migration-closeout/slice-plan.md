@@ -1,12 +1,15 @@
 # Slice04 — application migration closeout
 
+Version1.10,2026-11-29 CST: iteration06 source d0aaeced is independently accepted locally; FE01–03 DONE. Current full default/graph-off matrices, former failed cases, both EOF inputs, dependency/docs/quality and actual occupied-legacy copied-binary smoke pass. The current G1/G2 regression gates close with source-qualified evidence, without proving the unknown historical G2 PID/path or original hosted causes. Scope/formal arc/delivery remain held; no source follow-up or push is inferred. Current assignment cc-prompt-iteration06.md is accepted and all ownership returns to root.
+
+
 Version1.9,2026-11-29 CST: iteration06 is the current approved FileExists implementation assignment, prepared by CDC for ROOT dispatch. Five-file allocation-only change, existing cleanup owners, explicit stock-library/actual-binary oracles and final gates are ready; no unresolved design choice or sixth source file. Predecessor iteration05 bounded source repair remains accepted; full validation and CI01 remain HOLD. Original5/5 is not reset; Scope/main/push/CI are excluded.
 
 ## Current assignment and preserved history
 
 | Prompt | Issue | Predecessor | Reason / disposition |
 | --- | --- | --- | --- |
-| cc-prompt-iteration06.md |2026-11-29 CST /2026-11-30 UTC| cc-prompt-iteration05.md | Operator-approved collision-safe allocation; committed for root dispatch, not yet executing |
+| cc-prompt-iteration06.md |2026-11-29 CST /2026-11-30 UTC| cc-prompt-iteration05.md | Accepted locally at d0aaeced after independent full matrices/feature/docs/collision proof; report W d237316 and canonical CDC record |
 | cc-prompt-iteration05.md | Existing preserved issue record | cc-prompt-iteration04.md | Bounded startup queue/visibility repair5590507 verified; full-profile failures preserved |
 
 Earlier immutable initial/iteration prompts and dated version entries retain their historical scopes/dispositions; this table does not reconstruct or replace them. Author readiness: actual five-file baseline/API/owner interactions inspected; stock allocator and keep transfer resolved; red/green differs on legacy collision; trace-first/editor limit explicit; required readings and failure/return contract supplied.

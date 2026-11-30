@@ -16,6 +16,6 @@ Accepted by CDC on2026-11-29 at d88c124632ce0e4b93adee1f70c5671c346e36c7, all se
 
 | ID | Criterion | Verify | Status | Evidence / owner |
 | --- | --- | --- | --- | --- |
-| FE01 | Runtime and four existing fixture allocators use stock collision-safe private directories without changing cleanup ownership | Five-file diff, dependency feature graph, unit invariants | open | cc-prompt-iteration06.md; CC then independent reviewer |
-| FE02 | Legacy entries cannot block new startup and remain untouched | Same-PID actual-binary expected red before / green after, both sentinels; trace-first limit retained | open | iteration06 report/raw; no historical cause overclaim |
-| FE03 | Affected default/graph-off behavior and quality/build gates are honestly current | Named failed cases and final Make/feature/docs/copy gates, full summaries and checkpoint on unexpected failure | open | Current failures retained until independent disposition |
+| FE01 | Runtime and four existing fixture allocators use stock collision-safe private directories without changing cleanup ownership | Five-file diff, dependency feature graph, unit invariants | done | d0aaeced; canonical arc iteration06 CDC review; complete five-file diff and feature proof |
+| FE02 | Legacy entries cannot block new startup and remain untouched | Same-PID actual-binary expected red before / green after, both sentinels; trace-first limit retained | done | CC red/green and independent PID85034 green; both sentinels preserved; trace-first and historical G2 limits retained |
+| FE03 | Affected default/graph-off behavior and quality/build gates are honestly current | Named failed cases and final Make/feature/docs/copy gates, full summaries and checkpoint on unexpected failure | done | Independent Make check1376/0/6; test-app405/0/1/8; former cases, quality/docs/features/copy pass at d0aaeced; historical raw retained |

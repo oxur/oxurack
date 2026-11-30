@@ -1,0 +1,48 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/deps/oxurack-8e4ffb134a45cdec)
+     Running unittests src/main.rs (target/debug/deps/oxurack-0bc233f25bb35519)
+     Running tests/app_cli.rs (target/debug/deps/app_cli-b9f0abec6f532cdd)
+     Running tests/cables.rs (target/debug/deps/cables-cb24fa6333165bb7)
+     Running tests/clock.rs (target/debug/deps/clock-19098ed78fa44c5b)
+     Running tests/expanders.rs (target/debug/deps/expanders-56655dc8cf2c6fe7)
+     Running tests/instance_commands.rs (target/debug/deps/instance_commands-6de4eada2c9d4b81)
+     Running tests/labels.rs (target/debug/deps/labels-cb1ea11e9fc23438)
+     Running tests/lfo.rs (target/debug/deps/lfo-fa799def86cd83a1)
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-34d35e9250ca62c7)
+     Running tests/midi_output.rs (target/debug/deps/midi_output-7adc458792c391d5)
+     Running tests/module_installation.rs (target/debug/deps/module_installation-b746a326e6755660)
+     Running tests/observations.rs (target/debug/deps/observations-26e59609aeeb6963)
+     Running tests/persistence.rs (target/debug/deps/persistence-5743be0777d045ed)
+     Running tests/sample_pipeline.rs (target/debug/deps/sample_pipeline-6dc87384424067a3)
+     Running tests/scope.rs (target/debug/deps/scope-2ab4a18e3a32c43e)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-5b1f25b329c91246)
+     Running tests/turing_machine.rs (target/debug/deps/turing_machine-5568422d1f9c7aa6)
+     Running unittests examples/annotate-live-patch.rs (target/debug/examples/annotate_live_patch-fbfac6fd1251d504)
+     Running unittests examples/rack-session.rs (target/debug/examples/rack_session-77f0c7ba079063ce)
+     Running unittests examples/rewire-live-patch.rs (target/debug/examples/rewire_live_patch-7d045661d0374ef8)
+     Running unittests examples/save-live-patch.rs (target/debug/examples/save_live_patch-f05a2cf34290da4e)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_core-50557aef1d669969)
+     Running tests/integration_full_cycle.rs (target/debug/deps/integration_full_cycle-8acfb15558ff6635)
+     Running tests/seeded_spawn_context.rs (target/debug/deps/seeded_spawn_context-26652439384bb3fc)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_graph-b17e1ef998a0144d)
+     Running tests/patch_load_populates_graph.rs (target/debug/deps/patch_load_populates_graph-93639f4fad44403c)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_midi-0d89fd13245d877e)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_clock-30b740322fefe764)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_lfo-2d23d887e627b116)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_midiout-b3d3c86a15cddd72)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_mod_turingmachine-08fe6d58094da06e)
+     Running unittests examples/mk2-core.rs (target/debug/examples/mk2_core-7761daa2ab12591b)
+     Running unittests examples/validated-midi.rs (target/debug/examples/validated_midi-a4705cf01b86794d)
+     Running unittests src/lib.rs (target/debug/deps/oxurack_rt-cec35e858752eb0c)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Doc-tests oxurack
+   Doc-tests oxurack_core
+   Doc-tests oxurack_graph
+   Doc-tests oxurack_midi
+   Doc-tests oxurack_mod_clock
+   Doc-tests oxurack_mod_lfo
+   Doc-tests oxurack_mod_midiout
+   Doc-tests oxurack_mod_turingmachine
+   Doc-tests oxurack_rt

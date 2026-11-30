@@ -1,5 +1,10 @@
 # Project 01 — oxurack MVP
 
+## Current local allocator repair result —2026-11-29 CST
+
+Project 3.139 / Arc16 v1.22: the approved FileExists allocator repair is independently ACCEPTED locally at d0aaeced. Final Make check passed 1,376/0/6 across 45 result blocks; graph-off Make test-app passed 405/0/1 with exactly eight filtered across 22 blocks. Both formerly failing cases and both EOF inputs pass. Feature isolation, strict docs, format, copied-binary identity and the independent same-PID occupied-legacy-directory smoke pass; both sentinels remain unchanged. Current G1/G2 local regression gates are resolved at this source, with historical failures and causal limits retained. Original hosted F1/F2 and formal arc/delivery disposition remain open; main/origin is still ebc0f3f. Scope stays paused, prior allowances are not reset, and no push or new investigation is authorized.
+
+
 ## Current FileExists inquiry / proposed repair —2026-11-29
 
 Project3.138 / Arc16v1.21: the approved bounded inquiry is complete. Existing-binary control0/collision1 proves that the PID/counter trace-directory allocator can prevent startup when a legacy path exists. The retained history PID64029 matches older live directory/socket metadata; the maximum-line incident lacks a PID, so its original cause remains unproved. Independent read-only CDC review supports replacing both IPC allocators with optional app-only tempfile allocation, explicit0700/short paths and unchanged owned cleanup after reap; four existing test fixture allocation sites have the same weakness. [Concrete proposal and evidence](arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/file-exists-investigation-2026-11-29.md). Source5590507 and main/origin ebc0f3f unchanged; no implementation, failed-suite retry, push or CI. Full validation/closure remains HOLD and Scope paused. Stop for Operator review of the repair; original allowances and unresolved historical findings are not reset or closed.

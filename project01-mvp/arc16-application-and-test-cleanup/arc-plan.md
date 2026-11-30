@@ -1,5 +1,12 @@
 # Arc16 — application and test cleanup
 
+## Current allocator repair accepted locally —2026-11-29 CST
+
+Project 3.139 / Arc16 v1.22: the approved FileExists allocator repair is independently ACCEPTED locally at d0aaeced. Final Make check passed 1,376/0/6 across 45 result blocks; graph-off Make test-app passed 405/0/1 with exactly eight filtered across 22 blocks. Both formerly failing cases and both EOF inputs pass. Feature isolation, strict docs, format, copied-binary identity and the independent same-PID occupied-legacy-directory smoke pass; both sentinels remain unchanged. Current G1/G2 local regression gates are resolved at this source, with historical failures and causal limits retained. Original hosted F1/F2 and formal arc/delivery disposition remain open; main/origin is still ebc0f3f. Scope stays paused, prior allowances are not reset, and no push or new investigation is authorized.
+
+[Signed iteration06 verification](cdc-verification.md#iteration06--collision-safe-allocation-independently-accepted-locally) records the row walk, current proof and limitations. The local repair endpoint is complete; stop and return all ownership to root for its next authorized disposition.
+
+
 ## Current approved FileExists repair assignment —2026-11-29 CST /2026-11-30 UTC
 
 Duncan approved the concrete allocator repair. Current immutable assignment is Slice04 cc-prompt-iteration06.md, predecessor iteration05. CDC6.1Sol/high prepares W only, commits and releases ALL ownership to root; ROOT then dispatches selected CC6Luna/high. On dispatch CC owns X/index and only named iteration06 execution records. Source starts5590507, W intake5e9041e. Five source paths only: manifest/lock, trace.rs, supervisor.rs and four existing app_cli.rs fixture blocks; stock tempfile, explicit0700/short/tmp/keep into existing cleanup ownership. Actual binary same-PID red/green plus existing private invariants and final affected gates; no new harness, Scope, main/push/CI or old-directory deletion. This separately approved follow-up does not reset original5/5. G1/G2 and prior hosted causes remain source-qualified/open until independent disposition.

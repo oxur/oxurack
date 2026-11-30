@@ -9,3 +9,9 @@ The Null-stdin defect illustrates why an empty pipe and a device FD are differen
 Setup, readback, amendments and reports were disproportionate for bounded changes, with too many design-only updates before execution. Reuse a small prospective intake and concrete source/oracle packet; report real execution milestones. Preserve failures and source qualifications, but do not create another collector or repeat unchanged campaigns to improve paperwork. This is a process recommendation, not a methodology project.
 
 All five shared corrections are accounted for. Older missing raw/PID/intake/guard facts remain gaps; current clean inventories are not retrospective certificates. Scope presentation and the physical/listening witness remain outside this acceptance.
+
+## Iteration06 allocator follow-up
+
+A retained process ID, named-path metadata and one small real-binary collision witness identified an application allocation defect without another harness. Stock tempfile removed the predictable namespace; keep() preserved the existing reap-before-cleanup contract. Independent full default/graph-off matrices now pass, and the formerly failing cases remain visible in both old failed receipts and new source-qualified proof. The trace-first witness does not prove every historical startup failure.
+
+Preparation/read recovery again took longer than this mechanical change warranted. Reuse completed unchanged intake, bound guide/source reads before calling tools, and keep the source recipe and actual oracle central. Zero-selected attempts are excluded rather than counted; no extra random-generator hook or lifecycle wrapper was needed. Stop at local acceptance; do not infer delivery or Scope authority.

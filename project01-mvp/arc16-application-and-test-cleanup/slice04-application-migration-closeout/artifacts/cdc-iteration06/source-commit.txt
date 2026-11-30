@@ -1,0 +1,14 @@
+commit d0aaeced76c7e23a8ec8cc6d38b35ca65dca2e44
+Author:     Duncan McGreggor <oubiwann@gmail.com>
+AuthorDate: Sun Nov 29 19:18:26 2026 -0600
+Commit:     Duncan McGreggor <oubiwann@gmail.com>
+CommitDate: Sun Nov 29 19:18:26 2026 -0600
+
+    fix(runtime): allocate collision-safe IPC directories
+
+ Cargo.lock                                |  2 ++
+ crates/oxurack/Cargo.toml                 |  2 ++
+ crates/oxurack/src/app/live/supervisor.rs | 40 +++++++++++++---------
+ crates/oxurack/src/app/live/trace.rs      | 50 ++++++++++++++++++++-------
+ crates/oxurack/tests/app_cli.rs           | 56 +++++++++++++------------------
+ 5 files changed, 91 insertions(+), 59 deletions(-)

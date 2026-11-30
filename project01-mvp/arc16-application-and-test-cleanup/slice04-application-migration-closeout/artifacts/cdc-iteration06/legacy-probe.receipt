@@ -1,0 +1,7 @@
+pid=85034
+trace_path=/tmp/oxurack-trace-85034-1
+ui_path=/tmp/oxurack-ui-85034-1
+natural_exit=0
+stdout_bytes=0
+both_sentinels_unchanged=yes
+only_probe_created_legacy_paths_removed=yes
