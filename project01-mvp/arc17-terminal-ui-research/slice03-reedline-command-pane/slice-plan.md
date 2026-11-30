@@ -1,5 +1,16 @@
 # Slice03 — real Reedline command pane
 
+## Current first corrective assignment — version1.1
+
+Initial f1d8043 review confirmed RP03 setup-cleanup/readiness/ordinary-CPR gaps and RP05 lost02howto. Current assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md), initial [verification](cdc-verification.md) preserves findings. ONLY pane.rs/README correction with inline controls; no new live scenarios/deps/framework. First correction1/5 on execution; no old allowance reset. Same06:22collection/06:37hard stop. Root dispatches after committed release; other active/open snapshots below are historical.
+
+## Assignment history
+
+| Prompt | Predecessor | Reason / disposition |
+| --- | --- | --- |
+| cc-prompt.md | none | Initial approved90-minute spike; returned partial f1d8043/W6f3450a |
+| cc-prompt-iteration01.md | cc-prompt.md | Four consolidated source/howto findings; prospective first correction |
+
 Version1.0, OPEN. Duncan approves only the next90-minute command-entry/Reedline spike, same Autonomous CDC6.1Sol/high and CC6Luna/high with Rust guidance and evolving maintainer docs. Whole window conservatively starts2026-11-30 05:07:00UTC, collection/implementation stops06:22:00, all review/records end06:37:00. Preparation/builds/failures count; stop early supported or inconclusive. No old budget reset, product Scope resumption or later experiment.
 
 Current assignment [cc-prompt.md](cc-prompt.md), initial, root dispatches after readiness review. Evolve the SAME standalone package on codex/ratcn-foundation-spike from8c9f80c890daa5196c1ec3ee0a71e694938b4b76. One feature-gated executable uses a typed hidden child mode/current_exe, portable-pty0.9.0, vt1000.16.2 callback API and tui-term0.3.4 widget to retain Reedline0.53.0 inside the standard host. No Bevy integration or revival of interrupted consumer. Prior02 code/proofs remain source-qualified and unchanged; default-model gates are freshly preserved.
