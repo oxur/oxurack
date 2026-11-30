@@ -1,5 +1,9 @@
 # Slice04 — plotting scalar, gate and MIDI fixtures
 
+## Current first correction — version1.1
+
+Initial source a7bf6a4 has one confirmed intermediate gate gap: the observed high level at5 is not extended through cursor10. Current [iteration01](cc-prompt-iteration01.md) changes only model/existing inline cell controls, with meaningful red/green and no future edge exposure. [Initial independent findings](cdc-verification.md) preserve the source distinction. One correction1/5 on execution; original07:18/07:28 stops unchanged. Other current/initial assignment statements below are historical snapshots until final handoff.
+
 Version1.0, OPEN. Duncan approves only this60-minute plotting/MIDI research spike in the same Autonomous Mode: CDC gpt-6.1-sol/high and CC gpt-6-luna/high, Rust2.0 and cumulative maintainer guides. Whole window2026-11-30 06:28–07:28UTC conservatively includes preparation/failures/review; implementation/collection stops07:18. Stop early supported or inconclusive. No earlier inquiry/correction budget is renewed.
 
 Initial assignment [cc-prompt.md](cc-prompt.md); root readiness-gates and dispatches after this preparation commit/release. Baseline5817a6b01356c727a0a9afca06baa4e6c174657f, existing research branch/package. Add only an optional plot-view binary/model/renderer and its tests, using existing Ratatui/RatCN. No dependency/lock changes, product Scope, real rack/device/audio/FFT, general MIDI pairing engine, real-editor composition, main/push/CI or later spike.
@@ -21,3 +25,4 @@ Root independently inspected the current source/manifest/default host, live priv
 | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- |
 | cc-prompt.md | none | Initial Operator-approved60-minute plotting/MIDI research spike; root dispatch pending |
+| cc-prompt-iteration01.md | cc-prompt.md | Confirmed intermediate held-gate gap; narrow model/cell control correction pending root dispatch |
