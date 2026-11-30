@@ -4,6 +4,14 @@ Version1.0, OPEN. Duncan approves only the next90-minute command-entry/Reedline 
 
 Current assignment [cc-prompt.md](cc-prompt.md), initial, root dispatches after readiness review. Evolve the SAME standalone package on codex/ratcn-foundation-spike from8c9f80c890daa5196c1ec3ee0a71e694938b4b76. One feature-gated executable uses a typed hidden child mode/current_exe, portable-pty0.9.0, vt1000.16.2 callback API and tui-term0.3.4 widget to retain Reedline0.53.0 inside the standard host. No Bevy integration or revival of interrupted consumer. Prior02 code/proofs remain source-qualified and unchanged; default-model gates are freshly preserved.
 
+## Assignment history
+
+| Issued date (CST) | Prompt | Predecessor | Reason | Disposition |
+| --- | --- | --- | --- | --- |
+| 2026-11-29 | cc-prompt.md | none | Approved real Reedline command-pane spike | Active on root dispatch |
+
+Root pre-issuance readiness adds a labelled resource-flow sketch, explicit bounded-cleanup limitation and literal selected gain0.25 oracle to the prompt. Natural success still requires child/reader/producer completion; no new scenario or cleanup framework is added.
+
 One blocking PTY reader feeds a bounded standard-library byte channel; main alone owns parser, child-input writer, master/resize and physical terminal. Callback stages ordinary CPR responses for that same writer; no ANSI parser or parser mutex. Child owns real editing/completion/in-memory history and one finite, retained/joined ExternalPrinter producer triggered by F2 HostCommand after the draft is observed. It may send before or after read_line resumes; this is an actual external producer, not proof of the precise blocked interval. Outer F6/F7/F8 handle views/theme/fixture; q/t/Tab belong to Reedline. Bracketed paste is explicitly enabled on the physical outer terminal and forwarded to the child.
 
 Normal success requires actual inner exit0, complete reader EOF/join, producer success/join before child0, and outer natural0; forced cleanup cannot count as success. Error cleanup retains first error and observes owned resources, with no unknown signals/old-path cleanup. New pane height supports completion/history; the old placeholder layout and02 tests are unchanged. No MIDI separation claim or datafixture is required: research stdout only. No real rack/device/Scope, custom editor/emulator/session framework, product/lock update, main/push/CI.

@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current Reedline command-pane spike executing — Project3.152, 2026-11-29 CST
+
+Duncan approves only [Arc17/Slice03](arc17-terminal-ui-research/slice03-reedline-command-pane/slice-plan.md), same Autonomous contributors/Rust guidance and maintained howtos. Reuse the accepted standard host to test actual Reedline0.53 editing, completion, history, paste, held input through fixture refresh/notification/resize and natural child/reader/producer completion. Stable public portable-pty/vt100/tui-term APIs supply the child terminal and screen; no custom editor/emulator or product migration. Source begins8c9f80c on the same research branch. Whole90-minute window conservatively05:07–06:37UTC; collection cutoff06:22. Product Scope and main f1681f49 remain unchanged; no MIDI separation claim, later spike, merge/push/CI or revived old consumer. Current RP01–05 and UR05 remain OPEN until actual source-qualified independent proof.
+
 ## Current host/event-loop comparison accepted — Project3.151, 2026-11-29 CST
 
 Root accepts the [Arc17/Slice02 rollup](arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cdc-verification.md) from independent CDC8e087f5 at source8c9f80c. All five HL rows are DONE: compatible optional Bevy host, shared deterministic model, actual BOTH-host input/idle-refresh/resize/natural-exit proof, safe pipe/documented-launch rejection and evolving maintainer guide. Nine units, two integrations and two doctests pass with their actual overlapping feature populations recorded. One finite correction fixed the reproduced Cargo101 README command, native AppExit forwarding and report wording; prior failures remain history.

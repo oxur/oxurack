@@ -36,11 +36,25 @@ F2 binds ExecuteHostCommand("notice"). The resulting Signal::HostCommand preserv
 
 Normal outer0 requires observed natural inner0, reader read0/channel completion and joined successful reader; child0 requires producer join/success. No forced kill, dropped join or missing output can count as natural success. Retain first error plus cleanup errors; on error disconnect receiver to unblock send, kill ONLY owned live child if necessary, observe/reap and finish reader before dropping the once-only writer/master (writer Drop can send newline/EOT). Use bounded try_wait/reader-completion observation for abnormal cleanup; any unobserved/forced result fails rather than rescuing green. Ordinary finite child/reader ownership glue only, no process-tree/crash guarantee. No locks across IO; no new failure-injection platform.
 
+Conceptual, UNCOMPILED resource spine; private names are discretionary:
+
+```text
+each received chunk: parser.process(chunk); flush staged replies through retained writer
+resize: master.resize(inner dimensions); parser.screen_mut().set_size(rows, cols)
+normal: observe child status AND reader EOF; join reader; require both successes
+error: disconnect receiver before any join; signal only owned live child; observe exit
+       join only after completion is established; report unfinished cleanup honestly
+```
+
+Do not turn a failed OS cleanup into an unbounded wait or claim an unobserved join. This bounded failure limitation is not a general cleanup guarantee. The live natural-exit case still must establish actual child0 and successful joins.
+
 ## Concrete proof, docs and gates
 
 Add focused literal tests: semantic command/state and fresh ordinal; real completer results/spans; split normal6n/query-time CPR and bounded overflow; fixed forwarding rules including q not stolen; borrowed widget/inner geometry where useful. One NEW actual pure API doctest must compile/run, not merely retain02's two doctests.
 
 ONE direct termlens combined test runs the actual new binary244×62. Observe real child readiness/draft. Type `set ga`, Tab, accept a real selected completion, observe exact draft then submit and require fresh set response. Recall history with Up, verify recalled draft/submit freshly. Check status reflects gain. Use termlens.paste on a discriminating payload (prefer `echo pasted\nsecond` with a REAL newline): observe held multiline input and no accepted echo before Enter, then exact escaped/ordinal echo response after submission. Type unique `echo held_draft`, observe it BEFORE F8/notice; F8 produces stable fixture seq3 while that draft remains. F2 yields fresh notice from the owned producer plus SAME current draft; resize120×30 and require actual current child input/view to survive. Final Enter must return exact held_draft payload, not just a stale screen substring. Then type quit through Reedline; observe outer natural0 and meaningful inner PID/status/reader/producer cleanup evidence from the actual owners. q is never an outer shortcut. No historical full_text-only predicate, arbitrary sleeps or new test harness.
+
+Fix the representative value before the test: explicitly select `set gain 0.25` from the real completion menu; its submitted response and subsequent status must report gain0.25. Fresh accepted-command ordinals advance only for actual nonempty submitted commands, never for completion selection, HostCommand/notice, view changes or cancelled input. Do not derive expected values by echoing the implementation's output.
 
 Use library waits/screen diagnostics, actual compiled Cargo binary and HOST for all app/process tests/Git. No cargo build inside tests. Record actual inner/outer PIDs and meaningful outputs/screens/errors without another collector. Combined MIDI/stdout separation is expressly NOT claimed, so no separate MIDI control is required. Stdout belongs to this research UI; product routing remains open.
 
