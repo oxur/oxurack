@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current composed-workbench spike executing — Project3.156, 2026-11-30 CST
+
+Duncan approves only [Arc17/Slice05](arc17-terminal-ui-research/slice05-composed-workbench/slice-plan.md), the proposed60-minute composition spike, same Autonomous contributors/Rust guidance and maintained howtos. Reuse real Reedline and the typed plot painters in one stderr UI, with a tiny structured accepted-gain boundary to the parent and a separately captured finite stdout trace. Geometry is244×62/120×44; prior standalone120×30 behavior remains preserved. Optional tempfile3.27.0/clap4.6.7 serve private owned paths and typed hidden mode arguments; no product dependency change or protocol transplantation. Literal pixels plus actual combined command/draft/history/stream/cleanup proof must support acceptance.
+
+Whole window07:39–08:39UTC includes preparation/failures/review, collection ends08:29. Source starts2900495 on the existing research branch/package. CW01–05/UR07 remain OPEN. The migration/deletion recommendation is research output for review, not product implementation authority. Product Scope/main f1681f49/VP/CC09/old allowances stay unchanged; no automatic arc closure, successor, merge/push or CI.
+
 ## Current plotting/MIDI spike accepted — Project 3.155, 2026-11-30 CST
 
 Root accepts UR06 from [Arc17/Slice04's independent review](arc17-terminal-ui-research/slice04-plotting-and-midi/cdc-verification.md), CDC f118899 at source2900495 and CC b25fb77. All five PM rows are done after one intermediate-gate correction: an observed held level now extends to the selected cursor without exposing a future edge. Literal fixture/cell tests and actual plot-host freeze/resume/zoom/theme/view/resize/quit and piped rejection pass. Plot feature16units/2integrations/3doctests, default9/2 and all-feature21library tests/4doctests pass with the quality matrix; these populations overlap. Earlier source/lock/howto/live-proof qualifications remain intact.
@@ -2009,3 +2015,7 @@ Duncan approves the next named research spike after03. Arc17/Slice04 uses existi
 ## Version 3.155 — plotting spike accepted and guide extended, 2026-11-30 CST
 
 Root reviews frozen2900495, CC b25fb77 and independent CDC f118899, accepts UR06 and updates the maintained plotting recipe/index. One narrow correction catches an intermediate held-gate omission that complete-fixture checks missed. Model/source/cell/host proof and copied versus fresh evidence remain distinguished. Product and later composition decisions stay open; no successor or delivery action is inferred.
+
+## Version3.156 — approved composed workbench, 2026-11-30 CST
+
+Duncan approves the proposed fifth60-minute spike after four accepted components. Source-led preparation resolves structured gain publication, stderr ownership, real same-process stdout file capture,44-row geometry and preserved wrappers before issuing the assignment. Available Rust CLI05/27 guidance substitutes for the installed missing CLI09 body; no skill edit or separate inquiry follows. Product migration remains a recommendation requiring review.

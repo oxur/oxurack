@@ -1,3 +1,7 @@
+## Current composed-workbench spike executing — 2026-11-30 CST
+
+Project3.156 / Arc17v1.8: current assignment project01-mvp/arc17-terminal-ui-research/slice05-composed-workbench/cc-prompt.md, issued SHA8427794910e77a81c88f45fcffbe89f3ba4e75bdb1f16b72094b3e5a49297fae. Same selected CDC6.1Sol/high + CC6Luna/high; only05 approved. Whole60min07:39–08:39UTC, collection08:29, no earlier renewal. CC owns ten named research paths/index/builds/processes and named05 report/evidence after dispatch; root/CDC HOLD overlap until immutable ALL release. Stderr terminal/redirected stdout, private finite gain datagram and owned namespace; preserve prior wrappers/howtos and evidence qualifiers. Product Scope/main/excluded paths/VP/CC09 unchanged. Root owns project/status/handbook rollup after review; no automatic arc closure/successor/main/push/CI. Earlier entries below are historical.
+
 ## Current plotting/MIDI spike accepted; stop after Slice04 — 2026-11-30 CST
 
 Project3.155 / Arc17v1.7: source2900495 independently accepted by CDC f118899, all PM01–05 DONE and root UR06 accepted. Current H04/index/README teach actual plots and evidence limits. One correction1/5 inside original06:28–07:28UTC cap, collection ended07:13:57; no renewal. Prior host/editor source and lock unchanged; old live proofs keep their revisions. Product Scope/main f1681f49/VP/CC09/excluded paths unchanged. Arc17/UR03 OPEN; no successor/main/push/CI. Contributors released; root owns final records, then no active assignment. Earlier entries below are historical.

@@ -8,6 +8,10 @@ The actual combined flow must prove partial input/history across idle data refre
 
 Exactly ten package paths are assigned, with optional exact clap4.6.7/tempfile3.27.0 for typed CLI and owned private namespace/fixture. Preserve earlier wrappers/behavior; use library-first concrete helper extraction. [Ledger](ledger.md) separates command, pixels, streams and process proof. CC returns canonical closing-report and finite artifacts; CDC independently reviews/reproduces within the cap; root owns project/status/AGENTS/handbook rollup after release. Arc17 remains OPEN pending higher-scale decision. Scope/VP/CC09/parked41ec357/main unchanged; no push/CI or successor.
 
+## Root author-readiness before initial issuance
+
+Root inspected the actual current editor host/pane/child, product protocol visibility, cached Ratatui init/restore and generic backend, Crossterm controlling-terminal lookup, Termlens fixed stdio spawn, tempfile APIs and actual Rust OB15/AP33/CLI05/CLI27 bodies. Source/branch baseline is2900495; old stdout helpers are unsuitable for this explicit writer contract. Root confirms ten-path scope, two concrete dependencies,9-byte private datagram,44-row layout, actual file+stderr proof and literal gain cells. Before issuance root clarifies parent-vs-child stdio guards, post-spawn cleanup and exact reading sections. The installed CLI09 body is missing despite its wayfinder link; CLI05 is the available normative substitute, without claiming a nonexistent body read. This is a packaging guidance note for later reporting, not a new inquiry or skill edit. Source-grounded/design-complete/guideline-applied/executable/falsifiable/coherent readiness PASS. Earlier0de81ef draft identity is unissued; root records the final issued SHA in routing.
+
 ## Assignment history
 
 | Prompt | Predecessor | Reason / disposition |
