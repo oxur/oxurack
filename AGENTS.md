@@ -1,3 +1,7 @@
+## Current host/event-loop comparison executing — 2026-11-29 CST
+
+Project3.150 / Arc17v1.2: current immutable assignment project01-mvp/arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cc-prompt.md, SHA f7b4bc98de84464d8e72804122cf6b9fab853f495bfa709dcd94f7c8369d58b9. Same CDC6.1Sol/high and CC6Luna/high; only02 approved,90-minute cap03:58–05:28UTC, collection cutoff05:13. CC owns eight named standalone package paths/source index/builds and named02 CC report/receipts after dispatch. CDC/root HOLD overlapping writes/builds until committed release; root owns project/status pointers between ownership windows. Two actual host termlens flows required for live acceptance; stdout is research-owned, held text read-only. Product Scope/main/push/CI/successor held; preserve excluded paths and all prior history/rows. Earlier entries below are historical.
+
 ## Current RatCN foundation accepted; stop for next decision — 2026-11-29 CST
 
 Project3.149 / Arc17v1.1: Slice01 RF01–05 independently DONE at71a5186, W42aed84; root approves UR01/UR02 rollup. Source fad769d adds only the user-requested durable maintainer-guide principle and corrects the public ButtonWidget URL, narrowly approved by CDC. Retain five units/one doctest and fmt/check/strict Clippy at71a5186; no interactive terminal proof. Product/main f1681f49 and Scope hold remain unchanged. Arc17/UR03 OPEN; no successor/main/push/CI. Root owns final records; contributors released, no active assignment. Earlier entries are historical.

@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current host/event-loop spike executing — Project3.150, 2026-11-29 CST
+
+Duncan approves only [Arc17/Slice02](arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/slice-plan.md) in the same Autonomous Mode with Rust guidance and evolving maintainer guides. Compare two real standalone host loops sharing the accepted RatCN drawing/state and a finite deterministic fixture; exact published bridge0.11.1/Bevy0.18.1 avoids a product upgrade. Both research hosts own stdout, with real nonTTY rejection and no product MIDI-separation claim. Actual termlens flows on both executables are required to settle live behaviour; model tests alone leave that row open. Whole90-minute window is conservatively03:58–05:28UTC; implementation/collection ends05:13. Source starts fad769d on existing codex/ratcn-foundation-spike; main f1681f49 and product Scope stay unchanged. Root reviewed the final unissued packet at4151eded before dispatch; later spikes/main/push/CI remain unassigned.
+
 ## Current RatCN foundation accepted — Project3.149, 2026-11-29 CST
 
 Root accepts the higher-scale rollup of [Arc17/Slice01](arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md): five RF rows independently DONE at research source71a5186; five unit tests and one doctest, fmt/check/strict Clippy pass. Source fad769d adds only the Operator's documentation principle in repository AGENTS and fixes the README public API link; CDC's narrow review approves both, with prior package proof retained at its actual revision. This is a local theme/state/layout specimen, with no interactive-terminal observation or product integration. Arc17 stays OPEN, UR03 remains OPEN and successors are unassigned. Main remains f1681f49; no merge/push/CI or Scope implementation follows.
