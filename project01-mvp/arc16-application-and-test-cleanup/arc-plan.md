@@ -1,5 +1,11 @@
 # Arc16 — application and test cleanup
 
+## Current CLOSED — v1.27, 2026-11-29 CST
+
+Project 3.144 / Arc16 v1.27: Arc16 is CLOSED after root independently reviewed CDC closure assembly eee9897 against the four child acceptances, retained source-qualified nonempty composition, actual Git delivery and successful exact-source hosted run 46338307562 at f1681f49. CI01 is DONE; prior failures and unknown historical causes remain preserved. TD08/Scope implementation remains paused. Original Slice03 CC09 and project P01–06 remain open; P07 retains its prior acceptance. The next authorized work is a reviewed Scope/Ratatui planning proposal, not implementation.
+
+[Root final independent gate](cdc-verification.md#root-final-independent-arc-closure--accepted) accepts the assembled report and retrospective. All required rows are done; TD08 is explicitly deferred. The earlier pending snapshots below are historical.
+
 ## Current closure assembly; root gate pending —2026-11-29 CST
 
 Project 3.143 / Arc16 v1.26: formal Arc16 closure is ASSEMBLED, pending root's independent closure gate. All four children and current delivery criteria are supported at local/remote main f1681f49; fresh hosted run46338307562 is successful, including strict Clippy/docs/release. Current F1/F2/F3 dispositions preserve old failures and unknown historical causes. TD08/Scope stays deferred; original03 CC09 and project witness/release criteria are unchanged. Read closing-report.md and cdc-retrospective.md before the final gate. No next Scope/Ratatui implementation or new arc is authorized.
@@ -216,3 +222,5 @@ Slice closure includes independent CDC review/reproduction, row walk, silent-dro
 - 1.0 (2026-11-29): Operator-approved whole-arc library-first cleanup supersedes the maintenance HOLD and earlier termlens veto without changing historical findings or the shared correction cap. Opened 01.
 
 - 1.26 (2026-11-29 CST): Slice04 follow-ups and root delivery at f1681f49 supply successful final hosted proof; formal arc report/retrospective and project integration/Scope-HOLD pointers assembled for root independent closure review. No successor execution.
+
+- 1.27 (2026-11-29 CST): root independently accepts CDC closure assembly against actual delivery, current hosted success and retained composition; Arc16 and CI01 close. UI planning only is next; Scope implementation remains paused.

@@ -1,6 +1,6 @@
 # Arc16 CDC retrospective
 
-CDC assembly, 2026-11-29 CST; final closure remains pending root's independent gate. This synthesis draws on the four slice retrospectives and canonical correction/delivery records. It is not another implementation acceptance or a new methodology project.
+CDC assembly, 2026-11-29 CST; root independently accepted the closure assembly in the canonical final gate. This sentence updates disposition only; CDC's analysis below is retained. This synthesis draws on the four slice retrospectives and canonical correction/delivery records. It is not another implementation acceptance or a new methodology project.
 
 The principal correction was architectural restraint in testing. Ordinary CLI/fixture/screen interactions became smaller and more reliable with assert_cmd, assert_fs and termlens. Necessary unread-stream, private-protocol and parent-live Unix obligations still justified specialized support. Prescribing std+nix before classifying those boundaries helped the bespoke layer grow; merely moving or splitting it would not have met the removal goal. Remaining specialized test organization is still a maintainability limit, not proof that every debt is gone.
 

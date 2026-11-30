@@ -1,6 +1,6 @@
 # Project01 MVP — composition ledger
 
-Current 2026-11-29: [Arc16](arc16-application-and-test-cleanup/ledger.md) owns the approved application/test cleanup carryover. P01–06 remain open, P07 retains its original acceptance; no higher-scale or hardware/visual gate closes from opening this arc. The original shared maintenance correction allowance remains0/5. Scope work remains paused. Historical ledger/evidence below is retained.
+Current 2026-11-29: Arc16 cleanup is independently CLOSED at delivered main f1681f49 with successful hosted 46338307562. See arc16-application-and-test-cleanup/cdc-verification.md final root gate. P01–06 remain open and P07 retains its original acceptance; no hardware/release/Scope acceptance follows. Original shared correction allowance was exhausted and was not reset; separately approved follow-ups are recorded individually. Scope implementation remains paused during the approved UI planning checkpoint. Historical ledger/evidence below is retained.
 
 Opened 2026-09-17 during retrospective migration. These are current reconciliation
 and composition obligations, not reconstructed historical acceptance records.

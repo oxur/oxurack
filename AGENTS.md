@@ -1,3 +1,9 @@
+## Current Arc16 closed; UI planning only — 2026-11-29 CST
+
+Project 3.144 / Arc16 v1.27: Arc16 is CLOSED after root independently reviewed CDC closure assembly eee9897 against the four child acceptances, retained source-qualified nonempty composition, actual Git delivery and successful exact-source hosted run 46338307562 at f1681f49. CI01 is DONE; prior failures and unknown historical causes remain preserved. TD08/Scope implementation remains paused. Original Slice03 CC09 and project P01–06 remain open; P07 retains its prior acceptance. The next authorized work is a reviewed Scope/Ratatui planning proposal, not implementation.
+
+Root owns planning/source/index. Source is clean; unknown cache and forbidden audit remain excluded. User selected Scope and command entry together, separate logs, and an opt-in first UI. Reedline and stdout MIDI remain requirements. No source/dependency/PoC work is authorized by this planning checkpoint. Earlier status entries are dated history.
+
 ## Current Arc16 closure assembly —2026-11-29 CST
 
 Project 3.143 / Arc16 v1.26: formal Arc16 closure is ASSEMBLED, pending root's independent closure gate. All four children and current delivery criteria are supported at local/remote main f1681f49; fresh hosted run46338307562 is successful, including strict Clippy/docs/release. Current F1/F2/F3 dispositions preserve old failures and unknown historical causes. TD08/Scope stays deferred; original03 CC09 and project witness/release criteria are unchanged. Read closing-report.md and cdc-retrospective.md before the final gate. No next Scope/Ratatui implementation or new arc is authorized.
