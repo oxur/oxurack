@@ -1,0 +1,34 @@
+NOT THE ORIGINAL RAW LOG. This is only the output tail returned by the tool for
+the initial `cargo test --locked` attempt. The command wrote `test-final.stdout`
+and `test-final.status`; the corrected green rerun later reused those paths and
+overwrote the original files before the failure had been copied. Missing output
+is not reconstructed here.
+
+Observed exit status: 101
+Command: cargo test --locked
+
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.50s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/cb2c2c99318655f8/out/ratcn_foundation-cb2c2c99318655f8)
+
+running 5 tests
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... FAILED
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+
+failures:
+
+---- tests::tiny_and_zero_size_frames_are_safe_and_truthful stdout ----
+
+thread 'tests::tiny_and_zero_size_frames_are_safe_and_truthful' (138718834) panicked at src/lib.rs:318:9:
+assertion failed: visible.contains("q quits")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+failures:
+    tests::tiny_and_zero_size_frames_are_safe_and_truthful
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
