@@ -1,0 +1,17 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/56662a23e84c3f51/out/ratcn_foundation-56662a23e84c3f51)
+
+running 9 tests
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

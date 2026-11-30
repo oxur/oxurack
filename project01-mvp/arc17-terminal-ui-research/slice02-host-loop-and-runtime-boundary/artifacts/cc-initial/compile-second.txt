@@ -1,0 +1,20 @@
+    Checking ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+error[E0609]: no field `width` on type `(u16, u16)`
+  --> tests/host_smoke.rs:68:40
+   |
+68 |                 |screen| screen.size().width == 120
+   |                                        ^^^^^ unknown field
+   |
+   = note: available fields are: `0`, `1`
+
+error[E0609]: no field `height` on type `(u16, u16)`
+  --> tests/host_smoke.rs:69:38
+   |
+69 |                     && screen.size().height == 30
+   |                                      ^^^^^^ unknown field
+   |
+   = note: available fields are: `0`, `1`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `ratcn-foundation` (test "host_smoke") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

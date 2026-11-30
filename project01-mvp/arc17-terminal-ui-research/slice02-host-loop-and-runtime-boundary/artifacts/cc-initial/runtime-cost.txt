@@ -1,0 +1,118 @@
+$ cargo tree --locked --features bevy-host --depth 1
+ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+├── bevy v0.18.1
+├── bevy_ratatui v0.11.1
+├── ratatui v0.30.2
+└── ratcn v0.1.1
+[dev-dependencies]
+├── assert_cmd v2.2.2
+├── predicates v3.1.4
+└── termlens v0.11.11
+
+$ cargo tree --locked --features bevy-host -e features -i bevy_tasks
+bevy_tasks v0.18.1
+├── bevy_app v0.18.1
+│   ├── bevy_diagnostic v0.18.1
+│   │   └── bevy_internal v0.18.1
+│   │       └── bevy v0.18.1
+│   │           └── bevy_ratatui v0.11.1
+│   │               ├── bevy_ratatui feature "crossterm"
+│   │               │   └── ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+│   │               │       ├── ratcn-foundation feature "bevy-host" (command-line)
+│   │               │       └── ratcn-foundation feature "default" (command-line)
+│   │               └── bevy_ratatui feature "std"
+│   │                   └── ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation) (*)
+│   │           └── bevy feature "std"
+│   │               └── ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation) (*)
+│   │               └── bevy_ratatui feature "std" (*)
+│   │       └── bevy_internal feature "std"
+│   │           └── bevy feature "std" (*)
+│   │   └── bevy_diagnostic feature "std"
+│   │       └── bevy_internal feature "std" (*)
+│   ├── bevy_input v0.18.1
+│   │   ├── bevy_input feature "bevy_reflect"
+│   │   │   └── bevy_internal v0.18.1 (*)
+│   │   │   └── bevy_input feature "std"
+│   │   │       └── bevy_internal feature "std" (*)
+│   │   └── bevy_input feature "std" (*)
+│   ├── bevy_time v0.18.1
+│   │   └── bevy_diagnostic v0.18.1 (*)
+│   │   ├── bevy_time feature "bevy_reflect"
+│   │   │   └── bevy_internal v0.18.1 (*)
+│   │   └── bevy_time feature "std"
+│   │       ├── bevy_internal feature "std" (*)
+│   │       └── bevy_diagnostic feature "std" (*)
+│   └── bevy_transform v0.18.1
+│       ├── bevy_transform feature "alloc"
+│       │   ├── bevy_transform feature "bevy-support"
+│       │   │   └── bevy_internal v0.18.1 (*)
+│       │   │   └── bevy_transform feature "bevy_reflect"
+│       │   │       └── bevy_internal v0.18.1 (*)
+│       │   └── bevy_transform feature "std"
+│       │       └── bevy_internal feature "std" (*)
+│       ├── bevy_transform feature "bevy-support" (*)
+│       ├── bevy_transform feature "bevy_app"
+│       │   └── bevy_transform feature "bevy_reflect" (*)
+│       ├── bevy_transform feature "bevy_ecs"
+│       │   └── bevy_transform feature "bevy_reflect" (*)
+│       ├── bevy_transform feature "bevy_log"
+│       │   └── bevy_transform feature "std" (*)
+│       ├── bevy_transform feature "bevy_reflect" (*)
+│       ├── bevy_transform feature "bevy_utils"
+│       │   └── bevy_transform feature "std" (*)
+│       └── bevy_transform feature "std" (*)
+│   ├── bevy_app feature "bevy_reflect"
+│   │   └── bevy_internal v0.18.1 (*)
+│   │   ├── bevy_app feature "default"
+│   │   │   └── bevy_log v0.18.1
+│   │   │       └── bevy_transform v0.18.1 (*)
+│   │   ├── bevy_time feature "bevy_reflect" (*)
+│   │   ├── bevy_input feature "bevy_reflect" (*)
+│   │   └── bevy_transform feature "bevy_reflect" (*)
+│   ├── bevy_app feature "default" (*)
+│   ├── bevy_app feature "error_panic_hook"
+│   │   └── bevy_app feature "default" (*)
+│   └── bevy_app feature "std"
+│       ├── bevy_internal feature "std" (*)
+│       ├── bevy_app feature "default" (*)
+│       ├── bevy_diagnostic feature "std" (*)
+│       ├── bevy_time feature "std" (*)
+│       ├── bevy_input feature "std" (*)
+│       └── bevy_transform feature "std" (*)
+├── bevy_diagnostic v0.18.1 (*)
+├── bevy_ecs v0.18.1
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_diagnostic v0.18.1 (*)
+│   ├── bevy_input v0.18.1 (*)
+│   ├── bevy_time v0.18.1 (*)
+│   └── bevy_transform v0.18.1 (*)
+│   ├── bevy_ecs feature "async_executor"
+│   │   └── bevy_ecs feature "default"
+│   │       └── bevy_log v0.18.1 (*)
+│   │       └── bevy_app feature "default" (*)
+│   ├── bevy_ecs feature "backtrace"
+│   │   └── bevy_ecs feature "default" (*)
+│   ├── bevy_ecs feature "bevy_reflect"
+│   │   └── bevy_internal v0.18.1 (*)
+│   │   ├── bevy_app feature "bevy_reflect" (*)
+│   │   ├── bevy_ecs feature "default" (*)
+│   │   ├── bevy_time feature "bevy_reflect" (*)
+│   │   ├── bevy_input feature "bevy_reflect" (*)
+│   │   └── bevy_transform feature "bevy_reflect" (*)
+│   ├── bevy_ecs feature "default" (*)
+│   └── bevy_ecs feature "std"
+│       ├── bevy_internal feature "std" (*)
+│       ├── bevy_app feature "std" (*)
+│       ├── bevy_ecs feature "async_executor" (*)
+│       ├── bevy_ecs feature "backtrace" (*)
+│       ├── bevy_ecs feature "default" (*)
+│       ├── bevy_diagnostic feature "std" (*)
+│       ├── bevy_time feature "std" (*)
+│       ├── bevy_input feature "std" (*)
+│       └── bevy_transform feature "std" (*)
+├── bevy_internal v0.18.1 (*)
+└── bevy_transform v0.18.1 (*)
+├── bevy_tasks feature "async_executor"
+│   └── bevy_ecs feature "async_executor" (*)
+└── bevy_tasks feature "futures-lite"
+    └── bevy_tasks feature "async_executor" (*)

@@ -1,0 +1,261 @@
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/bin/bevy_host.rs:1:
+-use std::{io::{self, IsTerminal}, time::Instant};
++use std::{
++    io::{self, IsTerminal},
++    time::Instant,
++};
+ 
+ use bevy::{
+     app::{AppExit, ScheduleRunnerPlugin},
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/bin/bevy_host.rs:35:
+         fixture: Fixture::new(),
+         started_at: None,
+     });
+-    app.add_systems(
+-        Update,
+-        (handle_input, advance_fixture, draw_once).chain(),
+-    );
++    app.add_systems(Update, (handle_input, advance_fixture, draw_once).chain());
+     app.run();
+ }
+ 
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/host_fixture.rs:163:
+         assert!(fixture.start_once());
+         assert!(!fixture.start_once());
+         for (elapsed, expected) in [
+-            (0, Snapshot { sequence: 1, sample: 10, ..Snapshot::default() }),
+-            (249, Snapshot { sequence: 1, sample: 10, ..Snapshot::default() }),
+-            (250, Snapshot { sequence: 2, sample: 20, ..Snapshot::default() }),
+-            (499, Snapshot { sequence: 2, sample: 20, ..Snapshot::default() }),
+-            (500, Snapshot { sequence: 3, sample: 30, complete: true, ..Snapshot::default() }),
++            (
++                0,
++                Snapshot {
++                    sequence: 1,
++                    sample: 10,
++                    ..Snapshot::default()
++                },
++            ),
++            (
++                249,
++                Snapshot {
++                    sequence: 1,
++                    sample: 10,
++                    ..Snapshot::default()
++                },
++            ),
++            (
++                250,
++                Snapshot {
++                    sequence: 2,
++                    sample: 20,
++                    ..Snapshot::default()
++                },
++            ),
++            (
++                499,
++                Snapshot {
++                    sequence: 2,
++                    sample: 20,
++                    ..Snapshot::default()
++                },
++            ),
++            (
++                500,
++                Snapshot {
++                    sequence: 3,
++                    sample: 30,
++                    complete: true,
++                    ..Snapshot::default()
++                },
++            ),
+         ] {
+             fixture.advance(elapsed);
+             assert_eq!(fixture.snapshot(), expected, "elapsed={elapsed}");
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/host_fixture.rs:174:
+         }
+         fixture.advance(700);
+         fixture.advance(0);
+-        assert_eq!(fixture.snapshot(), Snapshot { sequence: 3, sample: 30, complete: true, ..Snapshot::default() });
++        assert_eq!(
++            fixture.snapshot(),
++            Snapshot {
++                sequence: 3,
++                sample: 30,
++                complete: true,
++                ..Snapshot::default()
++            }
++        );
+ 
+         let mut late = Fixture::new();
+         assert!(late.start_once());
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/host_fixture.rs:181:
+         late.advance(700);
+-        assert_eq!(late.snapshot(), Snapshot { sequence: 3, sample: 30, complete: true, ..Snapshot::default() });
++        assert_eq!(
++            late.snapshot(),
++            Snapshot {
++                sequence: 3,
++                sample: 30,
++                complete: true,
++                ..Snapshot::default()
++            }
++        );
+         late.advance(0);
+         assert_eq!(late.snapshot().sequence, 3);
+     }
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/lib.rs:209:
+         Layout::horizontal([Constraint::Length(16), Constraint::Min(0)]).areas(status);
+     frame.render_widget(ButtonWidget::new("t Theme").themed(&theme), theme_button);
+     frame.render_widget(
+-        Paragraph::new(status_text)
+-            .style(base)
+-            .block(
+-                Block::default()
+-                    .borders(Borders::ALL)
+-                    .title("Status / keys")
+-                    .title_style(Style::default().fg(theme.secondary))
+-                    .border_style(Style::default().fg(theme.border)),
+-            ),
++        Paragraph::new(status_text).style(base).block(
++            Block::default()
++                .borders(Borders::ALL)
++                .title("Status / keys")
++                .title_style(Style::default().fg(theme.secondary))
++                .border_style(Style::default().fg(theme.border)),
++        ),
+         help,
+     );
+     frame.render_widget(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/main.rs:1:
+-use std::{io, io::IsTerminal};
+ use std::time::Instant;
++use std::{io, io::IsTerminal};
+ 
+ use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
+ use ratcn_foundation::{draw_with_status, host_fixture::Fixture};
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:28:
+ 
+         terminal
+             .wait_until_for(
+-                |screen| screen.text().contains("seq=0 sample=0 offset=0") && screen.text().contains(HELD_COMMAND),
++                |screen| {
++                    screen.text().contains("seq=0 sample=0 offset=0")
++                        && screen.text().contains(HELD_COMMAND)
++                },
+                 WAIT,
+             )
+-            .unwrap_or_else(|error| panic!("{name} initial screen: {error};\n{}", terminal.screen().text()));
++            .unwrap_or_else(|error| {
++                panic!(
++                    "{name} initial screen: {error};\n{}",
++                    terminal.screen().text()
++                )
++            });
+         eprintln!("host={name} initial screen:\n{}", terminal.screen().text());
+ 
+         terminal.send(Key::Char('r')).expect("start fixture once");
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:38:
+         // No key is sent during this wait: the screen must refresh while idle.
+         terminal
+             .wait_until_for(
+-                |screen| screen.text().contains("seq=3 sample=30 offset=0") && screen.text().contains(HELD_COMMAND),
++                |screen| {
++                    screen.text().contains("seq=3 sample=30 offset=0")
++                        && screen.text().contains(HELD_COMMAND)
++                },
+                 WAIT,
+             )
+-            .unwrap_or_else(|error| panic!("{name} idle completion: {error};\n{}", terminal.screen().text()));
+-        eprintln!("host={name} idle completion screen:\n{}", terminal.screen().text());
++            .unwrap_or_else(|error| {
++                panic!(
++                    "{name} idle completion: {error};\n{}",
++                    terminal.screen().text()
++                )
++            });
++        eprintln!(
++            "host={name} idle completion screen:\n{}",
++            terminal.screen().text()
++        );
+ 
+         terminal.send(Key::Char('1')).expect("set offset to seven");
+         terminal
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:49:
+             .wait_until_for(|screen| screen.text().contains("offset=7"), WAIT)
+-            .unwrap_or_else(|error| panic!("{name} set command: {error};\n{}", terminal.screen().text()));
++            .unwrap_or_else(|error| {
++                panic!("{name} set command: {error};\n{}", terminal.screen().text())
++            });
+         terminal.send(Key::Char('2')).expect("add three to offset");
+         terminal
+             .wait_until_for(|screen| screen.text().contains("offset=10"), WAIT)
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:54:
+-            .unwrap_or_else(|error| panic!("{name} add command: {error};\n{}", terminal.screen().text()));
++            .unwrap_or_else(|error| {
++                panic!("{name} add command: {error};\n{}", terminal.screen().text())
++            });
+ 
+         terminal.send(Key::Char('t')).expect("switch theme");
+         terminal
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:58:
+             .wait_until_for(|screen| screen.text().contains("Nord"), WAIT)
+-            .unwrap_or_else(|error| panic!("{name} theme update: {error};\n{}", terminal.screen().text()));
++            .unwrap_or_else(|error| {
++                panic!(
++                    "{name} theme update: {error};\n{}",
++                    terminal.screen().text()
++                )
++            });
+         terminal.send(Key::Tab).expect("switch view");
+         terminal
+-            .wait_until_for(|screen| screen.text().contains("Nord Logs") && screen.text().contains(HELD_COMMAND), WAIT)
+-            .unwrap_or_else(|error| panic!("{name} view update: {error};\n{}", terminal.screen().text()));
++            .wait_until_for(
++                |screen| {
++                    screen.text().contains("Nord Logs") && screen.text().contains(HELD_COMMAND)
++                },
++                WAIT,
++            )
++            .unwrap_or_else(|error| {
++                panic!("{name} view update: {error};\n{}", terminal.screen().text())
++            });
+ 
+         terminal
+             .resize_and_wait_for(
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:67:
+                 120,
+                 30,
+-                |screen| screen.size() == (120, 30)
+-                    && screen.text().contains("Nord Logs")
+-                    && screen.text().contains("seq=3 sample=30 offset=10")
+-                    && screen.text().contains(HELD_COMMAND),
++                |screen| {
++                    screen.size() == (120, 30)
++                        && screen.text().contains("Nord Logs")
++                        && screen.text().contains("seq=3 sample=30 offset=10")
++                        && screen.text().contains(HELD_COMMAND)
++                },
+                 WAIT,
+             )
+-            .unwrap_or_else(|error| panic!("{name} resized screen: {error};\n{}", terminal.screen().text()));
++            .unwrap_or_else(|error| {
++                panic!(
++                    "{name} resized screen: {error};\n{}",
++                    terminal.screen().text()
++                )
++            });
+         eprintln!("host={name} resized screen:\n{}", terminal.screen().text());
+ 
+         terminal.send(Key::Char('q')).expect("request normal quit");
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/tests/host_smoke.rs:79:
+         let status = terminal.wait_exit_for(WAIT).unwrap_or_else(|error| {
+-            panic!("{name} did not exit after q: {error};\n{}", terminal.screen().text())
++            panic!(
++                "{name} did not exit after q: {error};\n{}",
++                terminal.screen().text()
++            )
+         });
+         assert!(status.success(), "{name} exit status: {status}");
+         assert_eq!(status.code(), Some(0), "{name} exit status: {status}");
+cargo fmt --all -- --check exit=1

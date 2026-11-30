@@ -1,0 +1,32 @@
+# Slice02 CC execution log
+
+Append-only chronology for the bounded assignment. Full failures and meaningful terminal screens are kept as distinct outputs; this log records their commands/status without replacing the original attempt.
+
+## Intake — 2026-11-30, before implementation
+
+- Assignment: preserved Slice02 prompt SHA-256 `f7b4bc98de84464d8e72804122cf6b9fab853f495bfa709dcd94f7c8369d58b9`; X baseline `fad769dc60571ae173156bc3ce5912792f5fc2bd`; W baseline `1e4790853ba8fc4e8e606a56f9f70a3996bd0b82`.
+- Verified absolute X path, branch, tracked-clean package and absent `src/host_fixture.rs`, `src/bin/bevy_host.rs`, `tests/host_smoke.rs`; no source writes or builds preceded the readback.
+- The first W pre-write guard used the abbreviated expected HEAD and failed closed; after `rev-parse` provided the full `1e4790853ba8fc4e8e606a56f9f70a3996bd0b82`, the scoped W status and absent report/evidence paths were confirmed. No write occurred during the failed check.
+- Read full prompt; Arc17 plan/ledger (36/14 lines), Slice02 plan/ledger (13/11), X `AGENTS.md` (43), handbook02/05 (118/124), five existing package files (including complete 845-line lock), Slice01 close set and relevant docs/guidance. Actual Rust extents: CA-01 8–37, CA-07 187–215, CA-13 377–404, CA-29–32 898–1022; DC-08–11 225–386; OB-15 525–565; CLI-testing06 564 lines. The selected bridge sources and direct termlens APIs were read from their published 0.11.1 / 0.11.11 registry sources.
+- X contains the accepted five-file RatCN/Ratatui foundation at the specified source identity. No mismatch or blocker found at intake. Source readback was sent to root before implementation.
+
+## Attempts
+
+- Resolved the package-owned lock (`cargo generate-lockfile`): 294 packages; selected direct versions include RatCN0.1.1, Ratatui0.30.2, Bevy0.18.1, bevy_ratatui0.11.1, termlens0.11.11. No root lock changed.
+- Attempt 1, `cargo check --locked --all-targets --features bevy-host`: exit101. Library draw argument `status` was shadowed by the layout `Rect`, producing E0277 (`Rect` is not `Into<Text>`). Full output: `compile-first.txt`. Corrected the argument name only.
+- Attempt 2, same locked feature-rich check: exit101 after the library/hosts/dependencies compiled; termlens `Screen::size()` is a tuple, not a width/height struct (E0609 in `tests/host_smoke.rs`). Full output: `compile-second.txt`. Next correction uses the observed tuple API.
+- Attempt 3, same locked feature-rich check: exit0; full output `compile-third.txt` confirms all targets, including the Bevy host and `host_smoke` integration-test target, type-check.
+- Initial `cargo fmt --all -- --check`: exit1 with only rustfmt layout diffs; complete output `fmt-first.txt`. Applied `cargo fmt --all`; the invocation included a mistyped, read-only package pathspec in its preceding status command (it warned that the relative nested path was absent). The command still ran from the verified package cwd, formatted only package Rust files, and no other path was read or written. Follow-up `cargo fmt --all -- --check`: exit0 (`fmt-final.txt`).
+- Direct live attempt 1, `cargo test --locked --features bevy-host --test host_smoke -- --nocapture --test-threads=1`: exit0; 2 integration tests passed. The one parameterized termlens flow launched `ratcn-foundation` PID14999 and `ratcn-bevy-host` PID15000, observed idle seq3/sample30, offset7 then10, Nord/Logs, current held text after a fresh 120×30 resize draw, and natural exit code0 for both. Both piped-stdout controls passed. Complete screens, binary paths, PIDs and results are preserved in `host-smoke-first.txt`.
+- Model attempt 1, `cargo test --locked --features bevy-host --lib -- --test-threads=1`: exit0; all 9 unit tests passed, comprising the 5 preserved foundation tests and 4 fixture/update/Buffer tests (`model-first.txt`).
+
+## Freeze and final package gates
+
+- Runtime/dependency inspection: direct locked versions are RatCN0.1.1, Ratatui0.30.2, optional Bevy0.18.1/bevy_ratatui0.11.1, termlens0.11.11, assert_cmd2.2.2 and predicates3.1.4. The host sources create no application worker/channel/async task. Selected Bevy ECS dependencies include `bevy_tasks/async_executor` and task-pool infrastructure; OS thread counts were not measured. Bridge context owns fixed Crossterm Stdout, its inspected ErrorPlugin installs process-global hooks, and Drop is the restoration path. One child executable runs at a time in the direct termlens scenario.
+- Final `cargo fmt --all -- --check`: exit0. Final default `cargo check --locked --all-targets`: exit0. Final `cargo check --locked --all-targets --features bevy-host`: exit0.
+- Strict Clippy attempt 1, `cargo clippy --locked --all-targets --all-features -- -D warnings`: exit101 on `src/bin/bevy_host.rs` plugin flag assignments after `Default`; one diagnostic `field_reassign_with_default`. Corrected only that initialization to a struct literal, added no allow, and reran the exact gate: exit0. The initial diagnostic was observed in full at the tool boundary; it is summarized here and was not overwritten or represented as a separate raw capture.
+- Final `cargo test --locked`: exit0; 9 unit tests and 2 doctests passed.
+- Final `cargo test --locked --features bevy-host -- --nocapture --test-threads=1`: exit0; 9 unit tests, 2 integration tests and 2 doctests passed. The real host test exercised both binaries, idle refresh, ordered commands, theme/view, resized redraw, natural exit code0 and separate piped-stdout rejection controls. This verbose second run exceeded the tool response display cap; the prior standalone full receipt remains `host-smoke-first.txt`, with binary paths and PIDs 14999/15000 and complete screens/results. No truncated output was reconstructed as a raw receipt.
+- Final `cargo test --locked --all-features --doc`: exit0; both doctests passed. `rustc --version`: 1.100.1 (20ddd0171 2026-11-25); `cargo --version`: 1.100.1 (3acc79c0c 2026-11-05).
+- Final source `git diff --check` and staged `git diff --cached --check` on only the eight authorized source paths: exit0. Source commit: d140bd8, `research: compare Ratatui and Bevy host loops`.
+- W prose/log-only staged whitespace check passed. A broader check including preserved raw `fmt-first.txt`, terminal screen output and raw test receipts reported expected trailing spaces/blank lines in those verbatim outputs; they remain byte-preserved and are intentionally not normalized.
