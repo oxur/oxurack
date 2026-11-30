@@ -1,5 +1,11 @@
 # Arc17 — terminal UI research
 
+## Current Slice03 local result — version1.5
+
+[Slice03](slice03-reedline-command-pane/cdc-verification.md) is independently accepted locally at5817a6b after one bounded correction. Actual Reedline completion/history/multiline paste, held input through fixture/notice/resize, natural child0/reader join/outer0 and piped rejection were reproduced. Fresh standalone feature/default/quality/doctest gates pass. Source-guided cleanup/readiness/ordinary-CPR repairs and the restored cumulative maintainer recipe support RP01–RP05; setup OS faults were not injected, producer sends/joins before read_line resumes, and no MIDI/product/tree/crash guarantee follows. Prior02 actual host receipts retain8c9/pre03lock qualification.
+
+UR05 is proposed to root, not self-accepted at arc scale. Root owns final handbook/project pointers after release. Collection ended06:14:20 within the original05:07–06:37 window; no old allowance reset or successor. Arc17/UR03 stay OPEN; product Scope and original VP/CC09 remain held. Earlier approval snapshots below are preserved.
+
 ## Current Slice03 approval — version1.4
 
 Duncan approves only [Slice03 real Reedline pane](slice03-reedline-command-pane/slice-plan.md), same Autonomous contributors. Whole window2026-11-30 05:07:00–06:37:00UTC includes preparation; collection/implementation stops06:22:00. Standard tested host only: one typed same-executable editor child using public Reedline0.53, portable-pty0.9, vt1000.16.2 and tui-term0.3.4, actual editing/completion/history/paste/external-producer/resize/quit. No Bevy integration, real rack/device/Scope, MIDI separation claim, product migration, main/push/CI or later spike. Prior interrupted consumer remains paused/unaccepted, not renewed.
@@ -43,6 +49,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.5: Slice03 locally accepted from independent actual editor/quality proof and one consolidated correction; UR05 awaits root higher-scale gate. No later spike or product integration authorized.
 
 - 1.4: Operator approves only the90-minute genuine command-entry spike. Source preflight selects public library PTY/widget composition, explicit reader/parser/writer/child/producer ownership and current-cell/accepted-input proof; no interrupted prototype, product Scope or later experiment resumed.
 

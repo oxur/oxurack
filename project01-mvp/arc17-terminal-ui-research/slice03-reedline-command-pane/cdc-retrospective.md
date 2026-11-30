@@ -1,0 +1,9 @@
+# Slice03 CDC retrospective
+
+The spike delivered a working, source-backed maintainer example: real Reedline inside a library PTY/parser/widget route, with the ordinary host retained. Fresh submitted-command ordinals and an exact held draft made the live proof more discriminating than completion/menu text alone. One consolidated correction repaired actual ownership/readiness/CPR defects and restored the useful earlier tutorial; the initial candidate and failed attempts remain preserved.
+
+The first candidate passed its normal flow while setup errors and an unbounded join remained wrong. Explicit owner-before-fallible-setup review and checking every join's readiness condition found these without building a fault-injection framework. The finite unfinished-worker control and existing callback red/green control were sufficient for the narrow repair. OS setup-error behavior remains source-reviewed rather than experimentally established; successful normal cleanup is a separate observed fact.
+
+The cumulative-guide requirement needs an explicit preservation comparison: adding a new example had removed the prior host recipe despite unchanged source. Restoring the usable controls, fixture table/doctest and ownership/schedule notes was preferable to a replacement summary. The source now states the producer-before-resume ordering precisely; genuine cross-thread queue delivery does not prove concurrency with a blocked editor.
+
+Preparation and one correction consumed the same90-minute window. Independent final gates finished06:14:20UTC, before06:22 collection cutoff. Future work should retain compact library-first ownership sketches, submitted-input oracles, one meaningful execution log and explicit source/lock qualifications. No new framework, automated successor or methodology rule is proposed. Arc17 remains open for Operator decisions; Scope and original physical/viewport obligations remain held.

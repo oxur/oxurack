@@ -1,5 +1,9 @@
 # Slice03 — real Reedline command pane
 
+## Current local result — version1.2
+
+Independently accepted at5817a6b after one consolidated correction1/5, with [verification](cdc-verification.md), [retrospective](cdc-retrospective.md) and all five ledger rows locally done. Own final default/feature/quality/doc matrix and actual real-editor/pipe flow passed by06:14:20UTC. Setup-failure branches are source-reviewed, not injected; bounded cleanup may report unobserved OS resources, never natural success. Producer sends/joins before read_line resumes. Prior02 source/howto is preserved, with its live receipts qualified to8c9/pre03lock. Root UR05 gate/project/handbook updates remain pending committed release; Arc17 remains open. No Scope/product/next-spike authority follows. Earlier assignment snapshots below remain historical.
+
 ## Current first corrective assignment — version1.1
 
 Initial f1d8043 review confirmed RP03 setup-cleanup/readiness/ordinary-CPR gaps and RP05 lost02howto. Current assignment [cc-prompt-iteration01.md](cc-prompt-iteration01.md), initial [verification](cdc-verification.md) preserves findings. ONLY pane.rs/README correction with inline controls; no new live scenarios/deps/framework. First correction1/5 on execution; no old allowance reset. Same06:22collection/06:37hard stop. Root dispatches after committed release; other active/open snapshots below are historical.
@@ -9,7 +13,7 @@ Initial f1d8043 review confirmed RP03 setup-cleanup/readiness/ordinary-CPR gaps 
 | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- |
 | cc-prompt.md | none | Initial approved90-minute spike; returned partial f1d8043/W6f3450a |
-| cc-prompt-iteration01.md | cc-prompt.md | Four consolidated source/howto findings; prospective first correction |
+| cc-prompt-iteration01.md | cc-prompt.md | Four consolidated source/howto findings; executed correction1/5, final5817a6b independently accepted locally |
 
 Version1.0, OPEN. Duncan approves only the next90-minute command-entry/Reedline spike, same Autonomous CDC6.1Sol/high and CC6Luna/high with Rust guidance and evolving maintainer docs. Whole window conservatively starts2026-11-30 05:07:00UTC, collection/implementation stops06:22:00, all review/records end06:37:00. Preparation/builds/failures count; stop early supported or inconclusive. No old budget reset, product Scope resumption or later experiment.
 
