@@ -1,0 +1,84 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running tests/reedline_smoke.rs (target/debug/build/ratcn-foundation/458b486b3cb770b4/out/reedline_smoke-458b486b3cb770b4)
+
+running 2 tests
+test both_host_and_hidden_child_reject_piped_terminals ... ok
+test real_reedline_completion_history_paste_notice_resize_and_quit ... outer executable=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/target/debug/ratcn-reedline-host pid=Some(24160)
+
+thread 'real_reedline_completion_history_paste_notice_resize_and_quit' (139046767) panicked at tests/reedline_smoke.rs:15:13:
+child natural result: terminal closed (EOF) while waiting for the screen predicate to hold
+--- final screen ---
+size: 120x30  cursor: 1,0
+OUTER_EXIT status=0 child_pid=Some(24161) child_code=Some(0) reader_joined=true
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+current screen:
+OUTER_EXIT status=0 child_pid=Some(24161) child_code=Some(0) reader_joined=true
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    real_reedline_completion_history_paste_notice_resize_and_quit
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+error: test failed, to rerun pass `--test reedline_smoke`

@@ -1,0 +1,43 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running tests/reedline_smoke.rs (target/debug/build/ratcn-foundation/458b486b3cb770b4/out/reedline_smoke-458b486b3cb770b4)
+
+running 2 tests
+test both_host_and_hidden_child_reject_piped_terminals ... ok
+test real_reedline_completion_history_paste_notice_resize_and_quit ... outer executable=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/target/debug/ratcn-reedline-host pid=Some(24249)
+outer natural exit: exit code 0
+final screen:
+OUTER_EXIT status=0 child_pid=Some(24250) child_code=Some(0) reader_joined=true
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
