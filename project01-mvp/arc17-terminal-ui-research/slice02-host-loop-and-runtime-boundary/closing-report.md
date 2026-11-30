@@ -6,6 +6,8 @@
 
 **Frozen source:** X branch `codex/ratcn-foundation-spike`, commit `d140bd8` (`research: compare Ratatui and Bevy host loops`), based on `fad769dc60571ae173156bc3ce5912792f5fc2bd`. It contains exactly the eight authorized package paths. Package lock is standalone; no root workspace or root lock change.
 
+**Iteration01 correction:** source commit `8c9f80c890daa5196c1ec3ee0a71e694938b4b76`, limited to the authorized `README.md` and `src/bin/bevy_host.rs`.
+
 ## Intake and contract
 
 Read the complete prompt, Arc17 plan/ledger, Slice02 plan/ledger, X `AGENTS.md`, all five existing package files including the full 845-line lock, Arc07 handbook02/05, and Slice01 close/CDC/retrospective. Reused retained CF 3.0.1 Autonomous/authoring07 and Rust 2.0 CLI06/testing/documentation/ownership guidance; recovered the listed applicable PM and Rust guide ranges before editing. Exact extents and initial read chronology are in `artifacts/cc-initial/execution-log.md`. The brief W baseline guard first failed closed on an abbreviated hash; using the verified full W hash, the scoped check passed. No write preceded that correction. The source readback was sent before implementation.
@@ -16,7 +18,7 @@ The source scope is eight files under `research/terminal-ui/ratcn-foundation`. B
 
 The package pins RatCN 0.1.1, Ratatui 0.30.2, optional Bevy 0.18.1 and bevy_ratatui 0.11.1, plus dev-only termlens 0.11.11, assert_cmd 2.2.2 and predicates 3.1.4 as resolved in its lock. The standard host uses `ratatui::run`, finite 50 ms polling and one draw loop. The optional Bevy host uses MinimalPlugins/ScheduleRunnerPlugin at 40 ms, bridge startup/input/cleanup lifecycle, and an explicit input → fixture advance → one draw chain. Both use the shared supplied-time fixture, preserve the five original foundation tests, and compile the new fixture doctest.
 
-`rustc 1.100.1 (20ddd0171 2026-11-25)` and Cargo 1.100.1 were used. The host source creates no application worker, channel, supervisor or async task. The selected Bevy/ECS dependency graph includes `bevy_tasks/async_executor` and task-pool infrastructure; no OS thread count was measured. termlens launched one child executable at a time in its test PTY. The inspected bridge owns a fixed `Terminal<CrosstermBackend<Stdout>>`, installs global panic/error hooks, and restores through its context drop. This proves neither writer substitution nor product stdout/MIDI separation.
+`rustc 1.100.1 (20ddd0171 2026-11-25)` and Cargo 1.100.1 were used. The host source creates no application worker, channel, supervisor or async task. The selected Bevy/ECS dependency graph includes `bevy_tasks/async_executor` and task-pool infrastructure; no OS thread count was measured. termlens launched one child executable at a time in its test PTY. Ratatui's generic `Terminal<B: Backend>` can use another backend/writer, but this specimen uses the standard `ratatui::run` default terminal and the bridge's fixed `Terminal<CrosstermBackend<Stdout>>`. The bridge installs global panic/error hooks and restores through context drop. No product stdout/MIDI routing was demonstrated.
 
 | Gate | Result |
 | --- | --- |
@@ -43,8 +45,25 @@ The live termlens case observed idle completion at seq3/sample30 without another
 
 ## Supporting artifacts
 
-`artifacts/cc-initial` contains the append-only `execution-log.md` plus eight distinct receipts: `compile-first.txt`, `compile-second.txt`, `compile-third.txt`, `fmt-first.txt`, `fmt-final.txt`, `host-smoke-first.txt`, `model-first.txt`, and `runtime-cost.txt`. The first two compile errors, first formatting failure, W guard correction and later Clippy diagnostic/fix are retained as separate chronology; no failed output was overwritten. The tool-truncated final verbose screen display is disclosed above; it was not reconstructed into a purported raw capture. This inventory is finite.
+`artifacts/cc-initial` contains the append-only `execution-log.md` plus twelve distinct receipts: `compile-first.txt`, `compile-second.txt`, `compile-third.txt`, `fmt-first.txt`, `fmt-final.txt`, `host-smoke-first.txt`, `model-first.txt`, `runtime-cost.txt`, and four stdout/stderr files for the README Cargo commands. The first two compile errors, first formatting failure, W guard correction and later Clippy diagnostic/fix are retained as separate chronology; no failed output was overwritten. The tool-truncated final verbose screen display is disclosed above; it was not reconstructed into a purported raw capture. This inventory is finite.
+
+## Iteration01 correction result
+
+The first issue was confirmed by the independent red record `artifacts/cdc-initial/documented-run.*`: the bare `cargo run --locked` was ambiguous with two binaries and failed in Cargo before reaching the application guard. The README now names `ratcn-foundation` explicitly and preserves the explicit Bevy command. Both exact documented run commands were then executed from the package directory with null stdin and stdout/stderr captured separately. Each built/ran its intended executable, exited 1 from its own interactive-terminal guard, produced zero stdout bytes, and emitted no terminal escape in stderr. Receipts: `readme-run-standard.stdout.txt`, `readme-run-standard.stderr.txt`, `readme-run-bevy.stdout.txt`, and `readme-run-bevy.stderr.txt`. A preceding shell redirection typo used an incorrect W prefix and did not start Cargo; this attempt is recorded in the chronology.
+
+Bevy `main` now returns native `AppExit`; the existing non-TTY guard returns `AppExit::error()`, and `app.run()` is returned as the final expression. The inspected Bevy 0.18.1 `AppExit` API maps this result through its `Termination` implementation. The README now distinguishes generic Ratatui backend/writer capability from the specific `ratatui::run` default terminal and fixed-Stdout bevy_ratatui context. No manifest, test, fixture or other source changed.
+
+| Corrective check | Result |
+| --- | --- |
+| `cargo fmt --all -- --check` | Pass, exit 0. |
+| `cargo check --locked --all-targets --features bevy-host` | Pass, exit 0. |
+| `cargo clippy --locked --all-targets --all-features -- -D warnings` | Pass, exit 0. |
+| `cargo test --locked --features bevy-host` | Pass: 9 unit tests, 2 integration tests, 2 doctests; includes actual two-host live interaction and both piped-stdout controls. |
+| README standard-host command, null stdin | Expected app guard: exit 1, stdout 0 bytes, no stderr escape. |
+| README Bevy-host command, null stdin | Expected app guard: exit 1, stdout 0 bytes, no stderr escape. |
+
+This iteration repairs the documented launch, makes the Bevy runner's native exit result observable to the OS, and corrects the initial CC wording: the required two-host live termlens proof was performed and passed. The earlier live transcript remains source-qualified to source commit d140bd8; iteration01 changed only the Bevy main signature/return and README, and reran the live population against the corrected source.
 
 ## Bubble-up to Arc17
 
-Slice02 delivers the local host-loop comparison and a reusable fixture/maintainer howto. RatCN/Ratatui gives a direct standard host; bevy_ratatui provides a compact scheduled alternative, with its fixed-stdout ownership, global hooks and Bevy task-pool dependency costs visible. Optional terminal smoke was not needed. The held command and synthetic samples are only teaching fixtures. Product writer/MIDI/process separation, editor behavior, input policy beyond these keys, real Scope and any production async policy remain open questions and were not assigned or implemented here.
+Slice02 delivers the local host-loop comparison and a reusable fixture/maintainer howto. RatCN/Ratatui gives a direct standard host; bevy_ratatui provides a compact scheduled alternative, with its fixed-stdout ownership, global hooks and Bevy task-pool dependency costs visible. The required live terminal smoke was performed for both hosts and passed; its evidence is distinct from model tests and the README null-stdin command checks. The held command and synthetic samples are only teaching fixtures. Product writer/MIDI/process separation, editor behavior, input policy beyond these keys, real Scope and any production async policy remain open questions and were not assigned or implemented here.
