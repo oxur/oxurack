@@ -1,0 +1,145 @@
+oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+├── bevy_app v0.18.1
+│   ├── bevy_derive v0.18.1 (proc-macro)
+│   │   ├── bevy_macro_utils v0.18.1
+│   │   │   ├── proc-macro2 v1.0.106
+│   │   │   │   └── unicode-ident v1.0.24
+│   │   │   ├── quote v1.0.45
+│   │   │   │   └── proc-macro2 v1.0.106 (*)
+│   │   │   ├── syn v2.0.117
+│   │   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   │   ├── quote v1.0.45 (*)
+│   │   │   │   └── unicode-ident v1.0.24
+│   │   │   └── toml_edit v0.23.10+spec-1.0.0
+│   │   │       ├── indexmap v2.13.1
+│   │   │       │   ├── equivalent v1.0.2
+│   │   │       │   └── hashbrown v0.16.1
+│   │   │       ├── toml_datetime v0.7.5+spec-1.1.0
+│   │   │       ├── toml_parser v1.1.2+spec-1.1.0
+│   │   │       │   └── winnow v1.0.1
+│   │   │       └── winnow v0.7.15
+│   │   ├── quote v1.0.45 (*)
+│   │   └── syn v2.0.117 (*)
+│   ├── bevy_ecs v0.18.1
+│   │   ├── bevy_ecs_macros v0.18.1 (proc-macro)
+│   │   │   ├── bevy_macro_utils v0.18.1 (*)
+│   │   │   ├── proc-macro2 v1.0.106 (*)
+│   │   │   ├── quote v1.0.45 (*)
+│   │   │   └── syn v2.0.117 (*)
+│   │   ├── bevy_platform v0.18.1
+│   │   │   ├── foldhash v0.2.0
+│   │   │   ├── hashbrown v0.16.1
+│   │   │   │   └── equivalent v1.0.2
+│   │   │   └── spin v0.10.0
+│   │   ├── bevy_ptr v0.18.1
+│   │   ├── bevy_tasks v0.18.1
+│   │   │   ├── async-task v4.7.1
+│   │   │   ├── atomic-waker v1.1.2
+│   │   │   ├── bevy_platform v0.18.1 (*)
+│   │   │   ├── crossbeam-queue v0.3.12
+│   │   │   │   └── crossbeam-utils v0.8.21
+│   │   │   ├── derive_more v2.1.1
+│   │   │   │   └── derive_more-impl v2.1.1 (proc-macro)
+│   │   │   │       ├── convert_case v0.10.0
+│   │   │   │       │   └── unicode-segmentation v1.13.3
+│   │   │   │       ├── proc-macro2 v1.0.106 (*)
+│   │   │   │       ├── quote v1.0.45 (*)
+│   │   │   │       ├── syn v2.0.117 (*)
+│   │   │   │       └── unicode-xid v0.2.6
+│   │   │   └── futures-lite v2.6.1
+│   │   │       ├── futures-core v0.3.32
+│   │   │       └── pin-project-lite v0.2.17
+│   │   ├── bevy_utils v0.18.1
+│   │   │   ├── bevy_platform v0.18.1 (*)
+│   │   │   ├── disqualified v1.0.0
+│   │   │   └── thread_local v1.1.9
+│   │   │       └── cfg-if v1.0.4
+│   │   ├── bitflags v2.11.0
+│   │   │   └── serde_core v1.0.229
+│   │   ├── bumpalo v3.20.2
+│   │   ├── concurrent-queue v2.5.0
+│   │   │   └── crossbeam-utils v0.8.21
+│   │   ├── derive_more v2.1.1 (*)
+│   │   ├── fixedbitset v0.5.7
+│   │   ├── indexmap v2.13.1 (*)
+│   │   ├── log v0.4.29
+│   │   ├── nonmax v0.5.5
+│   │   ├── slotmap v1.1.1
+│   │   ├── smallvec v1.15.1
+│   │   │   └── serde v1.0.229
+│   │   │       ├── serde_core v1.0.229
+│   │   │       └── serde_derive v1.0.229 (proc-macro)
+│   │   │           ├── proc-macro2 v1.0.106 (*)
+│   │   │           ├── quote v1.0.45 (*)
+│   │   │           └── syn v3.0.7
+│   │   │               ├── proc-macro2 v1.0.106 (*)
+│   │   │               ├── quote v1.0.45 (*)
+│   │   │               └── unicode-ident v1.0.24
+│   │   ├── thiserror v2.0.18
+│   │   │   └── thiserror-impl v2.0.18 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.106 (*)
+│   │   │       ├── quote v1.0.45 (*)
+│   │   │       └── syn v2.0.117 (*)
+│   │   └── variadics_please v1.1.0 (proc-macro)
+│   │       ├── proc-macro2 v1.0.106 (*)
+│   │       ├── quote v1.0.45 (*)
+│   │       └── syn v2.0.117 (*)
+│   ├── bevy_platform v0.18.1 (*)
+│   ├── bevy_tasks v0.18.1 (*)
+│   ├── bevy_utils v0.18.1 (*)
+│   ├── cfg-if v1.0.4
+│   ├── ctrlc v3.5.1
+│   │   ├── dispatch2 v0.3.0
+│   │   │   ├── bitflags v2.11.0 (*)
+│   │   │   ├── block2 v0.6.2
+│   │   │   │   └── objc2 v0.6.3
+│   │   │   │       └── objc2-encode v4.1.0
+│   │   │   ├── libc v0.2.184
+│   │   │   └── objc2 v0.6.3 (*)
+│   │   └── nix v0.30.1
+│   │       ├── bitflags v2.11.0 (*)
+│   │       ├── cfg-if v1.0.4
+│   │       └── libc v0.2.184
+│   ├── downcast-rs v2.0.2
+│   ├── log v0.4.29
+│   ├── thiserror v2.0.18 (*)
+│   └── variadics_please v1.1.0 (proc-macro) (*)
+├── bevy_ecs v0.18.1 (*)
+├── bevy_time v0.18.1
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── bevy_platform v0.18.1 (*)
+│   ├── crossbeam-channel v0.5.15
+│   │   └── crossbeam-utils v0.8.21
+│   └── log v0.4.29
+├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi)
+│   │   └── thiserror v2.0.18 (*)
+│   ├── rand v0.10.1
+│   │   └── rand_core v0.10.0
+│   ├── ron v0.12.1
+│   │   ├── bitflags v2.11.0 (*)
+│   │   ├── once_cell v1.21.4
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── serde_derive v1.0.229 (proc-macro) (*)
+│   │   ├── typeid v1.0.3
+│   │   └── unicode-ident v1.0.24
+│   ├── serde v1.0.229 (*)
+│   ├── smallvec v1.15.1 (*)
+│   └── thiserror v2.0.18 (*)
+├── oxurack-graph v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-graph)
+│   ├── bevy_app v0.18.1 (*)
+│   ├── bevy_ecs v0.18.1 (*)
+│   ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+│   ├── petgraph v0.7.1
+│   │   ├── fixedbitset v0.5.7
+│   │   └── indexmap v2.13.1 (*)
+│   ├── serde v1.0.229 (*)
+│   └── thiserror v2.0.18 (*)
+└── oxurack-mod-midiout v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-mod-midiout)
+    ├── bevy_app v0.18.1 (*)
+    ├── bevy_ecs v0.18.1 (*)
+    ├── oxurack-core v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-core) (*)
+    └── oxurack-midi v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack-midi) (*)

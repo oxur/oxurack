@@ -1,0 +1,11 @@
+branch=codex/terminal-tech-debt-cleanup
+head=5590507cd0b9cfc83086e1b217b6baf21143fa22
+readme_sha256=ecca19bd32760b79d208236e7738fe4a2b9c1fe49056ae5b6e0dbaa967b4291f  README.md
+## codex/terminal-tech-debt-cleanup
+ M Cargo.lock
+ M README.md
+ M crates/oxurack/Cargo.toml
+ M crates/oxurack/src/app/live/supervisor.rs
+ M crates/oxurack/src/app/live/trace.rs
+ M crates/oxurack/tests/app_cli.rs
+?? crates/oxurack/examples/rack_live/

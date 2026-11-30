@@ -1,0 +1,9 @@
+   Compiling oxurack v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.21s
+     Running tests/app_cli.rs (target/debug/deps/app_cli-43642ccc1a0c4150)
+
+running 1 test
+test cli::ui::file_backed_history_capacity_reopen_edit_pipe_exclusion_and_open_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 1.50s
+

@@ -1,0 +1,9 @@
+binary=/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/target/debug/oxurack
+binary_sha256=9559a762cc161591b0e3b337beaf92aa48579b6797bf7c138ccf712f98fc20b0
+stdin=/dev/null
+pid=75722
+trace_path=/tmp/oxurack-trace-75722-1
+ui_path=/tmp/oxurack-ui-75722-1
+trace_created=/tmp/oxurack-trace-75722-1
+ui_created=/tmp/oxurack-ui-75722-1
+setup=complete

@@ -1,0 +1,38 @@
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/supervisor.rs:1507:
+         assert_ne!(first, second);
+         for directory in [&first, &second] {
+             assert_eq!(directory.parent(), Some(Path::new("/tmp")));
+-            assert!(directory
+-                .file_name()
+-                .unwrap()
+-                .to_string_lossy()
+-                .starts_with("oxurack-ui-"));
++            assert!(
++                directory
++                    .file_name()
++                    .unwrap()
++                    .to_string_lossy()
++                    .starts_with("oxurack-ui-")
++            );
+             assert!(directory.as_os_str().len() <= 70);
+         }
+         let metadata = fs::metadata(&first).unwrap();
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/crates/oxurack/src/app/live/trace.rs:1086:
+             assert_ne!(first, second);
+             for directory in [&first, &second] {
+                 assert_eq!(directory.parent(), Some(Path::new("/tmp")));
+-                assert!(directory
+-                    .file_name()
+-                    .unwrap()
+-                    .to_string_lossy()
+-                    .starts_with("oxurack-trace-"));
++                assert!(
++                    directory
++                        .file_name()
++                        .unwrap()
++                        .to_string_lossy()
++                        .starts_with("oxurack-trace-")
++                );
+                 assert!(directory.as_os_str().len() <= 70);
+                 let metadata = fs::metadata(directory).unwrap();
+                 assert_eq!(metadata.permissions().mode() & 0o777, 0o700);
