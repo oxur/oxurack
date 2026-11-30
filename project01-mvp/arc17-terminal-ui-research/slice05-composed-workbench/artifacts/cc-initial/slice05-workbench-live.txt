@@ -1,0 +1,19 @@
+# Slice05 successful combined live flow
+
+Copied outcome summary from the complete authorized host test tool response, final repeated full feature matrix:
+
+Command: cargo test --locked --features workbench -- --nocapture
+Integration population: plot_smoke 2/2; reedline_smoke 2/2; workbench_smoke 2/2.
+
+Workbench receipt excerpt:
+
+running 2 tests
+test host_rejects_unsuitable_stdio_before_terminal_controls ... ok
+outer natural exit: exit code 0
+final screen:
+WORKBENCH_EXIT child_pid=Some(52627) child_code=Some(0) reader_joined=true namespace_closed=true
+stdout bytes: [48, 32, 57, 48, 32, 51, 99, 32, 54, 52, 10, 49, 48, 32, 56, 48, 32, 51, 99, 32, 48, 48, 10, 49, 48, 32, 57, 48, 32, 52, 48, 32, 54, 52, 10, 50, 48, 32, 56, 48, 32, 52, 48, 32, 48, 48, 10]
+test combined_editor_gain_projection_stdout_resize_and_natural_cleanup ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+The test separately asserted child RESULTS #1/#2 for gain, applied parent ordinals1/2, retained partial commands through fixture refresh, view switches and120×44 resize, RESULT #3 for echo composed_hold, exact four literal records in the capture file, and natural shutdown. The first authored integration attempt and its correction are preserved in slice05-failures.txt.

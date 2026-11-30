@@ -1,0 +1,51 @@
+# Slice05 distinct failed-attempt excerpts
+
+These are labeled excerpts copied from actual tool responses. They are not original byte-for-byte stdout/stderr capture files.
+
+## Dependency resolution — sandbox, before Rust compilation
+
+Command: cargo check --features workbench --bin ratcn-workbench
+
+error: failed to get anyhow as a dependency of package ratcn-foundation
+Caused by: unable to update registry crates-io
+Caused by: download of config.json failed
+Caused by: [6] Couldn't resolve host name (Could not resolve host: index.crates.io)
+exit status: 101
+
+## Metadata probe — restricted local registry
+
+Command: cargo metadata --locked --format-version 1 --features workbench
+
+error: failed to download winapi v0.3.9
+Caused by: failed to create directory /Users/oubiwann/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/winapi-0.3.9
+Caused by: Operation not permitted (os error 1)
+
+## Live attempt 1 — explicit terminal clear queried cursor
+
+Termlens screen ended with:
+
+Error: clear stderr terminal
+Caused by: The cursor position could not be read within a normal duration
+
+Root approved removing only the redundant explicit clear; no cursor responder was added.
+
+## Live attempt 2 — sandbox denied private AF_UNIX bind
+
+Termlens screen ended with:
+
+Error: bind private gain socket
+Caused by: Operation not permitted (os error 1)
+
+Same test then ran under authorized host access.
+
+## Live attempt 3 — invalid post-restore transcript assertion
+
+The actual host and child exited naturally. The final normal screen showed:
+
+WORKBENCH_EXIT child_pid=Some(51192) child_code=Some(0) reader_joined=true namespace_closed=true
+
+The failure was checking child RESULT/CHILD_EXIT text after alternate-screen restoration. In-flow RESULT#3 and cleanup are separately asserted; those two final-screen checks were removed.
+
+## Initial strict lint and format checks
+
+Clippy reported too_many_arguments for the scalar draw helper and two collapsible_if findings in cleanup. A concrete ScalarChartSpec and let-chain fixed them. Initial fmt output showed line wrapping only; cargo fmt --all was applied. Final fmt/Clippy both pass.

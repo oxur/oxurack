@@ -1,0 +1,16 @@
+# Slice05 final standalone-package matrix
+
+All commands ran with cwd /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation.
+
+| Command | Actual result |
+| --- | --- |
+| cargo fmt --all -- --check | Pass. |
+| cargo check --locked --all-targets | Pass. |
+| cargo check --locked --all-targets --all-features | Pass. |
+| cargo clippy --locked --all-targets --all-features -- -D warnings | Pass. |
+| cargo test --locked | 9 unit, 2 doctests pass; optional-feature integration targets select0 tests. |
+| cargo test --locked --features workbench -- --nocapture | 26 library units +1 binary CLI unit +2 plot smoke +2 Reedline smoke +2 workbench smoke +5 doctests pass. |
+| cargo test --locked --all-features --lib | 26 unit tests pass. |
+| cargo test --locked --all-features --doc | 5 doctests pass. |
+
+Feature population includes three actual terminal integration suites and the compiled projection doctest. Test populations overlap and do not imply hardware/device or production-protocol acceptance.
