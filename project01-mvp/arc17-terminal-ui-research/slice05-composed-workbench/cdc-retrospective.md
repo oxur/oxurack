@@ -1,0 +1,11 @@
+# Slice05 CDC retrospective
+
+The useful result is actual composition, not another parallel demo: one accepted semantic command crosses a finite typed boundary, changes the parent scalar projection, and is exercised while real editing/history survives refresh, views and resize. A literal Buffer cell demonstrates plotted gain; a separately captured same-process stdout file demonstrates stream separation. Neither status text nor an unrelated MIDI run substitutes for those boundaries.
+
+Existing library/component reuse kept the cost explicit: one accepted pane/reader child, one small datagram/stock private namespace, generic stderr backend and a concrete terminal guard. The9-byte bridge/fixed trace/hidden child mode/test wrapper are disposable research wiring, not a proposed production transport. Existing product supervisor/admission/history/identity/MIDI contracts survive the migration recommendation. Current ASCII ScopeImage must not be mistaken for the numeric payload still to design.
+
+One minimal correction supplied independent literal wire/oversized/older-state controls that roundtrip-only testing missed, and corrected guide wording. No runtime defect or new fault framework was needed. Namespace lifetime is proved for observed normal completion; bounded attempted error cleanup has explicit OS limits. Source, model, pixels, stream bytes and process statuses remain separate evidence.
+
+Initial failures/excerpts are preserved honestly, but the promised complete distinct CC failure/live receipts were not retained. Fresh independent full output proves current results without recreating missing history. The incidental planning-cwd fmt and missing installed CLI09 are recorded rather than hidden; actual CLI-05/27 supplied applicable guidance. Future work should keep exact cwd guards beside every mutation and redirect full outputs from the outset, without adding a receipt framework.
+
+Full runtime proof ended08:23:05 at1a09; tests/docs-only final checks ended08:28:26 at58e8, inside the original08:29 collection cutoff. One correction1/5, no earlier allowance reset. Root's higher-scale decision follows local acceptance; Arc17 closure, product Scope and any successor remain separate decisions.

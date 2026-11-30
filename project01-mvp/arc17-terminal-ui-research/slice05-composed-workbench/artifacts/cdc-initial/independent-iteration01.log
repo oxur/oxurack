@@ -1,0 +1,68 @@
+Mon Nov 30 08:28:25 UTC 2026
+58e8e2a0c0595e21fd2bdd76e7175d086b8a9adc
+GATE wire
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/fa10b0c0fc7e221a/out/ratcn_foundation-fa10b0c0fc7e221a)
+
+running 1 test
+test workbench::tests::fixed_gain_wire_rejects_bad_length_ordinal_and_value ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+GATE_STATUS wire 0
+GATE lib
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/fa10b0c0fc7e221a/out/ratcn_foundation-fa10b0c0fc7e221a)
+
+running 26 tests
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test plot_fixture::tests::literal_samples_events_intervals_and_cursor_redaction_agree ... ok
+test plot_fixture::tests::freeze_keeps_typed_snapshot_while_live_advances_and_resume_labels_jump ... ok
+test plot_view::tests::actual_chart_does_not_join_runs_across_missing_or_epoch_gaps ... ok
+test reedline_fixture::tests::only_supported_gain_commands_return_typed_fresh_updates ... ok
+test plot_view::tests::actual_chart_cells_show_gate_edges_without_a_sloped_transition ... ok
+test reedline_fixture::tests::semantic_commands_have_literal_values_and_fresh_ordinals ... ok
+test reedline_fixture::tests::real_default_completer_has_literal_gain_values ... ok
+test plot_view::tests::tiny_and_zero_plot_frames_report_truthfully ... ok
+test reedline_pane::tests::callback_answers_split_normal_cpr_at_query_time_and_bounds_queue ... ok
+test reedline_pane::tests::forwarding_is_press_only_and_outer_shortcuts_never_swallow_q ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test workbench::tests::fixed_gain_wire_rejects_bad_length_ordinal_and_value ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+test workbench::tests::gain_reprojects_only_scalar_values_and_keeps_source_observation ... ok
+test workbench::tests::parent_gain_accepts_gaps_but_rejects_repeated_or_old_ordinals ... ok
+test workbench::tests::shared_chart_draws_gain_changes_as_literal_cells ... ok
+test reedline_pane::tests::reader_join_waits_for_observed_thread_completion ... ok
+test plot_view::tests::crop_and_unknown_onset_have_distinct_render_context ... ok
+test plot_view::tests::composed_plot_keeps_frozen_observation_and_plotted_regions_across_resize ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+GATE_STATUS lib 0
+GATE doc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+   Doc-tests ratcn_foundation
+
+running 5 tests
+test src/reedline_fixture.rs - reedline_fixture::CommandState (line 68) ... ok
+test src/workbench.rs - workbench::scaled_observation (line 53) ... ok
+test src/host_fixture.rs - host_fixture::Fixture (line 27) ... ok
+test src/plot_fixture.rs - plot_fixture::Observation::through (line 102) ... ok
+test src/lib.rs - draw (line 144) ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.40s; merged doctests compilation took 0.23s
+GATE_STATUS doc 0
+GATE fmt
+GATE_STATUS fmt 0
+GATE clippy
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+GATE_STATUS clippy 0
+Mon Nov 30 08:28:26 UTC 2026

@@ -1,5 +1,9 @@
 # Slice05 — composed research workbench
 
+## Current local result — version1.2
+
+CW01–CW05 independently accepted at58e8e2a, with complete actual functional proof at byte-unchanged runtime1a09 and final tests/docs gates at58e8. [Verification](cdc-verification.md)/[retro](cdc-retrospective.md) preserve one correction1/5, exact source/pixel/stdio/normal cleanup proof and bounded-error/evidence limits. All collection ended08:28:26 before original08:29 cutoff. Root UR07/project/handbook gate pending committed release; Arc17/UR03 remain OPEN, product Scope/main/VP/CC09 held. Earlier assignments below are preserved snapshots, no successor.
+
 ## Current first correction — version1.1
 
 Initial1a09 composition/full independent matrix passes; exact independent literal wire/oversized/older-state controls and two README accuracy items remain. Current [iteration01](cc-prompt-iteration01.md) changes only inline workbench tests and README, with existing functional results retained at their source. One correction1/5 on execution; same08:29/08:39 cutoff. No runtime/error framework, new geometry or production change. Earlier assignment snapshots below are historical.
@@ -21,4 +25,4 @@ Root inspected the actual current editor host/pane/child, product protocol visib
 | Prompt | Predecessor | Reason / disposition |
 | --- | --- | --- |
 | cc-prompt.md | none | Initial separately approved60-minute composed-workbench research; root dispatch pending |
-| cc-prompt-iteration01.md | cc-prompt.md | Independent literal wire/order controls and precise README; narrow test/doc correction pending root dispatch |
+| cc-prompt-iteration01.md | cc-prompt.md | Executed correction1/5; exact test/doc delta58e8 independently accepted, runtime proof retained1a09 |

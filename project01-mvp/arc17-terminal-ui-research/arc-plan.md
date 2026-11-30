@@ -1,5 +1,9 @@
 # Arc17 — terminal UI research
 
+## Current Slice05 local result — version1.9
+
+[Slice05](slice05-composed-workbench/cdc-verification.md) is independently accepted locally at58e8e2a after one test/doc correction, with actual runtime composition retained at unchanged1a09. Real semantic command/parent projection/helper pixels, editor draft/history/resize, separately captured stdout and natural child/reader/namespace completion are supported. Final collection ended08:28:26 within07:39–08:39/08:29 cutoff. Qualified normal/error/evidence limits and disposable research wiring inform a concrete production recommendation, not implementation authority. UR07 is proposed to root; Arc17/UR03 stay OPEN, Scope/VP/CC09/main unchanged, no auto closure or successor.
+
 ## Current Slice05 approval — version1.8
 
 Duncan approves only [Slice05 composed workbench](slice05-composed-workbench/slice-plan.md), same Autonomous contributors/Rust guidance. New conservative window2026-11-30 07:39–08:39UTC, collection08:29; no old budget renewal. Compose accepted real editor and plots with one finite typed accepted-gain boundary, stderr terminal/reserved redirected stdout, actual input/history/pixel/stream/cleanup proof, and cumulative maintainer/migration recommendation. Root/CDC source-led preflight selects standard generic backend, one private9-byte UnixDatagram, stock short tempfile owner and typed clap CLI; no product protocol/supervisor duplication.
@@ -67,6 +71,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.9: Slice05 locally accepted from full composition and focused final test/doc proof; root UR07/handbook/project gate pending, no production or next-work authority.
 
 - 1.8: Operator approves only the60-minute composed-workbench spike. Concrete typed command/stderr/stdout/owner route is settled before assignment; output includes a research migration/deletion recommendation, no production changes.
 
