@@ -2,6 +2,8 @@
 
 **Reading-pass tutorial draft. API/source checked, not compiled or exercised.** This teaches the first proposed PoC; it does not claim the UI exists in Oxurack.
 
+Follow-on: the [accepted standalone foundation](../../../../arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md) implements this shape in `research/terminal-ui/ratcn-foundation` (source71a5186, doc follow-up fad769d). Its README and shared `draw`/`State` rustdoc are the runnable maintainer tutorial. Five unit tests and one doctest were independently reproduced; interactive terminal behavior and Oxurack integration remain unproved. The original sketch below keeps its original uncompiled status.
+
 ## What we want to make
 
 One screen with a Scope region, a small status line and an always-visible command region. A separate log view can replace Scope without replacing command entry. Start by making the screen look coherent, using RatCN's semantic theme rather than hard-coded colors in every widget.

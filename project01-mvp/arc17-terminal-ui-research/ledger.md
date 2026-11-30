@@ -2,6 +2,8 @@
 
 Version 1.1. Slice01 accepted locally at71a5186; Arc17 stays OPEN/root-gated. Later work unassigned. All entries start OPEN and require independent disposition. Evidence distinguishes compiled specimen, screen observation and product integration.
 
+Root higher-scale gate accepts UR01/UR02 from CDC42aed84 and the canonical child close set. Doc-only fad769d resolves the minor API link and records the Operator's durable-guide principle, with narrow CDC approval. UR03 remains OPEN; no successor or whole-arc closure follows.
+
 | ID | Criterion | Owner / verification | Status | Evidence / limits |
 | --- | --- | --- | --- | --- |
 | UR01 | Usable RatCN theme/layout foundation with honest small-window behavior | Slice01 RF01–05; CDC independent review | done | Slice01/cdc-verification.md; local specimen, not product UI |

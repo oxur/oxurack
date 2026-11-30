@@ -1,5 +1,15 @@
 # Project 01 — oxurack MVP
 
+## Current RatCN foundation accepted — Project3.149, 2026-11-29 CST
+
+Root accepts the higher-scale rollup of [Arc17/Slice01](arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md): five RF rows independently DONE at research source71a5186; five unit tests and one doctest, fmt/check/strict Clippy pass. Source fad769d adds only the Operator's documentation principle in repository AGENTS and fixes the README public API link; CDC's narrow review approves both, with prior package proof retained at its actual revision. This is a local theme/state/layout specimen, with no interactive-terminal observation or product integration. Arc17 stays OPEN, UR03 remains OPEN and successors are unassigned. Main remains f1681f49; no merge/push/CI or Scope implementation follows.
+
+## Guiding principle — developer and maintainer documentation
+
+Practical howtos, tutorials and PoC component guides form the initial core of Oxurack's low-level developer and maintainer documentation. We expect to be major consumers of these guides ourselves over the coming months and years. Revise them alongside the code as research components enter the application; preserve the distinction between source-inspected sketches, compiled examples, observed behavior and integrated capabilities.
+
+For substantial component or system-feature work, teach the purpose, responsibilities and interfaces, show usable Rust code and commands, and explain testing and extension. Grow the collection toward building low-level components, adding system features and, especially, developing Oxurack modules in the spirit of Eurorack and VCV Rack. Keep guidance tied to actual APIs and scale it to the work. The [initial handbook](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) now links its first compiled foundation; other sketches remain research inputs.
+
 ## Current approved RatCN foundation spike — Project3.148, 2026-11-29 CST
 
 Duncan authorizes [Arc17/Slice01](arc17-terminal-ui-research/slice01-ratcn-foundation/slice-plan.md) in Autonomous Mode: one standalone RatCN theme/layout specimen, Rust tests, practical tutorial and independent review. The shared 45-minute window is 03:26:02–04:11:02 UTC, with implementation/collection stopping by 04:02:02. CC owns the isolated research package on codex/ratcn-foundation-spike; the root workspace and product Scope stay paused. Arc17 remains open; later spikes are unassigned. No main integration, push or CI is included. Earlier reading and proposal entries below are historical; all existing VP/CC09 obligations remain unchanged.
@@ -1935,3 +1945,11 @@ Operator pauses the implementation sequence for source-led research and code-spi
 ## Version3.147 — approved reading pass / implementation handbook, 2026-11-29 CST
 
 Operator approves90-minute source reading and asks for howto/tutorial/PoC-component notes with Rust guidelines. Root records five practical guides and source map, preserving source-inspected versus uncompiled versus executed distinctions. A focused independent CDC callback lookup supports one API finding; no full handbook or product acceptance is inferred. First RatCN foundation code spike remains proposed for review; all current implementation holds and carryovers persist.
+
+## Version3.148 — approved RatCN foundation spike, 2026-11-29 CST
+
+Operator approves one45-minute Autonomous RatCN foundation specimen, local isolated package and independent review. Arc17/Slice01 opens on the existing research worktree; later code spikes and product implementation remain unassigned.
+
+## Version3.149 — accepted foundation and durable-guide principle, 2026-11-29 CST
+
+Root reviews CDC42aed84 and CC6638a07, accepts the source-qualified five-row foundation rollup, and records the Operator's docs-oriented development principle. Source71a5186 contains the specimen; fad769d contains only repository guidance and the corrected API link, independently reviewed by CDC. No package proof is relabeled as interactive/product proof. Arc17 remains open; no successor or external delivery is authorized.

@@ -1,3 +1,9 @@
+## Current RatCN foundation accepted; stop for next decision — 2026-11-29 CST
+
+Project3.149 / Arc17v1.1: Slice01 RF01–05 independently DONE at71a5186, W42aed84; root approves UR01/UR02 rollup. Source fad769d adds only the user-requested durable maintainer-guide principle and corrects the public ButtonWidget URL, narrowly approved by CDC. Retain five units/one doctest and fmt/check/strict Clippy at71a5186; no interactive terminal proof. Product/main f1681f49 and Scope hold remain unchanged. Arc17/UR03 OPEN; no successor/main/push/CI. Root owns final records; contributors released, no active assignment. Earlier entries are historical.
+
+Treat howtos/tutorials/PoC guides as the initial low-level developer/maintainer documentation, evolving with real integration. Grow toward components, system features and especially module development; we are primary consumers. Follow the project-plan guiding principle and source AGENTS guidance; scale docs to actual work and distinguish evidence levels.
+
 ## Current approved RatCN foundation spike — 2026-11-29 CST
 
 Project3.148 / Arc17v1.0: read project01-mvp/arc17-terminal-ui-research/slice01-ratcn-foundation/cc-prompt.md. Same selected CDC6.1Sol/high and CC6Luna/high; shared 03:26:02–04:11:02 UTC cap, collection cutoff04:02:02. CC owns five standalone research package paths, source/index/builds and named slice CC execution records after root release. CDC independently reviews only after committed release. Root owns project/status/index records between contributor ownership windows. Product/Scope and interrupted compatibility inquiry remain paused; no later spike/main/push/CI. Preserve all excluded paths and prior acceptance/history. Earlier entries below are historical.

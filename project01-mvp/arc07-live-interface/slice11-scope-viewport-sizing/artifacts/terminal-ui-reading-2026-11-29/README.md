@@ -2,6 +2,12 @@
 
 2026-11-29 CST. First reading-and-notes pass; these are practical tutorial/PoC-component drafts, not completed production components.
 
+## Follow-on compiled foundation — 2026-11-29 CST
+
+The separately approved [Arc17/Slice01](../../../../arc17-terminal-ui-research/slice01-ratcn-foundation/cdc-verification.md) now supplies the first runnable maintainer guide: `research/terminal-ui/ratcn-foundation/README.md` on `codex/ratcn-foundation-spike`, specimen71a5186 and doc-only follow-up fad769d. It teaches theme/state/draw/host boundaries, exact package commands, extension points and five unit tests plus one compiling rustdoc example. CDC independently reproduced the required package gates; actual interactive screen behavior was not exercised. The original reading-pass sketches below remain uncompiled historical inputs, rather than being retroactively validated by that specimen.
+
+These howtos form the initial low-level developer/maintainer documentation. Update them with actual integration and API changes, then grow toward component, system-feature and module-authoring guides. See the project-plan guiding principle. Other host/input/plot experiments remain unassigned; product Scope stays paused.
+
 Duncan approved the proposed maximum90-minute reading pass and asked that the notes teach implementation, with rust-guidelines. Root started21:11CST (03:11UTC); the cap is22:41CST (04:41UTC), including notes/review. The stop condition is a usable source map, actionable first-spike recipe and explicit unresolved decisions. Stop early once those exist. The proposed later code-spike budgets are NOT authorized by this reading approval.
 
 ## Read this as a build sequence
