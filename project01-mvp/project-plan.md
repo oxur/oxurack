@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current FileExists inquiry / proposed repair —2026-11-29
+
+Project3.138 / Arc16v1.21: the approved bounded inquiry is complete. Existing-binary control0/collision1 proves that the PID/counter trace-directory allocator can prevent startup when a legacy path exists. The retained history PID64029 matches older live directory/socket metadata; the maximum-line incident lacks a PID, so its original cause remains unproved. Independent read-only CDC review supports replacing both IPC allocators with optional app-only tempfile allocation, explicit0700/short paths and unchanged owned cleanup after reap; four existing test fixture allocation sites have the same weakness. [Concrete proposal and evidence](arc16-application-and-test-cleanup/slice04-application-migration-closeout/artifacts/file-exists-investigation-2026-11-29.md). Source5590507 and main/origin ebc0f3f unchanged; no implementation, failed-suite retry, push or CI. Full validation/closure remains HOLD and Scope paused. Stop for Operator review of the repair; original allowances and unresolved historical findings are not reset or closed.
+
 ## Current startup repair / full-validation HOLD —2026-11-29
 
 Project3.137 / Arc16v1.20: the separately approved two-file startup repair at5590507 is independently verified for its bounded correctness contract; full application validation remains HOLD. Real-peer queue and actual parent-writer regressions fail before and pass after; independent bin175/0, graph-off startup9/0 and exact EOF1/0, strict quality and fresh copied-Null smoke pass. CC graph-off history49/1/1/8 and independent default maximum-line57/1/1 failures both show FileExists and remain unresolved without rerun/diagnosis. Main/origin remains ebc0f3f; historical CI01-F1/F2 causes are unproved, formal closure held, Scope paused and original allowances not reset. No further debugging, delivery or source action is inferred.

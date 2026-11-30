@@ -1,5 +1,9 @@
 # Arc16 — application and test cleanup
 
+## Current FileExists inquiry complete / repair proposed —2026-11-29
+
+Project3.138 / Arc16v1.21: the approved inquiry isolated a real PID/counter IPC directory collision. Existing-binary normal empty start0 and deliberately occupied same-PID trace start1 establish the mechanism; the history failure's PID64029 matches older retained socket paths. The maximum-line historical cause remains unproved without its application PID. Read-only independent CDC review supports the [minimal tempfile proposal](slice04-application-migration-closeout/artifacts/file-exists-investigation-2026-11-29.md): app-only dependency, stock unique creation/retries, explicit0700, short paths and existing actual-reap-before-owned-cleanup; four specialized fixture allocation sites can use the same library with their current owner. No implementation or new harness was added. Source5590507/main ebc0f3f unchanged; full validation/closure HOLD, Scope paused. Stop for Operator review before repair or delivery; no allowance reset or original CI-cause closure.
+
 ## Current startup repair disposition —2026-11-29
 
 Project3.137 / Arc16v1.20: the separately approved two-file startup repair at5590507 is independently verified for its bounded correctness contract; full application validation remains HOLD. Real-peer queue and actual parent-writer regressions fail before and pass after; independent bin175/0, graph-off startup9/0 and exact EOF1/0, strict quality and fresh copied-Null smoke pass. CC graph-off history49/1/1/8 and independent default maximum-line57/1/1 failures both show FileExists and remain unresolved without rerun/diagnosis. Main/origin remains ebc0f3f; historical CI01-F1/F2 causes are unproved, formal closure held, Scope paused and original allowances not reset. No further debugging, delivery or source action is inferred.
@@ -135,6 +139,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.21 (2026-11-29): Complete the separately approved FileExists inquiry; record controlled collision evidence, qualified history/maximum-line causation and a reviewed minimal allocator repair proposal. Implementation, full validation, closure, delivery and Scope remain held.
 
 - 1.18 (2026-11-29): Independently accepted local dd2c690 with bin170/0, default app58/0/1, graph-off399/0/1/8filtered in22 blocks and exact59/59/51 inventory proof. Both EOF arms execute successfully; production policy is unchanged. Stop for review, with no diagnosis/push/remoteCI or historical failure resolution claimed.
 

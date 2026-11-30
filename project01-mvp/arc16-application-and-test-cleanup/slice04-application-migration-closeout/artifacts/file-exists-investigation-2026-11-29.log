@@ -1,0 +1,38 @@
+Root HOST probe outcome, 2026-11-30 UTC / 2026-11-29 CST.
+Source 5590507cd0b9cfc83086e1b217b6baf21143fa22
+Binary SHA256 6fd6668187d0a0fcfefa760ae555ce7a19d3f140e4d0817ac61644c20612c3b9
+The following is the recorded execution-tool stdout; it is not a rerun.
+
+probe_dir=/tmp/oxurack-fileexists-inquiry.K5fQgf
+control_status=0
+oxurack: paused at sample 0; enter help for commands
+oxurack: Unix trace capacity=4096 rows (reservations and unACKed commits); batch<=64; observed oldest-row deadline=500ms; stop drain<=1500ms
+collision_status=1
+oxurack: File exists (os error 17)
+       0 /tmp/oxurack-fileexists-inquiry.K5fQgf/control.stdout
+       0 /tmp/oxurack-fileexists-inquiry.K5fQgf/collision.stdout
+       0 total
+owned_collision=/tmp/oxurack-trace-71087-1
+owned-inquiry-sentinel
+/tmp/oxurack-trace-71087-1 | mode=drwx------ uid=501
+owned_collision_removed=0
+retained_probe_dir=/tmp/oxurack-fileexists-inquiry.K5fQgf
+
+Controlled child invocation, after preparing fresh HOME and XDG directories:
+env -i HOME="$probe/home" XDG_CONFIG_HOME="$probe/xdg/config" XDG_DATA_HOME="$probe/xdg/data" XDG_CACHE_HOME="$probe/xdg/cache" PATH=/usr/bin:/bin /bin/sh -c '
+  printf "%s\n" "$$" > "$2/collision.pid"
+  collision_dir="/tmp/oxurack-trace-$$-1"
+  mkdir -m 700 "$collision_dir" || exit 90
+  printf "owned-inquiry-sentinel\n" > "$collision_dir/sentinel"
+  printf "%s\n" "$collision_dir" > "$2/collision.path"
+  exec "$1"
+' oxurack-inquiry "$binary" "$probe" </dev/null >"$probe/collision.stdout" 2>"$probe/collision.stderr"
+Here probe is the retained probe_dir above; binary is X/target/debug/oxurack.
+Control uses the same binary/environment and /dev/null without the shell precreation.
+
+Separate named historical-path stat observations (never modified):
+/tmp/oxurack-trace-64029-1 | mode=drwx------ uid=501 birth=Nov 28 21:12:00 2026 modified=Nov 28 21:12:00 2026
+/tmp/oxurack-ui-64029-1 | mode=drwx------ uid=501 birth=Nov 28 21:12:00 2026 modified=Nov 28 21:12:00 2026
+/tmp/oxurack-trace-64029-1/t | mode=srwxr-xr-x uid=501 birth=Nov 28 21:12:00 2026 modified=Nov 28 21:12:00 2026
+/tmp/oxurack-ui-64029-1/d | mode=srwxr-xr-x uid=501 birth=Nov 28 21:12:00 2026 modified=Nov 28 21:12:00 2026
+/tmp/oxurack-ui-64029-1/c | mode=srwxr-xr-x uid=501 birth=Nov 28 21:12:00 2026 modified=Nov 28 21:12:00 2026
