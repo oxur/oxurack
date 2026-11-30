@@ -1,5 +1,11 @@
 # Slice05 independent verification
 
+## Root higher-scale gate — 2026-11-30 CST
+
+Root reviewed CDC46227c5, final58e8e2a/CCb9786e7, the exact test/doc correction, complete independent result/actual-flow projection at unchanged runtime1a09, all five CW dispositions and retrospective. Root accepts UR07 and the local slice close; guide05/index and Project3.157 teach the concrete component and migration boundaries. Product Scope/host placement/numeric payload remain decisions; no structural arc expansion or successor is authorized. Arc17/UR03 remain OPEN, main tracked-clean at f1681f49. Normal completion and bounded attempted abnormal cleanup stay distinct; no missing historical transcript is recreated. Earlier root-pending text preserves the handoff snapshot.
+
+Final record check on2026-11-30 around08:34UTC: Markdown whitespace and paired fences pass, and the new local verification link resolves. CDC's read-only guide05/index/root-rollup review returned PASS against58e8/46227c5 and actual logs, including the copied doctest, geometry, writer/owner limits, source-qualified populations and migration boundaries. Its single wording refinement identifies stdout as a file under a test-owned TempDir. No runtime check or inquiry followed08:28:26; contributors released, only the named final record commit/status check remains before08:39.
+
 ## Final iteration01 verdict — locally accepted, root gate pending
 
 CDC `/root/cdc_controller_config` (selected6.1Sol/high) independently accepts CW01–CW05 at `58e8e2a0c0595e21fd2bdd76e7175d086b8a9adc`, CC close set W `b9786e7476bc9b5699a2f1458a5598890712f39a`. Exact final two-path delta changes inline tests/README only; all runtime, lock and actual-flow code remains byte-identical to independently exercised1a09c424. Initial findings and source-qualified functional results below remain preserved. UR07 is proposed to root, not self-accepted at arc scale.

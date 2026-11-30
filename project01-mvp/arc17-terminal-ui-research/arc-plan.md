@@ -2,6 +2,8 @@
 
 ## Current Slice05 local result — version1.9
 
+Root accepts UR07 from CDC46227c5 at58e8e2a/CCb9786e7 after reviewing the final two-path test/doc delta, full independent runtime receipt at unchanged1a09, focused final results, all five row dispositions and retrospective. Guide05/index and Project3.157 now teach the actual composition and concrete migration/deletion recommendation, preserving source/model/pixel/file/process limits. No structural arc amendment is needed; product payload/host placement and later work remain decisions. Arc17/UR03 stay OPEN. The local root-pending paragraph below preserves the handoff snapshot.
+
 [Slice05](slice05-composed-workbench/cdc-verification.md) is independently accepted locally at58e8e2a after one test/doc correction, with actual runtime composition retained at unchanged1a09. Real semantic command/parent projection/helper pixels, editor draft/history/resize, separately captured stdout and natural child/reader/namespace completion are supported. Final collection ended08:28:26 within07:39–08:39/08:29 cutoff. Qualified normal/error/evidence limits and disposable research wiring inform a concrete production recommendation, not implementation authority. UR07 is proposed to root; Arc17/UR03 stay OPEN, Scope/VP/CC09/main unchanged, no auto closure or successor.
 
 ## Current Slice05 approval — version1.8

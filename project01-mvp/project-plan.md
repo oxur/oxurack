@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current composed-workbench spike accepted — Project 3.157, 2026-11-30 CST
+
+Root accepts UR07 from [Arc17/Slice05 verification](arc17-terminal-ui-research/slice05-composed-workbench/cdc-verification.md), CDC46227c5 at source58e8e2a/CCb9786e7. All five CW rows are independently done after one test/doc correction. Actual real-editor/parent-gain/shared-plot, held-input/history/resize, exact stdout-file and normal child/reader/namespace proof remains at unchanged runtime1a09c42. Final literal-wire/state-preservation, library/doctest/fmt/strict-Clippy checks passed08:28:26UTC before08:29 cutoff. Historical failed-attempt excerpts and observed normal versus bounded attempted error cleanup remain qualified.
+
+The [maintainer testing/composition guide](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/05-testing-and-documenting-the-pocs.md) and index now teach the runnable composition and concrete retain/adapt/discard recommendation. RatCN/projection/painters are reusable; the toy gain bridge/fixed trace are disposable. Existing ScopeImage is ASCII; production payload/host placement remain design decisions, not implementation authority. No structural arc expansion is needed. Arc17/UR03 stay OPEN; product Scope/VP/CC09/main f1681f49 unchanged. Contributors released, no successor, merge/push or CI; only final records remain in the original08:39 hard end.
+
 ## Current composed-workbench spike executing — Project3.156, 2026-11-30 CST
 
 Duncan approves only [Arc17/Slice05](arc17-terminal-ui-research/slice05-composed-workbench/slice-plan.md), the proposed60-minute composition spike, same Autonomous contributors/Rust guidance and maintained howtos. Reuse real Reedline and the typed plot painters in one stderr UI, with a tiny structured accepted-gain boundary to the parent and a separately captured finite stdout trace. Geometry is244×62/120×44; prior standalone120×30 behavior remains preserved. Optional tempfile3.27.0/clap4.6.7 serve private owned paths and typed hidden mode arguments; no product dependency change or protocol transplantation. Literal pixels plus actual combined command/draft/history/stream/cleanup proof must support acceptance.
@@ -2019,3 +2025,7 @@ Root reviews frozen2900495, CC b25fb77 and independent CDC f118899, accepts UR06
 ## Version3.156 — approved composed workbench, 2026-11-30 CST
 
 Duncan approves the proposed fifth60-minute spike after four accepted components. Source-led preparation resolves structured gain publication, stderr ownership, real same-process stdout file capture,44-row geometry and preserved wrappers before issuing the assignment. Available Rust CLI05/27 guidance substitutes for the installed missing CLI09 body; no skill edit or separate inquiry follows. Product migration remains a recommendation requiring review.
+
+## Version 3.157 — composed workbench accepted and guide extended, 2026-11-30 CST
+
+Root reviews final58e8e2a, CCb9786e7 and independent CDC46227c5, accepts UR07 and updates guide05/index. One minimal correction adds independent literal wire/order controls and accurate ASCII Scope wording; runtime proof remains1a09. Stream/pixel/process/model boundaries and incomplete historical excerpts are explicit. The bounded spike stops with product Scope and later decisions held.

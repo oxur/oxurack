@@ -1,5 +1,53 @@
 # How to test and document the UI PoCs with ordinary Rust tools
 
+## Current runnable composed-workbench recipe — 2026-11-30 CST
+
+[Arc17/Slice05 verification](../../../../arc17-terminal-ui-research/slice05-composed-workbench/cdc-verification.md) accepts the standalone research package at `58e8e2a`. Its runtime is unchanged from the independently exercised `1a09c42`; the final correction adds tests and precise guide wording. This is component research, not an installed product Scope.
+
+From `research/terminal-ui/ratcn-foundation` in the research checkout, run:
+
+~~~sh
+cargo run --locked --features workbench --bin ratcn-workbench -- > trace.txt
+~~~
+
+Use a terminal at least 120 columns by 44 rows. The tested sizes are 244×62 and 120×44: plotted data/events occupy 46 or 28 rows, status two, and the real editor fourteen. Stdin and stderr must be terminals; stdout must be redirected. F6 changes Scope/Logs, F7 theme, F8 starts the finite source, F9 emits the four synthetic records once, F10 freezes/resumes the observation, and F11 changes the plotted window. Ordinary typing, Tab, history and paste belong to Reedline; submit `quit` to exit. The smaller-window message is a fallback, not evidence of a usable full layout below that minimum.
+
+Try holding `set gain 0.25` while F8 advances the source, then submit it. The child publishes an accepted typed gain/ordinal before printing RESULT; the parent applies it independently. Parent application is concurrent with visible RESULT, so a send is not an acknowledgement. Recall the command with Up, switch views and submit again to obtain a fresh ordinal. The other supported commands are `set gain 0.50` and `set gain 0.75`. Gain scales a copy of scalar values for presentation; it does not rewrite the frozen source, gates or MIDI records.
+
+| Component | Responsibility and extension point |
+| --- | --- |
+| `reedline_fixture.rs` | Semantic acceptance and typed publication; legacy child wrapper uses a no-op publisher. |
+| `reedline_pane.rs` | Actual child/PTY/reader/parser ownership, configured spawn and area painter. |
+| `workbench.rs` | Bounded datagram receive, parent gain, scalar projection, composition, stdout fixture and private namespace. |
+| `plot_view.rs` | Shared Chart construction; existing standalone draw remains a wrapper. |
+| `bin/workbench.rs` | Typed clap CLI, stderr terminal setup/restore and outer shortcuts. |
+| `tests/workbench_smoke.rs` | Existing termlens API drives the actual binary, without a new terminal harness. |
+
+The motivating projection example is compiled as a doctest in the actual package:
+
+~~~rust
+use ratcn_foundation::{plot_fixture::Observation, reedline_fixture::GainValue, workbench::scaled_observation};
+let source = Observation::through(20);
+let view = scaled_observation(&source, GainValue::Quarter);
+assert_eq!(source.triangle[2].value, Some(1.0));
+assert_eq!(view.triangle[2].value, Some(0.25));
+assert_eq!(view.gate, source.gate);
+~~~
+
+Verification deliberately crosses several boundaries. Independent literal bytes test encoding/decoding, oversized packets and unchanged state after rejected ordinals. The actual shared Chart/projection path places the triangle peak at Dot(10,2) for gain .50 and Dot(10,3) for .25 in an unblocked 21×5 Buffer, with the old peak blank and RatCN secondary foreground. The real terminal flow observes fresh commands, held drafts/history through refresh/view/resize, then natural child0/reader join/outer0 and successful namespace close. Geometry has source review and actual two-size evidence; there is no new pure TestBackend test of this composed layout.
+
+For stream separation, termlens launches a fixed shell wrapper whose paths are positional arguments: `capture_path=$1; shift; exec "$@" > "$capture_path"`. Stdin/stderr remain on the PTY while the same process's stdout goes to a file under a test-owned TempDir. F9's repeated invocation still yields exactly the independent 47-byte four-record literal. Inspect child text during interaction; after alternate-screen restoration, inspect the normal-screen cleanup summary instead. This proves a file sink, not pipe pressure, hardware delivery or sound.
+
+Use the package's prescribed gates: fmt, default/all-feature checks, strict all-target/all-feature Clippy, default tests, `cargo test --locked --features workbench -- --nocapture`, all-feature library tests and doctests. The full independently reproduced population at `1a09c42` is 26 library tests, one CLI test, two tests in each of the plot/Reedline/workbench integration suites, and five doctests; default nine/two and all-feature 26/five overlap. Final test/doc-only `58e8e2a` has fresh focused wire, 26 library, five doctest, fmt and strict-Clippy results. Complete independent logs are linked from verification. Initial CC failure/live records are explicitly incomplete excerpts; they are not relabelled as complete captures.
+
+One concrete library lesson: this version's `Terminal::clear()` queries the backend cursor before clearing (`ratatui-core 0.1.2`, `terminal/buffers.rs:147–151`). That redundant setup call timed out in the first termlens run; alternate-screen entry and the first full draw suffice here. The new host uses an explicit stderr backend and controls, rather than stdout-based Ratatui init/restore helpers. Cleanup is observed through normal completion; abnormal paths make a bounded attempt and do not guarantee namespace lifetime through every OS failure.
+
+For production, carry forward RatCN semantic themes, typed observations/projections, area painters and these testing boundaries. Retain the accepted application supervisor, command admission, history/identity, credits, fairness and stdout contracts. Existing `live/scope_live.rs` retains Scope control/identity with an ASCII image body; numeric payload and host/process placement still need design. Replace `live/scope_plot.rs` presentation only after approved typed-Scope/equivalence work. Discard the research gain datagram, fixed trace, hidden child flags and wrapper instead of promoting them into the product protocol.
+
+Guidance packaging finding for a separate maintenance conversation: installed rust-guidelines 2.0.0 routes CLI-49–52 to `guides/14-cli-tools/09-common-pitfalls.md`, but that file is absent. Actual CLI-05 and CLI-27 supplied the applicable clap/stream rules. This is a missing-file finding, not an identified gap in the integration-testing guide; no skill files were changed.
+
+## Historical reading-pass guidance
+
 **This is a proposed verification recipe, not a passing test report.** No new package was built or tested in the reading pass.
 
 ## Choose the test at the boundary it can observe

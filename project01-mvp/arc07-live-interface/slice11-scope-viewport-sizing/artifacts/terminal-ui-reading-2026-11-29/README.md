@@ -2,6 +2,10 @@
 
 2026-11-29 CST. First reading-and-notes pass; these are practical tutorial/PoC-component drafts, not completed production components.
 
+## Current tested composed-workbench guide — 2026-11-30 CST
+
+[Guide05](05-testing-and-documenting-the-pocs.md#current-runnable-composed-workbench-recipe--2026-11-30-cst) now teaches actual editor/plot composition, typed accepted gain, stderr UI and independently captured stdout, real termlens interaction and normal cleanup. Root accepts UR07 from [Slice05](../../../../arc17-terminal-ui-research/slice05-composed-workbench/cdc-verification.md), CDC46227c5 at58e8e2a with unchanged runtime proof1a09c42. It names reusable painters/projections and disposable research wiring, complete current independent logs versus incomplete historical CC excerpts, and the missing CLI09 packaging note. Product Scope/host placement/payload and Arc17 closure remain decisions; earlier recipes and source qualifiers are preserved.
+
 ## Current tested plotting guide — 2026-11-30 CST
 
 [Guide04](04-plotting-rack-signals-and-midi.md#current-runnable-maintainer-recipe--2026-11-30-cst) now teaches the actual scalar/gate/ordered-note viewer at2900495, independently accepted in [Arc17/Slice04](../../../../arc17-terminal-ui-research/slice04-plotting-and-midi/cdc-verification.md). It covers commands, observation/projection/viewport owners, held-gate endpoints, future-release redaction, known/unknown onset, dataset gaps, exact cell/color and real-host proof. Source README keeps earlier recipes; no new dependencies or lock changes. Root accepts UR06. This remains local research: product Scope, real capture/MIDI routing and editor composition stay open/paused. Historical sketches and earlier receipts keep their original qualifications.
