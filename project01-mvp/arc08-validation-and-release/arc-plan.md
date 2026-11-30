@@ -1,5 +1,36 @@
 # Validation and release
 
+## Current aggregate acceptance plan — version3.0, 2026-11-30 CST
+
+OPEN; planning-only update after Arc16 delivery and Arc17 research. Main is f1681f49, including accepted application/test cleanup; successful hosted46338307562 is retained at its source/date, not a fresh CI check. Research58e8e2a is separate and supplies UI design/test lessons only. P-01–06 and A-08-01/02 remain OPEN; P-07 retains its original acceptance. This section supersedes earlier current-main/role/scheduling pointers without rewriting evidence.
+
+### Capability and inputs
+
+Accept the assembled eleven-family MIDI rack against reproducibility, physical transport/timing, resource, documentation and musical-use requirements; publication remains separately authorized. Consume usable integrated increments, including the chosen opt-in Arc07 UI and later Arc13 catalog. Ordinary tests, errors, docs, packaging and integration land with their features, not at this final arc. No new restart-baseline campaign is required because time passed or a UI library changed.
+
+| Work / retained owner | Specific prerequisite and exit |
+| --- | --- |
+| Q-02 / reserved02 coverage provenance | Current source/toolchain/features and actual profiling/build outputs. Agree a concrete diagnostic budget/consumer/stop before any investigation. Establish trustworthy warnings/denominator for the code actually measured, including any selected runtime UI features; historical profile mismatches are not a fresh diagnosis. |
+| Q-03 / reserved03 behavioral hardening | Trusted Q-02 report at the hardened revision. Add tests/fix actual behavior gaps to meet retained95%; no padding, new exclusions or percentage from mismatched profiles. Reuse library/CLI/terminal test boundaries rather than writing a harness. |
+| Reserved04 physical timing / Duncan plus assigned contributors | Implemented Arc07 external START/STOP/CONTINUE/master-slave path, named endpoint/DAW and agreed conditions. Measure retained P99<500us and tempo/transport changes. Logical sample determinism, UI refresh, controlled-host scheduler tests and audible software playback do not satisfy this measurement. |
+| Resource/soak | Integrated representative configurations and recorded10/50/100-module cases, followed by24h soak with errors, memory/resource behavior and cleanup accounted for. Measure active UI overhead where relevant; do not infer a real-time guarantee from TestBackend or render frequency. |
+| Musical/replay/docs/composition | Full selected catalog/current configuration and integrated Arc07 controller/transport/UI. Demonstrate saved-patch fresh-process replay, runtime edits and actual controller/recording session, clear errors and module docs. Walk P-01–06, all child/carryover owners and original inventory A–I; no inherited promise disappears behind a successor arc number. |
+| Release gate | Current accepted integrated candidate, required independent/Operator judgments and complete unresolved/deferred accounting. Obtain separate tag/publication authorization; a green hosted build or research acceptance is not release approval. |
+
+Two-contributor CDC/CC is the current workflow when execution is selected, with named settings/independent attribution recorded before each assignment; historical CRC roles below describe their original workflow. Actual release/integration authority remains with Duncan or his explicit delegation. Reserved IDs are not issued assignments or newly created directories. A missing hardware input blocks only its dependent claim; trusted-coverage work and ready module/software delivery can proceed when authorized.
+
+### Research-informed validation and documentation
+
+Use Rust literals/model tests and Ratatui Buffer/TestBackend for data/visual meaning; actual-binary termlens for editor/pane/refresh/resize and current owned-process/termios cleanup; assert_cmd/predicates/stock fixtures for CLI/files/stdio. Observe actual product stdout independently in the same interactive scenario. A file capture is not a blocked-pipe test, normal cleanup is not arbitrary crash recovery, and synthetic known note intervals are not real MIDI/capture semantics. Name those limits rather than creating a larger fault platform.
+
+Preserve both EOF regressions, the eight approved graph-off pressure exclusions and opt-in controlled-host timing probes from accepted Arc16. UI work is not authority to reinstate arbitrary latency ceilings, repeat the whole pressure matrix in each feature mode, or alter asserted functionality. Retain unaffected independent proof with revision/date, then run current affected/aggregate claims on the integration candidate. Capture complete significant failed/retried command output from the outset with ordinary tools, not a receipt-generation framework.
+
+Every selected module increment includes user instructions and a maintainer/module-authoring guide using the actual engine/rack APIs, seeds, ports, persistence and tests. Application/frontend/protocol/plot internals remain private; docs distinguish supported library APIs from evolving CLI and maintainer details. Public examples remain small Rust-only, discussed-first demonstrations. Future default pane promotion needs a product user witness/decision, separate from this arc's inherited release targets.
+
+Version history3.0: Arc16's delivered input and Arc17/01–05's model/cell/process/stdio lessons update aggregate acceptance, feature-specific quality/docs and current workflow. All original targets/rows remain; no investigation, hardening, hardware use, timing-policy change, source edit or release is executed by this refresh.
+
+## Historical plan and decision record — through2.9
+
 Status: remaining validation/release work —v2.9, 2026-11-04. Slice01 restart
 baseline is accepted as historical observation evidence; no release acceptance.
 The delivery plan immediately below supersedes the reconstructed sequencing.

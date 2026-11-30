@@ -1,5 +1,33 @@
 # Arc17 — terminal UI research
 
+## Research handoff and planning decision — version1.10, 2026-11-30 CST
+
+All five research children are locally independently accepted; UR01/02/04–07 are done. UR03 remains OPEN for Operator review of the next production direction. Duncan's new request authorizes the [Project3.158 reassessment](../project-plan.md), not another experiment or product implementation. All previous timeboxes ended; none renews. There is no current CC assignment, sixth spike or further library survey.
+
+### Answers supplied and limits
+
+| Question | Supported result and product consequence |
+| --- | --- |
+| Theming/components | RatCN0.1.1 semantic themes and Ratatui0.30.2 paint/state separation work in the specimen. Reuse small adapters/painters, not a new UI framework or stable public widget API. |
+| Host/Bevy | Both compatible standard/Bevy hosts ran in02. Standard host in05 supports explicit stderr UI and separately captured stdout. Prefer a UI frontend beside the existing Bevy owner; no bevy_ratatui or async-runtime migration is required by this evidence. |
+| Reedline | Public PTY/parser/widget composition retains actual completion/history/paste/drafts and normal child/reader cleanup. Product command credits, refreshed completion/history and nested-child supervision still require integration, not a toy gain bridge. |
+| Plot/MIDI meaning | Literal scalar/gate/note fixtures, chart cells, freeze/window/resize and same-process stdout-file proof work. Fixed supplied intervals and synthetic four-record output do not establish real captured-note reconstruction, hardware delivery, pipe pressure or wall-time jitter. |
+| Composition |05 proves genuine accepted command→parent projection→shared Chart alongside the real editor; fresh ordinals, draft/view/resize and observed normal exit are supported. Error paths are bounded attempts; namespace lifetime through arbitrary OS failure is unproved. Initial CC historical receipt gaps remain gaps. |
+
+### Consumer and migration decision
+
+[Arc07 v3.48](../arc07-live-interface/arc-plan.md) is the planned product consumer: stable opt-in panes with existing ASCII Scope first, then real typed scalable charts, keeping existing Bevy/protocol/supervisor/trace ownership. This avoids both a general virtual-terminal project and a large all-at-once UI/data rewrite. The project retains its eleven-module/controller/transport/release envelope. Product dependencies, frontend process routing and typed Scope wire contract are to be resolved in the relevant source-grounded prompt; research dependency resolution is not a product lockfile change.
+
+Carry forward semantic themes, area painters, projection lessons, actual-library testing and the maintainer howtos. Discard demo-only datagram/AcceptedGain protocol, fixed MIDI records, child flags/namespace and standalone test host on production migration; do not transplant them as a second command service. Keep the research source/receipts for reproducibility rather than merging the entire branch. Product guides grow alongside their consuming components, then toward system/module authoring.
+
+### Bounded closing follow-through
+
+The remaining work in this arc is a composition/closure report, CDC retrospective and properly attributed higher-scale gate, using05's accepted composition and earlier source-qualified evidence. No new research-only slice or repeat of all investigations is justified. Operator review of the updated route supplies UR03's decision; until then it remains open. This planning pass does not fabricate arc closure or waive independent composition/Operator gates. Scope/VP/CC09/main remain unchanged and product execution stays paused.
+
+Version history1.10: Arc17/01–05 now informs the project and Arc07 production roadmap at Duncan's request. Record supported answers, explicit product gaps and reusable/disposable parts; limit remaining arc work to closure/decision, with no new spike or budget.
+
+## Historical plan and decision record — through1.9
+
 ## Current Slice05 local result — version1.9
 
 Root accepts UR07 from CDC46227c5 at58e8e2a/CCb9786e7 after reviewing the final two-path test/doc delta, full independent runtime receipt at unchanged1a09, focused final results, all five row dispositions and retrospective. Guide05/index and Project3.157 now teach the actual composition and concrete migration/deletion recommendation, preserving source/model/pixel/file/process limits. No structural arc amendment is needed; product payload/host placement and later work remain decisions. Arc17/UR03 stay OPEN. The local root-pending paragraph below preserves the handoff snapshot.

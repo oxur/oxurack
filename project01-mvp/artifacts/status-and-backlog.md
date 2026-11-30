@@ -1,5 +1,25 @@
 # Reconstructed status and backlog — 2026-09-17
 
+## Current owner reconciliation — Project3.158, 2026-11-30 CST
+
+Read the [current project roadmap](../project-plan.md) first. The migration snapshot below is preserved evidence, not the current source assessment. Mainf1681f49 contains the usable instrument, live facade/metadata/graph/lifecycle, real application and Rust integration tests. Arc17 at58e8e2a is accepted component research on a separate branch. This map updates forward owners without declaring original deferred requirements accepted or rewriting their historical tables.
+
+| Retained inventory / capability | Current owner and re-entry |
+| --- | --- |
+| A runtime edits, cable/lifecycle/load/save/cleanup; baseline getters/graph |Accepted Arcs09–12/14–16 and Arc07 children supply bounded evidence. Preserve their actual pins and final P-01/P-06 composition walk. Distinct external MIDI transport remains Arc07/04; physical timing remains Arc08. Do not restart the old blanket NotImplemented/API-foundation assignment. |
+| B typed handles, module vocabularies and convenience forms |Arc12 supplied runtime handles/commands. Arc13 owns remaining per-module enums/conversions/conveniences when a selected module/consumer needs them. A full vocabulary framework is not a prerequisite to pane rendering or every module. |
+| C baseline catalog |Eleven families retained; Clock/TM/LFO/MIDI-out have runnable implementations, seven modules remain: Noise, Sequencer, Euclidean, Quantizer, Range, Sample-and-Hold, Arpeggiator. Planned Arc13 reconciles actual subfeatures as it delivers; it has no current arc-plan/directory or CC assignment. MIDI-in is post-MVP; Chord is a candidate. |
+| D graph/modulation distinctions |Accepted v0 typed cables/graph remain usable. Rich edge kinds, knob/modulation vocabulary and stronger domain-specific ordering claims retain Arc13's named-use-case re-entry; do not require them without a real next module/consumer. |
+| E events/audit/serde/order |Arc12 and07 supply current observer/session behavior; retained residuals keep their original re-entry conditions. Unsupported serialization was explicitly withdrawn in Arc14; do not advertise it or recreate it just for a UI payload. UI messages are private application contracts, not notification serde API approval. |
+| F labels/tags/notes/formatter |Accepted Arc12 and Arc07/02/05 plus03 software cover bounded current editing, note history, searches/hierarchy and explicit user formatter config. Port-instance labels and richer catalog vocabulary remain Arc13; actual controller CC09 remains Arc07/03. |
+| G exact arbitrary module state / H Lykn |Retained candidates/extensions with explicit consumer/schema/external-availability decisions. Arc13 retains checkpoint/vocabulary re-entry; seeded configuration replay is the current persistence promise. No new baseline module or external project dependency is inferred. |
+| I live inspection and presentation |Arc07 owns real watch/inspection and proposed12 stable opt-in panes/13 typed charts, including paused11's six VP rows/TD08. Accepted Arc16 owns the completed app/test migration. No virtual-terminal framework, bespoke ANSI emulator, extra cleanup arc or full configurable GUI is selected. |
+| I remaining audit/extensions |Raw(u16) and original error/docs/resource review remain Arc08 before release. Delta reload, port aliases, plugin hosting, MIDI2.0 and network/distributed racks remain their explicitly deferred/candidate extensions, not hidden MVP prerequisites. |
+
+Accepted module/source APIs remain distinct from evolving CLI and private application internals. All new integration tests are Rust and exercise actual binaries where the promise is process behavior; examples are discussed-first small Rust public-feature demos. Existing guides grow with product components and the first selected Arc13 module. Current P-06 remains OPEN until its complete original-item walk is independently dispositioned; this owner summary is not that acceptance.
+
+## Historical migration snapshot — 2026-09-17
+
 Baseline: implementation `main` at `5cad90a6b8904a3ae615bcbd9ed3e277bd94d95a`. This is a best-effort reading of
 the root README, legacy catalog, inventory 0014, Git history and small source
 cross-checks. No Rust builds, tests, timing measurements or hardware demonstrations

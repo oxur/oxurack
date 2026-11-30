@@ -1,5 +1,7 @@
 # Slice11 — viewport ledger
 
+Current version1.6,2026-11-30: all six rows remain OPEN, original1/5 retained. The [current plan's carryover table](slice-plan.md) maps VP01–06/TD08 into proposed Arc07/12 stable panes and13 typed charts. Those replacement ledgers are not yet open; old11 is not closed-carried-over or resumed. The old ≤57-row whole-block mechanism is proposed for explicit supersession, not claimed passed. VP06's source migration was delivered by accepted Arc16; only reconciliation/compliance remains, not more relocation implementation. The table below preserves original criteria/oracles until a reviewed replacement disposition.
+
 All six rows OPEN; independent CDC acceptance required. Amendment01 consumes1/5 on execution; no reset. Original03 and accepted10 remain separate.
 
 | ID | Criterion | Verify | Significance | Origin | Status | Evidence | Notes |

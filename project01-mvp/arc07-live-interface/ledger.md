@@ -1,5 +1,7 @@
 # arc07-live-interface — ledger
 
+Current version3.48,2026-11-30: A-07-01–03 remain OPEN, with criteria unchanged. Accepted software is integrated in mainf1681f49, not merely local as some dated entries say. [Current arc plan](arc-plan.md) consumes Arc17 research through proposed12 stable opt-in panes/logs and13 typed Scope; neither is an open assignment or acceptance. A-07-01 consumes controller03/CC09, real commands/config and later04 transport; A-07-03 consumes the pane/typed-data work plus retained08/09 semantics; A-07-02 walks every child/carryover including paused11/VP01–06/TD08. Preserve accepted child pins and03's4/5 plus11's1/5. No new arc row, scope removal, device witness or composition closure follows from replanning.
+
 Opened 2026-09-17 during retrospective migration. These are current reconciliation
 and composition obligations, not reconstructed historical acceptance records.
 All rows start open. One-Contributor checks will be recorded as attested; any

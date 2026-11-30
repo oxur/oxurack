@@ -1,5 +1,17 @@
 # Slice03 — controller and configuration
 
+## Current human gate and UI dependency — version1.6, 2026-11-30 CST
+
+CC01–08 remain independently accepted at3626634, now integrated in mainf1681f49; CC09 remains OPEN. Four of five corrections used, one remains; no active CC assignment, budget reset or software rewrite. Arc16's umbrella binary/private application/Rust integration tests replace the old example/Python path prescriptions below; Reedline is now0.53.0. Treat those old implementation recipes as history, not new work.
+
+The known route is nanoKONTROL2 first slider+knob and MIDI Bus1→PatchWork/Zebra omni, with the nano keyboard also present. Duncan's earlier report supplies positive audible/control experience and screen-problem evidence; do not discard it or invent missing save/reload/clean-stop/seeing observations. Device indices are ephemeral: refreshed listing plus the existing editable `CTLR_INPUT=2` recipe convention remains useful. No endpoint is opened by this plan update.
+
+After the proposed Arc07/12 usable panes increment, prepare one concise current-binary rehearsal covering actual mapped controls, visible current values/Scope, hearing, saved patch plus user-config reload and clean note release. If that actual session covers both CC09 and pane/default-promotion observations, attribute it separately to each criterion; it does not measure Arc08 jitter or supply its full musical recording. Keep panes opt-in unless Duncan explicitly promotes it. An unavailable witness holds CC09 and dependent acceptance, not unrelated authorized software. See [Arc07 v3.48](../arc-plan.md) for the revised sequence.
+
+Version history1.6: Arc17/03–05 and Duncan's replanning request route the remaining human gate through the actual migrated application/UI, preserving accepted software, partial Operator evidence and correction accounting. No CC09 closure or new implementation/hardware authority.
+
+## Historical implementation plan and evidence — through1.5
+
 Version1.5; opened2026-11-26. Project3.111/Arc07v3.36. Current source3626634: CC01–08 independently DONE, CC09 OPEN. No active CC assignment;4/5 corrections executed, one remains, no reset; issued prompts immutable.
 
 ## Outcome, authority and ownership

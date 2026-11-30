@@ -1,5 +1,84 @@
 # Project 01 — oxurack MVP
 
+## Current plan of record — version 3.158, 2026-11-30 CST
+
+| Metadata | Current value |
+| --- | --- |
+| project / status | project01-mvp / active; planning refresh, product implementation paused |
+| depends-on | No other project is a blanket prerequisite; named hardware/DAW and Duncan are inputs to the specific physical acceptance gates below |
+| blocks | Full MVP acceptance and any separately authorized release |
+| related | Arc17 research/maintainer handbook; original architecture/catalog; future Lykn and Chord work are extensions, not prerequisites |
+| authority | Duncan requested a thorough reassessment and update after the five Arc17 spikes. This authorizes this planning pass, not product code, another spike, default-UI promotion, hardware access, merge/push or release |
+
+**Read this section as the forward roadmap.** The dated records after `Historical plan and decision record` preserve earlier scope, source pins, failures and approvals; their old active/current assignments are not instructions. Detailed work lives in the linked arc/slice plans and ledgers. No issued prompt is amended here.
+
+### Goal, boundary and actual starting point
+
+Build a reproducible modular MIDI instrument that Duncan can play, patch, inspect, save and record. Turing Machine in the Bevy rack, with Clock/LFO/Scope, remains the first musical use case. The existing instrument and runtime are inputs to extend. The application is the `oxurack` binary in the umbrella crate: empty REPL by default, `--patch` to preload, and `oxurack run` for finite/headless use; `make build` copies the binary into `./bin`.
+
+Main is `f1681f49e3e3174d04fbc7f2e39b5cdc7e2611d7`, including accepted work through Arc16. Its successful hosted run46338307562 is retained evidence at that source, not a new CI observation. Arc17 is separate local research at `58e8e2a0c0595e21fd2bdd76e7175d086b8a9adc`; its runtime composition was independently exercised at unchanged1a09c42 and its final test/doc correction reviewed by CDC46227c5. Research has not been merged into main. Parked, unaccepted viewport WIP41ec357 remains excluded.
+
+The retained release envelope is eleven baseline module families: Turing Machine, Noise, LFO, Sequencer, Euclidean, Clock, Quantizer, Range, Sample-and-Hold, Arpeggiator and MIDI-out. Four have runnable implementations; that is not a blanket claim that every old catalog subfeature is accepted. Arc13 must reconcile advertised features as it delivers the remaining seven. MIDI-in, Chord/arbitrary module state, Lykn, plugins, networking and broad GUI/layout infrastructure are not added to MVP by this refresh. The specifically selected opt-in Scope/command/logs TUI is an explicit evolution of the inherited CLI envelope; the old blanket TUI exclusion no longer governs that bounded feature.
+
+P-01–P-06 remain OPEN and P-07 retains its original accepted instrument/workbench evidence. Eleven modules, master/slave transport, deterministic seeded persistence, controller use, trusted95% coverage, named-hardware P99<500us,10/50/100-module benchmarks,24h soak and the final Operator musical recording remain tracked. There is no release-scope reduction or promised completion date. [Project ledger](ledger.md) owns these checks.
+
+### What the research changes
+
+| Earlier uncertainty or proposed work | New evidence and planning consequence |
+| --- | --- |
+| Can real Reedline coexist with independently refreshed plots? | Arc17/03 and05 demonstrate a PTY/parser/widget composition, real completion/history/drafts, resize and normal cleanup. Use the established libraries; stop the general editor/adapter search. This does not yet integrate production credits, completion snapshots or lifecycle. |
+| Does terminal UI require Bevy integration? | Arc17/02 exercised standard and Bevy hosts;05 separated stderr UI from actual captured stdout with the standard host. Prefer Ratatui in the existing supervised frontend, with the Bevy rack owner unchanged. No bevy_ratatui migration or async-runtime project is currently justified. |
+| Must Scope retain its fixed ASCII raster? | Arc17/04–05 demonstrate numeric/gate/note projections and literal Chart cells. Existing product ScopeImage still carries bounded ASCII. A real typed payload/projection is required for scalable product charts; toy fixtures and supplied note intervals are not that implementation. |
+| Should we complete the old prompt-sizing/cell-emulator fix first? | No. Replace the prompt-panel mechanism through an opt-in pane delivery, preserving the original viewport outcomes and explicit row ownership. Do not merge41ec357 or finish a bespoke terminal observer. |
+| Does research code become product infrastructure? | Reuse semantic RatCN themes, area painters, projection lessons and test boundaries. Discard the synthetic gain datagram, fixed MIDI fixture, demo child protocol and test host. Adapt the existing product protocol/supervisor instead. |
+| Is more general cleanup/research a prerequisite? | Arc16 already delivered the application/test migration. No new umbrella cleanup, editor search or sixth spike is planned. A newly encountered concrete blocker requires its own proportionate decision, not a renewed programme. |
+
+### Planned production architecture and API boundary
+
+This is the recommended design for review, not an issued implementation assignment:
+
+- The existing parent remains authoritative for Rack/Bevy mutation, ordered command admission, controller input and native MIDI. The frontend owns the physical Ratatui screen on stderr. Stdout remains the existing machine-readable MIDI trace channel; pane mode must reject a conflicting terminal stdout before terminal controls. Preserve ordinary REPL, pipe, finite-run and endpoint-selection behavior.
+- Keep Reedline. The demonstrated approach places it behind a PTY/widget inside the frontend. In the current supervised application this may add a nested editor process; that cost is explicit. Before authoring the first prompt, settle the exact process/IPC route and owner of each child, reader, completion snapshot, history sync, protected outcome/credit and shutdown. The PoC does not prove those production responsibilities. Do not copy its nine-byte command bridge or weaken accepted supervision to make embedding easy.
+- Retain the parent's captured-termios recovery/verification and MIDI cleanup, while giving the frontend sole ordinary physical-screen ownership. Use an explicit stderr backend/restore route, not stdout-based initialization hooks. Do not hold Scope/completion/credit locks across formatting, rendering or I/O. No new service, global mutex or Tokio runtime is selected.
+- Declare actual UI/PTY runtime dependencies deliberately under the umbrella application's appropriate feature boundary. The tested baseline is RatCN0.1.1, Ratatui0.30.2, Reedline0.53.0, portable-pty0.9.0, vt1000.16.2 and tui-term0.3.4; this is a source-qualified starting point, not permission to update unrelated dependencies. termlens remains a test tool; tui-input does not replace the selected REPL editor. The tested bevy_ratatui alternative is retained research, not the chosen product host.
+- Product UI/projection/IPC modules stay private application code under `crates/oxurack/src/app`. Shared crate APIs and standalone module engines remain distinct. Do not export widgets or backend types merely so tests can import them. Module/port/parameter APIs change only for an actual agreed musical or external consumer; catalog vocabulary/checkpoints are not prerequisites to drawing a pane.
+- Keep Scope+command entry visible together, logs as a separate bounded view, and panes opt-in. Proposed spelling remains `oxurack --ui panes`, to be finalized with the author-ready contract. Default promotion requires Duncan's successful product witness and explicit decision. No customizable pane manager, virtual terminals, audio waveform engine or theme editor is included.
+
+### Remaining delivery roadmap
+
+IDs name owners, not strict numerical order or blanket blockers. The default product sequence is the two UI increments, controller/transport completion, Arc07 composition, catalog expansion and final MVP acceptance. Ready catalog/coverage work can be selected when a separate hardware witness is unavailable.
+
+| Order / owner | Useful result, actual prerequisites and destination |
+| --- | --- |
+| Research handoff — [Arc17](arc17-terminal-ui-research/arc-plan.md) | Five locally accepted spikes supply the decision/maintainer guides. Review this production direction, then assemble the bounded arc close/retrospective from existing qualified evidence. UR03 remains the Operator decision gate; no sixth spike or new budget is inferred. Formal closure is not fabricated by this planning update. |
+| Next product increment — [Arc07](arc07-live-interface/arc-plan.md), proposed12 | An opt-in themed Scope/status/real-Reedline screen and separate logs view in the actual oxurack binary. Use the existing immutable ASCII image first, with honest scrolling/insufficient-room behavior, current commands and independently captured real product stdout. This fixes stable screen ownership without waiting for a Scope protocol redesign. Remove replaced prompt-painting only in panes mode; retain plain-mode callers. |
+| Following increment — Arc07, proposed13 | Typed bounded Scope observation/projection and native resizable charts using real captured scalar/gate/generated/sent/cleanup MIDI data. Preserve live/frozen identities, epochs, command fences, CSV/text access and truthful missing/cropped data. Replace the temporary panes ASCII adapter as charts land; no second rendering system or simulation rewrite. |
+| Human acceptance — [Arc07/03](arc07-live-interface/slice03-controller-config/slice-plan.md) | CC01–08 are accepted software; CC09 remains Duncan's physical/controller/save-reload/seeing-hearing/clean-stop witness. Retain the positive earlier audible report without inventing the missing observations. Prefer combining the new pane rehearsal with CC09 if it explicitly covers each observation; one witness can supply two ledgers without conflating them. |
+| External transport — Arc07/04, unissued | Distinguish power/lifecycle from MIDI START/STOP/CONTINUE and external master/slave clock selection through the real RT bridge. Requires its source-grounded design and named native inputs, not a rewrite of facade start/stop. Software protocol behavior and Arc08's physical jitter measurement are separate claims. |
+| Arc07 composition | Demonstrate the persisted Clock/TM/LFO/MIDI instrument through the actual terminal, controller, observation and transport paths. Walk A-07-01–03 and all carryovers; individual children/research do not close the arc. Other seven modules need not block this bounded interface capability. |
+| Planned Arc13, not yet detailed | Deliver Noise, Sequencer, Euclidean, Quantizer, Range, Sample-and-Hold and Arpeggiator as usable standalone+rack increments with wiring, replay, docs and tests together. Use the catalog's generator/transformer progression as a starting point, choose exact order near execution, and check existing Clock/LFO/TM/MIDI claims against their retained subfeatures. Do not front-load every enum/graph/checkpoint extension. |
+| [Arc08](arc08-validation-and-release/arc-plan.md) and project close | Coverage provenance before percentage claims/hardening; hardware timing after transport; representative resource/soak work after an integrated configuration exists. Final fresh-process replay, eleven-module/catalog accounting, documentation/error review, full musical recording and P-01–06 composition consume the integrated candidate. Tagging/publication remains a separate decision. |
+
+Keep proposed12/13 as an arc-level breakdown until the first is selected. Do not create placeholder directories, full future CC prompts or a new arc simply for UI foundations. The new capability is larger than the old viewport fix: [Slice11's explicit carryover map](arc07-live-interface/slice11-scope-viewport-sizing/slice-plan.md) retains all six VP rows/TD08. Only after replacement ledgers exist and their changed mechanism is approved may the old slice close as carried over. Its1/5 and controller03's4/5 correction history are preserved; nothing is accepted or reset by renaming the work.
+
+### Integration, quality and documentation throughout
+
+Each product slice delivers an actual usable application increment, README/help and a practical maintainer guide, tests and named removals together. Keep early ASCII adaptation small and explicitly temporary; do not build an intermediate chart framework. Existing plain REPL/finite/pipe behavior remains tested while used. Retire obsolete paths in the feature that replaces their last caller; keep original research/evidence available rather than merging its demo package into main.
+
+Integration is continuous delivery of accepted increments, not an Arc08 code dump. Start product work from a drift-checked main-derived branch and adapt selected research components. After independent acceptance, main merge/push and observing CI require the applicable Operator delegation; this planning request grants none. Do not merge the whole research branch or park useful application wiring until release. Rerun affected gates/actual interaction on the integration candidate, retaining unchanged independent evidence with source/date. No current hosted success is claimed by this pass.
+
+Use Rust unit tests/Buffer for projection and widget meaning, TestBackend for full layout/resize, actual-binary termlens for editing/refresh/views/cleanup, and assert_cmd/predicates plus stock filesystem fixtures for CLI/stdio failures. Reproduce actual product MIDI stdout independently during the same UI interaction; the PoC's47-byte file fixture is not product-wire or pipe-pressure evidence. Preserve both EOF regressions, accepted pressure-profile exclusions and opt-in controlled-host timing probes. Do not resurrect an ANSI emulator, Python harness, process-tree platform, duplicate pressure matrix or mandatory snapshot library. Preserve failures with complete output from the outset and keep checks proportional to changed behavior.
+
+Documentation is an engineering output: evolve the Arc17 howtos into low-level component guides as code enters the application, then extend them for system features and especially module authors. The first selected Arc13 module should teach the real spawn/install/ports/seed/persistence/testing path; later modules refine it. Keep runnable doctests/commands tied to actual APIs. `examples/` remains Rust-only, small public-feature demonstrations discussed with Duncan first; neither application implementation nor a new test harness belongs there. Rust PS-03/05 and CLI-34–38 guide the private-application/public-library and actual-process test boundaries.
+
+### Gates and next action
+
+This pass updates plans and owners; product Scope remains paused. Review the two-increment approach, nested-editor/process ownership cost, viewport mechanism replacement and opt-in UI before source execution. The next implementation prompt must resolve those concrete contracts from the current source, include code/test oracles and preserve all affected runtime guarantees. No new general compatibility inquiry is needed on the evidence now available; a specific newly discovered blocker must be surfaced with its actual impact and a bounded proposal.
+
+## Historical plan and decision record — through version3.157
+
+The records below are preserved provenance. The current3.158 roadmap above supersedes their forward scheduling, expired deadlines and old active-role/branch pointers; original acceptance criteria and source-qualified evidence remain binding as explicitly carried forward above.
+
 ## Current composed-workbench spike accepted — Project 3.157, 2026-11-30 CST
 
 Root accepts UR07 from [Arc17/Slice05 verification](arc17-terminal-ui-research/slice05-composed-workbench/cdc-verification.md), CDC46227c5 at source58e8e2a/CCb9786e7. All five CW rows are independently done after one test/doc correction. Actual real-editor/parent-gain/shared-plot, held-input/history/resize, exact stdout-file and normal child/reader/namespace proof remains at unchanged runtime1a09c42. Final literal-wire/state-preservation, library/doctest/fmt/strict-Clippy checks passed08:28:26UTC before08:29 cutoff. Historical failed-attempt excerpts and observed normal versus bounded attempted error cleanup remain qualified.
@@ -425,7 +504,7 @@ The current direction/roadmap below records the separate Arc14 scheduling reques
 This override governs only Slice02 workflow, current handoff and run endpoint; it
 does not authorize automatic next-arc execution.
 
-## Retained direction —v3.90, 2026-11-04 (current authority above supersedes its cutoff)
+## Historical retained direction —v3.90, 2026-11-04 (superseded by3.158)
 
 **Goal:** a reproducible modular MIDI instrument that Duncan can play, edit,
 save and record. The selected first instrument is Turing Machine in the Bevy
@@ -2029,3 +2108,9 @@ Duncan approves the proposed fifth60-minute spike after four accepted components
 ## Version 3.157 — composed workbench accepted and guide extended, 2026-11-30 CST
 
 Root reviews final58e8e2a, CCb9786e7 and independent CDC46227c5, accepts UR07 and updates guide05/index. One minimal correction adds independent literal wire/order controls and accurate ASCII Scope wording; runtime proof remains1a09. Stream/pixel/process/model boundaries and incomplete historical excerpts are explicit. The bounded spike stops with product Scope and later decisions held.
+
+## Version 3.158 — research-informed roadmap reassessment, 2026-11-30 CST
+
+Duncan requested thorough development/project replanning after Arc17/01–05. Added an authoritative current roadmap and explicit historical boundary, recommended supervised Ratatui frontend/real Reedline without changing Bevy ownership, and bounded product work to two Arc07 increments: stable opt-in ASCII-backed panes/logs, then typed scalable Scope charts. Recorded all-six-VP carryover, retained CC09/transport/catalog/release gates, private API/removal/testing/docs boundaries and incremental integration/CI ownership. No product assignment, further inquiry, acceptance upgrade, scope reduction, main action or budget renewal is authorized by this update.
+
+Reassessment checks used current source/manifest, accepted child/arc records and a read-only factual inventory: existing software pins are ancestors of main; research and parked WIP are not. Named link targets/owners/counts were checked, the64-column raster was distinguished from its80-byte line cap, and unknown/zero geometry fallback was kept explicit. This is source/record cross-checking and author self-review, not independent architectural acceptance or a new runtime/CI/hardware result. Earlier full/focused test evidence keeps its original source/date.

@@ -1,5 +1,7 @@
 # arc08-validation-and-release — ledger
 
+Current version3.0,2026-11-30: both A-08 rows remain OPEN with their original criteria. [Current plan](arc-plan.md) consumes delivered mainf1681f49 and future accepted UI/catalog/transport increments; research58e8e2a is not a product release candidate. Trusted95% coverage, named-hardware P99<500us,10/50/100-module resources,24h soak and actual musical/controller/recording acceptance remain. Current workflow is two contributors when selected, with independent attribution and separate Operator publication authority. No source check, investigation, new tool, hardware run or acceptance was performed by this planning update.
+
 Opened 2026-09-17 during retrospective migration. These are current reconciliation
 and composition obligations, not reconstructed historical acceptance records.
 All rows start open. One-Contributor checks will be recorded as attested; any

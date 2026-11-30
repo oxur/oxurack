@@ -1,5 +1,21 @@
 # Project01 MVP — composition ledger
 
+## Current ownership after terminal research — Project3.158, 2026-11-30 CST
+
+All seven original project criteria are preserved: P-01–P-06 remain OPEN; P-07 retains its original acceptance. The [current project roadmap](project-plan.md) is planning only. Accepted Arc16 is integrated at mainf1681f49; accepted Arc17 children at58e8e2a remain research, with UR03/formal arc close pending. No project criterion is satisfied by a new plan, a synthetic stdout fixture or a child-only acceptance.
+
+| Existing row | Remaining owner / evidence to compose |
+| --- | --- |
+| P-01 |Arc07 real terminal/controller/transport composition, Arc13 full baseline catalog, Arc08 final integrated saved-patch workflow. The original eight capability areas are the denominator, not the number of successor directories. Proposed UI12/13 are consumers, not an eighteenth project requirement. |
+| P-02 |Retain accepted seeded save/fresh-process replay evidence; consuming features check affected replay and Arc08 demonstrates final current candidate. Numeric Scope freeze does not imply exact engine-state checkpoints or cross-version identical sound. |
+| P-03 |Arc07/04 actual master/slave/external transport, then Arc08 named-hardware P99<500us/DAW/tempo measurement. UI refresh, logical samples and software playback cannot close this row. |
+| P-04 |Arc07/03 CC09 and the product UI witness, then Arc08's broader saved/live/controller musical recording. Retain earlier audible Operator reports as their actual partial/source-qualified evidence; do not manufacture unreported observations. |
+| P-05 |Quality/docs with each feature; Arc08 trusted95% coverage,10/50/100-module benchmarks,24h soak, errors/docs/module examples and aggregate checks. Both EOF regressions and accepted timing/pressure policy remain; no new general hardening campaign here. |
+| P-06 |[Current backlog owner map](artifacts/status-and-backlog.md), retained migration manifest/catalog and all original A–I items. Review claimed Clock/LFO/TM/MIDI subfeatures as Arc13 fills the seven-module gap, and walk all deferred owners at final composition. No speculative vocabulary/state/GUI extension is silently added to baseline. |
+| P-07 |Keep accepted72fe6b5 workbench plus65522f1 endpoint witness and its original limits. Later alignment/UI/controller/release work supplies separate evidence; no reopening or scope enlargement is implied. |
+
+Version3.158 ownership amendment: Arc17/01–05 changes the development route to two bounded Arc07 product UI increments, with explicit VP01–06/TD08 carryover and maintained developer guides. It changes no original project criterion/status, release target or historical acceptance. Source implementation/hardware/merge/push/release remain outside this planning pass. Earlier entries below are historical reconciliation records.
+
 Current 2026-11-29: Arc16 cleanup is independently CLOSED at delivered main f1681f49 with successful hosted 46338307562. See arc16-application-and-test-cleanup/cdc-verification.md final root gate. P01–06 remain open and P07 retains its original acceptance; no hardware/release/Scope acceptance follows. Original shared correction allowance was exhausted and was not reset; separately approved follow-ups are recorded individually. Scope implementation remains paused during the approved UI planning checkpoint. Historical ledger/evidence below is retained.
 
 Opened 2026-09-17 during retrospective migration. These are current reconciliation

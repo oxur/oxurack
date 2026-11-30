@@ -1,5 +1,26 @@
 # Slice11 — Scope viewport sizing
 
+## Current disposition and remaining work — version1.6, 2026-11-30 CST
+
+PAUSED, not accepted. VP01–06 remain OPEN; original1/5 correction history and all issued prompts remain intact. Parked41ec357 and the partial old compatibility inquiry are not resumed, merged or retroactively accepted. Arc16's application/Rust-test cleanup and Arc17's five accepted research increments supersede the old assumption that another custom prompt-fitting helper/cell observer is the next implementation step. Duncan requested this planning reassessment; product execution remains held.
+
+[Project3.158](../../project-plan.md) and [Arc07 v3.48](../arc-plan.md) now recommend two product increments in this same arc: proposed12 delivers stable opt-in Ratatui Scope/status/Reedline and separate logs using the existing ASCII image, then13 delivers real typed scalable Scope charts. No replacement directory/ledger/prompt exists yet. Before old11 can close as carried over, approve the changed mechanism and open replacement ledgers with these exact obligations mapped. That is a real scope/architecture change for review, not an iteration-budget reset or a claim the old ≤57-row oracle passed.
+
+| Existing row | Remaining outcome / planned consumer |
+| --- | --- |
+| VP-01 |12: actual244×62 pane allocation with ordinary command/cursor access, useful Scope sections and explicit bounds/scroll/insufficient-room state.13: scalable chart allocation. The exact whole-ASCII-block ≤57-row/four-scalar+G/S prescription is proposed for supersession; any changed simultaneous-visibility promise must be explicit in the approved replacement ledger. Do not claim that old oracle satisfied from the PoC. |
+| VP-02 |12: real resize/narrow/tiny and unknown/missing/zero-geometry fallback, retained immutable image/full text/CSV and unchanged plain/pipe behavior.13: numeric frozen observation remains unchanged while chart pixels reproject. Research120×44 is evidence, not an imposed product minimum. |
+| VP-03 |12: real application/termlens current cells and cursor show held input, completion/history, off/refresh/view switching and stale-cell clearing.13 adds live typed-data/resize checks. No custom ANSI emulator or stripped-text-only substitute. |
+| VP-04 |Both increments preserve command admission/credits, current completion/history, diagnostics, Scope fences/identity, supervisor and MIDI cleanup. The nested Reedline process and sole physical-screen/termios owner must be resolved before authoring12. No unrelated lock rewrite. |
+| VP-05 |Each consuming increment delivers real CLI/help/README/maintainer guide, affected Rust/feature/quality gates and independent review. Product stdout capture uses the same live interaction, not synthetic research output. Main integration/CI observation follows separate authorization, not final-release deferral. |
+| VP-06 |Placement/policy implementation is already supported by accepted Arc16/mainf1681f49: private umbrella application, Rust integration tests, tracked Python-harness removal and discussed-first Rust examples. Retain that evidence for reconciliation; do not repeat the migration. Replacement code must comply, and final row disposition is still pending. |
+
+TD08 follows the same presentation owners. The old state and source-reading material below are history, including earlier uncompiled-only teaching status; current compiled howtos are in the maintained handbook and Arc17 child reviews. Do not execute the old six-path example/Python relocation recipe. Original03 CC09/4of5 and accepted10 remain separately owned. No new research budget, product source/API/dependency change, device access or implementation assignment is issued by this amendment.
+
+Version history1.6: Arc17/01–05 resolves the previously open host/editor/chart mechanisms and motivates explicit replacement planning. Preserve all six rows and actual correction history; assign forward consumers without claiming carried-over closure or redoing accepted Arc16 cleanup.
+
+## Historical plan and decision record — through1.5
+
 ## Current reading pass returned — v1.5, 2026-11-29 CST
 
 User agrees to maximum90-minute source reading and requires howto/tutorial/PoC-component docs with rust-guidelines. [Handbook](artifacts/terminal-ui-reading-2026-11-29/README.md) is the deliverable, with source-based examples explicitly uncompiled. Root owns planning/index and authors the notes; selected CDC provides only bounded read-only source checks/review. No CC code assignment, experiment, product edit or old-inquiry restart. All six VP rows and existing1/5 remain unchanged. Reading collected/reviewed21:11–21:22:29CST, stopped at the agreed source-map/first-spike condition before22:41CST cap. CDC source review corrected two tutorial API details; all sketches remain uncompiled. No independent product/slice acceptance.

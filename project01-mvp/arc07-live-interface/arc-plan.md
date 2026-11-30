@@ -1,5 +1,67 @@
 # Live interface
 
+## Current delivery plan — version3.48, 2026-11-30 CST
+
+**Status:** OPEN; planning-only reassessment after Arc17/01–05. Product implementation/Scope remain paused. This section supersedes the forward instructions in the dated records below; it does not amend issued prompts or reopen accepted children. [Project3.158](../project-plan.md) records Duncan's planning authority and release envelope.
+
+### Capability and accepted inputs
+
+Operate the persisted Clock/Turing Machine/LFO/MIDI instrument through a useful terminal: patch/edit/query/watch, real Reedline completion/history, bounded Scope, controller mappings and distinct external transport. Retain private application code in the umbrella oxurack binary, empty REPL/--patch/run entrypoints and data-only stdout. The chosen UI experience is Scope+command entry together, logs separately, opt-in initially. Default promotion is a later Operator decision, not this arc's automatic reward for passing tests.
+
+Main f1681f49 includes the accepted runtime, application/test migration and Arc07 software through diagnostics/controller configuration. Original pins remain:01e582aed,02 095494e,05 9b593c2,06 124c3d8,08cf60656,09 77c9d924,10 76248be,03 software3626634. The old table's local-only and pending-software statements are historical. Arc17's independent research at58e8e2a supplies implementation lessons, not product or hardware acceptance. All three A-07 rows remain OPEN.
+
+### Product path: two useful increments
+
+Keep this work in Arc07; do not introduce a new UI-foundations arc. Proposed12/13 are reserved outline identities only, with no directories, open sets or CC assignments until selected. Each must fit one implementation/review context; if source-grounded authoring exposes a genuine split, retain every obligation and explain the split before issuing work.
+
+| Owner / order | Before → after, scope and acceptance spine |
+| --- | --- |
+| Proposed12 — opt-in Ratatui terminal | Before: Scope ASCII appended to a Reedline prompt can consume the screen. After: actual oxurack offers a themed Scope/status/editor layout and switchable bounded logs view, while partial input/history/completion and replies remain usable. Present the existing immutable ASCII image through a small scrolling/insufficient-room adapter. Wire real rack commands/configuration and real Scope updates; no synthetic command/MIDI bridge. Deliver launch/help/README/maintainer guide and remove prompt-panel painting for panes mode in the same increment. |
+| Proposed13 — typed scalable Scope | Before: a stable pane contains a bounded fixed-raster ASCII image. After: real bounded numeric/gate/note observations produce native Ratatui charts sized to the pane, with honest shared sample bounds, freeze/resume/epoch/retention semantics. Preserve public CSV/full-text access and Generated/Sent/cleanup distinctions. Remove the temporary panes ASCII adapter as this replaces it; retain the plain-mode renderer while it still has a caller. |
+| Existing03 — controller witness | Eight software rows accepted; CC09 still requires Duncan's selected actual controller, seeing/hearing, saved patch/config reload and clean stop. Use the new UI rehearsal for both ledgers only if every observation is explicitly recorded. Earlier positive sound and flawed-screen reports remain partial evidence, not a missing witness manufactured from software tests. Four of five corrections already used. |
+| Existing04 — external transport | Still unissued/no directory. Design distinct power versus START/STOP/CONTINUE and master/slave selection with the actual RT bridge. Keep facade stop/start, reset and seeded restart semantics unchanged. Requires actual chosen input/output for native witnessing; physical P99 measurement remains Arc08. An unavailable controller witness blocks its claim, not unrelated ready software. |
+| Arc composition | Demonstrate the persisted four-family instrument, current UI/Scope, metadata/notes/completion, controller/configuration and transport together. Walk A-07-01–03 and all current/retired child obligations. Retain suitable unchanged independent evidence; run the actual assembled interactions at the integrated candidate. Arc13's entire future catalog is not an entry dependency for this interface demonstration. |
+
+### Architecture and pre-authoring decisions
+
+Prefer the existing supervised frontend as the Ratatui screen owner, leaving Bevy/rack/sample/native-MIDI ownership in the parent. Use the proven public portable-pty/vt100/tui-term route for real Reedline; it may require a nested editor child beneath the frontend. Before12's prompt, resolve that actual process/typed-IPC route, completion/history/credit owner, result/watch routing, EOF/SIGINT/failure cleanup and the parent's full-termios recovery. A small test fixture's normal exit is not production supervision proof. Keep supported plain/pipe/headless paths; do not replace them with the PoC.
+
+Retain accepted protocol request IDs, admission limits, protected outcomes/credits, coalesced Scope/watch updates, command fences, urgent cancellation and fairness. Resolve the exact point where these messages reach the painter/editor without creating an alternative command service or parsing a visible RESULT. New panes output, replies, logs, errors and terminal controls need one physical-screen owner from the first delivery; coordination cannot be deferred to a later logs slice. Parent recovery guard is a recovery responsibility, not a competing ordinary painter. No mutex is held across formatting/draw/terminal I/O.
+
+Protected command feedback and critical failures must remain accessible while the logs view is hidden: keep a visible status/editor outcome and bounded retrievable details. The precise renderer-observation/credit acknowledgement point must preserve the accepted delivery contract; receiving bytes or placing a reply in a hidden buffer is not automatically equivalent to painting it. Saturated credits must still retain/reject work honestly and leave the user's unsubmitted line editable. This is a pre-authoring production integration question, not something the specimen's fresh RESULT strings proved.
+
+Use RatCN semantic roles and an explicit stderr Ratatui backend; stdout stays the product trace stream. Planned `--ui panes` must validate terminal stdin/stderr and a nonconflicting stdout before modes/helpers. Plain REPL and run/pipe behavior remain compatible. The PoC's fixed47-byte fixture and stdout-TTY rejection are useful test shapes, not adopted product data/exit policies. Confirm flags/help and concrete platform/feature support before issuance; do not silently promote dev-only PTY dependencies into runtime. RatCN0.1.1/Ratatui0.30.2/Reedline0.53.0/portable-pty0.9/vt1000.16.2/tui-term0.3.4 are tested starting points. bevy_ratatui remains an evaluated alternative, tui-input is not a Reedline substitute, and no async runtime is selected.
+
+### Scope data and preservation contract
+
+12 uses the current bounded ScopeImage body directly: immutable identity/capture metadata, no data parsing to recover numbers and no custom terminal renderer. Scrolling is presentation over retained data with visible bounds, not a claim the whole image fits. Preserve ordinary command access at244×62 and smaller sizes with an honest insufficient-room state; the research120×44 minimum is not automatically a new product minimum. Unknown/missing/zero geometry needs an explicit safe fallback or pre-control rejection, with plain/pipe behavior preserved. Exact regions/minimum/fallback and keyboard allocation are author-ready decisions tested with real input.
+
+13 must derive a bounded private typed projection from actual Scope records, with source epoch/sample/window/retention metadata, selected native signal values and generated/sent/cleanup MIDI meaning. Preserve brief gates, missing/nonfinite samples, epoch breaks, unknown onset, crop and release semantics rather than using the toy fixture's pre-supplied note pairs. Freeze retains the observation; resize/theme changes reproject it without changing its identity or leaking later source values. Keep100ms/coalesced refresh and protected state fences unless a concrete authorized change is needed; UI frame rate is not MIDI timing. Decide private wire shape/version/limits from the actual product protocol before13 issuance. No new public plotting SDK or capture-engine rewrite is implied.
+
+Start from the existing `scope_plot.rs` axis/coverage/value/MIDI-classification and note-interval logic/tests. Separate observation meaning from its fixed64-column raster, sharing that meaning with the plain text renderer where applicable; do not invent a second real-MIDI pairing engine from the PoC's known intervals. The80-byte ScopeImage line limit is a validation cap, not the raster width. Bound selected numeric payloads against actual frame/turn budgets and capture retention; do not serialize an entire ScopeCapture or hold a lock while preparing/rendering it. This is the concrete consumer for typed data, not an independent public-model project.
+
+### Carryover and deletion
+
+[Slice11](slice11-scope-viewport-sizing/slice-plan.md) remains paused with VP01–06 OPEN and1/5 history intact. Proposed12 owns screen/access/resize/interaction outcomes;13 owns scalable-chart portions. TD08 follows those owners. The original ≤57-row whole-ASCII-block fitting mechanism, test cell observer and parked41ec357 are not prerequisites to the new path. This mechanism replacement is explicit planning for review, not a claim those old numeric/cell criteria passed. After replacement ledgers are actually opened and the change approved, close11 as carried over with every row linked; do not rename it to reset an iteration count. VP06 placement was implemented by accepted Arc16 and needs reconciliation, not another source migration.
+
+Keep plain-mode code with real callers. Remove only superseded pane/prompt adapters at their replacement's delivery, with positive command/Scope/stdout comparisons. Retain research source/history for its evidence; do not merge its package, gain datagram, fixed trace, hidden child CLI or test wrapper as application infrastructure. No Python, examples implementation, new virtual-terminal system, custom ANSI parser, unrelated lock refactor or general cleanup campaign.
+
+During opt-in rollout, maintain plain mode for compatibility without growing a second advanced UI. At the later default-promotion decision, inspect remaining callers and explicitly decide which old prompt-painting adapters/tests can retire. Do not remove a supported plain/pipe/text path merely because panes became the default, and do not leave two independently evolving Scope-meaning implementations.
+
+### Verification, docs, integration and next action
+
+Use actual application binary tests: Rust Buffer/typed literal assertions; TestBackend for composed layout/resize; termlens for real editing/completion/history/view changes/refresh/quit; assert_cmd/predicates/filesystem fixtures for mode/stdio/config failures. Include actual product stdout captured separately during the same UI session, Scope CSV/text preservation, empty/default/--patch paths, normal and interrupt cleanup with current owners, and existing EOF regressions. File sink and normal completion claims stay limited. Retain accepted controlled-host timing policy and graph-off pressure exclusions; no blanket new pressure campaign, fabricated failed-output history or custom process harness.
+
+Ship practical user commands and maintainer construction/testing/removal guidance with each increment. Public library API, private application components and discussed-first Rust examples stay distinct. Independent slice acceptance precedes separately authorized main integration/push and CI observation; verify integration drift. Main is the usable destination, not an excuse to postpone wiring until release. Current planning does not authorize those external actions.
+
+Next: Operator review of this bounded production route, then source-grounded authoring of12's complete open set/code examples/oracles on a main-derived product branch. No sixth research spike, resumed11, CC implementation, endpoint opening or UI-default change is issued now. Arc17 formal close/retrospective and this planning decision remain separate records; its accepted children do not close Arc07.
+
+## Version history — current reassessment
+
+- 3.48,2026-11-30: Duncan's reassessment after Arc17/01–05 replaces the active scheduling with two useful product UI increments in this existing arc, preserves all VP/CC09/transport/composition owners, and defines runtime/API/testing/removal/docs/integration boundaries. No new acceptance or implementation authority; historical source/status text below is retained.
+
+## Historical plan and decision record — through3.47
+
 ## Current reading handbook delivered — v3.47, 2026-11-29 CST
 
 Approved maximum90-minute pass stopped early at its agreed source-map/first-spike condition and delivered [practical teaching guides](slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) with Rust guideline application. No code spike/product dependency/source change; old narrow inquiry stays partial/paused. RatCN remains the selected foundation; unresolved host/editor/Scope mechanisms are explicit. All VP/CC09 obligations remain open and no correction allowance resets.

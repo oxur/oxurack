@@ -1,5 +1,7 @@
 # Arc17 research ledger
 
+Current version1.10,2026-11-30: all five children and UR01/02/04–07 retain their accepted source-qualified evidence. UR03 remains OPEN for Operator review of [Project3.158](../project-plan.md)/[Arc07 v3.48](../arc07-live-interface/arc-plan.md). Duncan authorized this planning reassessment only; it is not approval of production implementation or another inquiry. Remaining arc work is bounded composition/closure/retrospective and attributed decision, using existing evidence; no sixth spike, new budget, automatic arc closure or main merge. Historical1.9 status below is retained.
+
 Version1.9. Slice05 CW01–CW05 independently accepted locally at58e8e2a (runtime proof1a09); root accepts UR07 from CDC46227c5 and the canonical close set. Guide05/index and Project3.157 roll up actual composition and migration recommendations. Prior04/root UR06 and earlier acceptances remain source-qualified. Arc17 stays OPEN; production integration/closure and successors are not inferred. Evidence distinguishes source/model/screen/product proof; original row dispositions remain preserved.
 
 Root higher-scale gate accepts UR04 from independent CDC8e087f5 and the current child close set at8c9f80c/CC43bc538. The maintained host howto and index now point to the actual code, controls, tests and qualified production decisions. UR03 remains OPEN; later questions require agreement.
