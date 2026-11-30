@@ -1,5 +1,9 @@
 # Live interface
 
+## Current planning proposal — v3.45, 2026-11-29 CST
+
+[Scope/Ratatui re-entry proposal](slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) is ready for user review. Scope and Reedline command entry together, separate logs and opt-in launch are user-selected. The proposed 30-minute compatibility check and later application increments remain unstarted; source/dependencies and original VP/CC09 gates are unchanged. Strategic implementation HOLD continues; the prior v3.44 status remains dated history.
+
 ## Current strategic HOLD / UI planning — v3.44, 2026-11-29 CST
 
 The dated v3.42 execution paragraph below is historical and superseded by the [Nov28 strategic hold](slice11-scope-viewport-sizing/artifacts/strategic-hold-2026-11-28.md). Unaccepted Scope41ec357 remains parked and excluded from main. Arc16 cleanup is now delivered at main f1681f49 with green hosted CI; its formal closure is independently accepted by root (Project3.144 / Arc16v1.27). Accepted Arc07 software retains its original pins and is integrated; original03 CC09 and all existing human/project gates remain open. The examples/Python-placement instructions below were superseded by the completed private-app/Rust-test cleanup. The approved next step is a roadmap/cost-benefit planning checkpoint: Scope and command entry visible together, separate logs, opt-in first UI. No viewport/Ratatui code, resize probing, Slice04 transport or new arc execution is authorized. No budget or acceptance reset.
@@ -625,3 +629,5 @@ Slice10 all5UD acceptedsource762,2of5corrections, signedreview/closing/CDCretro 
 Compositionrows remainOPEN. Original03 keeps8DONE/CC09OPEN/4of5used; actualusercapture/listening/savedreload/cleanstop disposition is still separate. Rootmaydeliver --ui-diagnostics NEW_DIR recordinginstructions; no currentCC/successor, STOP10. FutureRatatui/panes/virtualscreens are preference/proposal only.04externalSTART/STOP/CONTINUE/clock bridge remainslateroutline; no arccomposition/main/merge/push/PR/release/nativeendpoint/inquiry/memory/externalmessage action.
 
 - v3.44 (2026-11-29 CST): Arc16 independently closed; record the Operator-selected opt-in Scope/command layout and separate logs for planning only. Strategic implementation hold and all VP/CC09 obligations remain intact.
+
+- v3.45 (2026-11-29 CST): record reviewed planning proposal and explicit pending compatibility-check/implementation decisions; no new assignment or acceptance.

@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current UI planning checkpoint — Project 3.145, 2026-11-29 CST
+
+Arc16 is closed and delivered with green CI. The [Scope/Ratatui proposal](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) is ready for Operator review: opt-in Scope plus Reedline command entry, separate logs, existing ASCII capture first, and established testing libraries. A single 30-minute compatibility check is proposed, not started or approved. Scope implementation and all original VP/CC09 obligations remain held/open. No new arc or CC assignment is issued.
+
 ## Current cleanup closed; UI planning checkpoint — 2026-11-29 CST
 
 Project 3.144 / Arc16 v1.27: Arc16 is CLOSED after root independently reviewed CDC closure assembly eee9897 against the four child acceptances, retained source-qualified nonempty composition, actual Git delivery and successful exact-source hosted run 46338307562 at f1681f49. CI01 is DONE; prior failures and unknown historical causes remain preserved. TD08/Scope implementation remains paused. Original Slice03 CC09 and project P01–06 remain open; P07 retains its prior acceptance. The next authorized work is a reviewed Scope/Ratatui planning proposal, not implementation.
@@ -1907,3 +1911,7 @@ Arc16's successful exact-source hosted delivery supports formal closure assembly
 ## Version 3.144 — Arc16 independently closed, 2026-11-29 CST
 
 Arc16's root gate accepts CDC assembly eee9897 and closes CI01 at delivered f1681f49 / hosted 46338307562. This completes cleanup without changing original project or physical obligations. User selects Scope plus command entry, separate logs and an opt-in first Ratatui UI for the planning checkpoint. Implementation remains held pending proposal review.
+
+## Version 3.145 — UI planning proposal for review, 2026-11-29 CST
+
+The Arc07/Slice11 strategic hold now links a source-grounded Ratatui re-entry proposal incorporating the Operator's two UX decisions and CDC's planning review. Retained Scope images and current process/stream contracts constrain the first usable increment. The compatibility-check budget and implementation are explicitly proposed, not authorized. No carryover row closes.

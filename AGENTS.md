@@ -1,3 +1,7 @@
+## Current UI proposal for review — 2026-11-29 CST
+
+Project3.145 / Arc07v3.45: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md. User's UX choices are recorded; the proposed compatibility check and implementation are NOT approved or started. Root retains ownership. Preserve Scope HOLD, all VP/CC09 rows, original correction counts and excluded paths. No active CC assignment. Arc16 remains closed/delivered at f1681f49 with successful CI.
+
 ## Current Arc16 closed; UI planning only — 2026-11-29 CST
 
 Project 3.144 / Arc16 v1.27: Arc16 is CLOSED after root independently reviewed CDC closure assembly eee9897 against the four child acceptances, retained source-qualified nonempty composition, actual Git delivery and successful exact-source hosted run 46338307562 at f1681f49. CI01 is DONE; prior failures and unknown historical causes remain preserved. TD08/Scope implementation remains paused. Original Slice03 CC09 and project P01–06 remain open; P07 retains its prior acceptance. The next authorized work is a reviewed Scope/Ratatui planning proposal, not implementation.
