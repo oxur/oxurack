@@ -1,5 +1,9 @@
 # Slice11 — Scope viewport sizing
 
+## Current reading pass returned — v1.5, 2026-11-29 CST
+
+User agrees to maximum90-minute source reading and requires howto/tutorial/PoC-component docs with rust-guidelines. [Handbook](artifacts/terminal-ui-reading-2026-11-29/README.md) is the deliverable, with source-based examples explicitly uncompiled. Root owns planning/index and authors the notes; selected CDC provides only bounded read-only source checks/review. No CC code assignment, experiment, product edit or old-inquiry restart. All six VP rows and existing1/5 remain unchanged. Reading collected/reviewed21:11–21:22:29CST, stopped at the agreed source-map/first-spike condition before22:41CST cap. CDC source review corrected two tutorial API details; all sketches remain uncompiled. No independent product/slice acceptance.
+
 ## Current PAUSED / research redirection — v1.4, 2026-11-29 CST
 
 Duncan paused iteration02 to chat, then requested a broader source-reading/code-spike programme. [Research direction and initial notes](artifacts/terminal-ui-research-direction-2026-11-29.md) record RatCN-first theming and the other named repositories. Iteration02 is PAUSED/PARTIAL, not accepted: separate MIDI controls ran, but scratch cargo check failed compilation and no UI scenario ran. No process remains active. Its old deadline/budget does not restart; future reading/spike budgets need agreement. No active CC assignment. Six VP rows remain open and old1/5 is retained; product and parked WIP unchanged.

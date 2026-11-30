@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current — Project3.147 / Arc07v3.47, 2026-11-29 CST: bounded source-reading/tutorial pass returned early at its agreed stop condition using rust-guidelines. [Handbook](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) covers RatCN, Bevy/async, Reedline/PTY, plotting and Rust testing. Examples source-checked but uncompiled; no code-spike or product execution, no VP/CC09 acceptance. Main unchanged at f1681f49; Arc16 closed.
+
 > Current — Project3.146 / Arc07v3.46, 2026-11-29 CST: Operator requests a strategic terminal-UI research break. [Initial repository notes and proposed spikes](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) start with RatCN themes/components; budget discussion pending, no new execution. Prior narrow inquiry paused/partial, product unchanged at f1681f49, Arc16 closed, Scope/VP/CC09 implementation and acceptance held.
 
 > Current — Project3.145 / Arc07v3.45, 2026-11-29 CST: cleanup Arc16 CLOSED and main/CI green at f1681f49. [UI planning proposal](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) ready for review; opt-in Scope/command layout and separate logs chosen, compatibility check proposed only. Scope implementation remains paused; no CC execution or VP/CC09 acceptance.

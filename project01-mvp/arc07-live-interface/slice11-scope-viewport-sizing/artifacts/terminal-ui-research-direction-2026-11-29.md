@@ -1,5 +1,9 @@
 # Terminal UI research direction — discussion and proposed programme
 
+## Approved reading pass and tutorial-style notes — 2026-11-29 CST
+
+Duncan agreed to the proposed90-minute reading-and-notes pass and explicitly requires rust-guidelines plus reusable howtos/tutorials/PoC-component documentation. [The handbook](terminal-ui-reading-2026-11-29/README.md) records source-backed construction recipes, source/guide application and uncompiled sketch status. Reading began21:11CST with22:41CST maximum end, including review; stop early once the source map and first-spike recipe are supported. No code spike, product change or renewal of the old interrupted inquiry is authorized. The prior proposed-only reading paragraphs below are historical; later spike budgets remain proposals.
+
 2026-11-29 CST. **Initial source notes and research proposal, not a completed evaluation or implementation assignment.**
 
 ## Operator direction and current state

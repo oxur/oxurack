@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current UI handbook delivered — Project3.147, 2026-11-29 CST
+
+Duncan approves the maximum90-minute reading-and-notes pass and asks for practical howtos/tutorials/PoC-component docs using rust-guidelines. [Handbook and source map](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) contain five source-backed teaching guides; all code sketches remain uncompiled. The reading pass stopped early at its agreed source-map/first-spike condition after independent source review and two corrected teaching details. Product source and Scope remain paused; proposed code-spike budgets await review. Existing arc/project/VP/CC09 dispositions are unchanged.
+
 ## Current research direction / implementation HOLD — Project3.146, 2026-11-29 CST
 
 Duncan requests a strategic break from the current development plan for a series of terminal-UI research spikes, starting with RatCN for theming/components. The [initial source notes and research proposal](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) cover the five read-only workbench clones, Ratatui tutorials and decisions around Bevy/async/input/Scope. Proposed reading/spike budgets await agreement; no new experiment or product implementation is issued. The narrow prior compatibility inquiry was paused with no passing compile or UI scenario, and is not accepted or automatically renewed. Product/main remains f1681f49; Arc16 closed; all VP/CC09 obligations and iteration history retained.
@@ -1923,3 +1927,7 @@ The Arc07/Slice11 strategic hold now links a source-grounded Ratatui re-entry pr
 ## Version3.146 — strategic UI research direction, 2026-11-29 CST
 
 Operator pauses the implementation sequence for source-led research and code-spike planning across RatCN, bevy_ratatui, tui-term, tui-input, scope-tui and Ratatui tutorials. RatCN is selected as the theme/component starting point; event loop/editor/process choices remain research questions. The proposal identifies one reading pass and five conditional code-spike decisions with proposed caps. No research arc/assignment is opened before scope and budget agreement; prior attempted compatibility work remains partial and paused, not discarded or passed.
+
+## Version3.147 — approved reading pass / implementation handbook, 2026-11-29 CST
+
+Operator approves90-minute source reading and asks for howto/tutorial/PoC-component notes with Rust guidelines. Root records five practical guides and source map, preserving source-inspected versus uncompiled versus executed distinctions. A focused independent CDC callback lookup supports one API finding; no full handbook or product acceptance is inferred. First RatCN foundation code spike remains proposed for review; all current implementation holds and carryovers persist.

@@ -1,3 +1,7 @@
+## Current UI reading/tutorial pass returned — 2026-11-29 CST
+
+Project3.147 / Arc07v3.47: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md. Operator approved up to90minutes reading/notes, requesting usable howtos and Rust guidance. Root delivered/owns planning/index; CDC source review complete with two corrections incorporated, contributors idle, no CC code task. Reading stopped at its agreed source-map/first-spike condition. Product/Scope and old interrupted inquiry remain paused; code-spike budgets are proposals. Never report uncompiled teaching sketches as verified code. Keep all excluded paths/VP/CC09/history unchanged.
+
 ## Current strategic UI research direction — 2026-11-29 CST
 
 Project3.146 / Arc07v3.46: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md. Operator requests research before product implementation, starting with RatCN; proposed reading/spike budgets await agreement. Workbench clones are read-only reference inputs. Original compatibility inquiry is paused/partial, no active process or CC assignment, no budget renewal. Preserve scratch/raw evidence, product/source main f1681f49, all excluded paths and all VP/CC09 obligations. Root owns planning/index; contributors idle.

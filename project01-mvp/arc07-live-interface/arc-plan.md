@@ -1,5 +1,9 @@
 # Live interface
 
+## Current reading handbook delivered — v3.47, 2026-11-29 CST
+
+Approved maximum90-minute pass stopped early at its agreed source-map/first-spike condition and delivered [practical teaching guides](slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/README.md) with Rust guideline application. No code spike/product dependency/source change; old narrow inquiry stays partial/paused. RatCN remains the selected foundation; unresolved host/editor/Scope mechanisms are explicit. All VP/CC09 obligations remain open and no correction allowance resets.
+
 ## Current strategic research break — v3.46, 2026-11-29 CST
 
 The Operator requests a source-led research/spike programme before further terminal UI implementation. [Initial notes and proposed sequence](slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) start with RatCN and retain Bevy/async/editor/Scope questions. The previous narrow compatibility check is paused/partial with no successful UI execution; its deadline does not renew. Proposed research budgets await agreement. All VP rows and CC09 remain open, no new CC execution or product dependency change. Earlier implementation and proposed-migration paragraphs are history/input.
@@ -637,3 +641,5 @@ Compositionrows remainOPEN. Original03 keeps8DONE/CC09OPEN/4of5used; actualuserc
 - v3.45 (2026-11-29 CST): record reviewed planning proposal and explicit pending compatibility-check/implementation decisions; no new assignment or acceptance.
 
 - v3.46 (2026-11-29 CST): Operator requests strategic UI research break and RatCN-first foundation. Link source notes and bounded programme proposal; preserve partial prior inquiry and all obligations, without a new implementation assignment.
+
+- v3.47 (2026-11-29 CST): Operator approves bounded reading/tutorial notes using rust-guidelines; record reusable handbook and distinguish inspected APIs from uncompiled sketches. Production and code-spike execution remain held.
