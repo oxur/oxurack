@@ -1,5 +1,11 @@
 # Arc17 — terminal UI research
 
+## Current Slice04 approval — version1.6
+
+Duncan approves only [Slice04 plotting/MIDI](slice04-plotting-and-midi/slice-plan.md), same Autonomous contributors/Rust guidance and cumulative maintainer docs. New conservative whole window2026-11-30 06:28–07:28UTC, collection cutoff07:18; no earlier budget renewal. Existing standalone package gains only a plot-view feature/model/renderer/binary with existing Ratatui/RatCN, no dependency/lock change. Literal scalar/gate/ordered MIDI fixtures share sample bounds; freeze retains typed observation while resize/zoom reproject, crop-known/unknown onset and invalid/epoch gaps remain truthful. Actual termlens interaction is required alongside cell/model proof.
+
+No real MIDI/audio/device/rack, product Scope, general pairing engine, editor/Bevy composition or next spike. Prior03/02 source/howtos/proofs retain their source qualifiers; default/shared gates are fresh. Root readiness-gates/dispatches and later owns project/handbook rollup. Arc17 stays OPEN; VP/CC09/parked Scope unchanged. Earlier result/approval snapshots below are preserved.
+
 ## Current Slice03 local result — version1.5
 
 [Slice03](slice03-reedline-command-pane/cdc-verification.md) is independently accepted locally at5817a6b after one bounded correction. Actual Reedline completion/history/multiline paste, held input through fixture/notice/resize, natural child0/reader join/outer0 and piped rejection were reproduced. Fresh standalone feature/default/quality/doctest gates pass. Source-guided cleanup/readiness/ordinary-CPR repairs and the restored cumulative maintainer recipe support RP01–RP05; setup OS faults were not injected, producer sends/joins before read_line resumes, and no MIDI/product/tree/crash guarantee follows. Prior02 actual host receipts retain8c9/pre03lock qualification.
@@ -49,6 +55,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.6: Operator approves only the60-minute plotting/MIDI fixture spike. Public Chart APIs and independent literal/cell/window proofs guide the bounded research; no production projection or later composition authorized.
 
 - 1.5: Slice03 locally accepted from independent actual editor/quality proof and one consolidated correction; UR05 awaits root higher-scale gate. No later spike or product integration authorized.
 
