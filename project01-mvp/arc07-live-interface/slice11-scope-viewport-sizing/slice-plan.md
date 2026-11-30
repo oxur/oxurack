@@ -1,5 +1,9 @@
 # Slice11 — Scope viewport sizing
 
+## Current bounded inquiry assignment — v1.3, 2026-11-29 CST
+
+Duncan explicitly approved the compatibility check at 2026-11-30 02:27:59 UTC. [Iteration02](cc-prompt-iteration02.md) is the prospective inquiry assignment; root dispatches selected CC after CDC's committed release. Stop collection by 02:52:59 UTC and all inquiry/review/recording by 02:57:59 UTC. This is not resumed viewport implementation or a reset of the old 1/5 allowance. All six VP rows remain OPEN; source/main f1681f49 and parked41ec357 remain unchanged. Scratch consumer/named evidence only; unsupported or inconclusive is valid. Earlier unapproved-check wording below is historical. Implementation requires a separate decision after findings.
+
 ## Current planning checkpoint — v1.2, 2026-11-29 CST
 
 The [Ratatui re-entry proposal](artifacts/ratatui-reentry-plan-2026-11-29.md) records the approved UX choices and a proposed bounded compatibility check. Product implementation remains PAUSED under the strategic hold; the old active paragraphs below are historical. All six VP rows remain OPEN and the old 1/5 correction count is retained. No CC assignment has resumed or been issued. Source remains main f1681f49; Arc16 is independently closed. The user review gate precedes any check, revised execution contract or new dependency.

@@ -87,3 +87,7 @@ Confirm this direction and the single 30-minute compatibility check. After its f
 ## Independent planning review
 
 CDC `/root/cdc_controller_config` (selected 6.1 Sol High) reviewed this proposal read-only on 2026-11-29 CST. Direction approved with one correction, now incorporated: the first usable increment must coordinate all terminal output, including replies/external-printer, rather than defer cursor ownership until logs navigation. CDC accepted the source bounds, all-six-row carryover, removal and library-first testing approach. No compatibility check or source/test work occurred; this review does not authorize implementation.
+
+## Operator approval of the compatibility inquiry
+
+Duncan replied “yup, that’s a great idea — go for it”, approving this single inquiry. Whole window: 2026-11-30 02:27:59–02:57:59 UTC, including preparation and review; collection stops by 02:52:59 UTC. The prospective assignment is [iteration02](../cc-prompt-iteration02.md). Earlier proposal/unstarted statements above describe the pre-approval state. Product implementation remains paused and old 1/5 is not reset. Approval implies no supported integration or experimental outcome.
