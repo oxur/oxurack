@@ -35,4 +35,26 @@ The optional termlens flow was omitted to preserve the bounded spike. The execut
 
 CC changed no Oxurack product or reference-clone files. The tracked X worktree is at the source commit; the protected README remains unchanged. The pre-existing untracked `crates/oxurack/examples/rack_live` area was not read or modified. During final status verification one `git status --untracked-files=all` command scoped with that path listed two `__pycache__` filenames; their contents were not opened/read, staged, changed, or cleaned. No further inspection of that protected area was made.
 
-W report commit: pending. CDC independent review/reproduction and Arc17 row disposition remain pending. The interrupted Arc07 compatibility inquiry remains paused and unaccepted; VP rows, CC09 and prior allowances are unchanged.
+CC report commit `467e44d1b613ad4d83752436604814e2439054f1` recorded the initial report; this metadata follow-up supersedes its pre-commit “pending” line. CDC independent review/reproduction and Arc17 row disposition remain pending. The interrupted Arc07 compatibility inquiry remains paused and unaccepted; VP rows, CC09 and prior allowances are unchanged.
+
+## RF01–RF05 proposed-done evidence
+
+These are CC's row-by-row proposed-done findings against the Slice01 ledger. They are not independent verification or acceptance; CDC disposition remains pending.
+
+| Row | CC evidence and proposed-done basis |
+| --- | --- |
+| RF01 — standalone package, scoped lock, executable | Proposed-done: the committed standalone manifest and lock resolve the assigned RatCN/Ratatui versions without root workspace changes; `cargo check --locked --all-targets` and `cargo build --locked` passed. See X `Cargo.toml`, `Cargo.lock`; `lock-resolution.stdout`, `check-final.stdout`, and `build-final.stdout`. |
+| RF02 — theme/view transitions preserve command | Proposed-done: `theme_and_view_updates_keep_the_read_only_command` and `q_is_a_real_quit_transition_without_editing_the_command` passed, covering held command preservation and quit. See X `src/lib.rs`; `test-final.stdout`. |
+| RF03 — shared styling, layout, resizing and tiny fallback | Proposed-done: `ratcn_button_uses_each_theme_primary_color`, `composed_layout_keeps_scope_logs_help_and_command_at_both_sizes`, and `tiny_and_zero_size_frames_are_safe_and_truthful` passed. The composed screen was redrawn after resizing the same TestBackend; Command title/input cells are `(1,59)/(1,60)` at 244×62 and `(1,27)/(1,28)` at 120×30. See X `src/lib.rs`; `test-final.stdout`. |
+| RF04 — frozen candidate gates | Proposed-done for the required package gates: fmt, all-target check, strict Clippy, unit/doctests and build passed on X source commit `71a51868526f7b04b982943008c57bdd1ca00705`. The optional interactive termlens observation was omitted and is not claimed. See `fmt-final`, `check-final`, `clippy-final`, `test-final`, `doctest-final`, `build-final` status/output pairs and the separate `nontty` control. |
+| RF05 — runnable maintainer guidance and truthful limits | Proposed-done: README documents package-root commands, keys, source/API entry points, boundaries, extension points and unproven behavior; the `draw`/`State` rustdoc example compiled. No product, REPL, MIDI or interactive proof is claimed. See X `README.md`, `src/lib.rs`; `doctest-final.stdout` and `test-final.stdout`. |
+
+## Supporting artifact inventory
+
+The 22 files under `artifacts/cc-initial` are finite command receipts: `build-final.{status,stdout}`; `check-corrected.{status,stdout}`; `check-final.{status,stdout}`; `check-first.{status,stdout}`; `clippy-final.{status,stdout}`; `doctest-final.{status,stdout}`; `fmt-final.{status,stdout}`; `lock-resolution.{status,stdout}`; `nontty.{status,stderr,stdout}`; `test-final.{status,stdout}`; and `test-initial-failure.transcript-excerpt.txt`. The last file is only the labeled tool-output excerpt described above, not a recovered raw log.
+
+## Bubble-up to Arc17
+
+The assigned RatCN foundation was delivered as a local standalone specimen. The selected Ratatui version's Crossterm re-export resolved the initial host-input import mismatch, and the tiny fallback needed width-specific text to remain truthful. The optional terminal smoke was omitted, so no interactive screen observation exists. Next host/input integration questions are unassigned; this spike authorizes no follow-on implementation.
+
+**Metadata follow-up:** source commit remains `71a51868526f7b04b982943008c57bdd1ca00705`. The path substitution from the assigned `cc-report.md` to this canonical `closing-report.md` was explicitly authorized by root; no duplicate report was created.
