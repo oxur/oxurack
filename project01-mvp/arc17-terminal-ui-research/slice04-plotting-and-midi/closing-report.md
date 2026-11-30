@@ -54,3 +54,32 @@ The fixture stores scalar points at0/5/10/15/20: ramp0/.25/.5/.75/1 and triangle
 ## Bubble-up
 
 This specimen shows that ordinary Ratatui Charts can present known scalar, gate and note observations with explicit window/crop/gap semantics and typed freeze/resume state. It does not establish any real MIDI output, sound, device/rack capture, production Scope model, editor composition, continuous acquisition, resampling, trigger behavior or hardware timing. Product data ownership and routing remain unassigned. CC proposes all five local rows done; independent CDC replay and acceptance are pending.
+
+## Iteration 01 — hold observed gate level through cursor
+
+**Assignment:** `cc-prompt-iteration01.md`, SHA-256 `afc03386d082299bc15dfaf6a820b735e7437b13a19019d2613947c0b7610cbc`. **Correction source:** X commit `2900495` (based on `a7bf6a476042635a9c6290017ef0f5b96726060b`); only `src/plot_fixture.rs` and `src/plot_view.rs` changed.
+
+`Observation::through` now appends `(cursor,last_value)` only when the final retained gate vertex precedes the cursor. This holds a known high gate through sample10 without exposing its sample15 falling edge. Literal expectations cover exact edge cursors0/5/15/20 and cursor10. The existing actual Chart test now renders the cursor10 snapshot and checks the plotted Dot at (10,0), with no fractional/future-edge cell at (15,2).
+
+| Row | Iteration result | Evidence / qualification |
+| --- | --- | --- |
+| PM01 | Correction proposed-done | Literal `through(10)` gate is `[(0,0),(5,0),(5,1),(10,1)]`; boundary cursors5/15 retain both same-sample edge vertices and20 remains the original full sequence. No future edge15 is included at10. |
+| PM02 | Correction proposed-done | The added real Ratatui Chart cell oracle was RED before the projection fix (one test selected, 15 filtered; (10,0) blank), then GREEN after (one selected, 15 filtered). The same test retains full20 high/low/no-slope checks. |
+| PM03 | Prior proposal unchanged | Existing snapshot/freeze/resize matrix passed unchanged; this correction only extends the typed gate level already observed through the displayed cursor. |
+| PM04 | Prior proposal unchanged | Existing plot host flow and piped-stdout control passed in the plot-view suite (2 integration tests). No additional host scenario was added. |
+| PM05 | Prior proposal unchanged | No README/doc changes; the existing `Observation::through` doctest passed in the plot-view and all-feature doc gates. |
+
+The first focused Cargo invocation was mistakenly run from the larger workspace root and exited101 because that workspace has no `plot-view` feature; it did not reach or count as the RED oracle. The corrected invocation used the standalone package cwd. The first package `cargo fmt --check` reported only rustfmt layout for the new assertion; package formatting was applied, then the check passed. Both setup/style attempts are recorded separately in `artifacts/cc-initial/iteration01-execution.log`.
+
+| Final gate (standalone package cwd) | Result |
+| --- | --- |
+| `cargo fmt --all -- --check` | Pass after formatting. |
+| `cargo check --locked --all-targets` | Pass. |
+| `cargo check --locked --all-targets --all-features` | Pass. |
+| `cargo clippy --locked --all-targets --all-features -- -D warnings` | Pass. |
+| `cargo test --locked` | Pass: 9 unit tests, 2 doctests. |
+| `cargo test --locked --features plot-view` | Pass: 16 unit tests, 2 plot smoke integration tests (actual binary flow and piped stdout rejection), 3 doctests. |
+| `cargo test --locked --all-features --lib` | Pass: 21 unit tests. |
+| `cargo test --locked --all-features --doc` | Pass: 4 doctests. |
+
+The red/green tool-output excerpts and final matrix summary are retained as distinct iteration01 artifacts. The prior Slice04 result above remains the original seven-path implementation record; CDC should verify this two-file correction independently. CC proposes PM01/PM02 corrected and PM03–PM05 unchanged; acceptance remains pending.

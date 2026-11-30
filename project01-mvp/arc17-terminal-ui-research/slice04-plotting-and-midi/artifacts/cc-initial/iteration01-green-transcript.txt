@@ -1,0 +1,14 @@
+Iteration01 focused actual-chart GREEN, copied from the complete tool response.
+
+Command, from research/terminal-ui/ratcn-foundation:
+cargo test --locked --features plot-view --lib plot_view::tests::actual_chart_cells_show_gate_edges_without_a_sloped_transition -- --exact
+
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (target/debug/build/ratcn_foundation-834eabae8f650d86/out/ratcn_foundation-834eabae8f650d86)
+
+running 1 test
+test plot_view::tests::actual_chart_cells_show_gate_edges_without_a_sloped_transition ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+exit status: 0

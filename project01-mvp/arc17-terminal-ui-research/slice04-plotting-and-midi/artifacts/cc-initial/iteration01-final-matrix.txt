@@ -1,0 +1,10 @@
+Iteration01 final gates, outcomes transcribed from complete tool responses; standalone package cwd research/terminal-ui/ratcn-foundation throughout.
+
+cargo fmt --all -- --check: pass (after initial formatting-only check failure and cargo fmt --all).
+cargo check --locked --all-targets: pass.
+cargo check --locked --all-targets --all-features: pass.
+cargo clippy --locked --all-targets --all-features -- -D warnings: pass.
+cargo test --locked: pass; 9 unit tests, 2 doctests; no feature-gated plot integration tests selected.
+cargo test --locked --features plot-view: pass; 16 unit tests, 2 plot_smoke integration tests (plot_host_rejects_piped_stdout_without_terminal_controls; actual_plot_host_freezes_redacts_resumes_zooms_resizes_and_quits), 3 doctests.
+cargo test --locked --all-features --lib: pass; 21 unit tests.
+cargo test --locked --all-features --doc: pass; 4 doctests.
