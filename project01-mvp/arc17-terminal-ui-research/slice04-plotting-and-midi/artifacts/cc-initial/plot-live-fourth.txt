@@ -1,0 +1,38 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/834eabae8f650d86/out/ratcn_foundation-834eabae8f650d86)
+
+running 16 tests
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test plot_fixture::tests::literal_samples_events_intervals_and_cursor_redaction_agree ... ok
+test plot_fixture::tests::freeze_keeps_typed_snapshot_while_live_advances_and_resume_labels_jump ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test plot_view::tests::actual_chart_does_not_join_runs_across_missing_or_epoch_gaps ... ok
+test plot_view::tests::actual_chart_cells_show_gate_edges_without_a_sloped_transition ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test plot_view::tests::tiny_and_zero_plot_frames_report_truthfully ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+
+thread 'plot_view::tests::crop_and_unknown_onset_have_distinct_render_context' (139240632) panicked at src/plot_view.rs:530:9:
+assertion failed: text.contains("? onset unknown; Off 67 @ 10")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test plot_view::tests::crop_and_unknown_onset_have_distinct_render_context ... FAILED
+
+thread 'plot_view::tests::composed_plot_keeps_frozen_observation_and_plotted_regions_across_resize' (139240631) panicked at src/plot_view.rs:583:9:
+assertion failed: large_text.contains("s10 On 64")
+test plot_view::tests::composed_plot_keeps_frozen_observation_and_plotted_regions_across_resize ... FAILED
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+
+failures:
+
+failures:
+    plot_view::tests::composed_plot_keeps_frozen_observation_and_plotted_regions_across_resize
+    plot_view::tests::crop_and_unknown_onset_have_distinct_render_context
+
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`

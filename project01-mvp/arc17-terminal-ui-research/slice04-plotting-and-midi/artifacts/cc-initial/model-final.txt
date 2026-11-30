@@ -1,0 +1,14 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+error: functions used as tests can not have any arguments
+   --> src/plot_view.rs:472:5
+    |
+472 | /     fn render_fixture(
+473 | |         terminal: &mut Terminal<TestBackend>,
+474 | |         fixture: &crate::plot_fixture::PlotFixture,
+475 | |     ) {
+...   |
+488 | |             .unwrap();
+489 | |     }
+    | |_____^
+
+error: could not compile `ratcn-foundation` (lib test) due to 1 previous error

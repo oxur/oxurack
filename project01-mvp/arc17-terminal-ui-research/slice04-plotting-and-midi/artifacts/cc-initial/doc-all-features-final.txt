@@ -1,0 +1,13 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+   Doc-tests ratcn_foundation
+
+running 4 tests
+test src/reedline_fixture.rs - reedline_fixture::CommandState (line 23) ... ok
+test src/host_fixture.rs - host_fixture::Fixture (line 27) ... ok
+test src/plot_fixture.rs - plot_fixture::Observation::through (line 102) ... ok
+test src/lib.rs - draw (line 142) ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.41s; merged doctests compilation took 0.22s

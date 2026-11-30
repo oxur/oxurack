@@ -1,0 +1,29 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.92s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/cd70bc4cddb2c045/out/ratcn_foundation-cd70bc4cddb2c045)
+
+running 21 tests
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test plot_fixture::tests::literal_samples_events_intervals_and_cursor_redaction_agree ... ok
+test plot_fixture::tests::freeze_keeps_typed_snapshot_while_live_advances_and_resume_labels_jump ... ok
+test reedline_fixture::tests::semantic_commands_have_literal_values_and_fresh_ordinals ... ok
+test plot_view::tests::actual_chart_does_not_join_runs_across_missing_or_epoch_gaps ... ok
+test plot_view::tests::tiny_and_zero_plot_frames_report_truthfully ... ok
+test reedline_fixture::tests::real_default_completer_has_literal_gain_values ... ok
+test reedline_pane::tests::forwarding_is_press_only_and_outer_shortcuts_never_swallow_q ... ok
+test plot_view::tests::actual_chart_cells_show_gate_edges_without_a_sloped_transition ... ok
+test reedline_pane::tests::callback_answers_split_normal_cpr_at_query_time_and_bounds_queue ... ok
+test reedline_pane::tests::reader_join_waits_for_observed_thread_completion ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+test plot_view::tests::crop_and_unknown_onset_have_distinct_render_context ... ok
+test plot_view::tests::composed_plot_keeps_frozen_observation_and_plotted_regions_across_resize ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

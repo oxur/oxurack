@@ -1,0 +1,50 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/e50204e5bf02e1f4/out/ratcn_foundation-e50204e5bf02e1f4)
+
+running 9 tests
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/build/ratcn-foundation/964037f62bd43545/out/ratcn_foundation-964037f62bd43545)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host_smoke.rs (target/debug/build/ratcn-foundation/7bfa27ba33cae460/out/host_smoke-7bfa27ba33cae460)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plot_smoke.rs (target/debug/build/ratcn-foundation/db5da2478a2ae1a8/out/plot_smoke-db5da2478a2ae1a8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reedline_smoke.rs (target/debug/build/ratcn-foundation/c14f225c8c1a54a7/out/reedline_smoke-c14f225c8c1a54a7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ratcn_foundation
+
+running 2 tests
+test src/host_fixture.rs - host_fixture::Fixture (line 27) ... ok
+test src/lib.rs - draw (line 142) ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.38s; merged doctests compilation took 0.21s

@@ -1,0 +1,119 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+warning: unused import: `Widget`
+ --> src/plot_view.rs:9:75
+  |
+9 |     widgets::{Axis, Block, Borders, Chart, Dataset, GraphType, Paragraph, Widget},
+  |                                                                           ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:115:25
+    |
+115 |                 .labels(x_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:115:45
+    |
+115 |                 .labels(x_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                                             ^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:115:25
+    |
+115 |                 .labels(x_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:121:25
+    |
+121 |                 .labels(y_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:121:45
+    |
+121 |                 .labels(y_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                                             ^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0277]: the trait bound `ratatui::prelude::Line<'_>: From<&String>` is not satisfied
+   --> src/plot_view.rs:121:25
+    |
+121 |                 .labels(y_labels.iter().map(Line::from).collect::<Vec<_>>())
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<&String>` is not implemented for `ratatui::prelude::Line<'_>`
+    |
+    = help: consider casting the `&String` value to `&str`
+    = help: `ratatui::prelude::Line<'_>` implements trait `From<T>`:
+              From<&[T]>
+              From<&str>
+              From<Cow<'_, str>>
+              From<Span<'_>>
+              From<String>
+              From<Vec<Span<'_>>>
+
+error[E0609]: no field `tertiary` on type `ratcn::Theme`
+   --> src/plot_view.rs:227:50
+    |
+227 |                 .style(Style::default().fg(theme.tertiary)),
+    |                                                  ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `name`, `foreground`, `muted_foreground`, `background`, `surface` ... and 12 others
+
+error[E0609]: no field `tertiary` on type `ratcn::Theme`
+   --> src/plot_view.rs:249:66
+    |
+249 |         let note_colors = [theme.primary, theme.secondary, theme.tertiary];
+    |                                                                  ^^^^^^^^ unknown field
+    |
+    = note: available fields are: `name`, `foreground`, `muted_foreground`, `background`, `surface` ... and 12 others
+
+Some errors have detailed explanations: E0277, E0609.
+For more information about an error, try `rustc --explain E0277`.
+warning: `ratcn-foundation` (lib test) generated 1 warning
+error: could not compile `ratcn-foundation` (lib test) due to 8 previous errors; 1 warning emitted

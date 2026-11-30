@@ -1,0 +1,12 @@
+Diff in /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation/src/plot_view.rs:597:
+ 
+         terminal.backend_mut().resize(120, 30);
+         render_fixture(&mut terminal, &fixture);
+-        assert_eq!(fixture, before_draw, "resize draw does not change observations");
++        assert_eq!(
++            fixture, before_draw,
++            "resize draw does not change observations"
++        );
+         let small = terminal.backend().buffer();
+         let small_text = screen_text(small);
+         assert!(small_text.contains("Ramp + triangle"));
