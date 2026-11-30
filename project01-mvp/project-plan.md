@@ -1,5 +1,11 @@
 # Project 01 — oxurack MVP
 
+## Current Reedline spike accepted — Project 3.153, 2026-11-30 CST
+
+Root accepts UR05 from [Arc17/Slice03's independent review](arc17-terminal-ui-research/slice03-reedline-command-pane/cdc-verification.md), CDC dadc057 at research source5817a6b, CC evidence10ed0ad. All five RP rows are done after one correction. Real completion, fresh submitted values, history, multiline paste, held input through refresh/notice/resize, natural child/reader/outer completion and piped rejection are independently reproduced. Fourteen feature units, two integrations and three doctests pass; default nine units/two doctests and the all-feature quality matrix pass separately. Setup cleanup, reader readiness, ordinary-only CPR and a documentation regression were repaired with narrow controls; OS fault injection and crash/process-tree guarantees are not claimed.
+
+The [input maintainer guide](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-reading-2026-11-29/03-reedline-input-and-terminal-panes.md) and cumulative source README teach the actual composition. Exact notice ordering is explicit: the finite producer sends and joins before read_line resumes. Prior two-host live receipts remain8c9/pre03lock. No structural arc expansion is needed: product host placement, MIDI/stdout routing, command transport/history, Bevy-editor integration and later research remain decisions. Arc17/UR03 stay open. Main f1681f49, product Scope, original VP/CC09 and earlier obligations remain unchanged. The spike is closed locally; no active assignment, successor, merge/push or CI.
+
 ## Current Reedline command-pane spike executing — Project3.152, 2026-11-29 CST
 
 Duncan approves only [Arc17/Slice03](arc17-terminal-ui-research/slice03-reedline-command-pane/slice-plan.md), same Autonomous contributors/Rust guidance and maintained howtos. Reuse the accepted standard host to test actual Reedline0.53 editing, completion, history, paste, held input through fixture refresh/notification/resize and natural child/reader/producer completion. Stable public portable-pty/vt100/tui-term APIs supply the child terminal and screen; no custom editor/emulator or product migration. Source begins8c9f80c on the same research branch. Whole90-minute window conservatively05:07–06:37UTC; collection cutoff06:22. Product Scope and main f1681f49 remain unchanged; no MIDI separation claim, later spike, merge/push/CI or revived old consumer. Current RP01–05 and UR05 remain OPEN until actual source-qualified independent proof.
@@ -1975,3 +1981,11 @@ Operator approves only the next90-minute host spike in the same Autonomous Mode 
 ## Version3.151 — host comparison accepted and guide extended, 2026-11-29 CST
 
 Root reviews source8c9f80c, CC43bc538 and independent CDC8e087f5, accepts UR04's child composition, and updates the reusable host howto/index. Both real flows and documented guards are observed; model tests remain separate. Production routing/placement, Reedline/editing, Scope and subsequent research remain decisions rather than implied authorizations. Historical source/API findings and failed attempts remain preserved.
+
+## Version 3.152 — approved real Reedline spike, 2026-11-29 CST
+
+The opening snapshot records Duncan's approval of only Slice03 in the same Autonomous Mode. Its original90-minute window includes preparation, one correction and review; no prior inquiry or Scope allowance is renewed. This history entry is consolidated at close, rather than backdating an intake receipt.
+
+## Version 3.153 — Reedline spike accepted and guide extended, 2026-11-30 CST
+
+Root reviews frozen5817a6b, CC10ed0ad and independent CDC dadc057, accepts UR05 and updates the current input howto/index. Actual editor/process proof, source-reviewed failure paths and unsupported product/terminal claims remain distinct. Earlier host teaching material is preserved. The bounded slice stops without a successor or delivery action.

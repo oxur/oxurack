@@ -2,6 +2,10 @@
 
 2026-11-29 CST. First reading-and-notes pass; these are practical tutorial/PoC-component drafts, not completed production components.
 
+## Current tested input guide — 2026-11-30 CST
+
+[Guide03](03-reedline-input-and-terminal-panes.md#current-runnable-maintainer-recipe--2026-11-30-cst) now teaches the real Reedline child/PTY/parser/widget composition at5817a6b, independently accepted in [Arc17/Slice03](../../../../arc17-terminal-ui-research/slice03-reedline-command-pane/cdc-verification.md). It includes runnable commands, semantics/completion/history/paste, owners/shutdown, replies/resize, tests and precise notice ordering. The source README retains the earlier host recipe too. Fourteen units, two actual-binary integrations and three doctests pass in the editor feature; default and quality gates pass separately. Root accepts UR05; product MIDI/Scope integration and later research remain open. Earlier sketches and receipts keep their original source/lock qualifications.
+
 ## Current tested host guide — 2026-11-29 CST
 
 [Guide02](02-host-loop-bevy-and-async.md#current-runnable-maintainer-recipe--2026-11-29-cst) now includes the working two-host construction recipe, explicit Cargo launch commands, owner/schedule/exit table, exact tested fixture and extension/testing route. [Arc17/Slice02 verification](../../../../arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cdc-verification.md) independently accepts source8c9f80c: nine units, two integrations and two doctests, including BOTH real host flows and corrected documented-launch controls. Its source README is the reusable maintainer howto in `research/terminal-ui/ratcn-foundation`.

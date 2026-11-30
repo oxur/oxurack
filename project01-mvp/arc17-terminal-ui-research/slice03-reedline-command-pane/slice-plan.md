@@ -1,5 +1,9 @@
 # Slice03 — real Reedline command pane
 
+## Root close — 2026-11-30 CST
+
+CLOSED locally at5817a6b. Root accepts the UR05 rollup from CDC dadc057 and CC10ed0ad after checking the frozen source, all five row dispositions, receipts, cumulative howto and retrospective. Project3.153/handbook03/index are updated. No structural arc amendment or successor is needed; Arc17/UR03 remain OPEN. Contributors are released, no active assignment remains. Product Scope/main/push/CI and prior obligations stay unchanged. Earlier pending-gate entries below are historical snapshots.
+
 ## Current local result — version1.2
 
 Independently accepted at5817a6b after one consolidated correction1/5, with [verification](cdc-verification.md), [retrospective](cdc-retrospective.md) and all five ledger rows locally done. Own final default/feature/quality/doc matrix and actual real-editor/pipe flow passed by06:14:20UTC. Setup-failure branches are source-reviewed, not injected; bounded cleanup may report unobserved OS resources, never natural success. Producer sends/joins before read_line resumes. Prior02 source/howto is preserved, with its live receipts qualified to8c9/pre03lock. Root UR05 gate/project/handbook updates remain pending committed release; Arc17 remains open. No Scope/product/next-spike authority follows. Earlier assignment snapshots below remain historical.

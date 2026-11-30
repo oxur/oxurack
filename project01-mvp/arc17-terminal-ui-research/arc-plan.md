@@ -4,7 +4,7 @@
 
 [Slice03](slice03-reedline-command-pane/cdc-verification.md) is independently accepted locally at5817a6b after one bounded correction. Actual Reedline completion/history/multiline paste, held input through fixture/notice/resize, natural child0/reader join/outer0 and piped rejection were reproduced. Fresh standalone feature/default/quality/doctest gates pass. Source-guided cleanup/readiness/ordinary-CPR repairs and the restored cumulative maintainer recipe support RP01–RP05; setup OS faults were not injected, producer sends/joins before read_line resumes, and no MIDI/product/tree/crash guarantee follows. Prior02 actual host receipts retain8c9/pre03lock qualification.
 
-UR05 is proposed to root, not self-accepted at arc scale. Root owns final handbook/project pointers after release. Collection ended06:14:20 within the original05:07–06:37 window; no old allowance reset or successor. Arc17/UR03 stay OPEN; product Scope and original VP/CC09 remain held. Earlier approval snapshots below are preserved.
+Root accepts UR05 from independent CDC dadc057 and the frozen close set at5817a6b/CC10ed0ad. Handbook03/index and project pointers teach actual construction and supported limits, retaining the earlier host recipe. No structural plan change is needed: product routing/placement/commands remain decisions, not a successor assignment. Collection ended06:14:20 within original05:07–06:37; no old allowance reset. Arc17/UR03 stay OPEN; product Scope and original VP/CC09 remain held. Earlier snapshots below are preserved.
 
 ## Current Slice03 approval — version1.4
 

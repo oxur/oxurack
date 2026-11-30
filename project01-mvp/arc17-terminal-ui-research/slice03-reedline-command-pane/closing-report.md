@@ -73,3 +73,7 @@ This section updates the proposed CC disposition above; the initial report and i
 Complete distinct iteration receipts are `callback-red.txt`, `callback-green.txt`, `feature-test-final.txt`, `fmt-iteration01.txt`, `check-iteration01.txt`, `clippy-iteration01.txt`, `doctest-iteration01.txt`, `fmt-final-iteration01.txt`, `clippy-final-iteration01.txt`, and `feature-test-final-iteration01.txt`. The earlier five live receipts and their original execution history above are unchanged. The initial pre-control passing CPR run was not treated as red; only the post-control failure is the meaningful regression oracle.
 
 Current CC proposal is proposed-done for RP01–RP05 with the limits above; CDC must independently review and reproduce before acceptance. Source and W evidence commits will be reported in the handoff.
+
+## Root close-set pointers — 2026-11-30 CST
+
+The preceding CC proposals remain preserved. Independent CDC dadc057 [accepts all five rows](cdc-verification.md) at5817a6b and supplies the [retrospective](cdc-retrospective.md); root accepts UR05 and closes the local slice with the Project3.153/maintainer-guide rollup. CC source/evidence handoff is5817a6b/10ed0ad. No product, Scope or delivery acceptance follows.

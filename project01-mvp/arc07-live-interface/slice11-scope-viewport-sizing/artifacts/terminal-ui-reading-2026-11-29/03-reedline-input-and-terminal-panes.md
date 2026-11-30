@@ -1,5 +1,73 @@
 # How to distinguish a text field, a REPL and an embedded terminal
 
+## Current runnable maintainer recipe — 2026-11-30 CST
+
+[Arc17/Slice03](../../../../arc17-terminal-ui-research/slice03-reedline-command-pane/cdc-verification.md) independently accepts the real Reedline specimen at source `5817a6b`, on `codex/ratcn-foundation-spike`. It extends the standard host from Slice02; the Bevy host remains a separate comparison. The same standalone `research/terminal-ui/ratcn-foundation` package lives outside the product workspace and examples. Its cumulative README retains the original host controls, fixture and schedules alongside the new editor recipe. Main does not contain this research branch.
+
+### Build and exercise the real editor
+
+In the current research checkout:
+
+~~~sh
+cd /Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation
+cargo run --locked --features reedline-pane --bin ratcn-reedline-host
+~~~
+
+The normal executable is a Ratatui host. It starts itself through `current_exe` with the private `--editor-child` mode in a library-created PTY; that child runs real Reedline. Both modes reject unsuitable piped stdin/stdout before terminal controls. This specimen owns research stdout and does not demonstrate the product MIDI stream contract.
+
+1. Type `set ga`, press Tab, select `set gain 0.25`, then submit. A fresh `RESULT #1 gain=0.25` distinguishes execution from menu text. Up recalls the command; submitting again produces a fresh ordinal. `status` reports the selected value.
+2. Paste multiline `echo` input. It stays held until explicit Enter; the response visibly escapes the exact newline payload. History uses in-memory `FileBackedHistory::new(64)`, without a user history file.
+3. Type `echo held_draft` without submitting. F8 starts the synthetic fixture, which reaches sequence3/sample30 without further input. F2 invokes the finite `notice` HostCommand through Reedline's suspended-input path. The draft remains through notification and resize; Enter must still submit its exact payload.
+4. F6 switches Scope/Logs placeholders and F7 switches themes. Ordinary q/t/Tab belong to Reedline. Type `quit` and Enter for the measured natural exit. These bindings differ from the original host's t/Tab/r/1/2/q recipe.
+
+The child uses `DefaultCompleter` with `.with_inclusions(&['.'])`: without the explicit dot, its default punctuation policy truncates the decimal-valued catalogue. The pure completion test checks literal values and replacement spans. `CommandState` is the small semantic boundary; its actual source doctest executes these assertions with `reedline-pane` enabled:
+
+~~~rust
+use ratcn_foundation::reedline_fixture::CommandState;
+let mut state = CommandState::default();
+assert_eq!(state.submit("set gain 0.25"), Some(("RESULT #1 gain=0.25".into(), false)));
+assert_eq!(state.submit("status"), Some(("RESULT #2 status gain=0.25".into(), false)));
+assert_eq!(state.gain(), 0.25);
+~~~
+
+This teaches the specimen API, not an Oxurack grammar or public product API.
+
+### Wire the owners, not a replacement editor
+
+| Boundary | Concrete responsibility |
+| --- | --- |
+| `src/bin/reedline_host.rs` | Host/child dispatch, physical terminal, F6/F7/F8 policy, bracketed paste, draw and post-restore status |
+| `src/reedline_fixture.rs` | Reedline menu/completer/Emacs bindings, in-memory history, finite semantics and one joined notice producer |
+| `src/reedline_pane.rs` | Child/master/single writer, bounded byte channel, blocking reader, UI-owned vt100 parser, reply staging, resize and cleanup |
+| `tests/reedline_smoke.rs` | Existing termlens APIs drive the compiled binary; assert_cmd checks actual pipe rejection |
+
+One reader sends fixed8192-byte chunks through a16-item synchronous channel: up to128KiB of queued payload, plus parser state and other buffers. The UI alone processes the parser and writes child input, including staged replies. No app parser mutex, custom ANSI parser, separate editor, reusable supervisor or async runtime is added. This is not an audit of library-internal locking.
+
+Use vt100's public callback for ordinary CSI6n only: no private/intermediate marker, exact parameter6 and final `n`. Capture the parser cursor at query time, convert to one-based child coordinates, bound the reply queue and flush through the retained child writer. Split-query/later-cursor-motion controls distinguish this from a delayed-position reply; private `?6n` and intermediate `6 SP n` must queue nothing. This is narrow CPR support, not general VT compatibility.
+
+The actual PTY and parser use the same inner rectangle as the tui-term widget, after borders. Resize both before the settled draw. The pane has enough rows for completion/history, unlike Slice02's placeholder. Enable/disable bracketed paste on the physical outer terminal as well as forwarding child markers. A virtual cursor does not establish physical cursor or crash-time Termios restoration.
+
+Retain child/master before fallible writer/reader/thread acquisition. A setup error invokes owned cleanup while preserving its original error. Cleanup disconnects the receiver, refreshes child status, signals only the owned live child and shares one two-second observation deadline between child status and reader readiness. Join only after `is_finished`; unobserved completion fails rather than becoming an unbounded join or successful run. OS setup faults were source-reviewed, not injected. Natural success separately requires child0, reader EOF/successful join and outer0; no process-tree/crash guarantee follows.
+
+F2 uses a genuine separate finite producer and `ExternalPrinter<String>::new(4)`, but it sends and joins **before** `read_line` resumes. This proves cross-thread queue delivery with retained suspended input; it does not prove sending during a blocked read.
+
+### Verify and extend at the owning boundary
+
+~~~sh
+cargo test --locked --features reedline-pane
+cargo test --locked --features reedline-pane --test reedline_smoke -- --nocapture
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features --doc
+~~~
+
+CDC reproduced14 unit tests, two actual-binary integrations and three doctests, plus the full default/all-feature quality matrix in the linked verification. The live case observes current cells at244×62, selected/submitted values, history, held multiline paste, idle refresh/notice with the same draft, resize120×30, exact final submission and natural completion. It uses existing termlens APIs, no historical-transcript-only oracle or custom test harness. Default nine units/two doctests pass separately. Prior Slice02 two-host live receipts remain at8c9f80c/pre03lock; adding dependencies re-resolved compatible existing versions, so those earlier receipts are not relabelled as current-lock proof.
+
+Extend the finite command state/catalogue together and use literal expected values. Preserve earlier runnable recipes as guides grow. Product host/world/process placement, Bevy-editor integration, MIDI/stdout routing, command transport, durable history and broader key/terminal behavior remain decisions. Product Scope, device/audio work and the interrupted consumer remain paused. This spike authorizes no successor.
+
+## Historical reading-pass design — 2026-11-29 CST
+
+The material below retains its original source-inspected, uncompiled status. The separately executed result above validates only its named implementation and coverage; it does not retroactively validate every earlier sketch or proposed experiment.
+
 **Source-backed integration guide; no successful combined UI prototype yet.** Preserve this distinction when choosing a PoC.
 
 ## Three different jobs

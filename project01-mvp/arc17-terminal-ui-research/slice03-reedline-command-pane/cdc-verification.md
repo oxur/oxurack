@@ -1,5 +1,11 @@
 # Slice03 independent verification
 
+## Root higher-scale gate — 2026-11-30 CST
+
+Root independently reviewed CDC dadc057 against frozen source5817a6b, CC10ed0ad, the full correction/README and actual final receipt populations/statuses. The cumulative eight-path source boundary is intact; main remains clean at f1681f49. All five RP rows and the bubble-up are accounted for. Root accepts UR05, closes this local research slice and updates Project3.153, routing/status and the input handbook/index. No structural arc change is required; unresolved product placement/output/commands/history and later experiments remain decisions. Arc17/UR03 remain OPEN; Scope/VP/CC09 remain held. Earlier root-pending text below records the original handoff, not current status.
+
+At06:21:28UTC root completed document/rollup checks: whitespace clean, new local verification link resolves, and code fences are paired. CDC's read-only review of the new H03/index, Project3.153 and root-gate records returned PASS without edits or new runtime tests. The CommandState example, test populations, queued-payload bound, producer ordering and evidence limits match the accepted source. Runtime collection ended06:14:20; research/review stop here, with named final record commit only, before the original06:37 hard end. Contributors released; no active assignment or successor.
+
 ## Final iteration01 review — locally accepted, root gate pending
 
 CDC `/root/cdc_controller_config` (selected6.1Sol/high) independently accepts RP01–RP05 at source `5817a6b01356c727a0a9afca06baa4e6c174657f`, with CC attestation/evidence pinned by W `10ed0adbca92e0cf9942ecbead4ec9009a59190e`. This is a local research-slice verdict, not the root higher-scale UR05 gate or product acceptance. The issued iteration01 SHA is `e86931850d2cecc6c588bcca26e662ea730545be72157db64c43760a05cfeee3`; initial findings below are retained.

@@ -1,6 +1,6 @@
 # Slice03 acceptance ledger
 
-Version1.2. RP01–RP05 are independently accepted locally at5817a6b, with [final verification](cdc-verification.md) and [retrospective](cdc-retrospective.md). Root higher-scale UR05 gate is pending. Initial partial candidate/correction evidence is preserved; no model-only substitute was used for the real editor flow.
+Version1.2. RP01–RP05 are independently accepted locally at5817a6b, with [final verification](cdc-verification.md) and [retrospective](cdc-retrospective.md). Root accepts higher-scale UR05 from CDC dadc057/CC10ed0ad and records the maintained guide/project rollup. Slice03 is CLOSED locally. Initial partial candidate/correction evidence is preserved; no model-only substitute was used for the real editor flow.
 
 | ID | Criterion | Verify | Status | Evidence / limits |
 | --- | --- | --- | --- | --- |
