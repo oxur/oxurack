@@ -1,3 +1,7 @@
+## Current host-loop correction01 — 2026-11-29 CST
+
+Current assignment is project01-mvp/arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cc-prompt-iteration01.md, superseding the initial prompt for execution only. Same selected contributors and original05:13 collection/05:28 hard cap. Source d140bd8 requires only research-package README and Bevy main correction plus CC report; actual documented Cargo101 failure preserved. CC owns these named paths/index/builds/records after root dispatch; CDC/root HOLD overlap. All HL rows pending independent final review; no new scenario/framework/Scope/main/push/CI. Earlier entries below are historical.
+
 ## Current host/event-loop comparison executing — 2026-11-29 CST
 
 Project3.150 / Arc17v1.2: current immutable assignment project01-mvp/arc17-terminal-ui-research/slice02-host-loop-and-runtime-boundary/cc-prompt.md, SHA f7b4bc98de84464d8e72804122cf6b9fab853f495bfa709dcd94f7c8369d58b9. Same CDC6.1Sol/high and CC6Luna/high; only02 approved,90-minute cap03:58–05:28UTC, collection cutoff05:13. CC owns eight named standalone package paths/source index/builds and named02 CC report/receipts after dispatch. CDC/root HOLD overlapping writes/builds until committed release; root owns project/status pointers between ownership windows. Two actual host termlens flows required for live acceptance; stdout is research-owned, held text read-only. Product Scope/main/push/CI/successor held; preserve excluded paths and all prior history/rows. Earlier entries below are historical.
