@@ -1,0 +1,4 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/cb2c2c99318655f8/out/ratcn_foundation-cb2c2c99318655f8)
+     Running unittests src/main.rs (target/debug/build/ratcn-foundation/b28ef1e3255d52a2/out/ratcn_foundation-b28ef1e3255d52a2)
+   Doc-tests ratcn_foundation

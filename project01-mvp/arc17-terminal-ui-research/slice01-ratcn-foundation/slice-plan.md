@@ -1,5 +1,7 @@
 # Slice01 — RatCN foundation
 
+Version 1.1: ACCEPTED locally by CDC at71a5186 after required independent package gates, five unit tests and one doctest. See [verification](cdc-verification.md), implementer [closing report](closing-report.md) and [retrospective](cdc-retrospective.md). Optional terminal flow omitted; minor public ButtonWidget URL correction is root-owned. Initial assignment complete, no correction consumed/reset. Root gates higher-scale findings; later spikes remain unassigned. Earlier OPEN text below is the opening snapshot.
+
 Version 1.0, OPEN, 2026-11-29 CST. Parent [Arc17](../arc-plan.md); current assignment [cc-prompt.md](cc-prompt.md). Duncan approved only this 45-minute standalone spike. Whole window 03:26:02–04:11:02 UTC on 2026-11-30; implementation/collection stops 04:02:02. Initial assignment, no correction used; the window includes preparation, builds, failures and independent review. Stop at findings/local specimen, no next spike or product work.
 
 App state is theme Catppuccin/Nord, view Scope/Logs and retained read-only command placeholder. t switches theme, Tab switches view, q quits. RatCN paint-only widget plus ordinary widgets share semantic Theme. One composed draw supports 244×62,120×30 and honest tiny fallback. Standalone package research/terminal-ui/ratcn-foundation is not root member. Published ratcn=0.1.1 and ratatui=0.30.2; exact compatible resolution belongs in its lockfile. Ratatui standard terminal lifecycle, no new harness.
