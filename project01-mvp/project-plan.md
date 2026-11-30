@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current approved main delivery —2026-11-29 CST
+
+Project3.140 / Arc16v1.23: Duncan approved merging the three accepted pending commits through d0aaeced, pushing main and observing CI. Root owns delivery; clean local main and freshly fetched origin/main both ebc0f3f, an ancestor of the exact independently accepted source. Fast-forward-only integration preserves the reviewed tree without a new source delta. The sole ci.yml workflow triggers macOS build/tests/docs/release-build checks and failure-artifact retention, with read-only repository permissions and no publishing/deployment. CI01/formal closure remain pending actual hosted results; preserve original failures and causal limits. Scope remains paused and prior allowances are unchanged. This exact delivery approval supersedes earlier no-push entries.
+
 ## Current local allocator repair result —2026-11-29 CST
 
 Project 3.139 / Arc16 v1.22: the approved FileExists allocator repair is independently ACCEPTED locally at d0aaeced. Final Make check passed 1,376/0/6 across 45 result blocks; graph-off Make test-app passed 405/0/1 with exactly eight filtered across 22 blocks. Both formerly failing cases and both EOF inputs pass. Feature isolation, strict docs, format, copied-binary identity and the independent same-PID occupied-legacy-directory smoke pass; both sentinels remain unchanged. Current G1/G2 local regression gates are resolved at this source, with historical failures and causal limits retained. Original hosted F1/F2 and formal arc/delivery disposition remain open; main/origin is still ebc0f3f. Scope stays paused, prior allowances are not reset, and no push or new investigation is authorized.

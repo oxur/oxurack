@@ -1,5 +1,9 @@
 # Arc16 — application and test cleanup
 
+## Current approved main delivery —2026-11-29 CST
+
+Project3.140 / Arc16v1.23: Operator explicitly approved main integration/push and actual CI observation for accepted d0aaeced and its two pending predecessors dd2c690/5590507. Root verified clean main/fetched origin at ebc0f3f, accepted source ancestry and the sole workflow's nonpublishing build/test/docs/failure-artifact effects. Integrate fast-forward-only, push the exact source tree and follow the resulting run to a terminal outcome. No product change, Scope work or allowance reset is implied. CI01/formal arc closure remain pending actual hosted evidence; earlier failures remain history.
+
 ## Current allocator repair accepted locally —2026-11-29 CST
 
 Project 3.139 / Arc16 v1.22: the approved FileExists allocator repair is independently ACCEPTED locally at d0aaeced. Final Make check passed 1,376/0/6 across 45 result blocks; graph-off Make test-app passed 405/0/1 with exactly eight filtered across 22 blocks. Both formerly failing cases and both EOF inputs pass. Feature isolation, strict docs, format, copied-binary identity and the independent same-PID occupied-legacy-directory smoke pass; both sentinels remain unchanged. Current G1/G2 local regression gates are resolved at this source, with historical failures and causal limits retained. Original hosted F1/F2 and formal arc/delivery disposition remain open; main/origin is still ebc0f3f. Scope stays paused, prior allowances are not reset, and no push or new investigation is authorized.
@@ -151,6 +155,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.23 (2026-11-29): Operator approves exact accepted three-commit main delivery and hosted CI observation; root verifies fetched ancestry, clean checkout and automatic workflow effects before integration. Outcome remains pending; Scope stays paused.
 
 - 1.21 (2026-11-29): Complete the separately approved FileExists inquiry; record controlled collision evidence, qualified history/maximum-line causation and a reviewed minimal allocator repair proposal. Implementation, full validation, closure, delivery and Scope remain held.
 

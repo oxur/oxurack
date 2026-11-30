@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current —2026-11-29 CST: Project3.140 / Arc16v1.23: Duncan approved exact main integration/push and hosted CI observation for accepted source d0aaeced (three commits dd2c690,5590507,d0aaeced). Fetched origin/main and clean local main both ebc0f3f; reviewed source is a descendant and permits fast-forward-only integration without source edits. Root inspected the sole workflow's build/test/docs/failure-artifact effects. Delivery is in progress; CI01/formal closure remain pending the actual hosted result. Scope stays paused. Earlier no-push entries below are historical.
+
 > Current —2026-11-29 CST: Project 3.139 / Arc16 v1.22: the approved FileExists allocator repair is independently ACCEPTED locally at d0aaeced. Final Make check passed 1,376/0/6 across 45 result blocks; graph-off Make test-app passed 405/0/1 with exactly eight filtered across 22 blocks. Both formerly failing cases and both EOF inputs pass. Feature isolation, strict docs, format, copied-binary identity and the independent same-PID occupied-legacy-directory smoke pass; both sentinels remain unchanged. Current G1/G2 local regression gates are resolved at this source, with historical failures and causal limits retained. Original hosted F1/F2 and formal arc/delivery disposition remain open; main/origin is still ebc0f3f. Scope stays paused, prior allowances are not reset, and no push or new investigation is authorized.
 
 
