@@ -1,5 +1,9 @@
 # Live interface
 
+## Current strategic research break — v3.46, 2026-11-29 CST
+
+The Operator requests a source-led research/spike programme before further terminal UI implementation. [Initial notes and proposed sequence](slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) start with RatCN and retain Bevy/async/editor/Scope questions. The previous narrow compatibility check is paused/partial with no successful UI execution; its deadline does not renew. Proposed research budgets await agreement. All VP rows and CC09 remain open, no new CC execution or product dependency change. Earlier implementation and proposed-migration paragraphs are history/input.
+
 ## Current planning proposal — v3.45, 2026-11-29 CST
 
 [Scope/Ratatui re-entry proposal](slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) is ready for user review. Scope and Reedline command entry together, separate logs and opt-in launch are user-selected. The proposed 30-minute compatibility check and later application increments remain unstarted; source/dependencies and original VP/CC09 gates are unchanged. Strategic implementation HOLD continues; the prior v3.44 status remains dated history.
@@ -631,3 +635,5 @@ Compositionrows remainOPEN. Original03 keeps8DONE/CC09OPEN/4of5used; actualuserc
 - v3.44 (2026-11-29 CST): Arc16 independently closed; record the Operator-selected opt-in Scope/command layout and separate logs for planning only. Strategic implementation hold and all VP/CC09 obligations remain intact.
 
 - v3.45 (2026-11-29 CST): record reviewed planning proposal and explicit pending compatibility-check/implementation decisions; no new assignment or acceptance.
+
+- v3.46 (2026-11-29 CST): Operator requests strategic UI research break and RatCN-first foundation. Link source notes and bounded programme proposal; preserve partial prior inquiry and all obligations, without a new implementation assignment.

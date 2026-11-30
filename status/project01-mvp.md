@@ -1,5 +1,7 @@
 # project01-mvp — status
 
+> Current — Project3.146 / Arc07v3.46, 2026-11-29 CST: Operator requests a strategic terminal-UI research break. [Initial repository notes and proposed spikes](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) start with RatCN themes/components; budget discussion pending, no new execution. Prior narrow inquiry paused/partial, product unchanged at f1681f49, Arc16 closed, Scope/VP/CC09 implementation and acceptance held.
+
 > Current — Project3.145 / Arc07v3.45, 2026-11-29 CST: cleanup Arc16 CLOSED and main/CI green at f1681f49. [UI planning proposal](../project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) ready for review; opt-in Scope/command layout and separate logs chosen, compatibility check proposed only. Scope implementation remains paused; no CC execution or VP/CC09 acceptance.
 
 > Current — 2026-11-29 CST: Project 3.144 / Arc16 v1.27: Arc16 is CLOSED after root independently reviewed CDC closure assembly eee9897 against the four child acceptances, retained source-qualified nonempty composition, actual Git delivery and successful exact-source hosted run 46338307562 at f1681f49. CI01 is DONE; prior failures and unknown historical causes remain preserved. TD08/Scope implementation remains paused. Original Slice03 CC09 and project P01–06 remain open; P07 retains its prior acceptance. The next authorized work is a reviewed Scope/Ratatui planning proposal, not implementation.

@@ -1,3 +1,7 @@
+## Current strategic UI research direction — 2026-11-29 CST
+
+Project3.146 / Arc07v3.46: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md. Operator requests research before product implementation, starting with RatCN; proposed reading/spike budgets await agreement. Workbench clones are read-only reference inputs. Original compatibility inquiry is paused/partial, no active process or CC assignment, no budget renewal. Preserve scratch/raw evidence, product/source main f1681f49, all excluded paths and all VP/CC09 obligations. Root owns planning/index; contributors idle.
+
 ## Current UI proposal for review — 2026-11-29 CST
 
 Project3.145 / Arc07v3.45: read project01-mvp/arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md. User's UX choices are recorded; the proposed compatibility check and implementation are NOT approved or started. Root retains ownership. Preserve Scope HOLD, all VP/CC09 rows, original correction counts and excluded paths. No active CC assignment. Arc16 remains closed/delivered at f1681f49 with successful CI.

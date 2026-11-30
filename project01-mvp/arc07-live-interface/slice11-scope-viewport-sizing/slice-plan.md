@@ -1,5 +1,9 @@
 # Slice11 — Scope viewport sizing
 
+## Current PAUSED / research redirection — v1.4, 2026-11-29 CST
+
+Duncan paused iteration02 to chat, then requested a broader source-reading/code-spike programme. [Research direction and initial notes](artifacts/terminal-ui-research-direction-2026-11-29.md) record RatCN-first theming and the other named repositories. Iteration02 is PAUSED/PARTIAL, not accepted: separate MIDI controls ran, but scratch cargo check failed compilation and no UI scenario ran. No process remains active. Its old deadline/budget does not restart; future reading/spike budgets need agreement. No active CC assignment. Six VP rows remain open and old1/5 is retained; product and parked WIP unchanged.
+
 ## Current bounded inquiry assignment — v1.3, 2026-11-29 CST
 
 Duncan explicitly approved the compatibility check at 2026-11-30 02:27:59 UTC. [Iteration02](cc-prompt-iteration02.md) is the prospective inquiry assignment; root dispatches selected CC after CDC's committed release. Stop collection by 02:52:59 UTC and all inquiry/review/recording by 02:57:59 UTC. This is not resumed viewport implementation or a reset of the old 1/5 allowance. All six VP rows remain OPEN; source/main f1681f49 and parked41ec357 remain unchanged. Scratch consumer/named evidence only; unsupported or inconclusive is valid. Earlier unapproved-check wording below is historical. Implementation requires a separate decision after findings.
@@ -34,3 +38,5 @@ The Operator requires Rust-only, discussed-first, focused public demos under exa
 Assignment history: initial prompt8708c480/SHA184bd6..., returned partial with3unit passes and runs01–07 preserved; none of the VP rows accepted. Amendment01 follows explicit new Operator policy and current technical findings,0→1/5 on execution. CC safely stopped; bounded host process check found no own test/rack-live/editor process. Historical cleanup claims are limited to observed current state. All unchanged intake/source/data coverage is retained; prospective acknowledgement only of the amendment is required. Source allowlist is now exactly six paths named in01. Raw failure history is not moved or relabelled. Original03 remains8DONE/09OPEN/4of5; accepted10, main and protected refs remain separate.
 
 - v1.2 (2026-11-29 CST): after Arc16 closure, record UI planning-only proposal; user selected simultaneous Scope/command entry, separate logs and opt-in launch. No implementation/correction reset or silent VP closure.
+
+Assignment disposition, 2026-11-29 CST: iteration02 dispatched at3288acf, then paused on Operator 'let’s chat'; CC released all processes/ownership with partial read/build/control receipts. New research direction supersedes presumed implementation next steps; it does not turn this inquiry into acceptance or resume the old viewport assignment.

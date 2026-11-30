@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current research direction / implementation HOLD — Project3.146, 2026-11-29 CST
+
+Duncan requests a strategic break from the current development plan for a series of terminal-UI research spikes, starting with RatCN for theming/components. The [initial source notes and research proposal](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/terminal-ui-research-direction-2026-11-29.md) cover the five read-only workbench clones, Ratatui tutorials and decisions around Bevy/async/input/Scope. Proposed reading/spike budgets await agreement; no new experiment or product implementation is issued. The narrow prior compatibility inquiry was paused with no passing compile or UI scenario, and is not accepted or automatically renewed. Product/main remains f1681f49; Arc16 closed; all VP/CC09 obligations and iteration history retained.
+
 ## Current UI planning checkpoint — Project 3.145, 2026-11-29 CST
 
 Arc16 is closed and delivered with green CI. The [Scope/Ratatui proposal](arc07-live-interface/slice11-scope-viewport-sizing/artifacts/ratatui-reentry-plan-2026-11-29.md) is ready for Operator review: opt-in Scope plus Reedline command entry, separate logs, existing ASCII capture first, and established testing libraries. A single 30-minute compatibility check is proposed, not started or approved. Scope implementation and all original VP/CC09 obligations remain held/open. No new arc or CC assignment is issued.
@@ -1915,3 +1919,7 @@ Arc16's root gate accepts CDC assembly eee9897 and closes CI01 at delivered f168
 ## Version 3.145 — UI planning proposal for review, 2026-11-29 CST
 
 The Arc07/Slice11 strategic hold now links a source-grounded Ratatui re-entry proposal incorporating the Operator's two UX decisions and CDC's planning review. Retained Scope images and current process/stream contracts constrain the first usable increment. The compatibility-check budget and implementation are explicitly proposed, not authorized. No carryover row closes.
+
+## Version3.146 — strategic UI research direction, 2026-11-29 CST
+
+Operator pauses the implementation sequence for source-led research and code-spike planning across RatCN, bevy_ratatui, tui-term, tui-input, scope-tui and Ratatui tutorials. RatCN is selected as the theme/component starting point; event loop/editor/process choices remain research questions. The proposal identifies one reading pass and five conditional code-spike decisions with proposed caps. No research arc/assignment is opened before scope and budget agreement; prior attempted compatibility work remains partial and paused, not discarded or passed.
