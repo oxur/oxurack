@@ -1,5 +1,11 @@
 # Arc17 — terminal UI research
 
+## Current Slice05 approval — version1.8
+
+Duncan approves only [Slice05 composed workbench](slice05-composed-workbench/slice-plan.md), same Autonomous contributors/Rust guidance. New conservative window2026-11-30 07:39–08:39UTC, collection08:29; no old budget renewal. Compose accepted real editor and plots with one finite typed accepted-gain boundary, stderr terminal/reserved redirected stdout, actual input/history/pixel/stream/cleanup proof, and cumulative maintainer/migration recommendation. Root/CDC source-led preflight selects standard generic backend, one private9-byte UnixDatagram, stock short tempfile owner and typed clap CLI; no product protocol/supervisor duplication.
+
+The research minimum is244×62→120×44 for three charts plus real editor; old standalone120×30 remains preserved. Presentation gain reprojects immutable observations. Root readiness/dispatch pending; prior01–04 accepted proofs stay source-qualified. Product Scope/rack/MIDI/device implementation, main/push/CI, production migration and successors remain unauthorized. Arc17/UR03 stay OPEN pending findings/higher-scale decision; VP/CC09/parked41ec357 held.
+
 ## Current Slice04 local result — version1.7
 
 Root accepts UR06 from CDC f118899 at2900495/CC b25fb77, after reviewing the source/close set, all five row dispositions, actual final receipt and retrospective. H04/index and Project3.155 now teach the tested observation/projection/viewport recipe and its limitations. No structural plan change or successor is required; product capture/routing/composition remain decisions. Earlier root-pending text below preserves the local handoff snapshot.
@@ -61,6 +67,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.8: Operator approves only the60-minute composed-workbench spike. Concrete typed command/stderr/stdout/owner route is settled before assignment; output includes a research migration/deletion recommendation, no production changes.
 
 - 1.7: Slice04 locally accepted from source/model/cell/actual-host proof and one numbered correction; root UR06 gate/handbook rollup pending. No production or later-spike authority.
 

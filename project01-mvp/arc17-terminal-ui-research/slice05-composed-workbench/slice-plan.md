@@ -1,0 +1,15 @@
+# Slice05 — composed research workbench
+
+Version1.0, OPEN. Duncan approves only the next60-minute composed-workbench spike in the same Autonomous CDC6.1Sol/high + CC6Luna/high arrangement, Rust2.0 and cumulative maintainer guides. New conservative window2026-11-30 07:39–08:39UTC includes preparation/recovery/review; implementation/collection ends08:29. No earlier inquiry, correction allowance or product Scope budget is renewed. Stop early supported/inconclusive.
+
+Initial [assignment](cc-prompt.md), root readiness/dispatch pending. Source2900495beba10c28797c8ddfce2656fc5fa53646 on existing codex/ratcn-foundation-spike/package. Compose accepted real Reedline pane and all three RatCN plots, with one structured accepted gain command changing parent-owned presentation gain. A nine-byte private UnixDatagram carries ordinal/finite gain choice, never parsed PTY result text. Standard generic Ratatui backend writes stderr; stdout must be redirected and contains only an explicit finite synthetic byte-record fixture. No product protocol export/copy, new RPC/supervisor/editor/emulator or device/rack integration.
+
+The actual combined flow must prove partial input/history across idle data refresh and view switches, literal plotted gain change, separately captured stdout bytes,120×44 resize and natural child/reader/outer cleanup. This research minimum preserves earlier standalone120×30 behavior rather than promising all three plots plus real editor there. Earlier howtos grow; source tests/lock qualifiers remain visible. A concrete migration/deletion recommendation is an output, not production implementation authority.
+
+Exactly ten package paths are assigned, with optional exact clap4.6.7/tempfile3.27.0 for typed CLI and owned private namespace/fixture. Preserve earlier wrappers/behavior; use library-first concrete helper extraction. [Ledger](ledger.md) separates command, pixels, streams and process proof. CC returns canonical closing-report and finite artifacts; CDC independently reviews/reproduces within the cap; root owns project/status/AGENTS/handbook rollup after release. Arc17 remains OPEN pending higher-scale decision. Scope/VP/CC09/parked41ec357/main unchanged; no push/CI or successor.
+
+## Assignment history
+
+| Prompt | Predecessor | Reason / disposition |
+| --- | --- | --- |
+| cc-prompt.md | none | Initial separately approved60-minute composed-workbench research; root dispatch pending |
