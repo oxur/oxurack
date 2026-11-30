@@ -1,5 +1,9 @@
 # Arc16 — application and test cleanup
 
+## Main delivered / hosted lint hold —2026-11-29 CST
+
+Project3.141 / Arc16v1.24: clean main was fast-forwarded and exact d0aaeced pushed/remote-confirmed. Hosted run46335742539 passes workspace1376/0/6, graph-off405/0/1/8 and both no-app libraries, plus debug/copy startup; strict Clippy then fails one needless_range_loop in unchanged Turing Machine unit-test engine.rs1061 under Rust1.100.1. Docs/release gates are skipped. Preserve the actual failed outcome; no retry or source edit. [Concrete test-only proposal](cdc-verification.md#main-delivery-result--hosted-tests-pass-new-lint-hold) is outside the prior five-file allocator assignment and awaits Operator authority. CI01-F3/formal closure stay held; Scope and existing allowances unchanged.
+
 ## Current approved main delivery —2026-11-29 CST
 
 Project3.140 / Arc16v1.23: Operator explicitly approved main integration/push and actual CI observation for accepted d0aaeced and its two pending predecessors dd2c690/5590507. Root verified clean main/fetched origin at ebc0f3f, accepted source ancestry and the sole workflow's nonpublishing build/test/docs/failure-artifact effects. Integrate fast-forward-only, push the exact source tree and follow the resulting run to a terminal outcome. No product change, Scope work or allowance reset is implied. CI01/formal arc closure remain pending actual hosted evidence; earlier failures remain history.
@@ -155,6 +159,8 @@ Each slice uses focused affected tests and applicable quality checks; final asse
 Slice closure includes independent CDC review/reproduction, row walk, silent-drop comparison, bubble-up and retrospective. Final arc closure includes actual composition proof, root's independent gate, nine finding dispositions, inherited TD closure, retrospective and exact accepted source/planning handoff. Main remains unchanged during CC work. The small reviewed CI draft is input for final delivery, not an installed workflow; validate actual Make assumptions and finite test-step timeouts before integration. Stop after Arc16; Scope remains paused.
 
 ## Version history
+
+- 1.24 (2026-11-29): Record exact main delivery and hosted test passes, plus the new newer-toolchain test-only Clippy blocker. Preserve failed/skipped outcomes; propose the exact two-line fix without implementation or retry authority.
 
 - 1.23 (2026-11-29): Operator approves exact accepted three-commit main delivery and hosted CI observation; root verifies fetched ancestry, clean checkout and automatic workflow effects before integration. Outcome remains pending; Scope stays paused.
 

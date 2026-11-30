@@ -208,3 +208,35 @@ During review Duncan explicitly restored the pre-existing README whitespace edit
 ## Subsequent Operator-approved main delivery —2026-11-29 CST
 
 After local independent acceptance, Duncan explicitly approved the proposed merge/push/CI step ("let's dp it!"). Root verified main and freshly fetched origin/main at ebc0f3f, with accepted d0aaeced a descendant containing exactly dd2c690,5590507,d0aaeced. Both relevant tracked checkouts and indexes are clean after Duncan's README restoration. The sole candidate workflow ci.yml has read-only repository permissions, runs build/debug smoke/workspace/graph-off/no-app/strict-quality/docs/release-build gates and uploads failure artifacts; no publication/deployment was found. Root owns fast-forward-only integration and exact main push, then hosted observation. No source change is required, so prior independently executed proof applies to the identical delivered tree. The actual result will be recorded below; CI01/formal closure and historical causal limits are not preemptively closed. Scope and original allowances stay held/unchanged.
+
+## Main delivery result — hosted tests pass, new lint hold
+
+Root `/root` (Sofie),2026-11-29 CST. Clean main fast-forwarded from ebc0f3f to exact accepted d0aaeced76c7e23a8ec8cc6d38b35ca65dca2e44, containing the three approved commits. Push to origin/main succeeded; separate git ls-remote confirms that exact SHA. No other remote, tag, publication or source change was performed. One ordinary planning git-add attempt was denied index.lock creation; the planned exact-path git commit --only succeeded. This was a local metadata-write restriction, not a failed runtime check or an automatic approval-review rejection.
+
+Fresh root-main make build passed, copied bin/oxurack matches target/debug/oxurack and is ignored by Git. Its SHA256 is7ffec6b83487134c4397f8af2acd5b1c40ac227db41c1389204d7bdf628e0d45; debug path differences mean this is an independent checkout-specific identity, not asserted equal to X's binary hash. Isolated created HOME/XDG and true /dev/null startup exited0, stdout0B, normal paused banner. Receipts are `/tmp/oxurack-main-delivery.OpQsHQ`; tracked main remains clean.
+
+[Hosted run46335742539](https://github.com/oxur/oxurack/actions/runs/46335742539), attempt1 at exact d0aaeced, is terminal **FAILURE**. [Run identity/steps](artifacts/ci-46335742539-attempt01.json), [full raw log](artifacts/ci-46335742539-attempt01-full.log) and [failed-step raw](artifacts/ci-46335742539-attempt01.log) preserve successful, failed and skipped gates. Build/debug-copy and copied empty/zero-sample startup passed. Parsing ALL69 actual test-result lines, with zero unmatched lines, gives:
+
+| Completed hosted test step | Blocks | Passed | Failed | Ignored | Filtered |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Workspace/application/doctests |45|1376|0|6|0|
+| Graph-off application profile |22|405|0|1|8|
+| Both no-app libraries |2|154|0|0|0|
+
+Formatting completed successfully before strict Clippy failed at engine.rs1061/1064 in existing `engine::tests::test_all_ones_register`: `clippy::needless_range_loop` under `-D warnings`, indexing outputs.pulses in `for n in 0..6`. This file has no ebc0f3f→d0aaeced delta. Full toolchain records show hosted rustc/Cargo1.100.1 (aarch64-apple-darwin); local rustc1.99.1/Clippy0.1.99 passed earlier. The diagnostic's1.100.0 documentation URL is not the actual toolchain version. No runtime failure is reported. Warning-free docs and release-build gates were **skipped**; failure evidence upload succeeded. No CI retry or new product edit was made.
+
+CDC `/root/cdc_controller_config` independently reviewed the log, actual test and fixed `StepOutputs::pulses: [bool;6]` type read-only. A concrete proposed one-file test-only correction is:
+
+```diff
+-        for n in 0..6 {
++        for (n, &pulse) in outputs.pulses.iter().enumerate() {
+             let expected = ((bits >> n) & 1 == 1) && ((bits >> (n + 1)) & 1 == 1);
+             assert_eq!(
+-                outputs.pulses[n],
++                pulse,
+                 expected,
+```
+
+This preserves exactly six n=0..5 bit-AND assertions and their diagnostic messages. It is not applied, compiled or accepted implementation. Proposed proof after separate one-file authority: package all-feature library tests including the named test, formatting/strict workspace Clippy and independent exact-diff review, then separately authorized fresh delivery/hosted run for the newer-toolchain gate. Retain current source-qualified runtime proof; no new UI/pressure campaign, warning suppression, toolchain pin or library/harness is proposed. A local1.99 Clippy pass alone cannot prove1.100.1 compatibility.
+
+The engine.rs test is outside the approved allocator five-file assignment, and current exact-d0 delivery authority is consumed; stop for Operator review of this bounded correction and any later push. CI01-F3/formal closure remain OPEN/HOLD, with prior functional failures and causal limits preserved. Scope/TD08 and all original allowances remain unchanged. No arc close documents were prematurely created.

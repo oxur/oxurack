@@ -1,3 +1,7 @@
+## Current main delivery result —2026-11-29 CST
+
+The approved three-commit delivery is complete: local and remote main are d0aaeced. Hosted run46335742539 passed debug/copy smoke, workspace45 blocks1376/0/6, graph-off22 blocks405/0/1/8 and both no-app libraries, then failed strict Clippy at unchanged Turing Machine unit-test engine.rs1061 (needless_range_loop) under hosted Rust1.100.1. Docs/release-build gates were skipped. Preserve the failed run; no retry or product edit is authorized by the completed delivery. Proposed next work is a separately approved two-line test-only enumerate rewrite in engine.rs, outside the prior five-file allocator scope. Source, Scope and formal closure stay held; original allowances are not reset. Earlier entries below are historical snapshots.
+
 ## Current approved main delivery —2026-11-29 CST
 
 Duncan explicitly approved merging the three accepted pending commits, pushing main to origin and observing CI ("let's dp it!"). Root owns this delivery and its planning records. Source endpoint is d0aaeced76c7e23a8ec8cc6d38b35ca65dca2e44, containing dd2c690,5590507,d0aaeced above fetched main/origin ebc0f3f. Use a fast-forward-only integration of the exact reviewed tree; no new product edits or Scope work. Inspected ci.yml only builds/tests/docs and retains failure artifacts; no publication/deployment workflow exists. Preserve hosted outcomes and original failures. Scope remains paused; original allowances are unchanged. Earlier no-push entries below are historical and superseded only for this exact delivery.

@@ -1,0 +1,198 @@
+macOS build and tests	Check formatting and strict Clippy	﻿2026-11-30T01:40:38.0627200Z ##[group]Run cargo fmt --all -- --check
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0627540Z [36;1mcargo fmt --all -- --check[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0627980Z [36;1mcargo clippy --locked --workspace --all-features --all-targets -- -D warnings 2>&1 | tee ci-logs/clippy.log[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0669850Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0670150Z env:
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0670410Z   CARGO_TERM_COLOR: always
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0670710Z   RUST_BACKTRACE: 1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0670930Z   TMPDIR: /tmp/oxurack-ci.0HXoEp
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0671230Z   OXURACK_CI_TMP: /tmp/oxurack-ci.0HXoEp
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:38.0671480Z ##[endgroup]
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:39.5835650Z [1m[92m   Compiling[0m unicode-ident v1.0.24
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:39.5837710Z [1m[92m    Checking[0m serde_core v1.0.229
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:39.5838140Z [1m[92m    Checking[0m libc v0.2.184
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:39.6586110Z [1m[92m   Compiling[0m proc-macro2 v1.0.106
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.1368300Z [1m[92m   Compiling[0m quote v1.0.45
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.1909400Z [1m[92m    Checking[0m cfg-if v1.0.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.2341130Z [1m[92m    Checking[0m log v0.4.29
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.3266180Z [1m[92m   Compiling[0m syn v2.0.117
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.3469190Z [1m[92m   Compiling[0m syn v3.0.7
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:40.9909480Z [1m[92m    Checking[0m bitflags v2.11.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:41.0975250Z [1m[92m    Checking[0m crossbeam-utils v0.8.21
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:41.3882540Z [1m[92m   Compiling[0m equivalent v1.0.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:41.5287920Z [1m[92m   Compiling[0m indexmap v2.13.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:42.1140400Z [1m[92m    Checking[0m hashbrown v0.16.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:42.6100520Z [1m[92m   Compiling[0m toml_edit v0.23.10+spec-1.0.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.2112280Z [1m[92m   Compiling[0m serde_derive v1.0.229
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.3680060Z [1m[92m   Compiling[0m bevy_macro_utils v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.5592670Z [1m[92m    Checking[0m foldhash v0.2.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.6406650Z [1m[92m    Checking[0m spin v0.10.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.7419770Z [1m[92m    Checking[0m objc2-encode v4.1.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.8667040Z [1m[92m    Checking[0m objc2 v0.6.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:43.9435220Z [1m[92m   Compiling[0m derive_more-impl v2.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:44.5009650Z [1m[92m   Compiling[0m thiserror-impl v2.0.18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.0759770Z [1m[92m    Checking[0m serde v1.0.229
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.3195410Z [1m[92m    Checking[0m thiserror v2.0.18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.3701700Z [1m[92m    Checking[0m bevy_platform v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.3950400Z [1m[92m    Checking[0m thread_local v1.1.9
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.4860980Z [1m[92m    Checking[0m disqualified v1.0.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.4864230Z [1m[92m    Checking[0m block2 v0.6.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.5406830Z [1m[92m    Checking[0m bevy_utils v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.6178300Z [1m[92m   Compiling[0m variadics_please v1.1.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.6509260Z [1m[92m    Checking[0m bevy_ptr v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.7222600Z [1m[92m    Checking[0m typeid v1.0.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.7644700Z [1m[92m    Checking[0m smallvec v1.15.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.8755740Z [1m[92m    Checking[0m downcast-rs v2.0.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.9014440Z [1m[92m    Checking[0m core-foundation-sys v0.8.7
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:45.9212640Z [1m[92m    Checking[0m once_cell v1.21.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.0259530Z [1m[92m    Checking[0m erased-serde v0.4.10
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.0379670Z [1m[92m   Compiling[0m assert_type_match v0.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.0571630Z [1m[92m    Checking[0m derive_more v2.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.1044060Z [1m[92m   Compiling[0m bevy_reflect_derive v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.2957470Z [1m[92m    Checking[0m futures-core v0.3.32
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.3537020Z [1m[92m    Checking[0m rand_core v0.10.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.4547020Z [1m[92m    Checking[0m pin-project-lite v0.2.17
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.5052550Z [1m[92m    Checking[0m futures-lite v2.6.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.5301380Z [1m[92m    Checking[0m coremidi-sys v3.2.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.5900070Z [1m[92m    Checking[0m core-foundation v0.10.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.7862770Z [1m[92m    Checking[0m crossbeam-queue v0.3.12
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.8770130Z [1m[92m    Checking[0m async-task v4.7.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:46.9811900Z [1m[92m    Checking[0m fixedbitset v0.5.7
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.1029210Z [1m[92m    Checking[0m atomic-waker v1.1.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.1619220Z [1m[92m    Checking[0m bevy_tasks v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.1962450Z [1m[92m    Checking[0m nix v0.30.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.3465790Z [1m[92m    Checking[0m slotmap v1.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.6372460Z [1m[92m    Checking[0m coremidi v0.9.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.8409160Z [1m[92m    Checking[0m getrandom v0.4.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.9337190Z [1m[92m    Checking[0m dispatch2 v0.3.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:47.9567820Z [1m[92m   Compiling[0m bevy_ecs_macros v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.0087280Z [1m[92m    Checking[0m bevy_reflect v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.3431780Z [1m[92m    Checking[0m concurrent-queue v2.5.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.4639100Z [1m[92m    Checking[0m mach2 v0.4.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.6666290Z [1m[92m    Checking[0m nonmax v0.5.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.8441320Z [1m[92m    Checking[0m bumpalo v3.20.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:48.9961140Z [1m[92m    Checking[0m audio_thread_priority v0.34.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.0855510Z [1m[92m    Checking[0m ctrlc v3.5.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.1693300Z [1m[92m    Checking[0m midir v0.11.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.2568830Z [1m[92m    Checking[0m quanta v0.12.6
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.3531320Z [1m[92m   Compiling[0m bevy_derive v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.5731080Z [1m[92m    Checking[0m bevy_ecs v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.7241520Z [1m[92m    Checking[0m memchr v2.8.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:49.9998490Z [1m[92m    Checking[0m spin_sleep v1.3.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.0704460Z [1m[92m    Checking[0m rtrb v0.3.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.1819080Z [1m[92m    Checking[0m chacha20 v0.10.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.3569960Z [1m[92m    Checking[0m ron v0.12.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.4001480Z [1m[92m    Checking[0m oxurack-midi v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-midi)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.6968920Z [1m[92m    Checking[0m oxurack-rt v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-rt)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.8552460Z [1m[92m    Checking[0m rand v0.10.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:50.9761170Z [1m[92m    Checking[0m yansi v1.0.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.1403970Z [1m[92m    Checking[0m diff v0.1.13
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.2326910Z [1m[92m    Checking[0m pretty_assertions v1.4.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.2392660Z [1m[92m    Checking[0m errno v0.3.14
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.3202640Z [1m[92m    Checking[0m aho-corasick v1.1.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.3269380Z [1m[92m    Checking[0m regex-syntax v0.8.11
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:51.9173570Z [1m[92m    Checking[0m anstyle v1.0.14
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:52.0432490Z [1m[92m    Checking[0m itoa v1.0.18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:52.1386960Z [1m[92m    Checking[0m rustix v1.1.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:52.5174640Z [1m[92m    Checking[0m regex-automata v0.4.18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.0097850Z [1m[92m    Checking[0m signal-hook-registry v1.4.8
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.1217700Z [1m[92m    Checking[0m utf8parse v0.2.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.1966050Z [1m[92m    Checking[0m scopeguard v1.2.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.2637080Z [1m[92m    Checking[0m lock_api v0.4.14
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.4140080Z [1m[92m    Checking[0m anstyle-parse v1.0.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.5066490Z [1m[92m    Checking[0m signal-hook v0.3.18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.6121990Z [1m[92m    Checking[0m zmij v1.0.21
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.7895870Z [1m[92m    Checking[0m parking_lot_core v0.9.12
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.9125480Z [1m[92m    Checking[0m petgraph v0.7.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:53.9848620Z [1m[92m    Checking[0m bstr v1.14.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.3382930Z [1m[92m    Checking[0m mio v1.2.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.6086230Z [1m[92m    Checking[0m colorchoice v1.0.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.6554130Z [1m[92m    Checking[0m anstyle-query v1.1.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.7004450Z [1m[92m    Checking[0m unicode-width v0.2.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.7831840Z [1m[92m    Checking[0m is_terminal_polyfill v1.70.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.8187010Z [1m[92m    Checking[0m signal-hook-mio v0.2.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.8305520Z [1m[92m    Checking[0m anstream v1.0.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.8717440Z [1m[92m    Checking[0m parking_lot v0.12.5
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.9358850Z [1m[92m    Checking[0m serde_json v1.0.149
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:54.9765720Z [1m[92m    Checking[0m num-traits v0.2.19
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:55.3049560Z [1m[92m    Checking[0m crossbeam-epoch v0.9.21
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:55.3494310Z [1m[92m   Compiling[0m strum_macros v0.28.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:55.4398960Z [1m[92m    Checking[0m vte v0.14.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:55.5222640Z [1m[92m   Compiling[0m thiserror-impl v1.0.69
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.1711230Z [1m[92m    Checking[0m bevy_app v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.3856660Z [1m[92m    Checking[0m strsim v0.11.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.5330200Z [1m[92m    Checking[0m clap_lex v1.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.6227450Z [1m[92m    Checking[0m same-file v1.0.6
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.7041440Z [1m[92m    Checking[0m fastrand v2.5.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.7096650Z [1m[92m    Checking[0m oxurack-core v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-core)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.7187260Z [1m[92m    Checking[0m predicates-core v1.0.10
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.7762460Z [1m[92m    Checking[0m strum v0.28.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.8017950Z [1m[92m    Checking[0m tempfile v3.27.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.8276370Z [1m[92m    Checking[0m walkdir v2.5.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.9154600Z [1m[92m    Checking[0m clap_builder v4.6.6
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.9300560Z [1m[92m    Checking[0m thiserror v1.0.69
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:56.9833030Z [1m[92m    Checking[0m strip-ansi-escapes v0.2.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.0396140Z [1m[92m    Checking[0m crossbeam-deque v0.8.8
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.1356980Z [1m[92m    Checking[0m float-cmp v0.10.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.2060090Z [1m[92m    Checking[0m crossterm v0.29.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.5369450Z [1m[92m    Checking[0m oxurack-mod-turingmachine v0.2.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-turingmachine)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.7865210Z [1m[92m    Checking[0m oxurack-graph v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-graph)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.7970090Z [1m[92m    Checking[0m globset v0.4.21
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.9503520Z [1m[92m    Checking[0m regex v1.13.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:57.9748760Z [1m[92m   Compiling[0m clap_derive v4.6.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.1338510Z [1m[92m    Checking[0m crossbeam-channel v0.5.15
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.1545670Z [1m[92m    Checking[0m normalize-line-endings v0.3.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.2164220Z [1m[92m    Checking[0m difflib v0.4.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.3542000Z [1m[92m    Checking[0m nu-ansi-term v0.50.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.4204820Z [1m[92m    Checking[0m arrayvec v0.7.6
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.4876410Z [1m[92m    Checking[0m unicode-segmentation v1.13.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.5405910Z [1m[92m    Checking[0m termtree v0.5.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.6356210Z [1m[92m    Checking[0m predicates-tree v1.0.13
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.7095630Z [1m[92m    Checking[0m vte v0.15.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.7514330Z [1m[92m    Checking[0m reedline v0.53.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:58.8353000Z [1m[92m    Checking[0m bevy_time v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.0349970Z [1m[92m    Checking[0m predicates v3.1.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.2741640Z [1m[92m    Checking[0m clap v4.6.6
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.3264490Z [1m[92m    Checking[0m ignore v0.4.31
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.3570130Z [1m[92m    Checking[0m nix v0.28.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.8040580Z [1m[92m    Checking[0m oxurack-mod-midiout v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-midiout)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:40:59.9954000Z [1m[92m    Checking[0m oxurack-mod-lfo v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-lfo)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.1596730Z [1m[92m    Checking[0m oxurack-mod-clock v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack-mod-clock)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.2959360Z [1m[92m    Checking[0m filedescriptor v0.8.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.3278360Z [1m[92m    Checking[0m anyhow v1.0.102
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.4164310Z [1m[92m    Checking[0m serial2 v0.2.39
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.4781710Z [1m[92m    Checking[0m tinyvec v1.13.3
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.5631260Z [1m[92m    Checking[0m downcast-rs v1.2.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.6100040Z [1m[92m    Checking[0m shell-words v1.1.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.6658940Z [1m[92m    Checking[0m portable-pty v0.9.0
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.6986060Z [1m[92m    Checking[0m unicode-normalization v0.1.26
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.8259910Z [1m[92m    Checking[0m globwalk v0.9.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.9168700Z [1m[92m    Checking[0m vt100 v0.18.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:00.9703870Z [1m[92m    Checking[0m wait-timeout v0.2.1
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:01.0426340Z [1m[92m    Checking[0m assert_cmd v2.2.2
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:01.1905650Z [1m[92m    Checking[0m termlens v0.11.11
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:01.1999090Z [1m[92m    Checking[0m oxurack v0.1.0 (/Users/runner/work/oxurack/oxurack/crates/oxurack)
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:01.2160910Z [1m[92m    Checking[0m assert_fs v1.1.4
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.5650410Z [1m[91merror[0m[1m: the loop variable `n` is used to index `outputs.pulses`[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.5752400Z     [1m[94m--> [0mcrates/oxurack-mod-turingmachine/src/engine.rs:1061:18
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.5852960Z      [1m[94m|[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.5954760Z [1m[94m1061[0m [1m[94m|[0m         for n in 0..6 {
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6056510Z      [1m[94m|[0m                  [1m[91m^^^^[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6158560Z      [1m[94m|[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6261790Z [1m[92mnote[0m: for this index operation
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6396650Z     [1m[94m--> [0mcrates/oxurack-mod-turingmachine/src/engine.rs:1064:17
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6497150Z      [1m[94m|[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6599100Z [1m[94m1064[0m [1m[94m|[0m                 outputs.pulses[n],
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6648310Z      [1m[94m|[0m                 [1m[92m^^^^^^^^^^^^^^^^^[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6649670Z      [1m[94m= [0m[1mhelp[0m: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6664830Z      [1m[94m= [0m[1mnote[0m: `-D clippy::needless-range-loop` implied by `-D warnings`
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6665690Z      [1m[94m= [0m[1mhelp[0m: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6666240Z [1m[96mhelp[0m: consider using an iterator and `.enumerate()`
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6666600Z      [1m[94m|[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6666940Z [1m[94m1061[0m [91m- [0m        for [91mn[0m in [91m0..6[0m {
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6667500Z [1m[94m1061[0m [92m+ [0m        for [92m(n, <item>)[0m in [92moutputs.pulses.iter().enumerate()[0m {
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6668000Z      [1m[94m|[0m
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6668180Z 
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6668600Z [1m[91merror[0m: could not compile `oxurack-mod-turingmachine` (lib test) due to 1 previous error
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.6669170Z [1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+macOS build and tests	Check formatting and strict Clippy	2026-11-30T01:41:02.9937110Z ##[error]Process completed with exit code 101.

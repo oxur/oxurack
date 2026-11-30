@@ -1,5 +1,9 @@
 # Project 01 — oxurack MVP
 
+## Current main delivered / hosted lint hold —2026-11-29 CST
+
+Project3.141 / Arc16v1.24: exact accepted d0aaeced is now local/remote main after the approved fast-forward and push. Fresh local main generated binary matches its Cargo output and exits naturally on isolated true-Null stdin with empty stdout. Hosted run46335742539 passes every test configuration and copied startup, then fails strict Clippy in unchanged engine.rs test_all_ones_register under Rust1.100.1; local validation used1.99.1. Docs/release gates were skipped. CI01-F3 and formal closure remain OPEN/HOLD; no rerun or product edit occurred. The [concrete two-line test-only proposal](arc16-application-and-test-cleanup/cdc-verification.md#main-delivery-result--hosted-tests-pass-new-lint-hold) preserves all six assertions and needs separate one-file follow-up authority. Scope remains paused and historical evidence/allowances remain unchanged.
+
 ## Current approved main delivery —2026-11-29 CST
 
 Project3.140 / Arc16v1.23: Duncan approved merging the three accepted pending commits through d0aaeced, pushing main and observing CI. Root owns delivery; clean local main and freshly fetched origin/main both ebc0f3f, an ancestor of the exact independently accepted source. Fast-forward-only integration preserves the reviewed tree without a new source delta. The sole ci.yml workflow triggers macOS build/tests/docs/release-build checks and failure-artifact retention, with read-only repository permissions and no publishing/deployment. CI01/formal closure remain pending actual hosted results; preserve original failures and causal limits. Scope remains paused and prior allowances are unchanged. This exact delivery approval supersedes earlier no-push entries.
