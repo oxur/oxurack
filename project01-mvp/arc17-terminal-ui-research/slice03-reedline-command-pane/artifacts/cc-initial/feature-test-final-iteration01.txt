@@ -1,0 +1,58 @@
+   Compiling ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (target/debug/build/ratcn-foundation/452544edc55d6fc9/out/ratcn_foundation-452544edc55d6fc9)
+
+running 14 tests
+test host_fixture::tests::offset_commands_are_fifo_and_noncommuting ... ok
+test host_fixture::tests::updates_and_snapshots_keep_the_read_only_command ... ok
+test host_fixture::tests::supplied_time_starts_once_uses_latest_due_step_and_stays_complete ... ok
+test reedline_fixture::tests::semantic_commands_have_literal_values_and_fresh_ordinals ... ok
+test tests::q_is_a_real_quit_transition_without_editing_the_command ... ok
+test reedline_pane::tests::forwarding_is_press_only_and_outer_shortcuts_never_swallow_q ... ok
+test reedline_pane::tests::callback_answers_split_normal_cpr_at_query_time_and_bounds_queue ... ok
+test reedline_fixture::tests::real_default_completer_has_literal_gain_values ... ok
+test reedline_pane::tests::reader_join_waits_for_observed_thread_completion ... ok
+test tests::theme_and_view_updates_keep_the_read_only_command ... ok
+test tests::ratcn_button_uses_each_theme_primary_color ... ok
+test tests::tiny_and_zero_size_frames_are_safe_and_truthful ... ok
+test tests::composed_layout_keeps_scope_logs_help_and_command_at_both_sizes ... ok
+test host_fixture::tests::visible_fixture_status_survives_resize_with_the_same_backend ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/build/ratcn-foundation/8d5cef90e4e02f65/out/ratcn_foundation-8d5cef90e4e02f65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/reedline_host.rs (target/debug/build/ratcn-foundation/5089257a8904e5a6/out/ratcn_reedline_host-5089257a8904e5a6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/host_smoke.rs (target/debug/build/ratcn-foundation/3e94047a8ef3bd3e/out/host_smoke-3e94047a8ef3bd3e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reedline_smoke.rs (target/debug/build/ratcn-foundation/458b486b3cb770b4/out/reedline_smoke-458b486b3cb770b4)
+
+running 2 tests
+test both_host_and_hidden_child_reject_piped_terminals ... ok
+test real_reedline_completion_history_paste_notice_resize_and_quit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+   Doc-tests ratcn_foundation
+
+running 3 tests
+test src/host_fixture.rs - host_fixture::Fixture (line 27) ... ok
+test src/reedline_fixture.rs - reedline_fixture::CommandState (line 23) ... ok
+test src/lib.rs - draw (line 138) ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.38s; merged doctests compilation took 0.21s

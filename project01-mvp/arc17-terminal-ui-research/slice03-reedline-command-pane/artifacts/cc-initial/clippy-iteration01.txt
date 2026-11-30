@@ -1,0 +1,25 @@
+    Checking ratcn-foundation v0.1.0 (/Users/oubiwann/lab/oxur/oxurack/.worktrees/codex-arc15-interactive-runtime-foundations/research/terminal-ui/ratcn-foundation)
+error: this `if` statement can be collapsed
+   --> src/reedline_pane.rs:358:17
+    |
+358 | /                 if self.child_status.is_none() {
+359 | |                     if let Err(error) = self.child.kill() {
+360 | |                         first = Some(anyhow::Error::new(error).context("signal owned child"));
+361 | |                     }
+362 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+358 ~                 if self.child_status.is_none()
+359 ~                     && let Err(error) = self.child.kill() {
+360 |                         first = Some(anyhow::Error::new(error).context("signal owned child"));
+361 ~                     }
+    |
+
+error: could not compile `ratcn-foundation` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `ratcn-foundation` (lib test) due to 1 previous error

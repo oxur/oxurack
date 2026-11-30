@@ -44,3 +44,32 @@ The feature-gated same-executable outer/child implementation uses one PTY child,
 `artifacts/cc-initial` contains one append-only execution log and five distinct live receipts: `reedline-live-first.txt` through `reedline-live-fifth.txt`. They preserve the initial wrong readiness oracle, two completion-menu failures (the default completer omitted decimal punctuation; then the host omitted Tab forwarding), the post-quit alternate-screen assertion failure despite inner/reader/outer success, and the final passing flow. The first attempted receipt redirection failed before Cargo because the assigned artifact directory did not yet exist; it did not start a test. The artifact directory was then created and every test attempt retained separately.
 
 The adapter is viable for one local real-editor pane: one child process, one reader thread, 128 KiB maximum queued chunk payload plus parser state, and one temporary joined producer thread for the notice. The normal path is demonstrated; bounded failure cleanup and strict ordinary-CPR matching remain unsettled. The specimen does not decide product MIDI routing, command grammar, history persistence, editor policy, Scope/device integration or broader terminal compatibility. No follow-on work is authorized here.
+
+## Iteration01 correction outcome
+
+This section updates the proposed CC disposition above; the initial report and its failure chronology remain preserved. Iteration01 prompt SHA-256: `e86931850d2cecc6c588bcca26e662ea730545be72157db64c43760a05cfeee3`. Source edits are limited to the originally assigned `src/reedline_pane.rs` and `README.md`; CDC acceptance is still pending.
+
+### Correction and row update
+
+- **RP01 — proposed-done:** dependencies and executable modes were not changed. All-feature check and strict Clippy pass on the corrected state.
+- **RP02 — proposed-done:** existing finite editor behavior is unchanged. The existing Reedline-enabled suite passes 14 unit tests, both real-binary Reedline smoke tests, and 3 doctests; the combined live scenario was rerun by that suite.
+- **RP03 — proposed-done, with bounded limits:** post-spawn writer acquisition, reader clone and fallible reader-thread spawn now stay under the retained child/master owner. Every setup error calls `abort`, keeps the original setup error in the anyhow chain, and adds cleanup failure context when cleanup fails. Setup-failure injection was not performed. Abort disconnects the channel, refreshes `try_wait` before signalling only on `Ok(None)`, and uses one deadline from entry for child status and reader readiness. It calls `join` only after `is_finished`; an unobserved reader produces an error. The new finite worker test proves the readiness helper leaves an unfinished handle retained, then joins it after explicit release; it does not simulate an OS or PTY failure. The normal live path still proves child0, EOF/join and outer0. No process-tree/crash guarantee is claimed.
+- **RP03 CPR control:** exact focused selector was meaningful red before the callback guard: one test selected and failed because private `CSI ?6n` and intermediate `CSI 6 SP n` both queued replies. After requiring both callback marker options to be absent, the same selector passed one selected test (13 filtered out). Existing split ordinary CPR, query-time position and queue-bound assertions remain in that test.
+- **RP04 — proposed-done:** the existing Reedline smoke integration passed both tests, including actual completion/history/paste/fixture/notice/resize/quit and piped-mode controls. The producer sends and joins before `read_line` resumes, so no concurrent-send-during-blocked-read claim is made.
+- **RP05 — proposed-done:** README restores the prior host controls, fixture table and executable fixture doctest, standard/Bevy host ownership/schedule/native exit description, and targeted `host_smoke` command from accepted Slice02 source `8c9f80c`; it keeps the Reedline howto, source/API entry points and corrected resource/CPR limits. Prior Slice02 smoke evidence remains qualified to its earlier source and lock; offline dependency resolution had changed compatible pre-existing lock entries. No prior live campaign was repeated.
+
+### Iteration01 gates
+
+| Gate | Result |
+| --- | --- |
+| Exact callback selector before fix | Red, 1 selected; both unsupported CSI forms added replies. |
+| Exact callback selector after fix | Pass, 1 selected, 13 filtered. |
+| `cargo fmt --all -- --check` | Pass. |
+| `cargo check --locked --all-targets --all-features` | Pass. |
+| `cargo clippy --locked --all-targets --all-features -- -D warnings` | First attempt found one `collapsible_if`; corrected in assigned pane file, final attempt passes. |
+| `cargo test --locked --features reedline-pane` | Pass: 14 unit tests, 2 real-binary Reedline smoke tests, 3 doctests. |
+| `cargo test --locked --all-features --doc` | Pass: 3 doctests. |
+
+Complete distinct iteration receipts are `callback-red.txt`, `callback-green.txt`, `feature-test-final.txt`, `fmt-iteration01.txt`, `check-iteration01.txt`, `clippy-iteration01.txt`, `doctest-iteration01.txt`, `fmt-final-iteration01.txt`, `clippy-final-iteration01.txt`, and `feature-test-final-iteration01.txt`. The earlier five live receipts and their original execution history above are unchanged. The initial pre-control passing CPR run was not treated as red; only the post-control failure is the meaningful regression oracle.
+
+Current CC proposal is proposed-done for RP01–RP05 with the limits above; CDC must independently review and reproduce before acceptance. Source and W evidence commits will be reported in the handoff.
