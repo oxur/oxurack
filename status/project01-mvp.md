@@ -1,5 +1,8 @@
 # project01-mvp — status
 
+> Current —2026-11-29 CST: Project 3.143 / Arc16 v1.26: formal Arc16 closure is ASSEMBLED, pending root's independent closure gate. All four children and current delivery criteria are supported at local/remote main f1681f49; fresh hosted run46338307562 is successful, including strict Clippy/docs/release. Current F1/F2/F3 dispositions preserve old failures and unknown historical causes. TD08/Scope stays deferred; original03 CC09 and project witness/release criteria are unchanged. Read closing-report.md and cdc-retrospective.md before the final gate. No next Scope/Ratatui implementation or new arc is authorized.
+
+
 > Current —2026-11-29 CST: Project 3.142 / Arc16 v1.25: the separately approved two-line test-only Clippy correction is independently ACCEPTED locally at f1681f49. Default Rust1.100.1/Clippy0.1.100 are verified; package all-feature library tests167/0, the named all-ones pulse test, workspace fmt, strict workspace Clippy and the committed tiny diff whitespace pass. All six assertions/formula/messages/setup and runtime code are unchanged. Root now owns the already-approved exact reviewed-commit push and one fresh full CI run; hosted CI01-F3/formal closure remain pending that actual outcome. Retain d0aaeced's69 passing hosted test blocks with source qualification; previous skipped docs/release are not passes. Scope and original allowances remain unchanged.
 
 
