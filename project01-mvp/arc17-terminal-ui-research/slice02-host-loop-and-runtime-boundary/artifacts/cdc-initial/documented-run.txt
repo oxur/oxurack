@@ -1,0 +1,4 @@
+source=d140bd8884714a1b475bba388ce2487f107391e8
+cwd=research/terminal-ui/ratcn-foundation
+HOST: cargo run --locked < /dev/null
+exit=101

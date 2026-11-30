@@ -1,5 +1,9 @@
 # Slice02 — host loop and runtime boundary
 
+## Current first correction — version1.1
+
+Independent review of d140bd8 found the documented bare Cargo run actually exits101 on two-binary ambiguity; native Bevy main discards AppExit; CC bubble-up wrongly labels the required, performed live flow optional. [Iteration01](cc-prompt-iteration01.md) consolidates the small README/Bevy-main/report repair without new scenarios, deps or model changes. Initial prompt/attempts remain intact; this is the first correction, no old allowance reset. Same05:13 collection/05:28 whole cap. All HL rows remain pending independent final disposition. Root dispatches after CDC releases this planning commit.
+
 Version1.0, OPEN, 2026-11-29 CST. Parent [Arc17](../arc-plan.md); current assignment [cc-prompt.md](cc-prompt.md). Duncan approves only this next 90-minute host comparison in the selected Autonomous two-contributor mode. CDC6.1Sol/high and reused CC6Luna/high; root dispatches after readiness review. Whole window conservatively starts 2026-11-30 03:58:00 UTC, collection/implementation ends05:13:00 and all review/records end05:28:00. Stop early when supported or inconclusive. Preparation/builds/failures count; no reset or later spike authority.
 
 Evolve the same standalone research/terminal-ui/ratcn-foundation package on codex/ratcn-foundation-spike from fad769dc60571ae173156bc3ce5912792f5fc2bd. Keep the accepted foundation state/draw behavior, then compare standard Ratatui polling with published bevy_ratatui0.11.1/Bevy0.18.1 using exact Ratatui0.30.2/RatCN0.1.1. The optional bridge binary shares pure fixture/state/draw code. Both hosts intentionally own research stdout. Actual piped nonTTY rejection is required, not a product MIDI-separation claim. No real rack, Scope, editor, PTY embedding, hardware, root dependency change, upgrade, vendor patch or supervisor.
