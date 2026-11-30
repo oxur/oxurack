@@ -1,5 +1,13 @@
 # Arc17 — terminal UI research
 
+## Current Slice02 approval — version1.2
+
+Duncan approves [Slice02 host-loop comparison](slice02-host-loop-and-runtime-boundary/slice-plan.md), and no later spike. Whole window2026-11-30 03:58:00–05:28:00UTC conservatively includes preparation; implementation/collection ends05:13:00. Same selected Autonomous contributors; root dispatches after readiness review. Compare the evolving standalone foundation's standard polling host with an optional published Bevy0.18.1/bridge0.11.1 host sharing deterministic fixture/state/draw. Required actual two-executable termlens proof settles live behavior; failure to obtain it leaves that row OPEN/partial rather than substituting model tests. Initial held command is READ-ONLY, not an editor. No real rack/Scope, device, product migration, main/push/CI or later research.
+
+Consequential preflight inspected the exact published bridge (HOST cargo info, no build): Bevy^0.18/Ratatui^0.30.0 permits pinned0.30.2, unlike the read-only0.13 clone's Bevy0.20. Actual0.11.1 setup is Startup, input PreUpdate, default CtrlC Update, cleanup Last and Drop restore; global error hooks are a cost. Native context fixes Stdout; no public writer-substitution route was identified. Both research hosts deliberately own stdout and reject real piped stdout before controls. That is safe rejection, not product MIDI separation; no custom stderr/lifecycle/process workaround. See the immutable [prompt](slice02-host-loop-and-runtime-boundary/cc-prompt.md) for source/API shapes and exact oracles.
+
+Slice01 acceptance and its standalone package are retained, with fresh affected foundation checks in02. Later host placement/production async, real Reedline/PTY and plotting remain decisions. Earlier only01/unassigned02 statements below are historical snapshots. The interrupted compatibility inquiry, six VP rows, CC09 and old allowances are unchanged.
+
 ## Current Slice01 result — version1.1
 
 Slice01 is independently accepted locally at71a5186: published RatCN/Ratatui specimen, five passing state/style/geometry tests, one shared-API doctest and strict standalone checks. Its executable was built; optional interactive terminal flow was not run. The reusable maintainer howto supports the next decision, not a product UI claim. See [verification](slice01-ratcn-foundation/cdc-verification.md) and [retrospective](slice01-ratcn-foundation/cdc-retrospective.md). Root owns a minor public URL correction and higher-scale review. No structural plan change needed; later questions remain unassigned and require agreement. Arc17 stays OPEN.
@@ -21,6 +29,8 @@ CC supplies an immutable local candidate and actual fmt/check/strict Clippy/unit
 CDC selected gpt-6.1-sol/high prepares W/index; root retains source until dispatch. Root dispatches reused CC gpt-6-luna/high after the planning commit/release. CC then solely owns the allowed package, its build/processes/index and named slice execution records. CDC/root hold overlapping mutations/builds until candidate release. Initial assignment consumes no correction; any correction is finite and must fit this cap. Existing Arc07/Arc16 allowances are not reset. Root coordinates later decisions, not automatic successor execution.
 
 ## Version history
+
+- 1.2: Operator approves only the next90-minute host comparison after01. Exact bridge API preflight changes the implementation recipe from clone0.13 to published0.11.1, preserves research stdout limitation and requires both live loops before settling the comparison. No product or later-spike authority.
 
 - 1.1: Slice01 delivered its foundation; current body rolls up actual proofs, optional-interaction omission and maintainer-guide outcome. No new mechanism, slice or budget authorized.
 - 1.0: Opened only the approved 45-minute RatCN foundation spike.
